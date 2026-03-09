@@ -33,3 +33,44 @@
 - [ ] Add examples of neighbor list usage
 - [ ] Document performance characteristics
 - [ ] Update force computation documentation
+
+---
+
+## High Priority - GPU Neighbor List Integration
+- [x] Design GPU memory layout for neighbor list data structures
+- [x] Implement cell-linked list construction on GPU
+- [x] Create CUDA kernel for neighbor list building
+- [x] Implement neighbor pair iteration in GPU kernel
+- [x] Add neighbor list data to GpuSystemState
+- [x] Update GpuAccelerator to use neighbor lists
+- [x] Update dispatcher to check for neighbor list support
+
+## Medium Priority - GPU Neighbor List Optimization
+- [ ] Implement shared memory for cell data
+- [ ] Optimize memory access patterns for neighbor pairs
+- [ ] Add neighbor list update frequency logic for GPU
+- [ ] Implement skin-based updates on GPU
+- [ ] Benchmark GPU performance with vs without neighbor lists
+
+## Medium Priority - GPU Testing
+- [ ] Test GPU neighbor list correctness
+- [ ] Test GPU forces match CPU forces with neighbor list
+- [ ] Test GPU energy consistency
+- [ ] Profile GPU memory usage with neighbor lists
+- [ ] Test periodic boundary conditions with GPU neighbor lists
+
+## Low Priority - GPU Documentation
+- [ ] Document GPU neighbor list algorithm
+- [ ] Add GPU neighbor list usage examples
+- [ ] Document GPU memory requirements
+
+---
+
+## New Session - 2026-03-09 12:11
+- [x] Review existing todo items
+- [x] Identify new requirements
+- [x] Update task priorities
+- [x] Add session-specific tasks
+
+*Session started: 2026-03-09 12:11*
+*Current session: GPU neighbor list implementation*

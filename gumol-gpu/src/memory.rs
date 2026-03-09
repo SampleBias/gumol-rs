@@ -11,6 +11,21 @@ use std::sync::Arc;
 
 use cudarc::driver::{CudaDevice, CudaSlice, DriverError};
 
+/// Parameters for uploading neighbor list to GPU
+pub struct NeighborListParams {
+    /// Cell head pointers
+    pub cell_head: Vec<i32>,
+
+    /// Linked list for particles
+    pub next: Vec<i32>,
+
+    /// Number of cells in each dimension
+    pub ncells: [usize; 3],
+
+    /// Cell size
+    pub cell_size: f64,
+}
+
 /// GPU-resident system state for LJ pair force computation.
 ///
 /// Stores positions (3*N), forces (3*N), and homogeneous LJ parameters.
@@ -26,6 +41,25 @@ pub struct GpuSystemState {
 
     /// Device cell lengths [a, b, c] for PBC
     pub cell_lengths: CudaSlice<f64>,
+
+    // Neighbor list data structures
+    /// Cell parameters [cell_a, cell_b, cell_c, cell_size, ncells_dim] for neighbor list
+    pub neighbor_cell_params: Option<CudaSlice<f64>>,
+
+    /// Cell head pointers for cell-linked list
+    pub neighbor_cell_head: Option<CudaSlice<i32>>,
+
+    /// Linked list for particles in cells
+    pub neighbor_next: Option<CudaSlice<i32>>,
+
+    /// Number of cells in each dimension [nx, ny, nz]
+    pub neighbor_ncells: [usize; 3],
+
+    /// Cell size for neighbor list
+    pub neighbor_cell_size: f64,
+
+    /// Total number of cells
+    pub neighbor_ncells_total: usize,
 }
 
 impl GpuSystemState {
@@ -40,6 +74,22 @@ impl GpuSystemState {
         positions: &[Vector3D],
         cell_lengths: [f64; 3],
     ) -> Result<Self, DriverError> {
+        Self::upload_with_neighbor_list(device, positions, cell_lengths, None)
+    }
+
+    /// Allocate and upload system state to GPU with optional neighbor list.
+    ///
+    /// # Arguments
+    /// * `device` - CUDA device
+    /// * `positions` - Particle positions (N × 3)
+    /// * `cell_lengths` - Unit cell lengths [a, b, c]
+    /// * `neighbor_params` - Optional neighbor list parameters (cell_size, ncells, cell_head, next)
+    pub fn upload_with_neighbor_list(
+        device: &Arc<CudaDevice>,
+        positions: &[Vector3D],
+        cell_lengths: [f64; 3],
+        neighbor_params: Option<NeighborListParams>,
+    ) -> Result<Self, DriverError> {
         let n_atoms = positions.len();
 
         // Flatten positions to [x0,y0,z0, x1,y1,z1, ...]
@@ -52,11 +102,53 @@ impl GpuSystemState {
         let forces_dev = device.alloc_zeros::<f64>(3 * n_atoms)?;
         let cell_dev = device.htod_sync_copy(&cell_lengths)?;
 
+        // Initialize neighbor list structures if provided
+        let (neighbor_cell_params, neighbor_cell_head, neighbor_next, neighbor_ncells, neighbor_cell_size, neighbor_ncells_total) =
+            if let Some(params) = neighbor_params {
+                let cell_head_dev = device.htod_sync_copy(&params.cell_head)?;
+                let next_dev = device.htod_sync_copy(&params.next)?;
+                let ncells_total = params.ncells[0] * params.ncells[1] * params.ncells[2];
+
+                // Create cell parameters array: [cell_a, cell_b, cell_c, cell_size, ncells_dim]
+                let cell_params: Vec<f64> = vec![
+                    cell_lengths[0],
+                    cell_lengths[1],
+                    cell_lengths[2],
+                    params.cell_size,
+                    params.ncells[0] as f64, // Assume cubic cells
+                ];
+                let cell_params_dev = device.htod_sync_copy(&cell_params)?;
+
+                (
+                    Some(cell_params_dev),
+                    Some(cell_head_dev),
+                    Some(next_dev),
+                    params.ncells,
+                    params.cell_size,
+                    ncells_total,
+                )
+            } else {
+                (
+                    None,
+                    None,
+                    None,
+                    [0, 0, 0],
+                    0.0,
+                    0,
+                )
+            };
+
         Ok(Self {
             n_atoms,
             positions: positions_dev,
             forces: forces_dev,
             cell_lengths: cell_dev,
+            neighbor_cell_params,
+            neighbor_cell_head,
+            neighbor_next,
+            neighbor_ncells,
+            neighbor_cell_size,
+            neighbor_ncells_total,
         })
     }
 

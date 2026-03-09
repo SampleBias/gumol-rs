@@ -23,6 +23,8 @@ pub struct GpuCompatibility {
     pub cutoff: f64,
     /// Reason for incompatibility (if not compatible)
     pub reason: Option<String>,
+    /// Whether neighbor list should be used (if available)
+    pub use_neighbor_list: bool,
 }
 
 /// Check if a system is compatible with GPU acceleration.
@@ -35,6 +37,8 @@ pub struct GpuCompatibility {
 /// - No global potentials
 /// - Periodic orthorhombic cell (or infinite)
 /// - Particle count within profile limits
+///
+/// Additionally checks if neighbor list should be used based on system size.
 pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuCompatibility {
     let n_atoms = system.size();
 
@@ -48,6 +52,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                 "Too few atoms ({} < {})",
                 n_atoms, profile.min_atoms_for_gpu
             )),
+            use_neighbor_list: false,
         };
     }
 
@@ -61,6 +66,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                 "Too many atoms ({} > {})",
                 n_atoms, profile.max_atoms
             )),
+            use_neighbor_list: false,
         };
     }
 
@@ -76,6 +82,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                 epsilon: 0.0,
                 cutoff: 0.0,
                 reason: Some("System has bonded interactions (bonds/angles/dihedrals)".to_string()),
+                use_neighbor_list: false,
             };
         }
     }
@@ -87,6 +94,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
             epsilon: 0.0,
             cutoff: 0.0,
             reason: Some("System has Coulomb/electrostatics".to_string()),
+            use_neighbor_list: false,
         };
     }
 
@@ -97,6 +105,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
             epsilon: 0.0,
             cutoff: 0.0,
             reason: Some("System has global potentials".to_string()),
+            use_neighbor_list: false,
         };
     }
 
@@ -111,6 +120,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                 epsilon: 0.0,
                 cutoff: 0.0,
                 reason: Some("No pair potential defined".to_string()),
+                use_neighbor_list: false,
             };
         }
     };
@@ -124,6 +134,7 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                 epsilon: 0.0,
                 cutoff: 0.0,
                 reason: Some("Pair potential is not Lennard-Jones".to_string()),
+                use_neighbor_list: false,
             };
         }
     };
@@ -142,11 +153,18 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
                         epsilon: 0.0,
                         cutoff: 0.0,
                         reason: Some("Heterogeneous pair potentials".to_string()),
+                        use_neighbor_list: false,
                     };
                 }
             }
         }
     }
+
+    // Determine if neighbor list should be used
+    // Use neighbor list if:
+    // 1. System has a neighbor list configured
+    // 2. System is large enough to benefit (heuristic: > 500 atoms)
+    let use_neighbor_list = system.neighbor_list().is_some() && n_atoms > 500;
 
     GpuCompatibility {
         compatible: true,
@@ -154,5 +172,6 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
         epsilon,
         cutoff,
         reason: None,
+        use_neighbor_list,
     }
 }

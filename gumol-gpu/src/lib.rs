@@ -1,3 +1,11 @@
+// Gumol - GPU-Accelerated Radiation Simulation Engine
+// Copyright (C) Gumol's contributors — BSD license
+
+//! GPU acceleration for Gumol molecular simulation using CUDA.
+//!
+//! This module provides GPU-accelerated force computation for compatible
+//! systems, with automatic fallback to CPU for incompatible systems.
+
 use gumol_core::{System, Vector3D};
 use std::sync::Arc;
 
@@ -7,8 +15,9 @@ pub mod memory;
 pub mod profile;
 
 pub use dispatcher::{check_gpu_compatibility, GpuCompatibility};
-pub use memory::GpuSystemState;
+pub use memory::{GpuSystemState, NeighborListParams};
 pub use profile::{GpuProfile, GpuProfileBuilder};
+
 
 use gumol_core::sys::compute::{Compute, Forces};
 
@@ -102,7 +111,29 @@ impl GpuAccelerator {
         let lengths = system.cell.lengths();
         let cell_lengths = [lengths[0], lengths[1], lengths[2]];
 
-        let mut state = GpuSystemState::upload(&self.device, &positions, cell_lengths)
+        // Use neighbor list path if available and beneficial (determined by dispatcher)
+        // Note: We check use_neighbor_list flag which considers system size > 500
+        if compat.use_neighbor_list && system.neighbor_list().is_some() {
+            self.compute_pair_forces_with_neighbor_list(
+                system,
+                &compat,
+                &positions,
+                cell_lengths,
+            )
+        } else {
+            self.compute_pair_forces_naive(&compat, &positions, cell_lengths, n_atoms)
+        }
+    }
+
+    /// Compute pair forces using naive O(N²) algorithm.
+    fn compute_pair_forces_naive(
+        &self,
+        compat: &GpuCompatibility,
+        positions: &[Vector3D],
+        cell_lengths: [f64; 3],
+        n_atoms: usize,
+    ) -> Result<Option<Vec<Vector3D>>, GpuError> {
+        let mut state = GpuSystemState::upload(&self.device, positions, cell_lengths)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
 
         kernels::launch_lj_forces(
@@ -129,6 +160,75 @@ impl GpuAccelerator {
 
         Ok(Some(forces))
     }
+
+    /// Compute pair forces using O(N) neighbor list algorithm.
+    fn compute_pair_forces_with_neighbor_list(
+        &self,
+        system: &System,
+        compat: &GpuCompatibility,
+        positions: &[Vector3D],
+        cell_lengths: [f64; 3],
+    ) -> Result<Option<Vec<Vector3D>>, GpuError> {
+        let n_atoms = system.size();
+
+        // Extract neighbor list parameters from system
+        let neighbor_list = system.neighbor_list().unwrap(); // We already checked Some() above
+        let cell_head = neighbor_list.head();
+        let cell_next = neighbor_list.next();
+        let ncells = neighbor_list.ncells();
+        let cell_size = neighbor_list.cell_size();
+
+        // Create neighbor list parameters
+        let neighbor_params = Some(NeighborListParams {
+            cell_head: cell_head.to_vec(),
+            next: cell_next.to_vec(),
+            ncells,
+            cell_size,
+        });
+
+        // Upload with neighbor list data
+        let mut state = GpuSystemState::upload_with_neighbor_list(
+            &self.device,
+            positions,
+            cell_lengths,
+            neighbor_params,
+        )
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+
+        // Check if we have neighbor list data on GPU
+        if let (Some(cell_params_dev), Some(cell_head_dev), Some(cell_next_dev)) =
+            (&state.neighbor_cell_params, &state.neighbor_cell_head, &state.neighbor_next)
+        {
+            // Use neighbor list kernel
+            kernels::launch_lj_forces_neighbor(
+                &self.device,
+                &self.profile,
+                &state.positions,
+                &mut state.forces,
+                cell_params_dev,
+                cell_head_dev,
+                cell_next_dev,
+                compat.sigma,
+                compat.epsilon,
+                compat.cutoff,
+                n_atoms,
+                state.neighbor_ncells_total,
+            )?;
+        } else {
+            // Fallback to naive if neighbor list data missing
+            return self.compute_pair_forces_naive(compat, positions, cell_lengths, n_atoms);
+        }
+
+        self.device
+            .synchronize()
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+
+        let forces = state
+            .download_forces(&self.device)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+
+        Ok(Some(forces))
+    }
 }
 
 impl Default for GpuAccelerator {
@@ -142,6 +242,12 @@ impl Default for GpuAccelerator {
 /// Use with [`System::set_force_provider`] to enable GPU acceleration:
 /// ```ignore
 /// let accelerator = GpuAccelerator::with_profile(GpuProfile::gtx_1050())?;
+/// system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
+/// ```
+///
+/// Note: For best performance with large systems (>500 atoms), enable neighbor lists:
+/// ```ignore
+/// system.enable_neighbor_list();
 /// system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
 /// ```
 pub struct GpuForceProvider {

@@ -417,6 +417,28 @@ impl NeighborList {
             self.max_displacement = self.max_displacement.max(d);
         }
     }
+
+    // GPU support methods
+
+    /// Get cell head pointers (for GPU neighbor list upload)
+    pub fn head(&self) -> &[i32] {
+        &self.head
+    }
+
+    /// Get particle linked list (for GPU neighbor list upload)
+    pub fn next(&self) -> &[i32] {
+        &self.next
+    }
+
+    /// Get number of cells in each dimension (for GPU neighbor list upload)
+    pub fn ncells(&self) -> [usize; 3] {
+        self.ncells
+    }
+
+    /// Get cell size (for GPU neighbor list upload)
+    pub fn cell_size(&self) -> f64 {
+        self.cell_size
+    }
 }
 
 /// Trait for types that can provide data needed by NeighborList

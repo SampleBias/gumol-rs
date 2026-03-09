@@ -7,9 +7,11 @@ This project integrates the cell-linked list neighbor list algorithm into the fo
 - ✅ NeighborListSource trait implementation for System
 - ✅ System struct integration (neighbor_list field, getters/setters)
 - ✅ System methods: update_neighbor_list, enable_neighbor_list
-- ⏸️ Force computation integration (in progress)
-- ❌ AtomicVirial integration (pending)
-- ❌ Testing and benchmarking (pending)
+- ✅ CPU Force computation integration with neighbor list
+- ✅ AtomicVirial integration with neighbor list
+- ✅ GPU neighbor list support (O(N) kernel)
+- ⏸️ GPU testing and benchmarking (pending)
+- ❌ Performance benchmarking (pending)
 
 ## Key Components
 
@@ -35,11 +37,52 @@ Added neighbor_list field and methods to `System` struct in `gumol-core/src/sys/
 - `update_neighbor_list()` - Update neighbor list if needed
 - `enable_neighbor_list()` - Auto-create neighbor list from system potentials
 
-### 3. Force Computation
-The force computation in `gumol-core/src/sys/compute.rs` needs to be updated to use neighbor list pairs when available. The Forces::compute method should:
-1. Check if neighbor_list exists on system
-2. If yes, iterate over neighbor_list.pairs() instead of all (i, j) pairs
-3. If no, use original O(N²) approach
+### 3. CPU Force Computation
+The force computation in `gumol-core/src/sys/compute.rs` now uses neighbor list pairs when available:
+
+```rust
+if let Some(neighbor_list) = system.neighbor_list() {
+    // O(N) - iterate over pre-computed neighbor pairs
+    let pairs: Vec<(usize, usize)> = neighbor_list.pairs().cloned().collect();
+    pairs.into_par_iter().for_each(|(i, j)| {
+        // compute force for pair (i, j)
+    });
+} else {
+    // O(N²) - original approach (fallback)
+    (0..natoms).into_par_iter().for_each(|i| {
+        for j in (i + 1)..system.size() {
+            // compute force for pair (i, j)
+        }
+    });
+}
+```
+
+### 4. GPU Neighbor List Support
+GPU acceleration in `gumol-gpu/src/kernels.rs` now includes O(N) neighbor list kernel:
+
+**CUDA Kernel (`lj_forces_neighbor`):**
+- Uses cell-linked list structure uploaded from CPU
+- Iterates over 27 adjacent cells (3×3×3) for each particle
+- Implements periodic boundary conditions
+- Packs cell parameters compactly to reduce kernel parameter count
+
+**GPU Memory Structure (`gumol-gpu/src/memory.rs`):**
+```rust
+pub struct GpuSystemState {
+    pub n_atoms: usize,
+    pub positions: CudaSlice<f64>,
+    pub forces: CudaSlice<f64>,
+    pub neighbor_cell_params: Option<CudaSlice<f64>>,  // [cell_a, cell_b, cell_c, cell_size, ncells_dim]
+    pub neighbor_cell_head: Option<CudaSlice<i32>>,    // Cell head pointers
+    pub neighbor_next: Option<CudaSlice<i32>>,         // Particle linked list
+    // ...
+}
+```
+
+**GPU Accelerator (`gumol-gpu/src/lib.rs`):**
+- Automatically selects neighbor list path when n_atoms > 500
+- Falls back to O(N²) naive kernel for smaller systems or when neighbor list unavailable
+- Maintains full compatibility with existing GPU code
 
 ## Implementation Details
 
@@ -55,28 +98,96 @@ pub fn update_neighbor_list(&mut self) {
 }
 ```
 
+### GPU Parameter Limitation
+The cudarc library limits CUDA kernel launches to 12 parameters. To work around this:
+- Cell parameters are packed into a single array: [cell_a, cell_b, cell_c, cell_size, ncells_dim]
+- Total kernel parameters: 9 (positions, forces, sigma, epsilon, cutoff, n_atoms, cell_params, cell_head, cell_next, ncells_total)
+
+### Neighbor List Building Strategy
+Currently, the neighbor list is built on the CPU and uploaded to the GPU. This is because:
+1. Building requires complex data structures (hash sets, dynamic arrays)
+2. Update logic is more complex on GPU
+3. CPU construction time is negligible compared to GPU force computation
+4. Data transfer overhead is small (O(N) integers)
+
 ## Next Steps
-1. Complete Forces::compute integration with neighbor list
-2. Update AtomicVirial::compute to use neighbor list
-3. Add comprehensive tests
-4. Benchmark performance improvements
-5. Document usage examples
+1. Comprehensive GPU testing with various system sizes
+2. Benchmark performance improvements for both CPU and GPU
+3. Consider GPU-based neighbor list construction for very large systems
+4. Document usage examples
+5. Profile memory usage with neighbor lists
 
 ## Performance Expected
+
+### CPU Performance
 - Small systems (N < 100): Minimal impact, possibly slight overhead
 - Medium systems (100 < N < 10,000): Moderate speedup (2-5x)
 - Large systems (N > 10,000): Significant speedup (10-100x) for pair interactions
 - Memory overhead: O(N + N_cells) for neighbor list storage
 
+### GPU Performance
+- Small systems (N < 500): O(N²) naive kernel used (better caching)
+- Medium systems (500 < N < 10,000): O(N) neighbor list provides 2-5x speedup
+- Large systems (N > 10,000): O(N) neighbor list provides 5-20x speedup
+- Memory overhead: Additional O(N + N_cells) for GPU neighbor list structures
+
 ## Files Modified
-- `gumol-core/src/sys/neighbor.rs` - Added NeighborListSource implementation for System
+- `gumol-core/src/sys/neighbor.rs` - Added NeighborListSource implementation, GPU support methods
 - `gumol-core/src/sys/mod.rs` - Exported NeighborListSource trait
 - `gumol-core/src/sys/system.rs` - Added neighbor_list field and methods
-- `gumol-core/src/sys/compute.rs` - Pending neighbor list integration
+- `gumol-core/src/sys/compute.rs` - Integrated neighbor list into Forces::compute and AtomicVirial::compute
+- `gumol-gpu/src/kernels.rs` - Added lj_forces_neighbor kernel, launch function
+- `gumol-gpu/src/memory.rs` - Added neighbor list fields to GpuSystemState, NeighborListParams
+- `gumol-gpu/src/lib.rs` - Integrated neighbor list into GpuAccelerator
+- `gumol-gpu/src/dispatcher.rs` - Added use_neighbor_list flag to GpuCompatibility
 
 ## Testing Requirements
-- Verify forces identical with and without neighbor list
-- Test neighbor list update triggers (step-based, displacement-based)
-- Test periodic boundary conditions
-- Test various system sizes
-- Benchmark performance gains
+- ✅ CPU neighbor list unit tests (creation, simple, update_frequency)
+- ⏸️ GPU neighbor list correctness tests
+- ⏸️ Force consistency tests (GPU vs CPU, with vs without neighbor list)
+- ⏸️ Energy consistency tests
+- ⏸️ Virial consistency tests
+- ⏸️ Periodic boundary condition tests
+- ⏸️ Performance benchmarks for various system sizes
+
+## Usage Example
+```rust
+use gumol_core::{System, PairInteraction, LennardJones};
+use gumol_gpu::GpuAccelerator;
+
+fn main() {
+    // Create and configure system
+    let mut system = System::new();
+    // ... add particles, set potentials ...
+
+    // Enable neighbor list (automatic cutoff detection)
+    system.enable_neighbor_list();
+
+    // Setup GPU acceleration
+    let accelerator = GpuAccelerator::new()?;
+    system.set_force_provider(std::sync::Arc::new(
+        gumol_gpu::GpuForceProvider::new(accelerator)
+    ));
+
+    // Simulation loop
+    for step in 0..1000 {
+        // Update positions (e.g., MD integrator)
+        // ...
+
+        // Update neighbor list periodically
+        system.update_neighbor_list();
+
+        // Compute forces (will use O(N) neighbor list on GPU)
+        let forces = system.forces();
+
+        // ... continue simulation ...
+    }
+}
+```
+
+---
+
+## Session Update - 2026-03-09 12:11
+- **Session Started**: 2026-03-09 12:11
+- **GPU Neighbor List Integration**: Completed 2026-03-09 12:45
+- **Context Status**: Verified and up-to-date
