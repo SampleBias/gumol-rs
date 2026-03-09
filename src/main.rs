@@ -6,7 +6,7 @@ use backtrace::Backtrace;
 use chrono::Duration;
 use chrono::offset::Local;
 use clap::{Command, Arg, ArgMatches};
-use log::{info, error};
+use log::{info, error, warn};
 
 use gumol::input::Input;
 
@@ -17,6 +17,13 @@ fn parse_args() -> ArgMatches {
                         Arg::new("input.toml")
                             .required(true)
                             .help("Simulation input file")
+                     )
+                     .arg(
+                        Arg::new("gpu")
+                            .short('g')
+                            .long("gpu")
+                            .action(clap::ArgAction::SetTrue)
+                            .help("Enable GPU acceleration (requires CUDA-capable GPU and the 'gpu' feature)")
                      )
                      .get_matches()
 }
@@ -43,6 +50,8 @@ fn main() {
     let args = parse_args();
 
     let input = args.get_one::<String>("input.toml").unwrap();
+    let use_gpu = args.get_flag("gpu");
+
     let input = match Input::new(input) {
         Ok(input) => input,
         Err(err) => {
@@ -56,6 +65,14 @@ fn main() {
             panic!("bad input file: {}", err);
         }
     };
+
+    // Set up GPU acceleration if requested
+    // NOTE: This must come AFTER input.read() so the logger is initialized
+    if use_gpu {
+        setup_gpu_acceleration(&mut config.system);
+    } else {
+        info!("Using CPU-only computation");
+    }
 
     info!("Running gumol version {}", gumol::VERSION);
 
@@ -77,6 +94,39 @@ fn main() {
     );
     let elapsed = end.signed_duration_since(start);
     info!("Simulation ran for {}", format_elapsed(elapsed));
+}
+
+/// Set up GPU acceleration if available and the 'gpu' feature is enabled.
+#[cfg(feature = "gpu")]
+fn setup_gpu_acceleration(system: &mut gumol_core::System) {
+    use gumol_gpu::{GpuAccelerator, GpuForceProvider, GpuProfile};
+
+    if GpuAccelerator::is_available() {
+        // Use GTX 1050 profile as default for compatibility
+        // Users can modify this to use GpuProfile::rtx_3050_ti() or custom profiles
+        let profile = GpuProfile::gtx_1050();
+        match GpuAccelerator::with_profile(profile) {
+            Ok(accelerator) => {
+                info!("GPU acceleration enabled: {} ({})",
+                      accelerator.device_info(),
+                      accelerator.profile().name);
+                system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
+            }
+            Err(err) => {
+                warn!("Failed to initialize GPU accelerator: {}. Using CPU instead.", err);
+            }
+        }
+    } else {
+        warn!("GPU acceleration requested but no CUDA device available. Using CPU instead.");
+    }
+}
+
+/// Stub for non-GPU builds - will log a warning and continue with CPU.
+#[cfg(not(feature = "gpu"))]
+fn setup_gpu_acceleration(_system: &mut gumol_core::System) {
+    warn!("GPU acceleration requested but gumol was not built with the 'gpu' feature.");
+    warn!("Build with: cargo build --release --features gpu");
+    info!("Using CPU-only computation");
 }
 
 fn format_elapsed(elapsed: Duration) -> String {
