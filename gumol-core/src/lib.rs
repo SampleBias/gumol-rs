@@ -42,7 +42,9 @@ pub mod consts;
 pub mod types;
 pub mod energy;
 pub mod sys;
+pub mod force_cap;  // Force capping component
 
 pub use self::types::*;
 pub use self::energy::*;
 pub use self::sys::*;
+pub use self::force_cap::*;  // Export ForceCap

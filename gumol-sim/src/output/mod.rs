@@ -54,3 +54,6 @@ pub use self::trajectory::TrajectoryOutput;
 
 mod simple_xyz;
 pub use self::simple_xyz::SimpleXYZOutput;
+
+mod pdb;
+pub use self::pdb::PDBOutput;

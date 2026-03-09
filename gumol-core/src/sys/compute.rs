@@ -14,7 +14,6 @@ use crate::{Matrix3, Vector3D};
 use crate::{System, DegreesOfFreedom};
 
 use crate::utils::ThreadLocalVec;
-use crate::sys::NeighborList;
 
 /// The `Compute` trait allow to compute properties of a system, without
 /// modifying this system. The `Output` type is the type of the computed
@@ -34,6 +33,7 @@ impl Compute for Forces {
     fn compute(&self, system: &System) -> Vec<Vector3D> {
         let natoms = system.size();
         let thread_local_forces = ThreadLocalVec::with_size(natoms);
+        let (force_capping_enabled, max_force) = system.force_capping_config();
 
         // Use neighbor list if available, otherwise use naive O(N²) approach
         if let Some(neighbor_list) = system.neighbor_list() {
@@ -126,6 +126,41 @@ impl Compute for Forces {
         for global in system.global_potentials() {
             global.forces(system, &mut forces);
         }
+
+        // Apply force capping if enabled
+        if force_capping_enabled {
+            use std::sync::atomic::{AtomicUsize, Ordering};
+            let capped_count = AtomicUsize::new(0);
+            let warning_threshold = 0.9 * max_force;
+
+            forces.par_iter_mut().enumerate().for_each(|(i, force)| {
+                let magnitude = force.norm();
+
+                if magnitude > max_force {
+                    // Force exceeds cap, scale it down
+                    let scale = max_force / magnitude;
+                    *force *= scale;
+                    capped_count.fetch_add(1, Ordering::Relaxed);
+
+                    warn_once!(
+                        "Capped force {} on particle {} to {} (original: {})",
+                        max_force, i, magnitude, magnitude
+                    );
+                } else if magnitude > warning_threshold {
+                    // Log warning using warn_once for thread safety
+                    warn_once!(
+                        "Warning: Force magnitude {} on particle {} exceeds 90% of cap {}",
+                        magnitude, i, max_force
+                    );
+                }
+            });
+
+            let total_capped = capped_count.load(Ordering::Relaxed);
+            if total_capped > 0 {
+                log::warn!("Capped {} forces exceeding maximum magnitude {}", total_capped, max_force);
+            }
+        }
+
         return forces;
     }
 }

@@ -55,6 +55,10 @@ pub struct System {
     force_provider: Option<std::sync::Arc<dyn ForceProvider>>,
     /// Optional neighbor list for efficient force computation
     neighbor_list: Option<NeighborList>,
+    /// Maximum allowed force magnitude for force capping.
+    /// Forces exceeding this will be scaled down. If None, force capping is disabled.
+    /// This is critical for radiation damage simulations to prevent numerical instability.
+    force_capping: Option<f64>,
 }
 
 impl System {
@@ -80,6 +84,7 @@ impl System {
             simulated_degrees_of_freedom: DegreesOfFreedom::Particles,
             force_provider: None,
             neighbor_list: None,
+            force_capping: None,
         }
     }
 
@@ -92,6 +97,62 @@ impl System {
     /// Clear the force provider, reverting to default CPU computation.
     pub fn clear_force_provider(&mut self) {
         self.force_provider = None;
+    }
+
+    /// Set the maximum allowed force magnitude for force capping.
+    ///
+    /// Forces exceeding this magnitude will be scaled down proportionally,
+    /// preserving the force direction. This is critical for radiation damage
+    /// simulations to prevent numerical instability when high-energy particles
+    /// generate extremely large forces.
+    ///
+    /// # Arguments
+    ///
+    /// * `max_force` - Maximum allowed force magnitude (in simulation units).
+    ///                Use None to disable force capping (default).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use gumol_core::System;
+    /// let mut system = System::new();
+    /// // Enable force capping at 1000.0 kJ/mol/nm
+    /// system.set_force_capping(Some(1000.0));
+    /// // Disable force capping
+    /// system.set_force_capping(None);
+    /// ```
+    pub fn set_force_capping(&mut self, max_force: Option<f64>) {
+        if let Some(force) = max_force {
+            assert!(force > 0.0, "Force capping limit must be positive");
+            log::info!("Force capping enabled with maximum force: {}", force);
+        } else {
+            log::info!("Force capping disabled");
+        }
+        self.force_capping = max_force;
+    }
+
+    /// Get the current force capping limit.
+    ///
+    /// Returns None if force capping is disabled (default).
+    pub fn get_force_capping(&self) -> Option<f64> {
+        self.force_capping
+    }
+
+    /// Disable force capping.
+    ///
+    /// This is equivalent to calling `set_force_capping(None)`.
+    pub fn disable_force_capping(&mut self) {
+        log::info!("Force capping disabled");
+        self.force_capping = None;
+    }
+
+    /// Get the force capping configuration.
+    ///
+    /// This is used internally by force computation to check if capping is enabled.
+    /// Returns (enabled, max_force) tuple.
+    #[doc(hidden)]
+    pub fn force_capping_config(&self) -> (bool, f64) {
+        (self.force_capping.is_some(), self.force_capping.unwrap_or(f64::MAX))
     }
 
 
@@ -520,6 +581,115 @@ impl DerefMut for System {
 #[cfg(test)]
 mod tests {
     use crate::{System, Molecule, Particle, ParticleKind};
+    use crate::energy::{LennardJones, PairInteraction};
+    use crate::Vector3D;
+    use crate::compute::Forces;
+    use crate::compute::Compute;
+
+    // Force capping tests
+    #[test]
+    fn test_force_capping_disabled() {
+        // Test that force capping is disabled by default
+        let system = System::new();
+        assert_eq!(system.get_force_capping(), None);
+    }
+
+    #[test]
+    fn test_force_capping_enabled() {
+        // Test setting force capping
+        let mut system = System::new();
+        system.set_force_capping(Some(1000.0));
+        assert_eq!(system.get_force_capping(), Some(1000.0));
+    }
+
+    #[test]
+    fn test_force_capping_disabled_explicitly() {
+        // Test disabling force capping
+        let mut system = System::new();
+        system.set_force_capping(Some(1000.0));
+        assert_eq!(system.get_force_capping(), Some(1000.0));
+
+        system.disable_force_capping();
+        assert_eq!(system.get_force_capping(), None);
+    }
+
+    #[test]
+    fn test_force_capping_internal_config() {
+        // Test internal force_capping_config method
+        let mut system = System::new();
+
+        // Disabled
+        let (enabled, max_force) = system.force_capping_config();
+        assert!(!enabled);
+        assert_eq!(max_force, f64::MAX);
+
+        // Enabled
+        system.set_force_capping(Some(500.0));
+        let (enabled, max_force) = system.force_capping_config();
+        assert!(enabled);
+        assert_eq!(max_force, 500.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "Force capping limit must be positive")]
+    fn test_force_capping_negative() {
+        // Test that negative force cap is rejected
+        let mut system = System::new();
+        system.set_force_capping(Some(-100.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "Force capping limit must be positive")]
+    fn test_force_capping_zero() {
+        // Test that zero force cap is rejected
+        let mut system = System::new();
+        system.set_force_capping(Some(0.0));
+    }
+
+    #[test]
+    fn test_force_capping_limits_forces() {
+        // Test that forces are actually limited
+        let mut system = System::new();
+        system.cell = crate::UnitCell::cubic(25.0);  // Larger cell to accommodate cutoff
+
+        // Add two particles very close together to generate large force
+        let mut p1 = Particle::new("Ar");
+        p1.position = Vector3D::new(12.5, 12.5, 12.5);
+        p1.mass = 39.948;
+        p1.charge = 0.0;
+
+        let mut p2 = Particle::new("Ar");
+        p2.position = Vector3D::new(12.6, 12.5, 12.5);  // Very close!
+        p2.mass = 39.948;
+        p2.charge = 0.0;
+
+        system.add_molecule(Molecule::new(p1));
+        system.add_molecule(Molecule::new(p2));
+
+        // Set up Lennard-Jones potential
+        let lj = LennardJones {
+            epsilon: 1.0,
+            sigma: 3.4,
+        };
+        system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(Box::new(lj), 10.0));
+
+        // Compute forces without capping
+        let forces_uncapped = Forces.compute(&system);
+        let max_uncapped = forces_uncapped.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
+
+        // Compute forces with capping
+        system.set_force_capping(Some(100.0));
+        let forces_capped = Forces.compute(&system);
+        let max_capped = forces_capped.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
+
+        // With capping, max force should be <= to cap
+        assert!(max_capped <= 100.0 + 1e-10);  // Add small tolerance
+
+        // Without capping, force should be much larger (due to very close particles)
+        assert!(max_uncapped > 100.0);
+    }
+
+    // Original tests continue below
 
     #[test]
     #[should_panic(expected="External temperature must be positive")]

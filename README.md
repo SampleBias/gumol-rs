@@ -23,6 +23,7 @@ GPU acceleration and radiation-specific algorithms. The engine is designed to:
 - **CUDA Support**: Optimized kernels for NVIDIA GPUs (Turing architecture and newer)
 - **Radiation Physics**: Specialized algorithms for modeling ionizing radiation damage
 - **Cell-Linked Lists**: O(N) neighbor list construction for efficient force calculations
+- **Force Capping**: Prevents numerical instability during radiation damage events by limiting extreme forces
 - **EC-SOD Library**: Coarse-grained models for superoxide dismutase simulation
 - **Flexible Simulation**: Molecular dynamics (NVE, NVT, NPT), Monte Carlo, energy minimization
 
