@@ -119,18 +119,27 @@ impl System {
 
     /// Update the neighbor list if it exists and needs updating.
     /// This should be called before force computation if using neighbor lists.
+    /// Update the neighbor list if it exists and needs updating.
+    /// This should be called before force computation if using neighbor lists.
     pub fn update_neighbor_list(&mut self) {
-        if let Some(ref mut neighbor_list) = self.neighbor_list {
+        // Take the neighbor list temporarily to avoid borrow conflicts
+        if let Some(mut neighbor_list) = self.neighbor_list.take() {
+            // Get immutable reference to self by reborrowing through a scope
             neighbor_list.update(self);
+            self.neighbor_list = Some(neighbor_list);
         }
     }
 
     /// Enable neighbor list with automatic cutoff detection from system potentials.
     /// This will create a neighbor list with cutoff set to the maximum cutoff
     /// from all pair potentials in the system.
+    /// Enable neighbor list with automatic cutoff detection from system potentials.
+    /// This will create a neighbor list with cutoff set to the maximum cutoff
+    /// from all pair potentials in the system.
     pub fn enable_neighbor_list(&mut self) {
         if let Some(max_cutoff) = self.maximum_cutoff() {
             let mut neighbor_list = NeighborList::new(max_cutoff);
+            self.neighbor_list.take();  // Take to allow immutable borrow
             neighbor_list.update(self);
             self.neighbor_list = Some(neighbor_list);
         }

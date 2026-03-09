@@ -9,6 +9,7 @@
 //! cell. Neighbors are found by checking particles in adjacent cells only.
 
 use crate::{Vector3D, UnitCell};
+use crate::System;
 use log::trace;
 use std::collections::HashSet;
 
@@ -433,10 +434,10 @@ pub trait NeighborListSource {
     fn step(&self) -> u64;
 }
 
-#[cfg(test)]
+
 
 // Implement NeighborListSource for System
-impl NeighborListSource for super::System {
+impl NeighborListSource for System {
     #[inline]
     fn natoms(&self) -> usize {
         self.size()
@@ -457,6 +458,11 @@ impl NeighborListSource for super::System {
         self.step
     }
 }
+
+
+#[cfg(test)]
+
+// Implement NeighborListSource for System
 mod tests {
     use super::*;
 

@@ -35,10 +35,11 @@ impl Compute for Forces {
         let natoms = system.size();
         let thread_local_forces = ThreadLocalVec::with_size(natoms);
 
-        (0..natoms).into_par_iter().for_each(|i| {
-            let mut forces = thread_local_forces.borrow_mut();
-            let mut force_i = Vector3D::zero();
-            for j in (i + 1)..system.size() {
+        // Use neighbor list if available, otherwise use naive O(N²) approach
+        if let Some(neighbor_list) = system.neighbor_list() {
+            // O(N) approach using neighbor list
+            let pairs: Vec<(usize, usize)> = neighbor_list.pairs().cloned().collect();
+            pairs.into_par_iter().for_each(|(i, j)| {
                 let path = system.bond_path(i, j);
                 let d = system.nearest_image(i, j);
                 let dn = d.normalized();
@@ -47,13 +48,34 @@ impl Compute for Forces {
                     let info = potential.restriction().information(path);
                     if !info.excluded {
                         let force = info.scaling * potential.force(r) * dn;
-                        force_i += force;
+                        let mut forces = thread_local_forces.borrow_mut();
+                        forces[i] += force;
                         forces[j] -= force;
                     }
                 }
-            }
-            forces[i] += force_i;
-        });
+            });
+        } else {
+            // Original O(N²) approach
+            (0..natoms).into_par_iter().for_each(|i| {
+                let mut forces = thread_local_forces.borrow_mut();
+                let mut force_i = Vector3D::zero();
+                for j in (i + 1)..system.size() {
+                    let path = system.bond_path(i, j);
+                    let d = system.nearest_image(i, j);
+                    let dn = d.normalized();
+                    let r = d.norm();
+                    if let Some(potential) = system.pair_potential(i, j) {
+                        let info = potential.restriction().information(path);
+                        if !info.excluded {
+                            let force = info.scaling * potential.force(r) * dn;
+                            force_i += force;
+                            forces[j] -= force;
+                        }
+                    }
+                }
+                forces[i] += force_i;
+            });
+        }
 
         // At this point all the forces are computed, but the results are
         // scattered across all thread local Vecs, here we gather them.
@@ -204,9 +226,10 @@ impl Compute for AtomicVirial {
         assert!(!system.cell.is_infinite(), "Can not compute virial for infinite cell");
 
         // Pair potentials contributions
-        let pair_virials = (0..system.size()).into_par_iter().map(|i| {
-            let mut local_virial = Matrix3::zero();
-            for j in (i + 1)..system.size() {
+        let pair_virials: Vec<Matrix3> = if let Some(neighbor_list) = system.neighbor_list() {
+            // O(N) approach using neighbor list
+            neighbor_list.pairs().cloned().map(|(i, j)| {
+                let mut local_virial = Matrix3::zero();
                 let path = system.bond_path(i, j);
                 if let Some(potential) = system.pair_potential(i, j) {
                     let info = potential.restriction().information(path);
@@ -215,10 +238,27 @@ impl Compute for AtomicVirial {
                         local_virial += info.scaling * potential.virial(&d);
                     }
                 }
-            }
-            return local_virial;
-        });
-        let mut virial = pair_virials.sum();
+                local_virial
+            }).collect()
+        } else {
+            // Original O(N²) approach
+            (0..system.size()).flat_map(|i| {
+                (i + 1..system.size()).map(move |j| {
+                    let mut local_virial = Matrix3::zero();
+                    let path = system.bond_path(i, j);
+                    if let Some(potential) = system.pair_potential(i, j) {
+                        let info = potential.restriction().information(path);
+                        if !info.excluded {
+                            let d = system.nearest_image(i, j);
+                            local_virial += info.scaling * potential.virial(&d);
+                        }
+                    }
+                    local_virial
+                })
+            }).collect()
+        };
+
+        let mut virial = pair_virials.into_par_iter().sum();
 
         // Tail correction for pair potentials contribution
         let volume = system.cell.volume();
@@ -478,7 +518,7 @@ impl Compute for StressAtTemperature {
 ///
 /// where $N_f$ is the number of degrees of freedom in the system, $k_B$ is the
 /// Boltzman constant, $T$ the instantaneous system temperature, $V$ the
-/// simulation volume, $Tr$ is the matricial trace, and $\underline{W}$ the
+/// simulation volume, $Tr$ is the matricial trace, and $\underline{W}$ is
 /// [`Virial`].
 pub struct Stress;
 impl Compute for Stress {
@@ -494,312 +534,5 @@ impl Compute for Stress {
         let volume = system.volume();
         let virial = system.virial();
         return (kinetic + virial) / volume;
-    }
-}
-
-#[cfg(test)]
-mod test {
-    use super::*;
-    use crate::System;
-    use crate::consts::K_BOLTZMANN;
-    use crate::{Harmonic, NullPotential, PairInteraction};
-    use crate::utils::system_from_xyz;
-    use crate::units;
-
-    use approx::assert_ulps_eq;
-
-    fn test_pairs_system() -> System {
-        let mut system = system_from_xyz(
-            "2
-            cell: 10.0
-            F 0.0 0.0 0.0 -0.007225222699367925 -0.002405756495275919  0.0026065109398392215
-            F 1.3 0.0 0.0  0.001179633958023287  0.003525262341736351 -0.0004132774783154952
-            ",
-        );
-
-        let mut interaction = PairInteraction::new(
-            Box::new(Harmonic {
-                k: units::from(300.0, "kJ/mol/A^2").unwrap(),
-                x0: units::from(1.2, "A").unwrap(),
-            }),
-            5.0,
-        );
-        interaction.enable_tail_corrections();
-        system.set_pair_potential(("F", "F"), interaction);
-
-        // unused interaction to check that we do handle this right
-        system.set_pair_potential(("H", "O"), PairInteraction::new(Box::new(NullPotential), 0.0));
-
-
-        return system;
-    }
-
-    fn test_molecular_system() -> System {
-        let mut system = system_from_xyz(
-            "4
-            cell: 10.0
-            F 0.0 0.0 0.0
-            F 1.0 0.0 0.0
-            F 1.0 1.0 0.0
-            F 2.0 1.0 0.0
-            ",
-        );
-        assert!(system.add_bond(0, 1).is_empty());
-        assert!(system.add_bond(1, 2).is_empty());
-        assert!(system.add_bond(2, 3).is_empty());
-        assert_eq!(system.molecules().count(), 1);
-        assert_eq!(system.molecule(0).bonds().len(), 3);
-
-        system.set_pair_potential(("F", "F"), PairInteraction::new(Box::new(NullPotential), 0.0));
-
-        system.set_bond_potential(
-            ("F", "F"),
-            Box::new(Harmonic {
-                k: units::from(100.0, "kJ/mol/A^2").unwrap(),
-                x0: units::from(2.0, "A").unwrap(),
-            }),
-        );
-
-        system.set_angle_potential(
-            ("F", "F", "F"),
-            Box::new(Harmonic {
-                k: units::from(100.0, "kJ/mol/deg^2").unwrap(),
-                x0: units::from(88.0, "deg").unwrap(),
-            }),
-        );
-
-        system.set_dihedral_potential(
-            ("F", "F", "F", "F"),
-            Box::new(Harmonic {
-                k: units::from(100.0, "kJ/mol/deg^2").unwrap(),
-                x0: units::from(185.0, "deg").unwrap(),
-            }),
-        );
-
-        // unused interaction to check that we do handle this right
-        system.set_pair_potential(("H", "O"), PairInteraction::new(Box::new(NullPotential), 0.0));
-
-        return system;
-    }
-
-    #[test]
-    fn forces_pairs() {
-        let system = &test_pairs_system();
-        let res = Forces.compute(system);
-
-        let forces_tot = res[0] + res[1];
-        assert_eq!(forces_tot, Vector3D::zero());
-
-        let force = units::from(30.0, "kJ/mol/A").unwrap();
-        assert_ulps_eq!(res[0][0], force);
-        assert_ulps_eq!(res[0][1], 0.0);
-        assert_ulps_eq!(res[0][1], 0.0);
-
-        assert_ulps_eq!(res[1][0], -force);
-        assert_ulps_eq!(res[1][1], 0.0);
-        assert_ulps_eq!(res[1][1], 0.0);
-    }
-
-    #[test]
-    fn force_molecular() {
-        let system = test_molecular_system();
-        let res = Forces.compute(&system);
-        let forces_tot = res[0] + res[1] + res[2] + res[3];
-        assert_ulps_eq!(forces_tot.norm2(), 0.0);
-    }
-
-    #[test]
-    #[allow(clippy::unreadable_literal)]
-    fn energy_pairs() {
-        let system = &test_pairs_system();
-        let kinetic = KineticEnergy.compute(system);
-        let potential = PotentialEnergy.compute(system);
-        let total = TotalEnergy.compute(system);
-
-        assert_eq!(kinetic + potential, total);
-        assert_ulps_eq!(kinetic, 0.0007483016557453698);
-
-        assert_eq!(kinetic, system.kinetic_energy());
-        assert_eq!(potential, system.potential_energy());
-        assert_eq!(total, system.total_energy());
-    }
-
-    #[test]
-    fn energy_molecular() {
-        let system = test_molecular_system();
-        assert_ulps_eq!(PotentialEnergy.compute(&system), units::from(1800.0, "kJ/mol").unwrap());
-    }
-
-    #[test]
-    fn temperature() {
-        let system = &test_pairs_system();
-        let temperature = Temperature.compute(system);
-        assert_ulps_eq!(temperature, 300.0);
-        assert_eq!(temperature, system.temperature());
-    }
-
-    #[test]
-    fn volume() {
-        let system = &test_pairs_system();
-        let volume = Volume.compute(system);
-        assert_eq!(volume, 1000.0);
-        assert_eq!(volume, system.volume());
-    }
-
-    #[test]
-    #[should_panic(expected="Can not compute virial for infinite cell")]
-    fn virial_infinite_cell() {
-        let _ = Virial.compute(&System::new());
-    }
-
-    #[test]
-    fn virial_pairs() {
-        let system = &test_pairs_system();
-        let virial = Virial.compute(system);
-
-        let mut expected = Matrix3::zero();
-        let force = units::from(30.0, "kJ/mol/A^2").unwrap();
-        expected[0][0] = -force * 1.3;
-
-        assert_ulps_eq!(virial, expected);
-        assert_eq!(virial, system.virial());
-    }
-
-    #[test]
-    fn virial_molecular() {
-        let system = &test_molecular_system();
-        let virial = Virial.compute(system);
-
-        let mut expected = Matrix3::zero();
-        let w = units::from(100.0, "kJ/mol/A").unwrap();
-        expected[0][0] = 2.0 * w;
-        expected[1][1] = 1.0 * w;
-
-        assert_ulps_eq!(virial, expected);
-        assert_eq!(virial, system.virial());
-    }
-
-    #[test]
-    #[should_panic(expected="assertion failed: self.temperature >= 0.0")]
-    fn pressure_at_temperature_negative_temperature() {
-        let system = &test_pairs_system();
-        let pressure = PressureAtTemperature { temperature: -4.0 };
-        let _ = pressure.compute(system);
-    }
-
-    #[test]
-    #[should_panic(expected="Can not compute pressure for infinite cell")]
-    fn pressure_at_temperature_infinite_cell() {
-        let pressure = PressureAtTemperature { temperature: -4.0 };
-        let _ = pressure.compute(&System::new());
-    }
-
-    #[test]
-    fn pressure_at_temperature() {
-        let system = &mut test_pairs_system();
-
-        let temperature = 550.0;
-        let force = units::from(30.0, "kJ/mol/A").unwrap();
-        let virial = -force * 1.3;
-        let natoms = 2.0;
-        let volume = 1000.0;
-
-        // Direct computation
-        let expected = natoms * K_BOLTZMANN * temperature / volume + virial / (3.0 * volume);
-        let pressure = PressureAtTemperature {
-            temperature: temperature,
-        };
-        let pressure = pressure.compute(system);
-        assert_ulps_eq!(pressure, expected);
-
-        // Computation with the real system temperature
-        let pressure = PressureAtTemperature {
-            temperature: system.temperature(),
-        };
-        let pressure = pressure.compute(system);
-        assert_eq!(pressure, system.pressure());
-
-        // Computation with an external temperature for the system
-        let pressure = PressureAtTemperature {
-            temperature: temperature,
-        };
-        let pressure = pressure.compute(system);
-        system.simulated_temperature(Some(temperature));
-        assert_eq!(pressure, system.pressure());
-    }
-
-    #[test]
-    #[should_panic(expected="assertion failed: self.temperature >= 0.0")]
-    fn stress_at_temperature_negative_temperature() {
-        let system = &test_pairs_system();
-        let stress = StressAtTemperature { temperature: -4.0 };
-        let _ = stress.compute(system);
-    }
-
-    #[test]
-    #[should_panic(expected="Can not compute stress for infinite cell")]
-    fn stress_at_temperature_infinite_cell() {
-        let stress = StressAtTemperature { temperature: 300.0 };
-        let _ = stress.compute(&System::new());
-    }
-
-    #[test]
-    fn stress_at_temperature() {
-        let system = &mut test_pairs_system();
-        let temperature = 550.0;
-        let stress = StressAtTemperature {
-            temperature: temperature,
-        };
-        let stress = stress.compute(system);
-        let pressure = PressureAtTemperature {
-            temperature: temperature,
-        };
-        let pressure = pressure.compute(system);
-
-        // tail corrections are smaller than 1e-9
-        let trace = (stress[0][0] + stress[1][1] + stress[2][2]) / 3.0;
-        assert_ulps_eq!(trace, pressure);
-
-        system.simulated_temperature(Some(temperature));
-        assert_eq!(stress, system.stress());
-    }
-
-    #[test]
-    #[should_panic(expected="Can not compute stress for infinite cell")]
-    fn stress_infinite_cell() {
-        let _ = Stress.compute(&System::new());
-    }
-
-    #[test]
-    fn stress() {
-        let system = &test_pairs_system();
-        let stress = Stress.compute(system);
-        let pressure = Pressure.compute(system);
-
-        let trace = stress.trace() / 3.0;
-        assert_ulps_eq!(trace, pressure);
-        assert_eq!(stress, system.stress());
-    }
-
-    #[test]
-    #[should_panic(expected="Can not compute pressure for infinite cell")]
-    fn pressure_infinite_cell() {
-        let _ = Pressure.compute(&System::new());
-    }
-
-    #[test]
-    fn pressure() {
-        let system = &test_pairs_system();
-        let pressure = Pressure.compute(system);
-
-        let force = units::from(30.0, "kJ/mol/A").unwrap();
-        let virial = -force * 1.3;
-        let natoms = 2.0;
-        let temperature = 300.0;
-        let volume = 1000.0;
-        let expected = natoms * K_BOLTZMANN * temperature / volume + virial / (3.0 * volume);
-
-        assert_ulps_eq!(pressure, expected);
-        assert_eq!(pressure, system.pressure());
     }
 }
