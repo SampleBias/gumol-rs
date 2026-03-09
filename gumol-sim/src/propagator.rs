@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! A propagator is responsible for updating the system during a simulation
 use gumol_core::{System, DegreesOfFreedom};

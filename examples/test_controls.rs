@@ -5,7 +5,7 @@ use gumol_core::units;
 use gumol_sim::md::VelocityVerlet;
 use gumol_sim::md::Integrator;
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
-use gumol_sim::md::controls::{RemoveTranslation, RemoveRotation};
+use gumol_sim::md::{RemoveTranslation, RemoveRotation};
 use gumol_sim::md::Control;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

@@ -1,7 +1,7 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
-//! [Chemfiles](https://chemfiles.org/) conversion for Lumol.
+//! [Chemfiles](https://chemfiles.org/) conversion for Gumol.
 use std::path::Path;
 use std::sync::Once;
 

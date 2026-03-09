@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Interaction potentials for energy and forces computations
 //!
@@ -11,7 +11,7 @@
 //!
 //! Potentials are used to compute the interaction energy in a system. They are
 //! represented by a [`Potential`][Potential] trait, used to compute the force
-//! and the energy of interaction. In order to add a new potential to lumol,
+//! and the energy of interaction. In order to add a new potential to gumol,
 //! one has to implement the Potential trait, and then indicate how the
 //! potential can be used. This is done by implementing one or more of the
 //! potentials marker traits:

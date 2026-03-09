@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 use gumol_core::{Vector3D, Particle, Molecule, System, UnitCell};
 use gumol_core::consts::K_BOLTZMANN;

@@ -3,6 +3,7 @@ use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
 use gumol_sim::output::EnergyOutput;
+use gumol_sim::output::Output;
 use gumol_sim::{MolecularDynamics, Simulation};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

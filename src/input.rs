@@ -1,20 +1,20 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 #![allow(clippy::needless_doctest_main)]
 
-//! This module provide a way to build a Lumol simulation using input files.
+//! This module provide a way to build a Gumol simulation using input files.
 //!
 //! Instead of building the [`System`] and [`Simulation`] objects by hand before
 //! being able to use them, this module provides a way to describe the
 //! simulation and the system in a TOML input file, using a simpler syntax.
 //!
 //! The main entry point is the `Input` struct, which allow to read a whole
-//! simulation configuration. The easiest way to run a simulation using Lumol
+//! simulation configuration. The easiest way to run a simulation using Gumol
 //! is then:
 //!
 //! ```no_run
-//! use lumol::input::Input;
+//! use gumol::input::Input;
 //!
 //! fn main() {
 //!     let input = Input::new("simulation.toml").unwrap();
@@ -28,8 +28,8 @@
 //! from a TOML file. It can be used to set the interactions in a system:
 //!
 //! ```no_run
-//! use lumol::System;
-//! use lumol::input::InteractionsInput;
+//! use gumol::System;
+//! use gumol::input::InteractionsInput;
 //!
 //! fn main() {
 //!     let mut system = System::new();

@@ -1,4 +1,4 @@
-// Lumol, an extensible molecular simulation engine
+// Gumol, an extensible molecular simulation engine
 // Copyright (C) 2015-2016 G. Fraux — BSD license
 
 //! A Monte Carlo simulation is based on a set of applicable moves.

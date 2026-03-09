@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Representations of a simulated system
 
@@ -23,7 +23,7 @@ mod cache;
 pub use self::cache::EnergyCache;
 
 mod neighbor;
-pub use self::neighbor::NeighborList;
+pub use self::neighbor::{NeighborList, NeighborListSource};
 
 mod chfl;
 pub use chemfiles::Error as TrajectoryError;

@@ -1,8 +1,8 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Testing molecular dynamics of methane
-use lumol::input::Input;
+use gumol::input::Input;
 
 use std::path::Path;
 use std::sync::Once;

@@ -1,12 +1,12 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Testing physical properties of a Lennard-Jones gaz of Helium using
 //! Monte Carlo simulation
-use lumol::consts::K_BOLTZMANN;
-use lumol::units;
+use gumol::consts::K_BOLTZMANN;
+use gumol::units;
 
-use lumol::input::Input;
+use gumol::input::Input;
 
 use std::path::Path;
 use std::sync::Once;

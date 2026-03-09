@@ -1,13 +1,13 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
-//! Lumol is a classical molecular simulation engine that provides a solid
+//! Gumol is a classical molecular simulation engine that provides a solid
 //! base for developing new algorithms and methods.
 //!
-//! Using Lumol, you can customize the behavior of all the algorithms in a
+//! Using Gumol, you can customize the behavior of all the algorithms in a
 //! simulation (from force fields to barostats and Monte Carlo moves).
 //!
-//! Lumol goals are to be:
+//! Gumol goals are to be:
 //!
 //! - **Easy to extend**: the code is modular, object-oriented, well documented,
 //!   well tested, open-source and readable;

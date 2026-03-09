@@ -434,6 +434,29 @@ pub trait NeighborListSource {
 }
 
 #[cfg(test)]
+
+// Implement NeighborListSource for System
+impl NeighborListSource for super::System {
+    #[inline]
+    fn natoms(&self) -> usize {
+        self.size()
+    }
+
+    #[inline]
+    fn position(&self, i: usize) -> &Vector3D {
+        &self.particles().position[i]
+    }
+
+    #[inline]
+    fn cell(&self) -> &UnitCell {
+        &self.cell
+    }
+
+    #[inline]
+    fn step(&self) -> u64 {
+        self.step
+    }
+}
 mod tests {
     use super::*;
 

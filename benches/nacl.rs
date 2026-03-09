@@ -1,9 +1,9 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 use criterion::{Criterion, BatchSize, criterion_group, criterion_main};
 
-use lumol::{EnergyCache, Vector3D};
-use lumol::{GlobalPotential, Ewald, SharedEwald, Wolf};
+use gumol::{EnergyCache, Vector3D};
+use gumol::{GlobalPotential, Ewald, SharedEwald, Wolf};
 
 mod utils;
 

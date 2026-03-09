@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 use std::ops::{Index, IndexMut, Deref, Range};
 use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::f64::consts::{PI, FRAC_2_SQRT_PI};
@@ -1378,7 +1378,7 @@ mod tests {
 
     // Comparing the value for each component of Ewald energy with the NIST
     // reference. See `tests/nist-spce.rs` for more information. These tests
-    // check values that are not accessible from the outside of lumol-core.
+    // check values that are not accessible from the outside of gumol-core.
     mod nist {
         #![allow(clippy::unreadable_literal)]
         use super::*;

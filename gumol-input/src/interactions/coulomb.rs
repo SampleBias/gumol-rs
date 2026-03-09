@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 use toml::Value;
 
 use gumol_core::energy::{CoulombicPotential, Ewald, SharedEwald, Wolf};

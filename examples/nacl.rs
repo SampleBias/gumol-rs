@@ -1,16 +1,16 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Molecular dynamics simulation of a crystal of sodium chloride, reading system and
 //! potentials from files.
-use lumol::{TrajectoryBuilder, UnitCell};
-use lumol::units;
+use gumol::{TrajectoryBuilder, UnitCell};
+use gumol::units;
 
-use lumol::sim::Simulation;
-use lumol::sim::md::{MolecularDynamics, RescaleThermostat};
-use lumol::sim::{BoltzmannVelocities, InitVelocities};
+use gumol::sim::Simulation;
+use gumol::sim::md::{MolecularDynamics, RescaleThermostat};
+use gumol::sim::{BoltzmannVelocities, InitVelocities};
 
-use lumol::input::InteractionsInput;
+use gumol::input::InteractionsInput;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Read the system fromt the `data/nacl.xyz` file

@@ -1,9 +1,9 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 #![allow(dead_code)]
 
-use lumol::sim::output::Output;
-use lumol::System;
+use gumol::sim::output::Output;
+use gumol::System;
 
 use std::rc::Rc;
 use std::sync::RwLock;

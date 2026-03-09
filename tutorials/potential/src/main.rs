@@ -1,8 +1,8 @@
-use lumol_tutorial_potential::Mie;
+use gumol_tutorial_potential::Mie;
 
-use lumol::input::Input;
-use lumol::energy::PairInteraction;
-use lumol::units;
+use gumol::input::Input;
+use gumol::energy::PairInteraction;
+use gumol::units;
 
 // This function runs a small Monte-Carlo simulation for Argon using a Mie potential.
 fn main() {

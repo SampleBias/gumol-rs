@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) 2015-2016 Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) 2015-2016 Gumol's contributors — BSD license
 
 use std::ops::{Deref, DerefMut};
 use std::cmp::{max, min};
@@ -11,6 +11,7 @@ use crate::{Matrix3, Vector3D};
 use crate::{AnglePotential, BondPotential, DihedralPotential, PairInteraction};
 use crate::{CoulombicPotential, GlobalPotential};
 use crate::{Composition, EnergyEvaluator, ForceProvider, Interactions};
+use crate::sys::NeighborList;
 use crate::{Configuration, Molecule, UnitCell};
 
 /// The number of degrees of freedom simulated in a given system
@@ -52,6 +53,8 @@ pub struct System {
     pub step: u64,
     /// Optional force provider (e.g. GPU accelerator). When set, forces() uses it.
     force_provider: Option<std::sync::Arc<dyn ForceProvider>>,
+    /// Optional neighbor list for efficient force computation
+    neighbor_list: Option<NeighborList>,
 }
 
 impl System {
@@ -76,6 +79,7 @@ impl System {
             external_temperature: None,
             simulated_degrees_of_freedom: DegreesOfFreedom::Particles,
             force_provider: None,
+            neighbor_list: None,
         }
     }
 
@@ -90,6 +94,47 @@ impl System {
         self.force_provider = None;
     }
 
+
+    /// Set the neighbor list for efficient force computation.
+    /// When set, [`System::forces`] will use this neighbor list instead of
+    /// the O(N²) naive pair iteration.
+    pub fn set_neighbor_list(&mut self, neighbor_list: NeighborList) {
+        self.neighbor_list = Some(neighbor_list);
+    }
+
+    /// Get a mutable reference to the neighbor list if it exists
+    pub fn neighbor_list_mut(&mut self) -> Option<&mut NeighborList> {
+        self.neighbor_list.as_mut()
+    }
+
+    /// Get a reference to the neighbor list if it exists
+    pub fn neighbor_list(&self) -> Option<&NeighborList> {
+        self.neighbor_list.as_ref()
+    }
+
+    /// Clear the neighbor list, reverting to default O(N²) pair iteration.
+    pub fn clear_neighbor_list(&mut self) {
+        self.neighbor_list = None;
+    }
+
+    /// Update the neighbor list if it exists and needs updating.
+    /// This should be called before force computation if using neighbor lists.
+    pub fn update_neighbor_list(&mut self) {
+        if let Some(ref mut neighbor_list) = self.neighbor_list {
+            neighbor_list.update(self);
+        }
+    }
+
+    /// Enable neighbor list with automatic cutoff detection from system potentials.
+    /// This will create a neighbor list with cutoff set to the maximum cutoff
+    /// from all pair potentials in the system.
+    pub fn enable_neighbor_list(&mut self) {
+        if let Some(max_cutoff) = self.maximum_cutoff() {
+            let mut neighbor_list = NeighborList::new(max_cutoff);
+            neighbor_list.update(self);
+            self.neighbor_list = Some(neighbor_list);
+        }
+    }
     /// Add a molecule to the system
     pub fn add_molecule(&mut self, mut molecule: Molecule) {
         for (kind, name) in soa_zip!(molecule.particles_mut(), [mut kind, name]) {

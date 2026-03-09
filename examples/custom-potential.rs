@@ -1,12 +1,12 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Using a custom potential in simulations
-use lumol::energy::{PairInteraction, PairPotential, Potential};
-use lumol::{Particle, Molecule, System, Vector3D};
-use lumol::units;
+use gumol::energy::{PairInteraction, PairPotential, Potential};
+use gumol::{Particle, Molecule, System, Vector3D};
+use gumol::units;
 
-use lumol::sim::{MolecularDynamics, Simulation};
+use gumol::sim::{MolecularDynamics, Simulation};
 
 /// Let's define a new version of the Lennard-Jones potential, using the
 /// alternative form:

@@ -1,18 +1,18 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 #![allow(clippy::cast_lossless)]
 
 //! Molecular dynamics simulation of an Argon crystal melt.
 //!
 //! In this example, we do everything by hand, from the system setup to the
 //! simulation run.
-use lumol::{Particle, Molecule, System, UnitCell, Vector3D};
-use lumol::energy::{LennardJones, PairInteraction};
-use lumol::units;
+use gumol::{Particle, Molecule, System, UnitCell, Vector3D};
+use gumol::energy::{LennardJones, PairInteraction};
+use gumol::units;
 
-use lumol::sim::output::{EnergyOutput, TrajectoryOutput};
-use lumol::sim::{MolecularDynamics, Simulation};
-use lumol::sim::{BoltzmannVelocities, InitVelocities};
+use gumol::sim::output::{EnergyOutput, TrajectoryOutput};
+use gumol::sim::{MolecularDynamics, Simulation};
+use gumol::sim::{BoltzmannVelocities, InitVelocities};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::with_cell(UnitCell::cubic(17.0));

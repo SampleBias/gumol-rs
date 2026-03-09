@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Algorithm to compute physical properties of a System
 
@@ -14,6 +14,7 @@ use crate::{Matrix3, Vector3D};
 use crate::{System, DegreesOfFreedom};
 
 use crate::utils::ThreadLocalVec;
+use crate::sys::NeighborList;
 
 /// The `Compute` trait allow to compute properties of a system, without
 /// modifying this system. The `Output` type is the type of the computed

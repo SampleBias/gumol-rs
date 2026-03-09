@@ -1,15 +1,15 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Monte Carlo simulation of a binary mixture of H20 and CO2.
-use lumol::{Molecule, Particle, TrajectoryBuilder};
-use lumol::read_molecule;
-use lumol::units;
+use gumol::{Molecule, Particle, TrajectoryBuilder};
+use gumol::read_molecule;
+use gumol::units;
 
-use lumol::sim::Simulation;
-use lumol::sim::mc::{MonteCarloBuilder, Rotate, Translate};
+use gumol::sim::Simulation;
+use gumol::sim::mc::{MonteCarloBuilder, Rotate, Translate};
 
-use lumol::input::InteractionsInput;
+use gumol::input::InteractionsInput;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = TrajectoryBuilder::new().open("data/binary.pdb")?

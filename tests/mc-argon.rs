@@ -1,7 +1,7 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
-use lumol::input::Input;
-use lumol::units;
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
+use gumol::input::Input;
+use gumol::units;
 
 use std::path::Path;
 use std::sync::Once;

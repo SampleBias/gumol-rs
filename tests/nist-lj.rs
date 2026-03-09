@@ -1,12 +1,12 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Testing energy of a Lennard-Jones fluid using data from
 //! https://www.nist.gov/mml/csd/chemical-informatics-research-group/lennard-jones-fluid-reference-calculations
 
 #![allow(clippy::float_cmp, clippy::needless_return)]
-use lumol::input::Input;
-use lumol::sys::System;
+use gumol::input::Input;
+use gumol::sys::System;
 
 use std::path::Path;
 use std::sync::Once;
@@ -31,8 +31,8 @@ impl RoundAt for f64 {
 
 mod cutoff_3_lrc {
     use super::*;
-    use lumol::energy::{LennardJones, PairInteraction};
-    use lumol::sys::System;
+    use gumol::energy::{LennardJones, PairInteraction};
+    use gumol::sys::System;
 
     enum PairKind {
         None,
@@ -137,8 +137,8 @@ mod cutoff_3_lrc {
 
 mod cutoff_4_lrc {
     use super::*;
-    use lumol::energy::{LennardJones, PairInteraction};
-    use lumol::sys::System;
+    use gumol::energy::{LennardJones, PairInteraction};
+    use gumol::sys::System;
 
     enum PairKind {
         None,

@@ -1,4 +1,4 @@
-use lumol::energy::{Potential, PairPotential};
+use gumol::energy::{Potential, PairPotential};
 
 #[derive(Clone, Copy)]
 pub struct Mie {

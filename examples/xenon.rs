@@ -1,14 +1,14 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Monte Carlo simulation of a Xenon crystal melt.
-use lumol::energy::{LennardJones, PairInteraction};
-use lumol::{TrajectoryBuilder, UnitCell};
-use lumol::units;
+use gumol::energy::{LennardJones, PairInteraction};
+use gumol::{TrajectoryBuilder, UnitCell};
+use gumol::units;
 
-use lumol::sim::output::TrajectoryOutput;
-use lumol::sim::Simulation;
-use lumol::sim::mc::{MonteCarloBuilder, Translate};
+use gumol::sim::output::TrajectoryOutput;
+use gumol::sim::Simulation;
+use gumol::sim::mc::{MonteCarloBuilder, Translate};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = TrajectoryBuilder::new().open("data/xenon.xyz")?

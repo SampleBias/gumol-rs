@@ -1,7 +1,7 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
-//! Core types and definitions for lumol.
+//! Core types and definitions for gumol.
 
 #![warn(missing_docs, trivial_casts, unused_import_braces, variant_size_differences)]
 #![warn(unused_qualifications, unused_results, rust_2018_idioms)]

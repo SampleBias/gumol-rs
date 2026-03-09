@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Testing physical properties of a sodium chloride crystal
 use std::sync::Once;
@@ -9,8 +9,8 @@ mod utils;
 
 mod wolf {
     use crate::START;
-    use lumol::input::Input;
-    use lumol::units;
+    use gumol::input::Input;
+    use gumol::units;
     use std::path::Path;
 
     #[test]
@@ -59,7 +59,7 @@ mod wolf {
 
 mod ewald {
     use crate::START;
-    use lumol::input::Input;
+    use gumol::input::Input;
     use std::path::Path;
 
     #[test]

@@ -1,9 +1,9 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 use criterion::{Criterion, BatchSize, criterion_group, criterion_main};
 
-use lumol::compute::{MolecularVirial, AtomicVirial, PotentialEnergy, Forces, Compute};
-use lumol::EnergyCache;
+use gumol::compute::{MolecularVirial, AtomicVirial, PotentialEnergy, Forces, Compute};
+use gumol::EnergyCache;
 mod utils;
 
 fn energy_computation(c: &mut Criterion) {

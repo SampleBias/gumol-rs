@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 #![allow(clippy::unreadable_literal, clippy::needless_return)]
 
@@ -9,13 +9,13 @@
 //!
 //! Additionaly, forces are compared on these configuration with LAMMPS
 //! calculations.
-use lumol::consts::K_BOLTZMANN;
-use lumol::energy::{CoulombicPotential, Ewald, PairRestriction, SharedEwald};
-use lumol::energy::{LennardJones, NullPotential, PairInteraction};
-use lumol::sys::{System, UnitCell};
-use lumol::sys::TrajectoryBuilder;
-use lumol::types::Vector3D;
-use lumol::units;
+use gumol::consts::K_BOLTZMANN;
+use gumol::energy::{CoulombicPotential, Ewald, PairRestriction, SharedEwald};
+use gumol::energy::{LennardJones, NullPotential, PairInteraction};
+use gumol::sys::{System, UnitCell};
+use gumol::sys::TrajectoryBuilder;
+use gumol::types::Vector3D;
+use gumol::units;
 
 use std::fs::File;
 use std::io::prelude::*;
@@ -130,7 +130,7 @@ pub fn get_forces(path: &str) -> Vec<Vector3D> {
 
 mod cutoff_9 {
     use super::*;
-    use lumol::consts::K_BOLTZMANN;
+    use gumol::consts::K_BOLTZMANN;
 
     #[test]
     fn nist1() {
@@ -331,7 +331,7 @@ mod cutoff_9 {
 
 mod cutoff_10 {
     use super::*;
-    use lumol::consts::K_BOLTZMANN;
+    use gumol::consts::K_BOLTZMANN;
 
     #[test]
     fn nist1() {

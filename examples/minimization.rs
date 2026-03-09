@@ -1,13 +1,13 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 //! Geometry minization of a molecule of water
-use lumol::energy::Harmonic;
-use lumol::{Particle, Molecule, System, Vector3D};
-use lumol::units;
+use gumol::energy::Harmonic;
+use gumol::{Particle, Molecule, System, Vector3D};
+use gumol::units;
 
-use lumol::sim::{Minimization, Simulation};
-use lumol::sim::min::{SteepestDescent, Tolerance};
+use gumol::sim::{Minimization, Simulation};
+use gumol::sim::min::{SteepestDescent, Tolerance};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::new();

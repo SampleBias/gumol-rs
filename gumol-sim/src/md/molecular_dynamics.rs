@@ -1,5 +1,5 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 
 use crate::propagator::{Propagator, TemperatureStrategy};
 use gumol_core::{System, DegreesOfFreedom};

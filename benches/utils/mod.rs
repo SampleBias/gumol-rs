@@ -1,9 +1,9 @@
-// Lumol, an extensible molecular simulation engine
-// Copyright (C) Lumol's contributors — BSD license
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
 #![allow(dead_code, clippy::needless_return)]
 
-use lumol::{System, TrajectoryBuilder, Vector3D};
-use lumol::input::InteractionsInput;
+use gumol::{System, TrajectoryBuilder, Vector3D};
+use gumol::input::InteractionsInput;
 use std::path::Path;
 
 use rand::{SeedableRng, Rng};
