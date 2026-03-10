@@ -20,6 +20,9 @@
 //! - [`WaterRadiolysis`], [`RadicalInventory`], [`RadicalKinetics`] --
 //!   G-value-based radical generation, spatial tracking, and SOD-catalyzed
 //!   scavenging kinetics.
+//! - [`EcSODModel`], [`EcSODPopulation`] -- Domain-level coarse-grained
+//!   EC-SOD (SOD3) model with CG force field, active-site damage tracking,
+//!   spatially-resolved protection metrics, and dose reduction estimation.
 
 mod pka;
 pub use self::pka::PKAInjection;
@@ -45,4 +48,10 @@ pub mod radicals;
 pub use self::radicals::{
     RadicalSpecies, LocalizedRadical, RadicalInventory,
     WaterRadiolysis, RadicalKinetics,
+};
+
+pub mod ecsod;
+pub use self::ecsod::{
+    SODBeadType, EcSODModel, EcSODInstance, EcSODPopulation,
+    DamageState, ProtectionReport,
 };

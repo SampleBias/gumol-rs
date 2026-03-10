@@ -27,7 +27,7 @@ GPU acceleration and radiation-specific algorithms. The engine is designed to:
 - **Radiation Track Modeling**: Bethe-Bloch energy deposition, particle types (proton, alpha, heavy ion, gamma, electron), angular straggling
 - **Space Radiation Environments**: Pre-built GCR, SPE, trapped belt, and Mars surface models with dose-rate estimation and stochastic event sampling
 - **Water Radiolysis & Radical Kinetics**: G-value radical generation with LET-dependent yields, SOD-catalyzed superoxide scavenging via Michaelis-Menten kinetics
-- **EC-SOD Library**: Coarse-grained models for superoxide dismutase simulation (planned)
+- **EC-SOD CG Library**: Domain-level coarse-grained EC-SOD model with 7-bead monomers, tetramer assembly, active-site damage tracking, spatially-resolved protection metrics, and dose reduction factor estimation
 - **Flexible Simulation**: Molecular dynamics (NVE, NVT, NPT), Monte Carlo, energy minimization
 
 ## Hardware Requirements
@@ -55,6 +55,7 @@ The Gumol engine uses an adaptive computation strategy:
   - `radiation/track` -- Radiation particle types, Bethe-Bloch track generation
   - `radiation/environment` -- Space radiation environments (GCR, SPE, trapped belt, Mars)
   - `radiation/radicals` -- Water radiolysis, radical inventory, SOD kinetics
+  - `radiation/ecsod` -- EC-SOD CG model, damage tracking, protection metrics
 - `gumol-input`: TOML-based input system for simulations
 - `gumol-gpu`: CUDA kernels (NVRTC), GPU memory management, hardware profiles
 
@@ -157,7 +158,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Project Status
 
-**Current Phase**: Radiation environment modeling (Version 0.1.0)
+**Current Phase**: Pre-optimization (Version 0.1.0)
 
 **Recent Bug Fixes**: The codebase has been comprehensively fixed for SIGFPE (Floating Point Exception) errors caused by division-by-zero edge cases. See [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md) for complete details.
 
@@ -168,7 +169,7 @@ Roadmap:
 - [x] GPU kernel infrastructure (cudarc/NVRTC, GpuAccelerator, GpuProfile, GpuForceProvider)
 - [x] Radiation cascade simulation (PKA injection, electronic stopping, adaptive timestep, Wigner-Seitz damage analysis)
 - [x] Radiation track & environment models (Bethe-Bloch tracks, space radiation environments, water radiolysis, radical kinetics with SOD scavenging)
-- [ ] EC-SOD coarse-grained library
+- [x] EC-SOD coarse-grained library (domain-level CG model, CG force field, damage tracking, protection metrics, dose reduction factor)
 - [ ] Performance optimization and benchmarking
 
 ## Contributing
