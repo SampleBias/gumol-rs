@@ -38,6 +38,7 @@ pub mod output;
 pub mod md;
 pub mod mc;
 pub mod min;
+pub mod radiation;
 
 mod simulations;
 pub use self::mc::MonteCarlo;
