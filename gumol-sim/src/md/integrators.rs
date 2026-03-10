@@ -258,7 +258,11 @@ impl Integrator for BerendsenBarostat {
         for (velocity, &mass, acceleration, force) in soa_zip!(
             system.particles_mut(), [mut velocity, mass], &mut self.accelerations, &forces
         ) {
-            *acceleration = force / mass;
+            if mass > 0.0 {
+                *acceleration = force / mass;
+            } else {
+                *acceleration = Vector3D::zero();
+            }
             *velocity += 0.5 * dt * acceleration;
         }
     }
@@ -350,7 +354,11 @@ impl Integrator for AnisoBerendsenBarostat {
         for (velocity, &mass, acceleration, force) in soa_zip!(
             system.particles_mut(), [mut velocity, mass], &mut self.accelerations, &forces
         ) {
-            *acceleration = force / mass;
+            if mass > 0.0 {
+                *acceleration = force / mass;
+            } else {
+                *acceleration = Vector3D::zero();
+            }
             *velocity += 0.5 * dt * acceleration;
         }
     }

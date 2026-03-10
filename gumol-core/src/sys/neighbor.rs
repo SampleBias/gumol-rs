@@ -204,24 +204,35 @@ impl NeighborList {
         }
     }
 
-    /// Resize internal arrays for a new number of particles
+    /// Resize internal arrays for a new number of particles.
+    /// Cell dimensions are computed from the actual UnitCell in `rebuild()`.
     fn resize(&mut self, natoms: usize) {
         self.natoms = natoms;
         self.next.resize(natoms, -1);
         self.particle_cell.resize(natoms, [0, 0, 0]);
+    }
 
-        // Calculate number of cells needed
-        let natoms = natoms as f64;
-        let volume = natoms.powf(2.0 / 3.0) * 4.0; // Approximate volume per atom in Å³
-        let n_cells_per_dim = (volume / self.cell_size.powi(3)).cbrt().ceil() as usize;
+    /// Compute cell grid dimensions from the actual unit cell geometry.
+    fn resize_cells(&mut self, cell: &UnitCell) {
+        if cell.is_infinite() {
+            // For infinite cells, use a single cell (degrades to O(N²) but
+            // at least doesn't crash). Neighbor list is not useful here.
+            self.ncells = [1, 1, 1];
+        } else {
+            let lengths = cell.lengths();
+            self.ncells = [
+                (lengths[0] / self.cell_size).floor().max(1.0) as usize,
+                (lengths[1] / self.cell_size).floor().max(1.0) as usize,
+                (lengths[2] / self.cell_size).floor().max(1.0) as usize,
+            ];
+        }
 
-        self.ncells = [n_cells_per_dim.max(1), n_cells_per_dim.max(1), n_cells_per_dim.max(1)];
         let ncells_total = self.ncells[0] * self.ncells[1] * self.ncells[2];
         self.head.resize(ncells_total, -1);
 
         trace!(
-            "Neighbor list resized: {} atoms, cell_size={:.2}, {} cells ({}×{}×{})",
-            natoms, self.cell_size, ncells_total, self.ncells[0], self.ncells[1], self.ncells[2]
+            "Neighbor list cells: cell_size={:.2}, {} cells ({}×{}×{})",
+            self.cell_size, ncells_total, self.ncells[0], self.ncells[1], self.ncells[2]
         );
     }
 
@@ -230,6 +241,9 @@ impl NeighborList {
     where
         T: NeighborListSource,
     {
+        // Recompute cell grid from actual unit cell dimensions
+        self.resize_cells(system.cell());
+
         // Reset cell heads
         for head in &mut self.head {
             *head = -1;

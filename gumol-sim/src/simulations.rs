@@ -84,9 +84,17 @@ impl Simulation {
 
         system.check();
         self.setup(system);
+
+        // Build the neighbor list before the first step if enabled
+        system.update_neighbor_list();
+
         for i in 0..nsteps {
             self.propagator.propagate(system);
             system.step += 1;
+
+            // Update neighbor list if one is configured
+            system.update_neighbor_list();
+
             for output in &mut self.outputs {
                 output.write(system);
             }

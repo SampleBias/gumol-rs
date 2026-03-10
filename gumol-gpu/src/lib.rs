@@ -274,7 +274,56 @@ impl GpuForceProvider {
 impl gumol_core::ForceProvider for GpuForceProvider {
     fn forces(&self, system: &System) -> Vec<Vector3D> {
         match self.accelerator.compute_pair_forces(system) {
-            Ok(Some(forces)) => forces,
+            Ok(Some(mut forces)) => {
+                // GPU only computed pair forces. We must add bonded, angle,
+                // dihedral, Coulomb, and global contributions on CPU.
+                for molecule in system.molecules() {
+                    for bond in molecule.bonds() {
+                        let (i, j) = (bond.i(), bond.j());
+                        let d = system.nearest_image(i, j);
+                        let dn = d.normalized();
+                        let r = d.norm();
+                        if let Some(potential) = system.bond_potential(i, j) {
+                            let force = potential.force(r) * dn;
+                            forces[i] += force;
+                            forces[j] -= force;
+                        }
+                    }
+
+                    for angle in molecule.angles() {
+                        let (i, j, k) = (angle.i(), angle.j(), angle.k());
+                        let (theta, d1, d2, d3) = system.angle_and_derivatives(i, j, k);
+                        if let Some(potential) = system.angle_potential(i, j, k) {
+                            let force = potential.force(theta);
+                            forces[i] += force * d1;
+                            forces[j] += force * d2;
+                            forces[k] += force * d3;
+                        }
+                    }
+
+                    for dihedral in molecule.dihedrals() {
+                        let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                        let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                        if let Some(potential) = system.dihedral_potential(i, j, k, m) {
+                            let force = potential.force(phi);
+                            forces[i] += force * d1;
+                            forces[j] += force * d2;
+                            forces[k] += force * d3;
+                            forces[m] += force * d4;
+                        }
+                    }
+                }
+
+                if let Some(coulomb) = system.coulomb_potential() {
+                    coulomb.forces(system, &mut forces);
+                }
+
+                for global in system.global_potentials() {
+                    global.forces(system, &mut forces);
+                }
+
+                forces
+            }
             _ => Forces.compute(system),
         }
     }
