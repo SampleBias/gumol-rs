@@ -248,6 +248,7 @@ mod functions;
 pub use self::functions::{BornMayerHuggins, Buckingham, Gaussian, Morse, Torsion};
 pub use self::functions::{CosineHarmonic, Harmonic, LennardJones, NullPotential};
 pub use self::functions::Mie;
+pub use self::functions::{ZBL, PotentialSpline};
 
 mod computations;
 pub use self::computations::{Computation, TableComputation};

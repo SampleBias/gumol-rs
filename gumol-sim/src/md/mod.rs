@@ -60,12 +60,18 @@ pub use self::integrators::LeapFrog;
 pub use self::integrators::VelocityVerlet;
 pub use self::integrators::Verlet;
 
+mod adaptive_timestep;
+pub use self::adaptive_timestep::AdaptiveTimestep;
+
 mod controls;
 pub use self::controls::Control;
 
 pub use self::controls::RemoveRotation;
 pub use self::controls::RemoveTranslation;
 pub use self::controls::Rewrap;
+
+mod electronic_stopping;
+pub use self::electronic_stopping::ElectronicStopping;
 
 mod thermostats;
 pub use self::thermostats::Thermostat;

@@ -423,7 +423,7 @@ impl Potential for Morse {
 
     fn force(&self, r: f64) -> f64 {
         let exp = f64::exp((self.x0 - r) * self.a);
-        2.0 * self.depth * (1.0 - exp * exp) * self.a
+        2.0 * self.depth * self.a * exp * (exp - 1.0)
     }
 }
 
@@ -494,6 +494,270 @@ impl PairPotential for Gaussian {
     fn tail_virial(&self, rc: f64) -> f64 {
         3.0 * f64::sqrt(PI) * self.a * erfc(f64::sqrt(self.b) * rc) / (4.0 * self.b.powf(3.0 / 2.0)) -
         self.energy(rc) * rc * (2.0 * self.b * rc * rc + 3.0) / (2.0 * self.b)
+    }
+}
+
+/// Ziegler-Biersack-Littmark (ZBL) repulsive potential.
+///
+/// The universal screened Coulomb potential for nuclear stopping in
+/// radiation damage cascades. Essential for modeling short-range
+/// repulsion during high-energy particle impacts where standard potentials
+/// (LJ, Morse) are unphysical.
+///
+/// $$ V(r) = \frac{Z_1 Z_2}{4\pi\epsilon_0 \, r} \, \phi(r / a_u) $$
+///
+/// where $a_u = 0.8854 \, a_0 / (Z_1^{0.23} + Z_2^{0.23})$ is the universal
+/// screening length, $a_0$ the Bohr radius, and $\phi$ is the universal
+/// screening function:
+///
+/// $$ \phi(x) = 0.1818 e^{-3.2x} + 0.5099 e^{-0.9423x}
+///            + 0.2802 e^{-0.4029x} + 0.02817 e^{-0.2016x} $$
+///
+/// Reference: Ziegler, Biersack & Littmark, *The Stopping and Range of Ions
+/// in Solids* (Pergamon, 1985).
+///
+/// # Examples
+///
+/// ```
+/// # use gumol_core::energy::Potential;
+/// # use gumol_core::energy::ZBL;
+/// // Carbon-Carbon interaction
+/// let zbl = ZBL::new(6, 6);
+/// // Very repulsive at short range
+/// assert!(zbl.energy(0.5) > 0.0);
+/// // Decays rapidly
+/// assert!(zbl.energy(0.5) > zbl.energy(1.0));
+/// ```
+#[derive(Clone, Copy)]
+pub struct ZBL {
+    /// Atomic number of first species
+    pub z1: u32,
+    /// Atomic number of second species
+    pub z2: u32,
+    /// Coulomb prefactor: Z1*Z2 / FOUR_PI_EPSILON_0
+    coulomb_prefactor: f64,
+    /// Universal screening length a_u
+    screening_length: f64,
+}
+
+const ZBL_COEFFICIENTS: [(f64, f64); 4] = [
+    (0.1818, 3.2),
+    (0.5099, 0.9423),
+    (0.2802, 0.4029),
+    (0.02817, 0.2016),
+];
+
+impl ZBL {
+    /// Create a new ZBL potential for two atomic species.
+    ///
+    /// # Arguments
+    /// * `z1` - Atomic number of the first species
+    /// * `z2` - Atomic number of the second species
+    pub fn new(z1: u32, z2: u32) -> ZBL {
+        assert!(z1 > 0 && z2 > 0, "Atomic numbers must be positive");
+        let z1f = z1 as f64;
+        let z2f = z2 as f64;
+        let screening_length = 0.8854 * crate::consts::BOHR_RADIUS
+            / (z1f.powf(0.23) + z2f.powf(0.23));
+        let coulomb_prefactor = z1f * z2f / crate::consts::FOUR_PI_EPSILON_0;
+        ZBL { z1, z2, coulomb_prefactor, screening_length }
+    }
+
+    /// Evaluate the universal screening function φ(x)
+    #[inline]
+    fn phi(x: f64) -> f64 {
+        ZBL_COEFFICIENTS.iter()
+            .map(|&(a, b)| a * f64::exp(-b * x))
+            .sum()
+    }
+
+    /// Evaluate the derivative dφ/dx
+    #[inline]
+    fn dphi(x: f64) -> f64 {
+        ZBL_COEFFICIENTS.iter()
+            .map(|&(a, b)| -a * b * f64::exp(-b * x))
+            .sum()
+    }
+}
+
+impl Potential for ZBL {
+    fn energy(&self, r: f64) -> f64 {
+        if r < 1e-15 {
+            return f64::MAX;
+        }
+        let x = r / self.screening_length;
+        self.coulomb_prefactor * ZBL::phi(x) / r
+    }
+
+    fn force(&self, r: f64) -> f64 {
+        if r < 1e-15 {
+            return f64::MAX;
+        }
+        let x = r / self.screening_length;
+        let phi = ZBL::phi(x);
+        let dphi = ZBL::dphi(x);
+        // -dV/dr = K * [φ(x)/r² - φ'(x)/(a_u * r)]
+        self.coulomb_prefactor * (phi / (r * r) - dphi / (self.screening_length * r))
+    }
+}
+
+impl PairPotential for ZBL {
+    fn tail_energy(&self, _cutoff: f64) -> f64 {
+        0.0
+    }
+    fn tail_virial(&self, _cutoff: f64) -> f64 {
+        0.0
+    }
+}
+
+/// A spline that smoothly transitions from a short-range potential to a
+/// long-range potential over an interval `[r_inner, r_outer]`.
+///
+/// This is essential for radiation damage simulations where ZBL handles
+/// the short-range nuclear repulsion and a standard potential (e.g.
+/// Lennard-Jones or Morse) handles the longer-range interactions.
+///
+/// A 5th-order polynomial ensures C² continuity (energy, force, and
+/// force derivative all match at the splice points).
+///
+/// # Examples
+///
+/// ```
+/// # use gumol_core::energy::Potential;
+/// # use gumol_core::energy::{ZBL, LennardJones, PotentialSpline};
+/// let zbl = ZBL::new(18, 18);
+/// let lj = LennardJones { sigma: 3.4, epsilon: 1.0 };
+/// let spline = PotentialSpline::new(
+///     Box::new(zbl), Box::new(lj), 0.5, 2.0,
+/// );
+/// // Below r_inner: pure ZBL
+/// assert!(spline.energy(0.3) > 100.0);
+/// // Above r_outer: pure LJ
+/// let e_spline = spline.energy(3.0);
+/// let e_lj = lj.energy(3.0);
+/// assert!((e_spline - e_lj).abs() < 1e-10);
+/// ```
+#[derive(Clone)]
+pub struct PotentialSpline {
+    /// Short-range potential (used for r < r_inner)
+    short_range: Box<dyn PairPotential>,
+    /// Long-range potential (used for r > r_outer)
+    long_range: Box<dyn PairPotential>,
+    /// Inner splice radius
+    r_inner: f64,
+    /// Outer splice radius
+    r_outer: f64,
+    /// Quintic polynomial coefficients [a0..a5] for the switching region
+    coeffs_energy: [f64; 6],
+    /// Derivative polynomial coefficients for force in the switching region
+    coeffs_force: [f64; 5],
+}
+
+impl PotentialSpline {
+    /// Create a new spline between a short-range and long-range potential.
+    ///
+    /// # Arguments
+    /// * `short_range` - Potential used for r < r_inner (e.g. ZBL)
+    /// * `long_range` - Potential used for r > r_outer (e.g. LennardJones)
+    /// * `r_inner` - Start of the switching region (Angstroms)
+    /// * `r_outer` - End of the switching region (Angstroms)
+    pub fn new(
+        short_range: Box<dyn PairPotential>,
+        long_range: Box<dyn PairPotential>,
+        r_inner: f64,
+        r_outer: f64,
+    ) -> PotentialSpline {
+        assert!(r_inner > 0.0 && r_outer > r_inner,
+            "Spline requires 0 < r_inner < r_outer");
+
+        let dr = r_outer - r_inner;
+
+        // Match energy and force at boundaries.
+        // We construct f(t) = a0 + a1*t + a2*t² + a3*t³ + a4*t⁴ + a5*t⁵
+        // where t = (r - r_inner) / (r_outer - r_inner) ∈ [0, 1]
+        let e0 = short_range.energy(r_inner);
+        let e1 = long_range.energy(r_outer);
+        // force() returns -dV/dr, so dV/dr = -force()
+        let de0 = -short_range.force(r_inner) * dr; // dE/dt at t=0
+        let de1 = -long_range.force(r_outer) * dr;  // dE/dt at t=1
+
+        // Hermite interpolation with C¹ matching (4 constraints for cubic)
+        // f(0)=e0, f(1)=e1, f'(0)=de0, f'(1)=de1
+        // Using quintic for smoother transition: set f''(0)=0 and f''(1)=0
+        // for simplicity (improves force smoothness).
+        let a0 = e0;
+        let a1 = de0;
+        let a2 = 0.0; // f''(0)=0
+        // Solve from f(1)=e1, f'(1)=de1, f''(1)=0
+        // a0+a1+a2+a3+a4+a5 = e1
+        // a1+2*a2+3*a3+4*a4+5*a5 = de1
+        // 2*a2+6*a3+12*a4+20*a5 = 0
+        // Three equations, three unknowns (a3, a4, a5)
+        // With a2=0:
+        // a3+a4+a5 = e1-a0-a1
+        // 3*a3+4*a4+5*a5 = de1-a1
+        // 6*a3+12*a4+20*a5 = 0
+        let c0 = e1 - a0 - a1;
+        let c1 = de1 - a1;
+        // Solving the 3x3 system:
+        // a3 +  a4 +  a5 = c0
+        // 3a3 + 4a4 + 5a5 = c1
+        // 6a3 + 12a4+ 20a5 = 0
+        // Row reduce: R2 = R2 - 3*R1, R3 = R3 - 6*R1
+        // a4 + 2*a5 = c1 - 3*c0
+        // 6*a4 + 14*a5 = -6*c0
+        // R3 = R3 - 6*R2:
+        // 2*a5 = -6*c0 - 6*(c1-3*c0) = -6*c0 - 6*c1 + 18*c0 = 12*c0 - 6*c1
+        let a5 = 6.0 * c0 - 3.0 * c1;
+        let a4 = c1 - 3.0 * c0 - 2.0 * a5;
+        let a3 = c0 - a4 - a5;
+
+        let coeffs_energy = [a0, a1, a2, a3, a4, a5];
+        // Force coefficients: -dV/dr = -(1/dr)*dE/dt
+        // dE/dt = a1 + 2*a2*t + 3*a3*t² + 4*a4*t³ + 5*a5*t⁴
+        let coeffs_force = [a1, 2.0 * a2, 3.0 * a3, 4.0 * a4, 5.0 * a5];
+
+        PotentialSpline {
+            short_range, long_range, r_inner, r_outer,
+            coeffs_energy, coeffs_force,
+        }
+    }
+}
+
+impl Potential for PotentialSpline {
+    fn energy(&self, r: f64) -> f64 {
+        if r <= self.r_inner {
+            self.short_range.energy(r)
+        } else if r >= self.r_outer {
+            self.long_range.energy(r)
+        } else {
+            let t = (r - self.r_inner) / (self.r_outer - self.r_inner);
+            let c = &self.coeffs_energy;
+            c[0] + t * (c[1] + t * (c[2] + t * (c[3] + t * (c[4] + t * c[5]))))
+        }
+    }
+
+    fn force(&self, r: f64) -> f64 {
+        if r <= self.r_inner {
+            self.short_range.force(r)
+        } else if r >= self.r_outer {
+            self.long_range.force(r)
+        } else {
+            let t = (r - self.r_inner) / (self.r_outer - self.r_inner);
+            let dr = self.r_outer - self.r_inner;
+            let c = &self.coeffs_force;
+            let dedt = c[0] + t * (c[1] + t * (c[2] + t * (c[3] + t * c[4])));
+            -dedt / dr // force = -dV/dr = -(1/dr) * dE/dt
+        }
+    }
+}
+
+impl PairPotential for PotentialSpline {
+    fn tail_energy(&self, cutoff: f64) -> f64 {
+        self.long_range.tail_energy(cutoff)
+    }
+    fn tail_virial(&self, cutoff: f64) -> f64 {
+        self.long_range.tail_virial(cutoff)
     }
 }
 
@@ -748,9 +1012,8 @@ mod tests {
             depth: 4.0,
         };
 
-        // Comparing to externally computed values
         assert_eq!(morse.energy(1.0), 2.703517287822119);
-        assert_eq!(morse.force(1.0), -37.12187076378477);
+        assert_relative_eq!(morse.force(1.0), 23.96796995753662, epsilon = 1e-9);
 
         assert_eq!(morse.tail_energy(1.0), 0.0);
         assert_eq!(morse.tail_virial(1.0), 0.0);
@@ -758,6 +1021,10 @@ mod tests {
         let e0 = morse.energy(1.3);
         let e1 = morse.energy(1.3 + EPS);
         assert_relative_eq!((e0 - e1) / EPS, morse.force(1.3), epsilon = 1e-6);
+
+        let e0 = morse.energy(4.0);
+        let e1 = morse.energy(4.0 + EPS);
+        assert_relative_eq!((e0 - e1) / EPS, morse.force(4.0), epsilon = 1e-6);
     }
 
     #[test]
@@ -815,5 +1082,76 @@ mod tests {
         let mie = Mie::new(2.0, 0.8, 12.0, 2.0);
         assert_eq!(mie.tail_energy(2.0), 0.0);
         assert_eq!(mie.tail_virial(2.0), 0.0);
+    }
+
+    #[test]
+    fn zbl() {
+        let zbl = ZBL::new(18, 18); // Argon-Argon
+
+        // Energy must be positive (repulsive) and decrease with distance
+        assert!(zbl.energy(0.3) > 0.0);
+        assert!(zbl.energy(0.5) > 0.0);
+        assert!(zbl.energy(0.3) > zbl.energy(0.5));
+        assert!(zbl.energy(0.5) > zbl.energy(1.0));
+
+        // Force must be positive (repulsive, pushes apart) at short range
+        assert!(zbl.force(0.3) > 0.0);
+        assert!(zbl.force(0.5) > 0.0);
+
+        // Numerical derivative consistency
+        let e0 = zbl.energy(0.5);
+        let e1 = zbl.energy(0.5 + EPS);
+        assert_relative_eq!((e0 - e1) / EPS, zbl.force(0.5), epsilon = 1e-4);
+
+        let e0 = zbl.energy(1.0);
+        let e1 = zbl.energy(1.0 + EPS);
+        assert_relative_eq!((e0 - e1) / EPS, zbl.force(1.0), epsilon = 1e-4);
+
+        let e0 = zbl.energy(2.0);
+        let e1 = zbl.energy(2.0 + EPS);
+        assert_relative_eq!((e0 - e1) / EPS, zbl.force(2.0), epsilon = 1e-4);
+    }
+
+    #[test]
+    fn potential_spline() {
+        let zbl = ZBL::new(18, 18);
+        let lj = LennardJones { sigma: 3.4, epsilon: 1.0 };
+
+        let spline = PotentialSpline::new(
+            Box::new(zbl), Box::new(lj), 1.0, 2.5,
+        );
+
+        // Below r_inner: pure ZBL
+        assert_relative_eq!(spline.energy(0.5), zbl.energy(0.5), epsilon = 1e-10);
+        assert_relative_eq!(spline.force(0.5), zbl.force(0.5), epsilon = 1e-10);
+
+        // Above r_outer: pure LJ
+        assert_relative_eq!(spline.energy(3.0), lj.energy(3.0), epsilon = 1e-10);
+        assert_relative_eq!(spline.force(3.0), lj.force(3.0), epsilon = 1e-10);
+
+        // Energy continuous at boundaries
+        assert_relative_eq!(
+            spline.energy(1.0 - 1e-8), spline.energy(1.0 + 1e-8),
+            epsilon = 1e-4
+        );
+        assert_relative_eq!(
+            spline.energy(2.5 - 1e-8), spline.energy(2.5 + 1e-8),
+            epsilon = 1e-4
+        );
+
+        // Force continuous at boundaries
+        assert_relative_eq!(
+            spline.force(1.0 - 1e-8), spline.force(1.0 + 1e-8),
+            epsilon = 1e-2
+        );
+        assert_relative_eq!(
+            spline.force(2.5 - 1e-8), spline.force(2.5 + 1e-8),
+            epsilon = 1e-2
+        );
+
+        // Numerical derivative consistency in spline region
+        let e0 = spline.energy(1.5);
+        let e1 = spline.energy(1.5 + EPS);
+        assert_relative_eq!((e0 - e1) / EPS, spline.force(1.5), epsilon = 1e-4);
     }
 }

@@ -38,7 +38,7 @@ use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;
 
-use crate::System;
+use gumol_core::System;
 
 /// PDB trajectory output with radiation-specific metadata.
 ///
@@ -220,7 +220,7 @@ impl PDBOutput {
         // Write HEADER (6 arguments)
         writeln!(
             self.file,
-            "HEADER    {:4} {:>8} {:>8} {:>4} {:>4} {:>4} {:>4}",
+            "HEADER    {:4} {:>8} {:>8} {:>4} {:>4} {:>4}",
             "RADIATION",
             system.step,
             "",
@@ -352,7 +352,7 @@ impl PDBOutput {
         &mut self,
         system: &System,
         index: usize,
-        forces: Option<&Vec<crate::Vector3D>>,
+        forces: Option<&Vec<gumol_core::Vector3D>>,
         energies: Option<f64>,
     ) -> Result<(), std::io::Error> {
         let particles = system.particles();
@@ -423,7 +423,7 @@ impl PDBOutput {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Particle, Molecule, UnitCell, Vector3D};
+    use gumol_core::{Particle, Molecule, UnitCell, Vector3D};
 
     fn create_test_system() -> System {
         let mut system = System::new();
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn test_pdb_output_creation() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
 
         output.set_simulation_type("test");
@@ -462,10 +462,10 @@ mod tests {
 
     #[test]
     fn test_pdb_output_multiple_frames() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
 
-        let system = create_test_system();
+        let mut system = create_test_system();
 
         // Write multiple frames
         for i in 0..5 {
@@ -485,7 +485,7 @@ mod tests {
 
     #[test]
     fn test_damaged_atoms() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
 
         let system = create_test_system();
@@ -502,7 +502,7 @@ mod tests {
 
     #[test]
     fn test_force_tracking() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
         output.set_include_forces(true);
 
@@ -516,7 +516,7 @@ mod tests {
 
     #[test]
     fn test_no_forces() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
         output.set_include_forces(false);
 
@@ -530,7 +530,7 @@ mod tests {
 
     #[test]
     fn test_clear_damaged_atoms() {
-        let temp_file = tempfile::NamedTempFile::new(".pdb").unwrap();
+        let temp_file = tempfile::NamedTempFile::new().unwrap();
         let mut output = PDBOutput::new(temp_file.path()).unwrap();
 
         let system = create_test_system();
