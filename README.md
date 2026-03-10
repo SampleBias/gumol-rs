@@ -1,4 +1,4 @@
-cd gumth# Gumol - GPU-Accelerated Radiation Simulation Engine
+# Gumol - GPU-Accelerated Radiation Simulation Engine
 
 Gumol is a GPU-accelerated molecular simulation engine designed for studying
 the effects of ionizing radiation on biological systems, with particular focus
@@ -31,6 +31,7 @@ GPU acceleration and radiation-specific algorithms. The engine is designed to:
 
 - **GPU**: NVIDIA GPU with CUDA support (GTX 1050 / Pascal 6.1 or newer)
   - GTX 1050: Supported, optimized profile available
+  - GTX 1650 / Turing: Supported; use `GpuProfile::rtx_3050_ti()` (same Turing 7.5 architecture)
   - RTX 3050 Ti / Turing: Recommended for larger systems
 - **CUDA**: Toolkit 11.0 or higher
 - **CPU**: Multi-core processor for parallel CPU computation
@@ -89,7 +90,7 @@ use gumol_gpu::{GpuAccelerator, GpuProfile, GpuForceProvider};
 // GTX 1050 (Pascal) - default for older GPUs
 let profile = GpuProfile::gtx_1050();
 
-// RTX 3050 Ti (Turing) - when you upgrade
+// GTX 1650 / RTX 3050 Ti (Turing) - for Turing architecture GPUs
 let profile = GpuProfile::rtx_3050_ti();
 
 // Custom profile for your GPU
