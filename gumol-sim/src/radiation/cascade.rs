@@ -19,7 +19,6 @@ use log::info;
 use crate::md::{
     AdaptiveTimestep, Control, ElectronicStopping, Integrator, MolecularDynamics,
 };
-use crate::propagator::Propagator;
 use crate::Simulation;
 use crate::output::Output;
 
@@ -117,10 +116,13 @@ pub struct CascadeReport {
     pub damage: DamageReport,
     /// Total steps executed
     pub total_steps: usize,
-    /// Steps in each phase
+    /// Steps spent in equilibration
     pub equilibration_steps: usize,
+    /// Steps spent in ballistic phase
     pub ballistic_steps: usize,
+    /// Steps spent in thermal spike phase
     pub thermal_spike_steps: usize,
+    /// Steps spent in relaxation phase
     pub relaxation_steps: usize,
     /// Maximum temperature reached (K)
     pub peak_temperature: f64,
@@ -202,7 +204,7 @@ impl CascadeSimulation {
         self.phase = CascadePhase::Equilibration;
         if self.config.equilibration_steps > 0 {
             info!("Cascade: Equilibration phase ({} steps)", self.config.equilibration_steps);
-            let mut md = MolecularDynamics::new(self.config.dt_max_relaxation);
+            let md = MolecularDynamics::new(self.config.dt_max_relaxation);
             let mut sim = Simulation::new(Box::new(md));
             sim.run(system, self.config.equilibration_steps);
         }

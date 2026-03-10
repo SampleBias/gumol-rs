@@ -78,7 +78,7 @@ impl PKAInjection {
     /// Uses E_k = 0.5 * m * v², so v = sqrt(2 * E_k / m).
     /// Energy is converted from eV to internal units (amu·Å²/fs²).
     fn compute_speed(&self, mass: f64) -> f64 {
-        let energy_internal = self.energy_ev * eV_to_internal();
+        let energy_internal = self.energy_ev * ev_to_internal();
         (2.0 * energy_internal / mass).sqrt()
     }
 
@@ -166,7 +166,7 @@ mod tests {
 
         let v = system.particles().velocity[0];
         let ke_internal = 0.5 * mass_si * v.norm2();
-        let ke_ev = ke_internal / eV_to_internal();
+        let ke_ev = ke_internal / ev_to_internal();
 
         assert_relative_eq!(ke_ev, energy_ev, epsilon = 1e-6);
     }
