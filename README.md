@@ -1,3 +1,15 @@
+```
+                        _   .-')                           
+                       ( '.( OO )_                         
+  ,----.    ,--. ,--.   ,--.   ,--.).-'),-----.  ,--.      
+ '  .-./-') |  | |  |   |   `.'   |( OO'  .-.  ' |  |.-')  
+ |  |_( O- )|  | | .-') |         |/   |  | |  | |  | OO ) 
+ |  | .--, \|  |_|( OO )|  |'.'|  |\_) |  |\|  | |  |`-' | 
+(|  | '. (_/|  | | `-' /|  |   |  |  \ |  | |  |(|  '---.' 
+ |  '--'  |('  '-'(_.-' |  |   |  |   `'  '-'  ' |      |  
+  `------'   `-----'    `--'   `--'     `-----'  `------'  
+```
+
 # Gumol - GPU-Accelerated Radiation Simulation Engine
 
 Gumol is a GPU-accelerated molecular simulation engine designed for studying
