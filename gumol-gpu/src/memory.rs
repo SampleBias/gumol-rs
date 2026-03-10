@@ -109,13 +109,15 @@ impl GpuSystemState {
                 let next_dev = device.htod_sync_copy(&params.next)?;
                 let ncells_total = params.ncells[0] * params.ncells[1] * params.ncells[2];
 
-                // Create cell parameters array: [cell_a, cell_b, cell_c, cell_size, ncells_dim]
+                // Cell parameters: [cell_a, cell_b, cell_c, cell_size, ncells_x, ncells_y, ncells_z]
                 let cell_params: Vec<f64> = vec![
                     cell_lengths[0],
                     cell_lengths[1],
                     cell_lengths[2],
                     params.cell_size,
-                    params.ncells[0] as f64, // Assume cubic cells
+                    params.ncells[0] as f64,
+                    params.ncells[1] as f64,
+                    params.ncells[2] as f64,
                 ];
                 let cell_params_dev = device.htod_sync_copy(&cell_params)?;
 

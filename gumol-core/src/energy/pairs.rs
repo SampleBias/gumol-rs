@@ -170,6 +170,13 @@ impl PairInteraction {
     pub fn lj_params(&self) -> Option<(f64, f64)> {
         self.potential.lj_params()
     }
+
+    /// Get GPU parameter block for the generalized kernel.
+    /// Delegates to the underlying potential's `gpu_params()`, passing
+    /// this interaction's cutoff.
+    pub fn gpu_params(&self) -> Option<[f64; 24]> {
+        self.potential.gpu_params(self.cutoff)
+    }
 }
 
 impl PairInteraction {

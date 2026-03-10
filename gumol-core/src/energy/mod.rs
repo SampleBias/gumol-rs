@@ -166,6 +166,37 @@ pub trait PairPotential: Potential + BoxClonePair {
     fn lj_params(&self) -> Option<(f64, f64)> {
         None
     }
+
+    /// Get ZBL parameters (coulomb_prefactor, screening_length) if this
+    /// potential is ZBL. Returns `None` for non-ZBL potentials.
+    fn zbl_params(&self) -> Option<(f64, f64)> {
+        None
+    }
+
+    /// Get GPU parameter block for the generalized kernel.
+    ///
+    /// Returns a fixed-size array of doubles that encodes the potential type
+    /// and its parameters in a format the GPU kernel understands. Returns
+    /// `None` if this potential cannot be computed on GPU.
+    fn gpu_params(&self, cutoff: f64) -> Option<[f64; 24]> {
+        if let Some((sigma, epsilon)) = self.lj_params() {
+            let mut p = [0.0; 24];
+            p[0] = 0.0; // POT_LJ
+            p[1] = cutoff;
+            p[2] = sigma;
+            p[3] = epsilon;
+            return Some(p);
+        }
+        if let Some((coulomb, screen)) = self.zbl_params() {
+            let mut p = [0.0; 24];
+            p[0] = 1.0; // POT_ZBL
+            p[1] = cutoff;
+            p[2] = coulomb;
+            p[3] = screen;
+            return Some(p);
+        }
+        None
+    }
 }
 impl_box_clone!(PairPotential, BoxClonePair, box_clone_pair);
 

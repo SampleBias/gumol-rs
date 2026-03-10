@@ -11,7 +11,6 @@
 use crate::{Vector3D, UnitCell};
 use crate::System;
 use log::trace;
-use std::collections::HashSet;
 
 /// Neighbor list using cell-linked list algorithm
 ///
@@ -29,10 +28,10 @@ use std::collections::HashSet;
 /// # Example
 ///
 /// ```
-/// use gumol_core::{System, Vector3D};
+/// use gumol_core::System;
 /// use gumol_core::sys::NeighborList;
 ///
-/// let mut system = System::new();
+/// let system = System::new();
 /// // ... add particles to system ...
 ///
 /// let mut neighbor_list = NeighborList::new(10.0); // 10.0 Å cutoff
@@ -86,6 +85,11 @@ pub struct NeighborList {
     /// Pairs currently in the neighbor list
     pairs: Vec<(usize, usize)>,
 
+    /// Per-atom adjacency list: `adjacency[i]` contains ALL neighbors of atom i
+    /// (both j > i and j < i). This enables contention-free parallel force
+    /// computation where each thread handles a single atom.
+    adjacency: Vec<Vec<usize>>,
+
     /// Whether periodic boundary conditions are active
     periodic: [bool; 3],
 }
@@ -132,6 +136,7 @@ impl NeighborList {
             update_frequency,
             max_displacement: 0.0,
             pairs: Vec::new(),
+            adjacency: Vec::new(),
             periodic: [true, true, true],
         }
     }
@@ -292,85 +297,105 @@ impl NeighborList {
         iz * self.ncells[0] * self.ncells[1] + iy * self.ncells[0] + ix
     }
 
-    /// Build neighbor pairs by checking adjacent cells
+    /// Half-shell neighbor cell offsets.
+    ///
+    /// For each cell, we only check 13 of the 26 neighbor cells (plus
+    /// the same cell with i < j). This avoids double-counting without
+    /// needing a HashSet. The 13 offsets cover exactly one half of the
+    /// 3D neighbor stencil:
+    ///   - All 9 cells with dz = +1
+    ///   - 3 cells with dz = 0, dy = +1
+    ///   - 1 cell  with dz = 0, dy = 0, dx = +1
+    const HALF_SHELL_OFFSETS: [(i32, i32, i32); 13] = [
+        // dz = +1: all 9 neighbors in the z+1 layer
+        (-1, -1, 1), (0, -1, 1), (1, -1, 1),
+        (-1,  0, 1), (0,  0, 1), (1,  0, 1),
+        (-1,  1, 1), (0,  1, 1), (1,  1, 1),
+        // dz = 0, dy = +1: 3 neighbors in the y+1 row
+        (-1, 1, 0), (0, 1, 0), (1, 1, 0),
+        // dz = 0, dy = 0, dx = +1: 1 neighbor
+        (1, 0, 0),
+    ];
+
+    /// Build neighbor pairs using half-shell iteration.
+    ///
+    /// For same-cell pairs, use i < j to avoid duplicates.
+    /// For neighbor-cell pairs, the half-shell offsets ensure each cell
+    /// pair is visited exactly once.
     fn build_pairs<T>(&mut self, system: &T)
     where
         T: NeighborListSource,
     {
         self.pairs.clear();
+        self.adjacency.clear();
+        self.adjacency.resize(self.natoms, Vec::new());
         let r2_cut = self.cutoff * self.cutoff;
 
-        // Track which cell pairs we've processed to avoid duplicates
-        let mut processed_pairs = HashSet::new();
-
-        // Iterate over all cells
         for iz in 0..self.ncells[2] {
             for iy in 0..self.ncells[1] {
                 for ix in 0..self.ncells[0] {
-                    let center_cell = [ix as i32, iy as i32, iz as i32];
-                    let center_idx = self.flatten_cell_index(&center_cell);
+                    let center_idx = self.flatten_cell_index(&[ix as i32, iy as i32, iz as i32]);
 
-                    // Check particles in this cell and adjacent cells
-                    for adj_cell in self.adjacent_cells(&center_cell) {
-                        // Create ordered pair to avoid double counting
-                        let pair_key = if center_idx <= adj_cell {
-                            (center_idx, adj_cell)
-                        } else {
-                            (adj_cell, center_idx)
-                        };
+                    // Same-cell pairs
+                    let mut i_particle = self.head[center_idx];
+                    while i_particle >= 0 {
+                        let i = i_particle as usize;
+                        let pos_i = system.position(i);
 
-                        if !processed_pairs.insert(pair_key) {
-                            continue; // Already processed this cell pair
+                        let mut j_particle = self.next[i_particle as usize];
+                        while j_particle >= 0 {
+                            let j = j_particle as usize;
+                            let pos_j = system.position(j);
+                            let r2 = self.distance2(system, pos_i, pos_j);
+                            if r2 < r2_cut {
+                                let (a, b) = if i < j { (i, j) } else { (j, i) };
+                                self.pairs.push((a, b));
+                                self.adjacency[i].push(j);
+                                self.adjacency[j].push(i);
+                            }
+                            j_particle = self.next[j_particle as usize];
+                        }
+                        i_particle = self.next[i_particle as usize];
+                    }
+
+                    // Half-shell neighbor cells
+                    for &(dx, dy, dz) in &Self::HALF_SHELL_OFFSETS {
+                        let nx = ix as i32 + dx;
+                        let ny = iy as i32 + dy;
+                        let nz = iz as i32 + dz;
+
+                        let neighbor_idx = self.flatten_cell_index(&[nx, ny, nz]);
+
+                        // Skip if the offset wraps around to the same cell
+                        // (happens when ncells < 3 in any dimension)
+                        if neighbor_idx == center_idx {
+                            continue;
                         }
 
-                        // Check pairs between particles in center_cell and adj_cell
                         let mut i_particle = self.head[center_idx];
                         while i_particle >= 0 {
                             let i = i_particle as usize;
                             let pos_i = system.position(i);
 
-                            let mut j_particle = self.head[adj_cell];
+                            let mut j_particle = self.head[neighbor_idx];
                             while j_particle >= 0 {
                                 let j = j_particle as usize;
-
-                                if i < j {
-                                    let pos_j = system.position(j);
-                                    let r2 = self.distance2(system, pos_i, pos_j);
-
-                                    if r2 < r2_cut {
-                                        self.pairs.push((i, j));
-                                    }
+                                let pos_j = system.position(j);
+                                let r2 = self.distance2(system, pos_i, pos_j);
+                                if r2 < r2_cut {
+                                    let (a, b) = if i < j { (i, j) } else { (j, i) };
+                                    self.pairs.push((a, b));
+                                    self.adjacency[i].push(j);
+                                    self.adjacency[j].push(i);
                                 }
-
                                 j_particle = self.next[j_particle as usize];
                             }
-
                             i_particle = self.next[i_particle as usize];
                         }
                     }
                 }
             }
         }
-    }
-
-    /// Get indices of adjacent cells (including self)
-    fn adjacent_cells(&self, cell: &[i32; 3]) -> Vec<usize> {
-        let mut adjacent = Vec::with_capacity(27);
-
-        for dz in -1..=1 {
-            for dy in -1..=1 {
-                for dx in -1..=1 {
-                    let nx = cell[0] + dx;
-                    let ny = cell[1] + dy;
-                    let nz = cell[2] + dz;
-
-                    let flat_idx = self.flatten_cell_index(&[nx, ny, nz]);
-                    adjacent.push(flat_idx);
-                }
-            }
-        }
-
-        adjacent
     }
 
     /// Calculate squared distance between two positions with PBC
@@ -406,9 +431,19 @@ impl NeighborList {
         dx * dx + dy * dy + dz * dz
     }
 
-    /// Get iterator over all neighbor pairs
+    /// Get iterator over all neighbor pairs (i < j).
     pub fn pairs(&self) -> impl Iterator<Item = &(usize, usize)> {
         self.pairs.iter()
+    }
+
+    /// Get all neighbors of atom `i` (includes both j > i and j < i).
+    ///
+    /// This enables contention-free parallel force computation: each thread
+    /// handles one atom and computes its total force independently, without
+    /// needing Newton's 3rd law sharing or thread-local storage.
+    #[inline]
+    pub fn neighbors_of(&self, i: usize) -> &[usize] {
+        &self.adjacency[i]
     }
 
     /// Get number of pairs in the neighbor list

@@ -32,30 +32,34 @@ impl Compute for Forces {
     type Output = Vec<Vector3D>;
     fn compute(&self, system: &System) -> Vec<Vector3D> {
         let natoms = system.size();
-        let thread_local_forces = ThreadLocalVec::with_size(natoms);
         let (force_capping_enabled, max_force) = system.force_capping_config();
 
         // Use neighbor list if available, otherwise use naive O(N²) approach
-        if let Some(neighbor_list) = system.neighbor_list() {
-            // O(N) approach using neighbor list
-            let pairs: Vec<(usize, usize)> = neighbor_list.pairs().cloned().collect();
-            pairs.into_par_iter().for_each(|(i, j)| {
-                let path = system.bond_path(i, j);
-                let d = system.nearest_image(i, j);
-                let dn = d.normalized();
-                let r = d.norm();
-                if let Some(potential) = system.pair_potential(i, j) {
-                    let info = potential.restriction().information(path);
-                    if !info.excluded {
-                        let force = info.scaling * potential.force(r) * dn;
-                        let mut forces = thread_local_forces.borrow_mut();
-                        forces[i] += force;
-                        forces[j] -= force;
+        let mut forces = if let Some(neighbor_list) = system.neighbor_list() {
+            // Per-atom parallel iteration: each thread computes the total pair
+            // force on a single atom using the per-atom adjacency list. This
+            // eliminates thread-local storage, the borrow_mut overhead per pair,
+            // and the final reduction step. Each atom writes only to its own
+            // output slot, so there is zero contention.
+            (0..natoms).into_par_iter().map(|i| {
+                let mut force_i = Vector3D::zero();
+                for &j in neighbor_list.neighbors_of(i) {
+                    let path = system.bond_path(i, j);
+                    let d = system.nearest_image(i, j);
+                    let r = d.norm();
+                    if let Some(potential) = system.pair_potential(i, j) {
+                        let info = potential.restriction().information(path);
+                        if !info.excluded {
+                            let dn = d.normalized();
+                            force_i += info.scaling * potential.force(r) * dn;
+                        }
                     }
                 }
-            });
+                force_i
+            }).collect::<Vec<_>>()
         } else {
-            // Original O(N²) approach
+            // Original O(N²) approach with Newton's 3rd law
+            let thread_local_forces = ThreadLocalVec::with_size(natoms);
             (0..natoms).into_par_iter().for_each(|i| {
                 let mut forces = thread_local_forces.borrow_mut();
                 let mut force_i = Vector3D::zero();
@@ -75,12 +79,10 @@ impl Compute for Forces {
                 }
                 forces[i] += force_i;
             });
-        }
-
-        // At this point all the forces are computed, but the results are
-        // scattered across all thread local Vecs, here we gather them.
-        let mut forces = vec![Vector3D::zero(); natoms];
-        thread_local_forces.sum_into(&mut forces);
+            let mut forces = vec![Vector3D::zero(); natoms];
+            thread_local_forces.sum_into(&mut forces);
+            forces
+        };
 
         for molecule in system.molecules() {
             for bond in molecule.bonds() {

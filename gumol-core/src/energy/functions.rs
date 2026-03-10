@@ -608,6 +608,9 @@ impl PairPotential for ZBL {
     fn tail_virial(&self, _cutoff: f64) -> f64 {
         0.0
     }
+    fn zbl_params(&self) -> Option<(f64, f64)> {
+        Some((self.coulomb_prefactor, self.screening_length))
+    }
 }
 
 /// A spline that smoothly transitions from a short-range potential to a
@@ -758,6 +761,28 @@ impl PairPotential for PotentialSpline {
     }
     fn tail_virial(&self, cutoff: f64) -> f64 {
         self.long_range.tail_virial(cutoff)
+    }
+
+    fn gpu_params(&self, cutoff: f64) -> Option<[f64; 24]> {
+        let zbl = self.short_range.zbl_params();
+        let lj = self.long_range.lj_params();
+
+        if let (Some((zbl_coulomb, zbl_screen)), Some((lj_sigma, lj_epsilon))) = (zbl, lj) {
+            let mut p = [0.0; 24];
+            p[0] = 2.0; // POT_SPLINE
+            p[1] = cutoff;
+            p[2] = self.r_inner;
+            p[3] = self.r_outer;
+            p[4] = 1.0 / (self.r_outer - self.r_inner);
+            p[5] = zbl_coulomb;
+            p[6] = zbl_screen;
+            p[7] = lj_sigma;
+            p[8] = lj_epsilon;
+            p[9..15].copy_from_slice(&self.coeffs_energy);
+            p[15..20].copy_from_slice(&self.coeffs_force);
+            return Some(p);
+        }
+        None
     }
 }
 

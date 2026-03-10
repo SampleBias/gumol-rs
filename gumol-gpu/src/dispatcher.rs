@@ -25,6 +25,15 @@ pub struct GpuCompatibility {
     pub reason: Option<String>,
     /// Whether neighbor list should be used (if available)
     pub use_neighbor_list: bool,
+    /// Whether the system uses the generalized (multi-potential) GPU path
+    /// instead of the legacy homogeneous-LJ path.
+    pub use_generalized_kernel: bool,
+    /// Per-atom type indices (type index for each atom)
+    pub atom_types: Vec<i32>,
+    /// Flat GPU parameter table (n_types * n_types * 24 doubles)
+    pub pair_params_table: Vec<f64>,
+    /// Number of distinct atom types
+    pub n_types: usize,
 }
 
 /// Check if a system is compatible with GPU acceleration.
@@ -42,136 +51,131 @@ pub struct GpuCompatibility {
 pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuCompatibility {
     let n_atoms = system.size();
 
+    let incompatible = |reason: String| GpuCompatibility {
+        compatible: false,
+        sigma: 0.0,
+        epsilon: 0.0,
+        cutoff: 0.0,
+        reason: Some(reason),
+        use_neighbor_list: false,
+        use_generalized_kernel: false,
+        atom_types: Vec::new(),
+        pair_params_table: Vec::new(),
+        n_types: 0,
+    };
+
     if n_atoms < profile.min_atoms_for_gpu {
-        return GpuCompatibility {
-            compatible: false,
-            sigma: 0.0,
-            epsilon: 0.0,
-            cutoff: 0.0,
-            reason: Some(format!(
-                "Too few atoms ({} < {})",
-                n_atoms, profile.min_atoms_for_gpu
-            )),
-            use_neighbor_list: false,
-        };
+        return incompatible(format!("Too few atoms ({} < {})", n_atoms, profile.min_atoms_for_gpu));
     }
 
     if n_atoms > profile.max_atoms {
-        return GpuCompatibility {
-            compatible: false,
-            sigma: 0.0,
-            epsilon: 0.0,
-            cutoff: 0.0,
-            reason: Some(format!(
-                "Too many atoms ({} > {})",
-                n_atoms, profile.max_atoms
-            )),
-            use_neighbor_list: false,
-        };
+        return incompatible(format!("Too many atoms ({} > {})", n_atoms, profile.max_atoms));
     }
 
-    // Check for bonded interactions
-    for molecule in system.molecules() {
-        if !molecule.bonds().is_empty()
-            || !molecule.angles().is_empty()
-            || !molecule.dihedrals().is_empty()
-        {
-            return GpuCompatibility {
-                compatible: false,
-                sigma: 0.0,
-                epsilon: 0.0,
-                cutoff: 0.0,
-                reason: Some("System has bonded interactions (bonds/angles/dihedrals)".to_string()),
-                use_neighbor_list: false,
-            };
-        }
+    // Bonded interactions are handled on CPU by GpuForceProvider, not a blocker
+    // for pair-force GPU computation.
+
+    let use_neighbor_list = system.neighbor_list().is_some() && n_atoms > 500;
+
+    // First, try the fast path: homogeneous LJ (legacy kernel)
+    if let Some(compat) = try_homogeneous_lj(system, use_neighbor_list) {
+        return compat;
     }
 
-    if system.coulomb_potential().is_some() {
-        return GpuCompatibility {
-            compatible: false,
-            sigma: 0.0,
-            epsilon: 0.0,
-            cutoff: 0.0,
-            reason: Some("System has Coulomb/electrostatics".to_string()),
-            use_neighbor_list: false,
-        };
+    // Second, try the generalized kernel path for mixed potentials
+    if let Some(compat) = try_generalized_kernel(system, use_neighbor_list) {
+        return compat;
     }
 
-    if !system.global_potentials().is_empty() {
-        return GpuCompatibility {
-            compatible: false,
-            sigma: 0.0,
-            epsilon: 0.0,
-            cutoff: 0.0,
-            reason: Some("System has global potentials".to_string()),
-            use_neighbor_list: false,
-        };
-    }
+    incompatible("No pair potentials support GPU computation".to_string())
+}
 
-    // Check for homogeneous LJ - get pair potential from first pair
-    let potential = system.pair_potential(0, 1);
-    let potential = match potential {
-        Some(p) => p,
-        None => {
-            return GpuCompatibility {
-                compatible: false,
-                sigma: 0.0,
-                epsilon: 0.0,
-                cutoff: 0.0,
-                reason: Some("No pair potential defined".to_string()),
-                use_neighbor_list: false,
-            };
-        }
-    };
-
-    let (sigma, epsilon) = match potential.lj_params() {
-        Some(params) => params,
-        None => {
-            return GpuCompatibility {
-                compatible: false,
-                sigma: 0.0,
-                epsilon: 0.0,
-                cutoff: 0.0,
-                reason: Some("Pair potential is not Lennard-Jones".to_string()),
-                use_neighbor_list: false,
-            };
-        }
-    };
-
+/// Try to use the fast homogeneous LJ kernel path.
+fn try_homogeneous_lj(system: &System, use_neighbor_list: bool) -> Option<GpuCompatibility> {
+    let potential = system.pair_potential(0, 1)?;
+    let (sigma, epsilon) = potential.lj_params()?;
     let cutoff = potential.cutoff();
 
-    // Verify homogeneity: all pairs should use same potential
+    // Verify all pair types are identical LJ
     let composition = system.composition();
     for (kind_i, _) in composition.all_particles() {
         for (kind_j, _) in composition.all_particles() {
             if let Some(p) = system.interactions().pair((kind_i, kind_j)) {
                 if p.lj_params().is_none() {
-                    return GpuCompatibility {
-                        compatible: false,
-                        sigma: 0.0,
-                        epsilon: 0.0,
-                        cutoff: 0.0,
-                        reason: Some("Heterogeneous pair potentials".to_string()),
-                        use_neighbor_list: false,
-                    };
+                    return None;
                 }
             }
         }
     }
 
-    // Determine if neighbor list should be used
-    // Use neighbor list if:
-    // 1. System has a neighbor list configured
-    // 2. System is large enough to benefit (heuristic: > 500 atoms)
-    let use_neighbor_list = system.neighbor_list().is_some() && n_atoms > 500;
-
-    GpuCompatibility {
+    Some(GpuCompatibility {
         compatible: true,
         sigma,
         epsilon,
         cutoff,
         reason: None,
         use_neighbor_list,
+        use_generalized_kernel: false,
+        atom_types: Vec::new(),
+        pair_params_table: Vec::new(),
+        n_types: 0,
+    })
+}
+
+/// Try to build a generalized GPU parameter table for mixed-potential systems.
+fn try_generalized_kernel(system: &System, use_neighbor_list: bool) -> Option<GpuCompatibility> {
+    let composition = system.composition();
+    let all_kinds: Vec<_> = composition.all_particles().map(|(k, _)| k).collect();
+    let n_types = all_kinds.len();
+
+    if n_types == 0 {
+        return None;
     }
+
+    // Build atom type index mapping: particle kind -> integer type index
+    let mut atom_types = vec![0_i32; system.size()];
+    for (type_idx, &kind) in all_kinds.iter().enumerate() {
+        for i in 0..system.size() {
+            if system.particles().kind[i] == kind {
+                atom_types[i] = type_idx as i32;
+            }
+        }
+    }
+
+    // Build the pair parameter table
+    let params_per_pair = 24;
+    let mut table = vec![0.0_f64; n_types * n_types * params_per_pair];
+    let mut max_cutoff = 0.0_f64;
+    let mut any_gpu_pair = false;
+
+    for (ti, &kind_i) in all_kinds.iter().enumerate() {
+        for (tj, &kind_j) in all_kinds.iter().enumerate() {
+            if let Some(pair) = system.interactions().pair((kind_i, kind_j)) {
+                if let Some(params) = pair.gpu_params() {
+                    let cutoff = pair.cutoff();
+                    let offset = (ti * n_types + tj) * params_per_pair;
+                    table[offset..offset + params_per_pair].copy_from_slice(&params);
+                    max_cutoff = max_cutoff.max(cutoff);
+                    any_gpu_pair = true;
+                }
+            }
+        }
+    }
+
+    if !any_gpu_pair {
+        return None;
+    }
+
+    Some(GpuCompatibility {
+        compatible: true,
+        sigma: 0.0,
+        epsilon: 0.0,
+        cutoff: max_cutoff,
+        reason: None,
+        use_neighbor_list,
+        use_generalized_kernel: true,
+        atom_types,
+        pair_params_table: table,
+        n_types,
+    })
 }
