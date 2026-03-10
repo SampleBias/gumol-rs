@@ -1,0 +1,753 @@
+// Gumol - GPU-Accelerated Radiation Simulation Engine
+// Copyright (C) Gumol's contributors — BSD license
+
+//! Radiation particle types and track structure modeling.
+//!
+//! When ionizing radiation traverses matter it follows a stochastic path,
+//! depositing energy along a *track*. The energy deposited per unit path
+//! length is characterized by the Linear Energy Transfer (LET). This module
+//! provides:
+//!
+//! - [`RadiationParticle`] -- Enum of primary radiation types with their
+//!   physical parameters (energy, charge, mass number).
+//! - [`RadiationTrack`] -- A discretized 3-D trajectory through the
+//!   simulation volume, carrying per-segment LET and deposited energy.
+//! - [`TrackGenerator`] -- Builds a [`RadiationTrack`] for a given particle
+//!   and target material using the Bethe-Bloch stopping power model.
+//!
+//! Tracks feed into the cascade system: at each energy deposition point a
+//! PKA can be spawned with [`super::PKAInjection`].
+
+use gumol_core::{System, Vector3D};
+use log::info;
+
+// ───────────────────────────────── particle types ──────────────────────────
+
+/// Classification of ionizing radiation particles.
+///
+/// Each variant carries the kinetic energy in MeV and, where applicable,
+/// additional physical parameters needed for stopping power calculations.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum RadiationParticle {
+    /// Proton (Z=1, A=1).
+    Proton {
+        /// Kinetic energy in MeV.
+        energy_mev: f64,
+    },
+    /// Alpha particle / He-4 nucleus (Z=2, A=4).
+    Alpha {
+        /// Kinetic energy in MeV.
+        energy_mev: f64,
+    },
+    /// Gamma-ray photon (uncharged).
+    Gamma {
+        /// Photon energy in MeV.
+        energy_mev: f64,
+    },
+    /// Heavy ion with arbitrary Z and A.
+    HeavyIon {
+        /// Atomic number.
+        atomic_number: u32,
+        /// Mass number.
+        mass_number: u32,
+        /// Kinetic energy in MeV.
+        energy_mev: f64,
+    },
+    /// Electron (beta radiation).
+    Electron {
+        /// Kinetic energy in MeV.
+        energy_mev: f64,
+    },
+}
+
+impl RadiationParticle {
+    /// Kinetic energy of the particle in MeV.
+    pub fn energy_mev(&self) -> f64 {
+        match *self {
+            RadiationParticle::Proton { energy_mev }
+            | RadiationParticle::Alpha { energy_mev }
+            | RadiationParticle::Gamma { energy_mev }
+            | RadiationParticle::HeavyIon { energy_mev, .. }
+            | RadiationParticle::Electron { energy_mev } => energy_mev,
+        }
+    }
+
+    /// Effective charge number used in Bethe-Bloch stopping.
+    pub fn charge_number(&self) -> f64 {
+        match *self {
+            RadiationParticle::Proton { .. } => 1.0,
+            RadiationParticle::Alpha { .. } => 2.0,
+            RadiationParticle::Gamma { .. } => 0.0,
+            RadiationParticle::HeavyIon { atomic_number, .. } => atomic_number as f64,
+            RadiationParticle::Electron { .. } => 1.0,
+        }
+    }
+
+    /// Particle rest mass in atomic mass units (u).
+    pub fn mass_amu(&self) -> f64 {
+        match *self {
+            RadiationParticle::Proton { .. } => 1.007_276,
+            RadiationParticle::Alpha { .. } => 4.002_602,
+            RadiationParticle::Gamma { .. } => 0.0,
+            RadiationParticle::HeavyIon { mass_number, .. } => mass_number as f64,
+            RadiationParticle::Electron { .. } => 5.485_799e-4,
+        }
+    }
+
+    /// Linear Energy Transfer (LET) estimate in keV/µm for the current
+    /// energy, using a simplified Bethe-Bloch formula in water-equivalent
+    /// material.
+    ///
+    /// This is an approximate analytical form suitable for relative
+    /// comparisons and first-order energy deposition modeling. For precise
+    /// LET values use tabulated SRIM/PSTAR data.
+    pub fn estimated_let_kev_per_um(&self) -> f64 {
+        let z = self.charge_number();
+        if z < 1e-10 {
+            // Photons: LET not well-defined; return mass attenuation proxy
+            return gamma_let_proxy(self.energy_mev());
+        }
+        let energy_mev = self.energy_mev();
+        let mass_amu = self.mass_amu();
+        if mass_amu < 1e-10 || energy_mev < 1e-20 {
+            return 0.0;
+        }
+        bethe_bloch_let(z, mass_amu, energy_mev)
+    }
+
+    /// Whether this particle is charged (deposits energy via Coulomb
+    /// interactions along a continuous track).
+    pub fn is_charged(&self) -> bool {
+        !matches!(self, RadiationParticle::Gamma { .. })
+    }
+}
+
+impl std::fmt::Display for RadiationParticle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            RadiationParticle::Proton { energy_mev } => {
+                write!(f, "Proton ({:.2} MeV)", energy_mev)
+            }
+            RadiationParticle::Alpha { energy_mev } => {
+                write!(f, "Alpha ({:.2} MeV)", energy_mev)
+            }
+            RadiationParticle::Gamma { energy_mev } => {
+                write!(f, "Gamma ({:.2} MeV)", energy_mev)
+            }
+            RadiationParticle::HeavyIon {
+                atomic_number,
+                mass_number,
+                energy_mev,
+            } => {
+                write!(
+                    f,
+                    "HeavyIon (Z={}, A={}, {:.2} MeV)",
+                    atomic_number, mass_number, energy_mev
+                )
+            }
+            RadiationParticle::Electron { energy_mev } => {
+                write!(f, "Electron ({:.2} MeV)", energy_mev)
+            }
+        }
+    }
+}
+
+// ───────────────────────────────── track ───────────────────────────────────
+
+/// A single segment of a radiation track.
+#[derive(Debug, Clone)]
+pub struct TrackSegment {
+    /// Start position (Å).
+    pub start: Vector3D,
+    /// End position (Å).
+    pub end: Vector3D,
+    /// Energy deposited in this segment (eV).
+    pub deposited_energy_ev: f64,
+    /// Local LET at the midpoint (keV/µm).
+    pub let_kev_per_um: f64,
+}
+
+impl TrackSegment {
+    /// Length of this segment in Angstroms.
+    pub fn length(&self) -> f64 {
+        let d = self.end - self.start;
+        d.norm()
+    }
+
+    /// Midpoint of the segment.
+    pub fn midpoint(&self) -> Vector3D {
+        0.5 * (self.start + self.end)
+    }
+}
+
+/// Discretized 3-D radiation track through a simulation volume.
+///
+/// The track records the path of an ionizing particle and the energy
+/// deposited along each segment. This information drives downstream PKA
+/// injection and radical generation.
+#[derive(Debug, Clone)]
+pub struct RadiationTrack {
+    /// The incident particle that created this track.
+    pub particle: RadiationParticle,
+    /// Ordered segments from entry to exit / stopping.
+    pub segments: Vec<TrackSegment>,
+    /// Total energy deposited in the volume (eV).
+    pub total_deposited_ev: f64,
+    /// Total path length through the volume (Å).
+    pub total_path_length: f64,
+}
+
+impl RadiationTrack {
+    /// Entry point of the track (first segment start).
+    pub fn entry_point(&self) -> Option<Vector3D> {
+        self.segments.first().map(|s| s.start)
+    }
+
+    /// Exit / stopping point (last segment end).
+    pub fn exit_point(&self) -> Option<Vector3D> {
+        self.segments.last().map(|s| s.end)
+    }
+
+    /// Mean LET along the track (keV/µm).
+    pub fn mean_let(&self) -> f64 {
+        if self.segments.is_empty() {
+            return 0.0;
+        }
+        let total_let: f64 = self.segments.iter().map(|s| s.let_kev_per_um).sum();
+        total_let / self.segments.len() as f64
+    }
+
+    /// Iterate over deposition points, yielding (position, energy_eV) pairs
+    /// at each segment midpoint.
+    pub fn deposition_points(&self) -> Vec<(Vector3D, f64)> {
+        self.segments
+            .iter()
+            .map(|s| (s.midpoint(), s.deposited_energy_ev))
+            .collect()
+    }
+}
+
+impl std::fmt::Display for RadiationTrack {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "=== Radiation Track ===")?;
+        writeln!(f, "Particle:      {}", self.particle)?;
+        writeln!(f, "Segments:      {}", self.segments.len())?;
+        writeln!(f, "Path length:   {:.2} Å", self.total_path_length)?;
+        writeln!(f, "Deposited:     {:.1} eV", self.total_deposited_ev)?;
+        writeln!(f, "Mean LET:      {:.2} keV/µm", self.mean_let())?;
+        Ok(())
+    }
+}
+
+// ───────────────────────────────── generator ──────────────────────────────
+
+/// Builds a [`RadiationTrack`] through a simulation volume.
+///
+/// Uses Bethe-Bloch stopping power with Gaussian angular straggling to
+/// produce a physically motivated (though approximate) track. The generator
+/// discretizes the path into segments of configurable length.
+///
+/// # Example
+///
+/// ```ignore
+/// use gumol_core::Vector3D;
+/// use gumol_sim::radiation::track::{RadiationParticle, TrackGenerator};
+///
+/// let particle = RadiationParticle::Proton { energy_mev: 100.0 };
+/// let entry = Vector3D::new(0.0, 15.0, 15.0);
+/// let direction = Vector3D::new(1.0, 0.0, 0.0);
+///
+/// let gen = TrackGenerator::new(30.0); // 30 Å cell length
+/// let track = gen.generate(particle, entry, direction);
+/// ```
+pub struct TrackGenerator {
+    /// Length of the cubic simulation volume along each axis (Å).
+    cell_length: f64,
+    /// Segment step size (Å).  Smaller = more segments = finer resolution.
+    step_size: f64,
+    /// Mean atomic number of the target material (used in stopping).
+    target_z: f64,
+    /// Mean atomic mass of the target material (u).
+    target_a: f64,
+    /// Target density (g/cm³).
+    target_density: f64,
+}
+
+impl TrackGenerator {
+    /// Create a generator with defaults for water-equivalent tissue.
+    pub fn new(cell_length: f64) -> TrackGenerator {
+        assert!(cell_length > 0.0, "Cell length must be positive");
+        TrackGenerator {
+            cell_length,
+            step_size: 1.0,
+            target_z: 7.42,        // effective Z of water
+            target_a: 14.3,        // effective A of water
+            target_density: 1.0,   // g/cm³
+        }
+    }
+
+    /// Set the segment step size (Å). Default: 1.0 Å.
+    pub fn set_step_size(&mut self, step: f64) {
+        assert!(step > 0.0, "Step size must be positive");
+        self.step_size = step;
+    }
+
+    /// Set target material parameters (atomic number, mass, density).
+    pub fn set_target_material(&mut self, z: f64, a: f64, density_g_per_cm3: f64) {
+        assert!(z > 0.0 && a > 0.0 && density_g_per_cm3 > 0.0);
+        self.target_z = z;
+        self.target_a = a;
+        self.target_density = density_g_per_cm3;
+    }
+
+    /// Generate a radiation track through the simulation volume.
+    ///
+    /// The track starts at `entry` and propagates along `direction` until
+    /// the particle either exits the cell, runs out of energy, or (for
+    /// photons) undergoes a single Compton-like interaction.
+    pub fn generate(
+        &self,
+        particle: RadiationParticle,
+        entry: Vector3D,
+        direction: Vector3D,
+    ) -> RadiationTrack {
+        assert!(direction.norm2() > 1e-30, "Direction must be non-zero");
+        let dir = direction.normalized();
+
+        if !particle.is_charged() {
+            return self.generate_photon_track(particle, entry, dir);
+        }
+
+        self.generate_charged_track(particle, entry, dir)
+    }
+
+    /// Generate track for a charged particle using Bethe-Bloch stepping.
+    fn generate_charged_track(
+        &self,
+        particle: RadiationParticle,
+        entry: Vector3D,
+        initial_dir: Vector3D,
+    ) -> RadiationTrack {
+        let mut segments = Vec::new();
+        let mut pos = entry;
+        let mut dir = initial_dir;
+        let mut energy_mev = particle.energy_mev();
+        let z = particle.charge_number();
+        let mass_amu = particle.mass_amu();
+        let mut total_deposited = 0.0;
+        let mut total_path = 0.0;
+
+        let max_segments = (self.cell_length / self.step_size * 3.0) as usize + 100;
+
+        for _ in 0..max_segments {
+            if energy_mev < 1e-6 {
+                break;
+            }
+
+            // LET at current energy
+            let let_kev_um = bethe_bloch_let(z, mass_amu, energy_mev);
+            // Convert keV/µm → eV/Å  (1 µm = 10000 Å, 1 keV = 1000 eV)
+            let de_per_angstrom = let_kev_um * 1000.0 / 10000.0; // eV/Å
+            let step = self.step_size;
+            let deposited_ev = de_per_angstrom * step;
+
+            let new_pos = pos + step * dir;
+
+            // Check if we've left the cell
+            if !self.inside_cell(&new_pos) {
+                // Clip to boundary
+                let fraction = self.clip_fraction(&pos, &dir);
+                if fraction > 1e-10 {
+                    let clipped_step = step * fraction;
+                    let clipped_deposit = de_per_angstrom * clipped_step;
+                    let clipped_end = pos + clipped_step * dir;
+                    segments.push(TrackSegment {
+                        start: pos,
+                        end: clipped_end,
+                        deposited_energy_ev: clipped_deposit,
+                        let_kev_per_um: let_kev_um,
+                    });
+                    total_deposited += clipped_deposit;
+                    total_path += clipped_step;
+                }
+                break;
+            }
+
+            segments.push(TrackSegment {
+                start: pos,
+                end: new_pos,
+                deposited_energy_ev: deposited_ev,
+                let_kev_per_um: let_kev_um,
+            });
+
+            total_deposited += deposited_ev;
+            total_path += step;
+
+            // Update energy (MeV)
+            energy_mev -= deposited_ev / 1.0e6;
+            if energy_mev < 0.0 {
+                energy_mev = 0.0;
+            }
+
+            // Small-angle scattering (Highland formula approximation)
+            dir = apply_angular_straggling(dir, energy_mev, z, mass_amu, step);
+            pos = new_pos;
+        }
+
+        info!(
+            "Generated {} track: {} segments, {:.1} eV deposited over {:.1} Å",
+            particle,
+            segments.len(),
+            total_deposited,
+            total_path,
+        );
+
+        RadiationTrack {
+            particle,
+            segments,
+            total_deposited_ev: total_deposited,
+            total_path_length: total_path,
+        }
+    }
+
+    /// Photon track: single interaction point (Compton/photoelectric).
+    ///
+    /// Photons do not have a continuous track; they interact at a random
+    /// depth sampled from an exponential attenuation distribution.  For
+    /// deterministic testing the interaction is placed at the midpoint.
+    fn generate_photon_track(
+        &self,
+        particle: RadiationParticle,
+        entry: Vector3D,
+        dir: Vector3D,
+    ) -> RadiationTrack {
+        // Mean free path ~ 1/µ; place interaction at half-cell for simplicity
+        let depth = self.cell_length * 0.5;
+        let interaction_point = entry + depth * dir;
+
+        // Compton electron energy approximation (fraction of photon energy)
+        let energy_mev = particle.energy_mev();
+        let compton_fraction = energy_mev / (energy_mev + 0.511);
+        let deposited_ev = energy_mev * compton_fraction * 1.0e6;
+
+        let segment = TrackSegment {
+            start: entry,
+            end: interaction_point,
+            deposited_energy_ev: deposited_ev,
+            let_kev_per_um: gamma_let_proxy(energy_mev),
+        };
+
+        RadiationTrack {
+            particle,
+            segments: vec![segment],
+            total_deposited_ev: deposited_ev,
+            total_path_length: depth,
+        }
+    }
+
+    /// Whether a position is inside the simulation cell [0, cell_length]³.
+    fn inside_cell(&self, pos: &Vector3D) -> bool {
+        pos[0] >= 0.0
+            && pos[0] <= self.cell_length
+            && pos[1] >= 0.0
+            && pos[1] <= self.cell_length
+            && pos[2] >= 0.0
+            && pos[2] <= self.cell_length
+    }
+
+    /// Fraction of `step_size` that stays inside the cell along `dir`.
+    fn clip_fraction(&self, pos: &Vector3D, dir: &Vector3D) -> f64 {
+        let mut t_min = f64::MAX;
+        for axis in 0..3 {
+            if dir[axis].abs() < 1e-30 {
+                continue;
+            }
+            let t_low = -pos[axis] / dir[axis];
+            let t_high = (self.cell_length - pos[axis]) / dir[axis];
+            let t_exit = t_low.max(t_high);
+            if t_exit >= 0.0 {
+                t_min = t_min.min(t_exit);
+            }
+        }
+        (t_min / self.step_size).min(1.0).max(0.0)
+    }
+}
+
+// ───────────────────────────────── physics helpers ─────────────────────────
+
+/// Simplified Bethe-Bloch electronic stopping power for charged particles
+/// in water-equivalent material.
+///
+/// Returns LET in keV/µm.
+///
+/// Uses the non-relativistic form:
+///
+/// $$  -\frac{dE}{dx} \propto \frac{z^2}{\beta^2}
+///     \left[\ln\frac{2 m_e c^2 \beta^2}{I(1-\beta^2)} - \beta^2\right] $$
+///
+/// where $\beta = v/c$, $I$ is the mean excitation energy of the target.
+fn bethe_bloch_let(z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
+    // Physical constants
+    const ME_MEV: f64 = 0.511;          // electron rest mass (MeV/c²)
+    const I_WATER_MEV: f64 = 75.0e-6;   // mean excitation energy of water (MeV)
+    const K: f64 = 0.307_075;           // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
+
+    if energy_mev < 1e-12 || mass_amu < 1e-12 {
+        return 0.0;
+    }
+
+    // β² = 1 - 1/(1 + T/(Mc²))²   where T = kinetic energy
+    let mass_mev = mass_amu * 931.494;
+    let gamma = 1.0 + energy_mev / mass_mev;
+    let beta2 = 1.0 - 1.0 / (gamma * gamma);
+    if beta2 < 1e-20 {
+        return 0.0;
+    }
+
+    // Tmax (max energy transfer to free electron)
+    let tmax = 2.0 * ME_MEV * beta2 * gamma * gamma
+        / (1.0 + 2.0 * gamma * ME_MEV / mass_mev + (ME_MEV / mass_mev).powi(2));
+
+    let arg = 2.0 * ME_MEV * beta2 * gamma * gamma * tmax / (I_WATER_MEV * I_WATER_MEV);
+    if arg <= 0.0 {
+        return 0.0;
+    }
+
+    // dE/dx in MeV·cm²/g
+    let target_z_over_a = 0.555;  // water: Z/A ≈ 10/18
+    let dedx = K * z * z * target_z_over_a / beta2 * (0.5 * arg.ln() - beta2);
+    if dedx <= 0.0 {
+        return 0.0;
+    }
+
+    // Convert MeV·cm²/g → keV/µm  (for density ρ g/cm³, 1 cm = 1e4 µm)
+    let density = 1.0; // water
+    dedx * density * 1000.0 / 1.0e4 // keV/µm
+}
+
+/// Proxy "LET" for photons based on mass attenuation in water.
+/// Returns an effective keV/µm for relative comparisons only.
+fn gamma_let_proxy(energy_mev: f64) -> f64 {
+    if energy_mev < 1e-12 {
+        return 0.0;
+    }
+    // Very rough: µ/ρ ~ 0.05 cm²/g for 1 MeV photons in water
+    // Effective: dE/dx ~ E * µ/ρ * ρ, expressed in keV/µm
+    let mu_rho = 0.05 / energy_mev.sqrt(); // crude energy dependence
+    energy_mev * 1000.0 * mu_rho * 1.0 / 1.0e4
+}
+
+/// Apply small-angle scattering (angular straggling) to the direction.
+///
+/// Uses a Highland-like RMS scattering angle:
+///
+/// $$ \theta_0 = \frac{13.6 \text{ MeV}}{p\beta c}\, z \sqrt{x/X_0} $$
+///
+/// For simplicity we perturb the direction by a deterministic angle
+/// proportional to θ₀ (stochastic sampling requires an RNG which we
+/// avoid here for reproducibility; users can seed via `rand` externally).
+fn apply_angular_straggling(
+    dir: Vector3D,
+    energy_mev: f64,
+    z: f64,
+    mass_amu: f64,
+    step_angstrom: f64,
+) -> Vector3D {
+    if energy_mev < 1e-6 || mass_amu < 1e-12 {
+        return dir;
+    }
+
+    let mass_mev = mass_amu * 931.494;
+    let total_e = energy_mev + mass_mev;
+    let p = (total_e * total_e - mass_mev * mass_mev).sqrt(); // MeV/c
+    let beta = p / total_e;
+
+    if p * beta < 1e-12 {
+        return dir;
+    }
+
+    // Highland formula (X₀ for water ≈ 36.08 g/cm² → 36.08 cm at ρ=1)
+    let x0_cm = 36.08;
+    let step_cm = step_angstrom * 1e-8;
+    let x_over_x0 = step_cm / x0_cm;
+    if x_over_x0 < 1e-30 {
+        return dir;
+    }
+
+    let theta_rms = 13.6 / (p * beta) * z.abs() * x_over_x0.sqrt();
+
+    // Deterministic deflection by θ_rms in an arbitrary perpendicular plane
+    if theta_rms.abs() < 1e-15 {
+        return dir;
+    }
+
+    let perp = perpendicular_vector(dir);
+    let rotated = dir * theta_rms.cos() + perp * theta_rms.sin();
+    rotated.normalized()
+}
+
+/// Find an arbitrary unit vector perpendicular to `v`.
+fn perpendicular_vector(v: Vector3D) -> Vector3D {
+    let candidate = if v[0].abs() < 0.9 {
+        Vector3D::new(1.0, 0.0, 0.0)
+    } else {
+        Vector3D::new(0.0, 1.0, 0.0)
+    };
+    // Gram-Schmidt
+    let dot = v[0] * candidate[0] + v[1] * candidate[1] + v[2] * candidate[2];
+    let perp = candidate - dot * v;
+    let n = perp.norm();
+    if n < 1e-15 {
+        return Vector3D::new(0.0, 0.0, 1.0);
+    }
+    perp / n
+}
+
+// ────────────────────────────────── helpers for integration ────────────────
+
+/// Find the atom in `system` nearest to `position` (minimum-image).
+pub fn nearest_atom(system: &System, position: &Vector3D) -> usize {
+    let mut best = 0;
+    let mut best_d2 = f64::MAX;
+    for i in 0..system.size() {
+        let mut d = system.particles().position[i] - *position;
+        system.cell.vector_image(&mut d);
+        let d2 = d.norm2();
+        if d2 < best_d2 {
+            best_d2 = d2;
+            best = i;
+        }
+    }
+    best
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use approx::assert_relative_eq;
+
+    #[test]
+    fn proton_properties() {
+        let p = RadiationParticle::Proton { energy_mev: 100.0 };
+        assert_relative_eq!(p.energy_mev(), 100.0);
+        assert_relative_eq!(p.charge_number(), 1.0);
+        assert!(p.mass_amu() > 1.0 && p.mass_amu() < 1.01);
+        assert!(p.is_charged());
+    }
+
+    #[test]
+    fn alpha_properties() {
+        let a = RadiationParticle::Alpha { energy_mev: 5.0 };
+        assert_relative_eq!(a.charge_number(), 2.0);
+        assert!(a.mass_amu() > 4.0 && a.mass_amu() < 4.01);
+    }
+
+    #[test]
+    fn gamma_not_charged() {
+        let g = RadiationParticle::Gamma { energy_mev: 1.0 };
+        assert!(!g.is_charged());
+        assert_relative_eq!(g.charge_number(), 0.0);
+        assert_relative_eq!(g.mass_amu(), 0.0);
+    }
+
+    #[test]
+    fn heavy_ion_properties() {
+        let fe = RadiationParticle::HeavyIon {
+            atomic_number: 26,
+            mass_number: 56,
+            energy_mev: 500.0,
+        };
+        assert_relative_eq!(fe.charge_number(), 26.0);
+        assert_relative_eq!(fe.mass_amu(), 56.0);
+    }
+
+    #[test]
+    fn display_formatting() {
+        let p = RadiationParticle::Proton { energy_mev: 150.0 };
+        let s = format!("{}", p);
+        assert!(s.contains("Proton"));
+        assert!(s.contains("150.00"));
+    }
+
+    #[test]
+    fn bethe_bloch_positive_for_proton() {
+        let let_val = bethe_bloch_let(1.0, 1.007, 100.0);
+        assert!(let_val > 0.0, "LET should be positive, got {}", let_val);
+    }
+
+    #[test]
+    fn bethe_bloch_higher_for_alpha() {
+        let let_proton = bethe_bloch_let(1.0, 1.007, 100.0);
+        // Alpha at same velocity → 4× the LET (z²)
+        let let_alpha = bethe_bloch_let(2.0, 4.003, 400.0);
+        assert!(let_alpha > let_proton);
+    }
+
+    #[test]
+    fn bethe_bloch_zero_for_zero_energy() {
+        assert_relative_eq!(bethe_bloch_let(1.0, 1.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn track_generator_creates_segments() {
+        let gen = TrackGenerator::new(50.0);
+        let particle = RadiationParticle::Proton { energy_mev: 10.0 };
+        let entry = Vector3D::new(0.0, 25.0, 25.0);
+        let dir = Vector3D::new(1.0, 0.0, 0.0);
+
+        let track = gen.generate(particle, entry, dir);
+        assert!(!track.segments.is_empty());
+        assert!(track.total_deposited_ev > 0.0);
+        assert!(track.total_path_length > 0.0);
+    }
+
+    #[test]
+    fn track_generator_photon() {
+        let gen = TrackGenerator::new(30.0);
+        let gamma = RadiationParticle::Gamma { energy_mev: 1.0 };
+        let entry = Vector3D::new(0.0, 15.0, 15.0);
+        let dir = Vector3D::new(1.0, 0.0, 0.0);
+
+        let track = gen.generate(gamma, entry, dir);
+        assert_eq!(track.segments.len(), 1);
+        assert!(track.total_deposited_ev > 0.0);
+    }
+
+    #[test]
+    fn track_display() {
+        let gen = TrackGenerator::new(30.0);
+        let p = RadiationParticle::Proton { energy_mev: 5.0 };
+        let track = gen.generate(p, Vector3D::new(0.0, 15.0, 15.0), Vector3D::new(1.0, 0.0, 0.0));
+        let s = format!("{}", track);
+        assert!(s.contains("Radiation Track"));
+        assert!(s.contains("Proton"));
+    }
+
+    #[test]
+    fn deposition_points() {
+        let gen = TrackGenerator::new(20.0);
+        let p = RadiationParticle::Alpha { energy_mev: 2.0 };
+        let track = gen.generate(p, Vector3D::new(0.0, 10.0, 10.0), Vector3D::new(1.0, 0.0, 0.0));
+        let points = track.deposition_points();
+        assert_eq!(points.len(), track.segments.len());
+        for (pos, e) in &points {
+            assert!(e > &0.0);
+            assert!(pos[0] >= 0.0);
+        }
+    }
+
+    #[test]
+    fn perpendicular_is_orthogonal() {
+        let v = Vector3D::new(1.0, 0.0, 0.0);
+        let p = perpendicular_vector(v);
+        let dot = v[0] * p[0] + v[1] * p[1] + v[2] * p[2];
+        assert!(dot.abs() < 1e-10);
+    }
+
+    #[test]
+    fn angular_straggling_preserves_unit() {
+        let dir = Vector3D::new(1.0, 0.0, 0.0);
+        let new_dir = apply_angular_straggling(dir, 100.0, 1.0, 1.007, 1.0);
+        assert_relative_eq!(new_dir.norm(), 1.0, epsilon = 1e-10);
+    }
+}

@@ -24,7 +24,10 @@ GPU acceleration and radiation-specific algorithms. The engine is designed to:
 - **Radiation Physics**: Specialized algorithms for modeling ionizing radiation damage
 - **Cell-Linked Lists**: O(N) neighbor list construction for efficient force calculations
 - **Force Capping**: Prevents numerical instability during radiation damage events by limiting extreme forces
-- **EC-SOD Library**: Coarse-grained models for superoxide dismutase simulation
+- **Radiation Track Modeling**: Bethe-Bloch energy deposition, particle types (proton, alpha, heavy ion, gamma, electron), angular straggling
+- **Space Radiation Environments**: Pre-built GCR, SPE, trapped belt, and Mars surface models with dose-rate estimation and stochastic event sampling
+- **Water Radiolysis & Radical Kinetics**: G-value radical generation with LET-dependent yields, SOD-catalyzed superoxide scavenging via Michaelis-Menten kinetics
+- **EC-SOD Library**: Coarse-grained models for superoxide dismutase simulation (planned)
 - **Flexible Simulation**: Molecular dynamics (NVE, NVT, NPT), Monte Carlo, energy minimization
 
 ## Hardware Requirements
@@ -46,10 +49,14 @@ The Gumol engine uses an adaptive computation strategy:
 
 ### Key Components
 
-- `gumol-core`: Core data structures, potentials, and force computations
-- `gumol-sim`: Molecular dynamics, Monte Carlo, and minimization algorithms
+- `gumol-core`: Core data structures, potentials, force computations, neighbor lists
+- `gumol-sim`: Molecular dynamics, Monte Carlo, minimization, and radiation simulation
+  - `radiation/cascade` -- PKA injection, cascade phases, damage analysis
+  - `radiation/track` -- Radiation particle types, Bethe-Bloch track generation
+  - `radiation/environment` -- Space radiation environments (GCR, SPE, trapped belt, Mars)
+  - `radiation/radicals` -- Water radiolysis, radical inventory, SOD kinetics
 - `gumol-input`: TOML-based input system for simulations
-- `gumol-gpu`: CUDA kernels and GPU memory management
+- `gumol-gpu`: CUDA kernels (NVRTC), GPU memory management, hardware profiles
 
 ## Installation
 
@@ -150,16 +157,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## Project Status
 
-**Current Phase**: Initial refactoring (Version 0.1.0)
+**Current Phase**: Radiation environment modeling (Version 0.1.0)
 
 **Recent Bug Fixes**: The codebase has been comprehensively fixed for SIGFPE (Floating Point Exception) errors caused by division-by-zero edge cases. See [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md) for complete details.
 
 Roadmap:
 - [x] Project setup and package renaming
 - [x] SIGFPE division-by-zero protection implementation
-- [ ] Neighbor list system (cell-linked list)
-- [ ] GPU kernel infrastructure
-- [ ] Radiation damage models
+- [x] Neighbor list system (cell-linked list)
+- [x] GPU kernel infrastructure (cudarc/NVRTC, GpuAccelerator, GpuProfile, GpuForceProvider)
+- [x] Radiation cascade simulation (PKA injection, electronic stopping, adaptive timestep, Wigner-Seitz damage analysis)
+- [x] Radiation track & environment models (Bethe-Bloch tracks, space radiation environments, water radiolysis, radical kinetics with SOD scavenging)
 - [ ] EC-SOD coarse-grained library
 - [ ] Performance optimization and benchmarking
 
