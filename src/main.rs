@@ -34,10 +34,10 @@ fn main() {
         // create one!
         gumol_input::setup_default_logger();
 
-        let playload = info.payload();
-        let message = if let Some(message) = playload.downcast_ref::<&str>() {
+        let payload = info.payload();
+        let message = if let Some(message) = payload.downcast_ref::<&str>() {
             message
-        } else if let Some(message) = playload.downcast_ref::<String>() {
+        } else if let Some(message) = payload.downcast_ref::<String>() {
             message
         } else {
             "<no message>"
@@ -168,7 +168,7 @@ impl fmt::Debug for CleanedBacktrace {
     fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(fmt, "stack backtrace:")?;
 
-        let mut skiped_backtrace_generation = false;
+        let mut skipped_backtrace_generation = false;
         'outer: for frame in self.inner.frames() {
             for symbol in frame.symbols() {
                 let name = if let Some(name) = symbol.name() {
@@ -178,9 +178,9 @@ impl fmt::Debug for CleanedBacktrace {
                     "<unknown>".to_string()
                 };
 
-                if !skiped_backtrace_generation {
+                if !skipped_backtrace_generation {
                     if name.starts_with("std::panicking::begin_panic") {
-                        skiped_backtrace_generation = true;
+                        skipped_backtrace_generation = true;
                     }
                     continue 'outer;
                 }
