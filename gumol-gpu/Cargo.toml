@@ -2,7 +2,7 @@
 name = "gumol-gpu"
 version = "0.1.0"
 edition = "2021"
-authors = ["Luthaf <luthaf@luthaf.fr>"]
+authors = ["James Ultey <james.utley@syndicate-labs.io>"]
 documentation = "https://samplebias.github.io/gumol-rs"
 
 [dependencies]
