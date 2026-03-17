@@ -13,7 +13,7 @@ bench = false
 
 [dependencies]
 bitflags = "2"
-chemfiles = "0.10"
+chemfiles = { version = "0.10", features = ["build-from-sources"] }
 lazy_static = "1"
 log-once = "0.4"
 ndarray = "0.15"
