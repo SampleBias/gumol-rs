@@ -16,7 +16,7 @@ use gumol_core::System;
 /// when converting System to Frame.
 pub struct SimpleXYZOutput {
     file: BufWriter<File>,
-    path: PathBuf,
+    _path: PathBuf,
 }
 
 impl SimpleXYZOutput {
@@ -28,8 +28,8 @@ impl SimpleXYZOutput {
     {
         let file = BufWriter::new(File::create(path.as_ref())?);
         Ok(SimpleXYZOutput {
-            file: file,
-            path: path.as_ref().to_owned(),
+            file,
+            _path: path.as_ref().to_owned(),
         })
     }
 }

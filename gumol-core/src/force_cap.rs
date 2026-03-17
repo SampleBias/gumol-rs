@@ -250,7 +250,7 @@ impl ForceCap {
                 // Force exceeds cap, scale it down
                 let scale = max_force / magnitude;
                 *force *= scale;
-                self.capped_count.fetch_add(1, Ordering::Relaxed);
+                let _ = self.capped_count.fetch_add(1, Ordering::Relaxed);
 
                 warn_once!(
                     "ForceCap: Capped force {} on particle {} (original: {})",
@@ -306,7 +306,7 @@ impl ForceCap {
         if magnitude > max_force {
             // Force exceeds cap, scale it down
             let scale = max_force / magnitude;
-            self.capped_count.fetch_add(1, Ordering::Relaxed);
+            let _ = self.capped_count.fetch_add(1, Ordering::Relaxed);
 
             warn_once!(
                 "ForceCap: Capped force {} on particle {} (original: {})",

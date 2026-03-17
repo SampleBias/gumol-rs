@@ -142,7 +142,7 @@ impl Compute for Forces {
                     // Force exceeds cap, scale it down
                     let scale = max_force / magnitude;
                     *force *= scale;
-                    capped_count.fetch_add(1, Ordering::Relaxed);
+                    let _ = capped_count.fetch_add(1, Ordering::Relaxed);
 
                     warn_once!(
                         "Capped force {} on particle {} to {} (original: {})",

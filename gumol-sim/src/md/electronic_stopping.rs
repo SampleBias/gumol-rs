@@ -21,7 +21,6 @@
 use soa_derive::soa_zip;
 
 use gumol_core::System;
-use gumol_core::Vector3D;
 
 use super::Control;
 
@@ -134,7 +133,7 @@ impl Control for ElectronicStopping {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gumol_core::{Molecule, Particle, System, UnitCell};
+    use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 
     #[test]
     fn electronic_stopping_basic() {

@@ -200,7 +200,7 @@ impl System {
     pub fn enable_neighbor_list(&mut self) {
         if let Some(max_cutoff) = self.maximum_cutoff() {
             let mut neighbor_list = NeighborList::new(max_cutoff);
-            self.neighbor_list.take();  // Take to allow immutable borrow
+            drop(self.neighbor_list.take());
             neighbor_list.update(self);
             self.neighbor_list = Some(neighbor_list);
         }
