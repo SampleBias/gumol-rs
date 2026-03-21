@@ -1,7 +1,9 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-//! Simulation algorithms for gumol
+//! Simulation algorithms for Gumol: MD, MC, minimization, and the
+//! [`radiation`](radiation) module (tracks, environments, cascades, radiolysis)
+//! for use with any parameterized [`gumol_core::System`].
 
 #![warn(missing_docs, trivial_casts, unused_import_braces, variant_size_differences)]
 #![warn(unused_qualifications, unused_results, rust_2018_idioms)]

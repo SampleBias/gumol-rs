@@ -410,7 +410,8 @@ impl RadicalKinetics {
 
     /// Create kinetics with a given SOD concentration.
     ///
-    /// EC-SOD in the extracellular space: typical 0.1-1.0 µM.
+    /// Extracellular superoxide dismutase–class scavenging: typical 0.1–1.0 µM
+    /// (order-of-magnitude for protein concentrations in some matrices).
     /// Intracellular SOD1/SOD2: 1-10 µM.
     pub fn with_sod(concentration_mol_per_l: f64) -> RadicalKinetics {
         assert!(concentration_mol_per_l >= 0.0);

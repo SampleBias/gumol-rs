@@ -1,28 +1,28 @@
 // Gumol - GPU-Accelerated Radiation Simulation Engine
 // Copyright (C) Gumol's contributors — BSD license
 
-//! Radiation simulation toolkit.
+//! Radiation-environment simulation toolkit.
 //!
-//! This module provides the building blocks for simulating radiation damage
-//! in materials and biological systems:
+//! Gumol’s **radiation layer** composes with **any** [`gumol_core::System`] you
+//! load from PDB/XYZ (Chemfiles) or build in code—provided interactions are
+//! parameterized. Typical uses: **materials cascades**, **radiolysis + bulk
+//! kinetics** near a solute, and **hypothesis testing** for engineered
+//! biomolecules under ionizing-radiation–like insults (validated separately in
+//! the lab).
 //!
-//! - [`PKAInjection`] -- Initialize a Primary Knock-on Atom with a given
-//!   energy and direction to start a cascade.
-//! - [`CascadeSimulation`] -- High-level orchestrator that wires together
-//!   ZBL potentials, electronic stopping, adaptive timestep, and damage
-//!   analysis into a complete cascade workflow.
-//! - [`DamageAnalysis`] -- Wigner-Seitz cell analysis to quantify radiation
-//!   damage: vacancies, interstitials, replacements, and displacements.
-//! - [`RadiationParticle`], [`RadiationTrack`] -- Particle types and 3-D
-//!   track structure with Bethe-Bloch energy deposition.
-//! - [`SpaceRadiationEnvironment`] -- GCR, SPE, and trapped belt radiation
-//!   environments with dose-rate estimation and event sampling.
+//! **Core building blocks:**
+//!
+//! - [`PKAInjection`] -- Primary knock-on atom for cascade starts.
+//! - [`CascadeSimulation`] -- ZBL-class potentials, electronic stopping,
+//!   adaptive timestep, damage analysis workflow.
+//! - [`DamageAnalysis`] -- Wigner-Seitz–style defect accounting (vacancies,
+//!   interstitials, replacements).
+//! - [`RadiationParticle`], [`RadiationTrack`] -- Particle types and tracks
+//!   with Bethe-Bloch-style energy deposition.
+//! - [`SpaceRadiationEnvironment`] -- GCR, SPE, trapped belt, Mars-style
+//!   presets; sampling and dose-rate estimates.
 //! - [`WaterRadiolysis`], [`RadicalInventory`], [`RadicalKinetics`] --
-//!   G-value-based radical generation, spatial tracking, and SOD-catalyzed
-//!   scavenging kinetics.
-//! - [`EcSODModel`], [`EcSODPopulation`] -- Domain-level coarse-grained
-//!   EC-SOD (SOD3) model with CG force field, active-site damage tracking,
-//!   spatially-resolved protection metrics, and dose reduction estimation.
+//!   G-value radical generation, spatial inventory, scavenging kinetics.
 
 mod pka;
 pub use self::pka::PKAInjection;
@@ -48,10 +48,4 @@ pub mod radicals;
 pub use self::radicals::{
     RadicalSpecies, LocalizedRadical, RadicalInventory,
     WaterRadiolysis, RadicalKinetics,
-};
-
-pub mod ecsod;
-pub use self::ecsod::{
-    SODBeadType, EcSODModel, EcSODInstance, EcSODPopulation,
-    DamageState, ProtectionReport,
 };

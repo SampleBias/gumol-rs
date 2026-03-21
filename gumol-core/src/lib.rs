@@ -1,7 +1,9 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-//! Core types and definitions for gumol.
+//! Core types and definitions for Gumol — MD primitives, energy, forces, and
+//! [`sys::System`] for use with standard structural I/O (e.g. PDB/XYZ via
+//! Chemfiles) and the radiation-environment layer in `gumol-sim`.
 
 #![warn(missing_docs, trivial_casts, unused_import_braces, variant_size_differences)]
 #![warn(unused_qualifications, unused_results, rust_2018_idioms)]

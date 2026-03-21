@@ -10,212 +10,181 @@
   `------'   `-----'    `--'   `--'     `-----'  `------'  
 ```
 
-# Gumol - GPU-Accelerated Radiation Simulation Engine
+# Gumol — Radiation-environment molecular dynamics engine
 
-Gumol is a GPU-accelerated molecular simulation engine designed for studying
-the effects of ionizing radiation on biological systems, with particular focus
-on Extracellular Superoxide Dismutase (EC-SOD) protection in space radiation
-environments.
+**Gumol** is a **molecular dynamics (MD) simulation engine** with a **radiation-environment layer**: ion tracks, space-radiation spectra, collision cascades, water radiolysis, and radical kinetics. You bring **standard structural inputs** (PDB, XYZ, and other formats via [Chemfiles](http://chemfiles.org/)) and your own force-field setup—the engine stays **general**; proteins, biomolecules, or materials are **your systems**, not a single hard-coded target.
 
 **Based on**: [Lumol](https://github.com/lumol-org/lumol) (BSD-3-Clause license)
 
+---
+
+## Purpose & scope
+
+| **Core engine** | Classical MD (NVE/NVT/NPT, MC, minimization), GPU-accelerated non-bonded forces, neighbor lists, robust numerics. |
+| **Radiation layer** | PKA/cascade workflows, Bethe–Bloch-style tracks, space environments (GCR, SPE, etc.), radiolysis and radical pools, optional coupling to MD. |
+| **Inputs** | Load systems from **PDB / XYZ / Trajectory** files; configure interactions via TOML or the Rust API. |
+| **Use cases** | Radiation effects in **materials**; **in silico** stress tests for **engineered biomolecules** (synthetic biology, radiobiology hypotheses) when you parameterize and validate against experiment. |
+
+Gumol does **not** replace wet-lab validation. It helps you **explore mechanisms and prioritize designs** under a **radiation-aware** simulation stack.
+
+---
+
 ## Overview
 
-Gumol extends the flexible molecular simulation framework of Lumol with specialized
-GPU acceleration and radiation-specific algorithms. The engine is designed to:
+Gumol extends Lumol with:
 
-- Simulate radiation damage to DNA, proteins, and cell membranes
-- Model EC-SOD protective mechanisms in space environments
-- Provide high-performance computation through adaptive CPU/GPU acceleration
-- Support radiation physics at the molecular level
+- **Structural flexibility** — Same workflow as Lumol: build or load a `System` from files, set potentials, run MD or specialized radiation drivers.
+- **Radiation physics** — Tracks, environments, cascades, and simplified radiochemistry for coupling to molecular systems.
+- **Performance** — Hybrid CPU/GPU paths, cell-linked neighbor lists, force capping for stiff collision regimes.
 
-## Key Features
+---
 
-- **Hybrid CPU/GPU Acceleration**: Automatic selection between CPU and GPU compute paths based on system size and characteristics
-- **CUDA Support**: Optimized kernels for NVIDIA GPUs (Turing architecture and newer)
-- **Radiation Physics**: Specialized algorithms for modeling ionizing radiation damage
-- **Cell-Linked Lists**: O(N) neighbor list construction for efficient force calculations
-- **Force Capping**: Prevents numerical instability during radiation damage events by limiting extreme forces
-- **Radiation Track Modeling**: Bethe-Bloch energy deposition, particle types (proton, alpha, heavy ion, gamma, electron), angular straggling
-- **Space Radiation Environments**: Pre-built GCR, SPE, trapped belt, and Mars surface models with dose-rate estimation and stochastic event sampling
-- **Water Radiolysis & Radical Kinetics**: G-value radical generation with LET-dependent yields, SOD-catalyzed superoxide scavenging via Michaelis-Menten kinetics
-- **EC-SOD CG Library**: Domain-level coarse-grained EC-SOD model with 7-bead monomers, tetramer assembly, active-site damage tracking, spatially-resolved protection metrics, and dose reduction factor estimation
-- **Flexible Simulation**: Molecular dynamics (NVE, NVT, NPT), Monte Carlo, energy minimization
+## Key features
 
-## Hardware Requirements
+### Molecular dynamics & I/O
 
-- **GPU**: NVIDIA GPU with CUDA support (GTX 1050 / Pascal 6.1 or newer)
-  - GTX 1050: Supported, optimized profile available
-  - GTX 1650 / Turing: Supported; use `GpuProfile::rtx_3050_ti()` (same Turing 7.5 architecture)
-  - RTX 3050 Ti / Turing: Recommended for larger systems
-- **CUDA**: Toolkit 11.0 or higher
-- **CPU**: Multi-core processor for parallel CPU computation
-- **Memory**: 8GB+ RAM recommended for large simulations
+- **Standard structures** — PDB, XYZ, and other Chemfiles-supported formats (`System::from_file`, input TOML).
+- **Full Lumol-style physics** — Pair potentials (LJ, Buckingham, Mie, Morse, ZBL, splines), bonded terms, Ewald/Wolf electrostatics (CPU), periodic boundaries.
+- **Hybrid CPU/GPU** — CUDA kernels (NVRTC) for large homogeneous non-bonded workloads; CPU for bonded, electrostatics, and small systems.
+- **O(N) neighbor lists** — Cell-linked lists for forces, energy, and virial.
+- **Force capping** — Stability during violent collision / cascade dynamics.
+
+### Radiation environment (library API)
+
+- **Collision cascades** — PKA injection, electronic stopping, adaptive timestep, Wigner–Seitz–style damage analysis in crystalline-like systems.
+- **Particle tracks** — Bethe–Bloch-style deposition, multiple particle types, track generation through a simulation box.
+- **Space environments** — GCR / SPE / trapped-belt / Mars-surface style presets; sampling and dose-rate estimates.
+- **Water radiolysis & radicals** — G-value–based yields, spatial radical inventory, bulk scavenging kinetics (e.g. superoxide removal).
+
+---
+
+## Hardware requirements
+
+- **GPU**: NVIDIA GPU with CUDA (Pascal 6.1+). Profiles for GTX 1050 class, Turing, etc. (`gumol_gpu::GpuProfile`).
+- **CUDA**: Toolkit 11.0+
+- **CPU / RAM**: Multi-core recommended; 8 GB+ for large systems.
+
+---
 
 ## Architecture
 
-The Gumol engine uses an adaptive computation strategy:
+- **GPU path**: Large homogeneous systems, non-bonded LJ-like work.
+- **CPU path**: Bonded terms, Ewald/Wolf, integrators, small systems.
 
-- **GPU Path**: Homogeneous systems with >500 atoms, non-bonded force calculations, Lennard-Jones potentials
-- **CPU Path**: Bonded interactions (bonds, angles, dihedrals), electrostatics (Ewald), small systems, integrators
+### Workspace crates
 
-### Key Components
+| Crate | Role |
+|-------|------|
+| `gumol-core` | Types, energy, forces, neighbor lists, units, `System` |
+| `gumol-sim` | MD, MC, minimization, **radiation** submodule (cascade, tracks, environment, radicals) |
+| `gumol-input` | TOML-driven simulations |
+| `gumol-gpu` | CUDA acceleration, profiles, memory |
 
-- `gumol-core`: Core data structures, potentials, force computations, neighbor lists
-- `gumol-sim`: Molecular dynamics, Monte Carlo, minimization, and radiation simulation
-  - `radiation/cascade` -- PKA injection, cascade phases, damage analysis
-  - `radiation/track` -- Radiation particle types, Bethe-Bloch track generation
-  - `radiation/environment` -- Space radiation environments (GCR, SPE, trapped belt, Mars)
-  - `radiation/radicals` -- Water radiolysis, radical inventory, SOD kinetics
-  - `radiation/ecsod` -- EC-SOD CG model, damage tracking, protection metrics
-- `gumol-input`: TOML-based input system for simulations
-- `gumol-gpu`: CUDA kernels (NVRTC), GPU memory management, hardware profiles
+---
 
 ## Installation
 
-### Prerequisites
-
 ```bash
-# Install CUDA toolkit 11.0+ (Linux)
-sudo apt install nvidia-cuda-toolkit
-
-# Verify installation
-nvidia-smi
-nvcc --version
-```
-
-### From Source
-
-```bash
-# Clone the repository
 git clone https://github.com/SampleBias/gumol-rs.git
 cd gumol-rs
-
-# Build (CPU only)
 cargo build --release
-
-# Build with GPU support (requires CUDA toolkit)
-cargo build --release --features gpu
-
-# The binary will be at target/release/gumol
+cargo build --release --features gpu   # optional CUDA
 ```
 
-### GPU Profile Configuration
+Binary: `target/release/gumol`
 
-For different NVIDIA GPUs, use the appropriate profile:
+### GPU profile (Rust)
 
 ```rust
 use gumol_gpu::{GpuAccelerator, GpuProfile, GpuForceProvider};
 
-// GTX 1050 (Pascal) - default for older GPUs
-let profile = GpuProfile::gtx_1050();
-
-// GTX 1650 / RTX 3050 Ti (Turing) - for Turing architecture GPUs
 let profile = GpuProfile::rtx_3050_ti();
-
-// Custom profile for your GPU
-let profile = GpuProfile::custom("My GPU")
-    .compute_capability(61)  // Pascal
-    .block_size(128)
-    .min_atoms_for_gpu(1000)
-    .build();
-
 let accelerator = GpuAccelerator::with_profile(profile)?;
 system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
 ```
 
-### As a Library
+---
 
-Add to your `Cargo.toml`:
+## Quick start
 
-```toml
-[dependencies]
-gumol = { git = "https://github.com/SampleBias/gumol-rs" }
-```
-
-## Quick Start
-
-### Command Line
+### CLI
 
 ```bash
-# Run a simulation
 gumol simulation.toml
-
-# Run with GPU acceleration (if available)
 gumol --gpu simulation.toml
 ```
 
-### As a Library
+### Library — load a structure, run MD
 
 ```rust
 use gumol_core::*;
 use gumol_sim::*;
-use gumol_input::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Load system from file
-    let system = System::from_file("water.pdb")?;
+    // PDB, XYZ, etc. (Chemfiles) — use a parameterized system
+    let mut system = System::from_file("structure.pdb")?;
 
-    // Set up simulation
     let mut simulation = MolecularDynamics::new(
-        VelocityVerlet::new(1.0), // timestep in fs
-        BerendsenThermostat::new(300.0, 100.0) // temperature and coupling
+        VelocityVerlet::new(1.0),
+        BerendsenThermostat::new(300.0, 100.0),
     );
-
-    // Run simulation
     simulation.run(&mut system, 10000)?;
     Ok(())
 }
 ```
 
-## Project Status
+Radiation workflows (cascades, tracks, radicals) live under `gumol_sim::radiation` and compose with your `System` as you set potentials and geometry.
 
-**Current Phase**: Pre-optimization (Version 0.1.0)
+---
 
-**Recent Bug Fixes**: The codebase has been comprehensively fixed for SIGFPE (Floating Point Exception) errors caused by division-by-zero edge cases. See [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md) for complete details.
+## Project status
 
-Roadmap:
-- [x] Project setup and package renaming
-- [x] SIGFPE division-by-zero protection implementation
-- [x] Neighbor list system (cell-linked list)
-- [x] GPU kernel infrastructure (cudarc/NVRTC, GpuAccelerator, GpuProfile, GpuForceProvider)
-- [x] Radiation cascade simulation (PKA injection, electronic stopping, adaptive timestep, Wigner-Seitz damage analysis)
-- [x] Radiation track & environment models (Bethe-Bloch tracks, space radiation environments, water radiolysis, radical kinetics with SOD scavenging)
-- [x] EC-SOD coarse-grained library (domain-level CG model, CG force field, damage tracking, protection metrics, dose reduction factor)
+**Version**: 0.1.0 — **Radiation-environment MD engine**; validation and benchmarks are the next focus.
+
+**Numerics**: SIGFPE-hardening notes: [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md)
+
+### Roadmap
+
+- [x] Project setup and package renaming (Lumol → Gumol)
+- [x] SIGFPE / division-by-zero hardening
+- [x] Neighbor lists (cell-linked)
+- [x] GPU infrastructure (cudarc / NVRTC)
+- [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
+- [x] Radiation tracks, space environments, water radiolysis, radical kinetics
 - [ ] Performance optimization and benchmarking
+- [ ] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out)
+
+---
 
 ## Contributing
 
-Gumol is in active development. Contributions are welcome! Areas of interest:
+Contributions welcome. High-value directions:
 
-- GPU kernel optimization
-- Radiation physics algorithms
-- EC-SOD model development
-- Testing and validation
-- Documentation
+- **Validation** — Cascades vs literature; GPU vs CPU agreement; track/LET sanity checks.
+- **Radiation + biomolecule examples** — Well-parameterized PDB workflows, documented limitations.
+- **GPU / performance** — Kernels, scaling, benchmarks.
+- **Radiation physics** — Clearer coupling between tracks, radicals, and MD timesteps.
 
-Please open an issue to discuss major changes before starting work.
+Open an issue before large architectural changes.
+
+---
 
 ## Documentation
 
-Full documentation is available at: https://samplebias.github.io/gumol-rs
+- Site: https://samplebias.github.io/gumol-rs  
+- User manual, input reference, API docs
 
-- User manual: Concepts, tutorials, and examples
-- Input reference: TOML configuration guide
-- API documentation: Library function reference
+---
 
 ## License
 
-This software is licensed under the BSD-3-Clause license (retained from Lumol).
-See the [LICENSE](LICENSE) file for details.
+BSD-3-Clause (see [LICENSE](LICENSE)).
 
 ## Acknowledgments
 
-Gumol is a fork of [Lumol](https://github.com/lumol-org/lumol), maintained by
-the Lumol development team. We thank them for the solid foundation they've
-provided.
+Fork of [Lumol](https://github.com/lumol-org/lumol). Thanks to the Lumol team for the foundation.
 
 ## Contact
 
-- **Issues**: https://github.com/SampleBias/gumol-rs/issues
+- **Issues**: https://github.com/SampleBias/gumol-rs/issues  
 - **Discussions**: https://github.com/SampleBias/gumol-rs/discussions
