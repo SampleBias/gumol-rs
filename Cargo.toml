@@ -1,12 +1,11 @@
 [package]
 name = "gumol"
 version = "0.1.0"
-<<<<<<< HEAD
-authors = ["James Ultey <james.utley@syndicate-labs.io>"]
-=======
-authors = ["Luthaf <luthaf@luthaf.fr>"]
+authors = [
+    "James Ultey <james.utley@syndicate-labs.io>",
+    "Luthaf <luthaf@luthaf.fr>",
+]
 description = "Radiation-environment molecular dynamics engine (PDB/XYZ + cascades, tracks, radiolysis)"
->>>>>>> f239a15 (Enhance Documentation and Remove EC-SOD Module)
 documentation = "https://samplebias.github.io/gumol-rs"
 repository = "https://github.com/SampleBias/gumol-rs"
 readme = "README.md"
