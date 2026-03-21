@@ -93,6 +93,8 @@ cargo build --release --features gpu   # optional CUDA
 
 Binary: `target/release/gumol`
 
+If you use **[mise](https://mise.jdx.dev/)** and see `mise.toml` “not trusted” errors when entering this directory, run once: `mise trust` (see [`mise trust`](https://mise.jdx.dev/cli/trust.html)).
+
 ### GPU profile (Rust)
 
 ```rust
