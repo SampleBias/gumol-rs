@@ -9,6 +9,7 @@ use clap::{Command, Arg, ArgMatches};
 use log::{info, error, warn};
 
 use gumol::input::Input;
+use gumol_sim::radiation::run_radiation_report;
 
 fn parse_args() -> ArgMatches {
     Command::new("gumol").version(gumol::VERSION)
@@ -75,6 +76,12 @@ fn main() {
     }
 
     info!("Running gumol version {}", gumol::VERSION);
+
+    if let Some(ref rad) = config.radiation {
+        if let Err(err) = run_radiation_report(rad, &config.system) {
+            panic!("radiation phase failed: {err}");
+        }
+    }
 
     let start = Local::now();
     info!(

@@ -1,0 +1,174 @@
+// Gumol - GPU-Accelerated Radiation Simulation Engine
+// Copyright (C) Gumol's contributors — BSD license
+
+//! Optional TOML-driven radiation reporting: environment summary and sampled tracks.
+
+use gumol_core::{CellShape, System, Vector3D};
+use log::{info, warn};
+use rand::rngs::StdRng;
+use rand::Rng;
+use rand::SeedableRng;
+use rand_distr::{Distribution, UnitSphere};
+
+use super::environment::{
+    deep_space_gcr, leo_trapped, mars_surface, solar_maximum, SpaceRadiationEnvironment,
+};
+use super::track::TrackGenerator;
+
+/// Settings for the CLI / TOML **radiation phase** (environment log + optional track samples).
+///
+/// Parsed from an optional `[radiation]` table in the main input file. This phase runs on the
+/// CPU before the MD/MC propagator and does **not** modify atomic positions or the force field.
+#[derive(Debug, Clone)]
+pub struct RadiationTomlSettings {
+    /// When `true`, run [`run_radiation_report`] after loading the system.
+    pub enabled: bool,
+    /// Preset name: `deep_space_gcr`, `leo_trapped`, `solar_maximum`, `mars_surface` (aliases
+    /// such as `gcr` / `mars` are accepted). Required when `enabled` is `true`.
+    pub environment: Option<String>,
+    /// Number of stochastic primary particles to sample and trace through the simulation box.
+    /// If `0`, only the environment summary and dose-rate line are logged.
+    pub sample_events: usize,
+    /// RNG seed for reproducible `sample_events` (uniform direction, entry point, spectrum draw).
+    pub seed: u64,
+    /// Override track box size in Å. If `None`, the smallest orthorhombic edge of the system
+    /// unit cell is used when available.
+    pub cell_length_angstrom: Option<f64>,
+}
+
+impl Default for RadiationTomlSettings {
+    fn default() -> Self {
+        RadiationTomlSettings {
+            enabled: false,
+            environment: None,
+            sample_events: 0,
+            seed: 42,
+            cell_length_angstrom: None,
+        }
+    }
+}
+
+/// Build a [`SpaceRadiationEnvironment`] from a preset string (case-insensitive, `-` → `_`).
+pub fn environment_from_preset(name: &str) -> Result<SpaceRadiationEnvironment, String> {
+    let key = name.trim().to_ascii_lowercase().replace('-', "_");
+    match key.as_str() {
+        "deep_space_gcr" | "gcr" => Ok(deep_space_gcr()),
+        "leo_trapped" | "leo" => Ok(leo_trapped()),
+        "solar_maximum" | "solar_max" | "spe" => Ok(solar_maximum()),
+        "mars_surface" | "mars" => Ok(mars_surface()),
+        other => Err(format!(
+            "unknown radiation environment '{other}' (use deep_space_gcr, leo_trapped, \
+             solar_maximum, mars_surface)"
+        )),
+    }
+}
+
+fn infer_cell_length(system: &System) -> Option<f64> {
+    let cell = &system.cell;
+    if cell.is_infinite() {
+        return None;
+    }
+    match cell.shape() {
+        CellShape::Orthorhombic | CellShape::Triclinic => {
+            let a = cell.a();
+            let b = cell.b();
+            let c = cell.c();
+            if a <= 0.0 || b <= 0.0 || c <= 0.0 {
+                None
+            } else {
+                Some(a.min(b).min(c))
+            }
+        }
+        CellShape::Infinite => None,
+    }
+}
+
+/// Log environment metadata and optionally sample [`super::track::RadiationTrack`]s through the box.
+///
+/// Returns `Err` for invalid configuration (e.g. enabled without `environment`, or
+/// `sample_events > 0` with no usable box size).
+pub fn run_radiation_report(settings: &RadiationTomlSettings, system: &System) -> Result<(), String> {
+    if !settings.enabled {
+        return Ok(());
+    }
+    let env_name = settings.environment.as_deref().ok_or_else(|| {
+        "radiation.enabled = true requires 'environment' (e.g. mars_surface)".to_string()
+    })?;
+    let env = environment_from_preset(env_name)?;
+    info!("{}", env);
+
+    if settings.sample_events == 0 {
+        info!("radiation.sample_events = 0 — skipping stochastic track samples");
+        return Ok(());
+    }
+
+    let cell_length = settings
+        .cell_length_angstrom
+        .or_else(|| infer_cell_length(system))
+        .filter(|&l| l > 0.0)
+        .ok_or_else(|| {
+            "radiation: set cell_length (Å) or a finite orthorhombic/triclinic unit cell — \
+             cannot infer track box size"
+                .to_string()
+        })?;
+
+    let mut rng = StdRng::seed_from_u64(settings.seed);
+    let gen = TrackGenerator::new(cell_length);
+
+    for i in 0..settings.sample_events {
+        let u_c: f64 = rng.gen();
+        let u_e: f64 = rng.gen();
+        let Some(particle) = env.sample_event(u_c, u_e) else {
+            warn!("radiation sample {}: environment returned no particle", i + 1);
+            continue;
+        };
+
+        let entry = Vector3D::new(
+            rng.gen::<f64>() * cell_length,
+            rng.gen::<f64>() * cell_length,
+            rng.gen::<f64>() * cell_length,
+        );
+        let dir_v = UnitSphere.sample(&mut rng);
+        let direction = Vector3D::new(dir_v[0], dir_v[1], dir_v[2]);
+
+        let track = gen.generate(particle, entry, direction);
+        info!(
+            "radiation sample {}: {} — segments={}, deposited={:.1} eV, mean LET={:.2} keV/µm",
+            i + 1,
+            track.particle,
+            track.segments.len(),
+            track.total_deposited_ev,
+            track.mean_let(),
+        );
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gumol_core::System;
+
+    #[test]
+    fn preset_mars() {
+        let env = environment_from_preset("Mars-Surface").unwrap();
+        assert!(env.name.contains("Mars"));
+    }
+
+    #[test]
+    fn report_disabled_noop() {
+        let s = RadiationTomlSettings::default();
+        let system = System::new();
+        run_radiation_report(&s, &system).unwrap();
+    }
+
+    #[test]
+    fn report_enabled_needs_env() {
+        let s = RadiationTomlSettings {
+            enabled: true,
+            ..Default::default()
+        };
+        let system = System::new();
+        assert!(run_radiation_report(&s, &system).is_err());
+    }
+}

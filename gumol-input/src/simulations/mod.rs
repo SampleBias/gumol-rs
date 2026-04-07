@@ -8,6 +8,7 @@ use std::io::prelude::*;
 use std::path::{Path, PathBuf};
 
 use gumol_sim::Simulation;
+use gumol_sim::radiation::RadiationTomlSettings;
 use gumol_core::System;
 
 use crate::Error;
@@ -19,11 +20,13 @@ mod outputs;
 mod propagator;
 #[allow(clippy::module_inception)]
 mod simulations;
+mod radiation;
 mod min;
 mod md;
 mod mc;
 
 pub use self::logging::setup_default_logger;
+pub use gumol_sim::radiation::{run_radiation_report, RadiationTomlSettings};
 
 /// A configuration about how to run a single simulation. This contains the
 /// system to simulate, the simulation itself and the number of steps to run
@@ -35,6 +38,8 @@ pub struct Config {
     pub simulation: Simulation,
     /// The simulation duration
     pub nsteps: usize,
+    /// Optional `[radiation]` block: environment logging and sampled tracks (CPU, pre-MD).
+    pub radiation: Option<RadiationTomlSettings>,
 }
 
 /// An input file for Gumol.
@@ -71,11 +76,13 @@ impl Input {
         let system = self.read_system()?;
         let simulation = self.read_simulation()?;
         let nsteps = self.read_nsteps()?;
+        let radiation = self.read_radiation()?;
 
         Ok(Config {
             system: system,
             simulation: simulation,
             nsteps: nsteps,
+            radiation: radiation,
         })
     }
 }

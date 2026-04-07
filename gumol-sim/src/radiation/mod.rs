@@ -44,6 +44,9 @@ pub use self::environment::{
     deep_space_gcr, leo_trapped, solar_maximum, mars_surface,
 };
 
+mod report;
+pub use self::report::{environment_from_preset, run_radiation_report, RadiationTomlSettings};
+
 pub mod radicals;
 pub use self::radicals::{
     RadicalSpecies, LocalizedRadical, RadicalInventory,
