@@ -1,0 +1,74 @@
+# CI for Gumol (workspace root = this repository).
+# GPU tests are optional: GitHub-hosted runners have no CUDA; run locally with
+# `cargo test -p gumol --features gpu --test gpu-lj-agreement --release`.
+
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  merge-markers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block merge conflict markers
+        run: |
+          markers=$(git grep -l '<<<<<<<' -- '*.rs' '*.toml' '*.md' 2>/dev/null || true)
+          if [ -n "$markers" ]; then
+            echo 'Error: merge conflict markers found:'
+            echo "$markers"
+            git grep -n '<<<<<<<' -- '*.rs' '*.toml' '*.md' 2>/dev/null || true
+            exit 1
+          fi
+          echo 'OK: no merge conflict markers'
+
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt
+      - name: rustfmt --check
+        run: cargo fmt --check
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: clippy (libraries and binaries)
+        run: cargo clippy --workspace --lib --bins
+
+  test:
+    runs-on: ubuntu-latest
+    needs: [merge-markers, fmt, clippy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Unit tests — gumol-core
+        run: cargo test -p gumol-core --lib
+      - name: Unit tests — gumol-gpu
+        run: cargo test -p gumol-gpu --lib
+      - name: Unit tests — gumol-sim (radiation module)
+        run: cargo test -p gumol-sim --lib 'radiation::'
+      - name: Integration tests — gumol
+        run: cargo test -p gumol --tests --release
+
+  # Requires NVIDIA/CUDA on the runner; enable when a self-hosted or CUDA image is available.
+  gpu-optional:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: GPU LJ agreement (skips without CUDA)
+        run: cargo test -p gumol --features gpu --test gpu-lj-agreement --release

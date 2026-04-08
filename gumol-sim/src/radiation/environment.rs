@@ -81,9 +81,7 @@ impl EnergySpectrum {
                     return *fluxes.last().unwrap();
                 }
                 // Linear interpolation
-                let idx = energies
-                    .partition_point(|&e| e < energy_mev)
-                    .saturating_sub(1);
+                let idx = energies.partition_point(|&e| e < energy_mev).saturating_sub(1);
                 let e0 = energies[idx];
                 let e1 = energies[idx + 1];
                 let de = e1 - e0;
@@ -199,15 +197,9 @@ impl RadiationComponent {
     /// Instantiate a particle at a given energy from this component.
     pub fn particle_at(&self, energy_mev: f64) -> RadiationParticle {
         match self.particle_template {
-            RadiationParticle::Proton { .. } => {
-                RadiationParticle::Proton { energy_mev }
-            }
-            RadiationParticle::Alpha { .. } => {
-                RadiationParticle::Alpha { energy_mev }
-            }
-            RadiationParticle::Gamma { .. } => {
-                RadiationParticle::Gamma { energy_mev }
-            }
+            RadiationParticle::Proton { .. } => RadiationParticle::Proton { energy_mev },
+            RadiationParticle::Alpha { .. } => RadiationParticle::Alpha { energy_mev },
+            RadiationParticle::Gamma { .. } => RadiationParticle::Gamma { energy_mev },
             RadiationParticle::HeavyIon {
                 atomic_number,
                 mass_number,
@@ -217,9 +209,7 @@ impl RadiationComponent {
                 mass_number,
                 energy_mev,
             },
-            RadiationParticle::Electron { .. } => {
-                RadiationParticle::Electron { energy_mev }
-            }
+            RadiationParticle::Electron { .. } => RadiationParticle::Electron { energy_mev },
         }
     }
 }
@@ -371,11 +361,8 @@ impl SpaceRadiationEnvironment {
     /// Mean time between events (seconds) for a given cross-sectional
     /// area (cm²), based on total integrated flux.
     pub fn mean_event_interval(&self, cross_section_cm2: f64) -> f64 {
-        let total_flux: f64 = self
-            .components
-            .iter()
-            .map(|c| c.spectrum.total_flux() * c.weight)
-            .sum();
+        let total_flux: f64 =
+            self.components.iter().map(|c| c.spectrum.total_flux() * c.weight).sum();
         if total_flux * cross_section_cm2 < 1e-30 {
             return f64::INFINITY;
         }
@@ -396,11 +383,7 @@ impl std::fmt::Display for SpaceRadiationEnvironment {
                 comp.spectrum.total_flux()
             )?;
         }
-        writeln!(
-            f,
-            "Est. dose rate: {:.4} Gy/day",
-            self.estimated_dose_rate_gy_per_day()
-        )?;
+        writeln!(f, "Est. dose rate: {:.4} Gy/day", self.estimated_dose_rate_gy_per_day())?;
         Ok(())
     }
 }
@@ -685,7 +668,10 @@ mod tests {
         let env = solar_maximum();
         assert_eq!(env.num_components(), 2);
         // SPE dose rate should be higher than GCR
-        assert!(env.estimated_dose_rate_gy_per_day() > deep_space_gcr().estimated_dose_rate_gy_per_day());
+        assert!(
+            env.estimated_dose_rate_gy_per_day()
+                > deep_space_gcr().estimated_dose_rate_gy_per_day()
+        );
     }
 
     #[test]
@@ -746,6 +732,8 @@ mod tests {
             weight: 1.0,
         };
         let p = comp.particle_at(42.0);
-        assert!(matches!(p, RadiationParticle::Alpha { energy_mev } if (energy_mev - 42.0).abs() < 1e-10));
+        assert!(
+            matches!(p, RadiationParticle::Alpha { energy_mev } if (energy_mev - 42.0).abs() < 1e-10)
+        );
     }
 }

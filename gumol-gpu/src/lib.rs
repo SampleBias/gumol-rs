@@ -18,7 +18,6 @@ pub use dispatcher::{check_gpu_compatibility, GpuCompatibility};
 pub use memory::{GpuSystemState, NeighborListParams};
 pub use profile::{GpuProfile, GpuProfileBuilder};
 
-
 use gumol_core::sys::compute::{Compute, Forces};
 
 /// Error type for GPU operations
@@ -67,13 +66,10 @@ impl GpuAccelerator {
 
     /// Create a new GPU accelerator with the specified profile
     pub fn with_profile(profile: GpuProfile) -> Result<Self, GpuError> {
-        let device = cudarc::driver::CudaDevice::new(0)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let device =
+            cudarc::driver::CudaDevice::new(0).map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        Ok(GpuAccelerator {
-            device,
-            profile,
-        })
+        Ok(GpuAccelerator { device, profile })
     }
 
     /// Check if GPU acceleration is available on this system
@@ -118,7 +114,11 @@ impl GpuAccelerator {
 
         if compat.use_generalized_kernel {
             return self.compute_general_pair_forces(
-                system, &compat, &positions, cell_lengths, n_atoms,
+                system,
+                &compat,
+                &positions,
+                cell_lengths,
+                n_atoms,
             );
         }
 
@@ -141,15 +141,22 @@ impl GpuAccelerator {
             .map_err(|e| GpuError::Driver(e.to_string()))?;
 
         kernels::launch_lj_forces(
-            &self.device, &self.profile,
-            &state.positions, &mut state.forces,
-            compat.sigma, compat.epsilon, compat.cutoff,
-            cell_lengths[0], cell_lengths[1], cell_lengths[2],
+            &self.device,
+            &self.profile,
+            &state.positions,
+            &mut state.forces,
+            compat.sigma,
+            compat.epsilon,
+            compat.cutoff,
+            cell_lengths[0],
+            cell_lengths[1],
+            cell_lengths[2],
             n_atoms,
         )?;
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = state.download_forces(&self.device)
+        let forces = state
+            .download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }
@@ -173,27 +180,37 @@ impl GpuAccelerator {
         });
 
         let mut state = GpuSystemState::upload_with_neighbor_list(
-            &self.device, positions, cell_lengths, neighbor_params,
-        ).map_err(|e| GpuError::Driver(e.to_string()))?;
+            &self.device,
+            positions,
+            cell_lengths,
+            neighbor_params,
+        )
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        if let (Some(cp), Some(ch), Some(cn)) = (
-            &state.neighbor_cell_params,
-            &state.neighbor_cell_head,
-            &state.neighbor_next,
-        ) {
+        if let (Some(cp), Some(ch), Some(cn)) =
+            (&state.neighbor_cell_params, &state.neighbor_cell_head, &state.neighbor_next)
+        {
             kernels::launch_lj_forces_neighbor(
-                &self.device, &self.profile,
-                &state.positions, &mut state.forces,
-                cp, ch, cn,
-                compat.sigma, compat.epsilon, compat.cutoff,
-                n_atoms, state.neighbor_ncells_total,
+                &self.device,
+                &self.profile,
+                &state.positions,
+                &mut state.forces,
+                cp,
+                ch,
+                cn,
+                compat.sigma,
+                compat.epsilon,
+                compat.cutoff,
+                n_atoms,
+                state.neighbor_ncells_total,
             )?;
         } else {
             return self.compute_lj_forces_naive(compat, positions, cell_lengths, n_atoms);
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = state.download_forces(&self.device)
+        let forces = state
+            .download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }
@@ -214,9 +231,13 @@ impl GpuAccelerator {
         let mut state = GpuSystemState::upload(&self.device, positions, cell_lengths)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        let atom_types_dev = self.device.htod_sync_copy(&compat.atom_types)
+        let atom_types_dev = self
+            .device
+            .htod_sync_copy(&compat.atom_types)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
-        let pair_params_dev = self.device.htod_sync_copy(&compat.pair_params_table)
+        let pair_params_dev = self
+            .device
+            .htod_sync_copy(&compat.pair_params_table)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
 
         if compat.use_neighbor_list && system.neighbor_list().is_some() {
@@ -225,38 +246,61 @@ impl GpuAccelerator {
 
             // Generalized kernel uses per-dimension cell counts
             let cell_params_vec: Vec<f64> = vec![
-                cell_lengths[0], cell_lengths[1], cell_lengths[2],
+                cell_lengths[0],
+                cell_lengths[1],
+                cell_lengths[2],
                 neighbor_list.cell_size(),
-                ncells[0] as f64, ncells[1] as f64, ncells[2] as f64,
+                ncells[0] as f64,
+                ncells[1] as f64,
+                ncells[2] as f64,
             ];
-            let cell_params_dev = self.device.htod_sync_copy(&cell_params_vec)
+            let cell_params_dev = self
+                .device
+                .htod_sync_copy(&cell_params_vec)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
-            let cell_head_dev = self.device.htod_sync_copy(neighbor_list.head())
+            let cell_head_dev = self
+                .device
+                .htod_sync_copy(neighbor_list.head())
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
-            let cell_next_dev = self.device.htod_sync_copy(neighbor_list.next())
+            let cell_next_dev = self
+                .device
+                .htod_sync_copy(neighbor_list.next())
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
             let ncells_total = ncells[0] * ncells[1] * ncells[2];
 
             kernels::launch_general_forces_neighbor(
-                &self.device, &self.profile,
-                &state.positions, &atom_types_dev,
-                &mut state.forces, &pair_params_dev,
-                n_atoms, compat.n_types,
-                &cell_params_dev, &cell_head_dev, &cell_next_dev,
+                &self.device,
+                &self.profile,
+                &state.positions,
+                &atom_types_dev,
+                &mut state.forces,
+                &pair_params_dev,
+                n_atoms,
+                compat.n_types,
+                &cell_params_dev,
+                &cell_head_dev,
+                &cell_next_dev,
                 ncells_total,
             )?;
         } else {
             kernels::launch_general_forces_tiled(
-                &self.device, &self.profile,
-                &state.positions, &atom_types_dev,
-                &mut state.forces, &pair_params_dev,
-                cell_lengths[0], cell_lengths[1], cell_lengths[2],
-                n_atoms, compat.n_types,
+                &self.device,
+                &self.profile,
+                &state.positions,
+                &atom_types_dev,
+                &mut state.forces,
+                &pair_params_dev,
+                cell_lengths[0],
+                cell_lengths[1],
+                cell_lengths[2],
+                n_atoms,
+                compat.n_types,
             )?;
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = state.download_forces(&self.device)
+        let forces = state
+            .download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }

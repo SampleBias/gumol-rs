@@ -117,10 +117,7 @@ impl DamageAnalysis {
     }
 
     /// Create a damage analysis with explicit reference positions.
-    pub fn with_reference(
-        positions: Vec<Vector3D>,
-        species: Vec<String>,
-    ) -> DamageAnalysis {
+    pub fn with_reference(positions: Vec<Vector3D>, species: Vec<String>) -> DamageAnalysis {
         assert_eq!(positions.len(), species.len());
         DamageAnalysis {
             reference_positions: positions,
@@ -175,10 +172,7 @@ impl DamageAnalysis {
         // Sort atoms by distance to their nearest site (closest first).
         let mut sorted_atoms: Vec<usize> = (0..n_atoms).collect();
         sorted_atoms.sort_by(|&a, &b| {
-            atom_to_nearest_site[a]
-                .1
-                .partial_cmp(&atom_to_nearest_site[b].1)
-                .unwrap()
+            atom_to_nearest_site[a].1.partial_cmp(&atom_to_nearest_site[b].1).unwrap()
         });
 
         // site_occupant[s] = Some(atom_index) if site s is claimed

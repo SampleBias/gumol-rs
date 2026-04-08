@@ -2,9 +2,9 @@
 // Copyright (C) Gumol's contributors — BSD license
 use gumol_sim::{Minimization, MolecularDynamics, MonteCarlo, Propagator};
 
-use crate::Input;
-use crate::{FromToml, FromTomlWithData, Error};
 use crate::extract;
+use crate::Input;
+use crate::{Error, FromToml, FromTomlWithData};
 
 impl Input {
     /// Get the the simulation propagator.

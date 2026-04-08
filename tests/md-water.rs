@@ -8,15 +8,15 @@ use std::path::Path;
 use std::sync::Once;
 static START: Once = Once::new();
 
-
 #[test]
 fn constant_energy_ewald() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("data")
-                                 .join("md-water")
-                                 .join("nve-ewald.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("data")
+        .join("md-water")
+        .join("nve-ewald.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
     let e_initial = config.system.total_energy();
@@ -30,11 +30,12 @@ fn constant_energy_ewald() {
 #[test]
 fn constant_energy_wolf() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("data")
-                                 .join("md-water")
-                                 .join("nve-wolf.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("data")
+        .join("md-water")
+        .join("nve-wolf.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
     let e_initial = config.system.total_energy();

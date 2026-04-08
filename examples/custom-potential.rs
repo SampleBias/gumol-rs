@@ -3,8 +3,8 @@
 
 //! Using a custom potential in simulations
 use gumol::energy::{PairInteraction, PairPotential, Potential};
-use gumol::{Particle, Molecule, System, Vector3D};
 use gumol::units;
+use gumol::{Molecule, Particle, System, Vector3D};
 
 use gumol::sim::{MolecularDynamics, Simulation};
 

@@ -2,15 +2,15 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use std::fs::File;
-use std::io::{self, BufWriter};
 use std::io::prelude::*;
+use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
 use log::error;
 
 use super::Output;
-use gumol_core::System;
 use gumol_core::units;
+use gumol_core::System;
 
 /// The `EnergyOutput` writes the energy of the system to a text file, organized
 /// as: `steps PotentialEnergy KineticEnergy TotalEnergy`.
@@ -46,8 +46,8 @@ impl Output for EnergyOutput {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::tests::test_output;
+    use super::*;
 
     #[test]
     fn energy() {

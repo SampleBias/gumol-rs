@@ -42,9 +42,9 @@ impl Input {
         }
 
         if let Some(v) = t.get("seed") {
-            let seed = v.as_integer().ok_or_else(|| {
-                Error::from("'radiation.seed' must be a non-negative integer")
-            })?;
+            let seed = v
+                .as_integer()
+                .ok_or_else(|| Error::from("'radiation.seed' must be a non-negative integer"))?;
             if seed < 0 {
                 return Err(Error::from("'radiation.seed' must be a non-negative integer"));
             }

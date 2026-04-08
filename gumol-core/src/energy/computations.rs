@@ -81,7 +81,6 @@ pub struct TableComputation {
     potential: Box<dyn PairPotential>,
 }
 
-
 impl TableComputation {
     /// Create a new `TableComputation` for `potential`, with `size` points and
     /// a maximum value of `max`.
@@ -176,8 +175,8 @@ impl PairPotential for TableComputation {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::{Harmonic, LennardJones};
     use crate::PairPotential;
+    use crate::{Harmonic, LennardJones};
 
     #[test]
     fn table() {
@@ -199,7 +198,6 @@ mod test {
 
         assert_eq!(table.compute_energy(4.1), 0.0);
         assert_eq!(table.compute_force(4.1), 0.0);
-
 
         let lj = LennardJones {
             epsilon: 50.0,

@@ -3,30 +3,27 @@
 use std::fmt;
 
 use backtrace::Backtrace;
-use chrono::Duration;
 use chrono::offset::Local;
-use clap::{Command, Arg, ArgMatches};
-use log::{info, error, warn};
+use chrono::Duration;
+use clap::{Arg, ArgMatches, Command};
+use log::{error, info, warn};
 
 use gumol::input::Input;
 use gumol_sim::radiation::run_radiation_report;
 
 fn parse_args() -> ArgMatches {
-    Command::new("gumol").version(gumol::VERSION)
-                     .about("GPU-accelerated molecular simulation engine for radiation damage studies")
-                     .arg(
-                        Arg::new("input.toml")
-                            .required(true)
-                            .help("Simulation input file")
-                     )
-                     .arg(
-                        Arg::new("gpu")
-                            .short('g')
-                            .long("gpu")
-                            .action(clap::ArgAction::SetTrue)
-                            .help("Enable GPU acceleration (requires CUDA-capable GPU and the 'gpu' feature)")
-                     )
-                     .get_matches()
+    Command::new("gumol")
+        .version(gumol::VERSION)
+        .about("GPU-accelerated molecular simulation engine for radiation damage studies")
+        .arg(Arg::new("input.toml").required(true).help("Simulation input file"))
+        .arg(
+            Arg::new("gpu")
+                .short('g')
+                .long("gpu")
+                .action(clap::ArgAction::SetTrue)
+                .help("Enable GPU acceleration (requires CUDA-capable GPU and the 'gpu' feature)"),
+        )
+        .get_matches()
 }
 
 fn main() {
@@ -106,7 +103,7 @@ fn main() {
 /// Set up GPU acceleration if available and the 'gpu' feature is enabled.
 #[cfg(feature = "gpu")]
 fn setup_gpu_acceleration(system: &mut gumol_core::System) {
-    use gumol_gpu::{GpuAccelerator, GpuForceProvider, GpuProfile};
+    use gumol_gpu::{check_gpu_compatibility, GpuAccelerator, GpuForceProvider, GpuProfile};
 
     if GpuAccelerator::is_available() {
         // Use GTX 1050 profile as default for compatibility
@@ -114,9 +111,19 @@ fn setup_gpu_acceleration(system: &mut gumol_core::System) {
         let profile = GpuProfile::gtx_1050();
         match GpuAccelerator::with_profile(profile) {
             Ok(accelerator) => {
-                info!("GPU acceleration enabled: {} ({})",
-                      accelerator.device_info(),
-                      accelerator.profile().name);
+                let compat = check_gpu_compatibility(system, accelerator.profile());
+                if !compat.compatible {
+                    warn!(
+                        "GPU requested but pair interactions are not GPU-accelerated for this system: {}. \
+                         Non-bonded pair forces will use the CPU path (same as --gpu off for pairs).",
+                        compat.reason.as_deref().unwrap_or("unknown")
+                    );
+                }
+                info!(
+                    "GPU acceleration enabled: {} ({})",
+                    accelerator.device_info(),
+                    accelerator.profile().name
+                );
                 system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
             }
             Err(err) => {
@@ -160,13 +167,13 @@ fn format_elapsed(elapsed: Duration) -> String {
 }
 
 struct CleanedBacktrace {
-    inner: Backtrace
+    inner: Backtrace,
 }
 
 impl CleanedBacktrace {
     fn new() -> CleanedBacktrace {
         CleanedBacktrace {
-            inner: Backtrace::new()
+            inner: Backtrace::new(),
         }
     }
 }

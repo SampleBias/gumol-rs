@@ -8,13 +8,13 @@
 
 #![allow(clippy::cast_lossless)]
 
-use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
+use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 
 use gumol_sim::output::{EnergyOutput, SimpleXYZOutput};
-use gumol_sim::{MolecularDynamics, Simulation};
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
+use gumol_sim::{MolecularDynamics, Simulation};
 
 #[cfg(feature = "gpu")]
 use gumol_gpu::{GpuAccelerator, GpuForceProvider, GpuProfile};
@@ -37,10 +37,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     let mut velocities = BoltzmannVelocities::new(units::from(300.0, "K")?);
     velocities.seed(129);

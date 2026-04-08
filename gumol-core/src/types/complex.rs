@@ -329,8 +329,8 @@ impl One for Complex {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::f64::consts;
     use approx::assert_ulps_eq;
+    use std::f64::consts;
 
     #[test]
     fn norm() {

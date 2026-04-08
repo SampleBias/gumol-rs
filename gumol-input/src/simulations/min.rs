@@ -4,11 +4,11 @@
 
 use toml::value::Table;
 
-use gumol_sim::min::*;
 use gumol_core::units;
+use gumol_sim::min::*;
 
-use crate::{FromToml, Error};
 use crate::extract;
+use crate::{Error, FromToml};
 
 impl FromToml for Minimization {
     fn from_toml(config: &Table) -> Result<Minimization, Error> {
@@ -20,9 +20,9 @@ impl FromToml for Minimization {
         };
 
         let tolerance = if let Some(tolerance) = config.get("tolerance") {
-            let tolerance = tolerance.as_table().ok_or(
-                Error::from("'tolerance' must be a table in minimization propagator")
-            )?;
+            let tolerance = tolerance
+                .as_table()
+                .ok_or(Error::from("'tolerance' must be a table in minimization propagator"))?;
             Tolerance::from_toml(tolerance)?
         } else {
             Tolerance {
@@ -45,7 +45,6 @@ impl FromToml for Tolerance {
         })
     }
 }
-
 
 impl FromToml for SteepestDescent {
     fn from_toml(_: &Table) -> Result<SteepestDescent, Error> {

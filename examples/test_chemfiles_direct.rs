@@ -1,9 +1,9 @@
 // Direct chemfiles test
-use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
+use chemfiles;
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
+use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
-use chemfiles;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::with_cell(UnitCell::cubic(35.0));
@@ -25,10 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     // Initialize velocities
     let mut velocities = BoltzmannVelocities::new(units::from(300.0, "K")?);

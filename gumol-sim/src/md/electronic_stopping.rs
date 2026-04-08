@@ -100,9 +100,9 @@ impl Control for ElectronicStopping {
         self.affected_count = 0;
         let use_per_atom = !self.per_atom_beta.is_empty();
 
-        for (i, (&mass, velocity)) in soa_zip!(
-            system.particles_mut(), [mass, mut velocity]
-        ).enumerate() {
+        for (i, (&mass, velocity)) in
+            soa_zip!(system.particles_mut(), [mass, mut velocity]).enumerate()
+        {
             let v2 = velocity.norm2();
             let ke = 0.5 * mass * v2;
 

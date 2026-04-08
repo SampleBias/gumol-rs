@@ -7,26 +7,27 @@ use std::fs::File;
 use std::io::prelude::*;
 use std::path::{Path, PathBuf};
 
-use gumol_sim::Simulation;
-use gumol_sim::radiation::RadiationTomlSettings;
 use gumol_core::System;
+use gumol_sim::Simulation;
 
-use crate::Error;
 use crate::validate;
+use crate::Error;
 
 mod logging;
-mod system;
+mod mc;
+mod md;
+mod min;
 mod outputs;
 mod propagator;
+mod radiation;
 #[allow(clippy::module_inception)]
 mod simulations;
-mod radiation;
-mod min;
-mod md;
-mod mc;
+mod system;
 
 pub use self::logging::setup_default_logger;
-pub use gumol_sim::radiation::{run_radiation_report, RadiationTomlSettings};
+#[allow(unused_imports)] // Re-export for library users
+pub use gumol_sim::radiation::run_radiation_report;
+pub use gumol_sim::radiation::RadiationTomlSettings;
 
 /// A configuration about how to run a single simulation. This contains the
 /// system to simulate, the simulation itself and the number of steps to run
@@ -62,7 +63,7 @@ impl Input {
 
     /// Read the `Input` from a TOML formatted string.
     pub fn from_str(path: PathBuf, string: &str) -> Result<Input, Error> {
-        let config = parse_toml(string).map_err(|err| { Error::TOML(Box::new(err)) })?;
+        let config = parse_toml(string).map_err(|err| Error::TOML(Box::new(err)))?;
         validate(&config)?;
         Ok(Input {
             path: path,

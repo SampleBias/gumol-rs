@@ -65,7 +65,10 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
     };
 
     if n_atoms < profile.min_atoms_for_gpu {
-        return incompatible(format!("Too few atoms ({} < {})", n_atoms, profile.min_atoms_for_gpu));
+        return incompatible(format!(
+            "Too few atoms ({} < {})",
+            n_atoms, profile.min_atoms_for_gpu
+        ));
     }
 
     if n_atoms > profile.max_atoms {

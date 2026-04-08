@@ -35,8 +35,8 @@
 
 use std::sync::Arc;
 
-use crate::{System, Vector3D, ForceProvider};
 use crate::force_cap::ForceCap;
+use crate::{ForceProvider, System, Vector3D};
 
 /// ForceProvider wrapper that applies force capping.
 ///
@@ -109,10 +109,7 @@ impl ForceProviderWithCap {
     /// let wrapper = ForceProviderWithCap::new(inner, force_cap);
     /// ```
     pub fn new(inner: Arc<dyn ForceProvider>, force_cap: ForceCap) -> Self {
-        ForceProviderWithCap {
-            inner,
-            force_cap,
-        }
+        ForceProviderWithCap { inner, force_cap }
     }
 
     /// Get a reference to the inner force provider.
@@ -169,7 +166,7 @@ mod tests {
         fn forces(&self, _system: &System) -> Vec<Vector3D> {
             vec![
                 Vector3D::new(100.0, 0.0, 0.0),
-                Vector3D::new(0.0, 1000.0, 0.0),  // Will be capped
+                Vector3D::new(0.0, 1000.0, 0.0), // Will be capped
                 Vector3D::new(0.0, 0.0, 50.0),
             ]
         }
@@ -186,9 +183,9 @@ mod tests {
         let forces = wrapper.forces(&system);
 
         // Second force should be capped to 500.0
-        assert_eq!(forces[0].norm(), 100.0);  // Unchanged
-        assert_eq!(forces[1].norm(), 500.0);  // Capped
-        assert_eq!(forces[2].norm(), 50.0);   // Unchanged
+        assert_eq!(forces[0].norm(), 100.0); // Unchanged
+        assert_eq!(forces[1].norm(), 500.0); // Capped
+        assert_eq!(forces[2].norm(), 50.0); // Unchanged
         assert_eq!(wrapper.capped_count(), 1);
     }
 
@@ -197,7 +194,7 @@ mod tests {
         let system = System::new();
         let inner = Arc::new(TestForceProvider);
 
-        let force_cap = ForceCap::new(None);  // Disabled
+        let force_cap = ForceCap::new(None); // Disabled
         let wrapper = ForceProviderWithCap::new(inner, force_cap);
 
         let forces = wrapper.forces(&system);

@@ -93,8 +93,10 @@ impl PairRestriction {
                 path == BondPath::OneBond || path == BondPath::TwoBonds
             }
             PairRestriction::Exclude14 => {
-                path == BondPath::OneBond || path == BondPath::TwoBonds || path == BondPath::ThreeBonds
-            },
+                path == BondPath::OneBond
+                    || path == BondPath::TwoBonds
+                    || path == BondPath::ThreeBonds
+            }
         };
 
         let scaling = if let PairRestriction::Scale14(scaling) = *self {
@@ -113,7 +115,6 @@ impl PairRestriction {
         }
     }
 }
-
 
 #[cfg(test)]
 mod tests {

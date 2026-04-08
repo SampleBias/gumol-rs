@@ -87,7 +87,10 @@ fn infer_cell_length(system: &System) -> Option<f64> {
 ///
 /// Returns `Err` for invalid configuration (e.g. enabled without `environment`, or
 /// `sample_events > 0` with no usable box size).
-pub fn run_radiation_report(settings: &RadiationTomlSettings, system: &System) -> Result<(), String> {
+pub fn run_radiation_report(
+    settings: &RadiationTomlSettings,
+    system: &System,
+) -> Result<(), String> {
     if !settings.enabled {
         return Ok(());
     }
@@ -170,5 +173,35 @@ mod tests {
         };
         let system = System::new();
         assert!(run_radiation_report(&s, &system).is_err());
+    }
+
+    #[test]
+    fn report_mars_samples_deterministic_smoke() {
+        use gumol_core::UnitCell;
+        let system = System::with_cell(UnitCell::cubic(40.0));
+
+        let settings = RadiationTomlSettings {
+            enabled: true,
+            environment: Some("mars_surface".to_string()),
+            sample_events: 4,
+            seed: 99_001,
+            cell_length_angstrom: Some(40.0),
+            ..Default::default()
+        };
+        run_radiation_report(&settings, &system).expect("mars + samples should run");
+    }
+
+    #[test]
+    fn environment_presets_are_finite() {
+        for name in [
+            "deep_space_gcr",
+            "leo_trapped",
+            "solar_maximum",
+            "mars_surface",
+        ] {
+            let env = environment_from_preset(name).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let dr = env.estimated_dose_rate_gy_per_day();
+            assert!(dr.is_finite() && dr >= 0.0, "{name}: dose_rate_gy_per_day={dr}");
+        }
     }
 }

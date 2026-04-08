@@ -16,11 +16,9 @@
 use gumol_core::System;
 use log::info;
 
-use crate::md::{
-    AdaptiveTimestep, Control, ElectronicStopping, Integrator, MolecularDynamics,
-};
-use crate::Simulation;
+use crate::md::{AdaptiveTimestep, Control, ElectronicStopping, Integrator, MolecularDynamics};
 use crate::output::Output;
+use crate::Simulation;
 
 use super::damage::{DamageAnalysis, DamageReport};
 use super::pka::PKAInjection;
@@ -210,16 +208,19 @@ impl CascadeSimulation {
         }
 
         // Phase 2: Inject PKA
-        info!("Cascade: Injecting PKA (atom {}, {:.1} eV)",
-            self.config.pka.atom_index(), self.config.pka.energy_ev());
+        info!(
+            "Cascade: Injecting PKA (atom {}, {:.1} eV)",
+            self.config.pka.atom_index(),
+            self.config.pka.energy_ev()
+        );
         self.config.pka.apply(system);
 
         // Phase 3: Ballistic phase with adaptive timestep + electronic stopping
         self.phase = CascadePhase::Ballistic;
         info!("Cascade: Ballistic phase (max {} steps)", self.config.max_cascade_steps);
 
-        let ke_threshold_internal = self.config.ballistic_ke_threshold_ev
-            * gumol_core::units::from(1.0, "eV").unwrap();
+        let ke_threshold_internal =
+            self.config.ballistic_ke_threshold_ev * gumol_core::units::from(1.0, "eV").unwrap();
 
         let mut integrator = AdaptiveTimestep::new(
             self.config.dt_max_ballistic,
@@ -347,7 +348,7 @@ fn max_per_atom_ke(system: &System) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gumol_core::{Molecule, Particle, Vector3D, UnitCell};
+    use gumol_core::{Molecule, Particle, UnitCell, Vector3D};
 
     fn test_system() -> System {
         let mut system = System::with_cell(UnitCell::cubic(30.0));

@@ -2,7 +2,7 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 //! A propagator is responsible for updating the system during a simulation
-use gumol_core::{System, DegreesOfFreedom};
+use gumol_core::{DegreesOfFreedom, System};
 
 /// Possible temperature computation strategies. Different propagators needs
 /// different ways to compute the temperature: Monte Carlo temperature is a

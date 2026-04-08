@@ -15,17 +15,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create a simple system with argon atoms
     let mut system = System::new();
-    system.cell = UnitCell::cubic(20.0);  // 20 nm cubic box
+    system.cell = UnitCell::cubic(20.0); // 20 nm cubic box
 
     // Add some argon atoms
     for i in 0..10 {
         let mut particle = Particle::new("Ar");
-        particle.mass = 39.948;  // Argon mass in amu
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.0,
-            10.0,
-            10.0,
-        );
+        particle.mass = 39.948; // Argon mass in amu
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.0, 10.0, 10.0);
         particle.velocity = Vector3D::new(0.0, 0.0, 0.0);
         system.add_molecule(Molecule::new(particle));
     }
@@ -33,10 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Set up Lennard-Jones potential
     let pair = PairInteraction::new(
         Box::new(LennardJones {
-            epsilon: 0.996,  // kJ/mol
-            sigma: 3.405,    // Angstroms
+            epsilon: 0.996, // kJ/mol
+            sigma: 3.405,   // Angstroms
         }),
-        10.0,  // Cutoff distance in Angstroms
+        10.0, // Cutoff distance in Angstroms
     );
 
     system.set_pair_potential(("Ar", "Ar"), pair);
@@ -48,9 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     system.disable_force_capping();
     let forces_uncapped = system.forces();
 
-    let max_force_uncapped = forces_uncapped.iter()
-        .map(|f| f.norm())
-        .fold(0.0_f64, f64::max);
+    let max_force_uncapped = forces_uncapped.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
 
     println!("Maximum force (uncapped): {:.2} kJ/mol/nm", max_force_uncapped);
     println!();
@@ -62,17 +56,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Compute forces WITH force capping
     let forces_capped = system.forces();
 
-    let max_force_capped = forces_capped.iter()
-        .map(|f| f.norm())
-        .fold(0.0_f64, f64::max);
+    let max_force_capped = forces_capped.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
 
     println!("Maximum force (capped): {:.2} kJ/mol/nm", max_force_capped);
     println!();
 
     // Compare results
     println!("--- Comparison ---");
-    println!("Force reduction: {:.2}%",
-             100.0 * (1.0 - max_force_capped / max_force_uncapped));
+    println!("Force reduction: {:.2}%", 100.0 * (1.0 - max_force_capped / max_force_uncapped));
     println!();
 
     // Simulate a radiation damage scenario
@@ -81,9 +72,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Give one particle a high-energy "kick" (simulating radiation impact)
     let high_energy_particle = 0;
     system.particles_mut().velocity[high_energy_particle] = Vector3D::new(
-        500.0,  // Very high velocity in nm/fs
-        0.0,
-        0.0,
+        500.0, // Very high velocity in nm/fs
+        0.0, 0.0,
     );
 
     println!("Particle {} given high-energy radiation kick (500 nm/fs)", high_energy_particle);
@@ -92,7 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Run a few MD steps WITHOUT force capping
     println!("--- MD Integration WITHOUT force capping ---");
     system.disable_force_capping();
-    let mut integrator = gumol_sim::md::VelocityVerlet::new(0.5);  // 0.5 fs timestep
+    let mut integrator = gumol_sim::md::VelocityVerlet::new(0.5); // 0.5 fs timestep
     integrator.setup(&system);
 
     for step in 0..5 {

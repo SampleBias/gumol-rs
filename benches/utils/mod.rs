@@ -2,30 +2,34 @@
 // Copyright (C) Gumol's contributors — BSD license
 #![allow(dead_code, clippy::needless_return)]
 
-use gumol::{System, TrajectoryBuilder, Vector3D};
 use gumol::input::InteractionsInput;
+use gumol::{System, TrajectoryBuilder, Vector3D};
 use std::path::Path;
 
-use rand::{SeedableRng, Rng};
+use rand::{Rng, SeedableRng};
 use rand_xorshift::XorShiftRng;
 
 pub fn get_system(name: &str) -> System {
     let data = Path::new(file!()).parent().unwrap().join("..").join("data");
 
     let system = data.join(String::from(name) + ".pdb");
-    let mut system = TrajectoryBuilder::new().open(system)
-                                             .and_then(|mut trajectory| trajectory.read())
-                                             .unwrap();
+    let mut system = TrajectoryBuilder::new()
+        .open(system)
+        .and_then(|mut trajectory| trajectory.read())
+        .unwrap();
 
     let interactions = data.join(String::from(name) + ".toml");
-    InteractionsInput::new(interactions).and_then(|input| input.read(&mut system))
-                                        .unwrap();
+    InteractionsInput::new(interactions)
+        .and_then(|input| input.read(&mut system))
+        .unwrap();
 
     return system;
 }
 
 pub fn get_rng() -> XorShiftRng {
-    XorShiftRng::from_seed([145, 59, 58, 50, 238, 182, 97, 28, 107, 149, 227, 40, 90, 109, 196, 129])
+    XorShiftRng::from_seed([
+        145, 59, 58, 50, 238, 182, 97, 28, 107, 149, 227, 40, 90, 109, 196, 129,
+    ])
 }
 
 pub fn move_rigid_molecule(system: &System) -> (usize, Vec<Vector3D>) {

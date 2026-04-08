@@ -68,12 +68,12 @@ impl RadicalSpecies {
     /// Approximate in dilute aqueous solution at physiological conditions.
     pub fn typical_lifetime(&self) -> f64 {
         match self {
-            RadicalSpecies::Hydroxyl => 1e-9,           // ~1 ns
-            RadicalSpecies::HydratedElectron => 1e-6,   // ~1 µs
-            RadicalSpecies::HydrogenAtom => 1e-6,       // ~1 µs
-            RadicalSpecies::HydrogenPeroxide => 1e-3,   // ~1 ms (enzymatic removal)
-            RadicalSpecies::Superoxide => 1e-3,          // ~1 ms (spontaneous dismutation at pH 7)
-            RadicalSpecies::MolecularHydrogen => 1.0,    // stable
+            RadicalSpecies::Hydroxyl => 1e-9,         // ~1 ns
+            RadicalSpecies::HydratedElectron => 1e-6, // ~1 µs
+            RadicalSpecies::HydrogenAtom => 1e-6,     // ~1 µs
+            RadicalSpecies::HydrogenPeroxide => 1e-3, // ~1 ms (enzymatic removal)
+            RadicalSpecies::Superoxide => 1e-3,       // ~1 ms (spontaneous dismutation at pH 7)
+            RadicalSpecies::MolecularHydrogen => 1.0, // stable
         }
     }
 
@@ -81,7 +81,9 @@ impl RadicalSpecies {
     pub fn is_oxidant(&self) -> bool {
         matches!(
             self,
-            RadicalSpecies::Hydroxyl | RadicalSpecies::HydrogenPeroxide | RadicalSpecies::Superoxide
+            RadicalSpecies::Hydroxyl
+                | RadicalSpecies::HydrogenPeroxide
+                | RadicalSpecies::Superoxide
         )
     }
 }
@@ -140,20 +142,12 @@ impl RadicalInventory {
 
     /// Total count of a given species across all locations.
     pub fn total_count(&self, species: RadicalSpecies) -> f64 {
-        self.radicals
-            .iter()
-            .filter(|r| r.species == species)
-            .map(|r| r.count)
-            .sum()
+        self.radicals.iter().filter(|r| r.species == species).map(|r| r.count).sum()
     }
 
     /// Total count of all oxidant species.
     pub fn total_oxidants(&self) -> f64 {
-        self.radicals
-            .iter()
-            .filter(|r| r.species.is_oxidant())
-            .map(|r| r.count)
-            .sum()
+        self.radicals.iter().filter(|r| r.species.is_oxidant()).map(|r| r.count).sum()
     }
 
     /// Number of distinct radical locations.
@@ -296,8 +290,8 @@ impl WaterRadiolysis {
     /// k(e⁻_aq + O₂) = 1.9×10¹⁰ M⁻¹s⁻¹; competes with recombination
     /// (effective rate ~3×10⁶ s⁻¹ in the spur).
     fn oxygen_scavenging_fraction(&self) -> f64 {
-        let k_o2 = 1.9e10;          // M⁻¹s⁻¹
-        let k_spur = 3.0e6;         // effective spur recombination rate s⁻¹
+        let k_o2 = 1.9e10; // M⁻¹s⁻¹
+        let k_spur = 3.0e6; // effective spur recombination rate s⁻¹
         let rate_o2 = k_o2 * self.oxygen_concentration;
         rate_o2 / (rate_o2 + k_spur)
     }
@@ -437,13 +431,12 @@ impl RadicalKinetics {
         for radical in inventory.iter_mut() {
             let decay_rate = 1.0 / radical.species.typical_lifetime();
 
-            let extra_rate = if radical.species == RadicalSpecies::Superoxide
-                && self.sod_concentration > 0.0
-            {
-                self.sod_dismutation_rate(radical.count)
-            } else {
-                0.0
-            };
+            let extra_rate =
+                if radical.species == RadicalSpecies::Superoxide && self.sod_concentration > 0.0 {
+                    self.sod_dismutation_rate(radical.count)
+                } else {
+                    0.0
+                };
 
             let total_rate = decay_rate + extra_rate;
             let factor = (-total_rate * dt).exp();
@@ -757,11 +750,8 @@ mod tests {
 
         let gen = TrackGenerator::new(30.0);
         let particle = RadiationParticle::Proton { energy_mev: 5.0 };
-        let track = gen.generate(
-            particle,
-            Vector3D::new(0.0, 15.0, 15.0),
-            Vector3D::new(1.0, 0.0, 0.0),
-        );
+        let track =
+            gen.generate(particle, Vector3D::new(0.0, 15.0, 15.0), Vector3D::new(1.0, 0.0, 0.0));
 
         let wr = WaterRadiolysis::new();
         let inventory = wr.generate_from_track(&track);

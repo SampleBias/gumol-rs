@@ -6,7 +6,7 @@
 //! Run with: `cargo run --example gpu_neighbor_list --features gpu`
 //! Requires CUDA toolkit and NVIDIA GPU.
 
-use gumol_core::{System, PairInteraction, LennardJones, Vector3D, Particle, Molecule, UnitCell};
+use gumol_core::{LennardJones, Molecule, PairInteraction, Particle, System, UnitCell, Vector3D};
 
 #[cfg(feature = "gpu")]
 use gumol_gpu::{GpuAccelerator, GpuForceProvider};
@@ -72,9 +72,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         system.enable_neighbor_list();
 
         if let Some(neighbor_list) = system.neighbor_list() {
-            println!("Neighbor list: {} cells, {} pairs\n",
-                     neighbor_list.ncells()[0] * neighbor_list.ncells()[1] * neighbor_list.ncells()[2],
-                     neighbor_list.npairs());
+            println!(
+                "Neighbor list: {} cells, {} pairs\n",
+                neighbor_list.ncells()[0] * neighbor_list.ncells()[1] * neighbor_list.ncells()[2],
+                neighbor_list.npairs()
+            );
         }
 
         // Set up GPU force provider
@@ -93,18 +95,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let fx: Vec<_> = forces.iter().map(|f| f[0]).collect();
         let fy: Vec<_> = forces.iter().map(|f| f[1]).collect();
         let fz: Vec<_> = forces.iter().map(|f| f[2]).collect();
-        println!("  X: [{:.6}, {:.6}] (max abs: {:.6})",
-                 fx.iter().cloned().fold(f64::NAN, f64::min),
-                 fx.iter().cloned().fold(f64::NAN, f64::max),
-                 fx.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max));
-        println!("  Y: [{:.6}, {:.6}] (max abs: {:.6})",
-                 fy.iter().cloned().fold(f64::NAN, f64::min),
-                 fy.iter().cloned().fold(f64::NAN, f64::max),
-                 fy.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max));
-        println!("  Z: [{:.6}, {:.6}] (max abs: {:.6})",
-                 fz.iter().cloned().fold(f64::NAN, f64::min),
-                 fz.iter().cloned().fold(f64::NAN, f64::max),
-                 fz.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max));
+        println!(
+            "  X: [{:.6}, {:.6}] (max abs: {:.6})",
+            fx.iter().cloned().fold(f64::NAN, f64::min),
+            fx.iter().cloned().fold(f64::NAN, f64::max),
+            fx.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max)
+        );
+        println!(
+            "  Y: [{:.6}, {:.6}] (max abs: {:.6})",
+            fy.iter().cloned().fold(f64::NAN, f64::min),
+            fy.iter().cloned().fold(f64::NAN, f64::max),
+            fy.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max)
+        );
+        println!(
+            "  Z: [{:.6}, {:.6}] (max abs: {:.6})",
+            fz.iter().cloned().fold(f64::NAN, f64::min),
+            fz.iter().cloned().fold(f64::NAN, f64::max),
+            fz.iter().map(|&v| v.abs()).fold(0.0_f64, f64::max)
+        );
 
         println!("\n=== Performance Notes ===");
         println!("For systems with > 500 atoms, GPU acceleration with neighbor lists");

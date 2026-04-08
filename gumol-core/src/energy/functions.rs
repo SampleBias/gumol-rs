@@ -1,8 +1,8 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-use crate::{AnglePotential, BondPotential, DihedralPotential, PairPotential};
 use crate::Potential;
+use crate::{AnglePotential, BondPotential, DihedralPotential, PairPotential};
 
 use crate::math::erfc;
 
@@ -316,12 +316,13 @@ impl PairPotential for Buckingham {
         let rc2 = rc * rc;
         let rc3 = rc2 * rc;
         let exp = f64::exp(-rc / self.rho);
-        let factor = rc3 + 3.0 * rc2 * self.rho + 6.0 * rc * self.rho * self.rho +
-                     6.0 * self.rho * self.rho * self.rho;
+        let factor = rc3
+            + 3.0 * rc2 * self.rho
+            + 6.0 * rc * self.rho * self.rho
+            + 6.0 * self.rho * self.rho * self.rho;
         self.a * exp * factor - 20.0 * self.c / rc3 + 8.0
     }
 }
-
 
 /// Born-Mayer-Huggins potential.
 ///
@@ -383,8 +384,10 @@ impl PairPotential for BornMayerHuggins {
         let rc2 = rc * rc;
         let rc3 = rc2 * rc;
         let exp = f64::exp((self.sigma - rc) / self.rho);
-        let factor = rc3 + 3.0 * rc2 * self.rho + 6.0 * rc * self.rho * self.rho +
-                     6.0 * self.rho * self.rho * self.rho;
+        let factor = rc3
+            + 3.0 * rc2 * self.rho
+            + 6.0 * rc * self.rho * self.rho
+            + 6.0 * self.rho * self.rho * self.rho;
         self.a * exp * factor - 20.0 * self.c / rc3 + 8.0 * self.d / (5.0 * rc2 * rc3)
     }
 }
@@ -487,13 +490,13 @@ impl Potential for Gaussian {
 
 impl PairPotential for Gaussian {
     fn tail_energy(&self, rc: f64) -> f64 {
-        self.energy(rc) * rc / (2.0 * self.b) -
-        self.a * f64::sqrt(PI) * erfc(f64::sqrt(self.b) * rc) / (4.0 * self.b.powf(3.0 / 2.0))
+        self.energy(rc) * rc / (2.0 * self.b)
+            - self.a * f64::sqrt(PI) * erfc(f64::sqrt(self.b) * rc) / (4.0 * self.b.powf(3.0 / 2.0))
     }
 
     fn tail_virial(&self, rc: f64) -> f64 {
-        3.0 * f64::sqrt(PI) * self.a * erfc(f64::sqrt(self.b) * rc) / (4.0 * self.b.powf(3.0 / 2.0)) -
-        self.energy(rc) * rc * (2.0 * self.b * rc * rc + 3.0) / (2.0 * self.b)
+        3.0 * f64::sqrt(PI) * self.a * erfc(f64::sqrt(self.b) * rc) / (4.0 * self.b.powf(3.0 / 2.0))
+            - self.energy(rc) * rc * (2.0 * self.b * rc * rc + 3.0) / (2.0 * self.b)
     }
 }
 
@@ -557,26 +560,27 @@ impl ZBL {
         assert!(z1 > 0 && z2 > 0, "Atomic numbers must be positive");
         let z1f = z1 as f64;
         let z2f = z2 as f64;
-        let screening_length = 0.8854 * crate::consts::BOHR_RADIUS
-            / (z1f.powf(0.23) + z2f.powf(0.23));
+        let screening_length =
+            0.8854 * crate::consts::BOHR_RADIUS / (z1f.powf(0.23) + z2f.powf(0.23));
         let coulomb_prefactor = z1f * z2f / crate::consts::FOUR_PI_EPSILON_0;
-        ZBL { z1, z2, coulomb_prefactor, screening_length }
+        ZBL {
+            z1,
+            z2,
+            coulomb_prefactor,
+            screening_length,
+        }
     }
 
     /// Evaluate the universal screening function φ(x)
     #[inline]
     fn phi(x: f64) -> f64 {
-        ZBL_COEFFICIENTS.iter()
-            .map(|&(a, b)| a * f64::exp(-b * x))
-            .sum()
+        ZBL_COEFFICIENTS.iter().map(|&(a, b)| a * f64::exp(-b * x)).sum()
     }
 
     /// Evaluate the derivative dφ/dx
     #[inline]
     fn dphi(x: f64) -> f64 {
-        ZBL_COEFFICIENTS.iter()
-            .map(|&(a, b)| -a * b * f64::exp(-b * x))
-            .sum()
+        ZBL_COEFFICIENTS.iter().map(|&(a, b)| -a * b * f64::exp(-b * x)).sum()
     }
 }
 
@@ -670,8 +674,7 @@ impl PotentialSpline {
         r_inner: f64,
         r_outer: f64,
     ) -> PotentialSpline {
-        assert!(r_inner > 0.0 && r_outer > r_inner,
-            "Spline requires 0 < r_inner < r_outer");
+        assert!(r_inner > 0.0 && r_outer > r_inner, "Spline requires 0 < r_inner < r_outer");
 
         let dr = r_outer - r_inner;
 
@@ -682,7 +685,7 @@ impl PotentialSpline {
         let e1 = long_range.energy(r_outer);
         // force() returns -dV/dr, so dV/dr = -force()
         let de0 = -short_range.force(r_inner) * dr; // dE/dt at t=0
-        let de1 = -long_range.force(r_outer) * dr;  // dE/dt at t=1
+        let de1 = -long_range.force(r_outer) * dr; // dE/dt at t=1
 
         // Hermite interpolation with C¹ matching (4 constraints for cubic)
         // f(0)=e0, f(1)=e1, f'(0)=de0, f'(1)=de1
@@ -691,15 +694,15 @@ impl PotentialSpline {
         let a0 = e0;
         let a1 = de0;
         let a2 = 0.0; // f''(0)=0
-        // Solve from f(1)=e1, f'(1)=de1, f''(1)=0
-        // a0+a1+a2+a3+a4+a5 = e1
-        // a1+2*a2+3*a3+4*a4+5*a5 = de1
-        // 2*a2+6*a3+12*a4+20*a5 = 0
-        // Three equations, three unknowns (a3, a4, a5)
-        // With a2=0:
-        // a3+a4+a5 = e1-a0-a1
-        // 3*a3+4*a4+5*a5 = de1-a1
-        // 6*a3+12*a4+20*a5 = 0
+                      // Solve from f(1)=e1, f'(1)=de1, f''(1)=0
+                      // a0+a1+a2+a3+a4+a5 = e1
+                      // a1+2*a2+3*a3+4*a4+5*a5 = de1
+                      // 2*a2+6*a3+12*a4+20*a5 = 0
+                      // Three equations, three unknowns (a3, a4, a5)
+                      // With a2=0:
+                      // a3+a4+a5 = e1-a0-a1
+                      // 3*a3+4*a4+5*a5 = de1-a1
+                      // 6*a3+12*a4+20*a5 = 0
         let c0 = e1 - a0 - a1;
         let c1 = de1 - a1;
         // Solving the 3x3 system:
@@ -721,8 +724,12 @@ impl PotentialSpline {
         let coeffs_force = [a1, 2.0 * a2, 3.0 * a3, 4.0 * a4, 5.0 * a5];
 
         PotentialSpline {
-            short_range, long_range, r_inner, r_outer,
-            coeffs_energy, coeffs_force,
+            short_range,
+            long_range,
+            r_inner,
+            r_outer,
+            coeffs_energy,
+            coeffs_force,
         }
     }
 }
@@ -831,7 +838,10 @@ pub struct Mie {
 impl Mie {
     /// Return Mie potential.
     pub fn new(sigma: f64, epsilon: f64, n: f64, m: f64) -> Mie {
-        assert!(m < n, "The repulsive exponent n has to be larger than the attractive exponent m");
+        assert!(
+            m < n,
+            "The repulsive exponent n has to be larger than the attractive exponent m"
+        );
         let prefac = n / (n - m) * (n / m).powf(m / (n - m)) * epsilon;
         Mie {
             sigma: sigma,
@@ -861,7 +871,7 @@ impl Potential for Mie {
 impl PairPotential for Mie {
     fn tail_energy(&self, cutoff: f64) -> f64 {
         if self.m <= 3.0 {
-            return 0.0
+            return 0.0;
         };
         let sigma_rc = self.sigma / cutoff;
         let n_3 = self.n - 3.0;
@@ -873,7 +883,7 @@ impl PairPotential for Mie {
 
     fn tail_virial(&self, cutoff: f64) -> f64 {
         if self.m <= 3.0 {
-            return 0.0
+            return 0.0;
         };
         let sigma_rc = self.sigma / cutoff;
         let n_3 = self.n - 3.0;
@@ -884,13 +894,12 @@ impl PairPotential for Mie {
     }
 }
 
-
 #[cfg(test)]
 #[allow(clippy::unreadable_literal)]
 mod tests {
     use super::*;
     use crate::{PairPotential, Potential};
-    use approx::{assert_ulps_eq, assert_relative_eq};
+    use approx::{assert_relative_eq, assert_ulps_eq};
 
     const EPS: f64 = 1e-9;
 
@@ -1096,7 +1105,9 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "The repulsive exponent n has to be larger than the attractive exponent m")]
+    #[should_panic(
+        expected = "The repulsive exponent n has to be larger than the attractive exponent m"
+    )]
     fn test_mie_n_lower_m() {
         let mie = Mie::new(2.0, 0.8, 6.0, 12.0);
         assert_eq!(mie.energy(2.0), 0.0);
@@ -1140,11 +1151,12 @@ mod tests {
     #[test]
     fn potential_spline() {
         let zbl = ZBL::new(18, 18);
-        let lj = LennardJones { sigma: 3.4, epsilon: 1.0 };
+        let lj = LennardJones {
+            sigma: 3.4,
+            epsilon: 1.0,
+        };
 
-        let spline = PotentialSpline::new(
-            Box::new(zbl), Box::new(lj), 1.0, 2.5,
-        );
+        let spline = PotentialSpline::new(Box::new(zbl), Box::new(lj), 1.0, 2.5);
 
         // Below r_inner: pure ZBL
         assert_relative_eq!(spline.energy(0.5), zbl.energy(0.5), epsilon = 1e-10);
@@ -1155,24 +1167,12 @@ mod tests {
         assert_relative_eq!(spline.force(3.0), lj.force(3.0), epsilon = 1e-10);
 
         // Energy continuous at boundaries
-        assert_relative_eq!(
-            spline.energy(1.0 - 1e-8), spline.energy(1.0 + 1e-8),
-            epsilon = 1e-4
-        );
-        assert_relative_eq!(
-            spline.energy(2.5 - 1e-8), spline.energy(2.5 + 1e-8),
-            epsilon = 1e-4
-        );
+        assert_relative_eq!(spline.energy(1.0 - 1e-8), spline.energy(1.0 + 1e-8), epsilon = 1e-4);
+        assert_relative_eq!(spline.energy(2.5 - 1e-8), spline.energy(2.5 + 1e-8), epsilon = 1e-4);
 
         // Force continuous at boundaries
-        assert_relative_eq!(
-            spline.force(1.0 - 1e-8), spline.force(1.0 + 1e-8),
-            epsilon = 1e-2
-        );
-        assert_relative_eq!(
-            spline.force(2.5 - 1e-8), spline.force(2.5 + 1e-8),
-            epsilon = 1e-2
-        );
+        assert_relative_eq!(spline.force(1.0 - 1e-8), spline.force(1.0 + 1e-8), epsilon = 1e-2);
+        assert_relative_eq!(spline.force(2.5 - 1e-8), spline.force(2.5 + 1e-8), epsilon = 1e-2);
 
         // Numerical derivative consistency in spline region
         let e0 = spline.energy(1.5);

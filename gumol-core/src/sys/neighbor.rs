@@ -8,8 +8,8 @@
 //! divided into cells of size >= cutoff, and each particle is assigned to a
 //! cell. Neighbors are found by checking particles in adjacent cells only.
 
-use crate::{Vector3D, UnitCell};
 use crate::System;
+use crate::{UnitCell, Vector3D};
 use log::trace;
 
 /// Neighbor list using cell-linked list algorithm
@@ -237,7 +237,11 @@ impl NeighborList {
 
         trace!(
             "Neighbor list cells: cell_size={:.2}, {} cells ({}×{}×{})",
-            self.cell_size, ncells_total, self.ncells[0], self.ncells[1], self.ncells[2]
+            self.cell_size,
+            ncells_total,
+            self.ncells[0],
+            self.ncells[1],
+            self.ncells[2]
         );
     }
 
@@ -266,18 +270,21 @@ impl NeighborList {
 
             trace!(
                 "Particle {} at ({}, {}, {}) -> cell [{}, {}, {}] -> idx {}",
-                i, pos[0], pos[1], pos[2], cell[0], cell[1], cell[2], cell_idx
+                i,
+                pos[0],
+                pos[1],
+                pos[2],
+                cell[0],
+                cell[1],
+                cell[2],
+                cell_idx
             );
         }
 
         // Build neighbor pairs
         self.build_pairs(system);
 
-        trace!(
-            "Neighbor list rebuilt: {} pairs, {} cells",
-            self.pairs.len(),
-            self.head.len()
-        );
+        trace!("Neighbor list rebuilt: {} pairs, {} cells", self.pairs.len(), self.head.len());
     }
 
     /// Get cell index for a position
@@ -290,9 +297,12 @@ impl NeighborList {
 
     /// Flatten 3D cell index to 1D
     fn flatten_cell_index(&self, cell: &[i32; 3]) -> usize {
-        let ix = ((cell[0] % self.ncells[0] as i32 + self.ncells[0] as i32) % self.ncells[0] as i32) as usize;
-        let iy = ((cell[1] % self.ncells[1] as i32 + self.ncells[1] as i32) % self.ncells[1] as i32) as usize;
-        let iz = ((cell[2] % self.ncells[2] as i32 + self.ncells[2] as i32) % self.ncells[2] as i32) as usize;
+        let ix = ((cell[0] % self.ncells[0] as i32 + self.ncells[0] as i32) % self.ncells[0] as i32)
+            as usize;
+        let iy = ((cell[1] % self.ncells[1] as i32 + self.ncells[1] as i32) % self.ncells[1] as i32)
+            as usize;
+        let iz = ((cell[2] % self.ncells[2] as i32 + self.ncells[2] as i32) % self.ncells[2] as i32)
+            as usize;
 
         iz * self.ncells[0] * self.ncells[1] + iy * self.ncells[0] + ix
     }
@@ -308,11 +318,19 @@ impl NeighborList {
     ///   - 1 cell  with dz = 0, dy = 0, dx = +1
     const HALF_SHELL_OFFSETS: [(i32, i32, i32); 13] = [
         // dz = +1: all 9 neighbors in the z+1 layer
-        (-1, -1, 1), (0, -1, 1), (1, -1, 1),
-        (-1,  0, 1), (0,  0, 1), (1,  0, 1),
-        (-1,  1, 1), (0,  1, 1), (1,  1, 1),
+        (-1, -1, 1),
+        (0, -1, 1),
+        (1, -1, 1),
+        (-1, 0, 1),
+        (0, 0, 1),
+        (1, 0, 1),
+        (-1, 1, 1),
+        (0, 1, 1),
+        (1, 1, 1),
         // dz = 0, dy = +1: 3 neighbors in the y+1 row
-        (-1, 1, 0), (0, 1, 0), (1, 1, 0),
+        (-1, 1, 0),
+        (0, 1, 0),
+        (1, 1, 0),
         // dz = 0, dy = 0, dx = +1: 1 neighbor
         (1, 0, 0),
     ];
@@ -505,8 +523,6 @@ pub trait NeighborListSource {
     fn step(&self) -> u64;
 }
 
-
-
 // Implement NeighborListSource for System
 impl NeighborListSource for System {
     #[inline]
@@ -529,7 +545,6 @@ impl NeighborListSource for System {
         self.step
     }
 }
-
 
 #[cfg(test)]
 

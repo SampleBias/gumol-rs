@@ -2,16 +2,16 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use std::fs::File;
-use std::io::{self, BufWriter};
 use std::io::prelude::*;
+use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
 use log::error;
 
 use super::Output;
 
-use gumol_core::System;
 use gumol_core::units;
+use gumol_core::System;
 
 /// The `PropertiesOutput` write various physical properties of the system to
 /// a file. These properties are:
@@ -51,8 +51,8 @@ impl Output for PropertiesOutput {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::tests::test_output;
+    use super::*;
 
     #[test]
     fn properties() {

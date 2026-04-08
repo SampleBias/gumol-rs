@@ -220,10 +220,7 @@ impl RadiationTrack {
     /// Iterate over deposition points, yielding (position, energy_eV) pairs
     /// at each segment midpoint.
     pub fn deposition_points(&self) -> Vec<(Vector3D, f64)> {
-        self.segments
-            .iter()
-            .map(|s| (s.midpoint(), s.deposited_energy_ev))
-            .collect()
+        self.segments.iter().map(|s| (s.midpoint(), s.deposited_energy_ev)).collect()
     }
 }
 
@@ -280,9 +277,9 @@ impl TrackGenerator {
         TrackGenerator {
             cell_length,
             step_size: 1.0,
-            target_z: 7.42,        // effective Z of water
-            target_a: 14.3,        // effective A of water
-            target_density: 1.0,   // g/cm³
+            target_z: 7.42,      // effective Z of water
+            target_a: 14.3,      // effective A of water
+            target_density: 1.0, // g/cm³
         }
     }
 
@@ -488,9 +485,9 @@ impl TrackGenerator {
 /// where $\beta = v/c$, $I$ is the mean excitation energy of the target.
 fn bethe_bloch_let(z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
     // Physical constants
-    const ME_MEV: f64 = 0.511;          // electron rest mass (MeV/c²)
-    const I_WATER_MEV: f64 = 75.0e-6;   // mean excitation energy of water (MeV)
-    const K: f64 = 0.307_075;           // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
+    const ME_MEV: f64 = 0.511; // electron rest mass (MeV/c²)
+    const I_WATER_MEV: f64 = 75.0e-6; // mean excitation energy of water (MeV)
+    const K: f64 = 0.307_075; // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
 
     if energy_mev < 1e-12 || mass_amu < 1e-12 {
         return 0.0;
@@ -514,7 +511,7 @@ fn bethe_bloch_let(z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
     }
 
     // dE/dx in MeV·cm²/g
-    let target_z_over_a = 0.555;  // water: Z/A ≈ 10/18
+    let target_z_over_a = 0.555; // water: Z/A ≈ 10/18
     let dedx = K * z * z * target_z_over_a / beta2 * (0.5 * arg.ln() - beta2);
     if dedx <= 0.0 {
         return 0.0;

@@ -12,10 +12,10 @@ use log_once::warn_once;
 
 use soa_derive::soa_zip;
 
-use super::{MCDegreeOfFreedom, MCMove};
 use super::select_molecule;
+use super::{MCDegreeOfFreedom, MCMove};
 
-use gumol_core::{EnergyCache, System, MoleculeHash, Matrix3, Vector3D};
+use gumol_core::{EnergyCache, Matrix3, MoleculeHash, System, Vector3D};
 
 /// Monte Carlo move for rotating a rigid molecule
 pub struct Rotate {

@@ -1,8 +1,8 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-use crate::{PairPotential, PairRestriction};
 use crate::{Matrix3, Vector3D};
+use crate::{PairPotential, PairRestriction};
 
 /// The different way to compute non-bonded pair interactions
 #[derive(Clone, Copy, Debug)]
@@ -313,8 +313,8 @@ impl PairInteraction {
 #[allow(clippy::unreadable_literal)]
 mod tests {
     use super::*;
-    use crate::{LennardJones, NullPotential, PairRestriction};
     use crate::Potential;
+    use crate::{LennardJones, NullPotential, PairRestriction};
 
     use approx::assert_ulps_eq;
 

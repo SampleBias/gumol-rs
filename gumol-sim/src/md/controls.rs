@@ -57,7 +57,8 @@ impl Control for RemoveRotation {
         // Angular momentum
         let mut moment = Vector3D::zero();
         let mut inertia = Matrix3::zero();
-        for (&mass, position, velocity) in soa_zip!(system.particles(), [mass, position, velocity]) {
+        for (&mass, position, velocity) in soa_zip!(system.particles(), [mass, position, velocity])
+        {
             let delta = position - com;
             moment += mass * (delta ^ velocity);
             inertia += -mass * delta.tensorial(&delta);
@@ -101,7 +102,7 @@ impl Control for Rewrap {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gumol_core::{Particle, Molecule, System, UnitCell};
+    use gumol_core::{Molecule, Particle, System, UnitCell};
 
     #[test]
     fn remove_translation() {

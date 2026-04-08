@@ -13,8 +13,8 @@ use std::path::Path;
 
 use super::Output;
 use gumol_core::energy::{Harmonic, PairInteraction};
-use gumol_core::{System, Molecule, Particle, UnitCell};
 use gumol_core::units;
+use gumol_core::{Molecule, Particle, System, UnitCell};
 
 pub fn test_output<F>(function: F, expected: &str)
 where

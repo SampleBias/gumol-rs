@@ -93,52 +93,48 @@ impl GpuSystemState {
         let n_atoms = positions.len();
 
         // Flatten positions to [x0,y0,z0, x1,y1,z1, ...]
-        let pos_flat: Vec<f64> = positions
-            .iter()
-            .flat_map(|v| [v[0], v[1], v[2]])
-            .collect();
+        let pos_flat: Vec<f64> = positions.iter().flat_map(|v| [v[0], v[1], v[2]]).collect();
 
         let positions_dev = device.htod_sync_copy(&pos_flat)?;
         let forces_dev = device.alloc_zeros::<f64>(3 * n_atoms)?;
         let cell_dev = device.htod_sync_copy(&cell_lengths)?;
 
         // Initialize neighbor list structures if provided
-        let (neighbor_cell_params, neighbor_cell_head, neighbor_next, neighbor_ncells, neighbor_cell_size, neighbor_ncells_total) =
-            if let Some(params) = neighbor_params {
-                let cell_head_dev = device.htod_sync_copy(&params.cell_head)?;
-                let next_dev = device.htod_sync_copy(&params.next)?;
-                let ncells_total = params.ncells[0] * params.ncells[1] * params.ncells[2];
+        let (
+            neighbor_cell_params,
+            neighbor_cell_head,
+            neighbor_next,
+            neighbor_ncells,
+            neighbor_cell_size,
+            neighbor_ncells_total,
+        ) = if let Some(params) = neighbor_params {
+            let cell_head_dev = device.htod_sync_copy(&params.cell_head)?;
+            let next_dev = device.htod_sync_copy(&params.next)?;
+            let ncells_total = params.ncells[0] * params.ncells[1] * params.ncells[2];
 
-                // Cell parameters: [cell_a, cell_b, cell_c, cell_size, ncells_x, ncells_y, ncells_z]
-                let cell_params: Vec<f64> = vec![
-                    cell_lengths[0],
-                    cell_lengths[1],
-                    cell_lengths[2],
-                    params.cell_size,
-                    params.ncells[0] as f64,
-                    params.ncells[1] as f64,
-                    params.ncells[2] as f64,
-                ];
-                let cell_params_dev = device.htod_sync_copy(&cell_params)?;
+            // Cell parameters: [cell_a, cell_b, cell_c, cell_size, ncells_x, ncells_y, ncells_z]
+            let cell_params: Vec<f64> = vec![
+                cell_lengths[0],
+                cell_lengths[1],
+                cell_lengths[2],
+                params.cell_size,
+                params.ncells[0] as f64,
+                params.ncells[1] as f64,
+                params.ncells[2] as f64,
+            ];
+            let cell_params_dev = device.htod_sync_copy(&cell_params)?;
 
-                (
-                    Some(cell_params_dev),
-                    Some(cell_head_dev),
-                    Some(next_dev),
-                    params.ncells,
-                    params.cell_size,
-                    ncells_total,
-                )
-            } else {
-                (
-                    None,
-                    None,
-                    None,
-                    [0, 0, 0],
-                    0.0,
-                    0,
-                )
-            };
+            (
+                Some(cell_params_dev),
+                Some(cell_head_dev),
+                Some(next_dev),
+                params.ncells,
+                params.cell_size,
+                ncells_total,
+            )
+        } else {
+            (None, None, None, [0, 0, 0], 0.0, 0)
+        };
 
         Ok(Self {
             n_atoms,
@@ -157,10 +153,8 @@ impl GpuSystemState {
     /// Download forces from GPU to host.
     pub fn download_forces(&self, device: &Arc<CudaDevice>) -> Result<Vec<Vector3D>, DriverError> {
         let flat = device.dtoh_sync_copy(&self.forces)?;
-        let forces: Vec<Vector3D> = flat
-            .chunks_exact(3)
-            .map(|c| Vector3D::new(c[0], c[1], c[2]))
-            .collect();
+        let forces: Vec<Vector3D> =
+            flat.chunks_exact(3).map(|c| Vector3D::new(c[0], c[1], c[2])).collect();
         Ok(forces)
     }
 
@@ -170,10 +164,7 @@ impl GpuSystemState {
         device: &Arc<CudaDevice>,
         positions: &[Vector3D],
     ) -> Result<(), DriverError> {
-        let pos_flat: Vec<f64> = positions
-            .iter()
-            .flat_map(|v| [v[0], v[1], v[2]])
-            .collect();
+        let pos_flat: Vec<f64> = positions.iter().flat_map(|v| [v[0], v[1], v[2]]).collect();
         device.htod_sync_copy_into(&pos_flat, &mut self.positions)?;
         Ok(())
     }

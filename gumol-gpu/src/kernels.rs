@@ -10,8 +10,8 @@ use cudarc::driver::{CudaDevice, CudaFunction, CudaSlice, LaunchAsync, LaunchCon
 use cudarc::nvrtc::{compile_ptx_with_opts, CompileOptions, Ptx};
 use std::sync::Arc;
 
-use crate::GpuError;
 use super::profile::GpuProfile;
+use crate::GpuError;
 
 /// Number of doubles per pair-type parameter block in the GPU parameter table.
 pub const PAIR_PARAMS_SIZE: usize = 24;
@@ -442,8 +442,7 @@ fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
 // ============================================================================
 
 fn load_lj_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
-    if device.has_func("gumol_lj", "lj_forces")
-        && device.has_func("gumol_lj", "lj_forces_neighbor")
+    if device.has_func("gumol_lj", "lj_forces") && device.has_func("gumol_lj", "lj_forces_neighbor")
     {
         return Ok(());
     }
@@ -470,9 +469,8 @@ pub fn launch_lj_forces(
 ) -> Result<(), GpuError> {
     load_lj_kernel(device, profile)?;
 
-    let func: CudaFunction = device
-        .get_func("gumol_lj", "lj_forces")
-        .ok_or(GpuError::KernelLaunchFailed)?;
+    let func: CudaFunction =
+        device.get_func("gumol_lj", "lj_forces").ok_or(GpuError::KernelLaunchFailed)?;
 
     let block_size = profile.block_size;
     let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
@@ -487,8 +485,15 @@ pub fn launch_lj_forces(
         func.launch(
             cfg,
             (
-                positions, forces, sigma, epsilon, cutoff,
-                cell_a, cell_b, cell_c, n_atoms as i32,
+                positions,
+                forces,
+                sigma,
+                epsilon,
+                cutoff,
+                cell_a,
+                cell_b,
+                cell_c,
+                n_atoms as i32,
             ),
         )
     }
@@ -531,8 +536,15 @@ pub fn launch_lj_forces_neighbor(
         func.launch(
             cfg,
             (
-                positions, forces, sigma, epsilon, cutoff,
-                n_atoms as i32, cell_params, cell_head, cell_next,
+                positions,
+                forces,
+                sigma,
+                epsilon,
+                cutoff,
+                n_atoms as i32,
+                cell_params,
+                cell_head,
+                cell_next,
                 ncells_total as i32,
             ),
         )
@@ -554,11 +566,7 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
     }
     let ptx = compile_kernel(GENERALIZED_KERNEL_SRC, profile)?;
     device
-        .load_ptx(
-            ptx,
-            "gumol_general",
-            &["general_forces_tiled", "general_forces_neighbor"],
-        )
+        .load_ptx(ptx, "gumol_general", &["general_forces_tiled", "general_forces_neighbor"])
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
 }
@@ -604,9 +612,15 @@ pub fn launch_general_forces_tiled(
         func.launch(
             cfg,
             (
-                positions, atom_types, forces, pair_params,
-                cell_a, cell_b, cell_c,
-                n_atoms as i32, n_types as i32,
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                cell_a,
+                cell_b,
+                cell_c,
+                n_atoms as i32,
+                n_types as i32,
             ),
         )
     }
@@ -651,9 +665,15 @@ pub fn launch_general_forces_neighbor(
         func.launch(
             cfg,
             (
-                positions, atom_types, forces, pair_params,
-                n_atoms as i32, n_types as i32,
-                cell_params, cell_head, cell_next,
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                n_atoms as i32,
+                n_types as i32,
+                cell_params,
+                cell_head,
+                cell_next,
                 ncells_total as i32,
             ),
         )
@@ -734,7 +754,10 @@ impl GpuPairParams {
 /// Build the complete GPU parameter table for all pair types.
 ///
 /// Returns a flat Vec<f64> of size `n_types * n_types * PAIR_PARAMS_SIZE`.
-pub fn build_pair_params_table(n_types: usize, params: &[(usize, usize, GpuPairParams)]) -> Vec<f64> {
+pub fn build_pair_params_table(
+    n_types: usize,
+    params: &[(usize, usize, GpuPairParams)],
+) -> Vec<f64> {
     let table_size = n_types * n_types * PAIR_PARAMS_SIZE;
     let mut table = vec![0.0; table_size];
 

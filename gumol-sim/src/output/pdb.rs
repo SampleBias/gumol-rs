@@ -221,12 +221,7 @@ impl PDBOutput {
         writeln!(
             self.file,
             "HEADER    {:4} {:>8} {:>8} {:>4} {:>4} {:>4}",
-            "RADIATION",
-            system.step,
-            "",
-            "",
-            "",
-            ""
+            "RADIATION", system.step, "", "", "", ""
         )?;
 
         // Write REMARKS with radiation metadata
@@ -261,31 +256,11 @@ impl PDBOutput {
         }
 
         // Write system properties
-        writeln!(
-            self.file,
-            "REMARK   Number of particles: {}",
-            system.size()
-        )?;
-        writeln!(
-            self.file,
-            "REMARK   Temperature: {:.2} K",
-            system.temperature()
-        )?;
-        writeln!(
-            self.file,
-            "REMARK   Potential energy: {:.6} kJ/mol",
-            system.potential_energy()
-        )?;
-        writeln!(
-            self.file,
-            "REMARK   Kinetic energy: {:.6} kJ/mol",
-            system.kinetic_energy()
-        )?;
-        writeln!(
-            self.file,
-            "REMARK   Total energy: {:.6} kJ/mol",
-            system.total_energy()
-        )?;
+        writeln!(self.file, "REMARK   Number of particles: {}", system.size())?;
+        writeln!(self.file, "REMARK   Temperature: {:.2} K", system.temperature())?;
+        writeln!(self.file, "REMARK   Potential energy: {:.6} kJ/mol", system.potential_energy())?;
+        writeln!(self.file, "REMARK   Kinetic energy: {:.6} kJ/mol", system.kinetic_energy())?;
+        writeln!(self.file, "REMARK   Total energy: {:.6} kJ/mol", system.total_energy())?;
 
         // Write damaged atom information
         if !self.damaged_atoms.is_empty() {
@@ -362,18 +337,10 @@ impl PDBOutput {
 
         // Atom name (first 4 characters of particle name)
         let name = &particles.name[index];
-        let atom_name = if name.len() > 4 {
-            &name[..4]
-        } else {
-            name
-        };
+        let atom_name = if name.len() > 4 { &name[..4] } else { name };
 
         // Use particle name for residue name and chain ID
-        let residue_name = if name.len() > 3 {
-            &name[..3]
-        } else {
-            name
-        };
+        let residue_name = if name.len() > 3 { &name[..3] } else { name };
 
         // Residue sequence number (use particle index)
         let res_seq = (index % 9999) + 1;
@@ -423,7 +390,7 @@ impl PDBOutput {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gumol_core::{Particle, Molecule, UnitCell, Vector3D};
+    use gumol_core::{Molecule, Particle, UnitCell, Vector3D};
 
     fn create_test_system() -> System {
         let mut system = System::new();
@@ -432,11 +399,7 @@ mod tests {
         // Add some particles
         for i in 0..5 {
             let mut particle = Particle::new("Ar");
-            particle.position = Vector3D::new(
-                i as f64 * 1.0,
-                5.0,
-                5.0,
-            );
+            particle.position = Vector3D::new(i as f64 * 1.0, 5.0, 5.0);
             particle.mass = 39.948;
             system.add_molecule(Molecule::new(particle));
         }
@@ -541,7 +504,7 @@ mod tests {
         assert_eq!(output.frame_count(), 1);
 
         output.clear_damaged_atoms();
-        output.set_beam_energy(20.0);  // Different energy
+        output.set_beam_energy(20.0); // Different energy
         output.write(&system).unwrap();
 
         assert_eq!(output.frame_count(), 2);
@@ -551,7 +514,8 @@ mod tests {
         let lines: Vec<&str> = content.lines().collect();
         // Find first END and second REMARK
         let first_end_idx = lines.iter().position(|l| l.starts_with("END")).unwrap();
-        let second_remark_idx = lines[first_end_idx + 1..].iter().position(|l| l.contains("Damaged atoms"));
+        let second_remark_idx =
+            lines[first_end_idx + 1..].iter().position(|l| l.contains("Damaged atoms"));
 
         // Second frame should not have damaged atoms
         assert!(second_remark_idx.is_none());

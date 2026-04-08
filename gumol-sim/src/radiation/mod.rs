@@ -10,6 +10,9 @@
 //! biomolecules under ionizing-radiation–like insults (validated separately in
 //! the lab).
 //!
+//! For what is regression-tested versus exploratory in CI, see **`doc/VALIDATION.md`**
+//! at the Gumol workspace root.
+//!
 //! **Core building blocks:**
 //!
 //! - [`PKAInjection`] -- Primary knock-on atom for cascade starts.
@@ -28,20 +31,20 @@ mod pka;
 pub use self::pka::PKAInjection;
 
 mod cascade;
-pub use self::cascade::{CascadeSimulation, CascadeConfig, CascadePhase, CascadeReport};
+pub use self::cascade::{CascadeConfig, CascadePhase, CascadeReport, CascadeSimulation};
 
 mod damage;
 pub use self::damage::{DamageAnalysis, DamageReport, DefectType};
 
 pub mod track;
 pub use self::track::{
-    RadiationParticle, RadiationTrack, TrackSegment, TrackGenerator, nearest_atom,
+    nearest_atom, RadiationParticle, RadiationTrack, TrackGenerator, TrackSegment,
 };
 
 pub mod environment;
 pub use self::environment::{
-    SpaceRadiationEnvironment, EnergySpectrum, RadiationComponent,
-    deep_space_gcr, leo_trapped, solar_maximum, mars_surface,
+    deep_space_gcr, leo_trapped, mars_surface, solar_maximum, EnergySpectrum, RadiationComponent,
+    SpaceRadiationEnvironment,
 };
 
 mod report;
@@ -49,6 +52,5 @@ pub use self::report::{environment_from_preset, run_radiation_report, RadiationT
 
 pub mod radicals;
 pub use self::radicals::{
-    RadicalSpecies, LocalizedRadical, RadicalInventory,
-    WaterRadiolysis, RadicalKinetics,
+    LocalizedRadical, RadicalInventory, RadicalKinetics, RadicalSpecies, WaterRadiolysis,
 };

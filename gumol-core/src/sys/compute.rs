@@ -5,13 +5,13 @@
 
 use std::f64::consts::PI;
 
+use log_once::warn_once;
 use rayon::prelude::*;
 use soa_derive::soa_zip;
-use log_once::warn_once;
 
 use crate::consts::K_BOLTZMANN;
+use crate::{DegreesOfFreedom, System};
 use crate::{Matrix3, Vector3D};
-use crate::{System, DegreesOfFreedom};
 
 use crate::utils::ThreadLocalVec;
 
@@ -41,22 +41,25 @@ impl Compute for Forces {
             // eliminates thread-local storage, the borrow_mut overhead per pair,
             // and the final reduction step. Each atom writes only to its own
             // output slot, so there is zero contention.
-            (0..natoms).into_par_iter().map(|i| {
-                let mut force_i = Vector3D::zero();
-                for &j in neighbor_list.neighbors_of(i) {
-                    let path = system.bond_path(i, j);
-                    let d = system.nearest_image(i, j);
-                    let r = d.norm();
-                    if let Some(potential) = system.pair_potential(i, j) {
-                        let info = potential.restriction().information(path);
-                        if !info.excluded {
-                            let dn = d.normalized();
-                            force_i += info.scaling * potential.force(r) * dn;
+            (0..natoms)
+                .into_par_iter()
+                .map(|i| {
+                    let mut force_i = Vector3D::zero();
+                    for &j in neighbor_list.neighbors_of(i) {
+                        let path = system.bond_path(i, j);
+                        let d = system.nearest_image(i, j);
+                        let r = d.norm();
+                        if let Some(potential) = system.pair_potential(i, j) {
+                            let info = potential.restriction().information(path);
+                            if !info.excluded {
+                                let dn = d.normalized();
+                                force_i += info.scaling * potential.force(r) * dn;
+                            }
                         }
                     }
-                }
-                force_i
-            }).collect::<Vec<_>>()
+                    force_i
+                })
+                .collect::<Vec<_>>()
         } else {
             // Original O(N²) approach with Newton's 3rd law
             let thread_local_forces = ThreadLocalVec::with_size(natoms);
@@ -146,20 +149,29 @@ impl Compute for Forces {
 
                     warn_once!(
                         "Capped force {} on particle {} to {} (original: {})",
-                        max_force, i, magnitude, magnitude
+                        max_force,
+                        i,
+                        magnitude,
+                        magnitude
                     );
                 } else if magnitude > warning_threshold {
                     // Log warning using warn_once for thread safety
                     warn_once!(
                         "Warning: Force magnitude {} on particle {} exceeds 90% of cap {}",
-                        magnitude, i, max_force
+                        magnitude,
+                        i,
+                        max_force
                     );
                 }
             });
 
             let total_capped = capped_count.load(Ordering::Relaxed);
             if total_capped > 0 {
-                log::warn!("Capped {} forces exceeding maximum magnitude {}", total_capped, max_force);
+                log::warn!(
+                    "Capped {} forces exceeding maximum magnitude {}",
+                    total_capped,
+                    max_force
+                );
             }
         }
 
@@ -245,7 +257,6 @@ impl Compute for Volume {
     }
 }
 
-
 /// Compute the virial tensor of the system using the atomic definition.
 ///
 /// $$ \underline{W} = \sum_i \vec r_i \otimes \vec f_i - \underline H
@@ -265,22 +276,10 @@ impl Compute for AtomicVirial {
         // Pair potentials contributions
         let pair_virials: Vec<Matrix3> = if let Some(neighbor_list) = system.neighbor_list() {
             // O(N) approach using neighbor list
-            neighbor_list.pairs().cloned().map(|(i, j)| {
-                let mut local_virial = Matrix3::zero();
-                let path = system.bond_path(i, j);
-                if let Some(potential) = system.pair_potential(i, j) {
-                    let info = potential.restriction().information(path);
-                    if !info.excluded {
-                        let d = system.nearest_image(i, j);
-                        local_virial += info.scaling * potential.virial(&d);
-                    }
-                }
-                local_virial
-            }).collect()
-        } else {
-            // Original O(N²) approach
-            (0..system.size()).flat_map(|i| {
-                (i + 1..system.size()).map(move |j| {
+            neighbor_list
+                .pairs()
+                .cloned()
+                .map(|(i, j)| {
                     let mut local_virial = Matrix3::zero();
                     let path = system.bond_path(i, j);
                     if let Some(potential) = system.pair_potential(i, j) {
@@ -292,7 +291,25 @@ impl Compute for AtomicVirial {
                     }
                     local_virial
                 })
-            }).collect()
+                .collect()
+        } else {
+            // Original O(N²) approach
+            (0..system.size())
+                .flat_map(|i| {
+                    (i + 1..system.size()).map(move |j| {
+                        let mut local_virial = Matrix3::zero();
+                        let path = system.bond_path(i, j);
+                        if let Some(potential) = system.pair_potential(i, j) {
+                            let info = potential.restriction().information(path);
+                            if !info.excluded {
+                                let d = system.nearest_image(i, j);
+                                local_virial += info.scaling * potential.virial(&d);
+                            }
+                        }
+                        local_virial
+                    })
+                })
+                .collect()
         };
 
         let mut virial = pair_virials.into_par_iter().sum();
@@ -390,8 +407,8 @@ impl Compute for MolecularVirial {
                                 local_virial += w_ab * (r_ab * r_ij) / norm2;
                             }
                         }
-                     }
-                 }
+                    }
+                }
             }
             return local_virial;
         });
@@ -427,7 +444,8 @@ impl Compute for MolecularVirial {
                         };
                         warn_once!(
                             "Ignoring non null bond potential ({}, {}) in molecular virial",
-                            name_i, name_j
+                            name_i,
+                            name_j
                         );
                     }
                 }
@@ -462,7 +480,9 @@ impl Compute for Virial {
     fn compute(&self, system: &System) -> Matrix3 {
         match system.simulated_degrees_of_freedom {
             DegreesOfFreedom::Molecules => MolecularVirial.compute(system),
-            DegreesOfFreedom::Particles | DegreesOfFreedom::Frozen(_) => AtomicVirial.compute(system),
+            DegreesOfFreedom::Particles | DegreesOfFreedom::Frozen(_) => {
+                AtomicVirial.compute(system)
+            }
         }
     }
 }

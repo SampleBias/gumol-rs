@@ -3,16 +3,15 @@
 
 //! Monte Carlo simulation of a Xenon crystal melt.
 use gumol::energy::{LennardJones, PairInteraction};
-use gumol::{TrajectoryBuilder, UnitCell};
 use gumol::units;
+use gumol::{TrajectoryBuilder, UnitCell};
 
+use gumol::sim::mc::{MonteCarloBuilder, Translate};
 use gumol::sim::output::TrajectoryOutput;
 use gumol::sim::Simulation;
-use gumol::sim::mc::{MonteCarloBuilder, Translate};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut system = TrajectoryBuilder::new().open("data/xenon.xyz")?
-                                             .read()?;
+    let mut system = TrajectoryBuilder::new().open("data/xenon.xyz")?.read()?;
     system.cell = UnitCell::cubic(units::from(21.65, "A")?);
 
     let lj = Box::new(LennardJones {

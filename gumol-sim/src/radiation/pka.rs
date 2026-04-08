@@ -59,7 +59,13 @@ impl PKAInjection {
     /// Create a PKA along a specific crystallographic direction.
     ///
     /// Common directions: [1,0,0], [1,1,0], [1,1,1]
-    pub fn along_direction(atom_index: usize, energy_ev: f64, h: f64, k: f64, l: f64) -> PKAInjection {
+    pub fn along_direction(
+        atom_index: usize,
+        energy_ev: f64,
+        h: f64,
+        k: f64,
+        l: f64,
+    ) -> PKAInjection {
         PKAInjection::new(atom_index, energy_ev, Vector3D::new(h, k, l))
     }
 
@@ -140,8 +146,8 @@ fn ev_to_internal() -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
     use approx::assert_relative_eq;
+    use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 
     fn silicon_system() -> System {
         let mut system = System::with_cell(UnitCell::cubic(50.0));

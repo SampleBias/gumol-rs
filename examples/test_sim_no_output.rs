@@ -1,9 +1,9 @@
 // Test simulation without output to isolate SIGFPE
 #![allow(clippy::cast_lossless)]
 
-use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
+use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
 use gumol_sim::{MolecularDynamics, Simulation};
@@ -31,10 +31,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     println!("Setting velocities...");
     let mut velocities = BoltzmannVelocities::new(units::from(300.0, "K")?);
@@ -72,7 +69,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Simulation complete!");
 
     println!("Final temperature: {}", system.temperature());
-    println!("Final energy: E_pot={}, E_kin={}", system.potential_energy(), system.kinetic_energy());
+    println!(
+        "Final energy: E_pot={}, E_kin={}",
+        system.potential_energy(),
+        system.kinetic_energy()
+    );
 
     Ok(())
 }

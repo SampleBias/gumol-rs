@@ -12,15 +12,15 @@ use std::path::Path;
 use std::sync::Once;
 static START: Once = Once::new();
 
-
 #[test]
 fn perfect_gas() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("data")
-                                 .join("mc-helium")
-                                 .join("nvt.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("data")
+        .join("mc-helium")
+        .join("nvt.toml");
 
     let mut config = Input::new(path).unwrap().read().unwrap();
     config.simulation.run(&mut config.system, config.nsteps);

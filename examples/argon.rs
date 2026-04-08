@@ -6,13 +6,13 @@
 //!
 //! In this example, we do everything by hand, from the system setup to the
 //! simulation run.
-use gumol::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol::energy::{LennardJones, PairInteraction};
 use gumol::units;
+use gumol::{Molecule, Particle, System, UnitCell, Vector3D};
 
 use gumol::sim::output::{EnergyOutput, TrajectoryOutput};
-use gumol::sim::{MolecularDynamics, Simulation};
 use gumol::sim::{BoltzmannVelocities, InitVelocities};
+use gumol::sim::{MolecularDynamics, Simulation};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::with_cell(UnitCell::cubic(17.0));
@@ -32,10 +32,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     let mut velocities = BoltzmannVelocities::new(units::from(300.0, "K")?);
     velocities.seed(129);

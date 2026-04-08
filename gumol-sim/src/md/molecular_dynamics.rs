@@ -2,10 +2,10 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use crate::propagator::{Propagator, TemperatureStrategy};
-use gumol_core::{System, DegreesOfFreedom};
+use gumol_core::{DegreesOfFreedom, System};
 
-use super::{Control, Integrator, Thermostat};
 use super::VelocityVerlet;
+use super::{Control, Integrator, Thermostat};
 
 /// Molecular Dynamics propagator for the simulation.
 pub struct MolecularDynamics {

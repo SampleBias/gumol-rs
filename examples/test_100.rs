@@ -1,9 +1,9 @@
 // Test with 100 particles
-use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
-use gumol_sim::md::VelocityVerlet;
+use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 use gumol_sim::md::Integrator;
+use gumol_sim::md::VelocityVerlet;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::with_cell(UnitCell::cubic(35.0));
@@ -22,10 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     println!("Size: {}", system.size());
     println!("Running 10 MD steps...");
@@ -35,7 +32,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for step in 1..=10 {
         integrator.integrate(&mut system);
         if step % 5 == 0 {
-            println!("Step {}: Temp: {}, PE: {}", step, system.temperature(), system.potential_energy());
+            println!(
+                "Step {}: Temp: {}, PE: {}",
+                step,
+                system.temperature(),
+                system.potential_energy()
+            );
         }
     }
 

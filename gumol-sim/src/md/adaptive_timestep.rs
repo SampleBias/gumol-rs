@@ -137,9 +137,9 @@ impl Integrator for AdaptiveTimestep {
         let dt = self.current_dt;
 
         // Velocity-Verlet step 1: update velocities half-step and positions
-        for (position, velocity, acceleration) in soa_zip!(
-            system.particles_mut(), [mut position, mut velocity], &self.accelerations
-        ) {
+        for (position, velocity, acceleration) in
+            soa_zip!(system.particles_mut(), [mut position, mut velocity], &self.accelerations)
+        {
             *velocity += 0.5 * dt * acceleration;
             *position += velocity * dt;
         }
@@ -147,9 +147,9 @@ impl Integrator for AdaptiveTimestep {
         let forces = system.forces();
 
         // Step 2: update accelerations and velocities
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             } else {
@@ -157,9 +157,9 @@ impl Integrator for AdaptiveTimestep {
             }
         }
 
-        for (velocity, acceleration) in soa_zip!(
-            system.particles_mut(), [mut velocity], &self.accelerations
-        ) {
+        for (velocity, acceleration) in
+            soa_zip!(system.particles_mut(), [mut velocity], &self.accelerations)
+        {
             *velocity += 0.5 * dt * acceleration;
         }
     }

@@ -52,11 +52,7 @@ fn basic_pdb_output() -> Result<(), Box<dyn std::error::Error>> {
     // Add argon atoms
     for i in 0..10 {
         let mut particle = Particle::new("Ar");
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.0,
-            10.0,
-            10.0,
-        );
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.0, 10.0, 10.0);
         particle.mass = 39.948;
         system.add_molecule(Molecule::new(particle));
     }
@@ -108,12 +104,9 @@ fn radiation_pdb_output() -> Result<(), Box<dyn std::error::Error>> {
     // Add particles
     for i in 0..8 {
         let mut particle = Particle::new("C");
-        particle.position = Vector3D::new(
-            8.0 + (i % 4) as f64 * 2.0,
-            8.0 + (i / 4) as f64 * 2.0,
-            8.0,
-        );
-        particle.mass = 12.011;  // Carbon mass
+        particle.position =
+            Vector3D::new(8.0 + (i % 4) as f64 * 2.0, 8.0 + (i / 4) as f64 * 2.0, 8.0);
+        particle.mass = 12.011; // Carbon mass
         system.add_molecule(Molecule::new(particle));
     }
 
@@ -129,7 +122,7 @@ fn radiation_pdb_output() -> Result<(), Box<dyn std::error::Error>> {
     // Create PDB output with radiation metadata
     let mut pdb_output = PDBOutput::new("trajectory_radiation.pdb")?;
     pdb_output.set_simulation_type("radiation_damage");
-    pdb_output.set_beam_energy(10.0);  // 10 MeV proton
+    pdb_output.set_beam_energy(10.0); // 10 MeV proton
     pdb_output.set_beam_type("proton");
 
     // Simulate radiation event
@@ -146,7 +139,7 @@ fn radiation_pdb_output() -> Result<(), Box<dyn std::error::Error>> {
 
         let forces = system.forces();
         let max_force = forces.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
-        
+
         // Integration
         for (i, force) in forces.iter().enumerate() {
             let dt = 0.5;
@@ -177,12 +170,8 @@ fn damaged_atom_tracking() -> Result<(), Box<dyn std::error::Error>> {
     // Add particles
     for i in 0..6 {
         let mut particle = Particle::new("N");
-        particle.position = Vector3D::new(
-            5.0 + (i % 3) as f64 * 1.0,
-            10.0,
-            10.0,
-        );
-        particle.mass = 14.007;  // Nitrogen mass
+        particle.position = Vector3D::new(5.0 + (i % 3) as f64 * 1.0, 10.0, 10.0);
+        particle.mass = 14.007; // Nitrogen mass
         system.add_molecule(Molecule::new(particle));
     }
 
@@ -198,7 +187,7 @@ fn damaged_atom_tracking() -> Result<(), Box<dyn std::error::Error>> {
     // Create PDB output with damage tracking
     let mut pdb_output = PDBOutput::new("trajectory_damage.pdb")?;
     pdb_output.set_simulation_type("radiation_damage_tracking");
-    pdb_output.set_beam_energy(50.0);  // 50 MeV alpha particle
+    pdb_output.set_beam_energy(50.0); // 50 MeV alpha particle
     pdb_output.set_beam_type("alpha");
 
     // Simulate with damage tracking
@@ -252,28 +241,25 @@ fn full_radiation_simulation() -> Result<(), Box<dyn std::error::Error>> {
     // Add nucleotides (simplified representation)
     for i in 0..10 {
         let mut particle = if i % 4 == 0 {
-            Particle::new("P")  // Phosphorus
+            Particle::new("P") // Phosphorus
         } else if i % 4 == 1 {
-            Particle::new("O")  // Oxygen
+            Particle::new("O") // Oxygen
         } else if i % 4 == 2 {
-            Particle::new("C")  // Carbon
+            Particle::new("C") // Carbon
         } else {
-            Particle::new("H")  // Hydrogen
+            Particle::new("H") // Hydrogen
         };
 
-        particle.position = Vector3D::new(
-            5.0 + (i % 4) as f64 * 3.0,
-            10.0 + (i / 4) as f64 * 3.0,
-            10.0,
-        );
+        particle.position =
+            Vector3D::new(5.0 + (i % 4) as f64 * 3.0, 10.0 + (i / 4) as f64 * 3.0, 10.0);
         particle.mass = if i % 4 == 0 {
-            30.97  // P
+            30.97 // P
         } else if i % 4 == 1 {
-            16.00  // O
+            16.00 // O
         } else if i % 4 == 2 {
-            12.01  // C
+            12.01 // C
         } else {
-            1.008  // H
+            1.008 // H
         };
         system.add_molecule(Molecule::new(particle));
     }
@@ -290,7 +276,7 @@ fn full_radiation_simulation() -> Result<(), Box<dyn std::error::Error>> {
     // Create PDB output
     let mut pdb_output = PDBOutput::new("radiation_simulation.pdb")?;
     pdb_output.set_simulation_type("DNA_radiation_damage");
-    pdb_output.set_beam_energy(100.0);  // 100 MeV heavy ion
+    pdb_output.set_beam_energy(100.0); // 100 MeV heavy ion
     pdb_output.set_beam_type("iron");
 
     // Enable force capping for stability
@@ -315,7 +301,8 @@ fn full_radiation_simulation() -> Result<(), Box<dyn std::error::Error>> {
         let te = system.total_energy();
 
         // Identify damaged atoms
-        let damaged: Vec<usize> = forces.iter()
+        let damaged: Vec<usize> = forces
+            .iter()
             .enumerate()
             .filter(|&(_, f)| f.norm() > 200.0)
             .map(|(i, _)| i)
@@ -337,8 +324,10 @@ fn full_radiation_simulation() -> Result<(), Box<dyn std::error::Error>> {
             system.particles_mut().position[i] += system.particles().velocity[i] * dt;
         }
 
-        println!("Step {}: Max F = {:.2}, PE = {:.2}, KE = {:.2}, TE = {:.2}",
-                 step, max_force, pe, ke, te);
+        println!(
+            "Step {}: Max F = {:.2}, PE = {:.2}, KE = {:.2}, TE = {:.2}",
+            step, max_force, pe, ke, te
+        );
 
         // Write frame
         pdb_output.write(&system)?;

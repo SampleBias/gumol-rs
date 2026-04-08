@@ -3,11 +3,11 @@
 
 //! Geometry minization of a molecule of water
 use gumol::energy::Harmonic;
-use gumol::{Particle, Molecule, System, Vector3D};
 use gumol::units;
+use gumol::{Molecule, Particle, System, Vector3D};
 
-use gumol::sim::{Minimization, Simulation};
 use gumol::sim::min::{SteepestDescent, Tolerance};
+use gumol::sim::{Minimization, Simulation};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::new();
@@ -16,8 +16,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a_cos = 1.2 * f64::cos(alpha);
     let a_sin = 1.2 * f64::sin(alpha);
     let mut molecule = Molecule::new(Particle::with_position("O", Vector3D::new(0.0, 0.0, 0.0)));
-    molecule.add_particle_bonded_to(0, Particle::with_position("H", Vector3D::new(a_cos, a_sin, 0.0)));
-    molecule.add_particle_bonded_to(0, Particle::with_position("H", Vector3D::new(a_cos, -a_sin, 0.0)));
+    molecule
+        .add_particle_bonded_to(0, Particle::with_position("H", Vector3D::new(a_cos, a_sin, 0.0)));
+    molecule
+        .add_particle_bonded_to(0, Particle::with_position("H", Vector3D::new(a_cos, -a_sin, 0.0)));
     system.add_molecule(molecule);
 
     system.set_bond_potential(

@@ -6,31 +6,32 @@ use gumol_core::energy::{AnglePotential, DihedralPotential};
 use gumol_core::energy::{CosineHarmonic, Harmonic, Morse, NullPotential, Torsion};
 use gumol_core::System;
 
-use crate::{InteractionsInput, FromToml, Error};
 use crate::extract;
+use crate::{Error, FromToml, InteractionsInput};
 
 impl InteractionsInput {
     /// Read the "angles" section from the potential configuration.
     pub(crate) fn read_angles(&self, system: &mut System) -> Result<(), Error> {
-        let Some(angles) = self.config.get("angles") else { return Ok(()) };
+        let Some(angles) = self.config.get("angles") else {
+            return Ok(());
+        };
 
-        let angles = angles.as_table().ok_or(
-            Error::from("the 'angles' section must be a table")
-        )?;
+        let angles =
+            angles.as_table().ok_or(Error::from("the 'angles' section must be a table"))?;
 
         for (key, table) in angles {
             let atoms = key.split('-').collect::<Vec<_>>();
             if atoms.len() != 3 {
                 return Err(Error::from(format!(
-                    "expected three atoms for angle potential, got {} ({:?})", atoms.len(), atoms
+                    "expected three atoms for angle potential, got {} ({:?})",
+                    atoms.len(),
+                    atoms
                 )));
             }
 
-            let table = table.as_table().ok_or(
-                Error::from(format!(
-                    "angle potential associated with {key} must be a table"
-                ))
-            )?;
+            let table = table.as_table().ok_or(Error::from(format!(
+                "angle potential associated with {key} must be a table"
+            )))?;
 
             let potential = read_angle_potential(table)?;
             system.set_angle_potential((atoms[0], atoms[1], atoms[2]), potential);
@@ -40,25 +41,27 @@ impl InteractionsInput {
 
     /// Read the "dihedrals" section from the potential configuration.
     pub(crate) fn read_dihedrals(&self, system: &mut System) -> Result<(), Error> {
-        let Some(dihedrals) = self.config.get("dihedrals") else { return Ok(()) };
+        let Some(dihedrals) = self.config.get("dihedrals") else {
+            return Ok(());
+        };
 
-        let dihedrals = dihedrals.as_table().ok_or(
-            Error::from("the 'dihedrals' section must be a table")
-        )?;
+        let dihedrals = dihedrals
+            .as_table()
+            .ok_or(Error::from("the 'dihedrals' section must be a table"))?;
 
         for (key, table) in dihedrals {
             let atoms = key.split('-').collect::<Vec<_>>();
             if atoms.len() != 4 {
                 return Err(Error::from(format!(
-                    "expected four atoms for dihedral potential, got {} ({:?})", atoms.len(), atoms
+                    "expected four atoms for dihedral potential, got {} ({:?})",
+                    atoms.len(),
+                    atoms
                 )));
             }
 
-            let table = table.as_table().ok_or(
-                Error::from(format!(
-                    "dihedral potential associated with {key} must be a table"
-                ))
-            )?;
+            let table = table.as_table().ok_or(Error::from(format!(
+                "dihedral potential associated with {key} must be a table"
+            )))?;
 
             let potential = read_dihedral_potential(table)?;
             system.set_dihedral_potential((atoms[0], atoms[1], atoms[2], atoms[3]), potential);

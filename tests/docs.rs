@@ -9,14 +9,12 @@ use std::sync::Once;
 static START: Once = Once::new();
 
 struct Cleaner {
-    files: Vec<&'static str>
+    files: Vec<&'static str>,
 }
 
 impl Cleaner {
     fn new(files: Vec<&'static str>) -> Cleaner {
-        Cleaner {
-            files
-        }
+        Cleaner { files }
     }
 }
 
@@ -31,13 +29,14 @@ impl Drop for Cleaner {
 #[test]
 fn argon() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("..")
-                                 .join("doc")
-                                 .join("src")
-                                 .join("data")
-                                 .join("argon.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("..")
+        .join("doc")
+        .join("src")
+        .join("data")
+        .join("argon.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
     let _ = Cleaner::new(vec!["energy.dat", "trajectory.xyz"]);
@@ -48,13 +47,14 @@ fn argon() {
 #[test]
 fn nacl() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("..")
-                                 .join("doc")
-                                 .join("src")
-                                 .join("data")
-                                 .join("nacl.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("..")
+        .join("doc")
+        .join("src")
+        .join("data")
+        .join("nacl.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
     let _ = Cleaner::new(vec!["trajectory.xyz"]);
@@ -65,13 +65,14 @@ fn nacl() {
 #[test]
 fn water() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("..")
-                                 .join("doc")
-                                 .join("src")
-                                 .join("data")
-                                 .join("water.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("..")
+        .join("doc")
+        .join("src")
+        .join("data")
+        .join("water.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
     let _ = Cleaner::new(vec!["trajectory.xyz"]);

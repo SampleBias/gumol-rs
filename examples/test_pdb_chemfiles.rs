@@ -16,11 +16,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Add a few particles
     for i in 0..5 {
         let mut particle = Particle::new("Ar");
-        particle.position = Vector3D::new(
-            i as f64 * 2.0,
-            5.0,
-            5.0,
-        );
+        particle.position = Vector3D::new(i as f64 * 2.0, 5.0, 5.0);
         particle.mass = 39.948;
         system.add_molecule(Molecule::new(particle));
     }
@@ -46,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         trajectory.finish(&system);
         println!("  Wrote {} frames", trajectory.write);
-        
+
         // Verify file exists and is readable
         let metadata = std::fs::metadata("test_auto.pdb");
         println!("  File size: {} bytes", metadata.len());
@@ -64,7 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         trajectory.finish(&system);
         println!("  Wrote {} frames", trajectory.write);
-        
+
         let metadata = std::fs::metadata("test_explicit.pdb");
         println!("  File size: {} bytes", metadata.len());
     }
@@ -81,7 +77,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         trajectory.finish(&system);
         println!("  Wrote {} frames", trajectory.write);
-        
+
         let metadata = std::fs::metadata("test.xyz");
         println!("  File size: {} bytes", metadata.len());
     }

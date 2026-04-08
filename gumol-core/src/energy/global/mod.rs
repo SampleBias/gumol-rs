@@ -5,8 +5,8 @@
 //!
 //! They can be coulombic potentials, or external provided potential function
 //! for example.
-use crate::PairRestriction;
 use crate::Configuration;
+use crate::PairRestriction;
 use crate::{Matrix3, Vector3D};
 
 /// A potential acting on the whole [System][System] at once.

@@ -137,6 +137,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Radiation workflows (cascades, tracks, radicals) live under `gumol_sim::radiation` and compose with your `System` as you set potentials and geometry.
 
+### Validation, testing, and GPU golden path
+
+See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested** versus **exploratory** (presets, radiolysis, cascades are not a certified dosimetry product without your own calibration).
+
+**Common test commands:**
+
+```bash
+cargo test -p gumol-core --lib
+cargo test -p gumol-sim --lib 'radiation::'
+cargo test -p gumol --tests --release
+# Optional: CUDA GPU vs CPU pair-force check (skips if no CUDA or kernel init fails)
+cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+```
+
+**GPU build and run:** `cargo build --release --features gpu`, then `gumol --gpu your.toml`. If the binary was built without `--features gpu`, or CUDA is unavailable, or the system is not GPU-compatible for **pair** forces, the CLI logs warnings and **non-bonded pair work falls back to CPU** (bonded and electrostatics use CPU in all cases).
+
 ---
 
 ## Project status

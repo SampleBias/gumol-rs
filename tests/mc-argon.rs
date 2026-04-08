@@ -12,11 +12,12 @@ mod utils;
 #[test]
 fn npt() {
     START.call_once(::env_logger::init);
-    let path = Path::new(file!()).parent()
-                                 .unwrap()
-                                 .join("data")
-                                 .join("mc-argon")
-                                 .join("npt.toml");
+    let path = Path::new(file!())
+        .parent()
+        .unwrap()
+        .join("data")
+        .join("mc-argon")
+        .join("npt.toml");
 
     let mut config = Input::new(path).unwrap().read().unwrap();
 

@@ -1,7 +1,7 @@
 // Minimal test
-use gumol_core::{Particle, Molecule, System, UnitCell, Vector3D};
 use gumol_core::energy::{LennardJones, PairInteraction};
 use gumol_core::units;
+use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -21,10 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sigma: units::from(3.4, "A")?,
         epsilon: units::from(1.0, "kJ/mol")?,
     });
-    system.set_pair_potential(
-        ("Ar", "Ar"),
-        PairInteraction::new(lj, units::from(8.5, "A")?),
-    );
+    system.set_pair_potential(("Ar", "Ar"), PairInteraction::new(lj, units::from(8.5, "A")?));
 
     println!("Size: {}", system.size());
     println!("Cell: {:?}", system.cell);

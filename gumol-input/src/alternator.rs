@@ -1,8 +1,8 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-use gumol_sim::md::Control;
 use gumol_core::System;
+use gumol_sim::md::Control;
 
 /// Helper struct that can wrap an algorithm to make it run only a fraction of
 /// the times it is called.

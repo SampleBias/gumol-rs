@@ -61,8 +61,8 @@ impl Output for SimpleXYZOutput {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::tests::test_output;
+    use super::*;
 
     #[test]
     fn simple_xyz() {

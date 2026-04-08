@@ -110,7 +110,7 @@ impl ForceCap {
 
         ForceCap {
             max_force,
-            warning_threshold: 0.9,  // Default: warn at 90% of cap
+            warning_threshold: 0.9, // Default: warn at 90% of cap
             capped_count: AtomicUsize::new(0),
         }
     }
@@ -237,7 +237,7 @@ impl ForceCap {
     /// ```
     pub fn apply(&self, forces: &mut [Vector3D]) {
         if !self.is_enabled() {
-            return;  // Force capping disabled
+            return; // Force capping disabled
         }
 
         let max_force = self.max_force.unwrap();
@@ -254,13 +254,18 @@ impl ForceCap {
 
                 warn_once!(
                     "ForceCap: Capped force {} on particle {} (original: {})",
-                    max_force, i, magnitude
+                    max_force,
+                    i,
+                    magnitude
                 );
             } else if magnitude > warning_threshold {
                 // Force approaching cap, warn user
                 warn_once!(
                     "ForceCap: Warning: Force magnitude {} on particle {} exceeds {:.0}% of cap {}",
-                    magnitude, i, self.warning_threshold * 100.0, max_force
+                    magnitude,
+                    i,
+                    self.warning_threshold * 100.0,
+                    max_force
                 );
             }
         }
@@ -270,7 +275,8 @@ impl ForceCap {
         if capped > 0 {
             log::warn!(
                 "ForceCap: Capped {} forces exceeding maximum magnitude {}",
-                capped, max_force
+                capped,
+                max_force
             );
         }
     }
@@ -296,7 +302,7 @@ impl ForceCap {
     /// ```
     pub fn apply_single(&self, force: &Vector3D, particle_index: usize) -> Vector3D {
         if !self.is_enabled() {
-            return *force;  // Force capping disabled
+            return *force; // Force capping disabled
         }
 
         let max_force = self.max_force.unwrap();
@@ -310,7 +316,9 @@ impl ForceCap {
 
             warn_once!(
                 "ForceCap: Capped force {} on particle {} (original: {})",
-                max_force, particle_index, magnitude
+                max_force,
+                particle_index,
+                magnitude
             );
 
             *force * scale
@@ -318,7 +326,10 @@ impl ForceCap {
             // Force approaching cap, warn user
             warn_once!(
                 "ForceCap: Warning: Force magnitude {} on particle {} exceeds {:.0}% of cap {}",
-                magnitude, particle_index, self.warning_threshold * 100.0, max_force
+                magnitude,
+                particle_index,
+                self.warning_threshold * 100.0,
+                max_force
             );
 
             *force
@@ -445,22 +456,22 @@ mod tests {
     fn test_apply_limits_forces() {
         let mut forces = vec![
             Vector3D::new(100.0, 0.0, 0.0),
-            Vector3D::new(0.0, 1000.0, 0.0),  // Will be capped
+            Vector3D::new(0.0, 1000.0, 0.0), // Will be capped
             Vector3D::new(0.0, 0.0, 50.0),
         ];
 
         let force_cap = ForceCap::new(Some(500.0));
         force_cap.apply(&mut forces);
 
-        assert_eq!(forces[0].norm(), 100.0);  // Unchanged
-        assert_eq!(forces[1].norm(), 500.0);  // Capped
-        assert_eq!(forces[2].norm(), 50.0);   // Unchanged
+        assert_eq!(forces[0].norm(), 100.0); // Unchanged
+        assert_eq!(forces[1].norm(), 500.0); // Capped
+        assert_eq!(forces[2].norm(), 50.0); // Unchanged
         assert_eq!(force_cap.capped_count(), 1);
     }
 
     #[test]
     fn test_apply_preserves_direction() {
-        let force = Vector3D::new(300.0, 400.0, 0.0);  // Magnitude: 500
+        let force = Vector3D::new(300.0, 400.0, 0.0); // Magnitude: 500
         let force_cap = ForceCap::new(Some(250.0));
 
         let capped = force_cap.apply_single(&force, 0);
@@ -533,7 +544,7 @@ mod tests {
             Vector3D::new(0.0, 0.0, 30.0),
         ];
 
-        let force_cap = ForceCap::new(Some(1_000_000.0));  // Very high cap
+        let force_cap = ForceCap::new(Some(1_000_000.0)); // Very high cap
         let forces_original = forces.clone();
 
         force_cap.apply(&mut forces);

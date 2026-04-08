@@ -19,7 +19,13 @@
 /// The full version of the crate, containing git state if available
 pub static VERSION: &str = env!("GUMOL_FULL_GIT_VERSION");
 
-pub mod sim;
 pub mod input;
+pub mod sim;
+
+/// Re-export of [`gumol_gpu`] when built with `--features gpu` (for integration tests and embedders).
+#[cfg(feature = "gpu")]
+pub mod gpu {
+    pub use gumol_gpu::*;
+}
 
 pub use gumol_core::*;

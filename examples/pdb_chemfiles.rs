@@ -61,11 +61,7 @@ fn basic_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
     // Add argon atoms
     for i in 0..5 {
         let mut particle = Particle::new("Ar");
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.5,
-            10.0,
-            10.0,
-        );
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.5, 10.0, 10.0);
         particle.mass = 39.948;
         system.add_molecule(Molecule::new(particle));
     }
@@ -81,11 +77,11 @@ fn basic_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create PDB trajectory using chemfiles
     let mut trajectory = TrajectoryOutput::new("argon_basic.pdb")?;
-    
+
     // Write multiple frames
     for step in 0..5 {
         system.step = step;
-        
+
         // Simple integration
         let forces = system.forces();
         for (i, force) in forces.iter().enumerate() {
@@ -117,29 +113,26 @@ fn biomolecular_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Simplified DNA base pair (A-T)
     let dna_sequence = ["A", "T", "G", "C", "A", "T", "G", "C"];
-    
+
     for (i, base) in dna_sequence.iter().enumerate() {
         let mut particle = Particle::new(base);
-        
+
         // Position atoms in helical arrangement
         let angle = i as f64 * std::f64::consts::PI / 4.0;
         let radius = 3.4;
         let height = i as f64 * 0.34;
-        
-        particle.position = Vector3D::new(
-            15.0 + radius * angle.cos(),
-            15.0 + radius * angle.sin(),
-            height,
-        );
-        
+
+        particle.position =
+            Vector3D::new(15.0 + radius * angle.cos(), 15.0 + radius * angle.sin(), height);
+
         particle.mass = if base == "A" || base == "T" {
-            12.01  // Nucleotide average
+            12.01 // Nucleotide average
         } else if base == "G" || base == "C" {
-            15.01  // Nucleotide average
+            15.01 // Nucleotide average
         } else {
-            1.008  // Hydrogen
+            1.008 // Hydrogen
         };
-        
+
         system.add_molecule(Molecule::new(particle));
     }
 
@@ -157,11 +150,11 @@ fn biomolecular_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create PDB trajectory
     let mut trajectory = TrajectoryOutput::new("dna_fragment.pdb")?;
-    
+
     // Write frames
     for step in 0..3 {
         system.step = step;
-        
+
         let forces = system.forces();
         for (i, force) in forces.iter().enumerate() {
             let dt = 0.1;
@@ -192,22 +185,16 @@ fn radiation_damage_pdb() -> Result<(), Box<dyn std::error::Error>> {
     // Add water molecules
     for i in 0..8 {
         let mut particle = Particle::new("O");
-        particle.position = Vector3D::new(
-            8.0 + (i % 4) as f64 * 2.0,
-            8.0 + ((i / 4) as f64) * 2.0,
-            8.0,
-        );
+        particle.position =
+            Vector3D::new(8.0 + (i % 4) as f64 * 2.0, 8.0 + ((i / 4) as f64) * 2.0, 8.0);
         particle.mass = 16.00;
         system.add_molecule(Molecule::new(particle));
     }
-    
+
     for i in 0..16 {
         let mut particle = Particle::new("H");
-        particle.position = Vector3D::new(
-            8.5 + (i % 8) as f64 * 1.0,
-            8.5 + ((i / 8) as f64) * 1.0,
-            8.0,
-        );
+        particle.position =
+            Vector3D::new(8.5 + (i % 8) as f64 * 1.0, 8.5 + ((i / 8) as f64) * 1.0, 8.0);
         particle.mass = 1.008;
         system.add_molecule(Molecule::new(particle));
     }
@@ -228,11 +215,11 @@ fn radiation_damage_pdb() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create PDB trajectory
     let mut trajectory = TrajectoryOutput::new("radiation_water.pdb")?;
-    
+
     // Simulate radiation event and damage
     for step in 0..10 {
         system.step = step;
-        
+
         // Inject radiation at step 2
         if step == 2 {
             println!("Step {}: Cosmic ray impact!", step);
@@ -242,7 +229,7 @@ fn radiation_damage_pdb() -> Result<(), Box<dyn std::error::Error>> {
 
         let forces = system.forces();
         let max_force = forces.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
-        
+
         // Simple integration
         for (i, force) in forces.iter().enumerate() {
             let dt = 0.5;
@@ -257,8 +244,10 @@ fn radiation_damage_pdb() -> Result<(), Box<dyn std::error::Error>> {
         let te = system.total_energy();
 
         if step % 2 == 0 {
-            println!("Step {}: PE={:.2}, KE={:.2}, TE={:.2}, MaxF={:.2}",
-                     step, pe, ke, te, max_force);
+            println!(
+                "Step {}: PE={:.2}, KE={:.2}, TE={:.2}, MaxF={:.2}",
+                step, pe, ke, te, max_force
+            );
         }
 
         trajectory.write(&system)?;
@@ -280,11 +269,7 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
     // Add simple atoms
     for i in 0..3 {
         let mut particle = Particle::new("He");
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.0,
-            5.0,
-            5.0,
-        );
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.0, 5.0, 5.0);
         particle.mass = 4.003;
         system.add_molecule(Molecule::new(particle));
     }
@@ -319,10 +304,14 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
     xyz_trajectory.flush()?;
 
     println!("\nComparison:");
-    println!("  PDB file: comparison.pdb ({} bytes)",
-             std::fs::metadata("comparison.pdb")?.len());
-    println!("  XYZ file: comparison.xyz ({} bytes)",
-             std::fs::metadata("comparison.xyz")?.len());
+    println!(
+        "  PDB file: comparison.pdb ({} bytes)",
+        std::fs::metadata("comparison.pdb")?.len()
+    );
+    println!(
+        "  XYZ file: comparison.xyz ({} bytes)",
+        std::fs::metadata("comparison.xyz")?.len()
+    );
     println!("\n  PDB advantages:");
     println!("    ✓ Standard format (PyMOL, VMD)");
     println!("    ✓ Rich metadata");
@@ -339,38 +328,33 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
 /// Verify PDB file can be read by chemfiles
 fn verify_pdb_file(path: &str) -> Result<(), Box<dyn std::error::Error>> {
     println!("Reading {} with chemfiles...", path);
-    
-    let mut trajectory = gumol_core::TrajectoryBuilder::new()
-        .open_with_format(path, 'r')?;
-    
+
+    let mut trajectory = gumol_core::TrajectoryBuilder::new().open_with_format(path, 'r')?;
+
     let frame_count = trajectory.nsteps();
     println!("  {} frames in trajectory", frame_count);
-    
+
     if frame_count > 0 {
         let system = trajectory.read()?;
         println!("  First frame read successfully");
         println!("  Particles: {}", system.size());
         println!("  Temperature: {:.2} K", system.temperature());
-        
+
         // Check bonds if available
-        let total_bonds = system.molecules()
-            .map(|m| m.bonds().len())
-            .sum::<usize>();
+        let total_bonds = system.molecules().map(|m| m.bonds().len()).sum::<usize>();
         if total_bonds > 0 {
             println!("  Total bonds: {}", total_bonds);
         }
     }
-    
+
     Ok(())
 }
 
 /// Check if PyMOL is available
 fn check_pymol_available() -> bool {
     use std::process::Command;
-    
-    match Command::new("pymol")
-        .arg("--version")
-        .output() {
+
+    match Command::new("pymol").arg("--version").output() {
         Ok(output) => {
             let version = String::from_utf8_lossy(&output.stdout).unwrap();
             println!("✓ PyMOL is available: {}", version.trim());

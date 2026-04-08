@@ -2,8 +2,8 @@
 // This example demonstrates using the ForceCap component directly
 // for modular force capping in simulation pipelines
 
-use gumol_core::*;
 use gumol_core::force_cap::ForceCap;
+use gumol_core::*;
 use gumol_sim::md::Integrator;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -17,9 +17,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         let forces = vec![
             Vector3D::new(100.0, 0.0, 0.0),
-            Vector3D::new(0.0, 1000.0, 0.0),  // Will be capped
+            Vector3D::new(0.0, 1000.0, 0.0), // Will be capped
             Vector3D::new(0.0, 0.0, 50.0),
-            Vector3D::new(0.0, 2000.0, 0.0),  // Will be capped
+            Vector3D::new(0.0, 2000.0, 0.0), // Will be capped
         ];
 
         println!("Original forces:");
@@ -47,8 +47,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("--- Example 2: Custom warning threshold ---");
     {
         let forces = vec![
-            Vector3D::new(0.0, 450.0, 0.0),  // Approaches cap
-            Vector3D::new(0.0, 550.0, 0.0),  // Exceeds cap
+            Vector3D::new(0.0, 450.0, 0.0), // Approaches cap
+            Vector3D::new(0.0, 550.0, 0.0), // Exceeds cap
         ];
 
         // Create ForceCap with 80% warning threshold
@@ -119,8 +119,12 @@ fn simulate_with_force_cap() -> Result<(), Box<dyn std::error::Error>> {
 
         // Check results
         let max_force = forces.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
-        println!("Step {}: Max force = {:.2}, Capped = {}",
-                 step, max_force, force_cap.capped_count());
+        println!(
+            "Step {}: Max force = {:.2}, Capped = {}",
+            step,
+            max_force,
+            force_cap.capped_count()
+        );
 
         // Reset counter for next step
         force_cap.reset_counter();

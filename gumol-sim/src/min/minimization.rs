@@ -6,7 +6,7 @@ use std::f64;
 
 use log::info;
 
-use gumol_core::{System, DegreesOfFreedom};
+use gumol_core::{DegreesOfFreedom, System};
 
 use crate::propagator::{Propagator, TemperatureStrategy};
 

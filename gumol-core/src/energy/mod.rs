@@ -276,16 +276,16 @@ pub trait DihedralPotential: Potential + BoxCloneDihedral {}
 impl_box_clone!(DihedralPotential, BoxCloneDihedral, box_clone_dihedral);
 
 mod functions;
+pub use self::functions::Mie;
 pub use self::functions::{BornMayerHuggins, Buckingham, Gaussian, Morse, Torsion};
 pub use self::functions::{CosineHarmonic, Harmonic, LennardJones, NullPotential};
-pub use self::functions::Mie;
-pub use self::functions::{ZBL, PotentialSpline};
+pub use self::functions::{PotentialSpline, ZBL};
 
 mod computations;
 pub use self::computations::{Computation, TableComputation};
 
 mod restrictions;
-pub use self::restrictions::{PairRestriction, RestrictionInfo, BondPath};
+pub use self::restrictions::{BondPath, PairRestriction, RestrictionInfo};
 
 mod global;
 pub use self::global::{CoulombicPotential, GlobalCache, GlobalPotential};

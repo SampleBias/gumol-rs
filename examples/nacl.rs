@@ -3,19 +3,18 @@
 
 //! Molecular dynamics simulation of a crystal of sodium chloride, reading system and
 //! potentials from files.
-use gumol::{TrajectoryBuilder, UnitCell};
 use gumol::units;
+use gumol::{TrajectoryBuilder, UnitCell};
 
-use gumol::sim::Simulation;
 use gumol::sim::md::{MolecularDynamics, RescaleThermostat};
+use gumol::sim::Simulation;
 use gumol::sim::{BoltzmannVelocities, InitVelocities};
 
 use gumol::input::InteractionsInput;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Read the system fromt the `data/nacl.xyz` file
-    let mut system = TrajectoryBuilder::new().open("data/nacl.xyz")?
-                                             .read()?;
+    let mut system = TrajectoryBuilder::new().open("data/nacl.xyz")?.read()?;
     // Set the unit cell, as there is no unit cell data in XYZ files
     system.cell = UnitCell::cubic(units::from(22.5608, "A")?);
     // Read the interactions from the `data/nacl.toml` TOML file
