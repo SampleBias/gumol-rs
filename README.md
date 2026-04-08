@@ -84,18 +84,76 @@ Gumol extends Lumol with:
 
 ## Installation
 
+Clone the repository and build from its **root** (the folder may be named `gumol-rs`, `gumol`, or whatever you chose when cloning):
+
 ```bash
 git clone https://github.com/SampleBias/gumol-rs.git
 cd gumol-rs
 cargo build --release
-cargo build --release --features gpu   # optional CUDA
 ```
 
-Binary: `target/release/gumol`
+The CLI binary is **`./target/release/gumol`** (relative to that root).
+
+**Optional — CUDA / GPU:** you need an NVIDIA GPU, a working driver, and a compatible CUDA toolkit (see [Hardware requirements](#hardware-requirements)). Then:
+
+```bash
+cargo build --release --features gpu
+```
 
 If you use **[mise](https://mise.jdx.dev/)** and see `mise.toml` “not trusted” errors when entering this directory, run once: `mise trust` (see [`mise trust`](https://mise.jdx.dev/cli/trust.html)).
 
-### GPU profile (Rust)
+Chemfiles (used for PDB/XYZ I/O) may require **CMake** on your system when building dependencies.
+
+---
+
+## How to run
+
+### 1. Run a simulation (CLI)
+
+Always pass a **TOML input file** as the first argument. From the repository root, after `cargo build --release`:
+
+| Goal | Command |
+|------|--------|
+| **CPU only** (default) | `./target/release/gumol your_simulation.toml` |
+| **Request GPU** for non-bonded pair forces | `./target/release/gumol --gpu your_simulation.toml` |
+
+Notes:
+
+- **`--gpu`** only has an effect if you built with `--features gpu`. Otherwise the binary warns and runs on CPU.
+- If CUDA is missing, the GPU is incompatible with your system, or pair forces cannot use the GPU path, Gumol **logs a warning** and continues using **CPU** for those forces (bonded terms and electrostatics are always computed on CPU).
+
+To run without `./target/release/`, install the binary on your PATH, for example:
+
+```bash
+cargo install --path . --locked
+gumol your_simulation.toml
+```
+
+### 2. Run the test suite (developers / CI)
+
+From the same repository root:
+
+```bash
+cargo test -p gumol-core --lib
+cargo test -p gumol-gpu --lib
+cargo test -p gumol-sim --lib
+cargo test -p gumol --tests --release
+```
+
+Optional — **GPU vs CPU pair-force regression** (needs CUDA; the test skips if no device or if GPU pair-force evaluation fails, e.g. NVRTC arch mismatch):
+
+```bash
+cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+```
+
+Formatting and Clippy (see [Contributing.md](Contributing.md) for nightly `rustfmt`):
+
+```bash
+cargo clippy --workspace --lib --bins
+cargo fmt --check    # often requires: cargo +nightly fmt --check
+```
+
+### GPU profile (Rust API)
 
 ```rust
 use gumol_gpu::{GpuAccelerator, GpuProfile, GpuForceProvider};
@@ -107,14 +165,7 @@ system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)
 
 ---
 
-## Quick start
-
-### CLI
-
-```bash
-gumol simulation.toml
-gumol --gpu simulation.toml
-```
+## Quick start (library)
 
 ### Library — load a structure, run MD
 
@@ -137,21 +188,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Radiation workflows (cascades, tracks, radicals) live under `gumol_sim::radiation` and compose with your `System` as you set potentials and geometry.
 
-### Validation, testing, and GPU golden path
+### Validation and limitations
 
-See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested** versus **exploratory** (presets, radiolysis, cascades are not a certified dosimetry product without your own calibration).
-
-**Common test commands:**
-
-```bash
-cargo test -p gumol-core --lib
-cargo test -p gumol-sim --lib
-cargo test -p gumol --tests --release
-# Optional: CUDA GPU vs CPU pair-force check (skips if no CUDA or kernel init fails)
-cargo test -p gumol --features gpu --test gpu-lj-agreement --release
-```
-
-**GPU build and run:** `cargo build --release --features gpu`, then `gumol --gpu your.toml`. If the binary was built without `--features gpu`, or CUDA is unavailable, or the system is not GPU-compatible for **pair** forces, the CLI logs warnings and **non-bonded pair work falls back to CPU** (bonded and electrostatics use CPU in all cases).
+See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested** versus **exploratory** (presets, radiolysis, cascades are not a certified dosimetry product without your own calibration). For commands to run those tests locally, see **How to run** → **Run the test suite** above.
 
 ---
 
