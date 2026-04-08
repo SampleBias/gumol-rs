@@ -7,7 +7,7 @@ This document separates **what is regression-tested** in CI from **exploratory o
 | Area | What runs | Where |
 |------|-----------|--------|
 | Core energy & forces | Unit tests (pairs, Ewald/Wolf, etc.) | `cargo test -p gumol-core --lib` |
-| Radiation module | Unit tests for tracks, environments, presets, `run_radiation_report` smoke | `cargo test -p gumol-sim --lib 'radiation::'` |
+| gumol-sim (incl. radiation, output) | Full library unit tests | `cargo test -p gumol-sim --lib` |
 | Integration physics | NIST Lennard-Jones benchmarks, NVE drift (helium), SPCE, MC/MD suites | `cargo test -p gumol --tests --release` |
 | GPU vs CPU (optional) | Homogeneous LJ pair forces vs CPU reference; **skips** without CUDA or if kernel init fails | `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` |
 

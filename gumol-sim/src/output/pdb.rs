@@ -234,7 +234,8 @@ impl PDBOutput {
         writeln!(self.file, "END")?;
 
         self.frame_count += 1;
-        Ok(())
+        // Ensure each frame is visible on disk (tests and readers open the path while this handle is alive).
+        self.file.flush()
     }
 
     /// Write REMARK records with radiation metadata.

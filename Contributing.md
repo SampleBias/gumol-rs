@@ -40,7 +40,7 @@ cargo fmt --check          # uses nightly rustfmt from rust-toolchain / CI; or: 
 cargo clippy --workspace --lib --bins
 cargo test -p gumol-core --lib
 cargo test -p gumol-gpu --lib
-cargo test -p gumol-sim --lib 'radiation::'
+cargo test -p gumol-sim --lib
 cargo test -p gumol --tests --release
 ```
 

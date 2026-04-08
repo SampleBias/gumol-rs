@@ -36,13 +36,22 @@ impl SimpleXYZOutput {
 
 impl Output for SimpleXYZOutput {
     fn write(&mut self, system: &System) {
-        // Write XYZ format header
+        // Extended XYZ: 3×3 cell matrix (row-major), orthorhombic edges along x, y, z.
+        let a = system.cell.a();
+        let b = system.cell.b();
+        let c = system.cell.c();
         let header = format!(
-            "{}\nLattice=\"{} {} 0 0 {} 0 0 0\"",
+            "{}\nLattice=\"{} {} {} {} {} {} {} {} {}\"",
             system.size(),
-            system.cell.a(),
-            system.cell.b(),
-            system.cell.c()
+            a,
+            0.0,
+            0.0,
+            0.0,
+            b,
+            0.0,
+            0.0,
+            0.0,
+            c
         );
         let _ = writeln!(self.file, "{}", header);
 
@@ -69,7 +78,7 @@ mod tests {
         test_output(
             |path| Box::new(SimpleXYZOutput::new(path).unwrap()),
             "2
-Lattice=\"10 0 0 10 0 0 0\"
+Lattice=\"10 0 0 0 10 0 0 0 10\"
 F 0.000000 0.000000 0.000000
 F 1.300000 0.000000 0.000000
 ",

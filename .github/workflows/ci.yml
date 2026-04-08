@@ -1,6 +1,6 @@
 # CI for Gumol (workspace root = this repository).
-# GPU tests are optional: GitHub-hosted runners have no CUDA; run locally with
-# `cargo test -p gumol --features gpu --test gpu-lj-agreement --release`.
+# Default runners have no GPU: gpu-lj-agreement skips without CUDA.
+# Use a self-hosted or org GPU runner for strict GPU verification (see README).
 
 name: CI
 
@@ -58,17 +58,16 @@ jobs:
         run: cargo test -p gumol-core --lib
       - name: Unit tests — gumol-gpu
         run: cargo test -p gumol-gpu --lib
-      - name: Unit tests — gumol-sim (radiation module)
-        run: cargo test -p gumol-sim --lib 'radiation::'
+      - name: Unit tests — gumol-sim
+        run: cargo test -p gumol-sim --lib
       - name: Integration tests — gumol
         run: cargo test -p gumol --tests --release
 
-  # Requires NVIDIA/CUDA on the runner; enable when a self-hosted or CUDA image is available.
-  gpu-optional:
+  # Passes on CPU-only runners (test skips); exercises GPU when CUDA is present.
+  gpu-lj-agreement:
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: GPU LJ agreement (skips without CUDA)
+      - name: GPU LJ agreement test
         run: cargo test -p gumol --features gpu --test gpu-lj-agreement --release

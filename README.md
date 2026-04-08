@@ -145,7 +145,7 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 
 ```bash
 cargo test -p gumol-core --lib
-cargo test -p gumol-sim --lib 'radiation::'
+cargo test -p gumol-sim --lib
 cargo test -p gumol --tests --release
 # Optional: CUDA GPU vs CPU pair-force check (skips if no CUDA or kernel init fails)
 cargo test -p gumol --features gpu --test gpu-lj-agreement --release
