@@ -348,7 +348,11 @@ extern "C" __global__ void lj_forces_neighbor(
     double cell_b = cell_params[1];
     double cell_c = cell_params[2];
     double cell_size = cell_params[3];
-    int ncells_dim = (int)cell_params[4];
+    // Per-dimension cell counts, matching the CPU NeighborList layout
+    // [a, b, c, cell_size, ncells_x, ncells_y, ncells_z].
+    int ncells_x = (int)cell_params[4];
+    int ncells_y = (int)cell_params[5];
+    int ncells_z = (int)cell_params[6];
 
     double xi = positions[3*i];
     double yi = positions[3*i+1];
@@ -363,11 +367,12 @@ extern "C" __global__ void lj_forces_neighbor(
     for (int dz = -1; dz <= 1; dz++) {
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
-                int nx = ((cell_x + dx) % ncells_dim + ncells_dim) % ncells_dim;
-                int ny = ((cell_y + dy) % ncells_dim + ncells_dim) % ncells_dim;
-                int nz = ((cell_z + dz) % ncells_dim + ncells_dim) % ncells_dim;
+                int nx = ((cell_x + dx) % ncells_x + ncells_x) % ncells_x;
+                int ny = ((cell_y + dy) % ncells_y + ncells_y) % ncells_y;
+                int nz = ((cell_z + dz) % ncells_z + ncells_z) % ncells_z;
 
-                int cell_idx = nz * ncells_dim * ncells_dim + ny * ncells_dim + nx;
+                // Must match CPU flatten_cell_index: iz*nx*ny + iy*nx + ix
+                int cell_idx = nz * ncells_x * ncells_y + ny * ncells_x + nx;
 
                 int j = cell_head[cell_idx];
                 while (j >= 0) {

@@ -7,7 +7,9 @@
 //! systems, with automatic fallback to CPU for incompatible systems.
 
 use gumol_core::{System, Vector3D};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+
+use cudarc::driver::{CudaSlice, DeviceSlice};
 
 pub mod dispatcher;
 pub mod kernels;
@@ -19,6 +21,21 @@ pub use memory::{GpuSystemState, NeighborListParams};
 pub use profile::{GpuProfile, GpuProfileBuilder};
 
 use gumol_core::sys::compute::{Compute, Forces};
+
+/// Persistent GPU buffers reused across force computations.
+///
+/// Keeping device allocations alive between MD steps avoids reallocating and
+/// re-uploading the entire system state (positions, forces, static type and
+/// parameter tables) every step. Only the data that actually changed (the
+/// positions, and the cell list on a rebuild) is transferred each step.
+struct PersistentState {
+    /// Device-resident positions/forces and neighbor-list buffers.
+    state: GpuSystemState,
+    /// Cached per-atom type indices (constant for a given system).
+    atom_types: Option<CudaSlice<i32>>,
+    /// Cached pair parameter table (constant for a given system).
+    pair_params: Option<CudaSlice<f64>>,
+}
 
 /// Error type for GPU operations
 #[derive(Debug)]
@@ -56,6 +73,9 @@ impl std::error::Error for GpuError {}
 pub struct GpuAccelerator {
     device: Arc<cudarc::driver::CudaDevice>,
     profile: GpuProfile,
+    /// Persistent device buffers reused across calls. Guarded by a mutex so
+    /// the accelerator stays `Sync` for use behind a shared [`GpuForceProvider`].
+    persistent: Mutex<Option<PersistentState>>,
 }
 
 impl GpuAccelerator {
@@ -69,7 +89,11 @@ impl GpuAccelerator {
         let device =
             cudarc::driver::CudaDevice::new(0).map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        Ok(GpuAccelerator { device, profile })
+        Ok(GpuAccelerator {
+            device,
+            profile,
+            persistent: Mutex::new(None),
+        })
     }
 
     /// Check if GPU acceleration is available on this system
@@ -112,33 +136,47 @@ impl GpuAccelerator {
         let lengths = system.cell.lengths();
         let cell_lengths = [lengths[0], lengths[1], lengths[2]];
 
+        // Reuse the persistent device buffers across steps: only positions
+        // (and, on a rebuild, the cell list) are transferred each step.
+        let mut guard = self.persistent.lock().expect("GPU state mutex poisoned");
+        let needs_alloc = guard
+            .as_ref()
+            .map_or(true, |p| !p.state.matches_size(n_atoms));
+        if needs_alloc {
+            let state = GpuSystemState::upload(&self.device, &positions, cell_lengths)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            *guard = Some(PersistentState { state, atom_types: None, pair_params: None });
+        } else {
+            let p = guard.as_mut().unwrap();
+            p.state.update_positions(&self.device, &positions)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            p.state.update_cell_lengths(&self.device, cell_lengths)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
+        let persistent = guard.as_mut().unwrap();
+
         if compat.use_generalized_kernel {
             return self.compute_general_pair_forces(
-                system,
-                &compat,
-                &positions,
-                cell_lengths,
-                n_atoms,
+                persistent, system, &compat, cell_lengths, n_atoms,
             );
         }
 
         if compat.use_neighbor_list && system.neighbor_list().is_some() {
-            self.compute_lj_forces_neighbor(system, &compat, &positions, cell_lengths)
+            self.compute_lj_forces_neighbor(persistent, system, &compat, cell_lengths)
         } else {
-            self.compute_lj_forces_naive(&compat, &positions, cell_lengths, n_atoms)
+            self.compute_lj_forces_naive(persistent, &compat, cell_lengths, n_atoms)
         }
     }
 
     /// Compute pair forces using the legacy naive O(N^2) LJ kernel.
     fn compute_lj_forces_naive(
         &self,
+        persistent: &mut PersistentState,
         compat: &GpuCompatibility,
-        positions: &[Vector3D],
         cell_lengths: [f64; 3],
         n_atoms: usize,
     ) -> Result<Option<Vec<Vector3D>>, GpuError> {
-        let mut state = GpuSystemState::upload(&self.device, positions, cell_lengths)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let state = &mut persistent.state;
 
         kernels::launch_lj_forces(
             &self.device,
@@ -164,32 +202,31 @@ impl GpuAccelerator {
     /// Compute pair forces using the legacy O(N) LJ neighbor-list kernel.
     fn compute_lj_forces_neighbor(
         &self,
+        persistent: &mut PersistentState,
         system: &System,
         compat: &GpuCompatibility,
-        positions: &[Vector3D],
         cell_lengths: [f64; 3],
     ) -> Result<Option<Vec<Vector3D>>, GpuError> {
         let n_atoms = system.size();
         let neighbor_list = system.neighbor_list().unwrap();
 
-        let neighbor_params = Some(NeighborListParams {
+        // Push the (small) cell-list arrays, reusing existing allocations.
+        let params = NeighborListParams {
             cell_head: neighbor_list.head().to_vec(),
             next: neighbor_list.next().to_vec(),
             ncells: neighbor_list.ncells(),
             cell_size: neighbor_list.cell_size(),
-        });
+        };
+        persistent.state.refresh_neighbor_list(&self.device, cell_lengths, &params)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        let mut state = GpuSystemState::upload_with_neighbor_list(
-            &self.device,
-            positions,
-            cell_lengths,
-            neighbor_params,
-        )
-        .map_err(|e| GpuError::Driver(e.to_string()))?;
-
-        if let (Some(cp), Some(ch), Some(cn)) =
-            (&state.neighbor_cell_params, &state.neighbor_cell_head, &state.neighbor_next)
-        {
+        let state = &mut persistent.state;
+        if let (Some(cp), Some(ch), Some(cn)) = (
+            state.neighbor_cell_params.as_ref(),
+            state.neighbor_cell_head.as_ref(),
+            state.neighbor_next.as_ref(),
+        ) {
+            // Reborrow positions/forces separately from the neighbor buffers
             kernels::launch_lj_forces_neighbor(
                 &self.device,
                 &self.profile,
@@ -205,12 +242,11 @@ impl GpuAccelerator {
                 state.neighbor_ncells_total,
             )?;
         } else {
-            return self.compute_lj_forces_naive(compat, positions, cell_lengths, n_atoms);
+            return self.compute_lj_forces_naive(persistent, compat, cell_lengths, n_atoms);
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = state
-            .download_forces(&self.device)
+        let forces = persistent.state.download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }
@@ -222,85 +258,70 @@ impl GpuAccelerator {
     /// per-dimension cell indexing for the neighbor-list path.
     fn compute_general_pair_forces(
         &self,
+        persistent: &mut PersistentState,
         system: &System,
         compat: &GpuCompatibility,
-        positions: &[Vector3D],
         cell_lengths: [f64; 3],
         n_atoms: usize,
     ) -> Result<Option<Vec<Vector3D>>, GpuError> {
-        let mut state = GpuSystemState::upload(&self.device, positions, cell_lengths)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        // Upload the static type/parameter tables once and reuse them.
+        if persistent.atom_types.as_ref().map_or(true, |b| b.len() != compat.atom_types.len()) {
+            persistent.atom_types = Some(
+                self.device.htod_sync_copy(&compat.atom_types)
+                    .map_err(|e| GpuError::Driver(e.to_string()))?,
+            );
+        }
+        if persistent.pair_params.as_ref().map_or(true, |b| b.len() != compat.pair_params_table.len()) {
+            persistent.pair_params = Some(
+                self.device.htod_sync_copy(&compat.pair_params_table)
+                    .map_err(|e| GpuError::Driver(e.to_string()))?,
+            );
+        }
 
-        let atom_types_dev = self
-            .device
-            .htod_sync_copy(&compat.atom_types)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
-        let pair_params_dev = self
-            .device
-            .htod_sync_copy(&compat.pair_params_table)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
-
-        if compat.use_neighbor_list && system.neighbor_list().is_some() {
+        let use_neighbor = compat.use_neighbor_list && system.neighbor_list().is_some();
+        if use_neighbor {
             let neighbor_list = system.neighbor_list().unwrap();
-            let ncells = neighbor_list.ncells();
+            let params = NeighborListParams {
+                cell_head: neighbor_list.head().to_vec(),
+                next: neighbor_list.next().to_vec(),
+                ncells: neighbor_list.ncells(),
+                cell_size: neighbor_list.cell_size(),
+            };
+            persistent.state.refresh_neighbor_list(&self.device, cell_lengths, &params)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
 
-            // Generalized kernel uses per-dimension cell counts
-            let cell_params_vec: Vec<f64> = vec![
-                cell_lengths[0],
-                cell_lengths[1],
-                cell_lengths[2],
-                neighbor_list.cell_size(),
-                ncells[0] as f64,
-                ncells[1] as f64,
-                ncells[2] as f64,
-            ];
-            let cell_params_dev = self
-                .device
-                .htod_sync_copy(&cell_params_vec)
-                .map_err(|e| GpuError::Driver(e.to_string()))?;
-            let cell_head_dev = self
-                .device
-                .htod_sync_copy(neighbor_list.head())
-                .map_err(|e| GpuError::Driver(e.to_string()))?;
-            let cell_next_dev = self
-                .device
-                .htod_sync_copy(neighbor_list.next())
-                .map_err(|e| GpuError::Driver(e.to_string()))?;
-            let ncells_total = ncells[0] * ncells[1] * ncells[2];
+        let atom_types_dev = persistent.atom_types.as_ref().unwrap();
+        let pair_params_dev = persistent.pair_params.as_ref().unwrap();
+        let state = &mut persistent.state;
 
-            kernels::launch_general_forces_neighbor(
-                &self.device,
-                &self.profile,
-                &state.positions,
-                &atom_types_dev,
-                &mut state.forces,
-                &pair_params_dev,
-                n_atoms,
-                compat.n_types,
-                &cell_params_dev,
-                &cell_head_dev,
-                &cell_next_dev,
-                ncells_total,
-            )?;
+        if use_neighbor {
+            if let (Some(cp), Some(ch), Some(cn)) = (
+                state.neighbor_cell_params.as_ref(),
+                state.neighbor_cell_head.as_ref(),
+                state.neighbor_next.as_ref(),
+            ) {
+                kernels::launch_general_forces_neighbor(
+                    &self.device, &self.profile,
+                    &state.positions, atom_types_dev,
+                    &mut state.forces, pair_params_dev,
+                    n_atoms, compat.n_types,
+                    cp, ch, cn,
+                    state.neighbor_ncells_total,
+                )?;
+            }
         } else {
             kernels::launch_general_forces_tiled(
-                &self.device,
-                &self.profile,
-                &state.positions,
-                &atom_types_dev,
-                &mut state.forces,
-                &pair_params_dev,
-                cell_lengths[0],
-                cell_lengths[1],
-                cell_lengths[2],
-                n_atoms,
-                compat.n_types,
+                &self.device, &self.profile,
+                &state.positions, atom_types_dev,
+                &mut state.forces, pair_params_dev,
+                cell_lengths[0], cell_lengths[1], cell_lengths[2],
+                n_atoms, compat.n_types,
             )?;
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = state
-            .download_forces(&self.device)
+        let forces = persistent.state.download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }
@@ -350,6 +371,12 @@ impl gumol_core::ForceProvider for GpuForceProvider {
     fn forces(&self, system: &System) -> Vec<Vector3D> {
         match self.accelerator.compute_pair_forces(system) {
             Ok(Some(mut forces)) => {
+                // The GPU kernels compute raw pair forces for every pair
+                // within the cutoff, ignoring the 1-2/1-3/1-4 exclusions and
+                // scaling that the CPU path applies via pair restrictions.
+                // Correct for that here so the GPU and CPU force fields match.
+                correct_intramolecular_exclusions(system, &mut forces);
+
                 // GPU only computed pair forces. We must add bonded, angle,
                 // dihedral, Coulomb, and global contributions on CPU.
                 for molecule in system.molecules() {
@@ -397,9 +424,68 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                     global.forces(system, &mut forces);
                 }
 
+                // Apply the same force capping the CPU path applies, so a
+                // capped system behaves identically on GPU.
+                apply_force_capping(system, &mut forces);
+
                 forces
             }
             _ => Forces.compute(system),
+        }
+    }
+}
+
+/// Correct GPU pair forces for intramolecular exclusions and scaling.
+///
+/// The GPU kernels treat every pair within the cutoff with the full,
+/// unrestricted pair force. The CPU force field instead applies the pair
+/// restriction (`info.scaling`, `info.excluded`) for intramolecular pairs
+/// (1-2, 1-3, 1-4, ...). For each such pair we replace the GPU's full-force
+/// contribution with the correctly restricted one.
+fn correct_intramolecular_exclusions(system: &System, forces: &mut [Vector3D]) {
+    for molecule in system.molecules() {
+        let indexes: Vec<usize> = molecule.indexes().collect();
+        for (a, &i) in indexes.iter().enumerate() {
+            for &j in &indexes[(a + 1)..] {
+                let path = system.bond_path(i, j);
+                if let Some(potential) = system.pair_potential(i, j) {
+                    let info = potential.restriction().information(path);
+                    // No restriction => GPU already matches the CPU path
+                    if !info.excluded && (info.scaling - 1.0).abs() < 1e-12 {
+                        continue;
+                    }
+                    let d = system.nearest_image(i, j);
+                    let r = d.norm();
+                    if r < 1e-10 || r >= potential.cutoff() {
+                        continue;
+                    }
+                    // Force the GPU applied (full, scaling = 1)
+                    let full = potential.force(r) / r * d;
+                    // Force the CPU path would apply
+                    let corrected = if info.excluded {
+                        Vector3D::zero()
+                    } else {
+                        info.scaling * full
+                    };
+                    let delta = corrected - full;
+                    forces[i] += delta;
+                    forces[j] -= delta;
+                }
+            }
+        }
+    }
+}
+
+/// Apply force capping consistent with the CPU `Forces` implementation.
+fn apply_force_capping(system: &System, forces: &mut [Vector3D]) {
+    let (enabled, max_force) = system.force_capping_config();
+    if !enabled {
+        return;
+    }
+    for force in forces.iter_mut() {
+        let magnitude = force.norm();
+        if magnitude > max_force {
+            *force *= max_force / magnitude;
         }
     }
 }

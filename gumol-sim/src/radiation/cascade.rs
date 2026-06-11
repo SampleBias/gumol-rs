@@ -229,9 +229,10 @@ impl CascadeSimulation {
         );
         integrator.setup(system);
 
-        let mut stopping = ElectronicStopping::new(
+        let mut stopping = ElectronicStopping::with_timestep(
             self.config.electronic_stopping_beta,
             self.config.electronic_stopping_threshold,
+            self.config.dt_max_ballistic,
         );
 
         // Ensure neighbor list is active
@@ -241,6 +242,9 @@ impl CascadeSimulation {
 
         for step in 0..self.config.max_cascade_steps {
             integrator.integrate(system);
+            // Use the actual (adaptive) timestep of this step so the friction
+            // integrates over physical time
+            stopping.set_timestep(integrator.current_dt());
             stopping.control(system);
             system.step += 1;
             system.update_neighbor_list();
@@ -334,15 +338,13 @@ impl CascadeSimulation {
 
 /// Compute the maximum per-atom kinetic energy in the system.
 fn max_per_atom_ke(system: &System) -> f64 {
+    use rayon::prelude::*;
+
     let particles = system.particles();
-    let mut max_ke = 0.0_f64;
-    for i in 0..system.size() {
-        let mass = particles.mass[i];
-        let v2 = particles.velocity[i].norm2();
-        let ke = 0.5 * mass * v2;
-        max_ke = max_ke.max(ke);
-    }
-    max_ke
+    (0..system.size())
+        .into_par_iter()
+        .map(|i| 0.5 * particles.mass[i] * particles.velocity[i].norm2())
+        .reduce(|| 0.0_f64, f64::max)
 }
 
 #[cfg(test)]

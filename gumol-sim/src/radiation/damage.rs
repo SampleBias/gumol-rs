@@ -148,25 +148,29 @@ impl DamageAnalysis {
         let n_atoms = system.size();
         let n_sites = self.reference_positions.len();
 
-        // For each atom, find the nearest reference site and the distance
-        let mut atom_to_nearest_site: Vec<(usize, f64)> = Vec::with_capacity(n_atoms);
+        // For each atom, find the nearest reference site and the distance.
+        // This O(N·M) search is the hot part of the analysis, so it is done
+        // in parallel over atoms.
+        use rayon::prelude::*;
+        let atom_to_nearest_site: Vec<(usize, f64)> = (0..n_atoms)
+            .into_par_iter()
+            .map(|i| {
+                let pos = &system.particles().position[i];
+                let mut best_site = 0;
+                let mut best_dist2 = f64::MAX;
 
-        for i in 0..n_atoms {
-            let pos = &system.particles().position[i];
-            let mut best_site = 0;
-            let mut best_dist2 = f64::MAX;
-
-            for s in 0..n_sites {
-                let d = self.minimum_image_distance(system, pos, &self.reference_positions[s]);
-                let dist2 = d.norm2();
-                if dist2 < best_dist2 {
-                    best_dist2 = dist2;
-                    best_site = s;
+                for s in 0..n_sites {
+                    let d = self.minimum_image_distance(system, pos, &self.reference_positions[s]);
+                    let dist2 = d.norm2();
+                    if dist2 < best_dist2 {
+                        best_dist2 = dist2;
+                        best_site = s;
+                    }
                 }
-            }
 
-            atom_to_nearest_site.push((best_site, best_dist2.sqrt()));
-        }
+                (best_site, best_dist2.sqrt())
+            })
+            .collect();
 
         // Assign atoms to sites using a greedy nearest-first strategy.
         // Sort atoms by distance to their nearest site (closest first).

@@ -49,6 +49,10 @@ pub struct ElectronicStopping {
     /// Per-atom stopping coefficients (if different species need different β).
     /// If empty, the uniform `beta` is used for all atoms.
     per_atom_beta: Vec<f64>,
+    /// Integration timestep (fs) of the simulation this control is attached
+    /// to. The friction is integrated over this physical time, so the energy
+    /// loss is independent of how many MD steps are taken.
+    dt: f64,
     /// Count of atoms with stopping applied (for diagnostics)
     affected_count: usize,
 }
@@ -62,12 +66,22 @@ impl ElectronicStopping {
     /// * `ke_threshold` - Minimum per-atom kinetic energy (internal units)
     ///   for stopping to be applied.
     pub fn new(beta: f64, ke_threshold: f64) -> ElectronicStopping {
+        ElectronicStopping::with_timestep(beta, ke_threshold, 1.0)
+    }
+
+    /// Create a new electronic stopping control with uniform coefficient and
+    /// an explicit integration timestep `dt` (in fs). The friction is applied
+    /// as `v *= exp(-β·dt/m)`, so the energy loss depends on physical time
+    /// instead of the number of MD steps.
+    pub fn with_timestep(beta: f64, ke_threshold: f64, dt: f64) -> ElectronicStopping {
         assert!(beta > 0.0, "Electronic stopping coefficient must be positive");
         assert!(ke_threshold >= 0.0, "Kinetic energy threshold must be non-negative");
+        assert!(dt > 0.0, "Timestep must be positive");
         ElectronicStopping {
             beta,
             ke_threshold,
             per_atom_beta: Vec::new(),
+            dt,
             affected_count: 0,
         }
     }
@@ -85,8 +99,17 @@ impl ElectronicStopping {
             beta: 0.0,
             ke_threshold,
             per_atom_beta,
+            dt: 1.0,
             affected_count: 0,
         }
+    }
+
+    /// Set the integration timestep (in fs) over which the friction is
+    /// integrated. Call this every step when used with an adaptive-timestep
+    /// integrator so the energy loss tracks the actual physical time.
+    pub fn set_timestep(&mut self, dt: f64) {
+        assert!(dt > 0.0, "Timestep must be positive");
+        self.dt = dt;
     }
 
     /// Get the number of atoms that had stopping applied in the last step.
@@ -114,15 +137,11 @@ impl Control for ElectronicStopping {
                 };
 
                 if beta > 0.0 {
-                    // Apply friction: Δv = -(β/m) * v * dt
-                    // Since we're a Control applied after integration,
-                    // we apply the velocity damping directly.
-                    // The effective damping factor per step is (1 - β/m * dt),
-                    // but since we don't know dt here, we apply the friction
-                    // as a multiplicative damping: v_new = v * (1 - β/m)
-                    // clamped to prevent velocity reversal.
-                    let damping = (beta / mass).min(0.5);
-                    *velocity *= 1.0 - damping;
+                    // Integrate dv/dt = -(β/m) v exactly over the timestep:
+                    // v(t + dt) = v(t) * exp(-β·dt/m). This makes the energy
+                    // loss depend on physical time, not on the number of MD
+                    // steps, and can never reverse the velocity.
+                    *velocity *= f64::exp(-beta * self.dt / mass);
                     self.affected_count += 1;
                 }
             }

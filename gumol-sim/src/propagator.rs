@@ -32,6 +32,14 @@ pub trait Propagator {
     /// This function is called once at thr beginning of the simulation
     fn degrees_of_freedom(&self, system: &System) -> DegreesOfFreedom;
 
+    /// Whether this propagator benefits from a cell-list based neighbor list
+    /// for force computations. When this returns `true`, the simulation will
+    /// automatically enable a neighbor list on large systems that do not have
+    /// one configured yet.
+    fn prefers_neighbor_list(&self) -> bool {
+        false
+    }
+
     /// Setup code, preparing all the meta-information needed about the
     /// simulation.
     fn setup(&mut self, _: &System) {}

@@ -14,6 +14,8 @@ use gumol_core::{units, DegreesOfFreedom, System};
 pub struct SteepestDescent {
     /// Damping factor
     gamma: f64,
+    /// Reusable buffer for force computations
+    forces: Vec<gumol_core::Vector3D>,
 }
 
 impl SteepestDescent {
@@ -21,6 +23,7 @@ impl SteepestDescent {
     pub fn new() -> SteepestDescent {
         SteepestDescent {
             gamma: units::from(0.1, "fs^2/u").expect("bad unit"),
+            forces: Vec::new(),
         }
     }
 }
@@ -35,15 +38,13 @@ impl Minimizer for SteepestDescent {
         let prevpos = system.particles().position.to_vec();
 
         let mut gamma_changed = false;
-        let forces = system.forces();
+        system.forces_into(&mut self.forces);
         let initial_energy = system.potential_energy();
         let mut energy;
         // Update coordinates, reducing gamma until we find a configuration of
         // lower energy
         loop {
-            for (position, prevpos, force) in
-                soa_zip!(system.particles_mut(), [mut position], &prevpos, &forces)
-            {
+            for (position, prevpos, force) in soa_zip!(system.particles_mut(), [mut position], &prevpos, &self.forces) {
                 *position = prevpos + self.gamma * force;
             }
 
@@ -61,9 +62,12 @@ impl Minimizer for SteepestDescent {
             self.gamma *= 1.1;
         }
 
+        // Recompute the forces at the accepted position so the convergence
+        // metric reflects the final configuration, not the starting one
+        system.forces_into(&mut self.forces);
         return Tolerance {
             energy: energy,
-            force2: forces.iter().map(|&f| f.norm2()).fold(f64::NAN, f64::max),
+            force2: self.forces.iter().map(|&f| f.norm2()).fold(f64::NAN, f64::max),
         };
     }
 }

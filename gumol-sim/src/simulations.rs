@@ -85,6 +85,23 @@ impl Simulation {
         }
 
         system.check();
+
+        // Automatically enable a cell-list based neighbor list for large
+        // systems when the propagator benefits from it (e.g. MD). This turns
+        // the default O(N²) pair iteration into an O(N) one.
+        const NEIGHBOR_LIST_AUTO_THRESHOLD: usize = 500;
+        if self.propagator.prefers_neighbor_list()
+            && system.neighbor_list().is_none()
+            && system.size() >= NEIGHBOR_LIST_AUTO_THRESHOLD
+            && !system.cell.is_infinite()
+        {
+            info!(
+                "Automatically enabling neighbor list for {} particles",
+                system.size()
+            );
+            system.enable_neighbor_list();
+        }
+
         self.setup(system);
 
         // Build the neighbor list before the first step if enabled

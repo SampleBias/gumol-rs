@@ -8,8 +8,10 @@
 //! divided into cells of size >= cutoff, and each particle is assigned to a
 //! cell. Neighbors are found by checking particles in adjacent cells only.
 
-use crate::System;
-use crate::{UnitCell, Vector3D};
+use rayon::prelude::*;
+
+use crate::{Vector3D, UnitCell};
+use crate::{System, Configuration};
 use log::trace;
 
 /// Neighbor list using cell-linked list algorithm
@@ -82,6 +84,10 @@ pub struct NeighborList {
     /// Maximum displacement since last rebuild (for skin-based updates)
     max_displacement: f64,
 
+    /// Particle positions at the time of the last rebuild, used to detect
+    /// when particles moved more than half the skin distance.
+    reference_positions: Vec<Vector3D>,
+
     /// Pairs currently in the neighbor list
     pairs: Vec<(usize, usize)>,
 
@@ -135,6 +141,7 @@ impl NeighborList {
             last_step: 0,
             update_frequency,
             max_displacement: 0.0,
+            reference_positions: Vec::new(),
             pairs: Vec::new(),
             adjacency: Vec::new(),
             periodic: [true, true, true],
@@ -190,7 +197,7 @@ impl NeighborList {
     /// * `system` - Reference to the system containing particle positions
     pub fn update<T>(&mut self, system: &T)
     where
-        T: NeighborListSource,
+        T: NeighborListSource + Sync,
     {
         if self.natoms != system.natoms() {
             // System size changed, need full rebuild
@@ -201,12 +208,35 @@ impl NeighborList {
             return;
         }
 
+        // Refresh the maximum displacement since the last rebuild, so that
+        // fast moving particles trigger a rebuild before the skin is
+        // exhausted, even between scheduled updates.
+        self.refresh_max_displacement(system);
+
         let current_step = system.step();
         if self.needs_update(current_step) {
             self.rebuild(system);
             self.last_step = current_step;
             self.max_displacement = 0.0;
         }
+    }
+
+    /// Compute the maximum displacement of any particle relative to its
+    /// position at the last rebuild. Uses squared distances internally, with
+    /// a single sqrt at the end.
+    fn refresh_max_displacement<T>(&mut self, system: &T)
+    where
+        T: NeighborListSource,
+    {
+        if self.reference_positions.len() != self.natoms {
+            return;
+        }
+        let mut max_d2: f64 = 0.0;
+        for i in 0..self.natoms {
+            let d2 = self.distance2(system, system.position(i), &self.reference_positions[i]);
+            max_d2 = max_d2.max(d2);
+        }
+        self.max_displacement = max_d2.sqrt();
     }
 
     /// Resize internal arrays for a new number of particles.
@@ -248,10 +278,16 @@ impl NeighborList {
     /// Rebuild the entire cell-linked list and neighbor pairs
     fn rebuild<T>(&mut self, system: &T)
     where
-        T: NeighborListSource,
+        T: NeighborListSource + Sync,
     {
         // Recompute cell grid from actual unit cell dimensions
         self.resize_cells(system.cell());
+
+        // Save the reference positions for skin-based displacement tracking
+        self.reference_positions.clear();
+        self.reference_positions.extend(
+            (0..self.natoms).map(|i| *system.position(i))
+        );
 
         // Reset cell heads
         for head in &mut self.head {
@@ -342,76 +378,107 @@ impl NeighborList {
     /// pair is visited exactly once.
     fn build_pairs<T>(&mut self, system: &T)
     where
-        T: NeighborListSource,
+        T: NeighborListSource + Sync,
     {
         self.pairs.clear();
         self.adjacency.clear();
         self.adjacency.resize(self.natoms, Vec::new());
         let r2_cut = self.cutoff * self.cutoff;
 
-        for iz in 0..self.ncells[2] {
-            for iy in 0..self.ncells[1] {
-                for ix in 0..self.ncells[0] {
-                    let center_idx = self.flatten_cell_index(&[ix as i32, iy as i32, iz as i32]);
+        // With fewer than 3 cells in any dimension, the half-shell offsets
+        // wrap around and visit the same neighbor cell more than once, which
+        // would double-count pairs. Fall back to a direct O(N²) build in
+        // that case: it is correct, and such grids are small anyway.
+        if self.ncells.iter().any(|&n| n < 3) {
+            for i in 0..self.natoms {
+                let pos_i = system.position(i);
+                for j in (i + 1)..self.natoms {
+                    let pos_j = system.position(j);
+                    let r2 = self.distance2(system, pos_i, pos_j);
+                    if r2 < r2_cut {
+                        self.pairs.push((i, j));
+                        self.adjacency[i].push(j);
+                        self.adjacency[j].push(i);
+                    }
+                }
+            }
+            return;
+        }
 
-                    // Same-cell pairs
+        // Distance checks are done in parallel over the cells, each cell
+        // producing its own local pair list; the lists are then merged and
+        // the per-atom adjacency is filled from the merged pairs.
+        let (nx, ny) = (self.ncells[0], self.ncells[1]);
+        let ncells_total = self.ncells[0] * self.ncells[1] * self.ncells[2];
+
+        let cell_pairs: Vec<Vec<(usize, usize)>> = (0..ncells_total)
+            .into_par_iter()
+            .map(|center_idx| {
+                let ix = (center_idx % nx) as i32;
+                let iy = ((center_idx / nx) % ny) as i32;
+                let iz = (center_idx / (nx * ny)) as i32;
+
+                let mut local_pairs = Vec::new();
+
+                // Same-cell pairs
+                let mut i_particle = self.head[center_idx];
+                while i_particle >= 0 {
+                    let i = i_particle as usize;
+                    let pos_i = system.position(i);
+
+                    let mut j_particle = self.next[i_particle as usize];
+                    while j_particle >= 0 {
+                        let j = j_particle as usize;
+                        let pos_j = system.position(j);
+                        let r2 = self.distance2(system, pos_i, pos_j);
+                        if r2 < r2_cut {
+                            let (a, b) = if i < j { (i, j) } else { (j, i) };
+                            local_pairs.push((a, b));
+                        }
+                        j_particle = self.next[j_particle as usize];
+                    }
+                    i_particle = self.next[i_particle as usize];
+                }
+
+                // Half-shell neighbor cells
+                for &(dx, dy, dz) in &Self::HALF_SHELL_OFFSETS {
+                    let neighbor_idx = self.flatten_cell_index(&[ix + dx, iy + dy, iz + dz]);
+
+                    // Skip if the offset wraps around to the same cell
+                    // (happens when ncells < 3 in any dimension)
+                    if neighbor_idx == center_idx {
+                        continue;
+                    }
+
                     let mut i_particle = self.head[center_idx];
                     while i_particle >= 0 {
                         let i = i_particle as usize;
                         let pos_i = system.position(i);
 
-                        let mut j_particle = self.next[i_particle as usize];
+                        let mut j_particle = self.head[neighbor_idx];
                         while j_particle >= 0 {
                             let j = j_particle as usize;
                             let pos_j = system.position(j);
                             let r2 = self.distance2(system, pos_i, pos_j);
                             if r2 < r2_cut {
                                 let (a, b) = if i < j { (i, j) } else { (j, i) };
-                                self.pairs.push((a, b));
-                                self.adjacency[i].push(j);
-                                self.adjacency[j].push(i);
+                                local_pairs.push((a, b));
                             }
                             j_particle = self.next[j_particle as usize];
                         }
                         i_particle = self.next[i_particle as usize];
                     }
-
-                    // Half-shell neighbor cells
-                    for &(dx, dy, dz) in &Self::HALF_SHELL_OFFSETS {
-                        let nx = ix as i32 + dx;
-                        let ny = iy as i32 + dy;
-                        let nz = iz as i32 + dz;
-
-                        let neighbor_idx = self.flatten_cell_index(&[nx, ny, nz]);
-
-                        // Skip if the offset wraps around to the same cell
-                        // (happens when ncells < 3 in any dimension)
-                        if neighbor_idx == center_idx {
-                            continue;
-                        }
-
-                        let mut i_particle = self.head[center_idx];
-                        while i_particle >= 0 {
-                            let i = i_particle as usize;
-                            let pos_i = system.position(i);
-
-                            let mut j_particle = self.head[neighbor_idx];
-                            while j_particle >= 0 {
-                                let j = j_particle as usize;
-                                let pos_j = system.position(j);
-                                let r2 = self.distance2(system, pos_i, pos_j);
-                                if r2 < r2_cut {
-                                    let (a, b) = if i < j { (i, j) } else { (j, i) };
-                                    self.pairs.push((a, b));
-                                    self.adjacency[i].push(j);
-                                    self.adjacency[j].push(i);
-                                }
-                                j_particle = self.next[j_particle as usize];
-                            }
-                            i_particle = self.next[i_particle as usize];
-                        }
-                    }
                 }
+
+                local_pairs
+            })
+            .collect();
+
+        for local_pairs in cell_pairs {
+            for (i, j) in local_pairs {
+                self.pairs.push((i, j));
+                self.adjacency[i].push(j);
+                self.adjacency[j].push(i);
             }
         }
     }
@@ -454,6 +521,12 @@ impl NeighborList {
         self.pairs.iter()
     }
 
+    /// Get all neighbor pairs (i < j) as a slice, enabling parallel iteration.
+    #[inline]
+    pub fn pairs_slice(&self) -> &[(usize, usize)] {
+        &self.pairs
+    }
+
     /// Get all neighbors of atom `i` (includes both j > i and j < i).
     ///
     /// This enables contention-free parallel force computation: each thread
@@ -469,7 +542,11 @@ impl NeighborList {
         self.pairs.len()
     }
 
-    /// Track particle displacement for skin-based updates
+    /// Track particle displacement for skin-based updates.
+    ///
+    /// Note: displacements are also tracked automatically by [`NeighborList::update`]
+    /// using the positions recorded at the last rebuild, so calling this is
+    /// only needed when feeding externally computed displacements.
     pub fn track_displacement<T>(&mut self, _system: &T, displacements: &[Vector3D])
     where
         T: NeighborListSource,
@@ -478,11 +555,12 @@ impl NeighborList {
             return;
         }
 
+        // Compare squared norms, with a single sqrt at the end
+        let mut max_d2 = self.max_displacement * self.max_displacement;
         for disp in displacements {
-            let d2 = disp[0] * disp[0] + disp[1] * disp[1] + disp[2] * disp[2];
-            let d = d2.sqrt();
-            self.max_displacement = self.max_displacement.max(d);
+            max_d2 = max_d2.max(disp.norm2());
         }
+        self.max_displacement = max_d2.sqrt();
     }
 
     // GPU support methods
@@ -543,6 +621,31 @@ impl NeighborListSource for System {
     #[inline]
     fn step(&self) -> u64 {
         self.step
+    }
+}
+
+// Implement NeighborListSource for Configuration. Configurations have no
+// simulation step counter, so `step()` returns 0; a list built from a
+// Configuration is meant to be rebuilt on demand each time it is used.
+impl NeighborListSource for Configuration {
+    #[inline]
+    fn natoms(&self) -> usize {
+        self.size()
+    }
+
+    #[inline]
+    fn position(&self, i: usize) -> &Vector3D {
+        &self.particles().position[i]
+    }
+
+    #[inline]
+    fn cell(&self) -> &UnitCell {
+        &self.cell
+    }
+
+    #[inline]
+    fn step(&self) -> u64 {
+        0
     }
 }
 

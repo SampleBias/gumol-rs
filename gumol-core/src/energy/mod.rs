@@ -135,9 +135,12 @@ pub trait PairPotential: Potential + BoxClonePair {
     /// Compute the virial contribution corresponding to the distance `r`
     /// between the particles.
     fn virial(&self, r: &Vector3D) -> Matrix3 {
-        let fact = self.force(r.norm());
-        let rn = r.normalized();
-        let force = fact * rn;
+        let norm = r.norm();
+        if norm < 1e-10 {
+            return Matrix3::zero();
+        }
+        // force = f(r) * r / r avoids a second sqrt from normalized()
+        let force = (self.force(norm) / norm) * r;
         force.tensorial(r)
     }
 
@@ -223,9 +226,12 @@ pub trait BondPotential: Potential + BoxCloneBond {
     /// Compute the virial contribution corresponding to the distance `r`
     /// between the particles.
     fn virial(&self, r: &Vector3D) -> Matrix3 {
-        let fact = self.force(r.norm());
-        let rn = r.normalized();
-        let force = fact * rn;
+        let norm = r.norm();
+        if norm < 1e-10 {
+            return Matrix3::zero();
+        }
+        // force = f(r) * r / r avoids a second sqrt from normalized()
+        let force = (self.force(norm) / norm) * r;
         force.tensorial(r)
     }
 }

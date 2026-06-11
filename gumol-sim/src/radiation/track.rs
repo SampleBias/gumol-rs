@@ -268,6 +268,10 @@ pub struct TrackGenerator {
     target_a: f64,
     /// Target density (g/cm³).
     target_density: f64,
+    /// Mean excitation energy I of the target (MeV).
+    target_mean_excitation_mev: f64,
+    /// Radiation length X₀ of the target (g/cm²), used for angular straggling.
+    target_radiation_length_g_cm2: f64,
 }
 
 impl TrackGenerator {
@@ -277,9 +281,12 @@ impl TrackGenerator {
         TrackGenerator {
             cell_length,
             step_size: 1.0,
-            target_z: 7.42,      // effective Z of water
-            target_a: 14.3,      // effective A of water
-            target_density: 1.0, // g/cm³
+            // Water molecule: Z = 10, A = 18.015 → Z/A ≈ 0.555
+            target_z: 10.0,
+            target_a: 18.015,
+            target_density: 1.0,                   // g/cm³
+            target_mean_excitation_mev: 75.0e-6,   // I(water) = 75 eV
+            target_radiation_length_g_cm2: 36.08,  // X₀(water)
         }
     }
 
@@ -290,11 +297,47 @@ impl TrackGenerator {
     }
 
     /// Set target material parameters (atomic number, mass, density).
+    ///
+    /// The mean excitation energy is estimated with Bloch's rule
+    /// (I ≈ 10 eV · Z) and the radiation length with the PDG approximate
+    /// formula. Use [`TrackGenerator::set_mean_excitation_energy`] and
+    /// [`TrackGenerator::set_radiation_length`] to override them with
+    /// tabulated values.
     pub fn set_target_material(&mut self, z: f64, a: f64, density_g_per_cm3: f64) {
         assert!(z > 0.0 && a > 0.0 && density_g_per_cm3 > 0.0);
         self.target_z = z;
         self.target_a = a;
         self.target_density = density_g_per_cm3;
+        // Bloch's rule: I ≈ 10 eV × Z
+        self.target_mean_excitation_mev = 10.0e-6 * z;
+        // PDG approximate radiation length for elements (g/cm²)
+        self.target_radiation_length_g_cm2 =
+            716.4 * a / (z * (z + 1.0) * (287.0 / z.sqrt()).ln());
+    }
+
+    /// Override the mean excitation energy I of the target (in MeV).
+    pub fn set_mean_excitation_energy(&mut self, i_mev: f64) {
+        assert!(i_mev > 0.0, "Mean excitation energy must be positive");
+        self.target_mean_excitation_mev = i_mev;
+    }
+
+    /// Override the radiation length X₀ of the target (in g/cm²).
+    pub fn set_radiation_length(&mut self, x0_g_cm2: f64) {
+        assert!(x0_g_cm2 > 0.0, "Radiation length must be positive");
+        self.target_radiation_length_g_cm2 = x0_g_cm2;
+    }
+
+    /// LET (keV/µm) of a particle with charge `z` and mass `mass_amu` at
+    /// `energy_mev`, in the configured target material.
+    fn let_in_target(&self, z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
+        bethe_bloch_let_in_material(
+            z,
+            mass_amu,
+            energy_mev,
+            self.target_z / self.target_a,
+            self.target_mean_excitation_mev,
+            self.target_density,
+        )
     }
 
     /// Generate a radiation track through the simulation volume.
@@ -341,8 +384,8 @@ impl TrackGenerator {
                 break;
             }
 
-            // LET at current energy
-            let let_kev_um = bethe_bloch_let(z, mass_amu, energy_mev);
+            // LET at current energy, in the configured target material
+            let let_kev_um = self.let_in_target(z, mass_amu, energy_mev);
             // Convert keV/µm → eV/Å  (1 µm = 10000 Å, 1 keV = 1000 eV)
             let de_per_angstrom = let_kev_um * 1000.0 / 10000.0; // eV/Å
             let step = self.step_size;
@@ -387,7 +430,8 @@ impl TrackGenerator {
             }
 
             // Small-angle scattering (Highland formula approximation)
-            dir = apply_angular_straggling(dir, energy_mev, z, mass_amu, step);
+            let x0_cm = self.target_radiation_length_g_cm2 / self.target_density;
+            dir = apply_angular_straggling_with_x0(dir, energy_mev, z, mass_amu, step, x0_cm);
             pos = new_pos;
         }
 
@@ -483,11 +527,36 @@ impl TrackGenerator {
 ///     \left[\ln\frac{2 m_e c^2 \beta^2}{I(1-\beta^2)} - \beta^2\right] $$
 ///
 /// where $\beta = v/c$, $I$ is the mean excitation energy of the target.
+///
+/// This is the water-equivalent version; see
+/// [`bethe_bloch_let_in_material`] for arbitrary targets.
 fn bethe_bloch_let(z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
+    // Water: Z/A ≈ 10/18 = 0.555, I = 75 eV, ρ = 1 g/cm³
+    bethe_bloch_let_in_material(z, mass_amu, energy_mev, 0.555, 75.0e-6, 1.0)
+}
+
+/// Simplified Bethe-Bloch electronic stopping power for charged particles
+/// in an arbitrary target material.
+///
+/// # Arguments
+/// * `z`, `mass_amu`, `energy_mev` - charge, mass (u) and kinetic energy of
+///   the projectile
+/// * `target_z_over_a` - mean Z/A ratio of the target
+/// * `mean_excitation_mev` - mean excitation energy I of the target (MeV)
+/// * `density` - target density (g/cm³)
+///
+/// Returns LET in keV/µm.
+fn bethe_bloch_let_in_material(
+    z: f64,
+    mass_amu: f64,
+    energy_mev: f64,
+    target_z_over_a: f64,
+    mean_excitation_mev: f64,
+    density: f64,
+) -> f64 {
     // Physical constants
-    const ME_MEV: f64 = 0.511; // electron rest mass (MeV/c²)
-    const I_WATER_MEV: f64 = 75.0e-6; // mean excitation energy of water (MeV)
-    const K: f64 = 0.307_075; // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
+    const ME_MEV: f64 = 0.511;          // electron rest mass (MeV/c²)
+    const K: f64 = 0.307_075;           // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
 
     if energy_mev < 1e-12 || mass_amu < 1e-12 {
         return 0.0;
@@ -505,20 +574,19 @@ fn bethe_bloch_let(z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
     let tmax = 2.0 * ME_MEV * beta2 * gamma * gamma
         / (1.0 + 2.0 * gamma * ME_MEV / mass_mev + (ME_MEV / mass_mev).powi(2));
 
-    let arg = 2.0 * ME_MEV * beta2 * gamma * gamma * tmax / (I_WATER_MEV * I_WATER_MEV);
+    let arg = 2.0 * ME_MEV * beta2 * gamma * gamma * tmax
+        / (mean_excitation_mev * mean_excitation_mev);
     if arg <= 0.0 {
         return 0.0;
     }
 
     // dE/dx in MeV·cm²/g
-    let target_z_over_a = 0.555; // water: Z/A ≈ 10/18
     let dedx = K * z * z * target_z_over_a / beta2 * (0.5 * arg.ln() - beta2);
     if dedx <= 0.0 {
         return 0.0;
     }
 
     // Convert MeV·cm²/g → keV/µm  (for density ρ g/cm³, 1 cm = 1e4 µm)
-    let density = 1.0; // water
     dedx * density * 1000.0 / 1.0e4 // keV/µm
 }
 
@@ -543,12 +611,15 @@ fn gamma_let_proxy(energy_mev: f64) -> f64 {
 /// For simplicity we perturb the direction by a deterministic angle
 /// proportional to θ₀ (stochastic sampling requires an RNG which we
 /// avoid here for reproducibility; users can seed via `rand` externally).
-fn apply_angular_straggling(
+/// The radiation length `x0_cm` (in cm) of the target material controls the
+/// scattering strength (X₀ for water ≈ 36.08 g/cm² → 36.08 cm at ρ=1).
+fn apply_angular_straggling_with_x0(
     dir: Vector3D,
     energy_mev: f64,
     z: f64,
     mass_amu: f64,
     step_angstrom: f64,
+    x0_cm: f64,
 ) -> Vector3D {
     if energy_mev < 1e-6 || mass_amu < 1e-12 {
         return dir;
@@ -563,8 +634,6 @@ fn apply_angular_straggling(
         return dir;
     }
 
-    // Highland formula (X₀ for water ≈ 36.08 g/cm² → 36.08 cm at ρ=1)
-    let x0_cm = 36.08;
     let step_cm = step_angstrom * 1e-8;
     let x_over_x0 = step_cm / x0_cm;
     if x_over_x0 < 1e-30 {
@@ -744,7 +813,7 @@ mod tests {
     #[test]
     fn angular_straggling_preserves_unit() {
         let dir = Vector3D::new(1.0, 0.0, 0.0);
-        let new_dir = apply_angular_straggling(dir, 100.0, 1.0, 1.007, 1.0);
+        let new_dir = apply_angular_straggling_with_x0(dir, 100.0, 1.0, 1.007, 1.0, 36.08);
         assert_relative_eq!(new_dir.norm(), 1.0, epsilon = 1e-10);
     }
 }

@@ -49,14 +49,11 @@ impl<'a> EnergyEvaluator<'a> {
     /// falls back to the O(N²) approach.
     pub fn pairs(&self) -> f64 {
         if let Some(neighbor_list) = self.system.neighbor_list() {
-            let energies: f64 = neighbor_list
-                .pairs()
-                .map(|&(i, j)| {
-                    let r = self.system.nearest_image(i, j).norm();
-                    let path = self.system.bond_path(i, j);
-                    self.pair(path, r, i, j)
-                })
-                .sum();
+            let energies: f64 = neighbor_list.pairs_slice().par_iter().map(|&(i, j)| {
+                let r = self.system.nearest_image(i, j).norm();
+                let path = self.system.bond_path(i, j);
+                self.pair(path, r, i, j)
+            }).sum();
             return energies;
         }
 

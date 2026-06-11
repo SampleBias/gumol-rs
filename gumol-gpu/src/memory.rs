@@ -9,7 +9,7 @@
 use gumol_core::Vector3D;
 use std::sync::Arc;
 
-use cudarc::driver::{CudaDevice, CudaSlice, DriverError};
+use cudarc::driver::{CudaDevice, CudaSlice, DeviceSlice, DriverError};
 
 /// Parameters for uploading neighbor list to GPU
 pub struct NeighborListParams {
@@ -43,7 +43,8 @@ pub struct GpuSystemState {
     pub cell_lengths: CudaSlice<f64>,
 
     // Neighbor list data structures
-    /// Cell parameters [cell_a, cell_b, cell_c, cell_size, ncells_dim] for neighbor list
+    /// Cell parameters for neighbor list, laid out as
+    /// `[cell_a, cell_b, cell_c, cell_size, ncells_x, ncells_y, ncells_z]`.
     pub neighbor_cell_params: Option<CudaSlice<f64>>,
 
     /// Cell head pointers for cell-linked list
@@ -166,6 +167,78 @@ impl GpuSystemState {
     ) -> Result<(), DriverError> {
         let pos_flat: Vec<f64> = positions.iter().flat_map(|v| [v[0], v[1], v[2]]).collect();
         device.htod_sync_copy_into(&pos_flat, &mut self.positions)?;
+        Ok(())
+    }
+
+    /// Update the cell lengths on GPU in place.
+    pub fn update_cell_lengths(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        cell_lengths: [f64; 3],
+    ) -> Result<(), DriverError> {
+        device.htod_sync_copy_into(&cell_lengths.to_vec(), &mut self.cell_lengths)?;
+        Ok(())
+    }
+
+    /// Whether this state was allocated for `n_atoms` particles and can be
+    /// reused (positions/forces buffers have the right size).
+    pub fn matches_size(&self, n_atoms: usize) -> bool {
+        self.n_atoms == n_atoms
+    }
+
+    /// Re-upload the neighbor list arrays into this state, reusing the
+    /// existing device allocations when their sizes match. This lets the
+    /// caller keep a single persistent state across MD steps and only push
+    /// the (small) cell-list data that actually changed.
+    pub fn refresh_neighbor_list(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        cell_lengths: [f64; 3],
+        params: &NeighborListParams,
+    ) -> Result<(), DriverError> {
+        let ncells_total = params.ncells[0] * params.ncells[1] * params.ncells[2];
+        let cell_params: Vec<f64> = vec![
+            cell_lengths[0],
+            cell_lengths[1],
+            cell_lengths[2],
+            params.cell_size,
+            params.ncells[0] as f64,
+            params.ncells[1] as f64,
+            params.ncells[2] as f64,
+        ];
+
+        // Cell head buffer (size = number of cells, which can change on rebuild)
+        match &mut self.neighbor_cell_head {
+            Some(buf) if buf.len() == params.cell_head.len() => {
+                device.htod_sync_copy_into(&params.cell_head, buf)?;
+            }
+            _ => {
+                self.neighbor_cell_head = Some(device.htod_sync_copy(&params.cell_head)?);
+            }
+        }
+
+        // Linked list buffer (size = number of atoms, constant across steps)
+        match &mut self.neighbor_next {
+            Some(buf) if buf.len() == params.next.len() => {
+                device.htod_sync_copy_into(&params.next, buf)?;
+            }
+            _ => {
+                self.neighbor_next = Some(device.htod_sync_copy(&params.next)?);
+            }
+        }
+
+        match &mut self.neighbor_cell_params {
+            Some(buf) if buf.len() == cell_params.len() => {
+                device.htod_sync_copy_into(&cell_params, buf)?;
+            }
+            _ => {
+                self.neighbor_cell_params = Some(device.htod_sync_copy(&cell_params)?);
+            }
+        }
+
+        self.neighbor_ncells = params.ncells;
+        self.neighbor_cell_size = params.cell_size;
+        self.neighbor_ncells_total = ncells_total;
         Ok(())
     }
 }

@@ -446,6 +446,18 @@ impl System {
             Forces.compute(self)
         }
     }
+
+    /// Compute the forces acting on all the particles in the system, reusing
+    /// the allocation of the provided `buffer`. This avoids allocating a new
+    /// `Vec` on every step of a simulation. On the default CPU path the
+    /// buffer's storage is reused in place.
+    pub fn forces_into(&self, buffer: &mut Vec<Vector3D>) {
+        if let Some(ref provider) = self.force_provider {
+            *buffer = provider.forces(self);
+        } else {
+            Forces.compute_into(self, buffer);
+        }
+    }
 }
 
 impl System {

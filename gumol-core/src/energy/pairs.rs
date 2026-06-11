@@ -9,8 +9,15 @@ use crate::{PairPotential, PairRestriction};
 enum PairComputation {
     /// Using only a cutoff distance
     Cutoff,
-    /// Using a cutoff distance and a shift
+    /// Using a cutoff distance and an energy shift, so that the energy is
+    /// continuous at the cutoff. The force is left unchanged.
     Shifted(f64),
+    /// Using a cutoff distance with both an energy and a force shift, so that
+    /// both the energy and the force are continuous (zero) at the cutoff. This
+    /// improves energy conservation in microcanonical (NVE) molecular dynamics.
+    ///
+    /// Stores `(energy_at_cutoff, force_at_cutoff)`.
+    ForceShifted(f64, f64),
 }
 
 /// A non-bonded interaction between two particle.
@@ -90,6 +97,44 @@ impl PairInteraction {
             cutoff: cutoff,
             restriction: PairRestriction::None,
             computation: PairComputation::Shifted(shift),
+            tail: false,
+        }
+    }
+
+    /// Create a new `PairInteraction` with the given `cutoff`, using
+    /// force-shifted computation of energy and forces:
+    ///
+    /// $$ V_{fs}(r) = V(r) - V(r_c) + (r - r_c) F(r_c) $$
+    /// $$ F_{fs}(r) = F(r) - F(r_c) $$
+    ///
+    /// Both the energy and the force go continuously to zero at the cutoff,
+    /// which significantly improves energy conservation in NVE molecular
+    /// dynamics compared to plain or energy-shifted truncation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use gumol_core::energy::PairInteraction;
+    /// use gumol_core::energy::LennardJones;
+    ///
+    /// let potential = Box::new(LennardJones{sigma: 1.0, epsilon: 1.0});
+    /// let interaction = PairInteraction::force_shifted(potential, 2.5);
+    ///
+    /// // energy and force go smoothly to zero at the cutoff
+    /// assert!(interaction.energy(2.499).abs() < 1e-4);
+    /// assert!(interaction.force(2.499).abs() < 1e-4);
+    /// // and are exactly zero after it
+    /// assert_eq!(interaction.energy(2.5), 0.0);
+    /// assert_eq!(interaction.force(2.5), 0.0);
+    /// ```
+    pub fn force_shifted(potential: Box<dyn PairPotential>, cutoff: f64) -> PairInteraction {
+        let energy_shift = potential.energy(cutoff);
+        let force_shift = potential.force(cutoff);
+        PairInteraction {
+            potential: potential,
+            cutoff: cutoff,
+            restriction: PairRestriction::None,
+            computation: PairComputation::ForceShifted(energy_shift, force_shift),
             tail: false,
         }
     }
@@ -203,6 +248,9 @@ impl PairInteraction {
             match self.computation {
                 PairComputation::Cutoff => energy,
                 PairComputation::Shifted(shift) => energy - shift,
+                PairComputation::ForceShifted(energy_shift, force_shift) => {
+                    energy - energy_shift + (r - self.cutoff) * force_shift
+                }
             }
         }
     }
@@ -226,7 +274,12 @@ impl PairInteraction {
         if r >= self.cutoff {
             0.0
         } else {
-            self.potential.force(r)
+            match self.computation {
+                PairComputation::ForceShifted(_, force_shift) => {
+                    self.potential.force(r) - force_shift
+                }
+                _ => self.potential.force(r),
+            }
         }
     }
 
@@ -248,8 +301,17 @@ impl PairInteraction {
     /// assert_eq!(interaction.virial(&r), r.tensorial(&force));
     /// ```
     pub fn virial(&self, r: &Vector3D) -> Matrix3 {
-        if r.norm() >= self.cutoff {
+        let norm = r.norm();
+        if norm >= self.cutoff {
             Matrix3::zero()
+        } else if let PairComputation::ForceShifted(..) = self.computation {
+            // Use the shifted force so the virial is consistent with the
+            // actual forces acting on the particles
+            if norm < 1e-10 {
+                return Matrix3::zero();
+            }
+            let force = (self.force(norm) / norm) * r;
+            force.tensorial(r)
         } else {
             self.potential.virial(r)
         }
@@ -357,6 +419,27 @@ mod tests {
 
         assert_eq!(pairs.force(4.1), 0.0);
         assert_eq!(pairs.energy(4.1), 0.0);
+    }
+
+    #[test]
+    fn force_shifted() {
+        let lj = LennardJones {
+            sigma: 1.0,
+            epsilon: 2.0,
+        };
+        let cutoff = 4.0;
+        let pairs = PairInteraction::force_shifted(Box::new(lj), cutoff);
+
+        // Both energy and force approach zero continuously at the cutoff
+        assert!(pairs.energy(cutoff - 1e-6).abs() < 1e-4);
+        assert!(pairs.force(cutoff - 1e-6).abs() < 1e-4);
+
+        // And are exactly zero at/after the cutoff
+        assert_eq!(pairs.energy(cutoff), 0.0);
+        assert_eq!(pairs.force(cutoff), 0.0);
+
+        // The force is the bare force minus the force at the cutoff
+        assert_ulps_eq!(pairs.force(2.5), lj.force(2.5) - lj.force(cutoff));
     }
 
     #[test]

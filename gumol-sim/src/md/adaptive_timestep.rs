@@ -48,6 +48,8 @@ pub struct AdaptiveTimestep {
     current_dt: f64,
     /// Stored accelerations from previous step
     accelerations: Vec<Vector3D>,
+    /// Reusable buffer for force computations
+    forces: Vec<Vector3D>,
     /// Growth factor when timestep can increase (per step)
     growth_factor: f64,
 }
@@ -71,6 +73,7 @@ impl AdaptiveTimestep {
             max_displacement,
             current_dt: dt_max,
             accelerations: Vec::new(),
+            forces: Vec::new(),
             growth_factor: 1.05,
         }
     }
@@ -123,7 +126,17 @@ impl AdaptiveTimestep {
 
 impl Integrator for AdaptiveTimestep {
     fn setup(&mut self, system: &System) {
+        // Compute the initial accelerations so the first half-kick does not
+        // use zero forces
+        system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
+        for (&mass, acceleration, force) in soa_zip!(
+            system.particles(), [mass], &mut self.accelerations, &self.forces
+        ) {
+            if mass > 0.0 {
+                *acceleration = force / mass;
+            }
+        }
         self.current_dt = self.dt_max;
     }
 
@@ -144,12 +157,12 @@ impl Integrator for AdaptiveTimestep {
             *position += velocity * dt;
         }
 
-        let forces = system.forces();
+        system.forces_into(&mut self.forces);
 
         // Step 2: update accelerations and velocities
-        for (&mass, acceleration, force) in
-            soa_zip!(system.particles(), [mass], &mut self.accelerations, forces)
-        {
+        for (&mass, acceleration, force) in soa_zip!(
+            system.particles(), [mass], &mut self.accelerations, &self.forces
+        ) {
             if mass > 0.0 {
                 *acceleration = force / mass;
             } else {

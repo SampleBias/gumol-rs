@@ -143,6 +143,11 @@ pub struct CSVRThermostat {
     rng: Box<dyn rand::RngCore>,
     /// normal (i.e. gaussian) distribution
     normal: Normal<f64>,
+    /// Cached gamma distribution, keyed by its integer shape parameter. The
+    /// shape only depends on the number of degrees of freedom, which is
+    /// constant for a given system, so this avoids re-creating the
+    /// distribution on every thermostat application.
+    gamma: Option<(usize, Gamma<f64>)>,
 }
 
 impl CSVRThermostat {
@@ -167,6 +172,20 @@ impl CSVRThermostat {
             tau: tau,
             rng: rng,
             normal: Normal::new(0.0, 1.0).expect("bad normal distribution"),
+            gamma: None,
+        }
+    }
+
+    /// Get the cached gamma distribution with the given `shape`, re-creating
+    /// it only when the shape changed.
+    fn gamma_with_shape(&mut self, shape: usize) -> Gamma<f64> {
+        match self.gamma {
+            Some((cached_shape, gamma)) if cached_shape == shape => gamma,
+            _ => {
+                let gamma = Gamma::new(shape as f64, 1.0).expect("bad gamma distribution");
+                self.gamma = Some((shape, gamma));
+                gamma
+            }
         }
     }
 
@@ -185,10 +204,10 @@ impl CSVRThermostat {
 
         let rr = self.normal.sample(&mut self.rng);
         if n % 2 == 0 {
-            let gamma = Gamma::new((n / 2) as f64, 1.0).expect("bad gamma distribution");
+            let gamma = self.gamma_with_shape(n / 2);
             return (rr, 2.0 * gamma.sample(&mut self.rng));
         } else {
-            let gamma = Gamma::new(((n - 1) / 2) as f64, 1.0).expect("bad gamma distribution");
+            let gamma = self.gamma_with_shape((n - 1) / 2);
             let wiener = 2.0 * gamma.sample(&mut self.rng) + rr * rr;
             return (rr, wiener);
         }

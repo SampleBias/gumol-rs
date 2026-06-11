@@ -56,6 +56,10 @@ impl Propagator for MolecularDynamics {
         DegreesOfFreedom::Particles
     }
 
+    fn prefers_neighbor_list(&self) -> bool {
+        true
+    }
+
     fn setup(&mut self, system: &System) {
         self.integrator.setup(system);
         for control in &mut self.controls {
