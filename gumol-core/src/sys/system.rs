@@ -352,6 +352,11 @@ impl System {
         self.interactions.coulomb.as_deref()
     }
 
+    /// Real-space cutoff of the active Coulomb solver, if any.
+    pub fn coulomb_cutoff(&self) -> Option<f64> {
+        self.coulomb_potential().and_then(|p| p.cutoff())
+    }
+
     /// Get all global interactions for the system
     pub fn global_potentials(&self) -> &[Box<dyn GlobalPotential>] {
         &self.interactions.globals

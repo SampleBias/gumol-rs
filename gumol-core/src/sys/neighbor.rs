@@ -488,32 +488,9 @@ impl NeighborList {
     where
         T: NeighborListSource,
     {
-        let mut dx = pos_i[0] - pos_j[0];
-        let mut dy = pos_i[1] - pos_j[1];
-        let mut dz = pos_i[2] - pos_j[2];
-
-        // Apply minimum image convention for periodic dimensions
-        let cell = system.cell();
-        if self.periodic[0] && !cell.is_infinite() {
-            let a = cell.a();
-            if a > 0.0 {
-                dx -= (dx / a).round() * a;
-            }
-        }
-        if self.periodic[1] && !cell.is_infinite() {
-            let b = cell.b();
-            if b > 0.0 {
-                dy -= (dy / b).round() * b;
-            }
-        }
-        if self.periodic[2] && !cell.is_infinite() {
-            let c = cell.c();
-            if c > 0.0 {
-                dz -= (dz / c).round() * c;
-            }
-        }
-
-        dx * dx + dy * dy + dz * dz
+        let mut dr = *pos_i - *pos_j;
+        system.cell().vector_image(&mut dr);
+        dr.norm2()
     }
 
     /// Get iterator over all neighbor pairs (i < j).

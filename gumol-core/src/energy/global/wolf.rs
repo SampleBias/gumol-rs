@@ -6,12 +6,17 @@ use rayon::prelude::*;
 
 use crate::consts::FOUR_PI_EPSILON_0;
 use crate::math::erfc;
+use crate::sys::NeighborList;
 use crate::utils::ThreadLocalVec;
 use crate::Configuration;
 use crate::PairRestriction;
 use crate::{Matrix3, Vector3D};
 
 use super::{CoulombicPotential, GlobalCache, GlobalPotential};
+
+/// Below this charged-atom count, Wolf uses the direct O(N²) path because
+/// neighbor-list construction cost dominates.
+const WOLF_CELL_LIST_THRESHOLD: usize = 2000;
 
 /// Wolf summation for coulombic interactions.
 ///
@@ -64,10 +69,20 @@ pub struct Wolf {
 }
 
 impl Wolf {
-    /// Create a new Wolf summation, using a real-space cutoff of `cutoff`.
+    /// Create a new Wolf summation, using a real-space cutoff of `cutoff`
+    /// and the default splitting parameter `α = π / r_c`.
     pub fn new(cutoff: f64) -> Wolf {
-        assert!(cutoff > 0.0, "Got a negative cutoff in Wolf summation");
-        let alpha = PI / cutoff;
+        Wolf::with_alpha(cutoff, PI / cutoff)
+    }
+
+    /// Create a new Wolf summation with an explicit real-space cutoff and
+    /// splitting parameter `alpha`.
+    ///
+    /// Larger `alpha` improves accuracy at the cost of a sharper real-space
+    /// kernel; the default `π / cutoff` follows Wolf et al. (1999).
+    pub fn with_alpha(cutoff: f64, alpha: f64) -> Wolf {
+        assert!(cutoff > 0.0, "Got a non-positive cutoff in Wolf summation");
+        assert!(alpha > 0.0, "Got a non-positive alpha in Wolf summation");
 
         let alpha_cutoff = alpha * cutoff;
         let alpha_cutoff_2 = alpha_cutoff * alpha_cutoff;
@@ -76,12 +91,255 @@ impl Wolf {
         let force_constant = erfc(alpha_cutoff) / (cutoff * cutoff)
             + FRAC_2_SQRT_PI * alpha * f64::exp(-alpha_cutoff_2) / cutoff;
         Wolf {
-            alpha: alpha,
-            cutoff: cutoff,
-            energy_constant: energy_constant,
-            force_constant: force_constant,
+            alpha,
+            cutoff,
+            energy_constant,
+            force_constant,
             restriction: PairRestriction::None,
         }
+    }
+
+    /// Count atoms with non-zero charge.
+    fn n_charged(configuration: &Configuration) -> usize {
+        configuration
+            .particles()
+            .charge
+            .iter()
+            .filter(|&&q| q != 0.0)
+            .count()
+    }
+
+    fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
+        Self::n_charged(configuration) >= WOLF_CELL_LIST_THRESHOLD
+    }
+
+    fn build_neighbor_list(&self, configuration: &Configuration) -> NeighborList {
+        let mut neighbor_list = NeighborList::with_update_frequency(self.cutoff, 1);
+        neighbor_list.update(configuration);
+        neighbor_list
+    }
+
+    fn pair_energy(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+        let charges = configuration.particles().charge;
+        let qi = charges[i];
+        let qj = charges[j];
+        if qi == 0.0 || qj == 0.0 {
+            return 0.0;
+        }
+
+        let path = configuration.bond_path(i, j);
+        let info = self.restriction.information(path);
+        if info.excluded {
+            return 0.0;
+        }
+
+        let rij = configuration.nearest_image(i, j).norm();
+        info.scaling * self.energy_pair(qi * qj, rij)
+    }
+
+    fn self_energy_sum(&self, configuration: &Configuration) -> f64 {
+        configuration
+            .particles()
+            .charge
+            .par_iter()
+            .filter(|&&q| q != 0.0)
+            .map(|&q| -self.energy_self(q))
+            .sum()
+    }
+
+    fn energy_all_pairs(&self, configuration: &Configuration) -> f64 {
+        let natoms = configuration.size();
+        let charges = configuration.particles().charge;
+
+        let pair_energy: f64 = (0..natoms).into_par_iter().map(|i| {
+            let qi = charges[i];
+            if qi == 0.0 {
+                return 0.0;
+            }
+
+            let mut energy = 0.0;
+            for j in i + 1..natoms {
+                energy += self.pair_energy(configuration, i, j);
+            }
+            energy
+        }).sum();
+
+        pair_energy + self.self_energy_sum(configuration)
+    }
+
+    fn energy_neighbor_list(&self, configuration: &Configuration) -> f64 {
+        let neighbor_list = self.build_neighbor_list(configuration);
+
+        let pair_energy: f64 = neighbor_list
+            .pairs_slice()
+            .par_iter()
+            .map(|&(i, j)| self.pair_energy(configuration, i, j))
+            .sum();
+
+        pair_energy + self.self_energy_sum(configuration)
+    }
+
+    /// Direct O(N²) Wolf energy. Exposed for regression tests against the
+    /// neighbor-list path.
+    #[doc(hidden)]
+    pub fn energy_direct(&self, configuration: &Configuration) -> f64 {
+        self.energy_all_pairs(configuration)
+    }
+
+    /// Wolf energy computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn energy_with_neighbor_list(&self, configuration: &Configuration) -> f64 {
+        self.energy_neighbor_list(configuration)
+    }
+
+    fn forces_all_pairs(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        let natoms = configuration.size();
+        let charges = configuration.particles().charge;
+        let thread_local_forces = ThreadLocalVec::with_size(natoms);
+
+        (0..natoms).into_par_iter().for_each(|i| {
+            let mut forces = thread_local_forces.borrow_mut();
+
+            let mut force_i = Vector3D::zero();
+            let qi = charges[i];
+            if qi == 0.0 {
+                return;
+            }
+            for j in i + 1..natoms {
+                let qj = charges[j];
+                if qj == 0.0 {
+                    continue;
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+                if info.excluded {
+                    continue;
+                }
+
+                let rij = configuration.nearest_image(i, j);
+                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+                force_i += force;
+                forces[j] -= force;
+            }
+            forces[i] += force_i;
+        });
+
+        thread_local_forces.sum_into(forces);
+    }
+
+    fn forces_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        let neighbor_list = self.build_neighbor_list(configuration);
+        let charges = configuration.particles().charge;
+
+        forces.par_iter_mut().enumerate().for_each(|(i, force_i)| {
+            let qi = charges[i];
+            if qi == 0.0 {
+                return;
+            }
+
+            for &j in neighbor_list.neighbors_of(i) {
+                let qj = charges[j];
+                if qj == 0.0 {
+                    continue;
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+                if info.excluded {
+                    continue;
+                }
+
+                let rij = configuration.nearest_image(i, j);
+                *force_i += info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+            }
+        });
+    }
+
+    /// Direct O(N²) Wolf forces. Exposed for regression tests.
+    #[doc(hidden)]
+    pub fn forces_direct(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        self.forces_all_pairs(configuration, forces);
+    }
+
+    /// Wolf forces computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn forces_with_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        forces.fill(Vector3D::zero());
+        self.forces_neighbor_list(configuration, forces);
+    }
+
+    fn atomic_virial_all_pairs(&self, configuration: &Configuration) -> Matrix3 {
+        let natoms = configuration.size();
+        let charges = configuration.particles().charge;
+
+        let virials = (0..natoms).into_par_iter().map(|i| {
+            let qi = charges[i];
+            if qi == 0.0 {
+                return Matrix3::zero();
+            }
+            let mut local_virial = Matrix3::zero();
+
+            for j in i + 1..natoms {
+                let qj = charges[j];
+                if qj == 0.0 {
+                    continue;
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+                if info.excluded {
+                    continue;
+                }
+
+                let rij = configuration.nearest_image(i, j);
+                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+                local_virial += force.tensorial(&rij);
+            }
+
+            local_virial
+        });
+
+        virials.sum()
+    }
+
+    fn atomic_virial_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
+        let neighbor_list = self.build_neighbor_list(configuration);
+        let charges = configuration.particles().charge;
+
+        neighbor_list
+            .pairs_slice()
+            .par_iter()
+            .map(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return Matrix3::zero();
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+                if info.excluded {
+                    return Matrix3::zero();
+                }
+
+                let rij = configuration.nearest_image(i, j);
+                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+                force.tensorial(&rij)
+            })
+            .sum()
+    }
+
+    /// Direct O(N²) Wolf atomic virial. Exposed for regression tests.
+    #[doc(hidden)]
+    pub fn atomic_virial_direct(&self, configuration: &Configuration) -> Matrix3 {
+        self.atomic_virial_all_pairs(configuration)
+    }
+
+    /// Wolf atomic virial computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn atomic_virial_with_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
+        self.atomic_virial_neighbor_list(configuration)
     }
 
     /// Compute the energy for the pair of particles with charge `qi` and `qj`,
@@ -178,111 +436,29 @@ impl GlobalPotential for Wolf {
     }
 
     fn energy(&self, configuration: &Configuration) -> f64 {
-        let natoms = configuration.size();
-        let charges = configuration.particles().charge;
-
-        let energies = (0..natoms).into_par_iter().map(|i| {
-            let mut energy = 0.0;
-            let qi = charges[i];
-            if qi == 0.0 {
-                return 0.0;
-            }
-
-            for j in i + 1..natoms {
-                let qj = charges[j];
-                if qj == 0.0 {
-                    continue;
-                }
-
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
-                if info.excluded {
-                    continue;
-                }
-
-                let rij = configuration.distance(i, j);
-                energy += info.scaling * self.energy_pair(qi * qj, rij);
-            }
-
-            return energy - self.energy_self(qi);
-        });
-        return energies.sum();
+        if self.uses_neighbor_list(configuration) {
+            self.energy_neighbor_list(configuration)
+        } else {
+            self.energy_all_pairs(configuration)
+        }
     }
 
     fn forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
         assert_eq!(forces.len(), configuration.size());
 
-        let natoms = configuration.size();
-        let charges = configuration.particles().charge;
-        // To avoid race conditions, each thread needs its own local forces Vec
-        let thread_local_forces = ThreadLocalVec::with_size(natoms);
-
-        (0..natoms).into_par_iter().for_each(|i| {
-            // Get the thread local forces Vec
-            let mut forces = thread_local_forces.borrow_mut();
-
-            let mut force_i = Vector3D::zero();
-            let qi = charges[i];
-            if qi == 0.0 {
-                return;
-            }
-            for j in i + 1..natoms {
-                let qj = charges[j];
-                if qj == 0.0 {
-                    continue;
-                }
-
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
-                if info.excluded {
-                    continue;
-                }
-
-                let rij = configuration.nearest_image(i, j);
-                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
-                force_i += force;
-                forces[j] -= force;
-            }
-            forces[i] += force_i;
-        });
-
-        // At this point all the forces are computed, but the results are
-        // scattered across all thread local Vecs, here we gather them.
-        thread_local_forces.sum_into(forces);
+        if self.uses_neighbor_list(configuration) {
+            self.forces_neighbor_list(configuration, forces);
+        } else {
+            self.forces_all_pairs(configuration, forces);
+        }
     }
 
     fn atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
-        let natoms = configuration.size();
-        let charges = configuration.particles().charge;
-
-        let virials = (0..natoms).into_par_iter().map(|i| {
-            let qi = charges[i];
-            if qi == 0.0 {
-                return Matrix3::zero();
-            }
-            let mut local_virial = Matrix3::zero();
-
-            for j in i + 1..natoms {
-                let qj = charges[j];
-                if qj == 0.0 {
-                    continue;
-                }
-
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
-                if info.excluded {
-                    continue;
-                }
-
-                let rij = configuration.nearest_image(i, j);
-                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
-                local_virial += force.tensorial(&rij);
-            }
-
-            local_virial
-        });
-
-        return virials.sum();
+        if self.uses_neighbor_list(configuration) {
+            self.atomic_virial_neighbor_list(configuration)
+        } else {
+            self.atomic_virial_all_pairs(configuration)
+        }
     }
 
     fn molecular_virial(&self, configuration: &Configuration) -> Matrix3 {
@@ -361,11 +537,39 @@ mod tests {
         const E_BRUTE_FORCE: f64 = -0.09262397663346732;
 
         let system = testing_system();
-        let wolf = Wolf::new(8.0);
+        let wolf = Wolf::new(12.0);
 
         let e = wolf.energy(&system);
-        // Wolf is not very good for heterogeneous systems
-        assert_ulps_eq!(e, E_BRUTE_FORCE, epsilon = 1e-2);
+        // Wolf at 12 Å should track the bare Coulomb reference more closely than 8 Å.
+        assert_ulps_eq!(e, E_BRUTE_FORCE, epsilon = 5e-3);
+    }
+
+    #[test]
+    fn direct_and_neighbor_list_agree() {
+        let system = testing_system();
+        let wolf = Wolf::new(8.0);
+
+        let e_direct = wolf.energy_direct(&system);
+        let e_nl = wolf.energy_with_neighbor_list(&system);
+        assert_ulps_eq!(e_direct, e_nl, epsilon = 1e-10);
+
+        let mut forces_direct = vec![Vector3D::zero(); system.size()];
+        let mut forces_nl = vec![Vector3D::zero(); system.size()];
+        wolf.forces_direct(&system, &mut forces_direct);
+        wolf.forces_with_neighbor_list(&system, &mut forces_nl);
+        for (a, b) in forces_direct.iter().zip(forces_nl.iter()) {
+            assert_ulps_eq!(a[0], b[0], epsilon = 1e-10);
+            assert_ulps_eq!(a[1], b[1], epsilon = 1e-10);
+            assert_ulps_eq!(a[2], b[2], epsilon = 1e-10);
+        }
+
+        let virial_direct = wolf.atomic_virial_direct(&system);
+        let virial_nl = wolf.atomic_virial_with_neighbor_list(&system);
+        for i in 0..3 {
+            for j in 0..3 {
+                assert_ulps_eq!(virial_direct[i][j], virial_nl[i][j], epsilon = 1e-10);
+            }
+        }
     }
 
     #[test]
