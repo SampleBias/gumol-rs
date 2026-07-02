@@ -17,9 +17,10 @@
 //! # Example
 //!
 //! ```no_run
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! # use gumol_core::System;
 //! # use gumol_sim::output::PDBOutput;
-//! let mut system = System::new();
+//! let system = System::new();
 //! // ... setup system ...
 //!
 //! // Create PDB output with radiation metadata
@@ -32,6 +33,8 @@
 //!     // ... simulation ...
 //!     pdb_output.write(&system)?;
 //! }
+//! # Ok(())
+//! # }
 //! ```
 
 use std::fs::File;
@@ -110,9 +113,12 @@ impl PDBOutput {
     /// # Examples
     ///
     /// ```
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// # use gumol_sim::output::PDBOutput;
     /// let mut pdb_output = PDBOutput::new("trajectory.pdb")?;
     /// pdb_output.set_simulation_type("radiation_damage");
+    /// # Ok(())
+    /// # }
     /// ```
     pub fn set_simulation_type(&mut self, sim_type: &str) {
         self.simulation_type = Some(sim_type.to_string());
@@ -127,9 +133,12 @@ impl PDBOutput {
     /// # Examples
     ///
     /// ```
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// # use gumol_sim::output::PDBOutput;
     /// let mut pdb_output = PDBOutput::new("radiation.pdb")?;
     /// pdb_output.set_beam_energy(10.0);  // 10 MeV proton
+    /// # Ok(())
+    /// # }
     /// ```
     pub fn set_beam_energy(&mut self, energy_mev: f64) {
         self.beam_energy = Some(energy_mev);
@@ -144,9 +153,12 @@ impl PDBOutput {
     /// # Examples
     ///
     /// ```
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// # use gumol_sim::output::PDBOutput;
     /// let mut pdb_output = PDBOutput::new("radiation.pdb")?;
     /// pdb_output.set_beam_type("proton");
+    /// # Ok(())
+    /// # }
     /// ```
     pub fn set_beam_type(&mut self, beam: &str) {
         self.beam_type = Some(beam.to_string());
@@ -186,9 +198,12 @@ impl PDBOutput {
     /// # Examples
     ///
     /// ```
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// # use gumol_sim::output::PDBOutput;
     /// let mut pdb_output = PDBOutput::new("radiation.pdb")?;
     /// pdb_output.set_damaged_atoms(&[42, 43, 44]);
+    /// # Ok(())
+    /// # }
     /// ```
     pub fn set_damaged_atoms(&mut self, atom_indices: &[usize]) {
         self.damaged_atoms = atom_indices.to_vec();
@@ -310,7 +325,7 @@ impl PDBOutput {
     /// Write a single ATOM record.
     ///
     /// PDB ATOM record format:
-    /// ```
+    /// ```text
     /// ATOM      1  N   MET A   1      10.000   20.000   30.000  1.00  0.00
     ///        |   |    |    |   |   |         |          |          |         |       |
     ///        |   |    |    |   |   |         |          |          |         |       +-- Occupancy (we use for force magnitude)
