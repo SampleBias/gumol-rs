@@ -81,7 +81,7 @@ Document the choice at the top of your PR. Do not edit `gumol-sim/src/radiation/
 
 ### D. Coordination
 
-- [ ] Request Dev 02 review input test additions
+- [x] Request Dev 02 review input test additions
 - [x] Do not merge until `cargo test -p gumol-input` passes
 - [x] Hand off example TOML paths to Dev 09
 

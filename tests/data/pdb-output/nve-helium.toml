@@ -1,0 +1,21 @@
+[input]
+version = 1
+
+[[systems]]
+file = "../md-helium/helium.xyz"
+cell = 10
+velocities = {init = "300 K"}
+
+[systems.potentials.pairs]
+He-He = {type = "lj", sigma = "2 A", epsilon = "0.2 kJ/mol", cutoff = "4.5 A"}
+
+[[simulations]]
+nsteps = 5
+outputs = [
+    {type = "PDB", file = "trajectory.pdb", frequency = 1},
+]
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {type = "VelocityVerlet"}

@@ -1,0 +1,20 @@
+[input]
+version = 1
+
+[[systems]]
+cell = 40
+file = "../cascade/co2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+
+[radiation]
+enabled = true
+environment = "mars_surface"
+sample_events = 2
+seed = 42
+cell_length = 40.0

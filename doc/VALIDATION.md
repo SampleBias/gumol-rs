@@ -19,11 +19,12 @@ The `test` job runs, in order:
 1. `cargo test -p gumol-core --lib`
 2. `cargo test -p gumol-gpu --lib`
 3. `cargo test -p gumol-sim --lib`
-4. `cargo test -p gumol --tests --release`
+4. `cargo test -p gumol-input`
+5. `cargo test -p gumol --tests --release`
 
-Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks, MD/MC suites (helium, water, NaCl, butane, methane, argon, ethane), documentation examples (`tests/docs.rs`), and Wolf neighbor-list agreement (`tests/wolf-neighbor-agreement.rs`).
+Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks, MD/MC suites (helium, water, NaCl, butane, methane, argon, ethane), documentation examples (`tests/docs.rs`), Wolf/Ewald neighbor-list agreement, cascade and radiation smoke tests, neighbor-list consistency, PDB output round-trip, and triclinic Ewald force–energy geometry checks.
 
-**Not in CI today:** `gumol-input` integration tests (legacy `rustc-test` harness — Dev 02), cascade end-to-end smoke tests (Dev 08), Criterion benchmarks (Dev 06).
+**Not in CI today:** Criterion benchmarks (Dev 06).
 
 ## Regression-tested (automated)
 
@@ -31,11 +32,19 @@ Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks,
 |------|-----------|--------|
 | Core energy & forces | Unit tests (pairs, Ewald/Wolf, neighbor lists, etc.) | `cargo test -p gumol-core --lib` |
 | gumol-sim (incl. radiation, output, thermostats) | Full library unit tests | `cargo test -p gumol-sim --lib` |
-| Integration physics | NIST Lennard-Jones benchmarks, NVE drift (helium), SPCE, MC/MD suites | `cargo test -p gumol --tests --release` |
-| Wolf cell-list vs O(N²) | Energy/force agreement on charged lattices | `tests/wolf-neighbor-agreement.rs` (in integration job above) |
+| Integration physics | NIST Lennard-Jones benchmarks, NVE drift (helium, water), SPCE, MC/MD suites | `cargo test -p gumol --tests --release` |
+| Wolf cell-list vs O(N²) | Energy/force agreement on charged lattices | `tests/wolf-neighbor-agreement.rs` |
+| Ewald cell-list vs O(N²) | Real-space energy/force agreement on charged lattices | `tests/ewald-neighbor-agreement.rs` |
+| Ewald triclinic geometry | Real-space forces match energy finite differences (minimum-image distances) | `tests/ewald-triclinic-force-energy.rs` |
+| LJ neighbor-list forces | NL path matches O(N²) fallback; skin displacement rebuild; auto-enable at N ≥ 500 | `tests/neighbor-consistency.rs` |
+| Cascade end-to-end | TOML `[cascade]` + `Cascade` propagator completes; damage tally smoke | `tests/cascade-smoke.rs` |
+| Radiation TOML phase | Preset environments, deterministic track sampling, `[radiation]` parse | `tests/radiation-smoke.rs` |
+| PDB trajectory output | Write MD frames; count ATOM/HETATM records; short argon trajectory + energy (SIGFPE scope) | `tests/pdb-output.rs` |
 | GPU vs CPU (optional) | Homogeneous LJ pair forces vs CPU reference; **skips** without CUDA or if kernel init fails | `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` |
 
 Tolerances for the GPU agreement test are documented in [`tests/gpu-lj-agreement.rs`](../tests/gpu-lj-agreement.rs) (absolute and relative thresholds on force components).
+
+Water NVE + Ewald energy drift is bounded at 3% relative (`tests/md-water.rs`); measured drift ≈ 2.4% on the 27-molecule f-SPC box (flexible bonds/angles, modest k-space convergence).
 
 ## Exploratory / not a dosimetry product
 
@@ -47,6 +56,11 @@ Tolerances for the GPU agreement test are documented in [`tests/gpu-lj-agreement
 
 | Area | What runs | Where |
 |------|-----------|--------|
-| TOML simulation & interactions fixtures | Good/bad fixture suites, radiation block, negative paths | `cargo test -p gumol-input` |
+| TOML simulation & interactions fixtures | Good/bad fixture suites, radiation block, cascade schema, negative paths | `cargo test -p gumol-input` |
 
-Fixtures live under `gumol-input/tests/simulation/` and `gumol-input/tests/interactions/`. Expected errors in `bad/` files use a `#^ message` line. A draft `[cascade]` fixture (`cascade-draft.toml`) is ignored until Dev 07 implements parsing.
+Fixtures live under `gumol-input/tests/simulation/` and `gumol-input/tests/interactions/`. Expected errors in `bad/` files use a `#^ message` line. End-to-end cascade CLI example: repo-root `cascade.toml`.
+
+## Known limitations (outside CI)
+
+- Long-running examples with heavy trajectory output (e.g. `examples/argon.rs` with thousands of steps) may hit numerical edge cases not covered by the short argon output regression in `tests/pdb-output.rs`.
+- `gumol-core/tests/force-neighbor-agreement.rs` duplicates F1 coverage at the crate level; CI integration coverage is in `tests/neighbor-consistency.rs`.
