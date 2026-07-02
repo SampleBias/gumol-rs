@@ -42,25 +42,24 @@ impl Forces {
 
         // Use neighbor list if available, otherwise use naive O(N²) approach
         if let Some(neighbor_list) = system.neighbor_list() {
-            // Per-atom parallel iteration: each thread computes the total pair
-            // force on a single atom using the per-atom adjacency list. This
-            // eliminates thread-local storage, the borrow_mut overhead per pair,
-            // and the final reduction step. Each atom writes only to its own
-            // output slot, so there is zero contention.
-            forces.par_iter_mut().enumerate().for_each(|(i, force_i)| {
-                for &j in neighbor_list.neighbors_of(i) {
-                    let path = system.bond_path(i, j);
-                    let d = system.nearest_image(i, j);
-                    let r = d.norm();
-                    if let Some(potential) = system.pair_potential(i, j) {
-                        let info = potential.restriction().information(path);
-                        if !info.excluded && r > 1e-10 {
-                            // f(r) * d / r avoids a second sqrt from normalized()
-                            *force_i += info.scaling * potential.force(r) / r * d;
-                        }
+            // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
+            let thread_local_forces = ThreadLocalVec::with_size(natoms);
+            neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
+                let mut forces = thread_local_forces.borrow_mut();
+                let path = system.bond_path(i, j);
+                let d = system.nearest_image(i, j);
+                let r = d.norm();
+                if let Some(potential) = system.pair_potential(i, j) {
+                    let info = potential.restriction().information(path);
+                    if !info.excluded && r > 1e-10 {
+                        // f(r) * d / r avoids a second sqrt from normalized()
+                        let force = info.scaling * potential.force(r) / r * d;
+                        forces[i] += force;
+                        forces[j] -= force;
                     }
                 }
             });
+            thread_local_forces.sum_into(forces);
         } else {
             // Original O(N²) approach with Newton's 3rd law
             let thread_local_forces = ThreadLocalVec::with_size(natoms);

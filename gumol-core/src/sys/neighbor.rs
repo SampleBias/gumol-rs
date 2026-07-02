@@ -712,4 +712,30 @@ mod tests {
         nl.update(&system);
         assert_eq!(nl.last_step, 6); // Updated
     }
+
+    #[test]
+    fn test_neighbor_list_skin_displacement_triggers_rebuild() {
+        let mut system = TestSystem::new();
+        // Large box so cell grid has >= 3 cells per dimension at cutoff 10.
+        system.infinite_cell = UnitCell::cubic(100.0);
+        system.add_atom(Vector3D::new(0.0, 0.0, 0.0));
+        system.add_atom(Vector3D::new(5.0, 0.0, 0.0));
+
+        let mut nl = NeighborList::with_update_frequency(10.0, 1000);
+        nl.update(&system);
+        let pairs_before = nl.npairs();
+        assert!(pairs_before > 0);
+
+        // Skin is 30% of cutoff = 3.0; rebuild triggers when max displacement > 1.5.
+        system.positions[0] = Vector3D::new(2.0, 0.0, 0.0);
+        system.step = 1;
+        nl.update(&system);
+
+        assert!(
+            nl.max_displacement() <= nl.cutoff() * 0.3 * 0.5 + 1e-10,
+            "displacement should reset after rebuild"
+        );
+        assert_eq!(nl.last_step, 1);
+        assert_eq!(nl.npairs(), pairs_before);
+    }
 }
