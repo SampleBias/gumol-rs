@@ -3,8 +3,31 @@
 
 //! GPU acceleration for Gumol molecular simulation using CUDA.
 //!
-//! This module provides GPU-accelerated force computation for compatible
+//! This module provides GPU-accelerated **pair force** computation for compatible
 //! systems, with automatic fallback to CPU for incompatible systems.
+//!
+//! ## Scope
+//!
+//! The GPU path handles homogeneous Lennard-Jones and generalized multi-species
+//! pair potentials. Bonded terms (bonds, angles, dihedrals), Coulomb
+//! electrostatics, and global potentials are computed on the CPU inside
+//! [`GpuForceProvider`]. Systems with Coulomb enabled still use the GPU for
+//! pair forces when compatible; see [`dispatcher::check_gpu_compatibility`].
+//!
+//! ## Force capping
+//!
+//! Force capping is applied on the **host** after GPU pair forces are merged
+//! with CPU bonded/electrostatic contributions ([`apply_force_capping`] in
+//! [`GpuForceProvider::forces`]). In-kernel capping is not implemented: the
+//! host path matches the CPU [`Forces`] compute kernel and keeps a single
+//! capping implementation. Wrapping with `ForceProviderWithCap` from
+//! `gumol-core` remains supported for custom providers.
+//!
+//! ## Performance
+//!
+//! Enable neighbor lists for systems with more than 500 atoms
+//! (`system.enable_neighbor_list()`). Below the profile's
+//! [`GpuProfile::min_atoms_for_gpu`] threshold the GPU path is skipped.
 
 use gumol_core::{System, Vector3D};
 use std::sync::{Arc, Mutex};
@@ -48,21 +71,56 @@ pub enum GpuError {
     MemoryAllocationFailed,
     /// Kernel launch failed
     KernelLaunchFailed,
-    /// PTX compilation failed
-    KernelCompilationFailed(String),
+    /// PTX compilation failed (often NVRTC arch mismatch or missing CUDA toolkit)
+    KernelCompilationFailed {
+        arch: String,
+        detail: String,
+    },
     /// CUDA driver error
     Driver(String),
+}
+
+impl GpuError {
+    fn from_device_init(err: cudarc::driver::DriverError) -> Self {
+        let msg = err.to_string();
+        if msg.contains("No CUDA devices")
+            || msg.contains("no CUDA-capable device")
+            || msg.contains("CUDA driver version is insufficient")
+        {
+            GpuError::NoDeviceAvailable
+        } else {
+            GpuError::Driver(format!(
+                "failed to open CUDA device 0: {msg}. \
+                 Ensure the NVIDIA driver is installed and a GPU is visible (check `nvidia-smi`)"
+            ))
+        }
+    }
 }
 
 impl std::fmt::Display for GpuError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            GpuError::NoDeviceAvailable => write!(f, "No CUDA device available"),
+            GpuError::NoDeviceAvailable => write!(
+                f,
+                "No CUDA device available. Install an NVIDIA driver and CUDA runtime, \
+                 then verify with `nvidia-smi`"
+            ),
             GpuError::DeviceNotSupported => write!(f, "Device not supported"),
-            GpuError::MemoryAllocationFailed => write!(f, "GPU memory allocation failed"),
-            GpuError::KernelLaunchFailed => write!(f, "Kernel launch failed"),
-            GpuError::KernelCompilationFailed(s) => write!(f, "Kernel compilation failed: {s}"),
-            GpuError::Driver(s) => write!(f, "CUDA driver error: {s}"),
+            GpuError::MemoryAllocationFailed => write!(
+                f,
+                "GPU memory allocation failed (system may exceed profile max_atoms or VRAM)"
+            ),
+            GpuError::KernelLaunchFailed => write!(
+                f,
+                "Kernel launch failed (grid/block configuration or driver error)"
+            ),
+            GpuError::KernelCompilationFailed { arch, detail } => write!(
+                f,
+                "PTX compilation failed for NVRTC target `{arch}`: {detail}. \
+                 Try a profile matching your GPU compute capability \
+                 (see GpuProfile::from_compute_capability or GpuProfile::from_name)"
+            ),
+            GpuError::Driver(s) => write!(f, "{s}"),
         }
     }
 }
@@ -86,8 +144,7 @@ impl GpuAccelerator {
 
     /// Create a new GPU accelerator with the specified profile
     pub fn with_profile(profile: GpuProfile) -> Result<Self, GpuError> {
-        let device =
-            cudarc::driver::CudaDevice::new(0).map_err(|e| GpuError::Driver(e.to_string()))?;
+        let device = cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)?;
 
         Ok(GpuAccelerator {
             device,

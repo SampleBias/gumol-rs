@@ -5,6 +5,9 @@
 //!
 //! Determines when to use GPU vs CPU based on system characteristics
 //! and GPU profile.
+//!
+//! Coulomb electrostatics are not computed on the GPU; [`GpuForceProvider`]
+//! adds them on the CPU after pair forces are returned from the device.
 
 use gumol_core::System;
 
