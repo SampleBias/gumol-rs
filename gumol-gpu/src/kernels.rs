@@ -420,6 +420,7 @@ extern "C" __global__ void lj_forces_neighbor(
 /// Compile a kernel PTX for the given profile, without leaking memory.
 fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
     let arch = profile.arch_string();
+    let arch_for_error = arch.clone();
     // Use a CString-like approach: create the arch string as a local
     // and pass it to compile_ptx_with_opts. The Ptx owns the compiled result,
     // so the arch string only needs to live for the duration of compilation.
@@ -435,8 +436,12 @@ fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
         arch: Some(arch_static),
         ..Default::default()
     };
-    let result = compile_ptx_with_opts(source, opts)
-        .map_err(|e| GpuError::KernelCompilationFailed(e.to_string()));
+    let result = compile_ptx_with_opts(source, opts).map_err(|e| {
+        GpuError::KernelCompilationFailed {
+            arch: arch_for_error,
+            detail: e.to_string(),
+        }
+    });
     // arch_boxed is dropped here, which is fine since compilation is complete
     drop(arch_boxed);
     result

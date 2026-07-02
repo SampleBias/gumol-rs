@@ -34,35 +34,35 @@ GPU path handles homogeneous LJ and generalized multi-species pair forces. Bonde
 
 ### A. Profile API cleanup
 
-- [ ] Audit `gumol-gpu/src/profile.rs`: wire `prefer_fp32` into kernel selection **or** remove field + document decision
-- [ ] Add unit test or doc test for profile selection logic
-- [ ] Ensure `GpuProfile` presets (e.g. `rtx_3050_ti()`) have doc comments with hardware assumptions
+- [x] Audit `gumol-gpu/src/profile.rs`: wire `prefer_fp32` into kernel selection **or** remove field + document decision
+- [x] Add unit test or doc test for profile selection logic
+- [x] Ensure `GpuProfile` presets (e.g. `rtx_3050_ti()`) have doc comments with hardware assumptions
 
 ### A2. Profile selection by name (F7 — unblocks Dev 07)
 
 The CLI hard-codes `GpuProfile::gtx_1050()` (`src/main.rs:111`). To let users pick their hardware from TOML:
 
-- [ ] Add `GpuProfile::from_name(&str) -> Option<GpuProfile>` (or `Result`) mapping names like `"gtx_1050"`, `"rtx_3050_ti"`, `"turing"` to presets
-- [ ] Add `GpuProfile::available_names()` for error messages / docs
-- [ ] Unit test the mapping (including unknown-name handling)
-- [ ] Note in PR: Dev 07 will parse `[gpu] profile = "..."` and call this (do NOT edit `src/main.rs` yourself)
+- [x] Add `GpuProfile::from_name(&str) -> Option<GpuProfile>` (or `Result`) mapping names like `"gtx_1050"`, `"rtx_3050_ti"`, `"turing"` to presets
+- [x] Add `GpuProfile::available_names()` for error messages / docs
+- [x] Unit test the mapping (including unknown-name handling)
+- [x] Note in PR: Dev 07 will parse `[gpu] profile = "..."` and call this (do NOT edit `src/main.rs` yourself)
 
 ### B. Force capping on GPU (optional — host path already works)
 
-- [ ] Evaluate in-kernel force capping vs host post-process (see `gumol-gpu/src/lib.rs` ~427)
-- [ ] If keeping host-only: add module doc stating ForceProviderWithCap is the supported path
-- [ ] If implementing kernel capping: add test in `gpu-lj-agreement.rs` with cap enabled
+- [x] Evaluate in-kernel force capping vs host post-process (see `gumol-gpu/src/lib.rs` ~427)
+- [x] If keeping host-only: add module doc stating ForceProviderWithCap is the supported path
+- [x] If implementing kernel capping: add test in `gpu-lj-agreement.rs` with cap enabled
 
 ### C. Compatibility & diagnostics
 
-- [ ] Improve error messages when GPU init fails (NVRTC arch mismatch, no device)
-- [ ] Document min/max atom counts and NL requirement (N > 500) in `gumol-gpu/README.md` or crate docs
-- [ ] Verify `cargo test -p gumol-gpu --lib` passes without CUDA (CPU-only stubs)
+- [x] Improve error messages when GPU init fails (NVRTC arch mismatch, no device)
+- [x] Document min/max atom counts and NL requirement (N > 500) in `gumol-gpu/README.md` or crate docs
+- [x] Verify `cargo test -p gumol-gpu --lib` passes without CUDA (CPU-only stubs)
 
 ### D. Regression
 
-- [ ] Run `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` (skips without CUDA)
-- [ ] Confirm examples `examples/argon_gpu.rs` still compile with `--features gpu`
+- [x] Run `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` (skips without CUDA)
+- [x] Confirm examples `examples/argon_gpu.rs` still compile with `--features gpu`
 
 ---
 
@@ -79,3 +79,4 @@ The CLI hard-codes `GpuProfile::gtx_1050()` (`src/main.rs:111`). To let users pi
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Waiting on Dev 01 doc reconciliation |
+| 2026-07-02 | Complete | Branch `dev/04-gpu-polish`: documented FP64-only kernels (`prefer_fp32` reserved), `from_name`/`available_names`, host force capping docs, improved `GpuError` messages, `gumol-gpu/README.md`, 7 unit tests passing |

@@ -4,11 +4,24 @@
 //! GPU profile configuration for different NVIDIA architectures.
 //!
 //! Profiles optimize kernel launch parameters (block size, thresholds) for
-//! specific GPU models. Use `GpuProfile::gtx_1050()` for GTX 1050 (Pascal),
-//! `GpuProfile::rtx_3050_ti()` for RTX 3050 Ti (Turing), or create custom profiles.
+//! specific GPU models. Use [`GpuProfile::gtx_1050`] for GTX 1050 (Pascal),
+//! [`GpuProfile::rtx_3050_ti`] for RTX 3050 Ti (Turing), or create custom
+//! profiles via [`GpuProfile::custom`].
+//!
+//! ## Selecting a profile by name
+//!
+//! For CLI/TOML integration, use [`GpuProfile::from_name`] with one of the
+//! names returned by [`GpuProfile::available_names`].
+//!
+//! ## Floating-point precision
+//!
+//! All CUDA kernels compile and run in **FP64** so GPU pair forces agree with
+//! the CPU reference path. The [`GpuProfile::prefer_fp32`] field is reserved for
+//! a future mixed-precision kernel path and currently has **no effect** on
+//! kernel selection or compilation.
 
 /// GPU profile with architecture-specific optimization parameters.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct GpuProfile {
     /// Human-readable name (e.g. "GTX 1050", "RTX 3050 Ti")
     pub name: String,
@@ -29,14 +42,20 @@ pub struct GpuProfile {
     /// Approximate; actual limit depends on VRAM.
     pub max_atoms: usize,
 
-    /// Use FP32 instead of FP64 for force computation (faster on consumer GPUs).
-    /// Note: FP64 is slower on Pascal/consumer GPUs.
+    /// Reserved for future mixed-precision kernels.
+    ///
+    /// All current kernels use FP64 regardless of this flag, to preserve
+    /// numerical agreement with the CPU force field. Setting this to `true`
+    /// does not change kernel selection or compilation today.
     pub prefer_fp32: bool,
 }
 
 impl GpuProfile {
     /// Profile optimized for GTX 1050 (Pascal, compute capability 6.1).
-    /// 640 CUDA cores, 2-4 GB VRAM.
+    ///
+    /// Hardware assumptions: 640 CUDA cores, 2–4 GB GDDR5 VRAM, block size 128
+    /// tuned for Pascal's 128-thread warp scheduling. Minimum 1000 atoms before
+    /// the GPU path is selected (host transfer overhead dominates below that).
     pub fn gtx_1050() -> Self {
         Self {
             name: "GTX 1050".to_string(),
@@ -44,11 +63,15 @@ impl GpuProfile {
             block_size: 128,
             min_atoms_for_gpu: 1000,
             max_atoms: 50_000,
-            prefer_fp32: bool::default(),
+            prefer_fp32: false,
         }
     }
 
     /// Profile optimized for GTX 1050 Ti (Pascal, compute capability 6.1).
+    ///
+    /// Hardware assumptions: 768 CUDA cores, 4 GB GDDR5 VRAM. Same Pascal
+    /// architecture as the GTX 1050 but with slightly more headroom, so the
+    /// GPU threshold is lowered to 800 atoms.
     pub fn gtx_1050_ti() -> Self {
         Self {
             name: "GTX 1050 Ti".to_string(),
@@ -56,11 +79,15 @@ impl GpuProfile {
             block_size: 128,
             min_atoms_for_gpu: 800,
             max_atoms: 50_000,
-            prefer_fp32: bool::default(),
+            prefer_fp32: false,
         }
     }
 
-    /// Profile optimized for RTX 3050 Ti (Turing/Ampere, compute capability 7.5)
+    /// Profile optimized for RTX 3050 Ti (Turing, compute capability 7.5).
+    ///
+    /// Hardware assumptions: ~2560 CUDA cores, 4–8 GB GDDR6 VRAM, block size 256
+    /// for Turing's improved occupancy. Lower atom threshold (500) reflects faster
+    /// PCIe transfer relative to compute on mid-range Turing parts.
     pub fn rtx_3050_ti() -> Self {
         Self {
             name: "RTX 3050 Ti".to_string(),
@@ -68,11 +95,14 @@ impl GpuProfile {
             block_size: 256,
             min_atoms_for_gpu: 500,
             max_atoms: 200_000,
-            prefer_fp32: bool::default(),
+            prefer_fp32: false,
         }
     }
 
-    /// Profile for RTX 3060 and similar (Ampere, compute capability 8.6)
+    /// Profile for RTX 3060 and similar (Ampere, compute capability 8.6).
+    ///
+    /// Hardware assumptions: ~3584 CUDA cores, 8–12 GB GDDR6 VRAM, block size 256.
+    /// Higher `max_atoms` (500 000) reflects Ampere's larger framebuffer.
     pub fn rtx_3060() -> Self {
         Self {
             name: "RTX 3060".to_string(),
@@ -80,11 +110,15 @@ impl GpuProfile {
             block_size: 256,
             min_atoms_for_gpu: 500,
             max_atoms: 500_000,
-            prefer_fp32: bool::default(),
+            prefer_fp32: false,
         }
     }
 
-    /// Profile for RTX 4090 and high-end (Ada Lovelace, compute capability 8.9)
+    /// Profile for RTX 4090 and high-end Ada Lovelace (compute capability 8.9).
+    ///
+    /// Hardware assumptions: ~16384 CUDA cores, 24 GB GDDR6X VRAM, block size 256.
+    /// `max_atoms` set to 1 000 000 for large-scale benchmarks on datacenter-class
+    /// consumer hardware.
     pub fn rtx_4090() -> Self {
         Self {
             name: "RTX 4090".to_string(),
@@ -92,8 +126,51 @@ impl GpuProfile {
             block_size: 256,
             min_atoms_for_gpu: 500,
             max_atoms: 1_000_000,
-            prefer_fp32: bool::default(),
+            prefer_fp32: false,
         }
+    }
+
+    /// Look up a preset profile by name (case-insensitive).
+    ///
+    /// Accepts preset identifiers such as `"gtx_1050"`, `"rtx_3050_ti"`, and
+    /// architecture aliases like `"turing"` (maps to [`Self::rtx_3050_ti`]).
+    ///
+    /// Returns `None` for unknown names. See [`Self::available_names`] for the
+    /// full list of accepted identifiers.
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "gtx_1050" | "gtx1050" | "1050" | "pascal" => Some(Self::gtx_1050()),
+            "gtx_1050_ti" | "gtx1050ti" | "1050ti" => Some(Self::gtx_1050_ti()),
+            "rtx_3050_ti" | "rtx3050ti" | "3050ti" | "turing" => Some(Self::rtx_3050_ti()),
+            "rtx_3060" | "rtx3060" | "3060" | "ampere" => Some(Self::rtx_3060()),
+            "rtx_4090" | "rtx4090" | "4090" | "ada" => Some(Self::rtx_4090()),
+            _ => None,
+        }
+    }
+
+    /// Return all preset names accepted by [`Self::from_name`].
+    ///
+    /// Useful for error messages and TOML validation (see Dev 07 CLI integration).
+    pub fn available_names() -> &'static [&'static str] {
+        &[
+            "gtx_1050",
+            "gtx_1050_ti",
+            "rtx_3050_ti",
+            "rtx_3060",
+            "rtx_4090",
+            "pascal",
+            "turing",
+            "ampere",
+            "ada",
+        ]
+    }
+
+    /// Whether kernels for this profile use FP64 arithmetic.
+    ///
+    /// Currently always `true`: all CUDA kernels compile to double precision
+    /// regardless of [`Self::prefer_fp32`].
+    pub fn uses_fp64_kernels(&self) -> bool {
+        true
     }
 
     /// Auto-detect profile from device compute capability.
@@ -167,7 +244,7 @@ impl GpuProfileBuilder {
         self
     }
 
-    /// Set FP32 preference
+    /// Set FP32 preference (reserved; no effect on current kernels).
     pub fn prefer_fp32(mut self, f: bool) -> Self {
         self.prefer_fp32 = f;
         self
@@ -189,5 +266,64 @@ impl GpuProfileBuilder {
 impl Default for GpuProfile {
     fn default() -> Self {
         Self::gtx_1050()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn from_name_maps_presets() {
+        let gtx = GpuProfile::from_name("gtx_1050").unwrap();
+        assert_eq!(gtx, GpuProfile::gtx_1050());
+
+        let ti = GpuProfile::from_name("RTX_3050_TI").unwrap();
+        assert_eq!(ti, GpuProfile::rtx_3050_ti());
+
+        let turing = GpuProfile::from_name("turing").unwrap();
+        assert_eq!(turing, GpuProfile::rtx_3050_ti());
+    }
+
+    #[test]
+    fn from_name_unknown_returns_none() {
+        assert!(GpuProfile::from_name("").is_none());
+        assert!(GpuProfile::from_name("unknown_gpu").is_none());
+        assert!(GpuProfile::from_name("rtx_5090").is_none());
+    }
+
+    #[test]
+    fn available_names_includes_aliases() {
+        let names = GpuProfile::available_names();
+        assert!(names.contains(&"gtx_1050"));
+        assert!(names.contains(&"turing"));
+        assert!(names.contains(&"ampere"));
+    }
+
+    #[test]
+    fn prefer_fp32_does_not_change_kernel_precision() {
+        let fp32_profile = GpuProfile::custom("test")
+            .prefer_fp32(true)
+            .build();
+        assert!(fp32_profile.prefer_fp32);
+        assert!(fp32_profile.uses_fp64_kernels());
+    }
+
+    #[test]
+    fn from_compute_capability_selects_preset() {
+        assert_eq!(
+            GpuProfile::from_compute_capability(6, 1),
+            GpuProfile::gtx_1050()
+        );
+        assert_eq!(
+            GpuProfile::from_compute_capability(7, 5),
+            GpuProfile::rtx_3050_ti()
+        );
+    }
+
+    #[test]
+    fn arch_string_matches_compute_capability() {
+        let profile = GpuProfile::gtx_1050();
+        assert_eq!(profile.arch_string(), "compute_61");
     }
 }
