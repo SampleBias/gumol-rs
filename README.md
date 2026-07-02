@@ -47,7 +47,7 @@ Gumol extends Lumol with:
 - **Full Lumol-style physics** — Pair potentials (LJ, Buckingham, Mie, Morse, ZBL, splines), bonded terms, Ewald/Wolf electrostatics (CPU), periodic boundaries.
 - **Hybrid CPU/GPU** — CUDA kernels (NVRTC) for large homogeneous non-bonded workloads; CPU for bonded, electrostatics, and small systems.
 - **O(N) neighbor lists** — Cell-linked lists for forces, energy, and virial.
-- **Force capping** — Stability during violent collision / cascade dynamics.
+- **Force capping** — Stability during violent collision / cascade dynamics (Rust API today; TOML wiring planned — see below).
 
 ### Radiation environment (library API)
 
@@ -188,6 +188,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Radiation workflows (cascades, tracks, radicals) live under `gumol_sim::radiation` and compose with your `System` as you set potentials and geometry.
 
+### PDB trajectory output (radiation workflows)
+
+The `PDBOutput` writer in [`gumol-sim/src/output/pdb.rs`](gumol-sim/src/output/pdb.rs) exports trajectories with radiation-oriented metadata:
+
+- **REMARK records** — simulation type, beam energy (MeV), beam type (proton, alpha, etc.)
+- **Damage tracking** — mark affected atom indices; written into REMARKS
+- **Optional columns** — force magnitude (occupancy), per-atom energy (B-factor)
+
+```rust
+use gumol_sim::output::PDBOutput;
+
+let mut pdb = PDBOutput::new("cascade.pdb")?;
+pdb.set_simulation_type("radiation_damage");
+pdb.set_beam_energy(10.0);
+pdb.set_beam_type("proton");
+pdb.set_damaged_atoms(&[42, 43]);
+
+// Each MD/cascade step:
+pdb.write(&system)?;
+```
+
+PDB output is available through the **Rust API** today. CLI/TOML wiring for cascade trajectories is tracked in [tasks/dev/07_todo.md](tasks/dev/07_todo.md).
+
+### Force capping (Rust API)
+
+Force capping limits maximum force magnitude during violent events (cascades, PKA impacts). It is **implemented** via `System::set_force_capping`, the `ForceCap` component, and `ForceProviderWithCap` for GPU paths — see [`examples/force_capping.rs`](examples/force_capping.rs) and [docs/FORCE_CAPPING_SUMMARY.md](docs/FORCE_CAPPING_SUMMARY.md).
+
+**TOML/CLI configuration is not available yet** (planned for Dev 07). Until then, enable capping in Rust before running MD or cascade drivers.
+
+
 ### Validation and limitations
 
 See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested** versus **exploratory** (presets, radiolysis, cascades are not a certified dosimetry product without your own calibration). For commands to run those tests locally, see **How to run** → **Run the test suite** above.
@@ -196,16 +226,21 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 
 ## Project status
 
-**Version**: 0.1.0 — **Radiation-environment MD engine**; validation and benchmarks are the next focus.
+**Version**: 0.1.0 — **Radiation-environment MD engine**; v0.2.0 focuses on integration, validation, and user workflows ([tasks/PRD.md](tasks/PRD.md)).
 
-**Numerics**: SIGFPE-hardening notes: [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md)
+**Numerics**: SIGFPE hardening merged; CI integration tests pass — [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md), [docs/COMPLETION_REPORT.md](docs/COMPLETION_REPORT.md)
 
 ### Roadmap
+
+**Shipped (v0.1.0 foundation)**
 
 - [x] Project setup and package renaming (Lumol → Gumol)
 - [x] SIGFPE / division-by-zero hardening
 - [x] Neighbor lists (cell-linked)
-- [x] GPU infrastructure (cudarc / NVRTC)
+- [x] GPU infrastructure (cudarc / NVRTC) and `--gpu` CLI flag
+- [x] Wolf electrostatics cell-list path + agreement tests
+- [x] Force capping (System API + ForceCap component)
+- [x] PDB trajectory output module (`PDBOutput`)
 - [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
 - [x] Radiation tracks, space environments, water radiolysis, radical kinetics
 - [x] Performance optimization and benchmarking — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
@@ -215,7 +250,7 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 
 ## Contributing
 
-Contributions welcome. High-value directions:
+Contributions welcome. Start with [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (crate map, phase plan, branch naming). High-value directions:
 
 - **Validation** — Cascades vs literature; GPU vs CPU agreement; track/LET sanity checks.
 - **Radiation + biomolecule examples** — Well-parameterized PDB workflows, documented limitations.
@@ -230,6 +265,8 @@ Open an issue before large architectural changes.
 
 - Site: https://samplebias.github.io/gumol-rs  
 - User manual, input reference, API docs
+- Developer onboarding: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md)
+- Product requirements: [tasks/PRD.md](tasks/PRD.md)
 
 ---
 
