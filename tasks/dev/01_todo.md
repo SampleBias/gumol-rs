@@ -30,29 +30,29 @@
 
 ### A. Audit & reconcile stale docs
 
-- [ ] Read `tasks/todo.md` and mark completed items that code already implements (PDB output, force capping, `--gpu` flag)
-- [ ] Update `docs/HANDOFF_WOLF_ACCURACY.md` §3–4: Wolf cell-list path **is** implemented (see `wolf-neighbor-agreement.rs`); note what remains (Ewald, PME)
-- [ ] Archive or add "SUPERSEDED" banner to `INTEGRATION_SUMMARY.md` (superseded by `INTEGRATION_COMPLETE.md`)
-- [ ] Fix stale thermostat comment reference in docs (`CSVR` is implemented; Nosé–Hoover is not)
-- [ ] Reconcile `docs/COMPLETION_REPORT.md` SIGFPE status with current `tests/` behavior
+- [x] Read `tasks/todo.md` and mark completed items that code already implements (PDB output, force capping, `--gpu` flag)
+- [x] Update `docs/HANDOFF_WOLF_ACCURACY.md` §3–4: Wolf cell-list path **is** implemented (see `wolf-neighbor-agreement.rs`); note what remains (Ewald, PME)
+- [x] Archive or add "SUPERSEDED" banner to `INTEGRATION_SUMMARY.md` (superseded by `INTEGRATION_COMPLETE.md`)
+- [x] Fix stale thermostat comment reference in docs (`CSVR` is implemented; Nosé–Hoover is not) — see `docs/DEVELOPER_GUIDE.md` § Thermostat status
+- [x] Reconcile `docs/COMPLETION_REPORT.md` SIGFPE status with current `tests/` behavior
 
 ### B. Primary user-facing docs
 
-- [ ] Add PDB output section to `README.md` (point to `gumol-sim/src/output/pdb.rs` and radiation metadata)
-- [ ] Add force capping TOML gap note ("Rust API only until Dev 07")
-- [ ] Update README roadmap checkboxes to reflect PRD v0.2.0 goals
-- [ ] Ensure `doc/VALIDATION.md` lists what CI runs today (matches `.github/workflows/ci.yml`)
+- [x] Add PDB output section to `README.md` (point to `gumol-sim/src/output/pdb.rs` and radiation metadata)
+- [x] Add force capping TOML gap note ("Rust API only until Dev 07")
+- [x] Update README roadmap checkboxes to reflect PRD v0.2.0 goals
+- [x] Ensure `doc/VALIDATION.md` lists what CI runs today (matches `.github/workflows/ci.yml`)
 
 ### C. Developer onboarding
 
-- [ ] Add `docs/DEVELOPER_GUIDE.md`: crate map, phase plan, link to `tasks/PRD.md`
-- [ ] Document branch naming convention (`dev/NN-*`)
-- [ ] Add "source of truth" rule: code > stale markdown
+- [x] Add `docs/DEVELOPER_GUIDE.md`: crate map, phase plan, link to `tasks/PRD.md`
+- [x] Document branch naming convention (`dev/NN-*`)
+- [x] Add "source of truth" rule: code > stale markdown
 
 ### D. Close out session tasks
 
-- [ ] Resolve `tasks/todo.md` "New Session - 2026-03-09" open items
-- [ ] Add cross-links from `tasks/todo.md` to `tasks/dev/NN_todo.md` files
+- [x] Resolve `tasks/todo.md` "New Session - 2026-03-09" open items
+- [x] Add cross-links from `tasks/todo.md` to `tasks/dev/NN_todo.md` files
 
 ---
 
@@ -70,6 +70,7 @@
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Task file created by PM |
+| 2026-07-02 | Complete | Reconciled tasks/todo.md, HANDOFF_WOLF_ACCURACY, VALIDATION, README, DEVELOPER_GUIDE; superseded INTEGRATION_SUMMARY; CI integration tests verified passing |
 
 <!-- Update this table as you work. Example:
 | 2026-07-03 | In progress | Reconciled tasks/todo.md PDB section |

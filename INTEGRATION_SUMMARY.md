@@ -1,3 +1,5 @@
+> **SUPERSEDED** — This document is archived (2026-07-02). See [INTEGRATION_COMPLETE.md](./INTEGRATION_COMPLETE.md) for the current neighbor-list integration status.
+
 # Neighbor List Integration - Summary Report
 
 ## Objective

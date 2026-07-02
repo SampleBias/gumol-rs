@@ -1,8 +1,9 @@
 # Handoff: Wolf Summation Optimization & Accuracy Roadmap
 
 **Audience:** Next developer continuing performance and accuracy work on Gumol.  
-**Last updated:** 2026-06-10  
-**Baseline commit:** `ad0825a` — *Optimize accuracy and efficiency across core, sim, and GPU*
+**Last updated:** 2026-07-02  
+**Baseline commit:** `ad0825a` — *Optimize accuracy and efficiency across core, sim, and GPU*  
+**Doc reconciliation:** 2026-07-02 — Wolf cell-list path is **implemented**; see §3–4 below.
 
 ---
 
@@ -17,7 +18,7 @@ Gumol is a Rust molecular dynamics / radiation simulation engine (forked from Lu
 | `gumol-gpu` | CUDA pair-force kernels (optional `gpu` feature) |
 | `gumol-input` | TOML input parsing |
 
-Electrostatics are provided by **Ewald** (accurate, expensive) or **Wolf** (fast, approximate). Non-bonded van der Waals use **cell-linked neighbor lists** when enabled. **Wolf does not use neighbor lists today** — that is the main efficiency gap this handoff targets.
+Electrostatics are provided by **Ewald** (accurate, expensive) or **Wolf** (fast, approximate). Non-bonded van der Waals use **cell-linked neighbor lists** when enabled. **Wolf uses a cell-list path** for large charged systems (N ≥ 2000 charged atoms); **Ewald real-space remains O(N²)** and **PME/FFT is not implemented** — those are the main remaining efficiency gaps.
 
 ---
 
@@ -48,71 +49,54 @@ Recent work on `main` (`ad0825a`) landed the following. Build on it; don't regre
 
 ### What it does
 - Implements Wolf et al. 1999 shifted `erfc` Coulomb summation with real-space cutoff `r_c`
-- Splitting parameter fixed: `α = π / r_c` (line 70)
-- Self-energy correction per atom (lines 99–103)
+- Default splitting: `α = π / r_c` via `Wolf::new(cutoff)`; configurable via `Wolf::with_alpha(cutoff, alpha)`
+- Self-energy correction per atom
 - Supports `PairRestriction` (1–4 exclusions, scaling) via `CoulombicPotential::set_restriction`
+- **Cell-list path:** when charged atom count ≥ `WOLF_CELL_LIST_THRESHOLD` (2000), `energy`, `forces`, and `atomic_virial` use a temporary or supplied neighbor list at the Wolf cutoff; below the threshold the direct O(N²) path is kept (build cost dominates)
 
-### Hot paths (all O(N²) today)
+### Hot paths
 
-| Method | Lines | Parallelism | Notes |
-|--------|-------|-------------|-------|
-| `energy` | 180–210 | Rayon per-atom | Uses `configuration.distance(i,j)` |
-| `forces` | 212–252 | Rayon + `ThreadLocalVec` | Uses `nearest_image` + `force_pair * rij` (good) |
-| `atomic_virial` | 254–286 | Rayon per-atom | Same force pattern as `forces` |
-| `molecular_virial` | 288–327 | `par_bridge` over molecules | O(N²) inner over atom pairs |
-| `move_molecule_cost` (MC) | 122–168 | **Serial** | Double loop over molecules |
+| Method | Small systems | Large charged systems (N ≥ 2000) | Notes |
+|--------|---------------|----------------------------------|-------|
+| `energy` | O(N²) direct | O(N) via neighbor list | Agreement tested in CI |
+| `forces` | O(N²) direct | O(N) via neighbor list | Uses `nearest_image` + Newton's 3rd law |
+| `atomic_virial` | O(N²) direct | O(N) via neighbor list | |
+| `molecular_virial` | O(N²) | O(N²) | MC path still all-pairs |
+| `move_molecule_cost` (MC) | **Serial** O(N²) | **Serial** O(N²) | Lower priority |
+
+**Regression test:** [`tests/wolf-neighbor-agreement.rs`](../tests/wolf-neighbor-agreement.rs) — direct vs cell-list energy and forces match within 1e-10 on cubic and triclinic cells.
 
 ### Known accuracy limitations
 
-1. **Large cutoff required.** Doc example uses 12 Å; unit tests use 8 Å with relaxed tolerances (~1e-2 vs brute Coulomb for NaCl, test at line 365).
+1. **Large cutoff required.** Doc example uses 12 Å; unit tests use 8 Å with relaxed tolerances (~1e-2 vs brute Coulomb for NaCl).
 2. **No reciprocal space.** Wolf is a real-space truncation; long-range error scales with `r_c` and `α`. Not suitable for highly charged / heterogeneous systems without very large cutoffs.
-3. **Energy vs force geometry mismatch.** `energy()` calls `configuration.distance(i,j)` while `forces()` uses `configuration.nearest_image(i,j)`. For triclinic cells these can disagree — verify before optimizing.
-4. **`α` not user-configurable.** Only `Wolf::new(cutoff)` exists; no `with_alpha()` for tuning accuracy vs cost.
+3. **Energy vs force geometry.** Audit triclinic paths — `energy()` should use `nearest_image` consistently with `forces()` (see Tier A3 in §5).
+4. **MC and molecular virial** still use O(N²) loops; cell-list optimization not wired there yet.
 
-### Why Wolf was not optimized in `ad0825a`
+### Status since `ad0825a`
 
-A rebase conflict with `origin/main` left `wolf.rs` unchanged (remote version kept). The optimization plan included a `WOLF_CELL_LIST_THRESHOLD` stub that was never wired up. **All Wolf work remains for the next developer.**
+The cell-list branch, `Wolf::with_alpha`, and `tests/wolf-neighbor-agreement.rs` are **merged on `main`**. Do not re-implement the threshold or agreement test.
 
 ---
 
-## 4. Wolf optimization plan (efficiency)
+## 4. Remaining electrostatics work (efficiency)
 
-### Goal
-Reduce Wolf real-space sum from **O(N²)** to **O(N)** for large systems (N ≳ 2000 charged atoms), reusing the existing `NeighborList` infrastructure.
+### Wolf — done ✅
 
-### Recommended approach
+The cell-list path described below is **implemented**. Validation is in CI via `tests/wolf-neighbor-agreement.rs`.
 
 ```mermaid
 flowchart TD
-    WolfCompute[Wolf energy/forces/virial] --> SizeCheck{N charged pairs above threshold?}
-    SizeCheck -->|No| AllPairs[Existing O N² loop]
-    SizeCheck -->|Yes| BuildNL[Build or reuse NeighborList at Wolf cutoff]
-    BuildNL --> CellLoop[Iterate adjacency / pairs_slice]
+    WolfCompute[Wolf energy/forces/virial] --> SizeCheck{n_charged ≥ 2000?}
+    SizeCheck -->|No| AllPairs[O N² direct loop]
+    SizeCheck -->|Yes| BuildNL[NeighborList at Wolf cutoff]
+    BuildNL --> CellLoop[Iterate pairs_slice / adjacency]
     CellLoop --> WolfKernel[energy_pair / force_pair per pair]
 ```
 
-### Step-by-step tasks
+**Optional follow-ups (not blocking v0.2.0):**
 
-#### 4.1 Add a cell-list path to Wolf (highest impact)
-
-1. **Add threshold constant** (suggested: 2000 charged atoms — below this, O(N²) wins because cell-list build cost dominates):
-   ```rust
-   const WOLF_CELL_LIST_THRESHOLD: usize = 2000;
-   ```
-
-2. **Add helper** `fn n_charged(configuration: &Configuration) -> usize` — count atoms with `|q| > 0`.
-
-3. **Branch in `energy`, `forces`, `atomic_virial`:**
-   - If `n_charged < WOLF_CELL_LIST_THRESHOLD` → keep current O(N²) path.
-   - Else → build a **temporary** `NeighborList::new(self.cutoff)` from `Configuration`, call `update`, iterate `pairs_slice()` or `neighbors_of(i)`.
-
-4. **Reuse `NeighborListSource for Configuration`** (already in `neighbor.rs` ~line 632) so Wolf can build lists without a full `System`.
-
-5. **For `forces`:** prefer per-atom adjacency (`neighbors_of(i)`) + `ThreadLocalVec` or direct write to `forces[i]` (no pair duplication). Wolf pairs are symmetric; apply Newton's 3rd law as the O(N²) path does today.
-
-6. **Wire Wolf cutoff into neighbor list:** `NeighborList::new(self.cutoff)` must match Wolf's `r_c`. Confirm `needs_update` / skin logic is acceptable for electrostatics (Coulomb pairs may need rebuild every step for high-T cascades).
-
-#### 4.2 Integrate with `System` neighbor list (medium effort)
+#### 4.1 Integrate with `System` neighbor list (medium effort)
 
 When `system.neighbor_list()` exists **and** its cutoff ≥ Wolf cutoff:
 - Reuse the existing list instead of rebuilding.
@@ -125,13 +109,13 @@ pub fn coulomb_cutoff(&self) -> Option<f64> {
 }
 ```
 
-#### 4.3 Optimize MC `move_molecule_cost` (lower priority)
+#### 4.2 Optimize MC `move_molecule_cost` (lower priority)
 
 Currently serial O(N·M). For MC with Wolf:
 - Precompute per-molecule neighbor lists, or
 - Restrict delta to pairs involving moved molecule atoms only via cell list centered on the moved COM.
 
-#### 4.4 Micro-optimizations (quick wins)
+#### 4.3 Micro-optimizations (quick wins)
 
 - In `energy()`, use `nearest_image` + `norm()` consistently with `forces()`.
 - Skip `sqrt` in virial where possible: `force_pair(qi*qj, r) * rij` already avoids `normalized()`.
@@ -144,7 +128,7 @@ Currently serial O(N·M). For MC with Wolf:
 | Existing Wolf unit tests | `wolf.rs` `mod tests` | Regression: energy, forces, virial, MC cache |
 | NaCl brute-force comparison | `wolf.rs:365` | Accuracy gate (~1e-2 today; tighten as cutoff increases) |
 | NIST SPCE (Ewald reference) | [`tests/nist-spce.rs`](../tests/nist-spce.rs) | Do **not** use for Wolf — Ewald is the reference for water |
-| New: Wolf NL vs O(N²) agreement | **Add** `tests/wolf-neighbor-agreement.rs` | Same configuration, both paths, assert energy/forces match within 1e-10 |
+| Wolf NL vs O(N²) agreement | [`tests/wolf-neighbor-agreement.rs`](../tests/wolf-neighbor-agreement.rs) | **In CI** — energy/forces match within 1e-10 |
 
 Suggested benchmark:
 ```bash
@@ -162,7 +146,7 @@ Ordered by impact-to-effort for the radiation + MD use case.
 
 | # | Item | File(s) | Problem | Suggested fix |
 |---|------|---------|---------|---------------|
-| A1 | **Wolf cell-list path** | `wolf.rs`, `neighbor.rs` | O(N²) electrostatics bottleneck | See §4 above |
+| A1 | ~~**Wolf cell-list path**~~ | `wolf.rs` | ~~O(N²) bottleneck~~ | **Done** — see §3; optional System NL reuse in §4.1 |
 | A2 | **Triclinic neighbor distances** | `neighbor.rs:487–516` | `distance2` uses orthorhombic MIC (`dx -= round(dx/a)*a`); forces use `vector_image` | Replace with `cell.vector_image(&mut dr)` from [`gumol-core/src/sys/config/cells.rs`](../gumol-core/src/sys/config/cells.rs) |
 | A3 | **Energy/force geometry consistency** | `wolf.rs`, `compute.rs` | `distance()` vs `nearest_image()` divergence in triclinic boxes | Audit all electrostatic paths; standardize on `nearest_image` |
 | A4 | **GPU force-field parity** | `gumol-gpu/src/lib.rs`, `kernels.rs` | GPU skips 1–4 exclusions and force capping | Post-process exclusions on CPU or add exclusion table to GPU kernel; wrap `GpuForceProvider` in `ForceProviderWithCap` when capping enabled |
@@ -173,7 +157,7 @@ Ordered by impact-to-effort for the radiation + MD use case.
 |---|------|---------|---------|---------------|
 | B1 | **Ewald real-space via neighbor list** | `ewald.rs:435+` | Real-space sum is O(N²) despite Rayon | Same cell-list pattern as Wolf; reciprocal space unchanged |
 | B2 | **PME / FFT electrostatics** | New module | Classical Ewald is O(N² + N·k³), not O(N log N) | Add optional PME via `rustfft` or `fftw`; gate behind feature flag |
-| B3 | **Configurable Wolf α** | `wolf.rs` | `α = π/r_c` fixed | Add `Wolf::with_alpha(cutoff, alpha)` + document trade-offs |
+| B3 | ~~**Configurable Wolf α**~~ | `wolf.rs` | ~~`α = π/r_c` fixed~~ | **Done** — `Wolf::with_alpha(cutoff, alpha)`; document trade-offs in user docs |
 | B4 | **Berendsen compressibility** | `integrators.rs:240` | `WATER_COMPRESSIBILITY = 7372.0` hardcoded | Expose via `BerendsenBarostat::with_compressibility()` (partially exists — wire through input TOML) |
 | B5 | **Adopt force-shifted LJ in input defaults** | `gumol-input`, examples | Plain cutoff LJ leaks energy in NVE | Switch SPCE/LJ examples to `PairInteraction::force_shifted` |
 
@@ -225,7 +209,7 @@ compute.rs pair forces
      else → O(N²) with Newton's 3rd law
 ```
 
-**Wolf is not in this pipeline today.**
+**Wolf uses the same `NeighborList` type** for its cell-list path when N ≥ threshold; it does not yet reuse the per-step `System` neighbor list (see §4.1).
 
 ### Key types to know
 
@@ -250,17 +234,17 @@ impl NeighborList {
 
 ## 7. Suggested first sprint (1–2 weeks)
 
-### Week 1 — Wolf efficiency
-1. Add `tests/wolf-neighbor-agreement.rs` (O(N²) vs cell-list, small N where both are exact)
-2. Implement cell-list branch in `Wolf::energy` and `Wolf::forces`
-3. Benchmark at N = 500, 2000, 5000 (charged LJ fluid or NaCl melt)
-4. Fix `energy()` to use `nearest_image` consistently
+### Week 1 — Wolf efficiency ✅ (complete)
+1. ~~Add `tests/wolf-neighbor-agreement.rs`~~ — in CI
+2. ~~Implement cell-list branch in `Wolf::energy` and `Wolf::forces`~~
+3. Benchmark at N = 500, 2000, 5000 (Dev 06)
+4. Fix `energy()` to use `nearest_image` consistently (Tier A3)
 
-### Week 2 — Accuracy foundations
-1. Fix triclinic `distance2` in `neighbor.rs` (unblocks correct NL for all potentials)
-2. Add `Wolf::with_alpha` and document cutoff/α selection
+### Week 2 — Accuracy foundations (next)
+1. Fix triclinic `distance2` in `neighbor.rs` (unblocks correct NL for all potentials) — **Dev 03**
+2. ~~Add `Wolf::with_alpha`~~ — done; document cutoff/α selection in user docs
 3. Tighten Wolf test tolerance with 12 Å cutoff
-4. File issue / PR for Ewald real-space NL (same pattern as Wolf)
+4. **Ewald real-space neighbor list** (same pattern as Wolf) — **Dev 03**; PME/FFT is Tier B2 (future)
 
 ---
 
