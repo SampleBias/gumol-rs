@@ -159,22 +159,9 @@ for step in 0..10000 {
 
 ## Known Issues
 
-### Compilation Errors (Current Blocker)
+### ~~Compilation Errors (Current Blocker)~~ — Resolved (2026-07-02)
 
-1. **Format String Error**: `7 positional arguments in format string, but there are 6 arguments`
-   - Location: `writeln!` with HEADER format
-   - Fix: Correct format string to use 6 arguments
-
-2. **Import Errors**:
-   - `unresolved import crate::System`
-   - `cannot find type Vector3D in the crate root`
-   - Fix: Proper imports from gumol_core
-
-3. **Naming Typos**:
-   - `LennardJones` should be `LennardJones`
-   - `pair_potential` should be `pair_potential`
-   - `potentential_energy` should be `potential_energy`
-   - Fix: Correct all type and method names
+The PDB output module compiles and ships unit tests in `gumol-sim/src/output/pdb.rs`. Earlier blockers (HEADER format string, imports, naming) are fixed on `main`.
 
 ## Next Steps
 
