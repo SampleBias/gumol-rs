@@ -1,0 +1,19 @@
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 1
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+
+[radiation]
+enabled = false
+environment = "mars_surface"
+sample_events = 4
+seed = 99
+cell_length = 12.0

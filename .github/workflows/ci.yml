@@ -60,6 +60,8 @@ jobs:
         run: cargo test -p gumol-gpu --lib
       - name: Unit tests — gumol-sim
         run: cargo test -p gumol-sim --lib
+      - name: Integration tests — gumol-input
+        run: cargo test -p gumol-input
       - name: Integration tests — gumol
         run: cargo test -p gumol --tests --release
 

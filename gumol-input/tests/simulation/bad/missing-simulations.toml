@@ -1,0 +1,6 @@
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+#^ missing 'simulations' key in input file
