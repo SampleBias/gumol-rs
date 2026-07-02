@@ -72,10 +72,7 @@ pub enum GpuError {
     /// Kernel launch failed
     KernelLaunchFailed,
     /// PTX compilation failed (often NVRTC arch mismatch or missing CUDA toolkit)
-    KernelCompilationFailed {
-        arch: String,
-        detail: String,
-    },
+    KernelCompilationFailed { arch: String, detail: String },
     /// CUDA driver error
     Driver(String),
 }
@@ -110,10 +107,9 @@ impl std::fmt::Display for GpuError {
                 f,
                 "GPU memory allocation failed (system may exceed profile max_atoms or VRAM)"
             ),
-            GpuError::KernelLaunchFailed => write!(
-                f,
-                "Kernel launch failed (grid/block configuration or driver error)"
-            ),
+            GpuError::KernelLaunchFailed => {
+                write!(f, "Kernel launch failed (grid/block configuration or driver error)")
+            }
             GpuError::KernelCompilationFailed { arch, detail } => write!(
                 f,
                 "PTX compilation failed for NVRTC target `{arch}`: {detail}. \
@@ -196,25 +192,33 @@ impl GpuAccelerator {
         // Reuse the persistent device buffers across steps: only positions
         // (and, on a rebuild, the cell list) are transferred each step.
         let mut guard = self.persistent.lock().expect("GPU state mutex poisoned");
-        let needs_alloc = guard
-            .as_ref()
-            .map_or(true, |p| !p.state.matches_size(n_atoms));
+        let needs_alloc = guard.as_ref().map_or(true, |p| !p.state.matches_size(n_atoms));
         if needs_alloc {
             let state = GpuSystemState::upload(&self.device, &positions, cell_lengths)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
-            *guard = Some(PersistentState { state, atom_types: None, pair_params: None });
+            *guard = Some(PersistentState {
+                state,
+                atom_types: None,
+                pair_params: None,
+            });
         } else {
             let p = guard.as_mut().unwrap();
-            p.state.update_positions(&self.device, &positions)
+            p.state
+                .update_positions(&self.device, &positions)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
-            p.state.update_cell_lengths(&self.device, cell_lengths)
+            p.state
+                .update_cell_lengths(&self.device, cell_lengths)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
         let persistent = guard.as_mut().unwrap();
 
         if compat.use_generalized_kernel {
             return self.compute_general_pair_forces(
-                persistent, system, &compat, cell_lengths, n_atoms,
+                persistent,
+                system,
+                &compat,
+                cell_lengths,
+                n_atoms,
             );
         }
 
@@ -274,7 +278,9 @@ impl GpuAccelerator {
             ncells: neighbor_list.ncells(),
             cell_size: neighbor_list.cell_size(),
         };
-        persistent.state.refresh_neighbor_list(&self.device, cell_lengths, &params)
+        persistent
+            .state
+            .refresh_neighbor_list(&self.device, cell_lengths, &params)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
 
         let state = &mut persistent.state;
@@ -303,7 +309,9 @@ impl GpuAccelerator {
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = persistent.state.download_forces(&self.device)
+        let forces = persistent
+            .state
+            .download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }
@@ -322,15 +330,25 @@ impl GpuAccelerator {
         n_atoms: usize,
     ) -> Result<Option<Vec<Vector3D>>, GpuError> {
         // Upload the static type/parameter tables once and reuse them.
-        if persistent.atom_types.as_ref().map_or(true, |b| b.len() != compat.atom_types.len()) {
+        if persistent
+            .atom_types
+            .as_ref()
+            .map_or(true, |b| b.len() != compat.atom_types.len())
+        {
             persistent.atom_types = Some(
-                self.device.htod_sync_copy(&compat.atom_types)
+                self.device
+                    .htod_sync_copy(&compat.atom_types)
                     .map_err(|e| GpuError::Driver(e.to_string()))?,
             );
         }
-        if persistent.pair_params.as_ref().map_or(true, |b| b.len() != compat.pair_params_table.len()) {
+        if persistent
+            .pair_params
+            .as_ref()
+            .map_or(true, |b| b.len() != compat.pair_params_table.len())
+        {
             persistent.pair_params = Some(
-                self.device.htod_sync_copy(&compat.pair_params_table)
+                self.device
+                    .htod_sync_copy(&compat.pair_params_table)
                     .map_err(|e| GpuError::Driver(e.to_string()))?,
             );
         }
@@ -344,7 +362,9 @@ impl GpuAccelerator {
                 ncells: neighbor_list.ncells(),
                 cell_size: neighbor_list.cell_size(),
             };
-            persistent.state.refresh_neighbor_list(&self.device, cell_lengths, &params)
+            persistent
+                .state
+                .refresh_neighbor_list(&self.device, cell_lengths, &params)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
@@ -359,26 +379,40 @@ impl GpuAccelerator {
                 state.neighbor_next.as_ref(),
             ) {
                 kernels::launch_general_forces_neighbor(
-                    &self.device, &self.profile,
-                    &state.positions, atom_types_dev,
-                    &mut state.forces, pair_params_dev,
-                    n_atoms, compat.n_types,
-                    cp, ch, cn,
+                    &self.device,
+                    &self.profile,
+                    &state.positions,
+                    atom_types_dev,
+                    &mut state.forces,
+                    pair_params_dev,
+                    n_atoms,
+                    compat.n_types,
+                    cp,
+                    ch,
+                    cn,
                     state.neighbor_ncells_total,
                 )?;
             }
         } else {
             kernels::launch_general_forces_tiled(
-                &self.device, &self.profile,
-                &state.positions, atom_types_dev,
-                &mut state.forces, pair_params_dev,
-                cell_lengths[0], cell_lengths[1], cell_lengths[2],
-                n_atoms, compat.n_types,
+                &self.device,
+                &self.profile,
+                &state.positions,
+                atom_types_dev,
+                &mut state.forces,
+                pair_params_dev,
+                cell_lengths[0],
+                cell_lengths[1],
+                cell_lengths[2],
+                n_atoms,
+                compat.n_types,
             )?;
         }
 
         self.device.synchronize().map_err(|e| GpuError::Driver(e.to_string()))?;
-        let forces = persistent.state.download_forces(&self.device)
+        let forces = persistent
+            .state
+            .download_forces(&self.device)
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         Ok(Some(forces))
     }

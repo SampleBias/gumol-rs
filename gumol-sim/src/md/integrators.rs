@@ -45,9 +45,9 @@ impl Integrator for VelocityVerlet {
         // use zero forces
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, &self.forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             }
@@ -67,9 +67,9 @@ impl Integrator for VelocityVerlet {
 
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, &self.forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
             // Avoid SIGFPE (division by zero) for zero mass particles
             if mass > 0.0 {
                 *acceleration = force / mass;
@@ -129,7 +129,10 @@ impl Integrator for Verlet {
         let dt2 = dt * dt;
 
         for (position, velocity, mass, prevpos, force) in soa_zip!(
-            system.particles_mut(), [mut position, mut velocity, mass], &mut self.prevpos, &self.forces
+            system.particles_mut(),
+            [mut position, mut velocity, mass],
+            &mut self.prevpos,
+            &self.forces
         ) {
             // Save positions at t
             let tmp = *position;
@@ -177,9 +180,9 @@ impl Integrator for LeapFrog {
         // not use zero forces
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, &self.forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             }
@@ -198,7 +201,10 @@ impl Integrator for LeapFrog {
 
         system.forces_into(&mut self.forces);
         for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(), [mut velocity, mass], &mut self.accelerations, &self.forces
+            system.particles_mut(),
+            [mut velocity, mass],
+            &mut self.accelerations,
+            &self.forces
         ) {
             // Avoid SIGFPE (division by zero) for zero mass particles
             if mass > 0.0 {
@@ -306,7 +312,10 @@ impl Integrator for BerendsenBarostat {
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
         for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(), [mut velocity, mass], &mut self.accelerations, &self.forces
+            system.particles_mut(),
+            [mut velocity, mass],
+            &mut self.accelerations,
+            &self.forces
         ) {
             if mass > 0.0 {
                 *acceleration = force / mass;
@@ -421,7 +430,10 @@ impl Integrator for AnisoBerendsenBarostat {
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
         for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(), [mut velocity, mass], &mut self.accelerations, &self.forces
+            system.particles_mut(),
+            [mut velocity, mass],
+            &mut self.accelerations,
+            &self.forces
         ) {
             if mass > 0.0 {
                 *acceleration = force / mass;

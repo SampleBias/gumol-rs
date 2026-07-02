@@ -302,23 +302,15 @@ mod tests {
 
     #[test]
     fn prefer_fp32_does_not_change_kernel_precision() {
-        let fp32_profile = GpuProfile::custom("test")
-            .prefer_fp32(true)
-            .build();
+        let fp32_profile = GpuProfile::custom("test").prefer_fp32(true).build();
         assert!(fp32_profile.prefer_fp32);
         assert!(fp32_profile.uses_fp64_kernels());
     }
 
     #[test]
     fn from_compute_capability_selects_preset() {
-        assert_eq!(
-            GpuProfile::from_compute_capability(6, 1),
-            GpuProfile::gtx_1050()
-        );
-        assert_eq!(
-            GpuProfile::from_compute_capability(7, 5),
-            GpuProfile::rtx_3050_ti()
-        );
+        assert_eq!(GpuProfile::from_compute_capability(6, 1), GpuProfile::gtx_1050());
+        assert_eq!(GpuProfile::from_compute_capability(7, 5), GpuProfile::rtx_3050_ti());
     }
 
     #[test]

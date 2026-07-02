@@ -65,7 +65,7 @@ cargo +nightly fmt
 - [ ] Branch from latest default branch
 - [ ] Add or update tests for behavior changes
 - [ ] Run `cargo fmt` (nightly), `cargo clippy --workspace --lib --bins`, and the test commands above
-- [ ] Do not commit merge conflict markers (`<<<<<<<`); CI rejects them
+- [ ] Do not commit unresolved Git merge conflict marker lines; CI `merge-markers` job rejects them
 
 ## License
 

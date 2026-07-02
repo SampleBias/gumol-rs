@@ -61,11 +61,7 @@ fn basic_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
     // Add argon atoms
     for i in 0..5 {
         let mut particle = Particle::new("Ar");
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.5,
-            10.0,
-            10.0,
-        );
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.5, 10.0, 10.0);
         particle.mass = 39.948;
         system.add_molecule(Molecule::new(particle));
     }
@@ -81,12 +77,12 @@ fn basic_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create PDB trajectory using chemfiles
     let mut trajectory = TrajectoryOutput::new("trajectory.pdb")?;
-    
+
     // Write multiple frames
     for step in 0..3 {
         system.step = step;
         let forces = system.forces();
-        
+
         // Simple integration
         for (i, force) in forces.iter().enumerate() {
             let dt = 0.5;
@@ -115,29 +111,25 @@ fn biomolecular_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Simplified DNA nucleotides (simplified representation)
     let dna_bases = ["A", "T", "G", "C"];
-    
+
     for i in 0..12 {
         let base = dna_bases[i % 4];
         let mut particle = Particle::new(base);
-        
+
         // Position nucleotides in DNA-like arrangement
         let row = (i / 4) as f64;
         let col = (i % 4) as f64;
-        particle.position = Vector3D::new(
-            5.0 + row * 2.5,
-            5.0 + col * 2.5,
-            5.0,
-        );
-        
+        particle.position = Vector3D::new(5.0 + row * 2.5, 5.0 + col * 2.5, 5.0);
+
         // Assign masses (simplified: P=30.97, N=14.01, O=16.00, C=12.01)
         particle.mass = match base {
             "P" => 30.97,
             "N" => 14.01,
             "O" => 16.00,
             "C" => 12.01,
-            _ => 14.00,  // Default to N for others
+            _ => 14.00, // Default to N for others
         };
-        
+
         system.add_molecule(Molecule::new(particle));
     }
 
@@ -145,15 +137,15 @@ fn biomolecular_pdb_trajectory() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create PDB trajectory
     let mut trajectory = TrajectoryOutput::new("dna_fragment.pdb")?;
-    
+
     // Write frames
     for step in 0..3 {
         system.step = step;
         let forces = system.forces();
-        
+
         // Simple integration
         for (i, force) in forces.iter().enumerate() {
-            let dt = 0.1;  // Smaller timestep for biomolecular system
+            let dt = 0.1; // Smaller timestep for biomolecular system
             let mass = system.particles().mass[i];
             let acceleration = force / mass;
             system.particles_mut().velocity[i] += acceleration * dt;
@@ -181,11 +173,7 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
     // Add simple atoms
     for i in 0..3 {
         let mut particle = Particle::new("He");
-        particle.position = Vector3D::new(
-            5.0 + i as f64 * 1.0,
-            5.0,
-            5.0,
-        );
+        particle.position = Vector3D::new(5.0 + i as f64 * 1.0, 5.0, 5.0);
         particle.mass = 4.003;
         system.add_molecule(Molecule::new(particle));
     }
@@ -240,8 +228,11 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
     println!("\nFormat comparison:");
     println!("  PDB file: {} bytes", pdb_size);
     println!("  XYZ file: {} bytes", xyz_size);
-    println!("  PDB is {} larger (has more metadata)", pdb_size as f64 / xyz_size as f64 - 1.0);
-    
+    println!(
+        "  PDB is {} larger (has more metadata)",
+        pdb_size as f64 / xyz_size as f64 - 1.0
+    );
+
     println!("\nFormat comparison:");
     println!("  PDB advantages:");
     println!("    ✓ Standard format (PyMOL, VMD compatible)");
@@ -259,29 +250,29 @@ fn format_comparison() -> Result<(), Box<dyn std::error::Error>> {
 /// Demonstrate using PDB as default format
 fn biomolecular_default() -> Result<(), Box<dyn std::error::Error>> {
     println!("Demonstrating PDB as default format recommendation...\n");
-    
+
     let mut system = System::new();
     system.cell = UnitCell::cubic(40.0);
 
     // Create protein-like system
     for i in 0..20 {
-        let mut particle = Particle::new("CA");  // Alpha carbon (protein backbone)
+        let mut particle = Particle::new("CA"); // Alpha carbon (protein backbone)
         particle.position = Vector3D::new(
             10.0 + (i % 5) as f64 * 3.0,
             10.0 + ((i / 5) as f64) * 3.0,
-            10.0 + ((i / 25) as f64 * 3.0,
+            10.0 + ((i / 25) as f64) * 3.0,
         );
-        particle.mass = 12.01;  // Carbon mass
+        particle.mass = 12.01; // Carbon mass
         system.add_molecule(Molecule::new(particle));
     }
 
     // Add side chains
     for i in 0..10 {
-        let mut particle = Particle::new("CB");  // Beta carbon
+        let mut particle = Particle::new("CB"); // Beta carbon
         particle.position = Vector3D::new(
             10.0 + (i % 5) as f64 * 3.0,
             10.0 + ((i / 5) as f64) * 3.0,
-            10.0 + ((i / 25) as f64 * 3.0,
+            10.0 + ((i / 25) as f64) * 3.0,
         );
         particle.mass = 12.01;
         system.add_molecule(Molecule::new(particle));
@@ -303,7 +294,7 @@ fn biomolecular_default() -> Result<(), Box<dyn std::error::Error>> {
     for step in 0..2 {
         system.step = step;
         let forces = system.forces();
-        
+
         for (i, force) in forces.iter().enumerate() {
             let dt = 1.0;
             let mass = system.particles().mass[i];

@@ -283,23 +283,11 @@ impl Compute for AtomicVirial {
         let mut virial: Matrix3 = if let Some(neighbor_list) = system.neighbor_list() {
             // O(N) approach using neighbor list, computed and reduced in
             // parallel without collecting an intermediate Vec
-            neighbor_list.pairs_slice().par_iter().map(|&(i, j)| {
-                let mut local_virial = Matrix3::zero();
-                let path = system.bond_path(i, j);
-                if let Some(potential) = system.pair_potential(i, j) {
-                    let info = potential.restriction().information(path);
-                    if !info.excluded {
-                        let d = system.nearest_image(i, j);
-                        local_virial += info.scaling * potential.virial(&d);
-                    }
-                }
-                local_virial
-            }).sum()
-        } else {
-            // Original O(N²) approach, parallel over the first atom
-            (0..system.size()).into_par_iter().map(|i| {
-                let mut local_virial = Matrix3::zero();
-                for j in (i + 1)..system.size() {
+            neighbor_list
+                .pairs_slice()
+                .par_iter()
+                .map(|&(i, j)| {
+                    let mut local_virial = Matrix3::zero();
                     let path = system.bond_path(i, j);
                     if let Some(potential) = system.pair_potential(i, j) {
                         let info = potential.restriction().information(path);
@@ -308,9 +296,28 @@ impl Compute for AtomicVirial {
                             local_virial += info.scaling * potential.virial(&d);
                         }
                     }
-                }
-                local_virial
-            }).sum()
+                    local_virial
+                })
+                .sum()
+        } else {
+            // Original O(N²) approach, parallel over the first atom
+            (0..system.size())
+                .into_par_iter()
+                .map(|i| {
+                    let mut local_virial = Matrix3::zero();
+                    for j in (i + 1)..system.size() {
+                        let path = system.bond_path(i, j);
+                        if let Some(potential) = system.pair_potential(i, j) {
+                            let info = potential.restriction().information(path);
+                            if !info.excluded {
+                                let d = system.nearest_image(i, j);
+                                local_virial += info.scaling * potential.virial(&d);
+                            }
+                        }
+                    }
+                    local_virial
+                })
+                .sum()
         };
 
         // Tail correction for pair potentials contribution
@@ -595,11 +602,11 @@ impl Compute for Stress {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::System;
     use crate::consts::K_BOLTZMANN;
-    use crate::{Harmonic, NullPotential, PairInteraction};
-    use crate::utils::system_from_xyz;
     use crate::units;
+    use crate::utils::system_from_xyz;
+    use crate::System;
+    use crate::{Harmonic, NullPotential, PairInteraction};
 
     use approx::assert_ulps_eq;
 
@@ -624,7 +631,6 @@ mod test {
 
         // unused interaction to check that we do handle this right
         system.set_pair_potential(("H", "O"), PairInteraction::new(Box::new(NullPotential), 0.0));
-
 
         return system;
     }
@@ -742,7 +748,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="Can not compute virial for infinite cell")]
+    #[should_panic(expected = "Can not compute virial for infinite cell")]
     fn virial_infinite_cell() {
         let _ = Virial.compute(&System::new());
     }
@@ -775,7 +781,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="assertion failed: self.temperature >= 0.0")]
+    #[should_panic(expected = "assertion failed: self.temperature >= 0.0")]
     fn pressure_at_temperature_negative_temperature() {
         let system = &test_pairs_system();
         let pressure = PressureAtTemperature { temperature: -4.0 };
@@ -783,7 +789,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="Can not compute pressure for infinite cell")]
+    #[should_panic(expected = "Can not compute pressure for infinite cell")]
     fn pressure_at_temperature_infinite_cell() {
         let pressure = PressureAtTemperature { temperature: -4.0 };
         let _ = pressure.compute(&System::new());
@@ -824,7 +830,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="assertion failed: self.temperature >= 0.0")]
+    #[should_panic(expected = "assertion failed: self.temperature >= 0.0")]
     fn stress_at_temperature_negative_temperature() {
         let system = &test_pairs_system();
         let stress = StressAtTemperature { temperature: -4.0 };
@@ -832,7 +838,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="Can not compute stress for infinite cell")]
+    #[should_panic(expected = "Can not compute stress for infinite cell")]
     fn stress_at_temperature_infinite_cell() {
         let stress = StressAtTemperature { temperature: 300.0 };
         let _ = stress.compute(&System::new());
@@ -860,7 +866,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="Can not compute stress for infinite cell")]
+    #[should_panic(expected = "Can not compute stress for infinite cell")]
     fn stress_infinite_cell() {
         let _ = Stress.compute(&System::new());
     }
@@ -877,7 +883,7 @@ mod test {
     }
 
     #[test]
-    #[should_panic(expected="Can not compute pressure for infinite cell")]
+    #[should_panic(expected = "Can not compute pressure for infinite cell")]
     fn pressure_infinite_cell() {
         let _ = Pressure.compute(&System::new());
     }

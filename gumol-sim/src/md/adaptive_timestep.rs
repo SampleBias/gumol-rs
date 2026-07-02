@@ -130,9 +130,9 @@ impl Integrator for AdaptiveTimestep {
         // use zero forces
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, &self.forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             }
@@ -160,9 +160,9 @@ impl Integrator for AdaptiveTimestep {
         system.forces_into(&mut self.forces);
 
         // Step 2: update accelerations and velocities
-        for (&mass, acceleration, force) in soa_zip!(
-            system.particles(), [mass], &mut self.accelerations, &self.forces
-        ) {
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             } else {

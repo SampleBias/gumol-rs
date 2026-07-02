@@ -101,12 +101,7 @@ impl Wolf {
 
     /// Count atoms with non-zero charge.
     fn n_charged(configuration: &Configuration) -> usize {
-        configuration
-            .particles()
-            .charge
-            .iter()
-            .filter(|&&q| q != 0.0)
-            .count()
+        configuration.particles().charge.iter().filter(|&&q| q != 0.0).count()
     }
 
     fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
@@ -151,18 +146,21 @@ impl Wolf {
         let natoms = configuration.size();
         let charges = configuration.particles().charge;
 
-        let pair_energy: f64 = (0..natoms).into_par_iter().map(|i| {
-            let qi = charges[i];
-            if qi == 0.0 {
-                return 0.0;
-            }
+        let pair_energy: f64 = (0..natoms)
+            .into_par_iter()
+            .map(|i| {
+                let qi = charges[i];
+                if qi == 0.0 {
+                    return 0.0;
+                }
 
-            let mut energy = 0.0;
-            for j in i + 1..natoms {
-                energy += self.pair_energy(configuration, i, j);
-            }
-            energy
-        }).sum();
+                let mut energy = 0.0;
+                for j in i + 1..natoms {
+                    energy += self.pair_energy(configuration, i, j);
+                }
+                energy
+            })
+            .sum();
 
         pair_energy + self.self_energy_sum(configuration)
     }
@@ -264,7 +262,11 @@ impl Wolf {
 
     /// Wolf forces computed via a temporary cell-linked neighbor list.
     #[doc(hidden)]
-    pub fn forces_with_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+    pub fn forces_with_neighbor_list(
+        &self,
+        configuration: &Configuration,
+        forces: &mut [Vector3D],
+    ) {
         forces.fill(Vector3D::zero());
         self.forces_neighbor_list(configuration, forces);
     }

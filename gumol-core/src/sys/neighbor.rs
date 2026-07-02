@@ -10,8 +10,8 @@
 
 use rayon::prelude::*;
 
-use crate::{Vector3D, UnitCell};
-use crate::{System, Configuration};
+use crate::{Configuration, System};
+use crate::{UnitCell, Vector3D};
 use log::trace;
 
 /// Neighbor list using cell-linked list algorithm
@@ -285,9 +285,7 @@ impl NeighborList {
 
         // Save the reference positions for skin-based displacement tracking
         self.reference_positions.clear();
-        self.reference_positions.extend(
-            (0..self.natoms).map(|i| *system.position(i))
-        );
+        self.reference_positions.extend((0..self.natoms).map(|i| *system.position(i)));
 
         // Reset cell heads
         for head in &mut self.head {

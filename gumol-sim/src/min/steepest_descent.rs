@@ -44,7 +44,9 @@ impl Minimizer for SteepestDescent {
         // Update coordinates, reducing gamma until we find a configuration of
         // lower energy
         loop {
-            for (position, prevpos, force) in soa_zip!(system.particles_mut(), [mut position], &prevpos, &self.forces) {
+            for (position, prevpos, force) in
+                soa_zip!(system.particles_mut(), [mut position], &prevpos, &self.forces)
+            {
                 *position = prevpos + self.gamma * force;
             }
 
