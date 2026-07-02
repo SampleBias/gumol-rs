@@ -23,11 +23,10 @@ file = "../CO2.xyz"
 nsteps = 0
 
 [simulations.propagator]
-type = "MolecularDynamics"
-timestep = "1 fs"
+type = "Cascade"
 
 [cascade]
-pka_energy = "10 keV"
+pka_energy = "10000 eV"
 particle = "Fe"
 atom_index = 0
 direction = [1, 0, 0]

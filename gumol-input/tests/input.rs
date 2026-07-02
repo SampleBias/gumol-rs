@@ -82,7 +82,8 @@ fn run_bad_fixtures(root: &str) {
                 relative.display().to_string()
             };
             let message = get_error_message(test_case);
-            let result = Input::from_str(dummy_input_path(), test_case).and_then(|input| input.read());
+            let result =
+                Input::from_str(dummy_input_path(), test_case).and_then(|input| input.read());
 
             assert_config_error(result, &message);
             let _ = label;
@@ -179,6 +180,7 @@ good_simulation_test!(good_md_4, "simulation/good/md-4.toml");
 good_simulation_test!(good_min, "simulation/good/min.toml");
 good_simulation_test!(good_potentials, "simulation/good/potentials.toml");
 good_simulation_test!(good_radiation, "simulation/good/radiation.toml");
+good_simulation_test!(good_cascade, "simulation/good/cascade.toml");
 good_simulation_test!(good_system, "simulation/good/system.toml");
 
 #[test]
@@ -236,7 +238,10 @@ enabled = true
 
     let _cleanup = TestsCleanup;
     let result = Input::from_str(dummy_input_path(), content).and_then(|input| input.read());
-    assert_config_error(result, "radiation.enabled = true requires 'environment' (e.g. mars_surface)");
+    assert_config_error(
+        result,
+        "radiation.enabled = true requires 'environment' (e.g. mars_surface)",
+    );
 }
 
 #[test]
@@ -275,16 +280,38 @@ fn bad_units_in_timestep() {
 }
 
 #[test]
-#[ignore = "Dev 07 implements [cascade] parsing"]
-fn cascade_draft_fixture() {
+fn cascade_settings_parsed() {
+    let path = tests_path("simulation/good/cascade.toml");
+    let content = read_fixture(&path);
+    let _cleanup = TestsCleanup;
+
+    let config = Input::from_str(path, &content)
+        .and_then(|input| input.read())
+        .expect("cascade fixture should parse");
+
+    let cascade = config.cascade.expect("cascade settings should be present");
+    assert_eq!(cascade.config.max_cascade_steps, 10);
+    assert_eq!(cascade.config.output_frequency, 5);
+    assert_eq!(cascade.particle.as_deref(), Some("Fe"));
+    assert_eq!(cascade.config.damage_threshold, 0.5);
+    assert_eq!(config.gpu_profile.as_deref(), Some("gtx_1050"));
+    assert!(config.system.get_force_capping().is_some());
+}
+
+#[test]
+fn cascade_draft_fixture_aliases() {
     let path = tests_path("simulation/good/cascade-draft.toml");
     let content = read_fixture(&path);
     let _cleanup = TestsCleanup;
 
     let config = Input::from_str(path, &content)
         .and_then(|input| input.read())
-        .expect("cascade draft base input should parse today");
+        .expect("cascade draft fixture should parse with alias keys");
 
+    let cascade = config.cascade.expect("cascade settings should be present");
+    assert_eq!(cascade.config.max_cascade_steps, 50_000);
+    assert!((cascade.config.pka.energy_ev() - 10_000.0).abs() < 1e-6);
+    assert_eq!(cascade.particle.as_deref(), Some("Fe"));
     assert!(config.radiation.is_none());
 }
 
@@ -301,6 +328,7 @@ impl Drop for TestsCleanup {
             "custom.dat",
             "stress.dat",
             "forces.xyz",
+            "cascade_out.pdb",
         ];
 
         for file in REMOVE {

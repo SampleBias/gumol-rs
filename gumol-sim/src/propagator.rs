@@ -42,11 +42,17 @@ pub trait Propagator {
 
     /// Setup code, preparing all the meta-information needed about the
     /// simulation.
-    fn setup(&mut self, _: &System) {}
+    fn setup(&mut self, _: &mut System) {}
 
     /// Propagate the system for one simulation step.
     fn propagate(&mut self, system: &mut System);
 
     /// Finish the simulation, and maybe output some information about it
     fn finish(&mut self, _: &System) {}
+
+    /// Attach a trajectory or analysis output before the run starts.
+    ///
+    /// Most propagators ignore this; [`CascadePropagator`](crate::CascadePropagator)
+    /// collects outputs and writes them during the cascade integration loop.
+    fn attach_output(&mut self, _output: Box<dyn crate::output::Output>, _frequency: u64) {}
 }

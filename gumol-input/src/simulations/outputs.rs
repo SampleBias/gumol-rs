@@ -3,8 +3,9 @@
 use std::path::PathBuf;
 use toml::value::Table;
 
+use gumol_core::System;
 use gumol_sim::output::Output;
-use gumol_sim::output::{CellOutput, CustomOutput, ForcesOutput, StressOutput};
+use gumol_sim::output::{CellOutput, CustomOutput, ForcesOutput, PDBOutput, StressOutput};
 use gumol_sim::output::{EnergyOutput, PropertiesOutput, TrajectoryOutput};
 
 use crate::extract;
@@ -44,6 +45,7 @@ impl Input {
                     "forces" => Box::new(ForcesOutput::from_toml(output)?),
                     "cell" => Box::new(CellOutput::from_toml(output)?),
                     "custom" => Box::new(CustomOutput::from_toml(output)?),
+                    "pdb" => Box::new(PdbTrajectoryOutput::from_toml(output)?),
                     other => return Err(Error::from(format!("unknown output type '{other}'"))),
                 };
 
@@ -117,4 +119,33 @@ impl FromToml for CustomOutput {
         let output = try_io!(CustomOutput::new(path, template), PathBuf::from(path));
         Ok(output)
     }
+}
+
+impl FromToml for PDBOutput {
+    fn from_toml(config: &Table) -> Result<PDBOutput, Error> {
+        let path = get_file(config)?;
+        let output = try_io!(PDBOutput::new(path), PathBuf::from(path));
+        Ok(output)
+    }
+}
+
+/// Adapter so [`PDBOutput`] can be used from TOML `outputs` sections.
+struct PdbTrajectoryOutput(PDBOutput);
+
+impl FromToml for PdbTrajectoryOutput {
+    fn from_toml(config: &Table) -> Result<PdbTrajectoryOutput, Error> {
+        Ok(PdbTrajectoryOutput(PDBOutput::from_toml(config)?))
+    }
+}
+
+impl Output for PdbTrajectoryOutput {
+    fn setup(&mut self, _: &System) {}
+
+    fn write(&mut self, system: &System) {
+        if let Err(err) = self.0.write(system) {
+            log::error!("PDB output write failed: {err}");
+        }
+    }
+
+    fn finish(&mut self, _: &System) {}
 }

@@ -13,6 +13,9 @@ use gumol_sim::Simulation;
 use crate::validate;
 use crate::Error;
 
+mod cascade;
+mod force_capping;
+mod gpu;
 mod logging;
 mod mc;
 mod md;
@@ -24,6 +27,9 @@ mod radiation;
 mod simulations;
 mod system;
 
+pub use self::cascade::CascadeTomlSettings;
+#[allow(unused_imports)]
+pub use self::force_capping::ForceCappingSettings;
 pub use self::logging::setup_default_logger;
 #[allow(unused_imports)] // Re-export for library users
 pub use gumol_sim::radiation::run_radiation_report;
@@ -41,6 +47,10 @@ pub struct Config {
     pub nsteps: usize,
     /// Optional `[radiation]` block: environment logging and sampled tracks (CPU, pre-MD).
     pub radiation: Option<RadiationTomlSettings>,
+    /// Optional `[gpu] profile` name for CLI GPU setup.
+    pub gpu_profile: Option<String>,
+    /// Parsed `[cascade]` metadata when propagator type is Cascade.
+    pub cascade: Option<CascadeTomlSettings>,
 }
 
 /// An input file for Gumol.
@@ -74,16 +84,31 @@ impl Input {
     /// Read input file and get the corresponding `Config`
     pub fn read(&self) -> Result<Config, Error> {
         self.setup_logging()?;
-        let system = self.read_system()?;
+        let mut system = self.read_system()?;
+        self.apply_force_capping(&mut system)?;
+        let is_cascade = self.is_cascade_propagator()?;
+        let cascade = if is_cascade {
+            Some(self.read_cascade_settings()?)
+        } else {
+            None
+        };
+        if let Some(ref settings) = cascade {
+            if let Some(ref particle) = settings.particle {
+                log::info!("Cascade projectile label: {particle}");
+            }
+        }
         let simulation = self.read_simulation()?;
         let nsteps = self.read_nsteps()?;
         let radiation = self.read_radiation()?;
+        let gpu_profile = self.read_gpu_profile()?;
 
         Ok(Config {
             system: system,
             simulation: simulation,
             nsteps: nsteps,
             radiation: radiation,
+            gpu_profile: gpu_profile,
+            cascade: cascade,
         })
     }
 }

@@ -100,6 +100,10 @@ pub struct CascadeConfig {
     /// writes every step; larger values reduce I/O overhead on long runs
     /// (the default `max_cascade_steps` is 100 000).
     pub output_frequency: usize,
+
+    /// Displacement threshold (Å) for Wigner-Seitz damage tally. Atoms displaced
+    /// less than this from their reference site are counted as undisplaced.
+    pub damage_threshold: f64,
 }
 
 impl CascadeConfig {
@@ -121,6 +125,7 @@ impl CascadeConfig {
             ballistic_ke_threshold_ev: 10.0,
             thermal_spike_temperature_k: 600.0,
             output_frequency: 100,
+            damage_threshold: 0.75,
         }
     }
 }
@@ -208,7 +213,8 @@ impl CascadeSimulation {
     /// Run the complete cascade simulation.
     pub fn run(&mut self, system: &mut System) -> CascadeReport {
         // Capture reference lattice for damage analysis
-        let damage_analysis = DamageAnalysis::new(system);
+        let mut damage_analysis = DamageAnalysis::new(system);
+        damage_analysis.set_threshold(self.config.damage_threshold);
 
         let mut peak_temperature = system.temperature();
         let mut ballistic_steps = 0;
@@ -270,9 +276,7 @@ impl CascadeSimulation {
             peak_temperature = peak_temperature.max(temperature);
 
             // Write outputs at the configured stride
-            if self.config.output_frequency > 0
-                && step % self.config.output_frequency == 0
-            {
+            if self.config.output_frequency > 0 && step % self.config.output_frequency == 0 {
                 for output in &mut self.outputs {
                     output.write(system);
                 }
@@ -326,9 +330,7 @@ impl CascadeSimulation {
                 system.update_neighbor_list();
                 relaxation_steps_done += 1;
 
-                if self.config.output_frequency > 0
-                    && step % self.config.output_frequency == 0
-                {
+                if self.config.output_frequency > 0 && step % self.config.output_frequency == 0 {
                     for output in &mut self.outputs {
                         output.write(system);
                     }
@@ -338,6 +340,10 @@ impl CascadeSimulation {
 
         // Phase 5: Damage analysis
         self.phase = CascadePhase::Complete;
+        info!(
+            "Cascade: Damage tally (displacement threshold = {:.3} Å)",
+            self.config.damage_threshold
+        );
         let damage = damage_analysis.analyze(system);
 
         let total_steps = self.config.equilibration_steps
@@ -404,6 +410,7 @@ mod tests {
         assert_eq!(config.dt_min, 0.001);
         assert_eq!(config.max_cascade_steps, 100_000);
         assert_eq!(config.output_frequency, 100);
+        assert_eq!(config.damage_threshold, 0.75);
     }
 
     #[test]

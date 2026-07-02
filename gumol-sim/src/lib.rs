@@ -46,7 +46,9 @@
 #![doc(test(attr(deny(warnings))))]
 #![doc(test(attr(allow(unused_variables))))]
 
+mod cascade_propagator;
 mod propagator;
+pub use self::cascade_propagator::CascadePropagator;
 pub use self::propagator::Propagator;
 pub use self::propagator::TemperatureStrategy;
 
