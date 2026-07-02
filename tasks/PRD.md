@@ -188,7 +188,7 @@ flowchart LR
 - [ ] GPU profile selectable via `[gpu] profile` (F7)
 - [ ] Cascade output stride honored (F5)
 - [ ] At least one biomolecule + radiation example documented
-- [ ] `docs/BENCHMARKS.md` with reproducible commands, hardware, and before/after numbers for F1/F2
+- [x] `docs/BENCHMARKS.md` with reproducible commands, hardware, and before/after numbers for F1/F2 (±10% on same hardware)
 - [ ] No stale "not implemented" claims in primary docs for shipped features
 
 ---

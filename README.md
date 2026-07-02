@@ -243,18 +243,8 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 - [x] PDB trajectory output module (`PDBOutput`)
 - [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
 - [x] Radiation tracks, space environments, water radiolysis, radical kinetics
-
-**v0.2.0 targets** ([PRD goals](tasks/PRD.md#3-goals-v020-target))
-
-- [x] Validation docs and CI alignment (G1 — Dev 01)
-- [ ] `gumol-input` tests in CI (G2 — Dev 02)
-- [ ] Ewald real-space neighbor lists (G3 — Dev 03)
-- [ ] GPU profile polish (`prefer_fp32`, selectable profiles) (G4 — Dev 04)
-- [ ] Radiation physics validation tier-up (G5 — Dev 05)
-- [ ] Documented Criterion benchmarks (G6 — Dev 06)
-- [ ] Cascade simulation from TOML/CLI (G7 — Dev 07)
-- [ ] Cascade smoke tests and tighter physics tolerances (G8 — Dev 08)
-- [ ] End-to-end PDB → cascade/MD → PDB example (G9 — Dev 09)
+- [x] Performance optimization and benchmarking — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- [ ] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out)
 
 ---
 

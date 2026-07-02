@@ -1,6 +1,8 @@
 # CI for Gumol (workspace root = this repository).
 # Default runners have no GPU: gpu-lj-agreement skips without CUDA.
 # Use a self-hosted or org GPU runner for strict GPU verification (see README).
+# Criterion benchmarks are not run in CI (noisy on shared runners); use the
+# manual protocol in docs/BENCHMARKS.md before releases.
 
 name: CI
 

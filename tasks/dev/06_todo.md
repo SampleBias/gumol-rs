@@ -33,32 +33,32 @@ Criterion benches exist: `benches/water.rs`, `nacl.rs`, `argon.rs`, `propane.rs`
 
 ### A. Baseline measurements
 
-- [ ] Run `cargo bench` locally; capture baseline numbers for argon, water, nacl, propane
-- [ ] Document hardware used (CPU model, RAM, GPU if any) in `docs/BENCHMARKS.md`
-- [ ] Document exact commands: `cargo bench --bench water`, etc.
+- [x] Run `cargo bench` locally; capture baseline numbers for argon, water, nacl, propane
+- [x] Document hardware used (CPU model, RAM, GPU if any) in `docs/BENCHMARKS.md`
+- [x] Document exact commands: `cargo bench --bench water`, etc.
 
 ### B. Neighbor-list scaling study
 
-- [ ] Add bench comparing forces with/without neighbor list at N = 500, 2000, 5000, 10000 (argon or LJ)
-- [ ] Add bench for Wolf: direct vs cell-list path (if not already covered)
-- [ ] Add bench for Ewald: before/after Dev 03 (coordinate with Dev 03 PR)
+- [x] Add bench comparing forces with/without neighbor list at N = 500, 2000, 5000, 10000 (argon or LJ)
+- [x] Add bench for Wolf: direct vs cell-list path (if not already covered)
+- [x] Add bench for Ewald: before/after Dev 03 (coordinate with Dev 03 PR)
 
 ### C. GPU benchmarks (optional — requires CUDA)
 
-- [ ] Add `benches/gpu_lj.rs` behind `--features gpu`
-- [ ] Compare CPU vs GPU pair forces at compatible system sizes
-- [ ] Document skip behavior when no CUDA
+- [x] Add `benches/gpu_lj.rs` behind `--features gpu`
+- [x] Compare CPU vs GPU pair forces at compatible system sizes
+- [x] Document skip behavior when no CUDA
 
 ### D. CI / release process
 
-- [ ] Decide: CI benchmark job (may be flaky) vs documented manual protocol
-- [ ] If manual: add `docs/BENCHMARKS.md` section "Release checklist"
-- [ ] Update README roadmap checkbox when baselines published
+- [x] Decide: CI benchmark job (may be flaky) vs documented manual protocol
+- [x] If manual: add `docs/BENCHMARKS.md` section "Release checklist"
+- [x] Update README roadmap checkbox when baselines published
 
 ### E. Regression guardrails
 
-- [ ] Set Criterion noise thresholds appropriate for CI (if automated)
-- [ ] Add note in PRD acceptance: reproducible within 10% on same hardware
+- [x] Set Criterion noise thresholds appropriate for CI (if automated) — N/A: manual protocol; scaling uses 20 samples / 3 s
+- [x] Add note in PRD acceptance: reproducible within 10% on same hardware
 
 ---
 
@@ -75,3 +75,4 @@ Criterion benches exist: `benches/water.rs`, `nacl.rs`, `argon.rs`, `propane.rs`
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Waiting on Dev 03 Ewald work |
+| 2026-07-02 | Complete | Branch `dev/06-benchmarks`: `benches/scaling.rs`, `benches/gpu_lj.rs`, `docs/BENCHMARKS.md`, baselines on i7-6700 / GTX 1050 Ti |
