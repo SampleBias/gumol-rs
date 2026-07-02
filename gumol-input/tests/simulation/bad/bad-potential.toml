@@ -1,0 +1,16 @@
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[systems.potentials.pairs]
+C-O = {type = "unknown_pair", sigma = "3 A", epsilon = "5 kJ/mol"}
+#^ unknown potential type 'unknown_pair'
+
+[[simulations]]
+nsteps = 1
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"

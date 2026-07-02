@@ -45,4 +45,8 @@ Tolerances for the GPU agreement test are documented in [`tests/gpu-lj-agreement
 
 ## Input-file integration tests
 
-The `gumol-input` crate includes a legacy `rustc-test`–based harness (`tests/input.rs`) that may not build on current Rust toolchains. Until that is modernized (Dev 02), rely on manual TOML checks and library tests.
+| Area | What runs | Where |
+|------|-----------|--------|
+| TOML simulation & interactions fixtures | Good/bad fixture suites, radiation block, negative paths | `cargo test -p gumol-input` |
+
+Fixtures live under `gumol-input/tests/simulation/` and `gumol-input/tests/interactions/`. Expected errors in `bad/` files use a `#^ message` line. A draft `[cascade]` fixture (`cascade-draft.toml`) is ignored until Dev 07 implements parsing.

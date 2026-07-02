@@ -37,28 +37,28 @@ Existing good fixtures live in `gumol-input/tests/simulation/good/*.toml`. The `
 
 ### A. Modernize test harness
 
-- [ ] Remove `rustc-test` dependency and the `[[test]] harness = false` block from `gumol-input/Cargo.toml`
-- [ ] Remove `[lib] test = false` (or justify keeping it) so library unit tests can run
-- [ ] Rewrite `gumol-input/tests/input.rs` using standard `#[test]` + `assert!` / `Result`
-- [ ] Preserve coverage: valid TOML fixtures parse; invalid fixtures fail with expected errors
-- [ ] Run `cargo test -p gumol-input` — all tests pass on stable Rust
+- [x] Remove `rustc-test` dependency and the `[[test]] harness = false` block from `gumol-input/Cargo.toml`
+- [x] Remove `[lib] test = false` (or justify keeping it) so library unit tests can run
+- [x] Rewrite `gumol-input/tests/input.rs` using standard `#[test]` + `assert!` / `Result`
+- [x] Preserve coverage: valid TOML fixtures parse; invalid fixtures fail with expected errors
+- [x] Run `cargo test -p gumol-input` — all tests pass on stable Rust
 
 ### B. Expand input tests
 
-- [ ] Add test for each file in `gumol-input/tests/simulation/good/`
-- [ ] Add at least 3 negative tests (missing `[simulation]`, bad potential, bad units)
-- [ ] Test `[radiation]` block parsing (report-only section already in CLI)
+- [x] Add test for each file in `gumol-input/tests/simulation/good/`
+- [x] Add at least 3 negative tests (missing `[simulation]`, bad potential, bad units)
+- [x] Test `[radiation]` block parsing (report-only section already in CLI)
 
 ### C. CI integration
 
-- [ ] Add CI step: `cargo test -p gumol-input`
-- [ ] Update `Contributing.md` test commands section
-- [ ] Update `doc/VALIDATION.md` "Input-file integration tests" paragraph
+- [x] Add CI step: `cargo test -p gumol-input`
+- [x] Update `Contributing.md` test commands section
+- [x] Update `doc/VALIDATION.md` "Input-file integration tests" paragraph
 
 ### D. Prepare for Dev 07 (schema design only — no cascade impl)
 
-- [ ] Draft `[cascade]` TOML schema in a comment or `gumol-input/tests/simulation/good/cascade-draft.toml` (marked `ignore` test until 07 implements)
-- [ ] Document proposed fields: PKA energy, particle type, threshold, max steps, force capping
+- [x] Draft `[cascade]` TOML schema in a comment or `gumol-input/tests/simulation/good/cascade-draft.toml` (marked `ignore` test until 07 implements)
+- [x] Document proposed fields: PKA energy, particle type, threshold, max steps, force capping
 
 ---
 
@@ -74,4 +74,5 @@ Existing good fixtures live in `gumol-input/tests/simulation/good/*.toml`. The `
 
 | Date | Status | Notes |
 |------|--------|-------|
+| 2026-07-02 | Complete | Modernized harness, CI, radiation/cascade draft fixtures |
 | 2026-07-02 | Not started | Task file created by PM |

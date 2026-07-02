@@ -1,0 +1,40 @@
+# Draft [cascade] schema for Dev 07 — parsing not implemented yet.
+#
+# Proposed fields (map to CascadeConfig / PKAInjection in gumol-sim):
+#   pka_energy        — PKA kinetic energy, e.g. "10 keV"
+#   particle          — projectile / ion species label, e.g. "Fe", "Ar"
+#   atom_index        — atom receiving the PKA (default 0)
+#   direction         — crystallographic direction [h, k, l]
+#   max_steps         — maximum cascade integration steps (max_cascade_steps)
+#   damage_threshold  — displacement threshold for damage tally (Å)
+#   ballistic_ke_threshold — ballistic → thermal transition (eV)
+#
+# Optional [force_capping] (also usable on MD runs):
+#   enabled           — apply force capping before propagate
+#   max_force         — cap magnitude, e.g. "500 kJ/mol/nm"
+
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+
+[cascade]
+pka_energy = "10 keV"
+particle = "Fe"
+atom_index = 0
+direction = [1, 0, 0]
+max_steps = 50000
+damage_threshold = 0.5
+ballistic_ke_threshold = "0.1 eV"
+
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"

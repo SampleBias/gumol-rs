@@ -41,6 +41,7 @@ cargo clippy --workspace --lib --bins
 cargo test -p gumol-core --lib
 cargo test -p gumol-gpu --lib
 cargo test -p gumol-sim --lib
+cargo test -p gumol-input
 cargo test -p gumol --tests --release
 ```
 
@@ -49,8 +50,6 @@ Optional GPU regression (needs NVIDIA + CUDA):
 ```bash
 cargo test -p gumol --features gpu --test gpu-lj-agreement --release
 ```
-
-The `gumol-input` integration harness (`cargo test -p gumol-input --test input`) depends on legacy `rustc-test` and may not compile on current Rust; treat input TOML tests as best-effort until that harness is replaced.
 
 ## Formatting
 

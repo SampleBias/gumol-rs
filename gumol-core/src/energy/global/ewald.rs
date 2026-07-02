@@ -14,12 +14,17 @@ use log_once::warn_once;
 
 use crate::consts::FOUR_PI_EPSILON_0;
 use crate::math::{erf, erfc};
+use crate::sys::NeighborList;
 use crate::utils::ThreadLocalVec;
 use crate::{Array3, Complex, Matrix3, Vector3D};
 use crate::{CellShape, Configuration, UnitCell};
 use crate::{PairRestriction, RestrictionInfo};
 
 use super::{CoulombicPotential, GlobalCache, GlobalPotential};
+
+/// Below this charged-atom count, Ewald real-space uses the direct O(N²) path
+/// because neighbor-list construction cost dominates.
+const EWALD_CELL_LIST_THRESHOLD: usize = 2000;
 
 /// 3D array with negative indexing on the first dimension, for use in Ewald
 /// phase factors.
@@ -125,7 +130,10 @@ fn compute_ewald_factors(
 
     match cell.shape() {
         CellShape::Infinite => panic!("Ewald is not defined with infinite unit cell"),
-        // TODO: there is a faster algorithm for orthorhombic cell
+        // Orthorhombic cells could use a dedicated k-vector builder (fewer
+        // reciprocal lattice multiplies than the general triclinic path). The
+        // triclinic loop is correct for orthorhombic geometry; defer until a
+        // benchmark shows k-space setup as a measurable bottleneck.
         CellShape::Orthorhombic | CellShape::Triclinic => {
             compute_ewald_factors_triclinic(factors, cell, parameters)
         }
@@ -395,6 +403,11 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
 
         compute_ewald_factors(&mut self.factors, cell, &self.parameters);
     }
+
+    /// Set the pair restriction scheme for real-space interactions.
+    pub fn set_restriction(&mut self, restriction: PairRestriction) {
+        self.restriction = restriction;
+    }
 }
 
 /// Real space part of the summation
@@ -444,8 +457,37 @@ impl Ewald {
         }
     }
 
+    /// Count atoms with non-zero charge.
+    fn n_charged(configuration: &Configuration) -> usize {
+        configuration
+            .particles()
+            .charge
+            .iter()
+            .filter(|&&q| q != 0.0)
+            .count()
+    }
+
+    fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
+        Self::n_charged(configuration) >= EWALD_CELL_LIST_THRESHOLD
+    }
+
+    /// Build a temporary neighbor list at the Ewald real-space cutoff.
+    fn build_neighbor_list(&self, configuration: &Configuration) -> NeighborList {
+        let mut neighbor_list = NeighborList::with_update_frequency(self.rc, 1);
+        neighbor_list.update(configuration);
+        neighbor_list
+    }
+
     /// Real space contribution to the energy
     fn real_space_energy(&self, configuration: &Configuration) -> f64 {
+        if self.uses_neighbor_list(configuration) {
+            self.real_space_energy_neighbor_list(configuration)
+        } else {
+            self.real_space_energy_all_pairs(configuration)
+        }
+    }
+
+    fn real_space_energy_all_pairs(&self, configuration: &Configuration) -> f64 {
         let natoms = configuration.size();
         let charges = configuration.particles().charge;
 
@@ -465,7 +507,7 @@ impl Ewald {
                 let path = configuration.bond_path(i, j);
                 let info = self.restriction.information(path);
 
-                let r = configuration.distance(i, j);
+                let r = configuration.nearest_image(i, j).norm();
                 local_energy += self.real_space_energy_pair(info, qi * qj, r);
             }
 
@@ -474,8 +516,51 @@ impl Ewald {
         return energies.sum();
     }
 
+    fn real_space_energy_neighbor_list(&self, configuration: &Configuration) -> f64 {
+        let neighbor_list = self.build_neighbor_list(configuration);
+        let charges = configuration.particles().charge;
+
+        neighbor_list
+            .pairs_slice()
+            .par_iter()
+            .map(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return 0.0;
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+
+                let r = configuration.nearest_image(i, j).norm();
+                self.real_space_energy_pair(info, qi * qj, r)
+            })
+            .sum()
+    }
+
+    /// Direct O(N²) real-space Ewald energy. Exposed for regression tests.
+    #[doc(hidden)]
+    pub fn real_space_energy_direct(&self, configuration: &Configuration) -> f64 {
+        self.real_space_energy_all_pairs(configuration)
+    }
+
+    /// Real-space Ewald energy computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn real_space_energy_with_neighbor_list(&self, configuration: &Configuration) -> f64 {
+        self.real_space_energy_neighbor_list(configuration)
+    }
+
     /// Real space contribution to the forces
     fn real_space_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        if self.uses_neighbor_list(configuration) {
+            self.real_space_forces_neighbor_list(configuration, forces);
+        } else {
+            self.real_space_forces_all_pairs(configuration, forces);
+        }
+    }
+
+    fn real_space_forces_all_pairs(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
         assert_eq!(forces.len(), configuration.size());
 
         let natoms = configuration.size();
@@ -516,8 +601,61 @@ impl Ewald {
         thread_local_forces.sum_into(forces);
     }
 
+    fn real_space_forces_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        assert_eq!(forces.len(), configuration.size());
+
+        let neighbor_list = self.build_neighbor_list(configuration);
+        let charges = configuration.particles().charge;
+        let thread_local_forces = ThreadLocalVec::with_size(configuration.size());
+
+        neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
+            let qi = charges[i];
+            let qj = charges[j];
+            if qi == 0.0 || qj == 0.0 {
+                return;
+            }
+
+            let mut forces = thread_local_forces.borrow_mut();
+            let path = configuration.bond_path(i, j);
+            let info = self.restriction.information(path);
+
+            let rij = configuration.nearest_image(i, j);
+            let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+            forces[i] += force;
+            forces[j] -= force;
+        });
+
+        thread_local_forces.sum_into(forces);
+    }
+
+    /// Direct O(N²) real-space Ewald forces. Exposed for regression tests.
+    #[doc(hidden)]
+    pub fn real_space_forces_direct(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        forces.fill(Vector3D::zero());
+        self.real_space_forces_all_pairs(configuration, forces);
+    }
+
+    /// Real-space Ewald forces computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn real_space_forces_with_neighbor_list(
+        &self,
+        configuration: &Configuration,
+        forces: &mut [Vector3D],
+    ) {
+        forces.fill(Vector3D::zero());
+        self.real_space_forces_neighbor_list(configuration, forces);
+    }
+
     /// Real space contribution to the atomic virial
     fn real_space_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+        if self.uses_neighbor_list(configuration) {
+            self.real_space_atomic_virial_neighbor_list(configuration)
+        } else {
+            self.real_space_atomic_virial_all_pairs(configuration)
+        }
+    }
+
+    fn real_space_atomic_virial_all_pairs(&self, configuration: &Configuration) -> Matrix3 {
         let natoms = configuration.size();
         let charges = configuration.particles().charge;
 
@@ -544,6 +682,45 @@ impl Ewald {
             local_virial
         });
         return virial.sum();
+    }
+
+    fn real_space_atomic_virial_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
+        let neighbor_list = self.build_neighbor_list(configuration);
+        let charges = configuration.particles().charge;
+
+        neighbor_list
+            .pairs_slice()
+            .par_iter()
+            .map(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return Matrix3::zero();
+                }
+
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
+
+                let rij = configuration.nearest_image(i, j);
+                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                force.tensorial(&rij)
+            })
+            .sum()
+    }
+
+    /// Direct O(N²) real-space Ewald atomic virial. Exposed for regression tests.
+    #[doc(hidden)]
+    pub fn real_space_atomic_virial_direct(&self, configuration: &Configuration) -> Matrix3 {
+        self.real_space_atomic_virial_all_pairs(configuration)
+    }
+
+    /// Real-space Ewald atomic virial computed via a temporary cell-linked neighbor list.
+    #[doc(hidden)]
+    pub fn real_space_atomic_virial_with_neighbor_list(
+        &self,
+        configuration: &Configuration,
+    ) -> Matrix3 {
+        self.real_space_atomic_virial_neighbor_list(configuration)
     }
 
     /// Real space contribution to the molecular virial
@@ -1090,6 +1267,45 @@ mod tests {
             let mut forces = vec![Vector3D::zero(); 2];
             ewald.real_space_forces(&system, &mut forces);
             assert_relative_eq!((e - e1) / eps, forces[0][0], epsilon = 1e-6);
+        }
+
+        #[test]
+        fn triclinic_real_space_energy_force_geometry() {
+            use crate::UnitCell;
+
+            let cell = UnitCell::triclinic(18.0, 16.0, 14.0, 75.0, 80.0, 85.0);
+            let mut system = System::with_cell(cell);
+            let positions = [
+                Vector3D::new(1.0, 1.5, 2.0),
+                Vector3D::new(4.0, 2.5, 3.0),
+                Vector3D::new(7.0, 5.0, 4.0),
+                Vector3D::new(10.0, 6.0, 5.0),
+            ];
+            let charges = [1.0, -1.0, 0.5, -0.5];
+            for (pos, charge) in positions.iter().zip(charges.iter()) {
+                let mut particle = crate::Particle::new("ion");
+                particle.position = *pos;
+                particle.charge = *charge;
+                system.add_molecule(crate::Molecule::new(particle));
+            }
+
+            let mut ewald = Ewald::new(9.0, 8, None);
+            ewald.prepare(&system.cell);
+
+            let energy = ewald.real_space_energy(&system);
+            let mut forces = vec![Vector3D::zero(); system.size()];
+            ewald.real_space_forces(&system, &mut forces);
+
+            let eps = 1e-8;
+            for atom in 0..system.size() {
+                for dim in 0..3 {
+                    let mut perturbed = system.clone();
+                    perturbed.particles_mut().position[atom][dim] += eps;
+                    let e1 = ewald.real_space_energy(&perturbed);
+                    let force_component = -(e1 - energy) / eps;
+                    assert_relative_eq!(forces[atom][dim], force_component, epsilon = 1e-5);
+                }
+            }
         }
 
         #[test]
