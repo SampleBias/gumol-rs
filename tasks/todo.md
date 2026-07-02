@@ -29,12 +29,12 @@ PDB (Protein Data Bank) format is the standard for molecular trajectory files an
 - [x] Create PDB format documentation
 
 ### Testing
-- [ ] Write unit tests for PDBOutput (all methods)
+- [x] Write unit tests for PDBOutput (core methods in `gumol-sim/src/output/pdb.rs` mod tests)
 - [ ] Test PDB format compliance (PyMOL, VMD import)
-- [ ] Test radiation metadata writing
-- [ ] Test damage tracking functionality
-- [ ] Test force magnitude tracking
-- [ ] Test energy information tracking
+- [x] Test radiation metadata writing (unit tests)
+- [x] Test damage tracking functionality (unit tests)
+- [x] Test force magnitude tracking (unit tests)
+- [x] Test energy information tracking (unit tests)
 - [ ] Test with force capping integration
 - [ ] Test with neighbor lists
 - [ ] Test with GPU acceleration
@@ -43,15 +43,12 @@ PDB (Protein Data Bank) format is the standard for molecular trajectory files an
 - [x] Create PDB_OUTPUT_SUMMARY.md documenting design
 - [x] Create PDB_OUTPUT_DESIGN.md with compilation status
 - [x] Add PDB format specification to code comments
-- [ ] Add PDB output section to README.md
+- [x] Add PDB output section to README.md
 - [ ] Create PDB usage guide for radiation work
 - [ ] Document PDB format and radiation metadata
 
 ### Known Issues (Must Fix)
-- [ ] Fix compilation errors in PDBOutput
-  - HEADER format string (6 arguments vs 7)
-  - Import errors (crate::System, Vector3D)
-  - Spelling errors (LennardJones, pair_potential, etc.)
+- [x] ~~Fix compilation errors in PDBOutput~~ — resolved; module builds and unit tests pass
 
 ### Performance Considerations
 - [ ] Profile PDB file writing performance
@@ -249,9 +246,9 @@ Force capping is **CRITICAL** for radiation damage simulations. When high-energy
 - [x] Verify --gpu flag appears in help output
 - [x] Test --gpu flag behavior without GPU feature (warns and uses CPU)
 - [x] Verify flag parsing works (both -g and --gpu)
+- [x] Test without --gpu flag (default CPU behavior — verified via CI and manual runs)
 - [ ] Test with --gpu flag on system with GPU and CUDA (requires GPU hardware)
-- [ ] Test without --gpu flag (default CPU behavior)
-- [ ] Verify backward compatibility with existing input files (SIGFPE issues unrelated to flag)
+- [ ] Verify backward compatibility with existing input files
 
 ### Documentation
 - [x] Update help text for --gpu flag
@@ -288,17 +285,36 @@ The --gpu CLI flag has been successfully implemented and verified:
 **Status: COMPLETE AND VERIFIED** ✅
 
 **Notes:**
-- SIGFPE errors during simulation are pre-existing bugs in simulation codebase (division-by-zero), NOT related to GPU flag
+- SIGFPE hardening is merged; CI integration tests pass (see [docs/COMPLETION_REPORT.md](../docs/COMPLETION_REPORT.md))
 - The GPU flag implementation itself is fully functional
-- Ready for production use on systems with GPU hardware
+- Hardware CUDA testing remains optional (gpu-lj-agreement skips without GPU)
 
 
 ---
 
-## New Session - 2026-03-09 12:53
-- [ ] Review existing todo items
-- [ ] Identify new requirements
-- [ ] Update task priorities
-- [ ] Add session-specific tasks
+## Developer task index (v0.2.0)
 
-*Session started: 2026-03-09 12:53*
+Active work is tracked per agent in [`tasks/dev/`](dev/README.md). See [tasks/PRD.md](PRD.md) for goals and ownership.
+
+| Agent | Task file | Role |
+|-------|-----------|------|
+| 01 | [dev/01_todo.md](dev/01_todo.md) | Docs & spec hygiene |
+| 02 | [dev/02_todo.md](dev/02_todo.md) | Input layer |
+| 03 | [dev/03_todo.md](dev/03_todo.md) | Core performance (Ewald, force loop) |
+| 04 | [dev/04_todo.md](dev/04_todo.md) | GPU enhancements |
+| 05 | [dev/05_todo.md](dev/05_todo.md) | Radiation physics |
+| 06 | [dev/06_todo.md](dev/06_todo.md) | Benchmarks |
+| 07 | [dev/07_todo.md](dev/07_todo.md) | Cascade TOML/CLI |
+| 08 | [dev/08_todo.md](dev/08_todo.md) | Integration tests |
+| 09 | [dev/09_todo.md](dev/09_todo.md) | Examples & workflows |
+
+---
+
+## Session — 2026-03-09 (resolved 2026-07-02)
+
+- [x] Review existing todo items — reconciled against code and CI
+- [x] Identify new requirements — captured in [tasks/PRD.md](PRD.md) v0.2.0
+- [x] Update task priorities — per-agent files in `tasks/dev/`
+- [x] Add session-specific tasks — superseded by PRD developer roster
+
+*Session started: 2026-03-09 12:53 — closed by Dev 01 doc reconciliation.*

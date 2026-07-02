@@ -35,14 +35,19 @@ fn capped_force(original_force: Vector3D, max_force: f64) -> Vector3D {
 - ✅ GPU compatible: Can be implemented in GPU kernels
 - ✅ Minimal overhead: Only affects particles with extreme forces
 
-## Current Status
-- [ ] ForceCappingConfig struct design
-- [ ] System integration (force_capping field, methods)
-- [ ] CPU force capping in compute.rs
-- [ ] GPU kernel force capping
-- [ ] Logging and warnings
-- [ ] Testing and validation
-- [ ] Documentation
+## Current Status ✅
+
+All Phase 1 and Phase 2 items below are **complete** on `main`. See [docs/FORCE_CAPPING_SUMMARY.md](./FORCE_CAPPING_SUMMARY.md) and [docs/CONSENSUS.md](./CONSENSUS.md).
+
+- [x] ForceCappingConfig struct design
+- [x] System integration (force_capping field, methods)
+- [x] CPU force capping in compute.rs
+- [ ] GPU kernel force capping (ForceProviderWithCap wrapper provides host-side GPU path)
+- [x] Logging and warnings
+- [x] Testing and validation (21 unit tests)
+- [x] Documentation
+
+**TOML/CLI:** not yet exposed — Dev 07 ([tasks/dev/07_todo.md](../tasks/dev/07_todo.md)).
 
 ## Key Components
 
