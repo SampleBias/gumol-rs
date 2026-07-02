@@ -73,3 +73,12 @@ harness = false
 [[bench]]
 name = "propane"
 harness = false
+
+[[bench]]
+name = "scaling"
+harness = false
+
+[[bench]]
+name = "gpu_lj"
+harness = false
+required-features = ["gpu"]

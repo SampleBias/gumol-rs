@@ -208,7 +208,7 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 - [x] GPU infrastructure (cudarc / NVRTC)
 - [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
 - [x] Radiation tracks, space environments, water radiolysis, radical kinetics
-- [ ] Performance optimization and benchmarking
+- [x] Performance optimization and benchmarking — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - [ ] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out)
 
 ---
