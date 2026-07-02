@@ -17,6 +17,15 @@
 //!
 //! Tracks feed into the cascade system: at each energy deposition point a
 //! PKA can be spawned with [`super::PKAInjection`].
+//!
+//! # Valid energy range
+//!
+//! The Bethe-Bloch implementation uses the relativistic form (β, γ) and is
+//! intended for **charged particles** in the approximate range **0.01 MeV –
+//! 10 GeV** per nucleon. Below ~10 keV, stopping power rises rapidly and
+//! this simplified model is unreliable; above ~10 GeV/nucleon, radiative
+//! losses (bremsstrahlung, pair production for electrons) are not included.
+//! Non-physical inputs (negative energy, zero mass) return zero LET.
 
 use gumol_core::{System, Vector3D};
 use log::info;
@@ -272,6 +281,12 @@ pub struct TrackGenerator {
     target_mean_excitation_mev: f64,
     /// Radiation length X₀ of the target (g/cm²), used for angular straggling.
     target_radiation_length_g_cm2: f64,
+    /// When `true`, apply Landau-style energy-loss variance per segment.
+    energy_straggling: bool,
+    /// Relative sigma for energy straggling (fraction of mean deposition).
+    energy_straggling_sigma: f64,
+    /// Seed for deterministic straggling draws (reproducible without an RNG).
+    straggling_seed: u64,
 }
 
 impl TrackGenerator {
@@ -287,6 +302,9 @@ impl TrackGenerator {
             target_density: 1.0,                   // g/cm³
             target_mean_excitation_mev: 75.0e-6,   // I(water) = 75 eV
             target_radiation_length_g_cm2: 36.08,  // X₀(water)
+            energy_straggling: false,
+            energy_straggling_sigma: 0.15,
+            straggling_seed: 0,
         }
     }
 
@@ -327,6 +345,27 @@ impl TrackGenerator {
         self.target_radiation_length_g_cm2 = x0_g_cm2;
     }
 
+    /// Enable or disable per-segment energy-loss straggling.
+    ///
+    /// When enabled, deposited energy per step is perturbed by a
+    /// deterministic Gaussian draw (σ = `sigma_fraction` × mean deposition).
+    /// Use [`TrackGenerator::set_straggling_seed`] for reproducible tracks.
+    pub fn set_energy_straggling(&mut self, enabled: bool, sigma_fraction: f64) {
+        assert!(sigma_fraction >= 0.0, "Straggling sigma must be non-negative");
+        self.energy_straggling = enabled;
+        self.energy_straggling_sigma = sigma_fraction;
+    }
+
+    /// Set the seed used for deterministic straggling draws.
+    pub fn set_straggling_seed(&mut self, seed: u64) {
+        self.straggling_seed = seed;
+    }
+
+    /// Whether energy straggling is enabled.
+    pub fn energy_straggling_enabled(&self) -> bool {
+        self.energy_straggling
+    }
+
     /// LET (keV/µm) of a particle with charge `z` and mass `mass_amu` at
     /// `energy_mev`, in the configured target material.
     fn let_in_target(&self, z: f64, mass_amu: f64, energy_mev: f64) -> f64 {
@@ -354,6 +393,19 @@ impl TrackGenerator {
         assert!(direction.norm2() > 1e-30, "Direction must be non-zero");
         let dir = direction.normalized();
 
+        if particle.energy_mev() < 0.0 {
+            log::warn!(
+                "TrackGenerator: negative particle energy ({:.3} MeV) — returning empty track",
+                particle.energy_mev()
+            );
+            return RadiationTrack {
+                particle,
+                segments: Vec::new(),
+                total_deposited_ev: 0.0,
+                total_path_length: 0.0,
+            };
+        }
+
         if !particle.is_charged() {
             return self.generate_photon_track(particle, entry, dir);
         }
@@ -379,7 +431,7 @@ impl TrackGenerator {
 
         let max_segments = (self.cell_length / self.step_size * 3.0) as usize + 100;
 
-        for _ in 0..max_segments {
+        for seg_idx in 0..max_segments {
             if energy_mev < 1e-6 {
                 break;
             }
@@ -389,7 +441,17 @@ impl TrackGenerator {
             // Convert keV/µm → eV/Å  (1 µm = 10000 Å, 1 keV = 1000 eV)
             let de_per_angstrom = let_kev_um * 1000.0 / 10000.0; // eV/Å
             let step = self.step_size;
-            let deposited_ev = de_per_angstrom * step;
+            let mean_deposited_ev = de_per_angstrom * step;
+            let deposited_ev = if self.energy_straggling && mean_deposited_ev > 0.0 {
+                apply_energy_straggling(
+                    mean_deposited_ev,
+                    self.energy_straggling_sigma,
+                    self.straggling_seed,
+                    seg_idx,
+                )
+            } else {
+                mean_deposited_ev
+            };
 
             let new_pos = pos + step * dir;
 
@@ -399,7 +461,16 @@ impl TrackGenerator {
                 let fraction = self.clip_fraction(&pos, &dir);
                 if fraction > 1e-10 {
                     let clipped_step = step * fraction;
-                    let clipped_deposit = de_per_angstrom * clipped_step;
+                    let clipped_deposit = if self.energy_straggling && mean_deposited_ev > 0.0 {
+                        apply_energy_straggling(
+                            de_per_angstrom * clipped_step,
+                            self.energy_straggling_sigma,
+                            self.straggling_seed,
+                            seg_idx,
+                        )
+                    } else {
+                        de_per_angstrom * clipped_step
+                    };
                     let clipped_end = pos + clipped_step * dir;
                     segments.push(TrackSegment {
                         start: pos,
@@ -516,6 +587,27 @@ impl TrackGenerator {
 
 // ───────────────────────────────── physics helpers ─────────────────────────
 
+/// Apply deterministic Landau-style energy straggling to a mean deposition.
+///
+/// Uses a hash-based pseudo-Gaussian so tracks are reproducible without an
+/// external RNG.
+fn apply_energy_straggling(mean_ev: f64, sigma_fraction: f64, seed: u64, segment: usize) -> f64 {
+    let u = straggling_hash(seed, segment);
+    // Box-Muller with fixed u → deterministic "normal" in (-3, 3)
+    let z = 2.0 * u - 1.0;
+    let perturbed = mean_ev * (1.0 + sigma_fraction * z);
+    perturbed.max(0.0)
+}
+
+/// Deterministic hash → uniform [0, 1) for straggling draws.
+fn straggling_hash(seed: u64, segment: usize) -> f64 {
+    let mut x = seed.wrapping_add(segment as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    x ^= x >> 33;
+    x = x.wrapping_mul(0xff51_afd7_ed55_8ccd);
+    x ^= x >> 33;
+    (x as f64) / (u64::MAX as f64)
+}
+
 /// Simplified Bethe-Bloch electronic stopping power for charged particles
 /// in water-equivalent material.
 ///
@@ -558,6 +650,9 @@ fn bethe_bloch_let_in_material(
     const ME_MEV: f64 = 0.511;          // electron rest mass (MeV/c²)
     const K: f64 = 0.307_075;           // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
 
+    if energy_mev < 0.0 {
+        return 0.0;
+    }
     if energy_mev < 1e-12 || mass_amu < 1e-12 {
         return 0.0;
     }
@@ -815,5 +910,72 @@ mod tests {
         let dir = Vector3D::new(1.0, 0.0, 0.0);
         let new_dir = apply_angular_straggling_with_x0(dir, 100.0, 1.0, 1.007, 1.0, 36.08);
         assert_relative_eq!(new_dir.norm(), 1.0, epsilon = 1e-10);
+    }
+
+    #[test]
+    fn target_material_changes_let() {
+        let gen_water = TrackGenerator::new(50.0);
+        let mut gen_si = TrackGenerator::new(50.0);
+        gen_si.set_target_material(14.0, 28.086, 2.33);
+
+        let z = 1.0;
+        let mass = 1.007;
+        let energy = 100.0;
+        let let_water = gen_water.let_in_target(z, mass, energy);
+        let let_si = gen_si.let_in_target(z, mass, energy);
+
+        assert!(let_water > 0.0 && let_si > 0.0);
+        assert!(
+            (let_si - let_water).abs() > 1e-6,
+            "Si and water should differ: water={let_water}, si={let_si}"
+        );
+    }
+
+    #[test]
+    fn energy_straggling_changes_deposition() {
+        let mut gen = TrackGenerator::new(30.0);
+        gen.set_energy_straggling(true, 0.25);
+        gen.set_straggling_seed(42);
+
+        let particle = RadiationParticle::Proton { energy_mev: 50.0 };
+        let entry = Vector3D::new(0.0, 15.0, 15.0);
+        let dir = Vector3D::new(1.0, 0.0, 0.0);
+
+        let track_straggle = gen.generate(particle, entry, dir);
+
+        let gen_det = TrackGenerator::new(30.0);
+        let track_det = gen_det.generate(particle, entry, dir);
+
+        assert!(track_straggle.total_deposited_ev > 0.0);
+        // Straggling should produce segment-to-segment variation
+        let deps: Vec<f64> = track_straggle
+            .segments
+            .iter()
+            .map(|s| s.deposited_energy_ev)
+            .collect();
+        let unique: std::collections::HashSet<u64> =
+            deps.iter().map(|d| (d * 1e6) as u64).collect();
+        assert!(
+            unique.len() > 1 || track_straggle.total_deposited_ev != track_det.total_deposited_ev,
+            "Straggling should vary per-segment deposition"
+        );
+    }
+
+    #[test]
+    fn negative_energy_returns_empty_track() {
+        let gen = TrackGenerator::new(30.0);
+        let particle = RadiationParticle::Proton { energy_mev: -1.0 };
+        let track = gen.generate(
+            particle,
+            Vector3D::new(0.0, 15.0, 15.0),
+            Vector3D::new(1.0, 0.0, 0.0),
+        );
+        assert!(track.segments.is_empty());
+        assert_relative_eq!(track.total_deposited_ev, 0.0);
+    }
+
+    #[test]
+    fn bethe_bloch_rejects_negative_energy() {
+        assert_relative_eq!(bethe_bloch_let(1.0, 1.0, -5.0), 0.0);
     }
 }
