@@ -47,7 +47,7 @@ Gumol extends Lumol with:
 - **Full Lumol-style physics** — Pair potentials (LJ, Buckingham, Mie, Morse, ZBL, splines), bonded terms, Ewald/Wolf electrostatics (CPU), periodic boundaries.
 - **Hybrid CPU/GPU** — CUDA kernels (NVRTC) for large homogeneous non-bonded workloads; CPU for bonded, electrostatics, and small systems.
 - **O(N) neighbor lists** — Cell-linked lists for forces, energy, and virial.
-- **Force capping** — Stability during violent collision / cascade dynamics (Rust API today; TOML wiring planned — see below).
+- **Force capping** — Stability during violent collision / cascade dynamics (TOML `[force_capping]` or Rust API).
 
 ### Radiation environment (library API)
 
@@ -209,13 +209,31 @@ pdb.set_damaged_atoms(&[42, 43]);
 pdb.write(&system)?;
 ```
 
-PDB output is available through the **Rust API** today. CLI/TOML wiring for cascade trajectories is tracked in [tasks/dev/07_todo.md](tasks/dev/07_todo.md).
+PDB output is available through the **Rust API** and via TOML `outputs = [{type = "PDB", ...}]` on cascade and MD runs — see [docs/WORKFLOWS.md](docs/WORKFLOWS.md).
 
-### Force capping (Rust API)
+### Force capping
 
-Force capping limits maximum force magnitude during violent events (cascades, PKA impacts). It is **implemented** via `System::set_force_capping`, the `ForceCap` component, and `ForceProviderWithCap` for GPU paths — see [`examples/force_capping.rs`](examples/force_capping.rs) and [docs/FORCE_CAPPING_SUMMARY.md](docs/FORCE_CAPPING_SUMMARY.md).
+Force capping limits maximum force magnitude during violent events (cascades, PKA impacts). Enable it in TOML:
 
-**TOML/CLI configuration is not available yet** (planned for Dev 07). Until then, enable capping in Rust before running MD or cascade drivers.
+```toml
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"
+```
+
+See [`examples/water_md_force_cap.toml`](examples/water_md_force_cap.toml) and [docs/WORKFLOWS.md](docs/WORKFLOWS.md) (Tier 1). The Rust API remains available via `System::set_force_capping` — [`examples/force_capping.rs`](examples/force_capping.rs), [docs/FORCE_CAPPING_SUMMARY.md](docs/FORCE_CAPPING_SUMMARY.md).
+
+### Examples
+
+Three documented end-to-end workflows (TOML in, metrics/trajectories out) live in **[docs/WORKFLOWS.md](docs/WORKFLOWS.md)**:
+
+| Tier | Workflow | Command |
+|------|----------|---------|
+| 1 | Small molecule MD + force capping | `./target/release/gumol examples/water_md_force_cap.toml` |
+| 2 | Material cascade (PKA + damage) | `./target/release/gumol examples/cascade_argon.toml` |
+| 3 | PDB + radiation environment report | `./target/release/gumol examples/protein_radiation_report.toml` |
+
+Rust API examples: `cargo run --example force_capping --release`, `cargo run --example pdb_output --release`. Tutorials: `cargo run --manifest-path tutorials/potential/Cargo.toml --release`, `cargo run --manifest-path tutorials/radiation/Cargo.toml --release`.
 
 
 ### Validation and limitations
@@ -244,7 +262,7 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 - [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
 - [x] Radiation tracks, space environments, water radiolysis, radical kinetics
 - [x] Performance optimization and benchmarking — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-- [ ] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out)
+- [x] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out) — [docs/WORKFLOWS.md](docs/WORKFLOWS.md)
 
 ---
 

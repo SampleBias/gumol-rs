@@ -19,6 +19,7 @@ members = [
 	"gumol-input",
 	"gumol-gpu",
     "tutorials/potential",
+    "tutorials/radiation",
 ]
 
 [[bin]]

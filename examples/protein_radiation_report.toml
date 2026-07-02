@@ -1,0 +1,31 @@
+# Tier 3 — PDB input + radiation environment report + short MD (smoke: 100 steps)
+# Run from repo root:
+#   cargo build --release && ./target/release/gumol examples/protein_radiation_report.toml
+#
+# Uses the shared CI water box (27 f-SPC molecules) as a biomolecule-like PDB fixture.
+# Replace structure and force field for real protein studies; see docs/WORKFLOWS.md.
+
+[input]
+version = 1
+
+[[systems]]
+file = "../tests/data/md-water/small.pdb"
+potentials = "../tests/data/md-water/wolf.toml"
+velocities = {init = "300 K"}
+
+[[simulations]]
+nsteps = 100
+outputs = [
+    {type = "PDB", file = "protein_radiation_out.pdb", frequency = 50},
+]
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+
+[radiation]
+enabled = true
+environment = "mars_surface"
+sample_events = 4
+seed = 42
+cell_length = 28.0

@@ -1,0 +1,43 @@
+# Tier 2 — collision cascade on a small argon cluster (smoke: 50 cascade steps)
+# Run from repo root:
+#   cargo build --release && ./target/release/gumol examples/cascade_argon.toml
+#
+# Expected: cascade phase logs, cascade_argon_out.pdb trajectory, damage tally.
+# See docs/WORKFLOWS.md for validation notes.
+
+[input]
+version = 1
+
+[[systems]]
+cell = 20
+file = "data/argon_crystal.xyz"
+
+[systems.potentials.global]
+cutoff = "10 A"
+
+[systems.potentials.pairs]
+Ar-Ar = {type = "lj", sigma = "3.405 A", epsilon = "1.0 kJ/mol"}
+
+[[simulations]]
+nsteps = 0
+outputs = [
+    {type = "PDB", file = "cascade_argon_out.pdb", frequency = 5},
+]
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_atom_index = 0
+pka_energy = "200 eV"
+pka_direction = [1.0, 0.0, 0.0]
+max_cascade_steps = 50
+equilibration_steps = 0
+relaxation_steps = 10
+output_frequency = 10
+damage_threshold = 0.5
+particle = "Ar"
+
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"

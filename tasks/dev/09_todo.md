@@ -36,37 +36,37 @@ README roadmap: "Documentation & examples: generic protein + radiation workflows
 
 ### A. Workflow documentation
 
-- [ ] Create `docs/WORKFLOWS.md` with three tiers:
+- [x] Create `docs/WORKFLOWS.md` with three tiers:
   - **Tier 1:** Small molecule MD + force capping (TOML)
   - **Tier 2:** Cascade on crystalline/material system (TOML from Dev 07)
   - **Tier 3:** PDB protein + radiation report (limitations clearly stated)
-- [ ] Link each tier to `doc/VALIDATION.md` exploratory vs regression split
+- [x] Link each tier to `doc/VALIDATION.md` exploratory vs regression split
 
 ### B. Example: force capping MD
 
-- [ ] Add `examples/water_md_force_cap.toml` + README snippet
-- [ ] Uses `[force_capping]` from Dev 07
+- [x] Add `examples/water_md_force_cap.toml` + README snippet
+- [x] Uses `[force_capping]` from Dev 07
 
 ### C. Example: cascade from TOML
 
-- [ ] Add `examples/cascade_argon.toml` + small structure file
-- [ ] Document expected outputs (damage count, trajectory)
+- [x] Add `examples/cascade_argon.toml` + small structure file
+- [x] Document expected outputs (damage count, trajectory)
 
 ### D. Example: biomolecule + radiation report
 
-- [ ] Add `examples/protein_radiation_report.toml` using existing test PDB (e.g. `tests/data/md-water/small.pdb`)
-- [ ] Run `[radiation]` report block; document that cascade on proteins requires user force-field validation
-- [ ] Optional: PDB output with radiation REMARK metadata
+- [x] Add `examples/protein_radiation_report.toml` using existing test PDB (e.g. `tests/data/md-water/small.pdb`)
+- [x] Run `[radiation]` report block; document that cascade on proteins requires user force-field validation
+- [x] Optional: PDB output with radiation REMARK metadata
 
 ### E. Tutorial update
 
-- [ ] Update `tutorials/potential/` or add `tutorials/radiation/` stub pointing to examples
-- [ ] Ensure `cargo run --example ...` commands work from repo root
+- [x] Update `tutorials/potential/` or add `tutorials/radiation/` stub pointing to examples
+- [x] Ensure `cargo run --example ...` commands work from repo root
 
 ### F. README
 
-- [ ] Add "Examples" subsection with links to `docs/WORKFLOWS.md`
-- [ ] Check README roadmap item for biomolecule workflows
+- [x] Add "Examples" subsection with links to `docs/WORKFLOWS.md`
+- [x] Check README roadmap item for biomolecule workflows
 
 ---
 
@@ -83,3 +83,4 @@ README roadmap: "Documentation & examples: generic protein + radiation workflows
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Waiting on Dev 07 cascade TOML |
+| 2026-07-02 | Complete | WORKFLOWS.md, three TOML examples, radiation tutorial stub, README Examples |
