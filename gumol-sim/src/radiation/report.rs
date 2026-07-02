@@ -83,6 +83,41 @@ fn infer_cell_length(system: &System) -> Option<f64> {
     }
 }
 
+/// Build a stable, multi-line text summary of a radiation environment.
+///
+/// Intended for CLI logging (Dev 07): field order and labels are fixed so
+/// downstream tests can match against golden strings.
+pub fn format_environment_report(env: &SpaceRadiationEnvironment) -> String {
+    let mut lines = Vec::new();
+    lines.push(format!("environment: {}", env.name));
+    lines.push(format!("components: {}", env.num_components()));
+    for comp in &env.components {
+        lines.push(format!(
+            "  component: {} weight={:.4} flux={:.6e}",
+            comp.name,
+            comp.weight,
+            comp.spectrum.total_flux()
+        ));
+    }
+    lines.push(format!(
+        "dose_rate_gy_per_day: {:.6e}",
+        env.estimated_dose_rate_gy_per_day()
+    ));
+    lines.join("\n")
+}
+
+/// Stable text representation of [`RadiationTomlSettings`] for logging/tests.
+pub fn format_radiation_settings(settings: &RadiationTomlSettings) -> String {
+    format!(
+        "enabled={} environment={:?} sample_events={} seed={} cell_length={:?}",
+        settings.enabled,
+        settings.environment,
+        settings.sample_events,
+        settings.seed,
+        settings.cell_length_angstrom,
+    )
+}
+
 /// Log environment metadata and optionally sample [`super::track::RadiationTrack`]s through the box.
 ///
 /// Returns `Err` for invalid configuration (e.g. enabled without `environment`, or
@@ -98,7 +133,7 @@ pub fn run_radiation_report(
         "radiation.enabled = true requires 'environment' (e.g. mars_surface)".to_string()
     })?;
     let env = environment_from_preset(env_name)?;
-    info!("{}", env);
+    info!("{}", format_environment_report(&env));
 
     if settings.sample_events == 0 {
         info!("radiation.sample_events = 0 — skipping stochastic track samples");
@@ -151,6 +186,33 @@ pub fn run_radiation_report(
 mod tests {
     use super::*;
     use gumol_core::System;
+
+    #[test]
+    fn environment_report_format_stable() {
+        let env = environment_from_preset("mars_surface").unwrap();
+        let report = format_environment_report(&env);
+        assert!(report.starts_with("environment: Mars Surface"));
+        assert!(report.contains("components: 2"));
+        assert!(report.contains("dose_rate_gy_per_day:"));
+        // Golden substring check for CLI stability
+        assert!(report.contains("component: GCR protons (Mars)"));
+    }
+
+    #[test]
+    fn radiation_settings_format_stable() {
+        let settings = RadiationTomlSettings {
+            enabled: true,
+            environment: Some("deep_space_gcr".to_string()),
+            sample_events: 10,
+            seed: 123,
+            cell_length_angstrom: Some(50.0),
+        };
+        let s = format_radiation_settings(&settings);
+        assert_eq!(
+            s,
+            "enabled=true environment=Some(\"deep_space_gcr\") sample_events=10 seed=123 cell_length=Some(50.0)"
+        );
+    }
 
     #[test]
     fn preset_mars() {

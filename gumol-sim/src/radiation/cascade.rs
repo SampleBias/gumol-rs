@@ -12,6 +12,16 @@
 //! - Damage analysis
 //!
 //! This is the primary entry point for running radiation damage simulations.
+//!
+//! # Limitations
+//!
+//! This module provides an **exploratory** cascade workflow for materials
+//! research and method development. It is **not** dosimetry-certified and
+//! should not be used for clinical dose calculations or regulatory
+//! compliance without independent validation against experiment or
+//! established codes (e.g. SRIM, TRIM). Phase-transition thresholds and
+//! electronic-stopping parameters are heuristic defaults; users must tune
+//! them for their target material and energy regime.
 
 use gumol_core::System;
 use log::info;
@@ -84,6 +94,12 @@ pub struct CascadeConfig {
     /// relaxation: when the system temperature drops below this, the
     /// thermal spike is over.
     pub thermal_spike_temperature_k: f64,
+
+    /// Write trajectory/output files every N integration steps during the
+    /// ballistic, thermal-spike, and relaxation phases. A value of `1`
+    /// writes every step; larger values reduce I/O overhead on long runs
+    /// (the default `max_cascade_steps` is 100 000).
+    pub output_frequency: usize,
 }
 
 impl CascadeConfig {
@@ -104,6 +120,7 @@ impl CascadeConfig {
             relaxation_steps: 10_000,
             ballistic_ke_threshold_ev: 10.0,
             thermal_spike_temperature_k: 600.0,
+            output_frequency: 100,
         }
     }
 }
@@ -252,9 +269,13 @@ impl CascadeSimulation {
             let temperature = system.temperature();
             peak_temperature = peak_temperature.max(temperature);
 
-            // Write outputs
-            for output in &mut self.outputs {
-                output.write(system);
+            // Write outputs at the configured stride
+            if self.config.output_frequency > 0
+                && step % self.config.output_frequency == 0
+            {
+                for output in &mut self.outputs {
+                    output.write(system);
+                }
             }
 
             // Check phase transition based on max per-atom kinetic energy
@@ -299,14 +320,18 @@ impl CascadeSimulation {
             );
             relax_integrator.setup(system);
 
-            for _ in 0..self.config.relaxation_steps {
+            for step in 0..self.config.relaxation_steps {
                 relax_integrator.integrate(system);
                 system.step += 1;
                 system.update_neighbor_list();
                 relaxation_steps_done += 1;
 
-                for output in &mut self.outputs {
-                    output.write(system);
+                if self.config.output_frequency > 0
+                    && step % self.config.output_frequency == 0
+                {
+                    for output in &mut self.outputs {
+                        output.write(system);
+                    }
                 }
             }
         }
@@ -378,6 +403,43 @@ mod tests {
         assert_eq!(config.dt_max_ballistic, 1.0);
         assert_eq!(config.dt_min, 0.001);
         assert_eq!(config.max_cascade_steps, 100_000);
+        assert_eq!(config.output_frequency, 100);
+    }
+
+    #[test]
+    #[should_panic(expected = "PKA energy must be positive")]
+    fn cascade_rejects_zero_pka_energy() {
+        let _ = PKAInjection::new(0, 0.0, Vector3D::new(1.0, 0.0, 0.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "PKA atom index 0 out of range")]
+    fn cascade_empty_system_panics_on_pka() {
+        let mut system = System::new();
+        assert_eq!(system.size(), 0);
+
+        let pka = PKAInjection::new(0, 100.0, Vector3D::new(1.0, 0.0, 0.0));
+        let config = CascadeConfig::new(pka);
+        let mut cascade = CascadeSimulation::new(config);
+        let _ = cascade.run(&mut system);
+    }
+
+    #[test]
+    fn cascade_zero_ke_threshold_stays_ballistic() {
+        // With threshold 0 eV, max_ke < 0 is never true → remain in ballistic.
+        let pka = PKAInjection::new(0, 100.0, Vector3D::new(1.0, 0.0, 0.0));
+        let mut config = CascadeConfig::new(pka);
+        config.max_cascade_steps = 5;
+        config.equilibration_steps = 0;
+        config.relaxation_steps = 0;
+        config.ballistic_ke_threshold_ev = 0.0;
+
+        let mut system = test_system();
+        let mut cascade = CascadeSimulation::new(config);
+        let report = cascade.run(&mut system);
+
+        assert_eq!(report.ballistic_steps, 5);
+        assert_eq!(report.thermal_spike_steps, 0);
     }
 
     #[test]

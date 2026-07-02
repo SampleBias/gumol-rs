@@ -392,8 +392,11 @@ impl std::fmt::Display for SpaceRadiationEnvironment {
 
 /// Deep-space GCR environment (solar minimum, unshielded).
 ///
-/// Galactic cosmic ray fluxes at ~1 AU outside the magnetosphere during
-/// solar minimum conditions. Dose rate ≈ 0.5-1.0 mGy/day.
+/// **Schematic** representation of galactic cosmic ray fluxes at ~1 AU
+/// outside the magnetosphere during solar minimum. Component spectra follow
+/// power-law forms inspired by the Badhwar–O'Neill GCR model (Adv. Space
+/// Res. 1988) but are **not** tabulated BO'N fits — use for order-of-magnitude
+/// exploration only. Dose rate ≈ 0.5–1.0 mGy/day (Cucinotta et al., 2010).
 pub fn deep_space_gcr() -> SpaceRadiationEnvironment {
     let mut env = SpaceRadiationEnvironment::new("Deep Space GCR (solar min)");
 
@@ -447,8 +450,11 @@ pub fn deep_space_gcr() -> SpaceRadiationEnvironment {
 
 /// Low-Earth orbit trapped belt environment (ISS-like, ~400 km altitude).
 ///
-/// Dominated by trapped protons in the South Atlantic Anomaly and trapped
-/// electrons.  Dose rate ≈ 0.3-0.5 mGy/day inside ISS shielding.
+/// **Schematic** trapped proton and electron spectra for LEO missions.
+/// Tabulated flux shapes are loosely based on AP-8 / AE-8 belt models
+/// (Sawyer & Vette, 1976) but are not validated against current IGRF
+/// geomagnetic conditions. Dose rate ≈ 0.3–0.5 mGy/day inside ISS
+/// shielding (Cucinotta et al., 2005).
 pub fn leo_trapped() -> SpaceRadiationEnvironment {
     let mut env = SpaceRadiationEnvironment::new("LEO Trapped Belt (~400 km)");
 
@@ -481,8 +487,11 @@ pub fn leo_trapped() -> SpaceRadiationEnvironment {
 
 /// Solar maximum environment with enhanced SPE probability.
 ///
-/// Combines reduced GCR (solar modulation) with a large SPE component.
-/// Peak SPE dose rates can reach 10-100 mGy/hour during major events.
+/// **Schematic** combination of solar-modulated GCR (reduced flux) and a
+/// large solar particle event (SPE) proton component. SPE tabulation is a
+/// simplified Band-function shape inspired by ESP/PSYCHIC event statistics
+/// (Xapsos et al., 2013) — not a specific historical flare. Peak SPE dose
+/// rates can reach 10–100 mGy/hour during major events.
 pub fn solar_maximum() -> SpaceRadiationEnvironment {
     let mut env = SpaceRadiationEnvironment::new("Solar Maximum (with SPE)");
 
@@ -517,9 +526,10 @@ pub fn solar_maximum() -> SpaceRadiationEnvironment {
 
 /// Mars surface radiation environment.
 ///
-/// Reduced GCR flux (thin CO₂ atmosphere provides ~20 g/cm² shielding)
-/// plus secondary neutrons and gammas.  Dose rate ≈ 0.2-0.3 mGy/day
-/// as measured by MSL/RAD.
+/// **Literature-informed schematic** based on MSL/RAD measurements
+/// (Hassler et al., Science 2014): attenuated GCR protons through ~20 g/cm²
+/// CO₂ atmosphere plus secondary gamma from atmospheric interactions.
+/// Dose rate ≈ 0.24 mGy/day (MSL/RAD cruise+surface average).
 pub fn mars_surface() -> SpaceRadiationEnvironment {
     let mut env = SpaceRadiationEnvironment::new("Mars Surface");
 
@@ -716,6 +726,37 @@ mod tests {
         let s = format!("{}", env);
         assert!(s.contains("Deep Space"));
         assert!(s.contains("GCR protons"));
+    }
+
+    #[test]
+    fn all_presets_sample_positive_flux_and_energy() {
+        let presets: [(&str, SpaceRadiationEnvironment); 4] = [
+            ("gcr", deep_space_gcr()),
+            ("leo", leo_trapped()),
+            ("spe", solar_maximum()),
+            ("mars", mars_surface()),
+        ];
+
+        for (name, env) in &presets {
+            assert!(env.num_components() > 0, "{name}: no components");
+            for comp in &env.components {
+                let flux = comp.spectrum.total_flux();
+                assert!(flux > 0.0, "{name}/{}: flux={flux}", comp.name);
+            }
+
+            for i in 0..20 {
+                let u_c = (i as f64 + 0.5) / 20.0;
+                let u_e = (i as f64 * 0.37 + 0.1) % 1.0;
+                let particle = env
+                    .sample_event(u_c, u_e)
+                    .unwrap_or_else(|| panic!("{name}: sample_event returned None"));
+                assert!(
+                    particle.energy_mev() > 0.0,
+                    "{name}: sampled energy={}",
+                    particle.energy_mev()
+                );
+            }
+        }
     }
 
     #[test]

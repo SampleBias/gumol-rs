@@ -48,7 +48,10 @@ pub use self::environment::{
 };
 
 mod report;
-pub use self::report::{environment_from_preset, run_radiation_report, RadiationTomlSettings};
+pub use self::report::{
+    environment_from_preset, format_environment_report, format_radiation_settings,
+    run_radiation_report, RadiationTomlSettings,
+};
 
 pub mod radicals;
 pub use self::radicals::{

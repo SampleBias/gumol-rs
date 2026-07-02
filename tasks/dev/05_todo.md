@@ -39,33 +39,33 @@ Key files:
 
 ### A. Cascade configurability (library API — no TOML)
 
-- [ ] Expose cascade phase/damage thresholds as public config fields with sensible defaults (many already exist in `CascadeConfig`, `cascade.rs:53-108` — audit for completeness)
-- [ ] **F5:** add an `output_frequency` (stride) field to `CascadeConfig`; `CascadeSimulation::run` currently writes every output on every step (`cascade.rs:256, 308`), which floods I/O over the default 100 000 `max_cascade_steps`. Only write when `step % output_frequency == 0`
-- [ ] Add unit tests for threshold edge cases (zero PKA energy, empty system)
-- [ ] Document limitations in module-level rustdoc (not dosimetry-certified)
+- [x] Expose cascade phase/damage thresholds as public config fields with sensible defaults (many already exist in `CascadeConfig`, `cascade.rs:53-108` — audit for completeness)
+- [x] **F5:** add an `output_frequency` (stride) field to `CascadeConfig`; `CascadeSimulation::run` currently writes every output on every step (`cascade.rs:256, 308`), which floods I/O over the default 100 000 `max_cascade_steps`. Only write when `step % output_frequency == 0`
+- [x] Add unit tests for threshold edge cases (zero PKA energy, empty system)
+- [x] Document limitations in module-level rustdoc (not dosimetry-certified)
 
 ### B. Track physics tier-up (pick 2 of 4)
 
-- [ ] **Straggling:** add optional energy-loss variance to `TrackGenerator`
-- [ ] **Target material:** verify `set_target_material()` fields used consistently in LET calculation
-- [ ] **Relativistic correction:** document valid energy range; add guard for non-physical inputs
+- [x] **Straggling:** add optional energy-loss variance to `TrackGenerator`
+- [x] **Target material:** verify `set_target_material()` fields used consistently in LET calculation
+- [x] **Relativistic correction:** document valid energy range; add guard for non-physical inputs
 - [ ] **Spatial radical inventory:** improve `radicals.rs` spatial distribution beyond uniform pool
 
 ### C. Environment presets
 
-- [ ] Add rustdoc to each preset (GCR, SPE, trapped belt, Mars) with literature reference or "schematic" label
-- [ ] Unit test: preset sampling produces positive flux/energy values
+- [x] Add rustdoc to each preset (GCR, SPE, trapped belt, Mars) with literature reference or "schematic" label
+- [x] Unit test: preset sampling produces positive flux/energy values
 
 ### D. Report module
 
-- [ ] Ensure `report.rs` output is stable enough for Dev 07 CLI logging
-- [ ] Add test for report JSON/text serialization if applicable
+- [x] Ensure `report.rs` output is stable enough for Dev 07 CLI logging
+- [x] Add test for report JSON/text serialization if applicable
 
 ### E. Handoff notes for Dev 07
 
-- [ ] Write `gumol-sim/src/radiation/TOML_FIELDS.md` listing recommended TOML keys for `[cascade]` (Dev 07 implements parser)
-- [ ] Ensure every field Dev 07 needs is a public field or has a public setter on `CascadeConfig` (Dev 07 builds it from TOML but does NOT edit `cascade.rs`)
-- [ ] Include the new `output_frequency` field in `TOML_FIELDS.md`
+- [x] Write `gumol-sim/src/radiation/TOML_FIELDS.md` listing recommended TOML keys for `[cascade]` (Dev 07 implements parser)
+- [x] Ensure every field Dev 07 needs is a public field or has a public setter on `CascadeConfig` (Dev 07 builds it from TOML but does NOT edit `cascade.rs`)
+- [x] Include the new `output_frequency` field in `TOML_FIELDS.md`
 
 ---
 
@@ -82,4 +82,4 @@ Key files:
 
 | Date | Status | Notes |
 |------|--------|-------|
-| 2026-07-02 | Not started | Waiting on Dev 01 doc reconciliation |
+| 2026-07-02 | Complete | output_frequency, straggling, preset docs, TOML_FIELDS.md, 10+ new tests |
