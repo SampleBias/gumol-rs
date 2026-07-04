@@ -1,0 +1,270 @@
+# Gumol guide
+
+Workflows, contributor onboarding, and performance baselines for Gumol-rs.
+
+**Validation split:** see [doc/VALIDATION.md](../doc/VALIDATION.md) for regression-tested vs exploratory behavior.
+
+---
+
+## End-to-end workflows
+
+Three **TOML-driven** workflows from structure file to metrics. Start with Tier 1 and move up when your force field and validation goals are clear.
+
+| Tier | System | Input | Primary output |
+|------|--------|-------|----------------|
+| 1 | Small molecule (water) | `examples/water_md_force_cap.toml` | Stable NVE/NVT MD with force capping |
+| 2 | Crystalline / material (argon cluster) | `examples/cascade_argon.toml` | PKA cascade, damage tally, optional PDB trajectory |
+| 3 | Biomolecule-like PDB + radiation report | `examples/protein_radiation_report.toml` | Environment/track report + short MD |
+
+### Prerequisites
+
+```bash
+cargo build --release
+# optional GPU:
+cargo build --release --features gpu
+```
+
+Commands below use `./target/release/gumol` unless the binary is on your `PATH`.
+
+### Tier 1 — Small molecule MD with force capping
+
+**Goal:** Short MD on flexible water with Wolf electrostatics and TOML force capping.
+
+**Validation:** Water Wolf + NVE drift are regression-tested (`tests/md-water.rs`). Force capping TOML is covered by `cargo test -p gumol-input`; this example is an exploratory smoke run (≤100 steps).
+
+**Files:** `examples/water_md_force_cap.toml`, `examples/data/water_small.pdb`, `examples/data/water_wolf.toml`
+
+```bash
+./target/release/gumol examples/water_md_force_cap.toml
+```
+
+```toml
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"
+```
+
+### Tier 2 — Collision cascade on a material system
+
+**Goal:** PKA injection into an argon cluster via the `Cascade` propagator.
+
+**Validation:** Regression-tested (`tests/cascade-smoke.rs`, `cargo test -p gumol-input`). Damage counts are exploratory unless validated for your material.
+
+**Files:** `examples/cascade_argon.toml`, `examples/data/argon_crystal.xyz`, `cascade.toml` (CO₂ variant)
+
+```bash
+./target/release/gumol examples/cascade_argon.toml
+./target/release/gumol --gpu examples/cascade_argon.toml   # optional
+```
+
+```toml
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_atom_index = 0
+pka_energy = "200 eV"
+pka_direction = [1.0, 0.0, 0.0]
+max_cascade_steps = 50
+damage_threshold = 0.5
+
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"
+```
+
+### Tier 3 — PDB + radiation environment report
+
+**Goal:** Load a PDB box, print a Mars-surface-style radiation report, run short MD.
+
+**Limitations:** Bundled structure is water (not a folded protein). Radiation presets are exploratory schematics, not mission dosimetry. `[radiation]` is a pre-MD report, not full cascade coupling.
+
+**Validation:** `[radiation]` parsing and report are regression-tested (`tests/radiation-smoke.rs`).
+
+**Files:** `examples/protein_radiation_report.toml`, `tests/data/md-water/small.pdb`, `tests/data/md-water/wolf.toml`
+
+```bash
+./target/release/gumol examples/protein_radiation_report.toml
+```
+
+```toml
+[radiation]
+enabled = true
+environment = "mars_surface"
+sample_events = 4
+seed = 42
+cell_length = 28.0
+```
+
+Other presets: `deep_space_gcr`, `leo_trapped`, `solar_maximum`.
+
+### Rust API examples
+
+| Example | Command |
+|---------|---------|
+| Force capping | `cargo run --example force_capping --release` |
+| PDB output + radiation metadata | `cargo run --example pdb_output --release` |
+| Custom potential | `cargo run --manifest-path tutorials/potential/Cargo.toml --release` |
+| Radiation pointer | `cargo run --manifest-path tutorials/radiation/Cargo.toml --release` |
+
+### Workflow checklist
+
+1. Exit code `0`
+2. Log shows simulation start/end
+3. Configured output files exist
+4. For cascades, damage tally is printed
+
+CI-parity locally:
+
+```bash
+cargo test -p gumol-input
+cargo test -p gumol --tests cascade-smoke radiation-smoke --release
+```
+
+---
+
+## Contributor guide
+
+### Workspace crates
+
+| Crate | Path | Role |
+|-------|------|------|
+| `gumol-core` | `gumol-core/` | Types, `System`, energies, forces, neighbor lists, Ewald/Wolf |
+| `gumol-sim` | `gumol-sim/` | MD/MC/min, thermostats, output, **radiation** |
+| `gumol-input` | `gumol-input/` | TOML parsing and simulation dispatch |
+| `gumol-gpu` | `gumol-gpu/` | CUDA pair-force kernels (`gpu` feature) |
+| `gumol` | `src/` | CLI (`gumol simulation.toml`, `--gpu`) |
+
+Key integration points:
+
+- **Electrostatics:** `gumol-core/src/energy/global/{ewald,wolf}.rs`
+- **Neighbor lists:** `gumol-core/src/sys/neighbor.rs`
+- **Force capping:** `gumol-core/src/force_cap/` and `[force_capping]` TOML
+- **PDB output:** `gumol-sim/src/output/pdb.rs`
+- **Radiation / cascade TOML:** `gumol-sim/src/radiation/`, `gumol-sim/src/radiation/TOML_FIELDS.md`
+
+### Build and test
+
+```bash
+cargo build --release
+cargo test -p gumol-core --lib
+cargo test -p gumol-gpu --lib
+cargo test -p gumol-sim --lib
+cargo test -p gumol-input
+cargo test -p gumol --tests --release
+cargo clippy --workspace --lib --bins
+cargo +nightly fmt --check
+```
+
+Optional GPU agreement (skips without CUDA):
+
+```bash
+cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+```
+
+Full PR checklist: [Contributing.md](../Contributing.md).
+
+### Branch naming
+
+```text
+dev/NN-short-description
+```
+
+Examples: `dev/03-ewald-neighbor-list`, `dev/07-cascade-toml`. See [tasks/PRD.md](../tasks/PRD.md) for v0.2.0 history.
+
+### Thermostat status
+
+The `BerendsenThermostat` rustdoc still says CSVR is unimplemented — **stale**.
+
+| Thermostat | Status | TOML `type` |
+|------------|--------|-------------|
+| Berendsen | Implemented | `"Berendsen"` |
+| Rescale | Implemented | `"Rescale"` |
+| CSVR | Implemented | `"CSVR"` |
+| Nosé–Hoover | Not implemented | — |
+
+### Further reading
+
+| Document | Purpose |
+|----------|---------|
+| [ROADMAP.md](./ROADMAP.md) | Open electrostatics / GPU / radiation work |
+| [tasks/PRD.md](../tasks/PRD.md) | v0.2.0 goals and acceptance |
+| [doc/VALIDATION.md](../doc/VALIDATION.md) | CI regression scope |
+| [gumol-gpu/README.md](../gumol-gpu/README.md) | GPU scope and profiles |
+
+---
+
+## Performance benchmarks
+
+Criterion benches live under `benches/`. Run in **release** on a quiet machine.
+
+### Hardware baseline (2026-07-02)
+
+| Component | Value |
+|-----------|-------|
+| CPU | Intel Core i7-6700 @ 3.40 GHz (4 cores / 8 threads) |
+| RAM | 16 GiB |
+| GPU | NVIDIA GeForce GTX 1050 Ti (4 GiB) — optional |
+| OS | Linux 7.0.9-arch2-1 |
+| Rust | 1.93.1 (stable) |
+
+Re-run on the same hardware should agree within **±10%**.
+
+### Commands
+
+```bash
+cargo bench
+cargo bench --bench argon
+cargo bench --bench water
+cargo bench --bench nacl
+cargo bench --bench propane
+cargo bench --bench scaling
+cargo bench --features gpu --bench gpu_lj
+```
+
+Filter one case: `cargo bench --bench scaling -- scaling::lj::force/neighbor_list/5000`
+
+HTML reports: `target/criterion/`.
+
+### Baseline medians
+
+**Argon (300 atoms, LJ):** energy 368 µs, force 427 µs, atomic virial 510 µs.
+
+**Water (100 mol, Ewald α=8 Å):** ewald force 711 µs; wolf force 159 µs.
+
+**NaCl (216 atoms):** ewald force 649 µs; wolf force 119 µs.
+
+**Propane (bonded + LJ):** force 402 µs.
+
+### Scaling (`benches/scaling.rs`, N = 500–10000)
+
+**LJ forces — naive vs neighbor list:**
+
+| N | naive | NL | speedup |
+|---|-------|-----|---------|
+| 500 | 897 µs | 239 µs | 3.8× |
+| 2000 | 12.4 ms | 1.52 ms | 8.1× |
+| 5000 | 73.2 ms | 3.04 ms | 24× |
+| 10000 | 294 ms | 6.30 ms | 47× |
+
+**Ewald real-space — direct vs NL (rc=8 Å):**
+
+| N | direct | NL | speedup |
+|---|--------|-----|---------|
+| 500 | 964 µs | 1.90 ms | direct wins |
+| 2000 | 15.0 ms | 6.82 ms | 2.2× |
+| 5000 | 69.1 ms | 12.5 ms | 5.5× |
+| 10000 | 268 ms | 28.0 ms | 9.6× |
+
+**Wolf forces — direct vs cell list (rc=9 Å):** crossover near N=2000; 7.4× at 10000.
+
+### CI and releases
+
+Benchmarks are **not** in CI. Before a performance release:
+
+1. Run `cargo bench` on dedicated hardware; note CPU/Rust version if numbers shift.
+2. Investigate regressions >10% on same hardware.
+3. Re-run `cargo bench --bench scaling` after NL/Ewald/Wolf changes and update tables above.
+4. Confirm `cargo test --workspace` passes.
+
+Criterion settings: argon/water/nacl/propane — 100 samples / 5 s; scaling — 20 / 3 s; gpu_lj — 15 samples.

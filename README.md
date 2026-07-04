@@ -209,7 +209,7 @@ pdb.set_damaged_atoms(&[42, 43]);
 pdb.write(&system)?;
 ```
 
-PDB output is available through the **Rust API** and via TOML `outputs = [{type = "PDB", ...}]` on cascade and MD runs — see [docs/WORKFLOWS.md](docs/WORKFLOWS.md).
+PDB output is available through the **Rust API** and via TOML `outputs = [{type = "PDB", ...}]` on cascade and MD runs — see [docs/GUIDE.md](docs/GUIDE.md#end-to-end-workflows).
 
 ### Force capping
 
@@ -221,11 +221,11 @@ enabled = true
 max_force = "500 kJ/mol/nm"
 ```
 
-See [`examples/water_md_force_cap.toml`](examples/water_md_force_cap.toml) and [docs/WORKFLOWS.md](docs/WORKFLOWS.md) (Tier 1). The Rust API remains available via `System::set_force_capping` — [`examples/force_capping.rs`](examples/force_capping.rs), [docs/FORCE_CAPPING_SUMMARY.md](docs/FORCE_CAPPING_SUMMARY.md).
+See [`examples/water_md_force_cap.toml`](examples/water_md_force_cap.toml) and [docs/GUIDE.md](docs/GUIDE.md#tier-1--small-molecule-md-with-force-capping) (Tier 1). The Rust API remains available via `System::set_force_capping` — [`examples/force_capping.rs`](examples/force_capping.rs).
 
 ### Examples
 
-Three documented end-to-end workflows (TOML in, metrics/trajectories out) live in **[docs/WORKFLOWS.md](docs/WORKFLOWS.md)**:
+Three documented end-to-end workflows (TOML in, metrics/trajectories out) live in **[docs/GUIDE.md](docs/GUIDE.md#end-to-end-workflows)**:
 
 | Tier | Workflow | Command |
 |------|----------|---------|
@@ -246,7 +246,7 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 
 **Version**: 0.1.0 — **Radiation-environment MD engine**; v0.2.0 focuses on integration, validation, and user workflows ([tasks/PRD.md](tasks/PRD.md)).
 
-**Numerics**: SIGFPE hardening merged; CI integration tests pass — [docs/SIGFPE_FIX.md](docs/SIGFPE_FIX.md), [docs/COMPLETION_REPORT.md](docs/COMPLETION_REPORT.md)
+**Numerics**: SIGFPE hardening merged; CI integration tests pass — see [doc/VALIDATION.md](doc/VALIDATION.md).
 
 ### Roadmap
 
@@ -261,14 +261,14 @@ See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested**
 - [x] PDB trajectory output module (`PDBOutput`)
 - [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
 - [x] Radiation tracks, space environments, water radiolysis, radical kinetics
-- [x] Performance optimization and benchmarking — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-- [x] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out) — [docs/WORKFLOWS.md](docs/WORKFLOWS.md)
+- [x] Performance optimization and benchmarking — see [docs/GUIDE.md](docs/GUIDE.md#performance-benchmarks)
+- [x] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out) — [docs/GUIDE.md](docs/GUIDE.md#end-to-end-workflows)
 
 ---
 
 ## Contributing
 
-Contributions welcome. Start with [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) (crate map, phase plan, branch naming). High-value directions:
+Contributions welcome. Start with [docs/GUIDE.md](docs/GUIDE.md#contributor-guide) (crate map, build/test, branch naming). High-value directions:
 
 - **Validation** — Cascades vs literature; GPU vs CPU agreement; track/LET sanity checks.
 - **Radiation + biomolecule examples** — Well-parameterized PDB workflows, documented limitations.
@@ -283,7 +283,9 @@ Open an issue before large architectural changes.
 
 - Site: https://samplebias.github.io/gumol-rs  
 - User manual, input reference, API docs
-- Developer onboarding: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md)
+- [docs/README.md](docs/README.md) — documentation index
+- [docs/GUIDE.md](docs/GUIDE.md) — workflows, contributor guide, benchmarks
+- [docs/ROADMAP.md](docs/ROADMAP.md) — post-v0.2.0 work
 - Product requirements: [tasks/PRD.md](tasks/PRD.md)
 
 ---

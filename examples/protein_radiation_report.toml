@@ -3,7 +3,7 @@
 #   cargo build --release && ./target/release/gumol examples/protein_radiation_report.toml
 #
 # Uses the shared CI water box (27 f-SPC molecules) as a biomolecule-like PDB fixture.
-# Replace structure and force field for real protein studies; see docs/WORKFLOWS.md.
+# Replace structure and force field for real protein studies; see docs/GUIDE.md.
 
 [input]
 version = 1

@@ -3,7 +3,7 @@
 #   cargo build --release && ./target/release/gumol examples/cascade_argon.toml
 #
 # Expected: cascade phase logs, cascade_argon_out.pdb trajectory, damage tally.
-# See docs/WORKFLOWS.md for validation notes.
+# See docs/GUIDE.md for validation notes.
 
 [input]
 version = 1

@@ -1,4 +1,4 @@
-//! Radiation workflow tutorial stub — points to TOML examples and docs/WORKFLOWS.md.
+//! Radiation workflow tutorial stub — points to TOML examples and docs/GUIDE.md.
 //!
 //! Run from repo root:
 //! ```text
@@ -18,7 +18,7 @@ use gumol::sim::radiation::run_radiation_report;
 
 fn main() {
     println!("Gumol radiation workflow tutorial\n");
-    println!("Full guide: docs/WORKFLOWS.md\n");
+    println!("Full guide: docs/GUIDE.md\n");
     println!("TOML examples (run with ./target/release/gumol <file>):");
     println!("  Tier 1 — MD + force capping:  examples/water_md_force_cap.toml");
     println!("  Tier 2 — Material cascade:    examples/cascade_argon.toml");

@@ -121,10 +121,10 @@ These come from reading the actual hot paths, not the planning docs. They are th
 | **03** | Core performance (electrostatics + force loop) | 2 | **01** (spec clarity) | `gumol-core/src/sys/compute.rs`, `gumol-core/src/sys/neighbor.rs`, `gumol-core/src/sys/energy.rs`, `gumol-core/src/energy/global/ewald.rs`, new `gumol-core` tests |
 | **04** | GPU enhancements | 2 | **01** | `gumol-gpu/**` |
 | **05** | Radiation physics | 2 | **01** | `gumol-sim/src/radiation/**` |
-| **06** | Benchmarks & perf | 3 | **03** (Ewald baseline) | `benches/**`, `docs/BENCHMARKS.md` |
+| **06** | Benchmarks & perf | 3 | **03** (Ewald baseline) | `benches/**`, `docs/GUIDE.md` (benchmarks section) |
 | **07** | Cascade TOML/CLI | 4 | **02** | `gumol-input` (cascade schema only), `src/main.rs`, `src/input.rs`, `gumol-sim` (cascade wiring only) |
 | **08** | QA & integration tests | 5 | **07** (cascade CLI) | `tests/**`, `gumol-input/tests/**` (fixtures only, not harness — **02** owns harness) |
-| **09** | Examples & workflows | 5 | **07** | `examples/**`, `tutorials/**`, `docs/WORKFLOWS.md` |
+| **09** | Examples & workflows | 5 | **07** | `examples/**`, `tutorials/**`, `docs/GUIDE.md` |
 
 ---
 
@@ -169,10 +169,7 @@ flowchart LR
 1. **Do not edit files outside your ownership column** without PM approval.
 2. **Do not modify `.github/workflows/ci.yml`** except **02** (input tests job) and **06** (optional benchmark job). Coordinate via PR comments.
 3. **`README.md`**: **01** owns documentation sections; **09** may add a "Examples" subsection only after **07** lands.
-4. **`tasks/todo.md`**: **01** owns reconciliation; other devs update only their `tasks/dev/NN_todo.md`.
-5. **Progress updates**: Each dev checks off tasks in their file and adds dated notes under `## Progress log`.
-6. **Branch naming**: `dev/NN-short-description` (e.g. `dev/03-ewald-neighbor-list`).
-7. **Merge order**: Phase number ascending; within a phase, any order.
+4. **Progress tracking:** v0.2.0 agent task files (`tasks/dev/NN_todo.md`) were archived after completion; use this PRD and [docs/ROADMAP.md](../docs/ROADMAP.md) for ongoing work.
 
 ---
 
@@ -187,8 +184,8 @@ flowchart LR
 - [x] `[cascade]` TOML example runs via CLI (F6 architecture decision: option (a) `CascadePropagator`)
 - [x] GPU profile selectable via `[gpu] profile` (F7)
 - [x] Cascade output stride honored (F5)
-- [x] At least one biomolecule + radiation example documented (Dev 09, `docs/WORKFLOWS.md` Tier 3)
-- [x] `docs/BENCHMARKS.md` with reproducible commands, hardware, and before/after numbers for F1/F2 (±10% on same hardware)
+- [x] At least one biomolecule + radiation example documented (Dev 09, `docs/GUIDE.md` Tier 3)
+- [x] Benchmark baselines documented in `docs/GUIDE.md` with reproducible commands and F1/F2 numbers (±10% on same hardware)
 - [x] No stale "not implemented" claims in primary docs for shipped features
 
 **Remaining (post-v0.2.0, non-blocking):** PME/FFT electrostatics (Tier B2), Ewald orthorhombic k-vector fast path (F4), GPU 1–4 exclusion/force-capping kernel parity (Tier A4), Nosé–Hoover thermostat, spatial radical inventory (Dev 05 Tier C4).
@@ -200,28 +197,12 @@ flowchart LR
 | Document | Purpose |
 |----------|---------|
 | [doc/VALIDATION.md](../doc/VALIDATION.md) | Regression vs exploratory split |
-| [docs/HANDOFF_WOLF_ACCURACY.md](../docs/HANDOFF_WOLF_ACCURACY.md) | Electrostatics & radiation tier roadmap |
-| [tasks/todo.md](./todo.md) | Legacy task tracker (to be reconciled by **01**) |
+| [docs/GUIDE.md](../docs/GUIDE.md) | Workflows, contributor guide, benchmarks |
+| [docs/ROADMAP.md](../docs/ROADMAP.md) | Post-v0.2.0 electrostatics & radiation work |
 | [Contributing.md](../Contributing.md) | Build & test commands |
 
 ---
 
-## 11. Developer task files
+## 11. Developer task files (archived)
 
-Each agent works from their assigned file:
-
-| File | Agent |
-|------|-------|
-| [tasks/dev/01_todo.md](./dev/01_todo.md) | Docs & spec hygiene |
-| [tasks/dev/02_todo.md](./dev/02_todo.md) | Input layer |
-| [tasks/dev/03_todo.md](./dev/03_todo.md) | Ewald performance |
-| [tasks/dev/04_todo.md](./dev/04_todo.md) | GPU enhancements |
-| [tasks/dev/05_todo.md](./dev/05_todo.md) | Radiation physics |
-| [tasks/dev/06_todo.md](./dev/06_todo.md) | Benchmarks |
-| [tasks/dev/07_todo.md](./dev/07_todo.md) | Cascade TOML/CLI |
-| [tasks/dev/08_todo.md](./dev/08_todo.md) | QA & integration tests |
-| [tasks/dev/09_todo.md](./dev/09_todo.md) | Examples & workflows |
-
----
-
-*PM note: Push each `NN_todo.md` to the repo before assigning that agent. Do not start Phase 2 agents until **01** marks Phase 1 doc reconciliation complete.*
+v0.2.0 agent task files under `tasks/dev/` were completed and removed. This PRD records goals, ownership, and acceptance criteria for that release.
