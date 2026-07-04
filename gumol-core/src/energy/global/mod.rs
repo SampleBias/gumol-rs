@@ -208,3 +208,8 @@ pub use self::wolf::Wolf;
 
 mod ewald;
 pub use self::ewald::{Ewald, SharedEwald};
+
+#[cfg(feature = "pme")]
+mod pme;
+#[cfg(feature = "pme")]
+pub use self::pme::{Pme, SharedPme};

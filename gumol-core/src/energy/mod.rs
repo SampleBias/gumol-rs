@@ -296,6 +296,8 @@ pub use self::restrictions::{BondPath, PairRestriction, RestrictionInfo};
 mod global;
 pub use self::global::{CoulombicPotential, GlobalCache, GlobalPotential};
 pub use self::global::{Ewald, SharedEwald, Wolf};
+#[cfg(feature = "pme")]
+pub use self::global::{Pme, SharedPme};
 
 mod pairs;
 pub use self::pairs::PairInteraction;

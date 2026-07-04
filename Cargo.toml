@@ -37,6 +37,7 @@ bench = false
 [features]
 default = []
 gpu = ["gumol-gpu"]
+pme = ["gumol-core/pme"]
 
 [dependencies]
 gumol-core = {path = "gumol-core"}

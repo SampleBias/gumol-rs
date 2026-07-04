@@ -474,7 +474,7 @@ impl Ewald {
     }
 
     /// Real space contribution to the energy
-    fn real_space_energy(&self, configuration: &Configuration) -> f64 {
+    pub(crate) fn real_space_energy(&self, configuration: &Configuration) -> f64 {
         if self.uses_neighbor_list(configuration) {
             self.real_space_energy_neighbor_list(configuration)
         } else {
@@ -547,7 +547,7 @@ impl Ewald {
     }
 
     /// Real space contribution to the forces
-    fn real_space_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+    pub(crate) fn real_space_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
         if self.uses_neighbor_list(configuration) {
             self.real_space_forces_neighbor_list(configuration, forces);
         } else {
@@ -646,7 +646,7 @@ impl Ewald {
     }
 
     /// Real space contribution to the atomic virial
-    fn real_space_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+    pub(crate) fn real_space_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
         if self.uses_neighbor_list(configuration) {
             self.real_space_atomic_virial_neighbor_list(configuration)
         } else {
@@ -723,7 +723,7 @@ impl Ewald {
     }
 
     /// Real space contribution to the molecular virial
-    fn real_space_molecular_virial(&self, configuration: &Configuration) -> Matrix3 {
+    pub(crate) fn real_space_molecular_virial(&self, configuration: &Configuration) -> Matrix3 {
         let charges = configuration.particles().charge;
         let virial = configuration.molecules().enumerate().par_bridge().map(|(i, molecule_i)| {
             let mut local_virial = Matrix3::zero();
@@ -762,7 +762,7 @@ impl Ewald {
         return virial.sum();
     }
 
-    fn real_space_move_molecule_cost(
+    pub(crate) fn real_space_move_molecule_cost(
         &self,
         configuration: &Configuration,
         molecule_id: usize,
@@ -811,7 +811,7 @@ impl Ewald {
 /// Self-interaction correction
 impl Ewald {
     /// Self-interaction contribution to the energy
-    fn self_energy(&self, configuration: &Configuration) -> f64 {
+    pub(crate) fn self_energy(&self, configuration: &Configuration) -> f64 {
         let q2 = configuration.particles().charge.iter().map(|q| q * q).sum::<f64>();
         return -self.alpha / f64::sqrt(PI) * q2 / FOUR_PI_EPSILON_0;
     }
