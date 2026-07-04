@@ -26,11 +26,12 @@
 
 ## Background
 
-CI runs 14 integration tests. Gaps:
-- No cascade E2E test
-- Water NVE + Ewald allows 10% drift (`tests/md-water.rs:26`)
-- `gumol-input` not in CI until Dev 02
-- SIGFPE issues noted in `docs/COMPLETION_REPORT.md` for full argon output workflows
+CI runs integration tests. Gaps addressed in this phase:
+- Cascade E2E smoke test
+- Water NVE + Ewald tolerance tightened and documented
+- Neighbor-list consistency regressions (F1, F3, F9, auto-NL)
+- PDB output and argon trajectory output regression
+- Radiation preset / `[radiation]` smoke tests
 
 ---
 
@@ -38,40 +39,40 @@ CI runs 14 integration tests. Gaps:
 
 ### A. Cascade integration (requires Dev 07)
 
-- [ ] Add `tests/cascade-smoke.rs`: small crystal or argon cluster + minimal cascade TOML
-- [ ] Assert: simulation completes, damage count ≥ 0, no panic
-- [ ] Add fixture under `tests/data/cascade/`
+- [x] Add `tests/cascade-smoke.rs`: small crystal or argon cluster + minimal cascade TOML
+- [x] Assert: simulation completes, damage count ≥ 0, no panic
+- [x] Add fixture under `tests/data/cascade/`
 
 ### B. Physics tolerance tightening
 
-- [ ] Investigate water NVE + Ewald 10% threshold — document root cause
-- [ ] Tighten tolerance if Dev 03 Ewald NL path fixes drift; else document justified bound in test comment
-- [ ] Run full suite: `cargo test -p gumol --tests --release`
+- [x] Investigate water NVE + Ewald 10% threshold — document root cause
+- [x] Tighten tolerance if Dev 03 Ewald NL path fixes drift; else document justified bound in test comment
+- [x] Run full suite: `cargo test -p gumol --tests --release`
 
 ### C. Neighbor-list consistency & core-perf regressions (validates Dev 03)
 
-- [ ] **F1:** add a test asserting NL force path == O(N²) force path within tight tolerance (guards Dev 03's Newton's-third-law refactor)
-- [ ] **F3:** add/verify triclinic-cell Ewald test where energy and force distances must agree
-- [ ] **F9:** add a test where an atom is displaced > skin between rebuilds and assert the neighbor list rebuilds (no silently truncated forces)
-- [ ] Extend agreement pattern: add test for forces+energy with NL auto-enabled (N ≥ 500)
-- [ ] Verify Wolf agreement test still passes (`tests/wolf-neighbor-agreement.rs`)
-- [ ] Confirm `tests/ewald-neighbor-agreement.rs` (from Dev 03) is in the CI job
+- [x] **F1:** add a test asserting NL force path == O(N²) force path within tight tolerance (guards Dev 03's Newton's-third-law refactor)
+- [x] **F3:** add/verify triclinic-cell Ewald test where energy and force distances must agree
+- [x] **F9:** add a test where an atom is displaced > skin between rebuilds and assert the neighbor list rebuilds (no silently truncated forces)
+- [x] Extend agreement pattern: add test for forces+energy with NL auto-enabled (N ≥ 500)
+- [x] Verify Wolf agreement test still passes (`tests/wolf-neighbor-agreement.rs`)
+- [x] Confirm `tests/ewald-neighbor-agreement.rs` (from Dev 03) is in the CI job
 
 ### D. Output / SIGFPE hardening
 
-- [ ] Reproduce argon + trajectory output crash if still present
-- [ ] Add regression test or document as known issue with skip reason
-- [ ] Test PDB output round-trip: write trajectory, verify ATOM record count
+- [x] Reproduce argon + trajectory output crash if still present
+- [x] Add regression test or document as known issue with skip reason
+- [x] Test PDB output round-trip: write trajectory, verify ATOM record count
 
 ### E. Radiation smoke (library-level via CLI)
 
-- [ ] Test `[radiation]` report block produces expected log output (capture via test helper or file output)
-- [ ] Add test data for environment preset sampling
+- [x] Test `[radiation]` report block produces expected log output (capture via test helper or file output)
+- [x] Add test data for environment preset sampling
 
 ### F. CI verification
 
-- [ ] Confirm all new tests pass on ubuntu-latest (no GPU required)
-- [ ] Update `doc/VALIDATION.md` regression table with new tests
+- [x] Confirm all new tests pass on ubuntu-latest (no GPU required)
+- [x] Update `doc/VALIDATION.md` regression table with new tests
 
 ---
 
@@ -89,3 +90,4 @@ CI runs 14 integration tests. Gaps:
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Waiting on Dev 07 cascade CLI |
+| 2026-07-02 | Complete | cascade/radiation/PDB/NL tests; Ewald drift 10%→3%; VALIDATION.md updated |

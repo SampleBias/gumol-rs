@@ -1,0 +1,90 @@
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+#^ propagator type 'Cascade' requires a [cascade] table in the input file
+
++++
+
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_direction = [1.0, 0.0, 0.0]
+#^ missing 'pka_energy' key in cascade (PKA kinetic energy in eV or with units, e.g. '10 keV')
+
++++
+
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_energy = -100.0
+pka_direction = [1.0, 0.0, 0.0]
+#^ 'cascade.pka_energy' must be positive
+
++++
+
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_energy = 500.0
+pka_direction = [0.0, 0.0, 0.0]
+#^ 'cascade.pka_direction' direction must be non-zero
+
++++
+
+[input]
+version = 1
+
+[[systems]]
+file = "../CO2.xyz"
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_energy = 500.0
+pka_direction = [1.0, 0.0, 0.0]
+
+[force_capping]
+enabled = true
+#^ 'force_capping.max_force' is required when force capping is enabled

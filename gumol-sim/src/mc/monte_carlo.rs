@@ -283,7 +283,7 @@ impl Propagator for MonteCarlo {
         }
     }
 
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         self.cache.init(system);
         for mc_move in &mut self.moves {
             mc_move.mcmove.setup(system);
@@ -385,7 +385,8 @@ mod tests {
         builder.add(Box::new(DummyMove), 5.0, None);
 
         let mut mc = builder.finish();
-        mc.setup(&System::new());
+        let mut system = System::new();
+        mc.setup(&mut system);
         let mut last_frequency = 0.0;
         for &f in &mc.frequencies {
             assert!(f > last_frequency);

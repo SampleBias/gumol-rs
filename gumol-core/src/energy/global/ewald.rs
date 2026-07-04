@@ -459,12 +459,7 @@ impl Ewald {
 
     /// Count atoms with non-zero charge.
     fn n_charged(configuration: &Configuration) -> usize {
-        configuration
-            .particles()
-            .charge
-            .iter()
-            .filter(|&&q| q != 0.0)
-            .count()
+        configuration.particles().charge.iter().filter(|&&q| q != 0.0).count()
     }
 
     fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
@@ -601,7 +596,11 @@ impl Ewald {
         thread_local_forces.sum_into(forces);
     }
 
-    fn real_space_forces_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+    fn real_space_forces_neighbor_list(
+        &self,
+        configuration: &Configuration,
+        forces: &mut [Vector3D],
+    ) {
         assert_eq!(forces.len(), configuration.size());
 
         let neighbor_list = self.build_neighbor_list(configuration);

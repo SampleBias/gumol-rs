@@ -60,7 +60,7 @@ impl Propagator for MolecularDynamics {
         true
     }
 
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         self.integrator.setup(system);
         for control in &mut self.controls {
             control.setup(system);

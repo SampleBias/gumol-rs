@@ -84,12 +84,18 @@ fn nacl_pair() {
 
 #[test]
 fn small_lattice() {
-    assert_ewald_real_space_paths_agree(&random_charged_lattice(3, 3.0, 20.0), &Ewald::new(10.0, 8, None));
+    assert_ewald_real_space_paths_agree(
+        &random_charged_lattice(3, 3.0, 20.0),
+        &Ewald::new(10.0, 8, None),
+    );
 }
 
 #[test]
 fn medium_lattice() {
-    assert_ewald_real_space_paths_agree(&random_charged_lattice(5, 2.5, 30.0), &Ewald::new(12.0, 8, None));
+    assert_ewald_real_space_paths_agree(
+        &random_charged_lattice(5, 2.5, 30.0),
+        &Ewald::new(12.0, 8, None),
+    );
 }
 
 #[test]

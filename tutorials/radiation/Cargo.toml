@@ -1,0 +1,20 @@
+[package]
+name = "gumol_tutorial_radiation"
+version = "0.1.0"
+publish = false
+edition = "2021"
+description = "Pointer tutorial for TOML radiation and cascade workflows"
+
+[dependencies]
+gumol = {path = "../../"}
+
+[[bin]]
+name = "gumol_tutorial_radiation"
+test = false
+doctest = false
+bench = false
+
+[lib]
+test = false
+doctest = false
+bench = false

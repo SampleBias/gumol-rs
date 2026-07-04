@@ -21,11 +21,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Block merge conflict markers
         run: |
-          markers=$(git grep -l '<<<<<<<' -- '*.rs' '*.toml' '*.md' 2>/dev/null || true)
+          # Match line-start Git conflict markers only (not docs mentioning them).
+          pattern='^<<<<<<< |^=======$|^>>>>>>> '
+          markers=$(git grep -lE "$pattern" -- '*.rs' '*.toml' '*.md' 2>/dev/null || true)
           if [ -n "$markers" ]; then
             echo 'Error: merge conflict markers found:'
             echo "$markers"
-            git grep -n '<<<<<<<' -- '*.rs' '*.toml' '*.md' 2>/dev/null || true
+            git grep -nE "$pattern" -- '*.rs' '*.toml' '*.md' 2>/dev/null || true
             exit 1
           fi
           echo 'OK: no merge conflict markers'
@@ -48,7 +50,8 @@ jobs:
         with:
           components: clippy
       - name: clippy (libraries and binaries)
-        run: cargo clippy --workspace --lib --bins
+        # gumol-gpu requires CUDA headers at build time; lint CPU crates on default runners.
+        run: cargo clippy --workspace --exclude gumol-gpu --lib --bins
 
   test:
     runs-on: ubuntu-latest
@@ -59,7 +62,14 @@ jobs:
       - name: Unit tests — gumol-core
         run: cargo test -p gumol-core --lib
       - name: Unit tests — gumol-gpu
-        run: cargo test -p gumol-gpu --lib
+        run: |
+          if ! command -v nvcc >/dev/null 2>&1 \
+            && [ ! -f /usr/local/cuda/include/cuda.h ] \
+            && [ ! -f /usr/include/cuda.h ]; then
+            echo 'No CUDA toolkit; skipping gumol-gpu tests on CPU-only runner'
+            exit 0
+          fi
+          cargo test -p gumol-gpu --lib
       - name: Unit tests — gumol-sim
         run: cargo test -p gumol-sim --lib
       - name: Integration tests — gumol-input
@@ -74,4 +84,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: GPU LJ agreement test
-        run: cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+        run: |
+          if ! command -v nvcc >/dev/null 2>&1 \
+            && [ ! -f /usr/local/cuda/include/cuda.h ] \
+            && [ ! -f /usr/include/cuda.h ]; then
+            echo 'No CUDA toolkit; skipping gpu-lj-agreement on CPU-only runner'
+            exit 0
+          fi
+          cargo test -p gumol --features gpu --test gpu-lj-agreement --release

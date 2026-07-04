@@ -1,6 +1,6 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
-use gumol_sim::{Minimization, MolecularDynamics, MonteCarlo, Propagator};
+use gumol_sim::{CascadePropagator, Minimization, MolecularDynamics, MonteCarlo, Propagator};
 
 use crate::extract;
 use crate::Input;
@@ -15,6 +15,7 @@ impl Input {
             "MolecularDynamics" => Ok(Box::new(MolecularDynamics::from_toml(propagator)?)),
             "MonteCarlo" => Ok(Box::new(MonteCarlo::from_toml(propagator, self.path.clone())?)),
             "Minimization" => Ok(Box::new(Minimization::from_toml(propagator)?)),
+            "Cascade" => Ok(Box::new(CascadePropagator::new(self.read_cascade()?))),
             other => Err(Error::from(format!("unknown propagator type '{other}'"))),
         }
     }

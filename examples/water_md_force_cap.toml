@@ -1,0 +1,24 @@
+# Tier 1 — small molecule MD with TOML force capping (smoke: 100 steps)
+# Run from repo root:
+#   cargo build --release && ./target/release/gumol examples/water_md_force_cap.toml
+#
+# See docs/WORKFLOWS.md for validation notes.
+
+[input]
+version = 1
+
+[[systems]]
+file = "data/water_small.pdb"
+potentials = "data/water_wolf.toml"
+velocities = {init = "300 K"}
+
+[[simulations]]
+nsteps = 100
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"

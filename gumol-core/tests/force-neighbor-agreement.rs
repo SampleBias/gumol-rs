@@ -6,8 +6,8 @@
 use approx::assert_relative_eq;
 use gumol_core::sys::compute::{Compute, Forces};
 use gumol_core::sys::{Molecule, NeighborList, Particle, System, UnitCell};
-use gumol_core::{Harmonic, LennardJones, NullPotential, PairInteraction, Vector3D};
 use gumol_core::units;
+use gumol_core::{Harmonic, LennardJones, NullPotential, PairInteraction, Vector3D};
 
 fn lj_lattice(n_side: usize, spacing: f64, cell_length: f64, cutoff: f64) -> System {
     let mut system = System::with_cell(UnitCell::cubic(cell_length));

@@ -9,13 +9,29 @@ use crate::{Error, Input};
 impl Input {
     /// Get the the simulation.
     pub fn read_simulation(&self) -> Result<Simulation, Error> {
-        let propagator = self.read_propagator()?;
-        let mut simulation = Simulation::new(propagator);
-        for (output, frequency) in self.read_outputs()? {
-            simulation.add_output_with_frequency(output, frequency);
+        let mut propagator = self.read_propagator()?;
+        let outputs = self.read_outputs()?;
+        let is_cascade = self.is_cascade_propagator()?;
+
+        if is_cascade {
+            for (output, frequency) in outputs {
+                propagator.attach_output(output, frequency);
+            }
+        } else {
+            let mut simulation = Simulation::new(propagator);
+            for (output, frequency) in outputs {
+                simulation.add_output_with_frequency(output, frequency);
+            }
+            return Ok(simulation);
         }
 
-        Ok(simulation)
+        Ok(Simulation::new(propagator))
+    }
+
+    pub(crate) fn is_cascade_propagator(&self) -> Result<bool, Error> {
+        let config = self.simulation_table()?;
+        let propagator = extract::table("propagator", config, "simulation")?;
+        Ok(extract::typ(propagator, "propagator")? == "Cascade")
     }
 
     /// Get the number of steps in the simulation.

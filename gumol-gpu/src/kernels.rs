@@ -436,12 +436,11 @@ fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
         arch: Some(arch_static),
         ..Default::default()
     };
-    let result = compile_ptx_with_opts(source, opts).map_err(|e| {
-        GpuError::KernelCompilationFailed {
+    let result =
+        compile_ptx_with_opts(source, opts).map_err(|e| GpuError::KernelCompilationFailed {
             arch: arch_for_error,
             detail: e.to_string(),
-        }
-    });
+        });
     // arch_boxed is dropped here, which is fine since compilation is complete
     drop(arch_boxed);
     result

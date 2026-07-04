@@ -95,10 +95,7 @@ impl Simulation {
             && system.size() >= NEIGHBOR_LIST_AUTO_THRESHOLD
             && !system.cell.is_infinite()
         {
-            info!(
-                "Automatically enabling neighbor list for {} particles",
-                system.size()
-            );
+            info!("Automatically enabling neighbor list for {} particles", system.size());
             system.enable_neighbor_list();
         }
 

@@ -51,6 +51,12 @@ Alternatively, crystallographic direction via `pka_hkl = [h, k, l]` using
 | `ballistic_ke_threshold_ev` | `ballistic_ke_threshold_ev` | `10.0` | eV (max per-atom KE to leave ballistic phase) |
 | `thermal_spike_temperature_k` | `thermal_spike_temperature_k` | `600.0` | K (system T to leave thermal spike) |
 
+## Damage analysis
+
+| TOML key | Rust field | Default | Units |
+|----------|------------|---------|-------|
+| `damage_threshold` | `damage_threshold` | `0.75` | Å (Wigner-Seitz displacement cutoff) |
+
 ## Example TOML (illustrative)
 
 ```toml
@@ -73,6 +79,7 @@ electronic_stopping_beta = 1.0e-4
 electronic_stopping_threshold = 1.0
 ballistic_ke_threshold_ev = 10.0
 thermal_spike_temperature_k = 600.0
+damage_threshold = 0.5          # Å — atoms displaced less count as undisplaced
 ```
 
 ## Construction pattern (Dev 07)

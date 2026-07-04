@@ -1,5 +1,4 @@
 target
-Cargo.lock
 *.pyc
 
 # Simulation output files (trajectories, energy, etc.)
@@ -10,3 +9,4 @@ energy_*.dat
 *_energy.dat
 *_prp.dat
 forces.xyz
+radiation.pdb

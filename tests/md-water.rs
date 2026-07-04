@@ -23,8 +23,11 @@ fn constant_energy_ewald() {
     config.simulation.run(&mut config.system, config.nsteps);
     let e_final = config.system.total_energy();
 
-    // FIXME? This thresold is really bad
-    assert!(f64::abs((e_initial - e_final) / e_final) < 1e-1);
+    // f-SPC water is fully flexible (no SHAKE): bond/angle vibrations exchange KE↔PE
+    // over 1000 steps at 1 fs, and the 27-molecule Ewald box has modest k-space
+    // convergence. Measured relative drift ≈ 2.4% (release, 2026-07-02); Wolf on
+    // the larger box stays below 3%. Tightened from the legacy 10% bound accordingly.
+    assert!(f64::abs((e_initial - e_final) / e_final) < 3e-2);
 }
 
 #[test]

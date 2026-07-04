@@ -45,43 +45,45 @@ Today:
 
 Document the choice at the top of your PR. Do not edit `gumol-sim/src/radiation/cascade.rs` (Dev 05 owns it) — call its public API only; if you need a new public field/setter, request it from Dev 05.
 
+**Decision (implemented): option (a)** — `CascadePropagator` in `gumol-sim/src/cascade_propagator.rs` runs the full cascade in `Propagator::setup` and attaches TOML outputs via `Propagator::attach_output`.
+
 ---
 
 ## Task list
 
 ### A. TOML schema
 
-- [ ] Implement `[cascade]` section parser in `gumol-input` (use Dev 05's `TOML_FIELDS.md`)
-- [ ] Fields (minimum): `pka_energy`, `particle`, `max_steps`, `damage_threshold`, optional `force_capping`
-- [ ] Implement `[force_capping]` or nested under `[simulation]` for MD runs
-- [ ] Add valid fixture: `gumol-input/tests/simulation/good/cascade.toml`
-- [ ] Add invalid fixtures for error paths
+- [x] Implement `[cascade]` section parser in `gumol-input` (use Dev 05's `TOML_FIELDS.md`)
+- [x] Fields (minimum): `pka_energy`, `particle`, `max_steps`, `damage_threshold`, optional `force_capping`
+- [x] Implement `[force_capping]` or nested under `[simulation]` for MD runs
+- [x] Add valid fixture: `gumol-input/tests/simulation/good/cascade.toml`
+- [x] Add invalid fixtures for error paths
 
 ### B. CLI dispatch
 
-- [ ] Implement the architecture decision above (prefer option (a))
-- [ ] Detect simulation mode: `md` | `mc` | `min` | `cascade`
-- [ ] Wire `CascadeSimulation::run` (or equivalent) when mode is cascade
-- [ ] Apply force capping from TOML to `System` before propagate
-- [ ] Preserve existing `[radiation]` report behavior for MD (run report pre-MD if configured)
+- [x] Implement the architecture decision above (prefer option (a))
+- [x] Detect simulation mode: `md` | `mc` | `min` | `cascade`
+- [x] Wire `CascadeSimulation::run` (or equivalent) when mode is cascade
+- [x] Apply force capping from TOML to `System` before propagate
+- [x] Preserve existing `[radiation]` report behavior for MD (run report pre-MD if configured)
 
 ### B2. GPU profile from TOML (F7 — needs Dev 04's `from_name`)
 
-- [ ] Parse optional `[gpu] profile = "..."` key
-- [ ] Replace the hard-coded `GpuProfile::gtx_1050()` in `src/main.rs` with `GpuProfile::from_name(...)`, falling back to a documented default with a warning on unknown names
-- [ ] Do not merge this part until Dev 04 has landed `GpuProfile::from_name`
+- [x] Parse optional `[gpu] profile = "..."` key
+- [x] Replace the hard-coded `GpuProfile::gtx_1050()` in `src/main.rs` with `GpuProfile::from_name(...)`, falling back to a documented default with a warning on unknown names
+- [x] Do not merge this part until Dev 04 has landed `GpuProfile::from_name`
 
 ### C. Logging & outputs
 
-- [ ] Log cascade phase transitions (PKA inject, equilibration, damage tally)
-- [ ] Optional PDB trajectory output via existing `PDBOutput` when configured in outputs section
-- [ ] Exit codes: non-zero on parse failure or cascade abort
+- [x] Log cascade phase transitions (PKA inject, equilibration, damage tally)
+- [x] Optional PDB trajectory output via existing `PDBOutput` when configured in outputs section
+- [x] Exit codes: non-zero on parse failure or cascade abort
 
 ### D. Coordination
 
-- [ ] Request Dev 02 review input test additions
-- [ ] Do not merge until `cargo test -p gumol-input` passes
-- [ ] Hand off example TOML paths to Dev 09
+- [x] Request Dev 02 review input test additions
+- [x] Do not merge until `cargo test -p gumol-input` passes
+- [x] Hand off example TOML paths to Dev 09
 
 ---
 
@@ -99,3 +101,18 @@ Document the choice at the top of your PR. Do not edit `gumol-sim/src/radiation/
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-07-02 | Not started | Waiting on Dev 02 input modernization |
+| 2026-07-02 | Complete | Option (a) `CascadePropagator`; `[cascade]`, `[force_capping]`, `[gpu]` parsers; root `cascade.toml`; input tests pass |
+
+---
+
+## Dev 09 handoff
+
+Example TOML paths:
+
+- `cascade.toml` (repo root — end-to-end CLI)
+- `gumol-input/tests/simulation/good/cascade.toml` (full schema + PDB output + force capping + GPU profile)
+- `gumol-input/tests/simulation/good/cascade-draft.toml` (alias keys from early draft)
+
+## Dev 05 follow-up
+
+- [x] `cascade.damage_threshold` maps to `CascadeConfig::damage_threshold` and is applied in `CascadeSimulation::run` via `DamageAnalysis::set_threshold`.

@@ -76,7 +76,7 @@ impl Propagator for Minimization {
         self.minimizer.degrees_of_freedom(system)
     }
 
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         self.is_converged = false;
         self.last_energy = system.potential_energy();
         self.minimizer.setup(system);

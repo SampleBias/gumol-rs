@@ -1,6 +1,6 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
-use std::fmt;
+use std::process;
 
 use backtrace::Backtrace;
 use chrono::offset::Local;
@@ -53,21 +53,23 @@ fn main() {
     let input = match Input::new(input) {
         Ok(input) => input,
         Err(err) => {
-            panic!("invalid input file: {}", err);
+            error!("invalid input file: {}", err);
+            process::exit(1);
         }
     };
 
     let mut config = match input.read() {
         Ok(config) => config,
         Err(err) => {
-            panic!("bad input file: {}", err);
+            error!("bad input file: {}", err);
+            process::exit(1);
         }
     };
 
     // Set up GPU acceleration if requested
     // NOTE: This must come AFTER input.read() so the logger is initialized
     if use_gpu {
-        setup_gpu_acceleration(&mut config.system);
+        setup_gpu_acceleration(&mut config.system, config.gpu_profile.as_deref());
     } else {
         info!("Using CPU-only computation");
     }
@@ -76,7 +78,8 @@ fn main() {
 
     if let Some(ref rad) = config.radiation {
         if let Err(err) = run_radiation_report(rad, &config.system) {
-            panic!("radiation phase failed: {err}");
+            error!("radiation phase failed: {err}");
+            process::exit(1);
         }
     }
 
@@ -102,13 +105,33 @@ fn main() {
 
 /// Set up GPU acceleration if available and the 'gpu' feature is enabled.
 #[cfg(feature = "gpu")]
-fn setup_gpu_acceleration(system: &mut gumol_core::System) {
+fn setup_gpu_acceleration(system: &mut gumol_core::System, profile_name: Option<&str>) {
     use gumol_gpu::{check_gpu_compatibility, GpuAccelerator, GpuForceProvider, GpuProfile};
 
+    const DEFAULT_PROFILE: &str = "gtx_1050";
+
+    let profile = match profile_name {
+        Some(name) => match GpuProfile::from_name(name) {
+            Some(profile) => profile,
+            None => {
+                warn!(
+                    "Unknown GPU profile '{name}'; falling back to '{DEFAULT_PROFILE}'. \
+                     Known profiles: {}",
+                    GpuProfile::available_names().join(", ")
+                );
+                GpuProfile::from_name(DEFAULT_PROFILE).unwrap_or_else(GpuProfile::gtx_1050)
+            }
+        },
+        None => {
+            info!(
+                "No [gpu] profile in input; using default '{DEFAULT_PROFILE}' \
+                 (set [gpu] profile = \"...\" to override)"
+            );
+            GpuProfile::from_name(DEFAULT_PROFILE).unwrap_or_else(GpuProfile::gtx_1050)
+        }
+    };
+
     if GpuAccelerator::is_available() {
-        // Use GTX 1050 profile as default for compatibility
-        // Users can modify this to use GpuProfile::rtx_3050_ti() or custom profiles
-        let profile = GpuProfile::gtx_1050();
         match GpuAccelerator::with_profile(profile) {
             Ok(accelerator) => {
                 let compat = check_gpu_compatibility(system, accelerator.profile());
@@ -137,7 +160,10 @@ fn setup_gpu_acceleration(system: &mut gumol_core::System) {
 
 /// Stub for non-GPU builds - will log a warning and continue with CPU.
 #[cfg(not(feature = "gpu"))]
-fn setup_gpu_acceleration(_system: &mut gumol_core::System) {
+fn setup_gpu_acceleration(_system: &mut gumol_core::System, profile_name: Option<&str>) {
+    if profile_name.is_some() {
+        warn!("GPU profile in input is ignored when gumol is built without the 'gpu' feature.");
+    }
     warn!("GPU acceleration requested but gumol was not built with the 'gpu' feature.");
     warn!("Build with: cargo build --release --features gpu");
     info!("Using CPU-only computation");
@@ -178,8 +204,8 @@ impl CleanedBacktrace {
     }
 }
 
-impl fmt::Debug for CleanedBacktrace {
-    fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl std::fmt::Debug for CleanedBacktrace {
+    fn fmt(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(fmt, "stack backtrace:")?;
 
         let mut skipped_backtrace_generation = false;

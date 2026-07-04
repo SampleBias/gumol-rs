@@ -1,0 +1,36 @@
+[input]
+version = 1
+
+[[systems]]
+cell = 20
+file = "co2.xyz"
+guess_bonds = true
+
+[systems.potentials.global]
+cutoff = "10 A"
+
+[systems.potentials.pairs]
+C-O = {type = "lj", sigma = "3 A", epsilon = "5 kJ/mol"}
+
+[systems.potentials.bonds]
+C-O = {type = "harmonic", x0 = "3 A", k = "5 kJ/mol"}
+
+[[simulations]]
+nsteps = 0
+
+[simulations.propagator]
+type = "Cascade"
+
+[cascade]
+pka_atom_index = 0
+pka_energy = "200 eV"
+pka_direction = [1.0, 0.0, 0.0]
+max_cascade_steps = 20
+equilibration_steps = 0
+relaxation_steps = 5
+output_frequency = 5
+damage_threshold = 0.5
+
+[force_capping]
+enabled = true
+max_force = "500 kJ/mol/nm"
