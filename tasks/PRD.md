@@ -4,7 +4,7 @@
 **Date:** 2026-07-02  
 **PM:** Project Manager (AI)  
 **Repository:** [SampleBias/gumol-rs](https://github.com/SampleBias/gumol-rs)  
-**Status:** Active development — v0.1.0
+**Status:** v0.2.0 acceptance criteria met — 2026-07-04 (see §9)
 
 ---
 
@@ -178,18 +178,20 @@ flowchart LR
 
 ## 9. Acceptance criteria (release v0.2.0)
 
-- [ ] All nine `tasks/dev/NN_todo.md` files marked complete
-- [ ] `cargo test --workspace` passes on stable Rust
-- [ ] `gumol-input` tests in CI (F8 resolved — lib + integration coverage)
-- [ ] Neighbor-list force loop no longer double-evaluates pairs (F1); NL-vs-O(N²) agreement test in CI
-- [ ] Ewald real-space uses neighbor lists for large charged systems (F2); Ewald agreement test in CI
-- [ ] Ewald energy/force geometry unified and tested (F3)
-- [ ] `[cascade]` TOML example runs via CLI (F6 architecture decision documented)
-- [ ] GPU profile selectable via `[gpu] profile` (F7)
-- [ ] Cascade output stride honored (F5)
-- [ ] At least one biomolecule + radiation example documented
+- [x] All nine `tasks/dev/NN_todo.md` files marked complete
+- [x] `cargo test --workspace` passes on stable Rust
+- [x] `gumol-input` tests in CI (F8 resolved — lib + integration coverage)
+- [x] Neighbor-list force loop no longer double-evaluates pairs (F1); NL-vs-O(N²) agreement test in CI
+- [x] Ewald real-space uses neighbor lists for large charged systems (F2); Ewald agreement test in CI
+- [x] Ewald energy/force geometry unified and tested (F3)
+- [x] `[cascade]` TOML example runs via CLI (F6 architecture decision: option (a) `CascadePropagator`)
+- [x] GPU profile selectable via `[gpu] profile` (F7)
+- [x] Cascade output stride honored (F5)
+- [x] At least one biomolecule + radiation example documented (Dev 09, `docs/WORKFLOWS.md` Tier 3)
 - [x] `docs/BENCHMARKS.md` with reproducible commands, hardware, and before/after numbers for F1/F2 (±10% on same hardware)
-- [ ] No stale "not implemented" claims in primary docs for shipped features
+- [x] No stale "not implemented" claims in primary docs for shipped features
+
+**Remaining (post-v0.2.0, non-blocking):** PME/FFT electrostatics (Tier B2), Ewald orthorhombic k-vector fast path (F4), GPU 1–4 exclusion/force-capping kernel parity (Tier A4), Nosé–Hoover thermostat, spatial radical inventory (Dev 05 Tier C4).
 
 ---
 

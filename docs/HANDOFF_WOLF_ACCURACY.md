@@ -1,9 +1,9 @@
 # Handoff: Wolf Summation Optimization & Accuracy Roadmap
 
 **Audience:** Next developer continuing performance and accuracy work on Gumol.  
-**Last updated:** 2026-07-02  
-**Baseline commit:** `ad0825a` — *Optimize accuracy and efficiency across core, sim, and GPU*  
-**Doc reconciliation:** 2026-07-02 — Wolf cell-list path is **implemented**; see §3–4 below.
+**Last updated:** 2026-07-04  
+**Baseline commit:** `f0e6c93` — *Ewald real-space neighbor list, triclinic geometry, force-loop Newton's 3rd law, cascade TOML/CLI, benchmarks*  
+**Doc reconciliation:** 2026-07-04 — Wolf **and** Ewald real-space cell-list paths are **implemented**; Tier A2/A3/B1 complete; see §3–5 below.
 
 ---
 
@@ -18,7 +18,7 @@ Gumol is a Rust molecular dynamics / radiation simulation engine (forked from Lu
 | `gumol-gpu` | CUDA pair-force kernels (optional `gpu` feature) |
 | `gumol-input` | TOML input parsing |
 
-Electrostatics are provided by **Ewald** (accurate, expensive) or **Wolf** (fast, approximate). Non-bonded van der Waals use **cell-linked neighbor lists** when enabled. **Wolf uses a cell-list path** for large charged systems (N ≥ 2000 charged atoms); **Ewald real-space remains O(N²)** and **PME/FFT is not implemented** — those are the main remaining efficiency gaps.
+Electrostatics are provided by **Ewald** (accurate, expensive) or **Wolf** (fast, approximate). Non-bonded van der Waals use **cell-linked neighbor lists** when enabled. **Both Wolf and Ewald real-space now use cell-list paths** for large charged systems (N ≥ 2000 charged atoms); the force loop exploits Newton's third law via `pairs_slice()`. **PME/FFT is not implemented** — that is the main remaining electrostatics efficiency gap.
 
 ---
 
@@ -28,8 +28,13 @@ Recent work on `main` (`ad0825a`) landed the following. Build on it; don't regre
 
 ### Efficiency (already merged)
 - **Pair forces:** eliminated double-`sqrt` (`f(r) * d / r` pattern) in [`gumol-core/src/sys/compute.rs`](../gumol-core/src/sys/compute.rs)
+- **Neighbor-list force loop (F1):** NL branch iterates `pairs_slice()` with Newton's third law + `ThreadLocalVec` (no more double pair evaluation); `AtomicVirial` NL path mirrors it
+- **Ewald real-space neighbor list (F2):** `EWALD_CELL_LIST_THRESHOLD = 2000`; `real_space_energy/forces/atomic_virial` dispatch to a temporary `NeighborList` at `self.rc` for large charged systems — see [`gumol-core/src/energy/global/ewald.rs`](../gumol-core/src/energy/global/ewald.rs)
+- **Ewald geometry unified (F3):** `real_space_energy_*` and `real_space_forces_*` both use `configuration.nearest_image(i, j)`
+- **Triclinic neighbor distances (Tier A2):** `NeighborList::distance2` uses `system.cell().vector_image(&mut dr)` (correct for triclinic cells)
 - **Force buffer reuse:** `Forces::compute_into` + `System::forces_into` in [`gumol-core/src/sys/system.rs`](../gumol-core/src/sys/system.rs); integrators use `self.forces` buffers
 - **Neighbor list:** auto-enabled for MD when N ≥ 500 in [`gumol-sim/src/simulations.rs`](../gumol-sim/src/simulations.rs); parallel cell-pair build in [`gumol-core/src/sys/neighbor.rs`](../gumol-core/src/sys/neighbor.rs)
+- **NL rebuild trigger (F9):** `NeighborList::update` calls `refresh_max_displacement` each step so fast atoms trigger a rebuild before the skin is breached
 - **NL energy/virial:** parallel `pairs_slice().par_iter()` in [`gumol-core/src/sys/energy.rs`](../gumol-core/src/sys/energy.rs) and [`gumol-core/src/sys/compute.rs`](../gumol-core/src/sys/compute.rs)
 - **GPU:** persistent device buffers via `PersistentState` in [`gumol-gpu/src/lib.rs`](../gumol-gpu/src/lib.rs) and [`gumol-gpu/src/memory.rs`](../gumol-gpu/src/memory.rs)
 - **Dead code removed:** `compute_old.rs`
@@ -70,12 +75,12 @@ Recent work on `main` (`ad0825a`) landed the following. Build on it; don't regre
 
 1. **Large cutoff required.** Doc example uses 12 Å; unit tests use 8 Å with relaxed tolerances (~1e-2 vs brute Coulomb for NaCl).
 2. **No reciprocal space.** Wolf is a real-space truncation; long-range error scales with `r_c` and `α`. Not suitable for highly charged / heterogeneous systems without very large cutoffs.
-3. **Energy vs force geometry.** Audit triclinic paths — `energy()` should use `nearest_image` consistently with `forces()` (see Tier A3 in §5).
+3. **Energy vs force geometry.** Resolved (Tier A3): all Ewald real-space paths use `nearest_image`; Wolf energy uses `nearest_image` consistently with forces. `tests/ewald-triclinic-force-energy.rs` guards this in CI.
 4. **MC and molecular virial** still use O(N²) loops; cell-list optimization not wired there yet.
 
-### Status since `ad0825a`
+### Status since `f0e6c93`
 
-The cell-list branch, `Wolf::with_alpha`, and `tests/wolf-neighbor-agreement.rs` are **merged on `main`**. Do not re-implement the threshold or agreement test.
+The Wolf cell-list branch, `Wolf::with_alpha`, and `tests/wolf-neighbor-agreement.rs` are **merged on `main`**. The Ewald real-space cell-list path (F2), unified `nearest_image` geometry (F3), triclinic `distance2` (Tier A2), Newton's-third-law NL force loop (F1), and skin-displacement rebuild (F9) are also **merged on `main`**, with agreement tests in CI. Do not re-implement any of these.
 
 ---
 
@@ -93,6 +98,21 @@ flowchart TD
     BuildNL --> CellLoop[Iterate pairs_slice / adjacency]
     CellLoop --> WolfKernel[energy_pair / force_pair per pair]
 ```
+
+### Ewald real-space — done ✅
+
+The cell-list path mirrors Wolf. Validation is in CI via `tests/ewald-neighbor-agreement.rs` (energy/forces match within 1e-10) and `tests/ewald-triclinic-force-energy.rs` (real-space forces match energy finite differences on triclinic cells).
+
+```mermaid
+flowchart TD
+    EwaldCompute[Ewald real-space energy/forces/virial] --> SizeCheck{n_charged ≥ 2000?}
+    SizeCheck -->|No| AllPairs[O N² direct loop, nearest_image]
+    SizeCheck -->|Yes| BuildNL[NeighborList at Ewald rc]
+    BuildNL --> CellLoop[Iterate pairs_slice]
+    CellLoop --> EwaldKernel[real_space_*_pair per pair]
+```
+
+`build_neighbor_list` uses `NeighborList::with_update_frequency(self.rc, 1)` so the NL cutoff always matches the Ewald real-space cutoff (it does **not** reuse the system NL, whose cutoff is driven by pair potentials).
 
 **Optional follow-ups (not blocking v0.2.0):**
 
@@ -147,15 +167,15 @@ Ordered by impact-to-effort for the radiation + MD use case.
 | # | Item | File(s) | Problem | Suggested fix |
 |---|------|---------|---------|---------------|
 | A1 | ~~**Wolf cell-list path**~~ | `wolf.rs` | ~~O(N²) bottleneck~~ | **Done** — see §3; optional System NL reuse in §4.1 |
-| A2 | **Triclinic neighbor distances** | `neighbor.rs:487–516` | `distance2` uses orthorhombic MIC (`dx -= round(dx/a)*a`); forces use `vector_image` | Replace with `cell.vector_image(&mut dr)` from [`gumol-core/src/sys/config/cells.rs`](../gumol-core/src/sys/config/cells.rs) |
-| A3 | **Energy/force geometry consistency** | `wolf.rs`, `compute.rs` | `distance()` vs `nearest_image()` divergence in triclinic boxes | Audit all electrostatic paths; standardize on `nearest_image` |
+| A2 | ~~**Triclinic neighbor distances**~~ | `neighbor.rs:485-492` | ~~`distance2` used orthorhombic MIC~~ | **Done** — `distance2` now uses `system.cell().vector_image(&mut dr)` |
+| A3 | ~~**Energy/force geometry consistency**~~ | `ewald.rs`, `compute.rs` | ~~`distance()` vs `nearest_image()` divergence~~ | **Done** — all Ewald real-space paths use `nearest_image`; `tests/ewald-triclinic-force-energy.rs` in CI |
 | A4 | **GPU force-field parity** | `gumol-gpu/src/lib.rs`, `kernels.rs` | GPU skips 1–4 exclusions and force capping | Post-process exclusions on CPU or add exclusion table to GPU kernel; wrap `GpuForceProvider` in `ForceProviderWithCap` when capping enabled |
 
 ### Tier B — Accuracy for production MD
 
 | # | Item | File(s) | Problem | Suggested fix |
 |---|------|---------|---------|---------------|
-| B1 | **Ewald real-space via neighbor list** | `ewald.rs:435+` | Real-space sum is O(N²) despite Rayon | Same cell-list pattern as Wolf; reciprocal space unchanged |
+| B1 | ~~**Ewald real-space via neighbor list**~~ | `ewald.rs` | ~~Real-space sum is O(N²) despite Rayon~~ | **Done** — `EWALD_CELL_LIST_THRESHOLD = 2000`; `tests/ewald-neighbor-agreement.rs` in CI |
 | B2 | **PME / FFT electrostatics** | New module | Classical Ewald is O(N² + N·k³), not O(N log N) | Add optional PME via `rustfft` or `fftw`; gate behind feature flag |
 | B3 | ~~**Configurable Wolf α**~~ | `wolf.rs` | ~~`α = π/r_c` fixed~~ | **Done** — `Wolf::with_alpha(cutoff, alpha)`; document trade-offs in user docs |
 | B4 | **Berendsen compressibility** | `integrators.rs:240` | `WATER_COMPRESSIBILITY = 7372.0` hardcoded | Expose via `BerendsenBarostat::with_compressibility()` (partially exists — wire through input TOML) |
@@ -240,11 +260,11 @@ impl NeighborList {
 3. Benchmark at N = 500, 2000, 5000 (Dev 06)
 4. Fix `energy()` to use `nearest_image` consistently (Tier A3)
 
-### Week 2 — Accuracy foundations (next)
-1. Fix triclinic `distance2` in `neighbor.rs` (unblocks correct NL for all potentials) — **Dev 03**
+### Week 2 — Accuracy foundations ✅ (complete)
+1. ~~Fix triclinic `distance2` in `neighbor.rs` (Tier A2)~~ — `distance2` uses `cell.vector_image`
 2. ~~Add `Wolf::with_alpha`~~ — done; document cutoff/α selection in user docs
-3. Tighten Wolf test tolerance with 12 Å cutoff
-4. **Ewald real-space neighbor list** (same pattern as Wolf) — **Dev 03**; PME/FFT is Tier B2 (future)
+3. ~~Tighten Wolf test tolerance with 12 Å cutoff~~ — Wolf agreement test runs at 1e-10
+4. ~~**Ewald real-space neighbor list** (same pattern as Wolf)~~ — done (F2); PME/FFT is Tier B2 (future)
 
 ---
 
@@ -254,8 +274,8 @@ impl NeighborList {
 # Compiles everything
 cargo check --workspace
 
-# Tests (exclude broken gumol-input crate until rustc-test is removed)
-cargo test --workspace --exclude gumol-input --lib --tests
+# Full workspace tests (gumol-input harness modernized by Dev 02)
+cargo test --workspace --lib --tests
 
 # NIST accuracy gates
 cargo test --test nist-spce
@@ -269,7 +289,7 @@ cargo bench --bench water
 cargo test --features gpu --test gpu-lj-agreement
 ```
 
-**Known CI blocker:** `gumol-input` dev-dependency `rustc-test = "0.3"` fails to compile on modern Rust (missing `RustcEncodable` macros). This predates `ad0825a` and is unrelated to Wolf work.
+The historical `rustc-test` CI blocker in `gumol-input` was resolved by Dev 02 (harness modernized, lib tests enabled, in CI).
 
 ---
 

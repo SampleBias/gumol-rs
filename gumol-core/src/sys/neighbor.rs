@@ -95,9 +95,6 @@ pub struct NeighborList {
     /// (both j > i and j < i). This enables contention-free parallel force
     /// computation where each thread handles a single atom.
     adjacency: Vec<Vec<usize>>,
-
-    /// Whether periodic boundary conditions are active
-    periodic: [bool; 3],
 }
 
 impl NeighborList {
@@ -144,7 +141,6 @@ impl NeighborList {
             reference_positions: Vec::new(),
             pairs: Vec::new(),
             adjacency: Vec::new(),
-            periodic: [true, true, true],
         }
     }
 
