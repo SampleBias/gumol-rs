@@ -14,7 +14,11 @@
 
 **Gumol** is a **molecular dynamics (MD) simulation engine** with a **radiation-environment layer**: ion tracks, space-radiation spectra, collision cascades, water radiolysis, and radical kinetics. You bring **standard structural inputs** (PDB, XYZ, and other formats via [Chemfiles](http://chemfiles.org/)) and your own force-field setup—the engine stays **general**; proteins, biomolecules, or materials are **your systems**, not a single hard-coded target.
 
-**Based on**: [Lumol](https://github.com/lumol-org/lumol) (BSD-3-Clause license)
+Gumol is an **independent, GPU-accelerated fork** of the
+[Lumol](https://github.com/lumol-org/lumol) molecular simulation engine, with
+additional radiation-environment features. Gumol is not affiliated with or
+endorsed by the original Lumol project or its contributors. Lumol is used under
+the BSD-3-Clause license.
 
 ---
 
@@ -311,8 +315,9 @@ the bare executable without its accompanying license materials.
 
 ## Acknowledgments
 
-Gumol is a fork of [Lumol](https://github.com/lumol-org/lumol). Thanks to the
-Lumol contributors for the original implementation and foundation.
+Thanks to the Lumol contributors for the original implementation and
+foundation. References to Lumol describe Gumol's technical origins and do not
+imply affiliation with or endorsement by Lumol or its contributors.
 
 ## Contact
 
