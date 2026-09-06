@@ -99,10 +99,7 @@ pub fn format_environment_report(env: &SpaceRadiationEnvironment) -> String {
             comp.spectrum.total_flux()
         ));
     }
-    lines.push(format!(
-        "dose_rate_gy_per_day: {:.6e}",
-        env.estimated_dose_rate_gy_per_day()
-    ));
+    lines.push(format!("dose_rate_gy_per_day: {:.6e}", env.estimated_dose_rate_gy_per_day()));
     lines.join("\n")
 }
 

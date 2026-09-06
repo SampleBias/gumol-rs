@@ -59,7 +59,7 @@ mod simulations;
 
 pub use self::error::Error;
 pub use self::interactions::InteractionsInput;
-pub use self::simulations::setup_default_logger;
+pub use self::simulations::{setup_agent_logger, setup_default_logger};
 pub use self::simulations::{Config, Input};
 
 /// Convert a TOML table to a Rust type.

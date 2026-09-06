@@ -299,9 +299,9 @@ impl TrackGenerator {
             // Water molecule: Z = 10, A = 18.015 → Z/A ≈ 0.555
             target_z: 10.0,
             target_a: 18.015,
-            target_density: 1.0,                   // g/cm³
-            target_mean_excitation_mev: 75.0e-6,   // I(water) = 75 eV
-            target_radiation_length_g_cm2: 36.08,  // X₀(water)
+            target_density: 1.0,                  // g/cm³
+            target_mean_excitation_mev: 75.0e-6,  // I(water) = 75 eV
+            target_radiation_length_g_cm2: 36.08, // X₀(water)
             energy_straggling: false,
             energy_straggling_sigma: 0.15,
             straggling_seed: 0,
@@ -329,8 +329,7 @@ impl TrackGenerator {
         // Bloch's rule: I ≈ 10 eV × Z
         self.target_mean_excitation_mev = 10.0e-6 * z;
         // PDG approximate radiation length for elements (g/cm²)
-        self.target_radiation_length_g_cm2 =
-            716.4 * a / (z * (z + 1.0) * (287.0 / z.sqrt()).ln());
+        self.target_radiation_length_g_cm2 = 716.4 * a / (z * (z + 1.0) * (287.0 / z.sqrt()).ln());
     }
 
     /// Override the mean excitation energy I of the target (in MeV).
@@ -647,8 +646,8 @@ fn bethe_bloch_let_in_material(
     density: f64,
 ) -> f64 {
     // Physical constants
-    const ME_MEV: f64 = 0.511;          // electron rest mass (MeV/c²)
-    const K: f64 = 0.307_075;           // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
+    const ME_MEV: f64 = 0.511; // electron rest mass (MeV/c²)
+    const K: f64 = 0.307_075; // 4π Nₐ rₑ² mₑ c² (MeV cm²/mol)
 
     if energy_mev < 0.0 {
         return 0.0;
@@ -669,8 +668,8 @@ fn bethe_bloch_let_in_material(
     let tmax = 2.0 * ME_MEV * beta2 * gamma * gamma
         / (1.0 + 2.0 * gamma * ME_MEV / mass_mev + (ME_MEV / mass_mev).powi(2));
 
-    let arg = 2.0 * ME_MEV * beta2 * gamma * gamma * tmax
-        / (mean_excitation_mev * mean_excitation_mev);
+    let arg =
+        2.0 * ME_MEV * beta2 * gamma * gamma * tmax / (mean_excitation_mev * mean_excitation_mev);
     if arg <= 0.0 {
         return 0.0;
     }
@@ -948,11 +947,8 @@ mod tests {
 
         assert!(track_straggle.total_deposited_ev > 0.0);
         // Straggling should produce segment-to-segment variation
-        let deps: Vec<f64> = track_straggle
-            .segments
-            .iter()
-            .map(|s| s.deposited_energy_ev)
-            .collect();
+        let deps: Vec<f64> =
+            track_straggle.segments.iter().map(|s| s.deposited_energy_ev).collect();
         let unique: std::collections::HashSet<u64> =
             deps.iter().map(|d| (d * 1e6) as u64).collect();
         assert!(
@@ -965,11 +961,8 @@ mod tests {
     fn negative_energy_returns_empty_track() {
         let gen = TrackGenerator::new(30.0);
         let particle = RadiationParticle::Proton { energy_mev: -1.0 };
-        let track = gen.generate(
-            particle,
-            Vector3D::new(0.0, 15.0, 15.0),
-            Vector3D::new(1.0, 0.0, 0.0),
-        );
+        let track =
+            gen.generate(particle, Vector3D::new(0.0, 15.0, 15.0), Vector3D::new(1.0, 0.0, 0.0));
         assert!(track.segments.is_empty());
         assert_relative_eq!(track.total_deposited_ev, 0.0);
     }

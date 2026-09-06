@@ -126,6 +126,24 @@ Notes:
 - **`--gpu`** only has an effect if you built with `--features gpu`. Otherwise the binary warns and runs on CPU.
 - If CUDA is missing, the GPU is incompatible with your system, or pair forces cannot use the GPU path, Gumol **logs a warning** and continues using **CPU** for those forces (bonded terms and electrostatics are always computed on CPU).
 
+### Agent and automation CLI
+
+Gumol has a backward-compatible, non-interactive interface for coding agents,
+workflow runners, and shell automation:
+
+```bash
+# Validate configuration and referenced inputs without running or creating outputs
+gumol --validate --output-format json simulation.toml
+
+# Run a cheap smoke test without editing the TOML
+gumol --steps 1 --no-radiation --output-format json simulation.toml
+```
+
+With `--output-format json`, stdout contains exactly one versioned JSON status
+object; diagnostics and logs go to stderr. Automation should use the process
+exit code for control flow and parse stdout for details. See
+[Agent CLI contract](docs/AGENT_CLI.md) for fields, exit codes, and examples.
+
 To run without `./target/release/`, install the binary on your PATH, for example:
 
 ```bash

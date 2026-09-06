@@ -424,7 +424,9 @@ impl Pme {
 
         let half_min_length = lengths.min() / 2.0;
         if self.cutoff() > half_min_length {
-            warn_once!("The PME cutoff is too high for this unit cell, energy and forces might be wrong.");
+            warn_once!(
+                "The PME cutoff is too high for this unit cell, energy and forces might be wrong."
+            );
         }
 
         self.previous_cell = Some(*cell);
@@ -750,7 +752,9 @@ impl GlobalCache for SharedPme {
         let mut pme = self.write();
         pme.prepare(&configuration.cell);
 
-        let real = pme.ewald.real_space_move_molecule_cost(configuration, molecule_id, new_positions);
+        let real =
+            pme.ewald
+                .real_space_move_molecule_cost(configuration, molecule_id, new_positions);
 
         // The reciprocal energy is a global functional of all positions, so we
         // recompute it with the moved molecule. This is correct but not

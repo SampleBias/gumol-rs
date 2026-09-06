@@ -9,8 +9,19 @@ use crate::{Error, Input};
 impl Input {
     /// Get the the simulation.
     pub fn read_simulation(&self) -> Result<Simulation, Error> {
+        self.read_simulation_with_outputs(true)
+    }
+
+    pub(crate) fn read_simulation_with_outputs(
+        &self,
+        attach_outputs: bool,
+    ) -> Result<Simulation, Error> {
         let mut propagator = self.read_propagator()?;
-        let outputs = self.read_outputs()?;
+        let outputs = if attach_outputs {
+            self.read_outputs()?
+        } else {
+            Vec::new()
+        };
         let is_cascade = self.is_cascade_propagator()?;
 
         if is_cascade {

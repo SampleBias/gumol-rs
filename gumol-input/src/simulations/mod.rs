@@ -30,7 +30,7 @@ mod system;
 pub use self::cascade::CascadeTomlSettings;
 #[allow(unused_imports)]
 pub use self::force_capping::ForceCappingSettings;
-pub use self::logging::setup_default_logger;
+pub use self::logging::{setup_agent_logger, setup_default_logger};
 #[allow(unused_imports)] // Re-export for library users
 pub use gumol_sim::radiation::run_radiation_report;
 pub use gumol_sim::radiation::RadiationTomlSettings;
@@ -83,6 +83,17 @@ impl Input {
 
     /// Read input file and get the corresponding `Config`
     pub fn read(&self) -> Result<Config, Error> {
+        self.read_config(true)
+    }
+
+    /// Validate the simulation configuration and referenced input files
+    /// without opening or truncating configured simulation outputs. Output
+    /// destinations are opened and checked only by [`Input::read`].
+    pub fn validate(&self) -> Result<Config, Error> {
+        self.read_config(false)
+    }
+
+    fn read_config(&self, attach_outputs: bool) -> Result<Config, Error> {
         self.setup_logging()?;
         let mut system = self.read_system()?;
         self.apply_force_capping(&mut system)?;
@@ -97,7 +108,7 @@ impl Input {
                 log::info!("Cascade projectile label: {particle}");
             }
         }
-        let simulation = self.read_simulation()?;
+        let simulation = self.read_simulation_with_outputs(attach_outputs)?;
         let nsteps = self.read_nsteps()?;
         let radiation = self.read_radiation()?;
         let gpu_profile = self.read_gpu_profile()?;

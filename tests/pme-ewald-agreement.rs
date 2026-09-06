@@ -13,7 +13,9 @@
 #![cfg(feature = "pme")]
 
 use approx::assert_relative_eq;
-use gumol::energy::{CoulombicPotential, Ewald, GlobalPotential, PairRestriction, Pme, SharedEwald, SharedPme};
+use gumol::energy::{
+    CoulombicPotential, Ewald, GlobalPotential, PairRestriction, Pme, SharedEwald, SharedPme,
+};
 use gumol::sys::{Molecule, Particle, System, UnitCell};
 use gumol::Vector3D;
 
@@ -81,11 +83,7 @@ fn assert_pme_matches_ewald(
     pme.forces(system, &mut forces_pme);
 
     // Scale the force tolerance by the largest force magnitude present.
-    let max_force = forces_ewald
-        .iter()
-        .map(|f| f.norm())
-        .fold(0.0_f64, f64::max)
-        .max(1.0);
+    let max_force = forces_ewald.iter().map(|f| f.norm()).fold(0.0_f64, f64::max).max(1.0);
     for (a, b) in forces_ewald.iter().zip(forces_pme.iter()) {
         for dim in 0..3 {
             assert_relative_eq!(a[dim], b[dim], epsilon = 1e-3 * max_force);

@@ -125,19 +125,31 @@ impl Input {
 
 /// Setup a default logger to be able to print error messages
 pub fn setup_default_logger() {
-    // We just log everything to stdout
-    let stdout = ConsoleAppender::builder()
-        .target(console::Target::Stdout)
-        .encoder(Box::new(LogEncoder))
-        .build();
+    setup_console_logger(console::Target::Stdout, log::LevelFilter::Info);
+}
+
+/// Set up a stderr logger before reading input, keeping stdout available for
+/// machine-readable CLI output. Calling this first also prevents an input
+/// file's logging section from redirecting agent protocol output.
+pub fn setup_agent_logger(quiet: bool) {
+    let level = if quiet {
+        log::LevelFilter::Error
+    } else {
+        log::LevelFilter::Info
+    };
+    setup_console_logger(console::Target::Stderr, level);
+}
+
+fn setup_console_logger(target: console::Target, level: log::LevelFilter) {
+    let console = ConsoleAppender::builder().target(target).encoder(Box::new(LogEncoder)).build();
 
     let appender = Appender::builder()
-        .filter(Box::new(ThresholdFilter::new(log::LevelFilter::Info)))
-        .build("main", Box::new(stdout));
+        .filter(Box::new(ThresholdFilter::new(level)))
+        .build("main", Box::new(console));
 
     let config = Config::builder()
         .appender(appender)
-        .build(Root::builder().appender("main").build(log::LevelFilter::Info))
+        .build(Root::builder().appender("main").build(level))
         .expect("Error in logging initialization");
 
     // We ignore the result of this call, because it can only fail if a

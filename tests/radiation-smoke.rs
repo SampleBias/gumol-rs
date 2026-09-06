@@ -24,10 +24,7 @@ fn radiation_block_parses_from_toml() {
         .join("gumol-input/tests/simulation/good/radiation.toml");
     let config = Input::new(path).unwrap().read().unwrap();
 
-    let radiation = config
-        .radiation
-        .as_ref()
-        .expect("radiation fixture should parse");
+    let radiation = config.radiation.as_ref().expect("radiation fixture should parse");
     assert!(!radiation.enabled);
     assert_eq!(radiation.environment.as_deref(), Some("mars_surface"));
     assert_eq!(radiation.sample_events, 4);
