@@ -1,0 +1,14 @@
+---
+description: Handshake when the user asks to connect to the gumol CLI layer
+alwaysApply: true
+---
+
+# Connect CLI layer
+
+When the user says **connect to the layer**, **connect to the CLI**, **connect to the CLI layer**, or **connect to the agentic CLI layer**, follow `.cursor/skills/connect-cli-layer/SKILL.md` immediately.
+
+On a successful handshake, reply with exactly:
+
+All connected, ready for work.
+
+Do not start analysis, SOD3, or long runs until the user asks.

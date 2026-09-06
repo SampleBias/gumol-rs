@@ -52,6 +52,14 @@ preserve these invariants:
 
 Add or update `tests/agent-cli.rs` whenever this contract changes.
 
+## Session handshake
+
+When the user says "connect to the layer", "connect to the CLI",
+"connect to the CLI layer", or "connect to the agentic CLI layer", run
+`.cursor/skills/connect-cli-layer/scripts/connect.sh` and, on success, reply
+exactly: `All connected, ready for work.` Do not start analysis until asked.
+See `.cursor/skills/connect-cli-layer/SKILL.md`.
+
 ## Repository hygiene
 
 - Do not commit trajectories, generated energy files, binaries, or `target/`.
