@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install native build tools
+        run: sudo apt-get update && sudo apt-get install --yes cmake
+      - name: Build compliant binary archive
+        run: scripts/package-release.sh "${GITHUB_REF_NAME#v}"
+      - name: Verify attribution files are packaged
+        run: |
+          archive=$(find target/dist -maxdepth 1 -name '*.tar.gz' -print -quit)
+          tar -tzf "$archive" | grep -E '/(LICENSE|AUTHORS|README\.md)$'
+      - name: Publish GitHub release archive
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/dist/*.tar.gz
+          generate_release_notes: true

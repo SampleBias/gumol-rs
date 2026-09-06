@@ -4,6 +4,7 @@ version = "0.1.0"
 publish = false
 edition = "2021"
 description = "Pointer tutorial for TOML radiation and cascade workflows"
+license = "BSD-3-Clause"
 
 [dependencies]
 gumol = {path = "../../"}

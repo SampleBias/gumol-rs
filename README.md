@@ -292,11 +292,27 @@ Open an issue before large architectural changes.
 
 ## License
 
-BSD-3-Clause (see [LICENSE](LICENSE)).
+Gumol is distributed under the [BSD 3-Clause License](LICENSE). The repository
+retains the original `Copyright (c) 2015-2017, Lumol's contributors` notice and
+the license's redistribution conditions and disclaimer. See [AUTHORS](AUTHORS)
+for the contributor list.
+
+Official binary releases are distributed as archives containing the `gumol`
+executable together with `LICENSE`, `AUTHORS`, and this README. Maintainers can
+create the same compliant archive locally with:
+
+```bash
+scripts/package-release.sh
+```
+
+Pushing a version tag such as `v0.1.0` runs the release workflow and attaches
+the resulting archive to the corresponding GitHub release. Do not distribute
+the bare executable without its accompanying license materials.
 
 ## Acknowledgments
 
-Fork of [Lumol](https://github.com/lumol-org/lumol). Thanks to the Lumol team for the foundation.
+Gumol is a fork of [Lumol](https://github.com/lumol-org/lumol). Thanks to the
+Lumol contributors for the original implementation and foundation.
 
 ## Contact
 

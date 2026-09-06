@@ -2,8 +2,11 @@
 name = "gumol-gpu"
 version = "0.1.0"
 edition = "2021"
-authors = ["James Ultey <james.utley@syndicate-labs.io>"]
+authors = ["James Utley <james.utley@syndicate-labs.io>"]
 documentation = "https://samplebias.github.io/gumol-rs"
+repository = "https://github.com/SampleBias/gumol-rs"
+readme = "../README.md"
+license = "BSD-3-Clause"
 
 [dependencies]
 gumol-core = { path = "../gumol-core" }

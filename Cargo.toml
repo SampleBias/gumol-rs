@@ -2,7 +2,7 @@
 name = "gumol"
 version = "0.1.0"
 authors = [
-    "James Ultey <james.utley@syndicate-labs.io>",
+    "James Utley <james.utley@syndicate-labs.io>",
     "Luthaf <luthaf@luthaf.fr>",
 ]
 description = "Radiation-environment molecular dynamics engine (PDB/XYZ + cascades, tracks, radiolysis)"
