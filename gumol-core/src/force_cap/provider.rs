@@ -144,6 +144,11 @@ impl ForceProviderWithCap {
 }
 
 impl ForceProvider for ForceProviderWithCap {
+    fn forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        self.inner.forces_into(system, forces);
+        self.force_cap.apply(forces);
+    }
+
     fn forces(&self, system: &System) -> Vec<Vector3D> {
         // Compute forces using inner provider
         let mut forces = self.inner.forces(system);

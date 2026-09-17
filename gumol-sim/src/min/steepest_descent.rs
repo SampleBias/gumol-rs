@@ -38,6 +38,7 @@ impl Minimizer for SteepestDescent {
         let prevpos = system.particles().position.to_vec();
 
         let mut gamma_changed = false;
+        system.update_neighbor_list();
         system.forces_into(&mut self.forces);
         let initial_energy = system.potential_energy();
         let mut energy;
@@ -50,6 +51,7 @@ impl Minimizer for SteepestDescent {
                 *position = prevpos + self.gamma * force;
             }
 
+            system.update_neighbor_list();
             energy = system.potential_energy();
             if energy <= initial_energy {
                 break;

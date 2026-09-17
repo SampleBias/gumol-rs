@@ -4,7 +4,6 @@ use gumol_core::units;
 use gumol_core::{Molecule, Particle, System, UnitCell, Vector3D};
 use gumol_sim::output::EnergyOutput;
 use gumol_sim::output::Output;
-use gumol_sim::{MolecularDynamics, Simulation};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut system = System::with_cell(UnitCell::cubic(35.0));
@@ -28,7 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Step 0: Checking system...");
     system.check();
 
-    let energy_out = Box::new(EnergyOutput::new("energy_minimal.dat")?);
+    let mut energy_out = Box::new(EnergyOutput::new("energy_minimal.dat")?);
 
     println!("Step 1: Writing energy...");
     energy_out.setup(&system);

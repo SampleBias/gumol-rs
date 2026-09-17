@@ -50,6 +50,16 @@ pub struct GpuProfile {
     pub prefer_fp32: bool,
 }
 
+impl std::fmt::Display for GpuProfile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} (compute_{}, FP64, {} threads/block)",
+            self.name, self.compute_capability, self.block_size
+        )
+    }
+}
+
 impl GpuProfile {
     /// Profile optimized for GTX 1050 (Pascal, compute capability 6.1).
     ///
@@ -130,6 +140,26 @@ impl GpuProfile {
         }
     }
 
+    /// NVIDIA A100 (Ampere GA100, compute capability 8.0), FP64 baseline.
+    pub fn a100() -> Self {
+        Self::custom("A100")
+            .compute_capability(80)
+            .block_size(256)
+            .min_atoms_for_gpu(1000)
+            .max_atoms(2_000_000)
+            .build()
+    }
+
+    /// NVIDIA H100 (Hopper, compute capability 9.0), FP64 baseline.
+    pub fn h100() -> Self {
+        Self::custom("H100")
+            .compute_capability(90)
+            .block_size(256)
+            .min_atoms_for_gpu(1000)
+            .max_atoms(2_000_000)
+            .build()
+    }
+
     /// Look up a preset profile by name (case-insensitive).
     ///
     /// Accepts preset identifiers such as `"gtx_1050"`, `"rtx_3050_ti"`, and
@@ -144,6 +174,8 @@ impl GpuProfile {
             "rtx_3050_ti" | "rtx3050ti" | "3050ti" | "turing" => Some(Self::rtx_3050_ti()),
             "rtx_3060" | "rtx3060" | "3060" | "ampere" => Some(Self::rtx_3060()),
             "rtx_4090" | "rtx4090" | "4090" | "ada" => Some(Self::rtx_4090()),
+            "a100" => Some(Self::a100()),
+            "h100" | "hopper" => Some(Self::h100()),
             _ => None,
         }
     }
@@ -162,6 +194,9 @@ impl GpuProfile {
             "turing",
             "ampere",
             "ada",
+            "a100",
+            "h100",
+            "hopper",
         ]
     }
 
@@ -174,15 +209,20 @@ impl GpuProfile {
     }
 
     /// Auto-detect profile from device compute capability.
-    /// Falls back to GTX 1050 (Pascal) for unknown devices.
+    /// Unknown devices retain their actual architecture with conservative limits.
     pub fn from_compute_capability(major: i32, minor: i32) -> Self {
         let cc = (major * 10 + minor) as u8;
         match cc {
             61 => Self::gtx_1050(),
             75..=76 => Self::rtx_3050_ti(),
             86..=87 => Self::rtx_3060(),
-            89.. => Self::rtx_4090(),
-            _ => Self::gtx_1050(),
+            80 => Self::a100(),
+            89 => Self::rtx_4090(),
+            90 => Self::h100(),
+            _ => Self::custom(format!("CUDA {major}.{minor}"))
+                .compute_capability(cc)
+                .block_size(128)
+                .build(),
         }
     }
 

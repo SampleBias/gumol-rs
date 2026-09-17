@@ -1,0 +1,13 @@
+target
+.git
+.env
+.env.*
+.codex
+.cursor
+.agents
+*.pem
+*.key
+*.log
+*.trajectory
+*.dcd
+*.xtc

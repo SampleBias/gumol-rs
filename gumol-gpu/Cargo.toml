@@ -10,6 +10,7 @@ license = "BSD-3-Clause"
 
 [dependencies]
 gumol-core = { path = "../gumol-core" }
-cudarc = { version = "0.9", features = ["nvrtc"] }
+cudarc = { version = "0.9", default-features = false, features = ["std", "driver", "nvrtc"] }
 bytemuck = { version = "1.13", features = ["extern_crate_alloc"] }
 nvml-wrapper = "0.10"
+log = "0.4"

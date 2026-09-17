@@ -39,7 +39,7 @@ impl Output for EnergyOutput {
     fn write(&mut self, system: &System) {
         let potential = units::to(system.potential_energy(), "kJ/mol").expect("bad unit");
         let kinetic = units::to(system.kinetic_energy(), "kJ/mol").expect("bad unit");
-        let total = units::to(system.total_energy(), "kJ/mol").expect("bad unit");
+        let total = potential + kinetic;
         writeln_or_log!(self, "{} {} {} {}", system.step, potential, kinetic, total);
     }
 }

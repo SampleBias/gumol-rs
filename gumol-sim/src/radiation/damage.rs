@@ -147,15 +147,20 @@ impl DamageAnalysis {
     pub fn analyze(&self, system: &System) -> DamageReport {
         let n_atoms = system.size();
         let n_sites = self.reference_positions.len();
+        assert!(n_sites > 0 || n_atoms == 0, "damage analysis needs reference sites");
+        let site_index = super::site_index::SiteIndex::new(&self.reference_positions, &system.cell);
 
         // For each atom, find the nearest reference site and the distance.
-        // This O(N·M) search is the hot part of the analysis, so it is done
-        // in parallel over atoms.
+        // Exact spatial queries run in parallel over atoms. Triclinic cells
+        // retain the exhaustive minimum-image search as a correctness fallback.
         use rayon::prelude::*;
         let atom_to_nearest_site: Vec<(usize, f64)> = (0..n_atoms)
             .into_par_iter()
             .map(|i| {
                 let pos = &system.particles().position[i];
+                if let Some(index) = &site_index {
+                    return index.nearest(*pos);
+                }
                 let mut best_site = 0;
                 let mut best_dist2 = f64::MAX;
 

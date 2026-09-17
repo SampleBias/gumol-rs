@@ -589,6 +589,7 @@ dependencies = [
  "log",
  "rand",
  "rand_xorshift",
+ "rayon",
  "tempfile",
 ]
 
@@ -619,6 +620,7 @@ dependencies = [
  "bytemuck",
  "cudarc",
  "gumol-core",
+ "log",
  "nvml-wrapper",
 ]
 

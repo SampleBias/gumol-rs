@@ -30,6 +30,9 @@ pub struct NeighborListParams {
 ///
 /// Stores positions (3*N), forces (3*N), and homogeneous LJ parameters.
 pub struct GpuSystemState {
+    position_staging: Vec<f64>,
+    force_staging: Vec<f64>,
+    host_cell: [f64; 3],
     /// Number of atoms
     pub n_atoms: usize,
 
@@ -138,6 +141,9 @@ impl GpuSystemState {
         };
 
         Ok(Self {
+            position_staging: pos_flat,
+            force_staging: vec![0.0; 3 * n_atoms],
+            host_cell: cell_lengths,
             n_atoms,
             positions: positions_dev,
             forces: forces_dev,
@@ -159,14 +165,28 @@ impl GpuSystemState {
         Ok(forces)
     }
 
+    /// Download into reusable staging and output buffers. The synchronous copy
+    /// waits for the force kernel, so no separate device-wide barrier is needed.
+    pub fn download_forces_into(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        forces: &mut Vec<Vector3D>,
+    ) -> Result<(), DriverError> {
+        device.dtoh_sync_copy_into(&self.forces, &mut self.force_staging)?;
+        forces.clear();
+        forces.extend(self.force_staging.chunks_exact(3).map(|c| Vector3D::new(c[0], c[1], c[2])));
+        Ok(())
+    }
+
     /// Update positions on GPU (e.g. after integration step).
     pub fn update_positions(
         &mut self,
         device: &Arc<CudaDevice>,
         positions: &[Vector3D],
     ) -> Result<(), DriverError> {
-        let pos_flat: Vec<f64> = positions.iter().flat_map(|v| [v[0], v[1], v[2]]).collect();
-        device.htod_sync_copy_into(&pos_flat, &mut self.positions)?;
+        self.position_staging.clear();
+        self.position_staging.extend(positions.iter().flat_map(|v| [v[0], v[1], v[2]]));
+        device.htod_sync_copy_into(&self.position_staging, &mut self.positions)?;
         Ok(())
     }
 
@@ -176,7 +196,10 @@ impl GpuSystemState {
         device: &Arc<CudaDevice>,
         cell_lengths: [f64; 3],
     ) -> Result<(), DriverError> {
-        device.htod_sync_copy_into(&cell_lengths.to_vec(), &mut self.cell_lengths)?;
+        if self.host_cell != cell_lengths {
+            device.htod_sync_copy_into(&cell_lengths, &mut self.cell_lengths)?;
+            self.host_cell = cell_lengths;
+        }
         Ok(())
     }
 

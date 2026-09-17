@@ -35,6 +35,28 @@ impl<T: Send + Default + Clone> ThreadLocalVec<T> {
     pub fn borrow_mut(&self) -> RefMut<'_, Vec<T>> {
         self.inner.get_or(|| RefCell::new(vec![T::default(); self.size])).borrow_mut()
     }
+
+    /// Clear values while retaining per-worker allocations for the next calculation.
+    pub fn reset(&mut self, size: usize) {
+        self.size = size;
+        for cell in &mut self.inner {
+            let values = cell.get_mut();
+            values.resize(size, T::default());
+            values.fill(T::default());
+        }
+    }
+
+    /// Reduce worker buffers without consuming their allocations.
+    pub fn sum_into_reuse(&mut self, output: &mut [T])
+    where
+        T: Copy + AddAssign,
+    {
+        for cell in &mut self.inner {
+            for (a, &b) in output.iter_mut().zip(cell.get_mut().iter()) {
+                *a += b;
+            }
+        }
+    }
 }
 
 impl<T: Send> ThreadLocalVec<T> {

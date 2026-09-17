@@ -9,10 +9,13 @@
 //! cell. Neighbors are found by checking particles in adjacent cells only.
 
 use rayon::prelude::*;
+use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::{CellShape, UnitCell, Vector3D};
 use crate::{Configuration, System};
-use crate::{UnitCell, Vector3D};
 use log::trace;
+
+static NEXT_GENERATION: AtomicU64 = AtomicU64::new(1);
 
 /// Neighbor list using cell-linked list algorithm
 ///
@@ -88,13 +91,17 @@ pub struct NeighborList {
     /// when particles moved more than half the skin distance.
     reference_positions: Vec<Vector3D>,
 
+    reference_cell: Option<UnitCell>,
+    generation: u64,
+
     /// Pairs currently in the neighbor list
     pairs: Vec<(usize, usize)>,
 
     /// Per-atom adjacency list: `adjacency[i]` contains ALL neighbors of atom i
     /// (both j > i and j < i). This enables contention-free parallel force
     /// computation where each thread handles a single atom.
-    adjacency: Vec<Vec<usize>>,
+    neighbor_offsets: Vec<usize>,
+    neighbors: Vec<usize>,
 }
 
 impl NeighborList {
@@ -122,6 +129,10 @@ impl NeighborList {
     /// * `cutoff` - Cutoff distance in Angstroms
     /// * `update_frequency` - Rebuild neighbor list every N steps (default: 10)
     pub fn with_update_frequency(cutoff: f64, update_frequency: u64) -> Self {
+        assert!(
+            cutoff.is_finite() && cutoff > 0.0,
+            "neighbor cutoff must be finite and positive"
+        );
         let skin = cutoff * 0.3; // 30% skin by default
         let effective_cutoff = cutoff + skin;
 
@@ -139,8 +150,11 @@ impl NeighborList {
             update_frequency,
             max_displacement: 0.0,
             reference_positions: Vec::new(),
+            reference_cell: None,
+            generation: 0,
             pairs: Vec::new(),
-            adjacency: Vec::new(),
+            neighbor_offsets: Vec::new(),
+            neighbors: Vec::new(),
         }
     }
 
@@ -151,10 +165,15 @@ impl NeighborList {
 
     /// Set the cutoff distance
     pub fn set_cutoff(&mut self, cutoff: f64) {
+        assert!(
+            cutoff.is_finite() && cutoff > 0.0,
+            "neighbor cutoff must be finite and positive"
+        );
         self.cutoff = cutoff;
         self.skin = cutoff * 0.3;
         self.effective_cutoff = cutoff + self.skin;
         self.cell_size = self.effective_cutoff;
+        self.reference_cell = None;
     }
 
     /// Get the update frequency
@@ -169,8 +188,10 @@ impl NeighborList {
 
     /// Check if the neighbor list needs updating
     pub fn needs_update(&self, current_step: u64) -> bool {
-        current_step - self.last_step >= self.update_frequency
-            || self.max_displacement > self.skin * 0.5
+        self.reference_cell.is_none()
+            || current_step < self.last_step
+            || current_step.saturating_sub(self.last_step) >= self.update_frequency
+            || self.max_displacement >= self.skin * 0.5
     }
 
     /// Get the maximum displacement since last rebuild
@@ -195,7 +216,7 @@ impl NeighborList {
     where
         T: NeighborListSource + Sync,
     {
-        if self.natoms != system.natoms() {
+        if self.natoms != system.natoms() || self.reference_cell.as_ref() != Some(system.cell()) {
             // System size changed, need full rebuild
             self.resize(system.natoms());
             self.rebuild(system);
@@ -229,7 +250,9 @@ impl NeighborList {
         }
         let mut max_d2: f64 = 0.0;
         for i in 0..self.natoms {
-            let d2 = self.distance2(system, system.position(i), &self.reference_positions[i]);
+            // Unwrapped displacement is conservative even if callers wrap positions,
+            // and cannot mistake a full-box traversal for zero motion.
+            let d2 = (*system.position(i) - self.reference_positions[i]).norm2();
             max_d2 = max_d2.max(d2);
         }
         self.max_displacement = max_d2.sqrt();
@@ -276,6 +299,7 @@ impl NeighborList {
     where
         T: NeighborListSource + Sync,
     {
+        self.reference_cell = Some(*system.cell());
         // Recompute cell grid from actual unit cell dimensions
         self.resize_cells(system.cell());
 
@@ -313,16 +337,23 @@ impl NeighborList {
 
         // Build neighbor pairs
         self.build_pairs(system);
+        self.build_adjacency();
+        self.generation = NEXT_GENERATION.fetch_add(1, Ordering::Relaxed);
 
         trace!("Neighbor list rebuilt: {} pairs, {} cells", self.pairs.len(), self.head.len());
     }
 
     /// Get cell index for a position
     fn get_cell_index(&self, pos: &Vector3D) -> [i32; 3] {
-        let ix = (pos[0] / self.cell_size).floor() as i32;
-        let iy = (pos[1] / self.cell_size).floor() as i32;
-        let iz = (pos[2] / self.cell_size).floor() as i32;
-        [ix, iy, iz]
+        let cell = self.reference_cell.as_ref().expect("cell set before indexing");
+        if cell.is_infinite() {
+            return [0; 3];
+        }
+        let lengths = cell.lengths();
+        std::array::from_fn(|axis| {
+            let fraction = (pos[axis] / lengths[axis]).rem_euclid(1.0);
+            ((fraction * self.ncells[axis] as f64) as usize).min(self.ncells[axis] - 1) as i32
+        })
     }
 
     /// Flatten 3D cell index to 1D
@@ -375,15 +406,13 @@ impl NeighborList {
         T: NeighborListSource + Sync,
     {
         self.pairs.clear();
-        self.adjacency.clear();
-        self.adjacency.resize(self.natoms, Vec::new());
-        let r2_cut = self.cutoff * self.cutoff;
+        let r2_cut = self.effective_cutoff * self.effective_cutoff;
 
         // With fewer than 3 cells in any dimension, the half-shell offsets
         // wrap around and visit the same neighbor cell more than once, which
         // would double-count pairs. Fall back to a direct O(N²) build in
         // that case: it is correct, and such grids are small anyway.
-        if self.ncells.iter().any(|&n| n < 3) {
+        if self.ncells.iter().any(|&n| n < 3) || system.cell().shape() == CellShape::Triclinic {
             for i in 0..self.natoms {
                 let pos_i = system.position(i);
                 for j in (i + 1)..self.natoms {
@@ -391,8 +420,6 @@ impl NeighborList {
                     let r2 = self.distance2(system, pos_i, pos_j);
                     if r2 < r2_cut {
                         self.pairs.push((i, j));
-                        self.adjacency[i].push(j);
-                        self.adjacency[j].push(i);
                     }
                 }
             }
@@ -471,10 +498,38 @@ impl NeighborList {
         for local_pairs in cell_pairs {
             for (i, j) in local_pairs {
                 self.pairs.push((i, j));
-                self.adjacency[i].push(j);
-                self.adjacency[j].push(i);
             }
         }
+    }
+
+    fn build_adjacency(&mut self) {
+        self.neighbor_offsets.clear();
+        self.neighbor_offsets.resize(self.natoms + 1, 0);
+        for &(i, j) in &self.pairs {
+            self.neighbor_offsets[i + 1] += 1;
+            self.neighbor_offsets[j + 1] += 1;
+        }
+        for i in 0..self.natoms {
+            self.neighbor_offsets[i + 1] += self.neighbor_offsets[i];
+        }
+        self.neighbors.resize(2 * self.pairs.len(), 0);
+        let mut cursor = self.neighbor_offsets[..self.natoms].to_vec();
+        for &(i, j) in &self.pairs {
+            self.neighbors[cursor[i]] = j;
+            self.neighbors[cursor[j]] = i;
+            cursor[i] += 1;
+            cursor[j] += 1;
+        }
+    }
+
+    /// Unique revision of the built list, including across clones and replacements.
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// Contiguous adjacency offsets and atom indices, valid until the next rebuild.
+    pub fn adjacency(&self) -> (&[usize], &[usize]) {
+        (&self.neighbor_offsets, &self.neighbors)
     }
 
     /// Calculate squared distance between two positions with PBC
@@ -505,7 +560,7 @@ impl NeighborList {
     /// needing Newton's 3rd law sharing or thread-local storage.
     #[inline]
     pub fn neighbors_of(&self, i: usize) -> &[usize] {
-        &self.adjacency[i]
+        &self.neighbors[self.neighbor_offsets[i]..self.neighbor_offsets[i + 1]]
     }
 
     /// Get number of pairs in the neighbor list
@@ -681,9 +736,10 @@ mod tests {
         let mut nl = NeighborList::new(10.0);
         nl.update(&system);
 
-        // Should find pair (0, 1) but not (0, 2) or (1, 2)
+        // The skin includes (1, 2), although its distance is at the physical cutoff.
         assert!(nl.pairs().any(|&(i, j)| (i == 0 && j == 1) || (i == 1 && j == 0)));
-        assert!(!nl.pairs().any(|&(i, j)| i == 2 || j == 2));
+        assert!(nl.pairs().any(|&(i, j)| i == 1 && j == 2));
+        assert!(!nl.pairs().any(|&(i, j)| i == 0 && j == 2));
     }
 
     #[test]

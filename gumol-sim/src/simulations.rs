@@ -99,10 +99,9 @@ impl Simulation {
             system.enable_neighbor_list();
         }
 
-        self.setup(system);
-
         // Build the neighbor list before the first step if enabled
         system.update_neighbor_list();
+        self.setup(system);
 
         for i in 0..nsteps {
             self.propagator.propagate(system);

@@ -1,0 +1,21 @@
+# Build this image before renting compute, then use it as a RunPod template.
+FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
+ARG RUST_VERSION=1.93.1
+ARG SOURCE_REVISION=unrecorded-container-source
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential cmake curl ca-certificates git pkg-config openssh-server python3 \
+    && rm -rf /var/lib/apt/lists/*
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
+ENV PATH=/opt/cargo/bin:/usr/local/cuda/bin:${PATH}
+ENV CUDA_ROOT=/usr/local/cuda
+ENV GUMOL_SOURCE_REVISION=${SOURCE_REVISION}
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain ${RUST_VERSION}
+WORKDIR /opt/gumol
+COPY . .
+RUN cargo fetch --locked
+# Driver symbols are provided by NVIDIA Container Toolkit on the actual Pod.
+# This image runs an idle container; configure Pod SSH separately or use its
+# web terminal. It does not expose an unauthenticated SSH server.
+ENV LD_LIBRARY_PATH=/usr/local/cuda/lib64:/usr/local/nvidia/lib64
+CMD ["sleep", "infinity"]

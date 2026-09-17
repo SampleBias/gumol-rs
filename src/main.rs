@@ -13,7 +13,7 @@ use log::{error, info, warn};
 use gumol::input::Input;
 use gumol_sim::radiation::run_radiation_report;
 
-fn parse_args() -> ArgMatches {
+fn parse_args() -> Result<ArgMatches, clap::Error> {
     Command::new("gumol")
         .version(gumol::VERSION)
         .about("GPU-accelerated molecular simulation engine for radiation damage studies")
@@ -29,6 +29,13 @@ fn parse_args() -> ArgMatches {
                 .long("gpu")
                 .action(clap::ArgAction::SetTrue)
                 .help("Enable GPU acceleration (requires CUDA-capable GPU and the 'gpu' feature)"),
+        )
+        .arg(
+            Arg::new("require-gpu")
+                .long("require-gpu")
+                .action(clap::ArgAction::SetTrue)
+                .conflicts_with("validate")
+                .help("Require actual CUDA force execution; fail instead of falling back to CPU"),
         )
         .arg(
             Arg::new("validate")
@@ -64,11 +71,25 @@ fn parse_args() -> ArgMatches {
                 .action(clap::ArgAction::SetTrue)
                 .help("Suppress informational logs"),
         )
-        .get_matches()
+        .try_get_matches()
 }
 
 fn main() -> ExitCode {
-    let args = parse_args();
+    let args = match parse_args() {
+        Ok(args) => args,
+        Err(error) => {
+            // Parsing can fail before ArgMatches exists (including strict-GPU
+            // conflicts). Preserve the single-object JSON contract for errors.
+            let raw: Vec<_> = std::env::args_os().skip(1).take_while(|a| a != "--").collect();
+            let json_requested = raw.iter().any(|a| a == "--output-format=json")
+                || raw.windows(2).any(|a| a[0] == "--output-format" && a[1] == "json");
+            if error.exit_code() != 0 && json_requested {
+                return report_error(true, 2, "arguments", "", &error.to_string());
+            }
+            let _ = error.print();
+            return ExitCode::from(error.exit_code() as u8);
+        }
+    };
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");
 
@@ -98,7 +119,8 @@ fn main() -> ExitCode {
     }));
 
     let input = args.get_one::<String>("input.toml").unwrap();
-    let use_gpu = args.get_flag("gpu");
+    let require_gpu = args.get_flag("require-gpu");
+    let use_gpu = args.get_flag("gpu") || require_gpu;
     let validate_only = args.get_flag("validate");
     let skip_radiation = args.get_flag("no-radiation");
     let steps_override = args.get_one::<usize>("steps").copied();
@@ -132,7 +154,7 @@ fn main() -> ExitCode {
     if validate_only {
         if json {
             println!(
-                "{{\"schema_version\":1,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}}}",
+                "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}}}",
                 json_string(input),
                 json_string(gumol::VERSION),
                 atoms,
@@ -150,11 +172,15 @@ fn main() -> ExitCode {
 
     // Set up GPU acceleration if requested
     // NOTE: This must come AFTER input.read() so the logger is initialized
-    let gpu_active = if use_gpu {
-        setup_gpu_acceleration(&mut config.system, config.gpu_profile.as_deref())
+    let gpu_session = if use_gpu {
+        match setup_gpu_acceleration(&mut config.system, config.gpu_profile.as_deref(), require_gpu)
+        {
+            Ok(session) => session,
+            Err(message) => return report_error(json, 4, "gpu", input, &message),
+        }
     } else {
         info!("Using CPU-only computation");
-        false
+        GpuSession::default()
     };
 
     info!("Running gumol version {}", gumol::VERSION);
@@ -184,6 +210,16 @@ fn main() -> ExitCode {
         return report_error(json, 4, "simulation", input, message);
     }
 
+    let (gpu_calls, gpu_fallbacks, gpu_errors) = gpu_session.snapshot();
+    if require_gpu && gpu_calls == 0 {
+        return report_error(
+            json,
+            4,
+            "gpu",
+            input,
+            "GPU required but no CUDA force evaluation completed",
+        );
+    }
     let end = Local::now();
     info!(
         "\nSimulation ended the {} at {}",
@@ -195,14 +231,17 @@ fn main() -> ExitCode {
 
     if json {
         println!(
-            "{{\"schema_version\":1,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"elapsed_ms\":{}}}",
+            "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"elapsed_ms\":{}}}",
             json_string(input),
             json_string(gumol::VERSION),
             atoms,
             config.nsteps,
             has_radiation && !skip_radiation,
             use_gpu,
-            gpu_active,
+            gpu_calls > 0,
+            gpu_calls,
+            gpu_fallbacks,
+            gpu_errors,
             timer.elapsed().as_millis()
         );
     }
@@ -212,7 +251,7 @@ fn main() -> ExitCode {
 fn report_error(json: bool, code: u8, phase: &str, input: &str, message: &str) -> ExitCode {
     if json {
         println!(
-            "{{\"schema_version\":1,\"status\":\"error\",\"phase\":{},\"input\":{},\"message\":{},\"exit_code\":{}}}",
+            "{{\"schema_version\":2,\"status\":\"error\",\"phase\":{},\"input\":{},\"message\":{},\"exit_code\":{}}}",
             json_string(phase),
             json_string(input),
             json_string(message),
@@ -252,74 +291,84 @@ fn json_string(value: &str) -> String {
     escaped
 }
 
-/// Set up GPU acceleration if available and the 'gpu' feature is enabled.
-#[cfg(feature = "gpu")]
-fn setup_gpu_acceleration(system: &mut gumol_core::System, profile_name: Option<&str>) -> bool {
-    use gumol_gpu::{check_gpu_compatibility, GpuAccelerator, GpuForceProvider, GpuProfile};
+#[derive(Default)]
+struct GpuSession {
+    #[cfg(feature = "gpu")]
+    stats: Option<std::sync::Arc<gumol_gpu::GpuExecutionStats>>,
+}
 
-    const DEFAULT_PROFILE: &str = "gtx_1050";
-
-    let profile = match profile_name {
-        Some(name) => match GpuProfile::from_name(name) {
-            Some(profile) => profile,
-            None => {
-                warn!(
-                    "Unknown GPU profile '{name}'; falling back to '{DEFAULT_PROFILE}'. \
-                     Known profiles: {}",
-                    GpuProfile::available_names().join(", ")
-                );
-                GpuProfile::from_name(DEFAULT_PROFILE).unwrap_or_else(GpuProfile::gtx_1050)
-            }
-        },
-        None => {
-            info!(
-                "No [gpu] profile in input; using default '{DEFAULT_PROFILE}' \
-                 (set [gpu] profile = \"...\" to override)"
-            );
-            GpuProfile::from_name(DEFAULT_PROFILE).unwrap_or_else(GpuProfile::gtx_1050)
+impl GpuSession {
+    fn snapshot(&self) -> (u64, u64, u64) {
+        #[cfg(feature = "gpu")]
+        if let Some(stats) = &self.stats {
+            return stats.snapshot();
         }
-    };
-
-    if GpuAccelerator::is_available() {
-        match GpuAccelerator::with_profile(profile) {
-            Ok(accelerator) => {
-                let compat = check_gpu_compatibility(system, accelerator.profile());
-                if !compat.compatible {
-                    warn!(
-                        "GPU requested but pair interactions are not GPU-accelerated for this system: {}. \
-                         Non-bonded pair forces will use the CPU path (same as --gpu off for pairs).",
-                        compat.reason.as_deref().unwrap_or("unknown")
-                    );
-                }
-                info!(
-                    "GPU acceleration enabled: {} ({})",
-                    accelerator.device_info(),
-                    accelerator.profile().name
-                );
-                system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
-                true
-            }
-            Err(err) => {
-                warn!("Failed to initialize GPU accelerator: {}. Using CPU instead.", err);
-                false
-            }
-        }
-    } else {
-        warn!("GPU acceleration requested but no CUDA device available. Using CPU instead.");
-        false
+        (0, 0, 0)
     }
 }
 
-/// Stub for non-GPU builds - will log a warning and continue with CPU.
-#[cfg(not(feature = "gpu"))]
-fn setup_gpu_acceleration(_system: &mut gumol_core::System, profile_name: Option<&str>) -> bool {
-    if profile_name.is_some() {
-        warn!("GPU profile in input is ignored when gumol is built without the 'gpu' feature.");
+/// Set up an optional CUDA provider; defaults to actual device detection.
+#[cfg(feature = "gpu")]
+fn setup_gpu_acceleration(
+    system: &mut gumol_core::System,
+    profile_name: Option<&str>,
+    strict: bool,
+) -> Result<GpuSession, String> {
+    use gumol_gpu::{check_gpu_compatibility, GpuAccelerator, GpuForceProvider, GpuProfile};
+    let accelerator = match profile_name {
+        Some(name) => match GpuProfile::from_name(name) {
+            Some(profile) => GpuAccelerator::with_profile(profile),
+            None if strict => return Err(format!("Unknown GPU profile '{name}'")),
+            None => {
+                warn!("Unknown GPU profile '{name}'; detecting the actual device");
+                GpuAccelerator::new()
+            }
+        },
+        None => GpuAccelerator::new(),
+    };
+    match accelerator {
+        Ok(accelerator) => {
+            let compat = check_gpu_compatibility(system, accelerator.profile());
+            if !compat.compatible {
+                let reason = compat.reason.as_deref().unwrap_or("incompatible system");
+                if strict {
+                    return Err(format!("GPU required: {reason}"));
+                }
+                warn!("GPU pair forces unavailable: {reason}");
+                return Ok(GpuSession::default());
+            }
+            info!(
+                "GPU provider initialized: {} ({})",
+                accelerator.device_info(),
+                accelerator.profile().name
+            );
+            let provider = GpuForceProvider::new(accelerator).with_strict_mode(strict);
+            let stats = provider.stats();
+            system.set_force_provider(std::sync::Arc::new(provider));
+            Ok(GpuSession { stats: Some(stats) })
+        }
+        Err(error) => {
+            if strict {
+                return Err(error.to_string());
+            }
+            warn!("GPU initialization failed: {error}; using CPU");
+            Ok(GpuSession::default())
+        }
     }
-    warn!("GPU acceleration requested but gumol was not built with the 'gpu' feature.");
-    warn!("Build with: cargo build --release --features gpu");
-    info!("Using CPU-only computation");
-    false
+}
+
+#[cfg(not(feature = "gpu"))]
+fn setup_gpu_acceleration(
+    _system: &mut gumol_core::System,
+    _profile_name: Option<&str>,
+    strict: bool,
+) -> Result<GpuSession, String> {
+    let message = "Gumol was built without CUDA support; build with --features gpu";
+    if strict {
+        return Err(message.into());
+    }
+    warn!("{message}; using CPU");
+    Ok(GpuSession::default())
 }
 
 fn format_elapsed(elapsed: Duration) -> String {

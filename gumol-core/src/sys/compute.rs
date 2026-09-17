@@ -15,6 +15,11 @@ use crate::{Matrix3, Vector3D};
 
 use crate::utils::ThreadLocalVec;
 
+thread_local! {
+    static PAIR_SCRATCH: std::cell::RefCell<ThreadLocalVec<Vector3D>> =
+        std::cell::RefCell::new(ThreadLocalVec::with_size(0));
+}
+
 /// The `Compute` trait allow to compute properties of a system, without
 /// modifying this system. The `Output` type is the type of the computed
 /// property.
@@ -35,56 +40,79 @@ impl Forces {
     /// allocation is reused across calls (e.g. across MD steps).
     pub fn compute_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
         let natoms = system.size();
-        let (force_capping_enabled, max_force) = system.force_capping_config();
 
         forces.clear();
         forces.resize(natoms, Vector3D::zero());
 
-        // Use neighbor list if available, otherwise use naive O(N²) approach
-        if let Some(neighbor_list) = system.neighbor_list() {
-            // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
-            let thread_local_forces = ThreadLocalVec::with_size(natoms);
-            neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
-                let mut forces = thread_local_forces.borrow_mut();
-                let path = system.bond_path(i, j);
-                let d = system.nearest_image(i, j);
-                let r = d.norm();
-                if let Some(potential) = system.pair_potential(i, j) {
-                    let info = potential.restriction().information(path);
-                    if !info.excluded && r > 1e-10 {
-                        // f(r) * d / r avoids a second sqrt from normalized()
-                        let force = info.scaling * potential.force(r) / r * d;
-                        forces[i] += force;
-                        forces[j] -= force;
-                    }
+        PAIR_SCRATCH.with(|scratch| {
+            // A Rayon worker waiting on nested work can enter another force
+            // calculation. Give that calculation its own scratch instead of
+            // re-borrowing the outer calculation's buffers.
+            let mut cached = scratch.try_borrow_mut().ok();
+            let mut nested;
+            let scratch = match cached.as_deref_mut() {
+                Some(scratch) => scratch,
+                None => {
+                    nested = ThreadLocalVec::with_size(0);
+                    &mut nested
                 }
-            });
-            thread_local_forces.sum_into(forces);
-        } else {
-            // Original O(N²) approach with Newton's 3rd law
-            let thread_local_forces = ThreadLocalVec::with_size(natoms);
-            (0..natoms).into_par_iter().for_each(|i| {
-                let mut forces = thread_local_forces.borrow_mut();
-                let mut force_i = Vector3D::zero();
-                for j in (i + 1)..system.size() {
-                    let path = system.bond_path(i, j);
-                    let d = system.nearest_image(i, j);
-                    let r = d.norm();
-                    if let Some(potential) = system.pair_potential(i, j) {
-                        let info = potential.restriction().information(path);
-                        if !info.excluded && r > 1e-10 {
-                            // f(r) * d / r avoids a second sqrt from normalized()
-                            let force = info.scaling * potential.force(r) / r * d;
-                            force_i += force;
-                            forces[j] -= force;
+            };
+            scratch.reset(natoms);
+            let thread_local_forces = &*scratch;
+            // Use neighbor list if available, otherwise use naive O(N²) approach
+            if let Some(neighbor_list) = system.neighbor_list() {
+                // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
+                neighbor_list.pairs_slice().par_chunks(256).for_each(|pairs| {
+                    let mut forces = thread_local_forces.borrow_mut();
+                    for &(i, j) in pairs {
+                        let path = system.bond_path(i, j);
+                        let d = system.nearest_image(i, j);
+                        let r = d.norm();
+                        if let Some(potential) = system.pair_potential(i, j) {
+                            let info = potential.restriction().information(path);
+                            if !info.excluded && r > 1e-10 {
+                                // f(r) * d / r avoids a second sqrt from normalized()
+                                let force = info.scaling * potential.force(r) / r * d;
+                                forces[i] += force;
+                                forces[j] -= force;
+                            }
                         }
                     }
-                }
-                forces[i] += force_i;
-            });
-            thread_local_forces.sum_into(forces);
-        }
+                });
+            } else {
+                // Original O(N²) approach with Newton's 3rd law
+                (0..natoms).into_par_iter().for_each(|i| {
+                    let mut forces = thread_local_forces.borrow_mut();
+                    let mut force_i = Vector3D::zero();
+                    for j in (i + 1)..system.size() {
+                        let path = system.bond_path(i, j);
+                        let d = system.nearest_image(i, j);
+                        let r = d.norm();
+                        if let Some(potential) = system.pair_potential(i, j) {
+                            let info = potential.restriction().information(path);
+                            if !info.excluded && r > 1e-10 {
+                                // f(r) * d / r avoids a second sqrt from normalized()
+                                let force = info.scaling * potential.force(r) / r * d;
+                                force_i += force;
+                                forces[j] -= force;
+                            }
+                        }
+                    }
+                    forces[i] += force_i;
+                });
+            }
 
+            scratch.sum_into_reuse(forces);
+        });
+
+        self.add_non_pair_forces(system, forces);
+        self.apply_force_capping(system, forces);
+    }
+
+    /// Add bonded, Coulomb and global contributions to an existing force buffer.
+    /// Shared by the CPU and hybrid GPU providers to keep their physics identical.
+    pub fn add_non_pair_forces(&self, system: &System, forces: &mut [Vector3D]) {
+        assert_eq!(forces.len(), system.size());
         for molecule in system.molecules() {
             for bond in molecule.bonds() {
                 let (i, j) = (bond.i(), bond.j());
@@ -130,7 +158,11 @@ impl Forces {
         for global in system.global_potentials() {
             global.forces(system, forces);
         }
+    }
 
+    /// Apply the configured cap after all force contributions have been added.
+    pub fn apply_force_capping(&self, system: &System, forces: &mut [Vector3D]) {
+        let (force_capping_enabled, max_force) = system.force_capping_config();
         // Apply force capping if enabled
         if force_capping_enabled {
             use std::sync::atomic::{AtomicUsize, Ordering};

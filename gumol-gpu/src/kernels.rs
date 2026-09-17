@@ -151,9 +151,9 @@ extern "C" __global__ void general_forces_tiled(
                 double dy = yi - s_pos[s * 3 + 1];
                 double dz = zi - s_pos[s * 3 + 2];
 
-                if (cell_a > 1e-10) dx -= floor(dx / cell_a + 0.5) * cell_a;
-                if (cell_b > 1e-10) dy -= floor(dy / cell_b + 0.5) * cell_b;
-                if (cell_c > 1e-10) dz -= floor(dz / cell_c + 0.5) * cell_c;
+                if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx / cell_a) * cell_a;
+                if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy / cell_b) * cell_b;
+                if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz / cell_c) * cell_c;
 
                 double r2 = dx * dx + dy * dy + dz * dz;
 
@@ -162,10 +162,10 @@ extern "C" __global__ void general_forces_tiled(
                 const double* pp = &pair_params[(type_i * n_types + type_j) * PAIR_PARAMS_SIZE];
                 double cutoff = pp[1];
 
-                if (r2 >= cutoff * cutoff || r2 < 1e-20) continue;
+                if (r2 >= cutoff * cutoff || r2 <= 1e-20) continue;
 
                 double r = sqrt(r2);
-                if (r < 1e-10) continue;
+                if (r <= 1e-10) continue;
 
                 double force_mag = compute_pair_force(r, pp);
                 double inv_r = 1.0 / r;
@@ -239,9 +239,9 @@ extern "C" __global__ void general_forces_neighbor(
                         double dy_ij = yi - positions[3 * j + 1];
                         double dz_ij = zi - positions[3 * j + 2];
 
-                        if (cell_a > 1e-10) dx_ij -= floor(dx_ij / cell_a + 0.5) * cell_a;
-                        if (cell_b > 1e-10) dy_ij -= floor(dy_ij / cell_b + 0.5) * cell_b;
-                        if (cell_c > 1e-10) dz_ij -= floor(dz_ij / cell_c + 0.5) * cell_c;
+                        if (cell_a > 1e-10 && isfinite(cell_a)) dx_ij -= round(dx_ij / cell_a) * cell_a;
+                        if (cell_b > 1e-10 && isfinite(cell_b)) dy_ij -= round(dy_ij / cell_b) * cell_b;
+                        if (cell_c > 1e-10 && isfinite(cell_c)) dz_ij -= round(dz_ij / cell_c) * cell_c;
 
                         double r2 = dx_ij * dx_ij + dy_ij * dy_ij + dz_ij * dz_ij;
 
@@ -304,15 +304,15 @@ extern "C" __global__ void lj_forces(
         double dy = yi - positions[3*j+1];
         double dz = zi - positions[3*j+2];
 
-        if (cell_a > 1e-10) dx -= floor(dx / cell_a + 0.5) * cell_a;
-        if (cell_b > 1e-10) dy -= floor(dy / cell_b + 0.5) * cell_b;
-        if (cell_c > 1e-10) dz -= floor(dz / cell_c + 0.5) * cell_c;
+        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx / cell_a) * cell_a;
+        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy / cell_b) * cell_b;
+        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz / cell_c) * cell_c;
 
         double r2 = dx*dx + dy*dy + dz*dz;
-        if (r2 >= cutoff*cutoff || r2 < 1e-20) continue;
+        if (r2 >= cutoff*cutoff || r2 <= 1e-20) continue;
 
         double r = sqrt(r2);
-        if (r < 1e-10) continue;
+        if (r <= 1e-10) continue;
         double inv_r = 1.0 / r;
         double s_over_r = sigma * inv_r;
         double s6 = s_over_r * s_over_r * s_over_r * s_over_r * s_over_r * s_over_r;
@@ -381,9 +381,9 @@ extern "C" __global__ void lj_forces_neighbor(
                         double ry = yi - positions[3*j+1];
                         double rz = zi - positions[3*j+2];
 
-                        if (cell_a > 1e-10) rx -= floor(rx / cell_a + 0.5) * cell_a;
-                        if (cell_b > 1e-10) ry -= floor(ry / cell_b + 0.5) * cell_b;
-                        if (cell_c > 1e-10) rz -= floor(rz / cell_c + 0.5) * cell_c;
+                        if (cell_a > 1e-10 && isfinite(cell_a)) rx -= round(rx / cell_a) * cell_a;
+                        if (cell_b > 1e-10 && isfinite(cell_b)) ry -= round(ry / cell_b) * cell_b;
+                        if (cell_c > 1e-10 && isfinite(cell_c)) rz -= round(rz / cell_c) * cell_c;
 
                         double r2 = rx*rx + ry*ry + rz*rz;
                         if (r2 < cutoff*cutoff && r2 > 1e-20) {
@@ -410,6 +410,48 @@ extern "C" __global__ void lj_forces_neighbor(
     forces[3*i]   = fxi;
     forces[3*i+1] = fyi;
     forces[3*i+2] = fzi;
+}
+"#;
+
+// A Verlet adjacency list includes the skin and remains valid between rebuilds.
+// Each atom owns its force, so the kernel needs no floating-point atomics.
+const CSR_KERNEL_SRC: &str = r#"
+extern "C" __global__ void general_forces_csr(
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_types,
+    double* __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const int n_atoms, const int n_types,
+    const double cell_a, const double cell_b, const double cell_c,
+    const int* __restrict__ offsets, const int* __restrict__ neighbors
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_atoms) return;
+    double fx = 0.0, fy = 0.0, fz = 0.0;
+    for (int k = offsets[i]; k < offsets[i + 1]; ++k) {
+        int j = neighbors[k];
+        double dx = positions[3*i] - positions[3*j];
+        double dy = positions[3*i+1] - positions[3*j+1];
+        double dz = positions[3*i+2] - positions[3*j+2];
+        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx/cell_a)*cell_a;
+        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy/cell_b)*cell_b;
+        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz/cell_c)*cell_c;
+        const double* pp = &pair_params[(atom_types[i]*n_types + atom_types[j])*PAIR_PARAMS_SIZE];
+        double r2 = dx*dx + dy*dy + dz*dz;
+        if (r2 >= pp[1]*pp[1] || r2 <= 1e-20) continue;
+        double scale;
+        if ((int)pp[0] == POT_LJ) {
+            double inv_r2 = 1.0/r2;
+            double s2 = pp[2]*pp[2]*inv_r2;
+            double s6 = s2*s2*s2;
+            scale = 24.0*pp[3]*(2.0*s6*s6 - s6)*inv_r2;
+        } else {
+            double r = sqrt(r2);
+            scale = compute_pair_force(r, pp)/r;
+        }
+        fx += scale*dx; fy += scale*dy; fz += scale*dz;
+    }
+    forces[3*i] = fx; forces[3*i+1] = fy; forces[3*i+2] = fz;
 }
 "#;
 
@@ -511,56 +553,35 @@ pub fn launch_lj_forces(
     Ok(())
 }
 
-/// Launch the legacy LJ forces kernel using neighbor lists (O(N) version).
+/// Deprecated cell-linked API; uses an O(N²) fallback for correctness.
+#[deprecated(note = "Cell-linked lists cannot validate motion; use GpuAccelerator's CSR path")]
 pub fn launch_lj_forces_neighbor(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
     positions: &CudaSlice<f64>,
     forces: &mut CudaSlice<f64>,
     cell_params: &CudaSlice<f64>,
-    cell_head: &CudaSlice<i32>,
-    cell_next: &CudaSlice<i32>,
+    _cell_head: &CudaSlice<i32>,
+    _cell_next: &CudaSlice<i32>,
     sigma: f64,
     epsilon: f64,
     cutoff: f64,
     n_atoms: usize,
-    ncells_total: usize,
+    _ncells_total: usize,
 ) -> Result<(), GpuError> {
-    load_lj_kernel(device, profile)?;
-
-    let func: CudaFunction = device
-        .get_func("gumol_lj", "lj_forces_neighbor")
-        .ok_or(GpuError::KernelLaunchFailed)?;
-
-    let block_size = profile.block_size;
-    let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
-
-    let cfg = LaunchConfig {
-        grid_dim: (grid_size, 1, 1),
-        block_dim: (block_size, 1, 1),
-        shared_mem_bytes: 0,
-    };
-
-    unsafe {
-        func.launch(
-            cfg,
-            (
-                positions,
-                forces,
-                sigma,
-                epsilon,
-                cutoff,
-                n_atoms as i32,
-                cell_params,
-                cell_head,
-                cell_next,
-                ncells_total as i32,
-            ),
-        )
+    // A cell-linked list without reference positions cannot guarantee safety
+    // between rebuilds. Preserve the API, but route it through a correct all-pairs
+    // kernel. GpuAccelerator uses the faster skin-protected CSR implementation.
+    let lengths = device
+        .dtoh_sync_copy(cell_params)
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+    if lengths.len() < 3 {
+        return Err(GpuError::Driver("cell parameters need three lengths".into()));
     }
-    .map_err(|_| GpuError::KernelLaunchFailed)?;
-
-    Ok(())
+    launch_lj_forces(
+        device, profile, positions, forces, sigma, epsilon, cutoff, lengths[0], lengths[1],
+        lengths[2], n_atoms,
+    )
 }
 
 // ============================================================================
@@ -570,21 +591,76 @@ pub fn launch_lj_forces_neighbor(
 fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
     if device.has_func("gumol_general", "general_forces_tiled")
         && device.has_func("gumol_general", "general_forces_neighbor")
+        && device.has_func("gumol_general", "general_forces_csr")
     {
         return Ok(());
     }
-    let ptx = compile_kernel(GENERALIZED_KERNEL_SRC, profile)?;
+    let source = format!("{GENERALIZED_KERNEL_SRC}\n{CSR_KERNEL_SRC}");
+    let ptx = compile_kernel(&source, profile)?;
     device
-        .load_ptx(ptx, "gumol_general", &["general_forces_tiled", "general_forces_neighbor"])
+        .load_ptx(
+            ptx,
+            "gumol_general",
+            &[
+                "general_forces_tiled",
+                "general_forces_neighbor",
+                "general_forces_csr",
+            ],
+        )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
+}
+
+/// Launch pair forces over a contiguous, skin-padded Verlet adjacency list.
+#[allow(clippy::too_many_arguments)]
+pub fn launch_general_forces_csr(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+    lengths: [f64; 3],
+    offsets: &CudaSlice<i32>,
+    neighbors: &CudaSlice<i32>,
+) -> Result<(), GpuError> {
+    load_generalized_kernel(device, profile)?;
+    let func = device
+        .get_func("gumol_general", "general_forces_csr")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block = profile.block_size;
+    let cfg = LaunchConfig {
+        grid_dim: ((n_atoms as u32).div_ceil(block).max(1), 1, 1),
+        block_dim: (block, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                n_atoms as i32,
+                n_types as i32,
+                lengths[0],
+                lengths[1],
+                lengths[2],
+                offsets,
+                neighbors,
+            ),
+        )
+    }
+    .map_err(|e| GpuError::Driver(e.to_string()))
 }
 
 /// Launch the generalized tiled force kernel (O(N^2) with shared memory).
 ///
 /// Supports LJ, ZBL, and spline potentials with per-pair-type parameters.
-/// Uses shared memory tiling for ~5-10x better memory throughput than the
-/// naive global-memory kernel.
+/// Uses shared memory tiling to reuse positions within each block.
 pub fn launch_general_forces_tiled(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -638,9 +714,10 @@ pub fn launch_general_forces_tiled(
     Ok(())
 }
 
-/// Launch the generalized neighbor-list force kernel (O(N)).
+/// Deprecated cell-linked API; uses an O(N²) fallback for correctness.
 ///
 /// Supports LJ, ZBL, and spline potentials with per-pair-type parameters.
+#[deprecated(note = "Cell-linked lists cannot validate motion; use GpuAccelerator's CSR path")]
 pub fn launch_general_forces_neighbor(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -651,45 +728,32 @@ pub fn launch_general_forces_neighbor(
     n_atoms: usize,
     n_types: usize,
     cell_params: &CudaSlice<f64>,
-    cell_head: &CudaSlice<i32>,
-    cell_next: &CudaSlice<i32>,
-    ncells_total: usize,
+    _cell_head: &CudaSlice<i32>,
+    _cell_next: &CudaSlice<i32>,
+    _ncells_total: usize,
 ) -> Result<(), GpuError> {
-    load_generalized_kernel(device, profile)?;
-
-    let func: CudaFunction = device
-        .get_func("gumol_general", "general_forces_neighbor")
-        .ok_or(GpuError::KernelLaunchFailed)?;
-
-    let block_size = profile.block_size;
-    let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
-
-    let cfg = LaunchConfig {
-        grid_dim: (grid_size, 1, 1),
-        block_dim: (block_size, 1, 1),
-        shared_mem_bytes: 0,
-    };
-
-    unsafe {
-        func.launch(
-            cfg,
-            (
-                positions,
-                atom_types,
-                forces,
-                pair_params,
-                n_atoms as i32,
-                n_types as i32,
-                cell_params,
-                cell_head,
-                cell_next,
-                ncells_total as i32,
-            ),
-        )
+    // A cell-linked list without reference positions cannot guarantee safety
+    // between rebuilds. Preserve the API, but route it through a correct all-pairs
+    // kernel. GpuAccelerator uses the faster skin-protected CSR implementation.
+    let lengths = device
+        .dtoh_sync_copy(cell_params)
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+    if lengths.len() < 3 {
+        return Err(GpuError::Driver("cell parameters need three lengths".into()));
     }
-    .map_err(|_| GpuError::KernelLaunchFailed)?;
-
-    Ok(())
+    launch_general_forces_tiled(
+        device,
+        profile,
+        positions,
+        atom_types,
+        forces,
+        pair_params,
+        lengths[0],
+        lengths[1],
+        lengths[2],
+        n_atoms,
+        n_types,
+    )
 }
 
 // ============================================================================

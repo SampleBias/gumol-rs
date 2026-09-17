@@ -65,6 +65,7 @@ impl Integrator for VelocityVerlet {
             *position += velocity * dt;
         }
 
+        system.update_neighbor_list();
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t
         for (&mass, acceleration, force) in
@@ -124,6 +125,7 @@ impl Integrator for Verlet {
     }
 
     fn integrate(&mut self, system: &mut System) {
+        system.update_neighbor_list();
         system.forces_into(&mut self.forces);
         let dt = self.timestep;
         let dt2 = dt * dt;
@@ -199,6 +201,7 @@ impl Integrator for LeapFrog {
             *position += velocity * dt + 0.5 * acceleration * dt2;
         }
 
+        system.update_neighbor_list();
         system.forces_into(&mut self.forces);
         for (velocity, &mass, acceleration, force) in soa_zip!(
             system.particles_mut(),
@@ -306,6 +309,7 @@ impl Integrator for BerendsenBarostat {
             }
         };
 
+        system.update_neighbor_list();
         let eta3 = 1.0 - self.compressibility / self.tau * (self.pressure - system.pressure());
         self.eta = f64::cbrt(eta3);
 
@@ -416,6 +420,7 @@ impl Integrator for AnisoBerendsenBarostat {
             }
         };
 
+        system.update_neighbor_list();
         let factor = self.timestep * self.compressibility / self.tau;
         self.eta = Matrix3::one() - factor * (self.stress - system.stress());
 

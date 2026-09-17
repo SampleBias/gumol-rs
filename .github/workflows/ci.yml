@@ -83,6 +83,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Type-check GPU code without CUDA linking (not execution validation)
+        run: cargo check -p gumol -p gumol-gpu --features gpu,cudarc/ci-check --all-targets
       - name: GPU LJ agreement test
         run: |
           if ! command -v nvcc >/dev/null 2>&1 \

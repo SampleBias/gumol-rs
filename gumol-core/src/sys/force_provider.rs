@@ -16,4 +16,10 @@ pub trait ForceProvider: Send + Sync {
     /// The implementation may use GPU acceleration when the system is
     /// compatible, and fall back to CPU otherwise.
     fn forces(&self, system: &System) -> Vec<Vector3D>;
+
+    /// Compute forces into reusable caller-owned storage. Existing providers
+    /// remain compatible through this default implementation.
+    fn forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        *forces = self.forces(system);
+    }
 }

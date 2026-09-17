@@ -3,6 +3,9 @@
 
 use std::cmp::{max, min};
 use std::ops::{Deref, DerefMut};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT_PAIR_REVISION: AtomicU64 = AtomicU64::new(1);
 
 use log_once::warn_once;
 use soa_derive::soa_zip;
@@ -44,6 +47,7 @@ pub struct System {
     configuration: Configuration,
     /// All the interactions in this system
     interactions: Interactions,
+    pair_revision: u64,
     /// Externally managed temperature for the system
     external_temperature: Option<f64>,
     /// Number of degrees of freedom simulated in the system. This default to
@@ -79,6 +83,7 @@ impl System {
         System {
             configuration,
             interactions: Interactions::new(),
+            pair_revision: NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed),
             step: 0,
             external_temperature: None,
             simulated_degrees_of_freedom: DegreesOfFreedom::Particles,
@@ -179,11 +184,19 @@ impl System {
 
     /// Update the neighbor list if it exists and needs updating.
     /// This should be called before force computation if using neighbor lists.
-    /// Update the neighbor list if it exists and needs updating.
-    /// This should be called before force computation if using neighbor lists.
     pub fn update_neighbor_list(&mut self) {
         // Take the neighbor list temporarily to avoid borrow conflicts
         if let Some(mut neighbor_list) = self.neighbor_list.take() {
+            if let Some(cutoff) = self.maximum_cutoff() {
+                if !cutoff.is_finite() || cutoff <= 0.0 {
+                    // A finite list cannot represent an unbounded interaction.
+                    // Leave it disabled so force and energy use direct pairs.
+                    return;
+                }
+                if cutoff > neighbor_list.cutoff() {
+                    neighbor_list.set_cutoff(cutoff);
+                }
+            }
             // Get immutable reference to self by reborrowing through a scope
             neighbor_list.update(self);
             self.neighbor_list = Some(neighbor_list);
@@ -193,11 +206,12 @@ impl System {
     /// Enable neighbor list with automatic cutoff detection from system potentials.
     /// This will create a neighbor list with cutoff set to the maximum cutoff
     /// from all pair potentials in the system.
-    /// Enable neighbor list with automatic cutoff detection from system potentials.
-    /// This will create a neighbor list with cutoff set to the maximum cutoff
-    /// from all pair potentials in the system.
     pub fn enable_neighbor_list(&mut self) {
         if let Some(max_cutoff) = self.maximum_cutoff() {
+            if !max_cutoff.is_finite() || max_cutoff <= 0.0 {
+                self.clear_neighbor_list();
+                return;
+            }
             let mut neighbor_list = NeighborList::new(max_cutoff);
             drop(self.neighbor_list.take());
             neighbor_list.update(self);
@@ -256,6 +270,13 @@ impl System {
             );
         }
         self.interactions.set_pair((i, j), potential);
+        self.pair_revision = NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Revision of pair interactions for accelerator cache invalidation.
+    /// Clones share a revision until either copy changes a pair potential.
+    pub fn pair_revision(&self) -> u64 {
+        self.pair_revision
     }
 
     /// Set the bond interaction `potential` for atoms with types `i` and `j`
@@ -458,7 +479,7 @@ impl System {
     /// buffer's storage is reused in place.
     pub fn forces_into(&self, buffer: &mut Vec<Vector3D>) {
         if let Some(ref provider) = self.force_provider {
-            *buffer = provider.forces(self);
+            provider.forces_into(self, buffer);
         } else {
             Forces.compute_into(self, buffer);
         }
@@ -473,10 +494,17 @@ impl System {
 
     fn check_potentials(&self) {
         // Check pairs
-        for i in 0..self.size() {
-            let kind_i = self.particles().kind[i];
-            for j in (i + 1)..self.size() {
-                let kind_j = self.particles().kind[j];
+        let mut representatives = std::collections::BTreeMap::new();
+        for (i, &kind) in self.particles().kind.iter().enumerate() {
+            let entry = representatives.entry(kind).or_insert((i, 0_usize));
+            entry.1 += 1;
+        }
+        let kinds: Vec<_> = representatives.into_iter().collect();
+        for (a, &(kind_i, (i, count))) in kinds.iter().enumerate() {
+            for &(kind_j, (j, _)) in &kinds[a..] {
+                if kind_i == kind_j && count < 2 {
+                    continue;
+                }
                 if self.interactions.pair((kind_i, kind_j)).is_none() {
                     warn_once!(
                         "no potential defined for the pair {:?}",

@@ -162,28 +162,34 @@ cargo test -p gumol-sim --lib
 cargo test -p gumol --tests --release
 ```
 
-Optional — **GPU vs CPU pair-force regression** (needs CUDA; the test skips if no device or if GPU pair-force evaluation fails, e.g. NVRTC arch mismatch):
+Optional — **GPU vs CPU force regression** (requires a CUDA toolkit to build;
+without a device, execution may skip unless strict mode is set). Once CUDA
+initializes, kernel/compilation errors always fail:
 
 ```bash
-cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+GUMOL_REQUIRE_GPU=1 cargo test -p gumol --features gpu --test gpu-lj-agreement --release
 ```
 
 Formatting and Clippy (see [Contributing.md](Contributing.md) for nightly `rustfmt`):
 
 ```bash
-cargo clippy --workspace --lib --bins
+cargo clippy --workspace --exclude gumol-gpu --lib --bins
 cargo fmt --check    # often requires: cargo +nightly fmt --check
 ```
 
 ### GPU profile (Rust API)
 
 ```rust
-use gumol_gpu::{GpuAccelerator, GpuProfile, GpuForceProvider};
+use gumol_gpu::{GpuAccelerator, GpuForceProvider};
 
-let profile = GpuProfile::rtx_3050_ti();
-let accelerator = GpuAccelerator::with_profile(profile)?;
+let accelerator = GpuAccelerator::new()?; // detect the actual device architecture
 system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
 ```
+
+Use `--require-gpu` for runs that must not fall back to CPU. JSON schema 2
+reports actual GPU force calls and fallbacks; see the [CLI contract](docs/AGENT_CLI.md).
+See [performance validation and the RunPod pilot](docs/BENCHMARKS.md) for the
+benchmark matrix, current limitations, and cloud budget safeguards.
 
 ---
 

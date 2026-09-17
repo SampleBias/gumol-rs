@@ -125,3 +125,145 @@ fn auto_neighbor_list_large_system() {
 
     assert_forces_agree(&running, cutoff);
 }
+
+fn pair_at(distance: f64) -> System {
+    let mut system = System::with_cell(UnitCell::cubic(60.0));
+    for x in [0.0, distance] {
+        system
+            .add_molecule(Molecule::new(Particle::with_position("Ar", Vector3D::new(x, 0.0, 0.0))));
+    }
+    system.set_pair_potential(
+        ("Ar", "Ar"),
+        PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.0,
+                epsilon: 1.0,
+            }),
+            10.0,
+        ),
+    );
+    system.enable_neighbor_list();
+    system
+}
+
+fn compare_current_list(system: &System) {
+    let mut direct = system.clone();
+    direct.clear_neighbor_list();
+    for (a, b) in system.forces().iter().zip(direct.forces()) {
+        for axis in 0..3 {
+            assert_relative_eq!(a[axis], b[axis], epsilon = 1e-10, max_relative = 1e-10);
+        }
+    }
+    assert_relative_eq!(system.potential_energy(), direct.potential_energy(), epsilon = 1e-10);
+    assert_relative_eq!(system.virial().trace(), direct.virial().trace(), epsilon = 1e-10);
+}
+
+#[test]
+fn force_scratch_is_safe_for_nested_parallel_simulations() {
+    use rayon::prelude::*;
+    let system = pair_at(4.0);
+    let expected = system.forces();
+    (0..128).into_par_iter().for_each(|_| {
+        let actual = system.forces();
+        for (a, b) in actual.iter().zip(&expected) {
+            assert_relative_eq!(a[0], b[0], epsilon = 1e-12);
+        }
+    });
+}
+
+#[test]
+fn unbounded_potential_disables_a_finite_neighbor_list() {
+    let mut system = pair_at(20.0);
+    system.cell = UnitCell::infinite();
+    system.set_pair_potential(
+        ("Ar", "Ar"),
+        PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.0,
+                epsilon: 1.0,
+            }),
+            f64::INFINITY,
+        ),
+    );
+    system.update_neighbor_list();
+    assert!(system.neighbor_list().is_none());
+    assert!(system.forces()[0].norm() > 0.0);
+}
+
+#[test]
+fn pair_entering_cutoff_is_retained_between_rebuilds() {
+    let mut system = pair_at(10.1);
+    let generation = system.neighbor_list().unwrap().generation();
+    system.particles_mut().position[1][0] = 9.9;
+    system.step = 1;
+    system.update_neighbor_list();
+    assert_eq!(system.neighbor_list().unwrap().generation(), generation);
+    assert!(system.forces()[0].norm() > 0.0);
+    compare_current_list(&system);
+}
+
+#[test]
+fn cell_and_cutoff_changes_invalidate_neighbors() {
+    let mut system = pair_at(20.0);
+    let generation = system.neighbor_list().unwrap().generation();
+    system.cell = UnitCell::cubic(29.0);
+    system.update_neighbor_list();
+    assert_ne!(system.neighbor_list().unwrap().generation(), generation);
+    compare_current_list(&system);
+
+    system.cell = UnitCell::cubic(60.0);
+    system.set_pair_potential(
+        ("Ar", "Ar"),
+        PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.0,
+                epsilon: 1.0,
+            }),
+            25.0,
+        ),
+    );
+    system.update_neighbor_list();
+    assert_eq!(system.neighbor_list().unwrap().cutoff(), 25.0);
+    compare_current_list(&system);
+}
+
+#[test]
+fn periodic_unwrapped_positions_use_the_same_cell_partition() {
+    let mut system = lj_lattice(6, 8.0, 53.0, 10.0);
+    // Different periodic images must not affect neighbor membership.
+    for (i, p) in system.particles_mut().position.iter_mut().enumerate() {
+        p[0] += 53.0 * (i % 5) as f64;
+        p[1] -= 53.0 * (i % 3) as f64;
+    }
+    system.enable_neighbor_list();
+    compare_current_list(&system);
+    let nl = system.neighbor_list().unwrap();
+    let (offsets, neighbors) = nl.adjacency();
+    assert_eq!(offsets.len(), system.size() + 1);
+    assert_eq!(neighbors.len(), 2 * nl.npairs());
+}
+
+#[test]
+fn verlet_rebuilds_after_drift_before_evaluating_forces() {
+    use gumol_sim::md::{Integrator, VelocityVerlet};
+    let mut listed = pair_at(14.0);
+    listed.particles_mut().velocity[1][0] = -5.0;
+    let mut direct = listed.clone();
+    direct.clear_neighbor_list();
+    let mut a = VelocityVerlet::new(1.0);
+    let mut b = VelocityVerlet::new(1.0);
+    a.setup(&listed);
+    b.setup(&direct);
+    a.integrate(&mut listed);
+    b.integrate(&mut direct);
+    for i in 0..2 {
+        for axis in 0..3 {
+            assert_relative_eq!(
+                listed.particles().velocity[i][axis],
+                direct.particles().velocity[i][axis],
+                epsilon = 1e-12
+            );
+        }
+    }
+    compare_current_list(&listed);
+}

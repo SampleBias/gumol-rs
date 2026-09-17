@@ -39,21 +39,45 @@ Preset defaults:
 | RTX 3050 Ti | 500 | 200 000 |
 | RTX 3060 | 500 | 500 000 |
 | RTX 4090 | 500 | 1 000 000 |
+| A100 | 1000 | 2 000 000 |
+| H100 | 1000 | 2 000 000 |
 
-Select a profile with `GpuProfile::from_name("rtx_3050_ti")` or architecture
-aliases such as `"turing"`. See `GpuProfile::available_names()` for the full list.
+`GpuAccelerator::new()` detects the actual compute capability. Explicit
+profiles remain available through `GpuProfile::from_name` and the TOML
+`[gpu] profile` setting. Thresholds are heuristics, not measured crossover
+guarantees or precise memory limits; benchmark the actual workload.
 
 ## Neighbor lists
 
-For systems with **more than 500 atoms**, enable a neighbor list on the CPU
-before calling the GPU path:
+Enable a neighbor list on the CPU before calling the GPU path:
 
 ```rust
 system.enable_neighbor_list();
+// After moving particles or changing the cell, and before calculating forces:
+system.update_neighbor_list();
 ```
+
+The main accelerator uses CSR adjacency built out to cutoff + skin. The list
+is uploaded only when its rebuild generation changes; actual distances and
+physical cutoffs are checked on every force call. Atom-type and parameter
+buffers are updated when their contents change, not merely when sizes change.
+Host staging and device allocations are reused. The old public cell-linked
+kernel helpers are deprecated and now use correct all-pairs fallbacks.
 
 Without a neighbor list, the GPU falls back to an O(N²) kernel, which is only
 practical for small systems.
+
+Mixed LJ parameters, ZBL, and ZBL–LJ splines are supported. Missing pair
+interactions remain zero. Unsupported pair potentials, force-shifted
+interactions, triclinic cells, and intramolecular-only restrictions fall back
+as a whole; no configured interaction is silently dropped. Bond exclusions,
+1–4 scaling, bonded forces, Coulomb, global terms and final force caps are
+applied on the CPU.
+
+`GpuForceProvider::with_strict_mode(true)` rejects fallback with a panic (the
+CLI catches it and returns exit code 4). `stats()` exposes completed GPU calls,
+fallback requests, and CUDA errors. Low-level `compute_pair_forces` returns
+uncorrected pair forces; use the provider for complete physical forces.
 
 ## Force capping
 
@@ -69,12 +93,17 @@ future mixed-precision path and currently has no effect.
 ## Testing
 
 ```bash
-# Unit tests (no GPU required; availability test skips when no device)
-cargo test -p gumol-gpu --lib
+# Type-check GPU Rust code on a CPU host; does NOT compile/execute CUDA kernels
+cargo check -p gumol -p gumol-gpu --features gpu,cudarc/ci-check --all-targets
 
-# CPU vs GPU pair-force agreement (skips without CUDA)
-cargo test -p gumol --features gpu --test gpu-lj-agreement --release
+# Strict tests on a CUDA host; no missing-device skips allowed
+GUMOL_REQUIRE_GPU=1 cargo test -p gumol-gpu --lib --release
+GUMOL_REQUIRE_GPU=1 cargo test -p gumol --features gpu --test gpu-lj-agreement --release
 
 # Example
 cargo run --example argon_gpu --features gpu
 ```
+
+Never use `cudarc/ci-check` for an executable build: it suppresses CUDA linking
+for type-checking only. Real kernel compilation, execution and numerical
+agreement remain a separate GPU validation gate. See [benchmark protocol](../docs/BENCHMARKS.md).

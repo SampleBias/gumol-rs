@@ -213,6 +213,9 @@ impl PairInteraction {
     /// Get Lennard-Jones parameters if this interaction uses LJ potential.
     /// Returns `None` for non-LJ potentials. Used for GPU acceleration.
     pub fn lj_params(&self) -> Option<(f64, f64)> {
+        if matches!(self.computation, PairComputation::ForceShifted(..)) {
+            return None;
+        }
         self.potential.lj_params()
     }
 
@@ -220,6 +223,11 @@ impl PairInteraction {
     /// Delegates to the underlying potential's `gpu_params()`, passing
     /// this interaction's cutoff.
     pub fn gpu_params(&self) -> Option<[f64; 24]> {
+        // Until the CUDA parameter ABI includes the force shift, reject this
+        // mode rather than silently evaluating a different force field.
+        if matches!(self.computation, PairComputation::ForceShifted(..)) {
+            return None;
+        }
         self.potential.gpu_params(self.cutoff)
     }
 }

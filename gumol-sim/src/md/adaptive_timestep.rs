@@ -157,6 +157,7 @@ impl Integrator for AdaptiveTimestep {
             *position += velocity * dt;
         }
 
+        system.update_neighbor_list();
         system.forces_into(&mut self.forces);
 
         // Step 2: update accelerations and velocities

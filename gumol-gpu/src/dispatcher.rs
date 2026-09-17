@@ -9,12 +9,13 @@
 //! Coulomb electrostatics are not computed on the GPU; [`GpuForceProvider`]
 //! adds them on the CPU after pair forces are returned from the device.
 
-use gumol_core::System;
+use gumol_core::{CellShape, PairRestriction, ParticleKind, System};
+use std::collections::BTreeSet;
 
 use crate::profile::GpuProfile;
 
 /// Parameters extracted from a system for GPU compatibility check.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct GpuCompatibility {
     /// Whether the system can use the GPU path
     pub compatible: bool,
@@ -42,11 +43,8 @@ pub struct GpuCompatibility {
 /// Check if a system is compatible with GPU acceleration.
 ///
 /// Requirements:
-/// - Homogeneous pair potential (single pair type)
-/// - Lennard-Jones potential
-/// - No bonded interactions (bonds, angles, dihedrals)
-/// - No Coulomb/electrostatics
-/// - No global potentials
+/// - Every configured pair interaction must have an exact GPU representation
+/// - Bonded, Coulomb, and global contributions are added separately on CPU
 /// - Periodic orthorhombic cell (or infinite)
 /// - Particle count within profile limits
 ///
@@ -74,6 +72,13 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
         ));
     }
 
+    if n_atoms < 2 {
+        return incompatible("At least two atoms are required".into());
+    }
+    if system.cell.shape() == CellShape::Triclinic {
+        return incompatible("Triclinic cells require the CPU force provider".into());
+    }
+
     if n_atoms > profile.max_atoms {
         return incompatible(format!("Too many atoms ({} > {})", n_atoms, profile.max_atoms));
     }
@@ -81,15 +86,39 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
     // Bonded interactions are handled on CPU by GpuForceProvider, not a blocker
     // for pair-force GPU computation.
 
-    let use_neighbor_list = system.neighbor_list().is_some() && n_atoms > 500;
+    let kinds: Vec<ParticleKind> = system
+        .particles()
+        .kind
+        .iter()
+        .copied()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    for &a in &kinds {
+        for &b in &kinds {
+            if let Some(pair) = system.interactions().pair((a, b)) {
+                if pair.gpu_params().is_none() {
+                    return incompatible(
+                        "A configured pair potential or force-shift mode is unsupported".into(),
+                    );
+                }
+                if pair.restriction() == PairRestriction::IntraMolecular {
+                    return incompatible(
+                        "Intramolecular-only pair interactions require CPU forces".into(),
+                    );
+                }
+            }
+        }
+    }
+    let use_neighbor_list = system.neighbor_list().is_some();
 
     // First, try the fast path: homogeneous LJ (legacy kernel)
-    if let Some(compat) = try_homogeneous_lj(system, use_neighbor_list) {
+    if let Some(compat) = try_homogeneous_lj(system, &kinds, use_neighbor_list) {
         return compat;
     }
 
     // Second, try the generalized kernel path for mixed potentials
-    if let Some(compat) = try_generalized_kernel(system, use_neighbor_list) {
+    if let Some(compat) = try_generalized_kernel(system, &kinds, use_neighbor_list) {
         return compat;
     }
 
@@ -97,19 +126,21 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
 }
 
 /// Try to use the fast homogeneous LJ kernel path.
-fn try_homogeneous_lj(system: &System, use_neighbor_list: bool) -> Option<GpuCompatibility> {
+fn try_homogeneous_lj(
+    system: &System,
+    kinds: &[ParticleKind],
+    use_neighbor_list: bool,
+) -> Option<GpuCompatibility> {
     let potential = system.pair_potential(0, 1)?;
     let (sigma, epsilon) = potential.lj_params()?;
     let cutoff = potential.cutoff();
 
     // Verify all pair types are identical LJ
-    let composition = system.composition();
-    for (kind_i, _) in composition.all_particles() {
-        for (kind_j, _) in composition.all_particles() {
-            if let Some(p) = system.interactions().pair((kind_i, kind_j)) {
-                if p.lj_params().is_none() {
-                    return None;
-                }
+    for &kind_i in kinds {
+        for &kind_j in kinds {
+            let p = system.interactions().pair((kind_i, kind_j))?;
+            if p.lj_params() != Some((sigma, epsilon)) || p.cutoff() != cutoff {
+                return None;
             }
         }
     }
@@ -129,9 +160,11 @@ fn try_homogeneous_lj(system: &System, use_neighbor_list: bool) -> Option<GpuCom
 }
 
 /// Try to build a generalized GPU parameter table for mixed-potential systems.
-fn try_generalized_kernel(system: &System, use_neighbor_list: bool) -> Option<GpuCompatibility> {
-    let composition = system.composition();
-    let all_kinds: Vec<_> = composition.all_particles().map(|(k, _)| k).collect();
+fn try_generalized_kernel(
+    system: &System,
+    all_kinds: &[ParticleKind],
+    use_neighbor_list: bool,
+) -> Option<GpuCompatibility> {
     let n_types = all_kinds.len();
 
     if n_types == 0 {
@@ -139,14 +172,12 @@ fn try_generalized_kernel(system: &System, use_neighbor_list: bool) -> Option<Gp
     }
 
     // Build atom type index mapping: particle kind -> integer type index
-    let mut atom_types = vec![0_i32; system.size()];
-    for (type_idx, &kind) in all_kinds.iter().enumerate() {
-        for i in 0..system.size() {
-            if system.particles().kind[i] == kind {
-                atom_types[i] = type_idx as i32;
-            }
-        }
-    }
+    let atom_types = system
+        .particles()
+        .kind
+        .iter()
+        .map(|kind| all_kinds.binary_search(kind).expect("kind collected above") as i32)
+        .collect();
 
     // Build the pair parameter table
     let params_per_pair = 24;
@@ -184,4 +215,96 @@ fn try_generalized_kernel(system: &System, use_neighbor_list: bool) -> Option<Gp
         pair_params_table: table,
         n_types,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gumol_core::{Harmonic, LennardJones, Molecule, PairInteraction, Particle, UnitCell};
+
+    fn mixture() -> System {
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        for (name, x) in [("Ar", 0.0), ("Ar", 4.0), ("Ne", 8.0)] {
+            system.add_molecule(Molecule::new(Particle::with_position(name, [x, 0.0, 0.0].into())));
+        }
+        for (names, epsilon) in [
+            (("Ar", "Ar"), 1.0),
+            (("Ar", "Ne"), 2.0),
+            (("Ne", "Ne"), 3.0),
+        ] {
+            system.set_pair_potential(
+                names,
+                PairInteraction::new(
+                    Box::new(LennardJones {
+                        sigma: 3.0,
+                        epsilon,
+                    }),
+                    10.0,
+                ),
+            );
+        }
+        system
+    }
+
+    fn profile() -> GpuProfile {
+        GpuProfile::custom("test").min_atoms_for_gpu(2).build()
+    }
+
+    #[test]
+    fn different_lj_parameters_use_generalized_kernel() {
+        let result = check_gpu_compatibility(&mixture(), &profile());
+        assert!(result.compatible && result.use_generalized_kernel);
+        assert_eq!(result.n_types, 2);
+        assert_ne!(result.pair_params_table[3], result.pair_params_table[27]);
+    }
+
+    #[test]
+    fn one_unsupported_pair_rejects_the_whole_gpu_dispatch() {
+        let mut system = mixture();
+        system.set_pair_potential(
+            ("Ar", "Ne"),
+            PairInteraction::new(Box::new(Harmonic { k: 1.0, x0: 3.0 }), 10.0),
+        );
+        assert!(!check_gpu_compatibility(&system, &profile()).compatible);
+    }
+
+    #[test]
+    fn force_shift_and_triclinic_geometry_require_cpu() {
+        let mut system = mixture();
+        system.cell = UnitCell::triclinic(40.0, 40.0, 40.0, 80.0, 90.0, 90.0);
+        assert!(!check_gpu_compatibility(&system, &profile()).compatible);
+        system.cell = UnitCell::cubic(40.0);
+        system.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::force_shifted(
+                Box::new(LennardJones {
+                    sigma: 3.0,
+                    epsilon: 1.0,
+                }),
+                10.0,
+            ),
+        );
+        assert!(!check_gpu_compatibility(&system, &profile()).compatible);
+    }
+
+    #[test]
+    fn missing_pairs_are_zero_in_the_generalized_table() {
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        for name in ["Ar", "Ar", "Ne"] {
+            system.add_molecule(Molecule::new(Particle::new(name)));
+        }
+        system.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    sigma: 3.0,
+                    epsilon: 1.0,
+                }),
+                10.0,
+            ),
+        );
+        let result = check_gpu_compatibility(&system, &profile());
+        assert!(result.compatible && result.use_generalized_kernel);
+        assert_eq!(result.pair_params_table[25], 0.0);
+    }
 }
