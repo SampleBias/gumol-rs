@@ -32,14 +32,24 @@ impl InteractionsInput {
 
         let key = &*solvers[0];
         if let Value::Table(ref table) = coulomb[key] {
-            let mut potential: Box<dyn CoulombicPotential> = match key {
-                "wolf" => Box::new(Wolf::from_toml(table)?),
-                "ewald" => {
-                    let ewald = Ewald::from_toml(table, system)?;
-                    Box::new(SharedEwald::new(ewald))
-                }
-                other => return Err(Error::from(format!("unknown coulomb solver '{other}'"))),
-            };
+            let mut potential: Box<dyn CoulombicPotential> =
+                match key {
+                    "wolf" => Box::new(Wolf::from_toml(table)?),
+                    "ewald" => {
+                        let ewald = Ewald::from_toml(table, system)?;
+                        Box::new(SharedEwald::new(ewald))
+                    }
+                    #[cfg(feature = "pme")]
+                    "pme" => {
+                        let pme = gumol_core::energy::Pme::from_toml(table)?;
+                        Box::new(gumol_core::energy::SharedPme::new(pme))
+                    }
+                    #[cfg(not(feature = "pme"))]
+                    "pme" => return Err(Error::from(
+                        "PME coulomb solver requires gumol to be compiled with the 'pme' feature",
+                    )),
+                    other => return Err(Error::from(format!("unknown coulomb solver '{other}'"))),
+                };
 
             if let Some(restriction) = read_restriction(coulomb)? {
                 potential.set_restriction(restriction);

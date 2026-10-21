@@ -15,5 +15,5 @@ nsteps = 5_000
 [simulations.propagator]
 type = "MolecularDynamics"
 timestep = "1 fs"
-integrator = {type = "BerendsenBarostat", pressure = "5000 bar", timestep = 1000}
+integrator = {type = "BerendsenBarostat", pressure = "5000 bar", timestep = 1000, compressibility = "1.5e-4 bar^-1"}
 thermostat = {type = "Berendsen", temperature = "273 K", timestep = 100}

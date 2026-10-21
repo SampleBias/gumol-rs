@@ -102,13 +102,44 @@ impl FromTomlWithData for LeapFrog {
     }
 }
 
+fn extract_optional_compressibility(config: &Table, context: &str) -> Result<Option<f64>, Error> {
+    let Some(value) = config.get("compressibility") else {
+        return Ok(None);
+    };
+    let compressibility = match *value {
+        toml::Value::String(ref s) => units::from_str(s)?,
+        toml::Value::Integer(v) => v as f64,
+        toml::Value::Float(v) => v,
+        _ => {
+            return Err(Error::from(format!(
+                "'compressibility' must be a string or a number in {context}"
+            )))
+        }
+    };
+    if compressibility <= 0.0 {
+        return Err(Error::from(format!("'compressibility' must be positive in {context}")));
+    }
+    Ok(Some(compressibility))
+}
+
 impl FromTomlWithData for BerendsenBarostat {
     type Data = f64;
     fn from_toml(config: &Table, timestep: f64) -> Result<BerendsenBarostat, Error> {
         let pressure = extract::str("pressure", config, "Berendsen barostat")?;
         let pressure = units::from_str(pressure)?;
         let tau = extract::number("timestep", config, "Berendsen barostat")?;
-        Ok(BerendsenBarostat::new(timestep, pressure, tau))
+        if let Some(compressibility) =
+            extract_optional_compressibility(config, "Berendsen barostat")?
+        {
+            Ok(BerendsenBarostat::with_compressibility(
+                timestep,
+                pressure,
+                tau,
+                compressibility,
+            ))
+        } else {
+            Ok(BerendsenBarostat::new(timestep, pressure, tau))
+        }
     }
 }
 
@@ -118,7 +149,18 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
         let pressure = extract::str("pressure", config, "anisotropic Berendsen barostat")?;
         let pressure = units::from_str(pressure)?;
         let tau = extract::number("timestep", config, "anisotropic Berendsen barostat")?;
-        Ok(AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau))
+        if let Some(compressibility) =
+            extract_optional_compressibility(config, "anisotropic Berendsen barostat")?
+        {
+            Ok(AnisoBerendsenBarostat::hydrostatic_with_compressibility(
+                timestep,
+                pressure,
+                tau,
+                compressibility,
+            ))
+        } else {
+            Ok(AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau))
+        }
     }
 }
 

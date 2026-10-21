@@ -386,9 +386,10 @@ struct GValues {
 pub struct RadicalKinetics {
     /// SOD concentration (mol/L). Accelerates superoxide removal.
     sod_concentration: f64,
-    /// SOD catalytic rate constant k_cat (s⁻¹). Default: 4×10⁸.
+    /// SOD catalytic turnover rate constant k_cat (s⁻¹). Default: 1×10⁶ s⁻¹.
     sod_k_cat: f64,
-    /// SOD Michaelis constant K_m (mol/L). Default: 2.4×10⁻⁶.
+    /// SOD Michaelis constant K_m (mol/L). Default: 5×10⁻⁴ mol/L (0.5 mM),
+    /// yielding diffusion-limited catalytic efficiency k_cat / K_m = 2×10⁹ M⁻¹s⁻¹.
     sod_k_m: f64,
 }
 
@@ -397,8 +398,8 @@ impl RadicalKinetics {
     pub fn new() -> RadicalKinetics {
         RadicalKinetics {
             sod_concentration: 0.0,
-            sod_k_cat: 4.0e8,
-            sod_k_m: 2.4e-6,
+            sod_k_cat: 1.0e6,
+            sod_k_m: 5.0e-4,
         }
     }
 
@@ -411,8 +412,8 @@ impl RadicalKinetics {
         assert!(concentration_mol_per_l >= 0.0);
         RadicalKinetics {
             sod_concentration: concentration_mol_per_l,
-            sod_k_cat: 4.0e8,
-            sod_k_m: 2.4e-6,
+            sod_k_cat: 1.0e6,
+            sod_k_m: 5.0e-4,
         }
     }
 
@@ -469,8 +470,8 @@ impl RadicalKinetics {
 
         // Baseline superoxide lifetime
         let tau_base = RadicalSpecies::Superoxide.typical_lifetime();
-        // Enhanced rate from SOD (linearized at low concentration)
-        let sod_rate = self.sod_k_cat * self.sod_concentration;
+        // Enhanced rate from SOD (pseudo-first-order (k_cat / K_m) * [SOD])
+        let sod_rate = self.sod_dismutation_rate(0.0);
         let tau_sod = 1.0 / (1.0 / tau_base + sod_rate);
 
         let survival_no_sod = (-dt / tau_base).exp();
@@ -722,6 +723,28 @@ mod tests {
 
         assert_relative_eq!(pf_none, 1.0);
         assert!(pf_sod > 1.0, "Protection factor should be > 1 with SOD");
+
+        // Verify protection_factor(dt) matches actual superoxide survival ratio from advance()
+        let dt = 1e-4;
+        let mut inv_no = RadicalInventory::new();
+        inv_no.add(LocalizedRadical {
+            species: RadicalSpecies::Superoxide,
+            position: Vector3D::zero(),
+            count: 100.0,
+            remaining_lifetime: 1e-3,
+        });
+        let mut inv_sod = RadicalInventory::new();
+        inv_sod.add(LocalizedRadical {
+            species: RadicalSpecies::Superoxide,
+            position: Vector3D::zero(),
+            count: 100.0,
+            remaining_lifetime: 1e-3,
+        });
+        no_sod.advance(&mut inv_no, dt);
+        with_sod.advance(&mut inv_sod, dt);
+        let actual_ratio = inv_no.total_count(RadicalSpecies::Superoxide)
+            / inv_sod.total_count(RadicalSpecies::Superoxide);
+        assert_relative_eq!(with_sod.protection_factor(dt), actual_ratio, epsilon = 1e-10);
     }
 
     #[test]

@@ -47,11 +47,17 @@ fn assert_ewald_real_space_paths_agree(system: &System, ewald: &Ewald) {
     let e_direct = ewald.real_space_energy_direct(system);
     let e_nl = ewald.real_space_energy_with_neighbor_list(system);
     assert_relative_eq!(e_direct, e_nl, epsilon = 1e-10);
+    let gen_after_energy = ewald.neighbor_list_generation().expect("neighbor list cached");
 
     let mut forces_direct = vec![Vector3D::zero(); system.size()];
     let mut forces_nl = vec![Vector3D::zero(); system.size()];
     ewald.real_space_forces_direct(system, &mut forces_direct);
     ewald.real_space_forces_with_neighbor_list(system, &mut forces_nl);
+    assert_eq!(
+        ewald.neighbor_list_generation(),
+        Some(gen_after_energy),
+        "Ewald should reuse cached neighbor list for forces on the same configuration"
+    );
     for (direct, nl) in forces_direct.iter().zip(forces_nl.iter()) {
         assert_relative_eq!(direct[0], nl[0], epsilon = 1e-10);
         assert_relative_eq!(direct[1], nl[1], epsilon = 1e-10);
@@ -60,6 +66,11 @@ fn assert_ewald_real_space_paths_agree(system: &System, ewald: &Ewald) {
 
     let virial_direct = ewald.real_space_atomic_virial_direct(system);
     let virial_nl = ewald.real_space_atomic_virial_with_neighbor_list(system);
+    assert_eq!(
+        ewald.neighbor_list_generation(),
+        Some(gen_after_energy),
+        "Ewald should reuse cached neighbor list for virial on the same configuration"
+    );
     for i in 0..3 {
         for j in 0..3 {
             assert_relative_eq!(virial_direct[i][j], virial_nl[i][j], epsilon = 1e-10);

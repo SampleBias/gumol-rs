@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Unit tests — gumol-core
-        run: cargo test -p gumol-core --lib
+        run: cargo test -p gumol-core --lib --features pme
       - name: Unit tests — gumol-gpu
         run: |
           if ! command -v nvcc >/dev/null 2>&1 \
@@ -73,9 +73,9 @@ jobs:
       - name: Unit tests — gumol-sim
         run: cargo test -p gumol-sim --lib
       - name: Integration tests — gumol-input
-        run: cargo test -p gumol-input
+        run: cargo test -p gumol-input --features pme
       - name: Integration tests — gumol
-        run: cargo test -p gumol --tests --release
+        run: cargo test -p gumol --tests --release --features pme
 
   # Passes on CPU-only runners (test skips); exercises GPU when CUDA is present.
   gpu-lj-agreement:

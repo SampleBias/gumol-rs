@@ -279,7 +279,15 @@ impl BerendsenBarostat {
 
 impl Integrator for BerendsenBarostat {
     fn setup(&mut self, system: &System) {
+        system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
+            if mass > 0.0 {
+                *acceleration = force / mass;
+            }
+        }
     }
 
     #[allow(clippy::manual_assert)]
@@ -296,7 +304,7 @@ impl Integrator for BerendsenBarostat {
             *position += velocity * dt;
         }
 
-        system.cell.scale_mut(self.eta * self.eta * self.eta * Matrix3::one());
+        system.cell.scale_mut(self.eta * Matrix3::one());
 
         if let Some(maximum_cutoff) = system.maximum_cutoff() {
             if system.cell.lengths().iter().any(|&d| 0.5 * d <= maximum_cutoff) {
@@ -386,11 +394,36 @@ impl AnisoBerendsenBarostat {
     pub fn hydrostatic(timestep: f64, pressure: f64, tau: f64) -> AnisoBerendsenBarostat {
         AnisoBerendsenBarostat::new(timestep, pressure * Matrix3::one(), tau)
     }
+
+    /// Create a new anisotropic Berendsen barostat with an explicit isothermal
+    /// `compressibility` (in gumol internal units) and a hydrostatic stress
+    /// matrix corresponding to `pressure`.
+    pub fn hydrostatic_with_compressibility(
+        timestep: f64,
+        pressure: f64,
+        tau: f64,
+        compressibility: f64,
+    ) -> AnisoBerendsenBarostat {
+        AnisoBerendsenBarostat::with_compressibility(
+            timestep,
+            pressure * Matrix3::one(),
+            tau,
+            compressibility,
+        )
+    }
 }
 
 impl Integrator for AnisoBerendsenBarostat {
     fn setup(&mut self, system: &System) {
+        system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
+        for (&mass, acceleration, force) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
+        {
+            if mass > 0.0 {
+                *acceleration = force / mass;
+            }
+        }
     }
 
     #[allow(clippy::manual_assert)]
@@ -424,14 +457,6 @@ impl Integrator for AnisoBerendsenBarostat {
         let factor = self.timestep * self.compressibility / self.tau;
         self.eta = Matrix3::one() - factor * (self.stress - system.stress());
 
-        // Make the eta matrix symmetric here
-        for i in 0..3 {
-            for j in 0..i {
-                self.eta[i][j] = 0.5 * (self.eta[i][j] + self.eta[j][i]);
-                self.eta[j][i] = self.eta[i][j];
-            }
-        }
-
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
         for (velocity, &mass, acceleration, force) in soa_zip!(
@@ -447,5 +472,81 @@ impl Integrator for AnisoBerendsenBarostat {
             }
             *velocity += 0.5 * dt * acceleration;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use approx::assert_relative_eq;
+    use gumol_core::energy::{LennardJones, PairInteraction};
+    use gumol_core::{Molecule, Particle, UnitCell};
+
+    fn two_atom_system() -> System {
+        let mut system = System::with_cell(UnitCell::cubic(20.0));
+        let mut p1 = Particle::new("Ar");
+        p1.mass = 39.948;
+        p1.position = Vector3D::new(5.0, 5.0, 5.0);
+        let mut p2 = Particle::new("Ar");
+        p2.mass = 39.948;
+        p2.position = Vector3D::new(8.5, 5.0, 5.0);
+        system.add_molecule(Molecule::new(p1));
+        system.add_molecule(Molecule::new(p2));
+        system.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    sigma: 3.4,
+                    epsilon: 1.0,
+                }),
+                8.0,
+            ),
+        );
+        system
+    }
+
+    #[test]
+    fn berendsen_barostat_setup_computes_initial_accelerations() {
+        let system = two_atom_system();
+        let mut barostat = BerendsenBarostat::new(1.0, 0.0, 1000.0);
+        barostat.setup(&system);
+        assert_eq!(barostat.accelerations.len(), 2);
+        assert!(barostat.accelerations[0].norm() > 0.0);
+        assert_relative_eq!(
+            barostat.accelerations[0].norm(),
+            barostat.accelerations[1].norm(),
+            epsilon = 1e-12
+        );
+    }
+
+    #[test]
+    fn aniso_berendsen_barostat_setup_computes_initial_accelerations() {
+        let system = two_atom_system();
+        let mut barostat = AnisoBerendsenBarostat::hydrostatic(1.0, 0.0, 1000.0);
+        barostat.setup(&system);
+        assert_eq!(barostat.accelerations.len(), 2);
+        assert!(barostat.accelerations[0].norm() > 0.0);
+    }
+
+    #[test]
+    fn berendsen_barostat_scales_positions_and_cell_consistently() {
+        // Zero-interaction system with zero velocities so only barostat scaling acts
+        let mut system = System::with_cell(UnitCell::cubic(20.0));
+        let mut p = Particle::new("Ar");
+        p.mass = 39.948;
+        p.position = Vector3D::new(4.0, 10.0, 16.0);
+        system.add_molecule(Molecule::new(p));
+
+        let frac_before = system.particles().position[0] / system.cell.a();
+        let mut barostat = BerendsenBarostat::with_compressibility(1.0, 1e-4, 100.0, 500.0);
+        barostat.setup(&system);
+        // Step 1 computes eta from target pressure; step 2 applies eta to positions & cell
+        barostat.integrate(&mut system);
+        barostat.integrate(&mut system);
+
+        let frac_after = system.particles().position[0] / system.cell.a();
+        assert_relative_eq!(frac_before[0], frac_after[0], epsilon = 1e-12);
+        assert_relative_eq!(frac_before[1], frac_after[1], epsilon = 1e-12);
+        assert_relative_eq!(frac_before[2], frac_after[2], epsilon = 1e-12);
     }
 }

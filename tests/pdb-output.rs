@@ -55,7 +55,7 @@ fn pdb_output_round_trip_via_toml() {
 
     let _ = fs::remove_file(&pdb_path);
     std::env::set_current_dir(cwd).unwrap();
-    run_result;
+    let () = run_result;
 }
 
 /// Short argon MD with trajectory + energy outputs (historical SIGFPE reproducer scope).

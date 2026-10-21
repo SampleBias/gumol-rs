@@ -26,6 +26,9 @@ GG-GG = {type = "null", restriction = {scale14 = 0.8}}
 
 HH-HH = {type = "null", cutoff = "18 A"}
 II-II = {type = "null", cutoff = {shifted = "18 A"}}
+KK-KK = {type = "lj", sigma = "3 A", epsilon = "1 kJ/mol", cutoff = {force_shifted = "12 A"}}
+LL-LL = {type = "zbl", z1 = 18, z2 = 18, cutoff = "5 A"}
+MM-MM = {type = "spline", r_inner = "0.5 A", r_outer = "2.0 A", cutoff = "10 A", short_range = {type = "zbl", z1 = 18, z2 = 18}, long_range = {type = "lj", sigma = "3.4 A", epsilon = "1.0 kJ/mol"}}
 JJ-JJ = {type = "null", tail_correction = false}
 
 [pairs.Z-Z]

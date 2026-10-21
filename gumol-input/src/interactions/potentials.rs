@@ -154,8 +154,65 @@ impl FromTomlWithData for TableComputation {
 
 impl FromToml for Wolf {
     fn from_toml(table: &Table) -> Result<Wolf, Error> {
-        let cutoff = extract::str("cutoff", table, "Wolf coulombic potential")?;
-        Ok(Wolf::new(units::from_str(cutoff)?))
+        let cutoff = units::from_str(extract::str("cutoff", table, "Wolf coulombic potential")?)?;
+        if table.contains_key("alpha") {
+            let alpha = units::from_str(extract::str("alpha", table, "Wolf coulombic potential")?)?;
+            if alpha <= 0.0 {
+                return Err(Error::from("'alpha' must be positive in Wolf coulombic potential"));
+            }
+            Ok(Wolf::with_alpha(cutoff, alpha))
+        } else {
+            Ok(Wolf::new(cutoff))
+        }
+    }
+}
+
+impl FromToml for ZBL {
+    fn from_toml(table: &Table) -> Result<ZBL, Error> {
+        let z1 = extract::uint("z1", table, "ZBL potential")?;
+        let z2 = extract::uint("z2", table, "ZBL potential")?;
+        if z1 == 0 || z2 == 0 || z1 > u32::MAX as u64 || z2 > u32::MAX as u64 {
+            return Err(Error::from(
+                "'z1' and 'z2' must be positive atomic numbers in ZBL potential",
+            ));
+        }
+        Ok(ZBL::new(z1 as u32, z2 as u32))
+    }
+}
+
+#[cfg(feature = "pme")]
+impl FromToml for Pme {
+    fn from_toml(table: &Table) -> Result<Pme, Error> {
+        let cutoff = units::from_str(extract::str("cutoff", table, "PME coulombic potential")?)?;
+        let spacing = if table.contains_key("spacing") {
+            units::from_str(extract::str("spacing", table, "PME coulombic potential")?)?
+        } else {
+            1.0
+        };
+        let order = if table.contains_key("order") {
+            extract::uint("order", table, "PME coulombic potential")? as usize
+        } else {
+            4
+        };
+        let alpha = if table.contains_key("alpha") {
+            let alpha = units::from_str(extract::str("alpha", table, "PME coulombic potential")?)?;
+            if alpha <= 0.0 {
+                return Err(Error::from("'alpha' must be positive in PME coulombic potential"));
+            }
+            Some(alpha)
+        } else {
+            None
+        };
+        if cutoff <= 0.0 {
+            return Err(Error::from("'cutoff' must be positive in PME coulombic potential"));
+        }
+        if spacing <= 0.0 {
+            return Err(Error::from("'spacing' must be positive in PME coulombic potential"));
+        }
+        if order < 2 {
+            return Err(Error::from("'order' must be at least 2 in PME coulombic potential"));
+        }
+        Ok(Pme::new(cutoff, spacing, order, alpha))
     }
 }
 

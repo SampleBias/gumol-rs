@@ -269,10 +269,14 @@ pub struct Ewald {
     previous_cell: Option<UnitCell>,
     /// Update the cached quantities
     updater: Option<Box<dyn Fn(&mut Ewald) + Sync + Send>>,
+    /// Cached neighbor list for real-space summation on large systems
+    neighbor_list: RwLock<Option<NeighborList>>,
 }
 
 impl Clone for Ewald {
     fn clone(&self) -> Ewald {
+        let cloned_nl =
+            self.neighbor_list.read().expect("Ewald neighbor list lock is poisoned").clone();
         Ewald {
             parameters: self.parameters.clone(),
             factors: self.factors.clone(),
@@ -282,6 +286,7 @@ impl Clone for Ewald {
             field: self.field.clone(),
             previous_cell: self.previous_cell,
             updater: None,
+            neighbor_list: RwLock::new(cloned_nl),
         }
     }
 }
@@ -323,6 +328,7 @@ impl Ewald {
             field: Vec::new(),
             previous_cell: None,
             updater: None,
+            neighbor_list: RwLock::new(None),
         }
     }
 
@@ -466,11 +472,26 @@ impl Ewald {
         Self::n_charged(configuration) >= EWALD_CELL_LIST_THRESHOLD
     }
 
-    /// Build a temporary neighbor list at the Ewald real-space cutoff.
-    fn build_neighbor_list(&self, configuration: &Configuration) -> NeighborList {
-        let mut neighbor_list = NeighborList::with_update_frequency(self.rc, 1);
+    /// Access the cached neighbor list at the Ewald real-space cutoff,
+    /// updating it only when step count or displacement requires a rebuild.
+    fn with_neighbor_list<F, R>(&self, configuration: &Configuration, f: F) -> R
+    where
+        F: FnOnce(&NeighborList) -> R,
+    {
+        let mut guard = self.neighbor_list.write().expect("Ewald neighbor list lock is poisoned");
+        let neighbor_list = guard.get_or_insert_with(|| NeighborList::new(self.rc));
         neighbor_list.update(configuration);
-        neighbor_list
+        f(neighbor_list)
+    }
+
+    /// Generation of the cached real-space neighbor list, if initialized.
+    #[doc(hidden)]
+    pub fn neighbor_list_generation(&self) -> Option<u64> {
+        self.neighbor_list
+            .read()
+            .expect("Ewald neighbor list lock is poisoned")
+            .as_ref()
+            .map(NeighborList::generation)
     }
 
     /// Real space contribution to the energy
@@ -512,26 +533,27 @@ impl Ewald {
     }
 
     fn real_space_energy_neighbor_list(&self, configuration: &Configuration) -> f64 {
-        let neighbor_list = self.build_neighbor_list(configuration);
         let charges = configuration.particles().charge;
 
-        neighbor_list
-            .pairs_slice()
-            .par_iter()
-            .map(|&(i, j)| {
-                let qi = charges[i];
-                let qj = charges[j];
-                if qi == 0.0 || qj == 0.0 {
-                    return 0.0;
-                }
+        self.with_neighbor_list(configuration, |neighbor_list| {
+            neighbor_list
+                .pairs_slice()
+                .par_iter()
+                .map(|&(i, j)| {
+                    let qi = charges[i];
+                    let qj = charges[j];
+                    if qi == 0.0 || qj == 0.0 {
+                        return 0.0;
+                    }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                    let path = configuration.bond_path(i, j);
+                    let info = self.restriction.information(path);
 
-                let r = configuration.nearest_image(i, j).norm();
-                self.real_space_energy_pair(info, qi * qj, r)
-            })
-            .sum()
+                    let r = configuration.nearest_image(i, j).norm();
+                    self.real_space_energy_pair(info, qi * qj, r)
+                })
+                .sum()
+        })
     }
 
     /// Direct O(N²) real-space Ewald energy. Exposed for regression tests.
@@ -603,25 +625,26 @@ impl Ewald {
     ) {
         assert_eq!(forces.len(), configuration.size());
 
-        let neighbor_list = self.build_neighbor_list(configuration);
         let charges = configuration.particles().charge;
         let thread_local_forces = ThreadLocalVec::with_size(configuration.size());
 
-        neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
-            let qi = charges[i];
-            let qj = charges[j];
-            if qi == 0.0 || qj == 0.0 {
-                return;
-            }
+        self.with_neighbor_list(configuration, |neighbor_list| {
+            neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return;
+                }
 
-            let mut forces = thread_local_forces.borrow_mut();
-            let path = configuration.bond_path(i, j);
-            let info = self.restriction.information(path);
+                let mut forces = thread_local_forces.borrow_mut();
+                let path = configuration.bond_path(i, j);
+                let info = self.restriction.information(path);
 
-            let rij = configuration.nearest_image(i, j);
-            let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
-            forces[i] += force;
-            forces[j] -= force;
+                let rij = configuration.nearest_image(i, j);
+                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                forces[i] += force;
+                forces[j] -= force;
+            });
         });
 
         thread_local_forces.sum_into(forces);
@@ -684,27 +707,28 @@ impl Ewald {
     }
 
     fn real_space_atomic_virial_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
-        let neighbor_list = self.build_neighbor_list(configuration);
         let charges = configuration.particles().charge;
 
-        neighbor_list
-            .pairs_slice()
-            .par_iter()
-            .map(|&(i, j)| {
-                let qi = charges[i];
-                let qj = charges[j];
-                if qi == 0.0 || qj == 0.0 {
-                    return Matrix3::zero();
-                }
+        self.with_neighbor_list(configuration, |neighbor_list| {
+            neighbor_list
+                .pairs_slice()
+                .par_iter()
+                .map(|&(i, j)| {
+                    let qi = charges[i];
+                    let qj = charges[j];
+                    if qi == 0.0 || qj == 0.0 {
+                        return Matrix3::zero();
+                    }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                    let path = configuration.bond_path(i, j);
+                    let info = self.restriction.information(path);
 
-                let rij = configuration.nearest_image(i, j);
-                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
-                force.tensorial(&rij)
-            })
-            .sum()
+                    let rij = configuration.nearest_image(i, j);
+                    let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                    force.tensorial(&rij)
+                })
+                .sum()
+        })
     }
 
     /// Direct O(N²) real-space Ewald atomic virial. Exposed for regression tests.

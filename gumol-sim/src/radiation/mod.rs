@@ -49,8 +49,8 @@ pub use self::environment::{
 
 mod report;
 pub use self::report::{
-    environment_from_preset, format_environment_report, format_radiation_settings,
-    run_radiation_report, RadiationTomlSettings,
+    environment_from_preset, evaluate_radiation_report, format_environment_report,
+    format_radiation_settings, run_radiation_report, RadiationReportSummary, RadiationTomlSettings,
 };
 
 pub mod radicals;

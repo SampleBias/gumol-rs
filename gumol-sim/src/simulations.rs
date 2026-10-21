@@ -104,11 +104,16 @@ impl Simulation {
         self.setup(system);
 
         for i in 0..nsteps {
-            self.propagator.propagate(system);
             system.step += 1;
+            self.propagator.propagate(system);
 
-            // Update neighbor list if one is configured
-            system.update_neighbor_list();
+            // Propagators that prefer a neighbor list (MD, minimization) update
+            // it immediately after moving particles and before evaluating forces.
+            // Only fall back to a post-step update for custom propagators that
+            // do not manage the neighbor list themselves.
+            if !self.propagator.prefers_neighbor_list() {
+                system.update_neighbor_list();
+            }
 
             for output in &mut self.outputs {
                 output.write(system);

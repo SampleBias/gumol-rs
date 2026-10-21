@@ -8,7 +8,7 @@ use gumol_core::System;
 use gumol_core::energy::TableComputation;
 use gumol_core::energy::{BondPotential, PairInteraction, PairPotential};
 use gumol_core::energy::{BornMayerHuggins, Buckingham, Gaussian, Morse};
-use gumol_core::energy::{Harmonic, LennardJones, Mie, NullPotential};
+use gumol_core::energy::{Harmonic, LennardJones, Mie, NullPotential, PotentialSpline, ZBL};
 
 use super::read_restriction;
 use crate::extract;
@@ -99,14 +99,26 @@ impl InteractionsInput {
                     PairInteraction::new(potential, cutoff)
                 }
                 Value::Table(ref table) => {
-                    let shifted = table
-                        .get("shifted")
-                        .ok_or(Error::from("'cutoff' table can only contain 'shifted' key"))?;
-                    let cutoff = shifted
-                        .as_str()
-                        .ok_or(Error::from("'cutoff.shifted' value must be a string"))?;
-                    let cutoff = units::from_str(cutoff)?;
-                    PairInteraction::shifted(potential, cutoff)
+                    if table.len() != 1 {
+                        return Err(Error::from(
+                            "'cutoff' table must contain a single 'shifted' or 'force_shifted' key",
+                        ));
+                    }
+                    if let Some(shifted) = table.get("shifted") {
+                        let cutoff = shifted
+                            .as_str()
+                            .ok_or(Error::from("'cutoff.shifted' value must be a string"))?;
+                        let cutoff = units::from_str(cutoff)?;
+                        PairInteraction::shifted(potential, cutoff)
+                    } else if let Some(force_shifted) = table.get("force_shifted") {
+                        let cutoff = force_shifted
+                            .as_str()
+                            .ok_or(Error::from("'cutoff.force_shifted' value must be a string"))?;
+                        let cutoff = units::from_str(cutoff)?;
+                        PairInteraction::force_shifted(potential, cutoff)
+                    } else {
+                        return Err(Error::from("'cutoff' table can only contain 'shifted' key"));
+                    }
                 }
                 _ => return Err(Error::from("'cutoff' must be a string or a table")),
             };
@@ -173,6 +185,25 @@ fn read_pair_potential(table: &Table) -> Result<Box<dyn PairPotential>, Error> {
         "morse" => Ok(Box::new(Morse::from_toml(table)?)),
         "gaussian" => Ok(Box::new(Gaussian::from_toml(table)?)),
         "mie" => Ok(Box::new(Mie::from_toml(table)?)),
+        "zbl" => Ok(Box::new(ZBL::from_toml(table)?)),
+        "spline" => {
+            let r_inner = units::from_str(extract::str("r_inner", table, "spline potential")?)?;
+            let r_outer = units::from_str(extract::str("r_outer", table, "spline potential")?)?;
+            if r_inner <= 0.0 || r_outer <= r_inner {
+                return Err(Error::from("spline potential requires 0 < r_inner < r_outer"));
+            }
+            let short_table = table
+                .get("short_range")
+                .and_then(Value::as_table)
+                .ok_or(Error::from("'short_range' must be a table in spline potential"))?;
+            let long_table = table
+                .get("long_range")
+                .and_then(Value::as_table)
+                .ok_or(Error::from("'long_range' must be a table in spline potential"))?;
+            let short_range = read_pair_potential(short_table)?;
+            let long_range = read_pair_potential(long_table)?;
+            Ok(Box::new(PotentialSpline::new(short_range, long_range, r_inner, r_outer)))
+        }
         other => Err(Error::from(format!("unknown potential type '{other}'"))),
     }
 }

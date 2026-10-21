@@ -150,26 +150,25 @@ impl EnergyCache {
         let positions = system.particles().position;
         let molecule = system.molecule(molecule_id);
 
-        let mut new_pairs = Array2::<f64>::zeros((system.size(), system.size()));
+        let natoms = system.size();
+        let mut new_molecule_pairs = Array2::<f64>::zeros((molecule.size(), natoms));
         let mut pairs_delta = 0.0;
 
         // Iterate over all interactions between a particle in the moved
         // molecule and a particle in another molecule
         for (i, part_i) in molecule.indexes().enumerate() {
-            for (_, other_molecule) in
-                system.molecules().enumerate().filter(|(id, _)| molecule_id != *id)
-            {
-                for part_j in other_molecule.indexes() {
-                    let r = system.cell.distance(&positions[part_j], &new_positions[i]);
-                    let path = system.bond_path(part_i, part_j);
-                    let energy = evaluator.pair(path, r, part_i, part_j);
-
-                    pairs_delta += energy;
-                    new_pairs[(part_i, part_j)] += energy;
-                    new_pairs[(part_j, part_i)] += energy;
-
-                    pairs_delta -= self.pairs_cache[(part_i, part_j)];
+            for part_j in 0..natoms {
+                if molecule.contains(part_j) {
+                    continue;
                 }
+                let r = system.cell.distance(&positions[part_j], &new_positions[i]);
+                let path = system.bond_path(part_i, part_j);
+                let energy = evaluator.pair(path, r, part_i, part_j);
+
+                pairs_delta += energy;
+                new_molecule_pairs[(i, part_j)] = energy;
+
+                pairs_delta -= self.pairs_cache[(part_i, part_j)];
             }
         }
 
@@ -193,18 +192,17 @@ impl EnergyCache {
             cache.coulomb += coulomb_delta;
             cache.global += global_delta;
 
-            let (n, m) = new_pairs.dim();
-            debug_assert_eq!(n, m);
-            debug_assert_eq!((n, m), cache.pairs_cache.dim());
+            debug_assert_eq!((natoms, natoms), cache.pairs_cache.dim());
 
             let molecule = system.molecule(molecule_id);
-            for i in molecule.indexes() {
-                for j in 0..n {
+            for (local_i, i) in molecule.indexes().enumerate() {
+                for j in 0..natoms {
                     if molecule.contains(j) {
                         continue;
                     }
-                    cache.pairs_cache[(i, j)] = new_pairs[(i, j)];
-                    cache.pairs_cache[(j, i)] = new_pairs[(i, j)];
+                    let energy = new_molecule_pairs[(local_i, j)];
+                    cache.pairs_cache[(i, j)] = energy;
+                    cache.pairs_cache[(j, i)] = energy;
                 }
             }
 

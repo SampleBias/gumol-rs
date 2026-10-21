@@ -315,6 +315,22 @@ fn cascade_draft_fixture_aliases() {
     assert!(config.radiation.is_none());
 }
 
+#[cfg(feature = "pme")]
+#[test]
+fn pme_coulomb_solver_parses_in_toml() {
+    let content = r#"
+[input]
+version = 1
+
+[coulomb]
+pme = {cutoff = "9 A", spacing = "1.0 A", order = 6, alpha = "0.35 A^-1"}
+"#;
+    let mut system = System::new();
+    let input = InteractionsInput::from_str(content).expect("valid PME TOML");
+    input.read(&mut system).expect("PME coulomb solver should parse");
+    assert!(system.coulomb_potential().is_some());
+}
+
 /// Cleanup temporary files after the tests
 struct TestsCleanup;
 impl Drop for TestsCleanup {

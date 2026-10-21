@@ -443,13 +443,13 @@ mod tests {
     #[test]
     #[should_panic(expected = "Force cap must be positive")]
     fn test_force_cap_negative() {
-        ForceCap::new(Some(-100.0));
+        let _ = ForceCap::new(Some(-100.0));
     }
 
     #[test]
     #[should_panic(expected = "Force cap must be positive")]
     fn test_force_cap_zero() {
-        ForceCap::new(Some(0.0));
+        let _ = ForceCap::new(Some(0.0));
     }
 
     #[test]
@@ -533,7 +533,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "Warning threshold must be between 0.0 and 1.0")]
     fn test_invalid_warning_threshold() {
-        ForceCap::with_warning_threshold(Some(500.0), 1.5);
+        let _ = ForceCap::with_warning_threshold(Some(500.0), 1.5);
     }
 
     #[test]

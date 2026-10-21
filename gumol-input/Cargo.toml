@@ -11,6 +11,10 @@ edition = "2021"
 [lib]
 bench = false
 
+[features]
+default = []
+pme = ["gumol-core/pme"]
+
 [dependencies]
 gumol-core = {path = "../gumol-core"}
 gumol-sim = {path = "../gumol-sim"}

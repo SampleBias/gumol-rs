@@ -1,6 +1,7 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 use std::f64::consts::{FRAC_2_SQRT_PI, PI};
+use std::sync::RwLock;
 
 use rayon::prelude::*;
 
@@ -54,7 +55,6 @@ const WOLF_CELL_LIST_THRESHOLD: usize = 2000;
 /// ```
 ///
 /// [Wolf1999]: Wolf, D. et al. J. Chem. Phys. 110, 8254 (1999).
-#[derive(Clone)]
 pub struct Wolf {
     /// Splitting parameter
     alpha: f64,
@@ -66,6 +66,23 @@ pub struct Wolf {
     force_constant: f64,
     /// Restriction scheme
     restriction: PairRestriction,
+    /// Cached neighbor list for real-space summation on large systems
+    neighbor_list: RwLock<Option<NeighborList>>,
+}
+
+impl Clone for Wolf {
+    fn clone(&self) -> Wolf {
+        let cloned_nl =
+            self.neighbor_list.read().expect("Wolf neighbor list lock is poisoned").clone();
+        Wolf {
+            alpha: self.alpha,
+            cutoff: self.cutoff,
+            energy_constant: self.energy_constant,
+            force_constant: self.force_constant,
+            restriction: self.restriction,
+            neighbor_list: RwLock::new(cloned_nl),
+        }
+    }
 }
 
 impl Wolf {
@@ -96,6 +113,7 @@ impl Wolf {
             energy_constant,
             force_constant,
             restriction: PairRestriction::None,
+            neighbor_list: RwLock::new(None),
         }
     }
 
@@ -108,10 +126,24 @@ impl Wolf {
         Self::n_charged(configuration) >= WOLF_CELL_LIST_THRESHOLD
     }
 
-    fn build_neighbor_list(&self, configuration: &Configuration) -> NeighborList {
-        let mut neighbor_list = NeighborList::with_update_frequency(self.cutoff, 1);
+    fn with_neighbor_list<F, R>(&self, configuration: &Configuration, f: F) -> R
+    where
+        F: FnOnce(&NeighborList) -> R,
+    {
+        let mut guard = self.neighbor_list.write().expect("Wolf neighbor list lock is poisoned");
+        let neighbor_list = guard.get_or_insert_with(|| NeighborList::new(self.cutoff));
         neighbor_list.update(configuration);
-        neighbor_list
+        f(neighbor_list)
+    }
+
+    /// Generation of the cached neighbor list, if initialized.
+    #[doc(hidden)]
+    pub fn neighbor_list_generation(&self) -> Option<u64> {
+        self.neighbor_list
+            .read()
+            .expect("Wolf neighbor list lock is poisoned")
+            .as_ref()
+            .map(NeighborList::generation)
     }
 
     fn pair_energy(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
@@ -166,13 +198,13 @@ impl Wolf {
     }
 
     fn energy_neighbor_list(&self, configuration: &Configuration) -> f64 {
-        let neighbor_list = self.build_neighbor_list(configuration);
-
-        let pair_energy: f64 = neighbor_list
-            .pairs_slice()
-            .par_iter()
-            .map(|&(i, j)| self.pair_energy(configuration, i, j))
-            .sum();
+        let pair_energy: f64 = self.with_neighbor_list(configuration, |neighbor_list| {
+            neighbor_list
+                .pairs_slice()
+                .par_iter()
+                .map(|&(i, j)| self.pair_energy(configuration, i, j))
+                .sum()
+        });
 
         pair_energy + self.self_energy_sum(configuration)
     }
@@ -227,30 +259,31 @@ impl Wolf {
     }
 
     fn forces_neighbor_list(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
-        let neighbor_list = self.build_neighbor_list(configuration);
         let charges = configuration.particles().charge;
 
-        forces.par_iter_mut().enumerate().for_each(|(i, force_i)| {
-            let qi = charges[i];
-            if qi == 0.0 {
-                return;
-            }
-
-            for &j in neighbor_list.neighbors_of(i) {
-                let qj = charges[j];
-                if qj == 0.0 {
-                    continue;
+        self.with_neighbor_list(configuration, |neighbor_list| {
+            forces.par_iter_mut().enumerate().for_each(|(i, force_i)| {
+                let qi = charges[i];
+                if qi == 0.0 {
+                    return;
                 }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
-                if info.excluded {
-                    continue;
-                }
+                for &j in neighbor_list.neighbors_of(i) {
+                    let qj = charges[j];
+                    if qj == 0.0 {
+                        continue;
+                    }
 
-                let rij = configuration.nearest_image(i, j);
-                *force_i += info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
-            }
+                    let path = configuration.bond_path(i, j);
+                    let info = self.restriction.information(path);
+                    if info.excluded {
+                        continue;
+                    }
+
+                    let rij = configuration.nearest_image(i, j);
+                    *force_i += info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+                }
+            });
         });
     }
 
@@ -306,30 +339,31 @@ impl Wolf {
     }
 
     fn atomic_virial_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
-        let neighbor_list = self.build_neighbor_list(configuration);
         let charges = configuration.particles().charge;
 
-        neighbor_list
-            .pairs_slice()
-            .par_iter()
-            .map(|&(i, j)| {
-                let qi = charges[i];
-                let qj = charges[j];
-                if qi == 0.0 || qj == 0.0 {
-                    return Matrix3::zero();
-                }
+        self.with_neighbor_list(configuration, |neighbor_list| {
+            neighbor_list
+                .pairs_slice()
+                .par_iter()
+                .map(|&(i, j)| {
+                    let qi = charges[i];
+                    let qj = charges[j];
+                    if qi == 0.0 || qj == 0.0 {
+                        return Matrix3::zero();
+                    }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
-                if info.excluded {
-                    return Matrix3::zero();
-                }
+                    let path = configuration.bond_path(i, j);
+                    let info = self.restriction.information(path);
+                    if info.excluded {
+                        return Matrix3::zero();
+                    }
 
-                let rij = configuration.nearest_image(i, j);
-                let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
-                force.tensorial(&rij)
-            })
-            .sum()
+                    let rij = configuration.nearest_image(i, j);
+                    let force = info.scaling * self.force_pair(qi * qj, rij.norm()) * rij;
+                    force.tensorial(&rij)
+                })
+                .sum()
+        })
     }
 
     /// Direct O(N²) Wolf atomic virial. Exposed for regression tests.

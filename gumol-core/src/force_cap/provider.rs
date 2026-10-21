@@ -213,7 +213,7 @@ mod tests {
 
     #[test]
     fn test_force_provider_accessors() {
-        let system = System::new();
+        let _system = System::new();
         let inner = Arc::new(TestForceProvider);
         let force_cap = ForceCap::new(Some(500.0));
 
@@ -221,9 +221,8 @@ mod tests {
 
         // Test inner accessor (cast to trait object)
         let inner_ref: &Arc<dyn ForceProvider> = wrapper.inner();
-        let inner_cast = inner_ref.as_ref() as *const dyn ForceProvider;
-        let inner_ptr = inner.as_ref() as *const dyn ForceProvider;
-        assert_eq!(inner_cast, inner_ptr);
+        let inner_dyn: Arc<dyn ForceProvider> = inner;
+        assert!(Arc::ptr_eq(inner_ref, &inner_dyn));
 
         // Test force_cap accessor
         assert!(wrapper.force_cap().is_enabled());

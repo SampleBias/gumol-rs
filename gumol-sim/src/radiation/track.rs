@@ -501,7 +501,16 @@ impl TrackGenerator {
 
             // Small-angle scattering (Highland formula approximation)
             let x0_cm = self.target_radiation_length_g_cm2 / self.target_density;
-            dir = apply_angular_straggling_with_x0(dir, energy_mev, z, mass_amu, step, x0_cm);
+            dir = apply_angular_straggling_seeded(
+                dir,
+                energy_mev,
+                z,
+                mass_amu,
+                step,
+                x0_cm,
+                self.straggling_seed,
+                seg_idx,
+            );
             pos = new_pos;
         }
 
@@ -523,17 +532,45 @@ impl TrackGenerator {
 
     /// Photon track: single interaction point (Compton/photoelectric).
     ///
-    /// Photons do not have a continuous track; they interact at a random
-    /// depth sampled from an exponential attenuation distribution.  For
-    /// deterministic testing the interaction is placed at the midpoint.
+    /// Photons do not have a continuous track; they interact at a depth
+    /// sampled from a truncated exponential attenuation distribution within
+    /// the simulation cell along `dir` when a non-zero `straggling_seed` is
+    /// configured (or at the traversal midpoint when `straggling_seed == 0`).
     fn generate_photon_track(
         &self,
         particle: RadiationParticle,
         entry: Vector3D,
         dir: Vector3D,
     ) -> RadiationTrack {
-        // Mean free path ~ 1/µ; place interaction at half-cell for simplicity
-        let depth = self.cell_length * 0.5;
+        let mut max_depth = self.cell_length;
+        for d in 0..3 {
+            if dir[d] > 1e-12 {
+                let t = (self.cell_length - entry[d]) / dir[d];
+                if t > 0.0 && t < max_depth {
+                    max_depth = t;
+                }
+            } else if dir[d] < -1e-12 {
+                let t = -entry[d] / dir[d];
+                if t > 0.0 && t < max_depth {
+                    max_depth = t;
+                }
+            }
+        }
+
+        let depth = if self.straggling_seed != 0 {
+            let h = straggling_hash(
+                self.straggling_seed,
+                (entry[0].to_bits() as usize)
+                    ^ (entry[1].to_bits() as usize).wrapping_mul(31)
+                    ^ (entry[2].to_bits() as usize).wrapping_mul(131),
+            );
+            let u = (0.5 * (h + 1.0)).clamp(1e-6, 1.0 - 1e-6);
+            // Truncated exponential on (0, max_depth) with scale lambda = max_depth:
+            let one_minus_exp = 1.0 - (-1.0_f64).exp();
+            -max_depth * (1.0_f64 - u * one_minus_exp).ln()
+        } else {
+            max_depth * 0.5
+        };
         let interaction_point = entry + depth * dir;
 
         // Compton electron energy approximation (fraction of photon energy)
@@ -586,16 +623,23 @@ impl TrackGenerator {
 
 // ───────────────────────────────── physics helpers ─────────────────────────
 
-/// Apply deterministic Landau-style energy straggling to a mean deposition.
+/// Apply deterministic Gaussian energy straggling to a mean deposition.
 ///
-/// Uses a hash-based pseudo-Gaussian so tracks are reproducible without an
-/// external RNG.
+/// Uses a hash-based Box-Muller normal draw so tracks are reproducible without
+/// an external RNG while preserving true Gaussian variance and tails.
 fn apply_energy_straggling(mean_ev: f64, sigma_fraction: f64, seed: u64, segment: usize) -> f64 {
-    let u = straggling_hash(seed, segment);
-    // Box-Muller with fixed u → deterministic "normal" in (-3, 3)
-    let z = 2.0 * u - 1.0;
+    let z = straggling_gaussian(seed, segment, 0xA5A5_5A5A_1234_5678);
     let perturbed = mean_ev * (1.0 + sigma_fraction * z);
     perturbed.max(0.0)
+}
+
+/// Deterministic Box-Muller standard normal draw N(0, 1) clamped to [-4, 4].
+fn straggling_gaussian(seed: u64, segment: usize, stream_tag: u64) -> f64 {
+    let u1 = straggling_hash(seed ^ stream_tag, segment.wrapping_mul(2)).clamp(1e-12, 1.0 - 1e-12);
+    let u2 = straggling_hash(seed ^ stream_tag, segment.wrapping_mul(2).wrapping_add(1));
+    let r = (-2.0 * u1.ln()).sqrt();
+    let theta = 2.0 * std::f64::consts::PI * u2;
+    (r * theta.cos()).clamp(-4.0, 4.0)
 }
 
 /// Deterministic hash → uniform [0, 1) for straggling draws.
@@ -707,6 +751,7 @@ fn gamma_let_proxy(energy_mev: f64) -> f64 {
 /// avoid here for reproducibility; users can seed via `rand` externally).
 /// The radiation length `x0_cm` (in cm) of the target material controls the
 /// scattering strength (X₀ for water ≈ 36.08 g/cm² → 36.08 cm at ρ=1).
+#[cfg(test)]
 fn apply_angular_straggling_with_x0(
     dir: Vector3D,
     energy_mev: f64,
@@ -714,6 +759,24 @@ fn apply_angular_straggling_with_x0(
     mass_amu: f64,
     step_angstrom: f64,
     x0_cm: f64,
+) -> Vector3D {
+    apply_angular_straggling_seeded(dir, energy_mev, z, mass_amu, step_angstrom, x0_cm, 0, 0)
+}
+
+/// Apply 3-D small-angle multiple Coulomb scattering (Highland formula) using
+/// two independent Gaussian transverse deflections along an orthonormal basis
+/// perpendicular to `dir`. This prevents coherent single-plane curling while
+/// remaining 100% deterministic for a given `(seed, segment)`.
+#[allow(clippy::too_many_arguments)]
+fn apply_angular_straggling_seeded(
+    dir: Vector3D,
+    energy_mev: f64,
+    z: f64,
+    mass_amu: f64,
+    step_angstrom: f64,
+    x0_cm: f64,
+    seed: u64,
+    segment: usize,
 ) -> Vector3D {
     if energy_mev < 1e-6 || mass_amu < 1e-12 {
         return dir;
@@ -734,15 +797,28 @@ fn apply_angular_straggling_with_x0(
         return dir;
     }
 
-    let theta_rms = 13.6 / (p * beta) * z.abs() * x_over_x0.sqrt();
+    let log_term = (1.0 + 0.038 * x_over_x0.ln()).max(0.1);
+    let theta_rms = 13.6 / (p * beta) * z.abs() * x_over_x0.sqrt() * log_term;
 
-    // Deterministic deflection by θ_rms in an arbitrary perpendicular plane
     if theta_rms.abs() < 1e-15 {
         return dir;
     }
 
-    let perp = perpendicular_vector(dir);
-    let rotated = dir * theta_rms.cos() + perp * theta_rms.sin();
+    let perp1 = perpendicular_vector(dir);
+    let perp2 = (dir ^ perp1).normalized();
+
+    // Sample two independent plane-projected Gaussian angles (theta_x, theta_y)
+    let gx = straggling_gaussian(seed, segment, 0x3C6E_F372_FE94_F82A);
+    let gy = straggling_gaussian(seed, segment, 0xBB67_AE85_84CA_A73B);
+    let theta_x = theta_rms * gx;
+    let theta_y = theta_rms * gy;
+    let theta = (theta_x * theta_x + theta_y * theta_y).sqrt();
+    if theta < 1e-15 {
+        return dir;
+    }
+
+    let transverse_dir = (perp1 * (theta_x / theta) + perp2 * (theta_y / theta)).normalized();
+    let rotated = dir * theta.cos() + transverse_dir * theta.sin();
     rotated.normalized()
 }
 
@@ -909,6 +985,35 @@ mod tests {
         let dir = Vector3D::new(1.0, 0.0, 0.0);
         let new_dir = apply_angular_straggling_with_x0(dir, 100.0, 1.0, 1.007, 1.0, 36.08);
         assert_relative_eq!(new_dir.norm(), 1.0, epsilon = 1e-10);
+    }
+
+    #[test]
+    fn angular_straggling_is_3d_isotropic_not_coplanar() {
+        let dir = Vector3D::new(1.0, 0.0, 0.0);
+        let mut sum_y = 0.0;
+        let mut sum_z = 0.0;
+        let mut sum_y2 = 0.0;
+        let mut sum_z2 = 0.0;
+        let n = 200;
+        for seg in 0..n {
+            let deflected =
+                apply_angular_straggling_seeded(dir, 10.0, 1.0, 1.007, 1.0, 36.08, 42, seg);
+            sum_y += deflected[1];
+            sum_z += deflected[2];
+            sum_y2 += deflected[1] * deflected[1];
+            sum_z2 += deflected[2] * deflected[2];
+        }
+        // Both transverse axes (y and z) must be excited (not confined to a single plane)
+        assert!(sum_y2 > 0.0 && sum_z2 > 0.0);
+        let ratio = sum_y2 / sum_z2;
+        assert!(
+            ratio > 0.5 && ratio < 2.0,
+            "Transverse variance ratio y^2/z^2 should be ~1, got {ratio}"
+        );
+        // Mean transverse deflection should be much smaller than RMS deflection
+        let rms = ((sum_y2 + sum_z2) / n as f64).sqrt();
+        assert!((sum_y / n as f64).abs() < 0.25 * rms);
+        assert!((sum_z / n as f64).abs() < 0.25 * rms);
     }
 
     #[test]

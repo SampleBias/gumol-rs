@@ -16,7 +16,7 @@ file = "data/argon_crystal.xyz"
 cutoff = "10 A"
 
 [systems.potentials.pairs]
-Ar-Ar = {type = "lj", sigma = "3.405 A", epsilon = "1.0 kJ/mol"}
+Ar-Ar = {type = "spline", r_inner = "0.5 A", r_outer = "2.0 A", short_range = {type = "zbl", z1 = 18, z2 = 18}, long_range = {type = "lj", sigma = "3.405 A", epsilon = "1.0 kJ/mol"}}
 
 [[simulations]]
 nsteps = 0

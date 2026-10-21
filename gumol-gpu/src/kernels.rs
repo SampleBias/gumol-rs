@@ -86,16 +86,21 @@ __device__ double spline_force(double r, const double* p) {
 // Dispatch force computation based on potential type
 __device__ double compute_pair_force(double r, const double* params) {
     int pot_type = (int)params[0];
+    double raw_force = 0.0;
     switch (pot_type) {
         case POT_LJ:
-            return lj_force(r, params[2], params[3]);
+            raw_force = lj_force(r, params[2], params[3]);
+            break;
         case POT_ZBL:
-            return zbl_force(r, params[2], params[3]);
+            raw_force = zbl_force(r, params[2], params[3]);
+            break;
         case POT_SPLINE:
-            return spline_force(r, params);
+            raw_force = spline_force(r, params);
+            break;
         default:
             return 0.0;
     }
+    return raw_force - params[20];
 }
 
 // ============================================================================
@@ -184,92 +189,6 @@ extern "C" __global__ void general_forces_tiled(
         forces[3 * i + 2] = fzi;
     }
 }
-
-// ============================================================================
-// O(N) neighbor list kernel with multi-potential support
-// ============================================================================
-
-extern "C" __global__ void general_forces_neighbor(
-    const double* __restrict__ positions,
-    const int*    __restrict__ atom_types,
-    double*       __restrict__ forces,
-    const double* __restrict__ pair_params,
-    const int     n_atoms,
-    const int     n_types,
-    const double* __restrict__ cell_params,
-    const int*    __restrict__ cell_head,
-    const int*    __restrict__ cell_next,
-    const int     ncells_total
-) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n_atoms) return;
-
-    double cell_a    = cell_params[0];
-    double cell_b    = cell_params[1];
-    double cell_c    = cell_params[2];
-    double cell_size = cell_params[3];
-    int ncells_x     = (int)cell_params[4];
-    int ncells_y     = (int)cell_params[5];
-    int ncells_z     = (int)cell_params[6];
-
-    double xi = positions[3 * i];
-    double yi = positions[3 * i + 1];
-    double zi = positions[3 * i + 2];
-    int type_i = atom_types[i];
-
-    double fxi = 0.0, fyi = 0.0, fzi = 0.0;
-
-    int cell_ix = (int)floor(xi / cell_size);
-    int cell_iy = (int)floor(yi / cell_size);
-    int cell_iz = (int)floor(zi / cell_size);
-
-    for (int dz = -1; dz <= 1; dz++) {
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                int nx = ((cell_ix + dx) % ncells_x + ncells_x) % ncells_x;
-                int ny = ((cell_iy + dy) % ncells_y + ncells_y) % ncells_y;
-                int nz = ((cell_iz + dz) % ncells_z + ncells_z) % ncells_z;
-
-                int cell_idx = nz * ncells_x * ncells_y + ny * ncells_x + nx;
-
-                int j = cell_head[cell_idx];
-                while (j >= 0) {
-                    if (i != j) {
-                        double dx_ij = xi - positions[3 * j];
-                        double dy_ij = yi - positions[3 * j + 1];
-                        double dz_ij = zi - positions[3 * j + 2];
-
-                        if (cell_a > 1e-10 && isfinite(cell_a)) dx_ij -= round(dx_ij / cell_a) * cell_a;
-                        if (cell_b > 1e-10 && isfinite(cell_b)) dy_ij -= round(dy_ij / cell_b) * cell_b;
-                        if (cell_c > 1e-10 && isfinite(cell_c)) dz_ij -= round(dz_ij / cell_c) * cell_c;
-
-                        double r2 = dx_ij * dx_ij + dy_ij * dy_ij + dz_ij * dz_ij;
-
-                        int type_j = atom_types[j];
-                        const double* pp = &pair_params[(type_i * n_types + type_j) * PAIR_PARAMS_SIZE];
-                        double cutoff = pp[1];
-
-                        if (r2 < cutoff * cutoff && r2 > 1e-20) {
-                            double r = sqrt(r2);
-                            if (r > 1e-10) {
-                                double force_mag = compute_pair_force(r, pp);
-                                double inv_r = 1.0 / r;
-                                fxi += force_mag * dx_ij * inv_r;
-                                fyi += force_mag * dy_ij * inv_r;
-                                fzi += force_mag * dz_ij * inv_r;
-                            }
-                        }
-                    }
-                    j = cell_next[j];
-                }
-            }
-        }
-    }
-
-    forces[3 * i]     = fxi;
-    forces[3 * i + 1] = fyi;
-    forces[3 * i + 2] = fzi;
-}
 "#;
 
 // ============================================================================
@@ -328,89 +247,6 @@ extern "C" __global__ void lj_forces(
     forces[3*i+1] = fyi;
     forces[3*i+2] = fzi;
 }
-
-extern "C" __global__ void lj_forces_neighbor(
-    const double* __restrict__ positions,
-    double* __restrict__ forces,
-    const double sigma,
-    const double epsilon,
-    const double cutoff,
-    const int n_atoms,
-    const double* __restrict__ cell_params,
-    const int* __restrict__ cell_head,
-    const int* __restrict__ cell_next,
-    const int ncells_total
-) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i >= n_atoms) return;
-
-    double cell_a = cell_params[0];
-    double cell_b = cell_params[1];
-    double cell_c = cell_params[2];
-    double cell_size = cell_params[3];
-    // Per-dimension cell counts, matching the CPU NeighborList layout
-    // [a, b, c, cell_size, ncells_x, ncells_y, ncells_z].
-    int ncells_x = (int)cell_params[4];
-    int ncells_y = (int)cell_params[5];
-    int ncells_z = (int)cell_params[6];
-
-    double xi = positions[3*i];
-    double yi = positions[3*i+1];
-    double zi = positions[3*i+2];
-
-    double fxi = 0.0, fyi = 0.0, fzi = 0.0;
-
-    int cell_x = (int)floor(xi / cell_size);
-    int cell_y = (int)floor(yi / cell_size);
-    int cell_z = (int)floor(zi / cell_size);
-
-    for (int dz = -1; dz <= 1; dz++) {
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                int nx = ((cell_x + dx) % ncells_x + ncells_x) % ncells_x;
-                int ny = ((cell_y + dy) % ncells_y + ncells_y) % ncells_y;
-                int nz = ((cell_z + dz) % ncells_z + ncells_z) % ncells_z;
-
-                // Must match CPU flatten_cell_index: iz*nx*ny + iy*nx + ix
-                int cell_idx = nz * ncells_x * ncells_y + ny * ncells_x + nx;
-
-                int j = cell_head[cell_idx];
-                while (j >= 0) {
-                    if (i != j) {
-                        double rx = xi - positions[3*j];
-                        double ry = yi - positions[3*j+1];
-                        double rz = zi - positions[3*j+2];
-
-                        if (cell_a > 1e-10 && isfinite(cell_a)) rx -= round(rx / cell_a) * cell_a;
-                        if (cell_b > 1e-10 && isfinite(cell_b)) ry -= round(ry / cell_b) * cell_b;
-                        if (cell_c > 1e-10 && isfinite(cell_c)) rz -= round(rz / cell_c) * cell_c;
-
-                        double r2 = rx*rx + ry*ry + rz*rz;
-                        if (r2 < cutoff*cutoff && r2 > 1e-20) {
-                            double r = sqrt(r2);
-                            if (r > 1e-10) {
-                                double inv_r = 1.0 / r;
-                                double s_over_r = sigma * inv_r;
-                                double s6 = s_over_r * s_over_r * s_over_r * s_over_r * s_over_r * s_over_r;
-                                double s12 = s6 * s6;
-                                double force_mag = -24.0 * epsilon * (s6 - 2.0 * s12) * inv_r;
-
-                                fxi += force_mag * rx * inv_r;
-                                fyi += force_mag * ry * inv_r;
-                                fzi += force_mag * rz * inv_r;
-                            }
-                        }
-                    }
-                    j = cell_next[j];
-                }
-            }
-        }
-    }
-
-    forces[3*i]   = fxi;
-    forces[3*i+1] = fyi;
-    forces[3*i+2] = fzi;
-}
 "#;
 
 // A Verlet adjacency list includes the skin and remains valid between rebuilds.
@@ -440,7 +276,7 @@ extern "C" __global__ void general_forces_csr(
         double r2 = dx*dx + dy*dy + dz*dz;
         if (r2 >= pp[1]*pp[1] || r2 <= 1e-20) continue;
         double scale;
-        if ((int)pp[0] == POT_LJ) {
+        if ((int)pp[0] == POT_LJ && pp[20] == 0.0) {
             double inv_r2 = 1.0/r2;
             double s2 = pp[2]*pp[2]*inv_r2;
             double s6 = s2*s2*s2;
@@ -456,36 +292,53 @@ extern "C" __global__ void general_forces_csr(
 "#;
 
 // ============================================================================
-// Kernel compilation (with memory leak fix)
+// Kernel compilation (safe static arch interning)
 // ============================================================================
 
-/// Compile a kernel PTX for the given profile, without leaking memory.
+/// Intern an NVRTC architecture string (e.g. `"compute_86"`) as `'static` without
+/// `unsafe` lifetime transmutation or unbounded leaks.
+fn intern_arch_string(arch: &str) -> &'static str {
+    match arch {
+        "compute_50" => "compute_50",
+        "compute_52" => "compute_52",
+        "compute_60" => "compute_60",
+        "compute_61" => "compute_61",
+        "compute_70" => "compute_70",
+        "compute_75" => "compute_75",
+        "compute_80" => "compute_80",
+        "compute_86" => "compute_86",
+        "compute_89" => "compute_89",
+        "compute_90" => "compute_90",
+        other => {
+            use std::sync::{Mutex, OnceLock};
+            static INTERNED: OnceLock<Mutex<Vec<&'static str>>> = OnceLock::new();
+            let mut cache = INTERNED
+                .get_or_init(|| Mutex::new(Vec::new()))
+                .lock()
+                .expect("NVRTC arch intern mutex poisoned");
+            if let Some(&existing) = cache.iter().find(|&&s| s == other) {
+                existing
+            } else {
+                let leaked: &'static str = Box::leak(other.to_owned().into_boxed_str());
+                cache.push(leaked);
+                leaked
+            }
+        }
+    }
+}
+
+/// Compile a kernel PTX for the given profile using safe static arch strings.
 fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
     let arch = profile.arch_string();
-    let arch_for_error = arch.clone();
-    // Use a CString-like approach: create the arch string as a local
-    // and pass it to compile_ptx_with_opts. The Ptx owns the compiled result,
-    // so the arch string only needs to live for the duration of compilation.
-    //
-    // The cudarc CompileOptions::arch expects &'static str, so we use
-    // a pinned allocation that we free after compilation.
-    let arch_boxed = arch.into_boxed_str();
-    // SAFETY: We keep arch_boxed alive for the duration of the compile call.
-    // The compile function copies the arch string internally, so this is safe.
-    let arch_ref: &str = &arch_boxed;
-    let arch_static: &'static str = unsafe { std::mem::transmute(arch_ref) };
+    let arch_static = intern_arch_string(&arch);
     let opts = CompileOptions {
         arch: Some(arch_static),
         ..Default::default()
     };
-    let result =
-        compile_ptx_with_opts(source, opts).map_err(|e| GpuError::KernelCompilationFailed {
-            arch: arch_for_error,
-            detail: e.to_string(),
-        });
-    // arch_boxed is dropped here, which is fine since compilation is complete
-    drop(arch_boxed);
-    result
+    compile_ptx_with_opts(source, opts).map_err(|e| GpuError::KernelCompilationFailed {
+        arch,
+        detail: e.to_string(),
+    })
 }
 
 // ============================================================================
@@ -493,13 +346,12 @@ fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
 // ============================================================================
 
 fn load_lj_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
-    if device.has_func("gumol_lj", "lj_forces") && device.has_func("gumol_lj", "lj_forces_neighbor")
-    {
+    if device.has_func("gumol_lj", "lj_forces") {
         return Ok(());
     }
     let ptx = compile_kernel(LJ_KERNEL_SRC, profile)?;
     device
-        .load_ptx(ptx, "gumol_lj", &["lj_forces", "lj_forces_neighbor"])
+        .load_ptx(ptx, "gumol_lj", &["lj_forces"])
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
 }
@@ -590,7 +442,6 @@ pub fn launch_lj_forces_neighbor(
 
 fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
     if device.has_func("gumol_general", "general_forces_tiled")
-        && device.has_func("gumol_general", "general_forces_neighbor")
         && device.has_func("gumol_general", "general_forces_csr")
     {
         return Ok(());
@@ -598,15 +449,7 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
     let source = format!("{GENERALIZED_KERNEL_SRC}\n{CSR_KERNEL_SRC}");
     let ptx = compile_kernel(&source, profile)?;
     device
-        .load_ptx(
-            ptx,
-            "gumol_general",
-            &[
-                "general_forces_tiled",
-                "general_forces_neighbor",
-                "general_forces_csr",
-            ],
-        )
+        .load_ptx(ptx, "gumol_general", &["general_forces_tiled", "general_forces_csr"])
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
 }

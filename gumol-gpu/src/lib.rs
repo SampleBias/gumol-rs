@@ -411,6 +411,15 @@ pub struct GpuForceProvider {
     accelerator: GpuAccelerator,
     strict: bool,
     stats: Arc<GpuExecutionStats>,
+    exclusion_cache: Mutex<Option<ExclusionCache>>,
+}
+
+struct ExclusionCache {
+    n_atoms: usize,
+    pair_revision: u64,
+    topology_signature: u64,
+    candidates: Vec<(usize, usize, gumol_core::BondPath)>,
+    has_molecular_exclusions: bool,
 }
 
 /// Counters of actual completed CUDA force evaluations and CPU fallbacks.
@@ -439,6 +448,7 @@ impl GpuForceProvider {
             accelerator,
             strict: false,
             stats: Arc::new(GpuExecutionStats::default()),
+            exclusion_cache: Mutex::new(None),
         }
     }
 
@@ -477,7 +487,10 @@ impl gumol_core::ForceProvider for GpuForceProvider {
         match outcome {
             Ok(true) => {
                 self.stats.gpu_calls.fetch_add(1, Ordering::Relaxed);
-                correct_intramolecular_exclusions(system, forces);
+                let mut cache =
+                    self.exclusion_cache.lock().expect("GPU exclusion cache mutex poisoned");
+                correct_intramolecular_exclusions(system, forces, &mut cache);
+                drop(cache);
                 Forces.add_non_pair_forces(system, forces);
                 Forces.apply_force_capping(system, forces);
             }
@@ -504,59 +517,48 @@ impl gumol_core::ForceProvider for GpuForceProvider {
     }
 }
 
-/// Correct GPU pair forces for intramolecular exclusions and scaling.
-///
-/// The GPU kernels treat every pair within the cutoff with the full,
-/// unrestricted pair force. The CPU force field instead applies the pair
-/// restriction (`info.scaling`, `info.excluded`) for intramolecular pairs
-/// (1-2, 1-3, 1-4, ...). For each such pair we replace the GPU's full-force
-/// contribution with the correctly restricted one.
-fn correct_intramolecular_exclusions(system: &System, forces: &mut [Vector3D]) {
+fn compute_topology_signature(system: &System) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    system.size().hash(&mut hasher);
+    for molecule in system.molecules() {
+        molecule.indexes().hash(&mut hasher);
+        for bond in molecule.bonds() {
+            (bond.i(), bond.j()).hash(&mut hasher);
+        }
+    }
+    hasher.finish()
+}
+
+fn build_exclusion_cache(
+    system: &System,
+    pair_revision: u64,
+    topology_signature: u64,
+) -> ExclusionCache {
     use gumol_core::PairRestriction;
     use std::collections::BTreeSet;
-    // Ordinary 1-2/1-3/1-4 exclusions are sparse. Enumerate topology edges,
-    // not every pair in a protein, and use bond_path for shortest-path semantics.
-    let mut candidates = BTreeSet::new();
+
+    let mut raw_pairs = BTreeSet::new();
     for molecule in system.molecules() {
         if molecule.size() < 2 {
             continue;
         }
         for bond in molecule.bonds() {
             let (i, j) = (bond.i(), bond.j());
-            let _ = candidates.insert((i.min(j), i.max(j)));
+            let _ = raw_pairs.insert((i.min(j), i.max(j)));
         }
         for angle in molecule.angles() {
             let (i, j) = (angle.i(), angle.k());
-            let _ = candidates.insert((i.min(j), i.max(j)));
+            let _ = raw_pairs.insert((i.min(j), i.max(j)));
         }
         for dihedral in molecule.dihedrals() {
             let (i, j) = (dihedral.i(), dihedral.m());
-            let _ = candidates.insert((i.min(j), i.max(j)));
+            let _ = raw_pairs.insert((i.min(j), i.max(j)));
         }
-    }
-    let correct = |i: usize, j: usize, forces: &mut [Vector3D]| {
-        if let Some(potential) = system.pair_potential(i, j) {
-            let info = potential.restriction().information(system.bond_path(i, j));
-            if !info.excluded && info.scaling == 1.0 {
-                return;
-            }
-            let d = system.nearest_image(i, j);
-            let r = d.norm();
-            if r <= 1e-10 || r >= potential.cutoff() {
-                return;
-            }
-            let scale = if info.excluded { 0.0 } else { info.scaling };
-            let delta = (scale - 1.0) * potential.force(r) / r * d;
-            forces[i] += delta;
-            forces[j] -= delta;
-        }
-    };
-    for &(i, j) in &candidates {
-        correct(i, j, forces);
     }
 
-    // InterMolecular excludes all pairs inside each molecule, not only bonded
-    // neighbors. Visit the spatial candidate list when one is available.
+    let candidates = raw_pairs.into_iter().map(|(i, j)| (i, j, system.bond_path(i, j))).collect();
+
     let kinds: BTreeSet<_> = system.particles().kind.iter().copied().collect();
     let has_molecular_exclusions = kinds.iter().any(|&a| {
         kinds.iter().any(|&b| {
@@ -566,17 +568,80 @@ fn correct_intramolecular_exclusions(system: &System, forces: &mut [Vector3D]) {
                 .is_some_and(|p| p.restriction() == PairRestriction::InterMolecular)
         })
     });
-    if !has_molecular_exclusions {
+
+    ExclusionCache {
+        n_atoms: system.size(),
+        pair_revision,
+        topology_signature,
+        candidates,
+        has_molecular_exclusions,
+    }
+}
+
+/// Correct GPU pair forces for intramolecular exclusions and scaling.
+///
+/// The GPU kernels treat every pair within the cutoff with the full,
+/// unrestricted pair force. The CPU force field instead applies the pair
+/// restriction (`info.scaling`, `info.excluded`) for intramolecular pairs
+/// (1-2, 1-3, 1-4, ...). For each such pair we replace the GPU's full-force
+/// contribution with the correctly restricted one.
+fn correct_intramolecular_exclusions(
+    system: &System,
+    forces: &mut [Vector3D],
+    cache_slot: &mut Option<ExclusionCache>,
+) {
+    use gumol_core::PairRestriction;
+
+    let pair_revision = system.pair_revision();
+    let topology_signature = compute_topology_signature(system);
+    let cache_valid = cache_slot.as_ref().is_some_and(|c| {
+        c.n_atoms == system.size()
+            && c.pair_revision == pair_revision
+            && c.topology_signature == topology_signature
+    });
+    if !cache_valid {
+        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_signature));
+    }
+    let cache = cache_slot.as_ref().expect("exclusion cache initialized");
+
+    let correct_with_path =
+        |i: usize, j: usize, path: gumol_core::BondPath, forces: &mut [Vector3D]| {
+            if let Some(potential) = system.pair_potential(i, j) {
+                let info = potential.restriction().information(path);
+                if !info.excluded && info.scaling == 1.0 {
+                    return;
+                }
+                let d = system.nearest_image(i, j);
+                let r = d.norm();
+                if r <= 1e-10 || r >= potential.cutoff() {
+                    return;
+                }
+                let scale = if info.excluded { 0.0 } else { info.scaling };
+                let delta = (scale - 1.0) * potential.force(r) / r * d;
+                forces[i] += delta;
+                forces[j] -= delta;
+            }
+        };
+
+    for &(i, j, path) in &cache.candidates {
+        correct_with_path(i, j, path, forces);
+    }
+
+    if !cache.has_molecular_exclusions {
         return;
     }
-    let mut visit = |i, j| {
-        if !candidates.contains(&(i, j))
+
+    let mut visit = |i: usize, j: usize| {
+        let pair = (i.min(j), i.max(j));
+        let in_candidates =
+            cache.candidates.binary_search_by_key(&pair, |&(a, b, _)| (a, b)).is_ok();
+        if !in_candidates
             && system.are_in_same_molecule(i, j)
             && system
                 .pair_potential(i, j)
                 .is_some_and(|p| p.restriction() == PairRestriction::InterMolecular)
         {
-            correct(i, j, forces);
+            correct_with_path(pair.0, pair.1, system.bond_path(pair.0, pair.1), forces);
         }
     };
     if let Some(nl) = system.neighbor_list() {

@@ -13,7 +13,31 @@ use rand_distr::{Distribution, UnitSphere};
 use super::environment::{
     deep_space_gcr, leo_trapped, mars_surface, solar_maximum, SpaceRadiationEnvironment,
 };
+use super::radicals::{RadicalKinetics, RadicalSpecies, WaterRadiolysis};
 use super::track::TrackGenerator;
+
+/// Summary metrics produced by [`evaluate_radiation_report`].
+#[derive(Debug, Clone)]
+pub struct RadiationReportSummary {
+    /// Resolved environment preset display name.
+    pub environment_name: String,
+    /// Estimated dose rate in Gy/day.
+    pub dose_rate_gy_per_day: f64,
+    /// Number of primary events sampled and traced.
+    pub sampled_events: usize,
+    /// Total energy deposited across all sampled tracks (eV).
+    pub total_deposited_ev: f64,
+    /// Total radiolytic hydroxyl radical (`•OH`) yield across sampled tracks.
+    pub hydroxyl_yield: f64,
+    /// Total radiolytic hydrated electron (`e⁻_aq`) yield across sampled tracks.
+    pub hydrated_electron_yield: f64,
+    /// Total radiolytic hydrogen peroxide (`H₂O₂`) yield across sampled tracks.
+    pub hydrogen_peroxide_yield: f64,
+    /// Total radiolytic superoxide (`O₂⁻•`) yield across sampled tracks.
+    pub superoxide_yield: f64,
+    /// SOD3 protection factor at physiological $10\,\mu\text{M}$ over $1\,\mu\text{s}$.
+    pub sod_protection_factor: f64,
+}
 
 /// Settings for the CLI / TOML **radiation phase** (environment log + optional track samples).
 ///
@@ -115,16 +139,17 @@ pub fn format_radiation_settings(settings: &RadiationTomlSettings) -> String {
     )
 }
 
-/// Log environment metadata and optionally sample [`super::track::RadiationTrack`]s through the box.
+/// Log environment metadata and optionally sample [`super::track::RadiationTrack`]s,
+/// coupled with [`WaterRadiolysis`] radical generation and [`RadicalKinetics`] SOD3 protection.
 ///
 /// Returns `Err` for invalid configuration (e.g. enabled without `environment`, or
 /// `sample_events > 0` with no usable box size).
-pub fn run_radiation_report(
+pub fn evaluate_radiation_report(
     settings: &RadiationTomlSettings,
     system: &System,
-) -> Result<(), String> {
+) -> Result<Option<RadiationReportSummary>, String> {
     if !settings.enabled {
-        return Ok(());
+        return Ok(None);
     }
     let env_name = settings.environment.as_deref().ok_or_else(|| {
         "radiation.enabled = true requires 'environment' (e.g. mars_surface)".to_string()
@@ -132,9 +157,23 @@ pub fn run_radiation_report(
     let env = environment_from_preset(env_name)?;
     info!("{}", format_environment_report(&env));
 
+    let dose_rate_gy_per_day = env.estimated_dose_rate_gy_per_day();
+    let kinetics = RadicalKinetics::with_sod(1.0e-5);
+    let sod_protection_factor = kinetics.protection_factor(1.0e-6);
+
     if settings.sample_events == 0 {
         info!("radiation.sample_events = 0 — skipping stochastic track samples");
-        return Ok(());
+        return Ok(Some(RadiationReportSummary {
+            environment_name: env.name,
+            dose_rate_gy_per_day,
+            sampled_events: 0,
+            total_deposited_ev: 0.0,
+            hydroxyl_yield: 0.0,
+            hydrated_electron_yield: 0.0,
+            hydrogen_peroxide_yield: 0.0,
+            superoxide_yield: 0.0,
+            sod_protection_factor,
+        }));
     }
 
     let cell_length = settings
@@ -148,7 +187,14 @@ pub fn run_radiation_report(
         })?;
 
     let mut rng = StdRng::seed_from_u64(settings.seed);
-    let gen = TrackGenerator::new(cell_length);
+    let radiolysis = WaterRadiolysis::new();
+
+    let mut sampled_events = 0usize;
+    let mut total_deposited_ev = 0.0;
+    let mut hydroxyl_yield = 0.0;
+    let mut hydrated_electron_yield = 0.0;
+    let mut hydrogen_peroxide_yield = 0.0;
+    let mut superoxide_yield = 0.0;
 
     for i in 0..settings.sample_events {
         let u_c: f64 = rng.gen();
@@ -166,17 +212,63 @@ pub fn run_radiation_report(
         let dir_v = UnitSphere.sample(&mut rng);
         let direction = Vector3D::new(dir_v[0], dir_v[1], dir_v[2]);
 
+        let mut gen = TrackGenerator::new(cell_length);
+        gen.set_straggling_seed(settings.seed.wrapping_add(i as u64 + 1));
         let track = gen.generate(particle, entry, direction);
+        let inventory = radiolysis.generate_from_track(&track);
+
+        sampled_events += 1;
+        total_deposited_ev += track.total_deposited_ev;
+        hydroxyl_yield += inventory.total_count(RadicalSpecies::Hydroxyl);
+        hydrated_electron_yield += inventory.total_count(RadicalSpecies::HydratedElectron);
+        hydrogen_peroxide_yield += inventory.total_count(RadicalSpecies::HydrogenPeroxide);
+        superoxide_yield += inventory.total_count(RadicalSpecies::Superoxide);
+
         info!(
-            "radiation sample {}: {} — segments={}, deposited={:.1} eV, mean LET={:.2} keV/µm",
+            "radiation sample {}: {} — segments={}, deposited={:.1} eV, mean LET={:.2} keV/µm, •OH={:.1}, O₂⁻•={:.2}",
             i + 1,
             track.particle,
             track.segments.len(),
             track.total_deposited_ev,
             track.mean_let(),
+            inventory.total_count(RadicalSpecies::Hydroxyl),
+            inventory.total_count(RadicalSpecies::Superoxide),
         );
     }
-    Ok(())
+
+    info!(
+        "radiation radiolysis summary: events={}, total_deposited={:.1} eV, •OH={:.1}, e⁻_aq={:.1}, H₂O₂={:.1}, O₂⁻•={:.2}, SOD3_PF(10µM,1µs)={:.1}x",
+        sampled_events,
+        total_deposited_ev,
+        hydroxyl_yield,
+        hydrated_electron_yield,
+        hydrogen_peroxide_yield,
+        superoxide_yield,
+        sod_protection_factor,
+    );
+
+    Ok(Some(RadiationReportSummary {
+        environment_name: env.name,
+        dose_rate_gy_per_day,
+        sampled_events,
+        total_deposited_ev,
+        hydroxyl_yield,
+        hydrated_electron_yield,
+        hydrogen_peroxide_yield,
+        superoxide_yield,
+        sod_protection_factor,
+    }))
+}
+
+/// Log environment metadata and optionally sample [`super::track::RadiationTrack`]s through the box.
+///
+/// Returns `Err` for invalid configuration (e.g. enabled without `environment`, or
+/// `sample_events > 0` with no usable box size).
+pub fn run_radiation_report(
+    settings: &RadiationTomlSettings,
+    system: &System,
+) -> Result<(), String> {
+    evaluate_radiation_report(settings, system).map(|_| ())
 }
 
 #[cfg(test)]
@@ -247,7 +339,14 @@ mod tests {
             cell_length_angstrom: Some(40.0),
             ..Default::default()
         };
-        run_radiation_report(&settings, &system).expect("mars + samples should run");
+        let summary = evaluate_radiation_report(&settings, &system)
+            .expect("mars + samples should run")
+            .expect("enabled radiation should produce summary");
+        assert_eq!(summary.sampled_events, 4);
+        assert!(summary.total_deposited_ev > 0.0);
+        assert!(summary.hydroxyl_yield > 0.0);
+        assert!(summary.hydrated_electron_yield > 0.0);
+        assert!(summary.sod_protection_factor > 1.0);
     }
 
     #[test]

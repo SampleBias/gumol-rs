@@ -221,14 +221,15 @@ impl PairInteraction {
 
     /// Get GPU parameter block for the generalized kernel.
     /// Delegates to the underlying potential's `gpu_params()`, passing
-    /// this interaction's cutoff.
+    /// this interaction's cutoff, and encodes any force-shift parameters in
+    /// slots `20` (`force_shift`) and `21` (`energy_shift`).
     pub fn gpu_params(&self) -> Option<[f64; 24]> {
-        // Until the CUDA parameter ABI includes the force shift, reject this
-        // mode rather than silently evaluating a different force field.
-        if matches!(self.computation, PairComputation::ForceShifted(..)) {
-            return None;
+        let mut params = self.potential.gpu_params(self.cutoff)?;
+        if let PairComputation::ForceShifted(energy_shift, force_shift) = self.computation {
+            params[20] = force_shift;
+            params[21] = energy_shift;
         }
-        self.potential.gpu_params(self.cutoff)
+        Some(params)
     }
 }
 

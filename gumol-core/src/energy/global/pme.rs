@@ -876,7 +876,7 @@ mod tests {
 
     #[test]
     fn reciprocal_forces_finite_differences() {
-        let mut system = charged_cluster();
+        let system = charged_cluster();
         let pme = SharedPme::new(Pme::new(9.0, 0.5, 6, None));
         pme.write().prepare(&system.cell);
 

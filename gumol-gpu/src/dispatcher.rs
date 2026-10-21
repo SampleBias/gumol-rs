@@ -269,7 +269,7 @@ mod tests {
     }
 
     #[test]
-    fn force_shift_and_triclinic_geometry_require_cpu() {
+    fn triclinic_geometry_requires_cpu_while_force_shift_uses_generalized_gpu() {
         let mut system = mixture();
         system.cell = UnitCell::triclinic(40.0, 40.0, 40.0, 80.0, 90.0, 90.0);
         assert!(!check_gpu_compatibility(&system, &profile()).compatible);
@@ -284,7 +284,9 @@ mod tests {
                 10.0,
             ),
         );
-        assert!(!check_gpu_compatibility(&system, &profile()).compatible);
+        let compat = check_gpu_compatibility(&system, &profile());
+        assert!(compat.compatible && compat.use_generalized_kernel);
+        assert_ne!(compat.pair_params_table[20], 0.0);
     }
 
     #[test]

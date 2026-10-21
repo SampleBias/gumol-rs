@@ -4,10 +4,16 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 
 **Shipped on `main` (do not redo):**
 
-- Wolf and Ewald real-space cell-list paths (threshold: 2000 charged atoms)
-- Newton's-third-law neighbor-list force loop (`pairs_slice()`)
+- Wolf and Ewald real-space cell-list paths with skin-cached `NeighborList` (threshold: 2000 charged atoms)
+- Newton's-third-law neighbor-list force loop (`pairs_slice()`) and single-pass per-step NL updates in `Simulation::run`
 - Triclinic `NeighborList::distance2` via `cell.vector_image`
 - Ewald energy/force geometry unified on `nearest_image` (CI: `tests/ewald-triclinic-force-energy.rs`)
+- Smooth Particle-Mesh Ewald (`Pme`, `--features pme`) wired into `gumol-input` (`[coulomb] pme`) and CI
+- `BerendsenBarostat` isotropic cell scaling fix ($\eta$ linear / $\eta^3$ volume), initial force setup, and TOML `compressibility`
+- `zbl`, `spline` (`PotentialSpline`), and `cutoff = { force_shifted = ... }` exposed in `gumol-input` TOML and `ForceShifted` GPU kernel support
+- Cached topological exclusion pairs in `GpuForceProvider` and safe static NVRTC arch flag lookup
+- 3D Highland Gaussian angular straggling, Box-Muller energy straggling, bounded exponential photon attenuation, reconciled SOD3 kinetics ($k_{\text{cat}}/K_m = 2 \times 10^9\text{ M}^{-1}\text{s}^{-1}$), and radiolysis yield reporting in `[radiation]`
+- Compact $O(m \cdot N)$ scratch buffer in `EnergyCache::move_molecule_cost`
 - Cascade + force capping + GPU profile from TOML/CLI
 - Criterion baselines documented in [GUIDE.md](./GUIDE.md#performance-benchmarks)
 
@@ -19,31 +25,21 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 
 | # | Item | Location | Suggested fix |
 |---|------|----------|---------------|
-| A4 | GPU force-field parity | `gumol-gpu/` | GPU skips 1–4 exclusions; use CPU post-process or exclusion table; wrap `GpuForceProvider` in `ForceProviderWithCap` when capping enabled |
-
-### Tier B — Production MD accuracy
-
-| # | Item | Location | Suggested fix |
-|---|------|----------|---------------|
-| B2 | PME / FFT electrostatics | New module | Optional PME via `rustfft` or `fftw`; feature flag |
-| B4 | Berendsen compressibility | `gumol-sim/src/md/integrators.rs` | Wire `BerendsenBarostat::with_compressibility()` through TOML |
-| B5 | Force-shifted LJ defaults | `gumol-input`, examples | Switch SPCE/LJ examples to `PairInteraction::force_shifted` |
+| A4 | GPU force-field parity (angles/dihedrals/coulomb) | `gumol-gpu/` | Extend GPU kernel beyond non-bonded pair + bond + CPU exclusion correction |
 
 ### Tier C — Radiation physics
 
 | # | Item | Location | Suggested fix |
 |---|------|----------|---------------|
-| C1 | Stochastic angular straggling | `track.rs` | Optional Gaussian θ sampling per step |
-| C2 | Photon attenuation | `track.rs` | `P = 1 - exp(-μx)` instead of single half-depth interaction |
-| C3 | Relativistic Bethe-Bloch | `track.rs` | Full relativistic or PSTAR tables for MeV ions |
-| C4 | Spatial radical kinetics | `radicals.rs` | Compartment or diffusion model beyond uniform pool |
+| C3 | Relativistic Bethe-Bloch | `track.rs` | Full relativistic or PSTAR tables for GeV ions |
+| C4 | Spatial radical kinetics | `radicals.rs` | Compartment or reaction-diffusion PDE beyond well-mixed pool |
 | C5 | Cascade phase thresholds | `cascade.rs` | Expose KE/thermal cutoffs in TOML; document sensitivity |
 
 ### Tier D — Tech debt
 
 | # | Item | Notes |
 |---|------|-------|
-| D2 | `EnergyCache` MC path | O(N²) `Array2` in `gumol-core/src/sys/cache.rs`; NL for large MC |
+| D2 | `EnergyCache` MC cell-list path | `move_molecule_cost` now allocates $O(m \cdot N)$, still evaluates $O(m \cdot N)$ pairs without NL |
 | D3 | `prefer_fp32` | Documented as reserved in `gumol-gpu`; implement mixed precision or remove |
 
 ### Wolf / Ewald optional follow-ups

@@ -47,11 +47,17 @@ fn assert_wolf_paths_agree(system: &System, wolf: &Wolf) {
     let e_direct = wolf.energy_direct(system);
     let e_nl = wolf.energy_with_neighbor_list(system);
     assert_relative_eq!(e_direct, e_nl, epsilon = 1e-10);
+    let gen_after_energy = wolf.neighbor_list_generation().expect("neighbor list cached");
 
     let mut forces_direct = vec![Vector3D::zero(); system.size()];
     let mut forces_nl = vec![Vector3D::zero(); system.size()];
     wolf.forces_direct(system, &mut forces_direct);
     wolf.forces_with_neighbor_list(system, &mut forces_nl);
+    assert_eq!(
+        wolf.neighbor_list_generation(),
+        Some(gen_after_energy),
+        "Wolf should reuse cached neighbor list for forces on the same configuration"
+    );
     for (direct, nl) in forces_direct.iter().zip(forces_nl.iter()) {
         assert_relative_eq!(direct[0], nl[0], epsilon = 1e-10);
         assert_relative_eq!(direct[1], nl[1], epsilon = 1e-10);
@@ -59,6 +65,11 @@ fn assert_wolf_paths_agree(system: &System, wolf: &Wolf) {
     }
 
     assert_virial_agree(system, wolf);
+    assert_eq!(
+        wolf.neighbor_list_generation(),
+        Some(gen_after_energy),
+        "Wolf should reuse cached neighbor list for virial on the same configuration"
+    );
 }
 
 fn assert_virial_agree(system: &System, wolf: &Wolf) {

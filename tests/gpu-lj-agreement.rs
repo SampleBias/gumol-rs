@@ -223,3 +223,30 @@ fn infinite_cells_do_not_apply_periodic_wrapping() {
         compare(&gpu.compute_pair_forces(&system).unwrap().unwrap(), &reference(&system));
     }
 }
+
+#[test]
+fn force_shifted_pair_potentials_match_cpu() {
+    let Some(gpu) = accelerator() else {
+        return;
+    };
+    let mut system = system(true, 4);
+    for (names, epsilon) in [
+        (("Ar", "Ar"), 1.0),
+        (("Ar", "Ne"), 0.7),
+        (("Ne", "Ne"), 0.3),
+    ] {
+        system.set_pair_potential(
+            names,
+            PairInteraction::force_shifted(
+                Box::new(LennardJones {
+                    sigma: 3.0,
+                    epsilon,
+                }),
+                5.0,
+            ),
+        );
+    }
+    compare(&gpu.compute_pair_forces(&system).unwrap().unwrap(), &reference(&system));
+    system.enable_neighbor_list();
+    compare(&gpu.compute_pair_forces(&system).unwrap().unwrap(), &reference(&system));
+}
