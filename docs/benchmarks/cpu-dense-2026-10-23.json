@@ -1,0 +1,272 @@
+{
+  "synthetic": true,
+  "threads": 4,
+  "repeats": 3,
+  "platform": "Linux-7.2.8-10-omarchy-x86_64-with-glibc2.44",
+  "cpu": "AMD Ryzen 5 1600 Six-Core Processor",
+  "binaries": {
+    "before_cpu": {
+      "sha256": "a6c8e9a542980167bf1b415e74d32a767e3dcf1ada375141859858d46eea5d16"
+    },
+    "after_cpu": {
+      "sha256": "963acd61186eead46c19a619bb2c08291574f37aa926869a75228b74f18cc269"
+    }
+  },
+  "results": [
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "before",
+      "repeat": 0,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 51.064609,
+      "elapsed_ms": 52.246634,
+      "checksum": 9.79085869832577e-06,
+      "wall_ms": 109.55773100067745,
+      "peak_rss_kib": 37516
+    },
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "after",
+      "repeat": 0,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 22.663632,
+      "elapsed_ms": 20.09679,
+      "checksum": 9.790858698408521e-06,
+      "wall_ms": 52.35125999752199,
+      "peak_rss_kib": 7828
+    },
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "after",
+      "repeat": 1,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 17.828269000000002,
+      "elapsed_ms": 19.764508,
+      "checksum": 9.790858698408521e-06,
+      "wall_ms": 43.72943899943493,
+      "peak_rss_kib": 7792
+    },
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "before",
+      "repeat": 1,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 53.38045,
+      "elapsed_ms": 52.025751,
+      "checksum": 9.79085869832577e-06,
+      "wall_ms": 112.29280900079175,
+      "peak_rss_kib": 37548
+    },
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "before",
+      "repeat": 2,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 56.19862199999999,
+      "elapsed_ms": 57.065657,
+      "checksum": 9.79085869832577e-06,
+      "wall_ms": 119.69905200021458,
+      "peak_rss_kib": 37588
+    },
+    {
+      "case": "cpu mc-dense 2000 1000",
+      "variant": "after",
+      "repeat": 2,
+      "workload": "mc-dense",
+      "atoms": 2000,
+      "iterations": 1000,
+      "setup_ms": 24.870068,
+      "elapsed_ms": 21.139595,
+      "checksum": 9.790858698408521e-06,
+      "wall_ms": 55.91170499974396,
+      "peak_rss_kib": 7784
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "before",
+      "repeat": 0,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 838.189844,
+      "elapsed_ms": 217.47071100000002,
+      "checksum": 4.6982186132516835e-05,
+      "wall_ms": 1074.440266998863,
+      "peak_rss_kib": 508524
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "after",
+      "repeat": 0,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 75.217402,
+      "elapsed_ms": 19.234043999999997,
+      "checksum": 4.698218613259148e-05,
+      "wall_ms": 112.60609600140015,
+      "peak_rss_kib": 14400
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "after",
+      "repeat": 1,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 75.24111599999999,
+      "elapsed_ms": 20.721862,
+      "checksum": 4.698218613259148e-05,
+      "wall_ms": 113.85704100030125,
+      "peak_rss_kib": 14420
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "before",
+      "repeat": 1,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 920.528546,
+      "elapsed_ms": 220.2978,
+      "checksum": 4.6982186132516835e-05,
+      "wall_ms": 1152.4492819989973,
+      "peak_rss_kib": 508408
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "before",
+      "repeat": 2,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 854.048773,
+      "elapsed_ms": 219.840353,
+      "checksum": 4.6982186132516835e-05,
+      "wall_ms": 1085.6548299998394,
+      "peak_rss_kib": 508572
+    },
+    {
+      "case": "cpu mc-dense 8000 1000",
+      "variant": "after",
+      "repeat": 2,
+      "workload": "mc-dense",
+      "atoms": 8000,
+      "iterations": 1000,
+      "setup_ms": 74.269756,
+      "elapsed_ms": 20.719899,
+      "checksum": 4.698218613259148e-05,
+      "wall_ms": 105.65862400108017,
+      "peak_rss_kib": 14324
+    }
+  ],
+  "summary": [
+    {
+      "case": "cpu mc-dense 2000 1000 before",
+      "elapsed_ms": {
+        "median": 52.246634,
+        "min": 52.025751,
+        "max": 57.065657
+      },
+      "setup_ms": {
+        "median": 53.38045,
+        "min": 51.064609,
+        "max": 56.19862199999999
+      },
+      "wall_ms": {
+        "median": 112.29280900079175,
+        "min": 109.55773100067745,
+        "max": 119.69905200021458
+      },
+      "peak_rss_kib": {
+        "median": 37548,
+        "min": 37516,
+        "max": 37588
+      }
+    },
+    {
+      "case": "cpu mc-dense 2000 1000 after",
+      "elapsed_ms": {
+        "median": 20.09679,
+        "min": 19.764508,
+        "max": 21.139595
+      },
+      "setup_ms": {
+        "median": 22.663632,
+        "min": 17.828269000000002,
+        "max": 24.870068
+      },
+      "wall_ms": {
+        "median": 52.35125999752199,
+        "min": 43.72943899943493,
+        "max": 55.91170499974396
+      },
+      "peak_rss_kib": {
+        "median": 7792,
+        "min": 7784,
+        "max": 7828
+      }
+    },
+    {
+      "case": "cpu mc-dense 8000 1000 before",
+      "elapsed_ms": {
+        "median": 219.840353,
+        "min": 217.47071100000002,
+        "max": 220.2978
+      },
+      "setup_ms": {
+        "median": 854.048773,
+        "min": 838.189844,
+        "max": 920.528546
+      },
+      "wall_ms": {
+        "median": 1085.6548299998394,
+        "min": 1074.440266998863,
+        "max": 1152.4492819989973
+      },
+      "peak_rss_kib": {
+        "median": 508524,
+        "min": 508408,
+        "max": 508572
+      }
+    },
+    {
+      "case": "cpu mc-dense 8000 1000 after",
+      "elapsed_ms": {
+        "median": 20.719899,
+        "min": 19.234043999999997,
+        "max": 20.721862
+      },
+      "setup_ms": {
+        "median": 75.217402,
+        "min": 74.269756,
+        "max": 75.24111599999999
+      },
+      "wall_ms": {
+        "median": 112.60609600140015,
+        "min": 105.65862400108017,
+        "max": 113.85704100030125
+      },
+      "peak_rss_kib": {
+        "median": 14400,
+        "min": 14324,
+        "max": 14420
+      }
+    }
+  ],
+  "date": "2026-10-23",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "before_source": "c063c0330a72f120607147b7e00003b248c7f458 plus current examples/cpu_baseline.rs",
+  "after_source": "Phases 1-3 working tree based on c063c0330a72f120607147b7e00003b248c7f458",
+  "comparison": "All compared energy-change checksums match within rel_tol=1e-9, abs_tol=1e-9."
+}

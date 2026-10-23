@@ -3,21 +3,18 @@
 
 //! [`Propagator`] adapter for [`CascadeSimulation`].
 //!
-//! Architecture decision (Dev 07): cascades flow through the same
-//! `Simulation::run` path as MD/MC/min by wrapping the library-only
-//! cascade driver in a propagator that executes the full workflow in
-//! [`Propagator::setup`] (typical `nsteps = 0`).
+//! Each call to `propagate` integrates one cascade step.
 
 use gumol_core::{DegreesOfFreedom, System};
 
 use crate::output::Output;
 use crate::propagator::{Propagator, TemperatureStrategy};
-use crate::radiation::{CascadeConfig, CascadeSimulation};
+use crate::radiation::{CascadeConfig, CascadePhase, CascadeReport, CascadeSimulation};
 
-/// Propagator wrapper that runs a full radiation cascade in `setup`.
+/// Propagator exposing a cascade one integration step at a time.
 pub struct CascadePropagator {
     cascade: CascadeSimulation,
-    completed: bool,
+    report: Option<CascadeReport>,
 }
 
 impl CascadePropagator {
@@ -25,7 +22,7 @@ impl CascadePropagator {
     pub fn new(config: CascadeConfig) -> CascadePropagator {
         CascadePropagator {
             cascade: CascadeSimulation::new(config),
-            completed: false,
+            report: None,
         }
     }
 }
@@ -43,18 +40,27 @@ impl Propagator for CascadePropagator {
         true
     }
 
-    fn attach_output(&mut self, output: Box<dyn Output>, _frequency: u64) {
-        self.cascade.add_output(output);
+    fn attach_output(&mut self, output: Box<dyn Output>, frequency: u64) {
+        self.cascade.add_output_with_frequency(output, frequency);
     }
 
     fn setup(&mut self, system: &mut System) {
-        if !self.completed {
-            let _report = self.cascade.run(system);
-            self.completed = true;
-        }
+        self.report = None;
+        self.cascade.setup(system);
     }
-
-    fn propagate(&mut self, _: &mut System) {
-        // Full cascade already ran in setup; extra nsteps are no-ops.
+    fn propagate(&mut self, system: &mut System) {
+        self.cascade.step(system);
+    }
+    fn is_complete(&self) -> bool {
+        self.cascade.phase() == CascadePhase::Complete
+    }
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.cascade.last_timestep())
+    }
+    fn finish(&mut self, system: &System) {
+        self.report = Some(self.cascade.finish(system));
+    }
+    fn cascade_report(&self) -> Option<&CascadeReport> {
+        self.report.as_ref()
     }
 }

@@ -259,6 +259,10 @@ pub struct CustomOutput {
 }
 
 impl CustomOutput {
+    /// Check template syntax without opening an output file.
+    pub fn validate_template(template: &str) -> Result<(), CustomOutputError> {
+        FormatArgs::new(template).map(|_| ())
+    }
     /// Create a new `CustomOutput` writing to the file at `filename` using
     /// the given `template`. The `template` is only partially validated at
     /// this stage.
@@ -266,11 +270,12 @@ impl CustomOutput {
         filename: P,
         template: &str,
     ) -> Result<CustomOutput, CustomOutputError> {
+        let args = FormatArgs::new(template)?;
         Ok(CustomOutput {
             file: BufWriter::new(File::create(filename.as_ref())?),
             path: filename.as_ref().to_owned(),
             template: template.into(),
-            args: FormatArgs::new(template)?,
+            args,
         })
     }
 }

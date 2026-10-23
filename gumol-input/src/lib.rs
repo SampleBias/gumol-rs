@@ -85,6 +85,7 @@ pub trait FromTomlWithRefData: Sized {
 }
 
 fn validate(config: &Table) -> Result<(), Error> {
+    validate_finite(&toml::Value::Table(config.clone()))?;
     let input = config.get("input").ok_or(Error::from("missing 'input' table"))?;
 
     let version = input
@@ -97,6 +98,26 @@ fn validate(config: &Table) -> Result<(), Error> {
         return Err(Error::from(format!(
             "can only read version 1 of input, got version {version}"
         )));
+    }
+    Ok(())
+}
+
+fn validate_finite(value: &toml::Value) -> Result<(), Error> {
+    match value {
+        toml::Value::Float(v) if !v.is_finite() => {
+            return Err(Error::from("numeric parameters must be finite"))
+        }
+        toml::Value::Array(values) => {
+            for value in values {
+                validate_finite(value)?;
+            }
+        }
+        toml::Value::Table(values) => {
+            for value in values.values() {
+                validate_finite(value)?;
+            }
+        }
+        _ => {}
     }
     Ok(())
 }

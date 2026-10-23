@@ -71,7 +71,7 @@ jobs:
           fi
           cargo test -p gumol-gpu --lib
       - name: Unit tests — gumol-sim
-        run: cargo test -p gumol-sim --lib
+        run: cargo test -p gumol-sim --lib --tests --release
       - name: Integration tests — gumol-input
         run: cargo test -p gumol-input --features pme
       - name: Integration tests — gumol

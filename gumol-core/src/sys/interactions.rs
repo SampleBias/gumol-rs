@@ -165,6 +165,11 @@ impl Interactions {
         self.dihedrals.get(&kind).map(|potential| &**potential)
     }
 
+    /// Largest configured pair cutoff, or zero when there are no pair interactions.
+    pub(crate) fn maximum_pair_cutoff(&self) -> f64 {
+        self.pairs.values().map(|p| p.cutoff()).fold(0.0, f64::max)
+    }
+
     /// Get maximum cutoff from `coulomb`, `pairs` and `global` interactons.
     pub fn maximum_cutoff(&self) -> Option<f64> {
         // Coulomb potential, return cutoff

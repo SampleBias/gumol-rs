@@ -22,6 +22,18 @@ pub enum TemperatureStrategy {
 /// which update the system. The main function here is `propagate`, which
 /// should propagate the simulation for one step.
 pub trait Propagator {
+    /// Whether the requested workflow has completed before its step budget.
+    fn is_complete(&self) -> bool {
+        false
+    }
+    /// Physical duration of the last step, or None for MC/minimization.
+    fn timestep_fs(&self) -> Option<f64> {
+        None
+    }
+    /// Report from a completed or bounded cascade run.
+    fn cascade_report(&self) -> Option<&crate::radiation::CascadeReport> {
+        None
+    }
     /// Get the temperature computation strategy for this propagator.
     ///
     /// This function is called once at thr beginning of the simulation

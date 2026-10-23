@@ -14,8 +14,38 @@ use crate::{Error, FromToml, Input};
 pub type OutputFrequency = (Box<dyn Output>, u64);
 
 impl Input {
+    /// Parse output specifications without opening any destinations.
+    pub(crate) fn validate_outputs(&self) -> Result<(), Error> {
+        let config = self.simulation_table()?;
+        if let Some(outputs) = config.get("outputs") {
+            let outputs = outputs
+                .as_array()
+                .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
+            for output in outputs {
+                let output = output
+                    .as_table()
+                    .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
+                let _ = output_frequency(output)?;
+                match extract::typ(output, "output")?.to_lowercase().as_str() {
+                    "trajectory" | "properties" | "energy" | "stress" | "forces" | "cell"
+                    | "pdb" => {
+                        let _ = get_file(output)?;
+                    }
+                    "custom" => {
+                        let _ = get_file(output)?;
+                        let template = extract::str("template", output, "custom output")?;
+                        CustomOutput::validate_template(template)
+                            .map_err(|e| Error::from(e.to_string()))?;
+                    }
+                    other => return Err(Error::from(format!("unknown output type '{other}'"))),
+                }
+            }
+        }
+        Ok(())
+    }
     /// Get the the simulation outputs.
     pub(crate) fn read_outputs(&self) -> Result<Vec<OutputFrequency>, Error> {
+        self.validate_outputs()?;
         let config = self.simulation_table()?;
         if let Some(outputs) = config.get("outputs") {
             let outputs = outputs
@@ -28,13 +58,12 @@ impl Input {
                     .as_table()
                     .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
 
-                let frequency = match output.get("frequency") {
-                    Some(frequency) => frequency
-                        .as_integer()
-                        .ok_or(Error::from("'frequency' must be an integer in output"))?
-                        as u64,
-                    None => 1,
-                };
+                let frequency =
+                    if !output.contains_key("frequency") && self.is_cascade_propagator()? {
+                        self.read_cascade()?.output_frequency as u64
+                    } else {
+                        output_frequency(output)?
+                    };
 
                 let typ = extract::typ(output, "output")?;
                 let output: Box<dyn Output> = match &*typ.to_lowercase() {
@@ -56,6 +85,19 @@ impl Input {
             Ok(Vec::new())
         }
     }
+}
+
+fn output_frequency(config: &Table) -> Result<u64, Error> {
+    let frequency = match config.get("frequency") {
+        Some(value) => value
+            .as_integer()
+            .ok_or(Error::from("'frequency' must be an integer in output"))?,
+        None => 1,
+    };
+    if frequency <= 0 {
+        return Err(Error::from("'frequency' must be positive in output"));
+    }
+    Ok(frequency as u64)
 }
 
 fn get_file(config: &Table) -> Result<&str, Error> {

@@ -222,7 +222,8 @@ impl UnitCell {
     /// Get the reciprocal vector with the given `index`. This vector is null
     /// for infinite cells.
     pub fn k_vector(&self, index: [f64; 3]) -> Vector3D {
-        return 2.0 * PI * self.inv * Vector3D::from(index);
+        // Cell vectors are columns: reciprocal vectors are columns of H^-T.
+        return 2.0 * PI * self.inv.transposed() * Vector3D::from(index);
     }
 
     /// Get the matricial representation of the unit cell
@@ -589,6 +590,21 @@ mod tests {
 
     #[test]
     fn k_vectors() {
+        let skew = UnitCell::triclinic(20.0, 24.0, 30.0, 65.0, 80.0, 70.0);
+        for i in 0..3 {
+            let mut index = [0.0; 3];
+            index[i] = 1.0;
+            let reciprocal = skew.k_vector(index);
+            for j in 0..3 {
+                let mut direct = Vector3D::zero();
+                direct[j] = 1.0;
+                assert_ulps_eq!(
+                    reciprocal * skew.cartesian(&direct),
+                    if i == j { 2.0 * PI } else { 0.0 },
+                    epsilon = 1e-14
+                );
+            }
+        }
         let cell = UnitCell::ortho(3.0, 4.0, 5.0);
         let two_pi_vol = 2.0 * PI / cell.volume();
         let kvec = cell.k_vector([1.0, 1.0, 1.0]);

@@ -20,6 +20,7 @@ impl Input {
         let outputs = if attach_outputs {
             self.read_outputs()?
         } else {
+            self.validate_outputs()?;
             Vec::new()
         };
         let is_cascade = self.is_cascade_propagator()?;
@@ -54,7 +55,15 @@ impl Input {
 
         let nsteps = nsteps.as_integer().ok_or(Error::from("'nsteps' key must be an integer"))?;
 
-        Ok(nsteps as usize)
+        if nsteps == 0 && self.is_cascade_propagator()? {
+            let config = self.read_cascade()?;
+            return config
+                .equilibration_steps
+                .checked_add(config.max_cascade_steps)
+                .and_then(|n| n.checked_add(config.relaxation_steps))
+                .ok_or_else(|| Error::from("cascade step budget overflows"));
+        }
+        usize::try_from(nsteps).map_err(|_| Error::from("'nsteps' must be a non-negative integer"))
     }
 
     /// Get the simulation TOML table.

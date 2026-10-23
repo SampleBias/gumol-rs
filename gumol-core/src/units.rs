@@ -378,7 +378,11 @@ fn read_expr(stream: &mut Vec<Token>) -> Result<UnitExpr, ParseError> {
 /// ```
 pub fn from(value: f64, unit: &str) -> Result<f64, ParseError> {
     let unit = UnitExpr::parse(unit)?;
-    return Ok(unit.eval() * value);
+    let converted = unit.eval() * value;
+    if !converted.is_finite() {
+        return Err(ParseError::MalformedExpr("quantity must be finite".into()));
+    }
+    return Ok(converted);
 }
 
 /// Parse the string `val` and convert it to the corresponding internal unit
@@ -397,7 +401,11 @@ pub fn from_str(value: &str) -> Result<f64, ParseError> {
         UnitExpr::parse(&unit)?
     };
     let value = splitted[0].parse::<f64>()?;
-    return Ok(unit.eval() * value);
+    let converted = unit.eval() * value;
+    if !converted.is_finite() {
+        return Err(ParseError::MalformedExpr("quantity must be finite".into()));
+    }
+    return Ok(converted);
 }
 
 /// Convert the numeric value `val` (in internal units) to the unit `unit`.

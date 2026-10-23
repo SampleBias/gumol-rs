@@ -89,6 +89,19 @@ impl Input {
             config.damage_threshold = threshold;
         }
 
+        if config.dt_min <= 0.0
+            || config.dt_min > config.dt_max_ballistic
+            || config.dt_min > config.dt_max_relaxation
+            || config.max_displacement <= 0.0
+            || config.electronic_stopping_beta <= 0.0
+            || config.electronic_stopping_threshold < 0.0
+            || config.ballistic_ke_threshold_ev < 0.0
+            || config.thermal_spike_temperature_k < 0.0
+        {
+            return Err(Error::from(
+                "invalid cascade timestep, displacement, stopping coefficient or phase threshold",
+            ));
+        }
         Ok(CascadeTomlSettings { config, particle })
     }
 }

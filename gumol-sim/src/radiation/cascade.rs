@@ -26,9 +26,8 @@
 use gumol_core::System;
 use log::info;
 
-use crate::md::{AdaptiveTimestep, Control, ElectronicStopping, Integrator, MolecularDynamics};
+use crate::md::{AdaptiveTimestep, Control, ElectronicStopping, Integrator, VelocityVerlet};
 use crate::output::Output;
-use crate::Simulation;
 
 use super::damage::{DamageAnalysis, DamageReport};
 use super::pka::PKAInjection;
@@ -95,8 +94,8 @@ pub struct CascadeConfig {
     /// thermal spike is over.
     pub thermal_spike_temperature_k: f64,
 
-    /// Write trajectory/output files every N integration steps during the
-    /// ballistic, thermal-spike, and relaxation phases. A value of `1`
+    /// Write trajectory/output files every N integration steps in all phases.
+    /// A value of `0` disables periodic writes; a value of `1`
     /// writes every step; larger values reduce I/O overhead on long runs
     /// (the default `max_cascade_steps` is 100 000).
     pub output_frequency: usize,
@@ -136,6 +135,10 @@ pub struct CascadeReport {
     pub damage: DamageReport,
     /// Total steps executed
     pub total_steps: usize,
+    /// Physical time advanced in femtoseconds.
+    pub physical_time_fs: f64,
+    /// Whether all requested cascade phases finished.
+    pub completed: bool,
     /// Steps spent in equilibration
     pub equilibration_steps: usize,
     /// Steps spent in ballistic phase
@@ -154,6 +157,8 @@ impl std::fmt::Display for CascadeReport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, "=== Cascade Simulation Report ===")?;
         writeln!(f, "Total steps:       {}", self.total_steps)?;
+        writeln!(f, "Physical time:     {:.6} fs", self.physical_time_fs)?;
+        writeln!(f, "Completed:         {}", self.completed)?;
         writeln!(f, "  Equilibration:   {}", self.equilibration_steps)?;
         writeln!(f, "  Ballistic:       {}", self.ballistic_steps)?;
         writeln!(f, "  Thermal spike:   {}", self.thermal_spike_steps)?;
@@ -187,183 +192,207 @@ impl std::fmt::Display for CascadeReport {
 pub struct CascadeSimulation {
     config: CascadeConfig,
     phase: CascadePhase,
-    outputs: Vec<Box<dyn Output>>,
+    outputs: Vec<(Box<dyn Output>, u64)>,
+    damage: Option<DamageAnalysis>,
+    integrator: Option<AdaptiveTimestep>,
+    equilibration: Option<VelocityVerlet>,
+    stopping: Option<ElectronicStopping>,
+    counts: [usize; 4],
+    time_fs: f64,
+    last_dt: f64,
+    peak_temperature: f64,
+    injected: bool,
 }
 
 impl CascadeSimulation {
-    /// Create a new cascade simulation with the given configuration.
+    /// Create a cascade with the configured phase budgets.
     pub fn new(config: CascadeConfig) -> CascadeSimulation {
         CascadeSimulation {
             config,
             phase: CascadePhase::Equilibration,
             outputs: Vec::new(),
+            damage: None,
+            integrator: None,
+            equilibration: None,
+            stopping: None,
+            counts: [0; 4],
+            time_fs: 0.0,
+            last_dt: 0.0,
+            peak_temperature: 0.0,
+            injected: false,
         }
     }
 
-    /// Add an output to write during the simulation.
+    /// Add an output at the cascade's default frequency (zero disables it).
     pub fn add_output(&mut self, output: Box<dyn Output>) {
-        self.outputs.push(output);
+        self.add_output_with_frequency(output, self.config.output_frequency as u64);
     }
 
-    /// Get the current simulation phase.
+    /// Add an output with an independent integration-step frequency.
+    pub fn add_output_with_frequency(&mut self, output: Box<dyn Output>, frequency: u64) {
+        self.outputs.push((output, frequency));
+    }
+
+    /// Current phase.
     pub fn phase(&self) -> CascadePhase {
         self.phase
     }
 
-    /// Run the complete cascade simulation.
-    pub fn run(&mut self, system: &mut System) -> CascadeReport {
-        // Capture reference lattice for damage analysis
-        let mut damage_analysis = DamageAnalysis::new(system);
-        damage_analysis.set_threshold(self.config.damage_threshold);
+    /// Duration of the last integrated step, in fs.
+    pub fn last_timestep(&self) -> f64 {
+        self.last_dt
+    }
 
-        let mut peak_temperature = system.temperature();
-        let mut ballistic_steps = 0;
-        let mut thermal_spike_steps = 0;
-        let mut relaxation_steps_done = 0;
-
-        // Phase 1: Equilibration
+    /// Prepare analysis and outputs without injecting a PKA or advancing time.
+    pub fn setup(&mut self, system: &mut System) {
         self.phase = CascadePhase::Equilibration;
-        if self.config.equilibration_steps > 0 {
-            info!("Cascade: Equilibration phase ({} steps)", self.config.equilibration_steps);
-            let md = MolecularDynamics::new(self.config.dt_max_relaxation);
-            let mut sim = Simulation::new(Box::new(md));
-            sim.run(system, self.config.equilibration_steps);
-        }
-
-        // Phase 2: Inject PKA
-        info!(
-            "Cascade: Injecting PKA (atom {}, {:.1} eV)",
-            self.config.pka.atom_index(),
-            self.config.pka.energy_ev()
-        );
-        self.config.pka.apply(system);
-
-        // Phase 3: Ballistic phase with adaptive timestep + electronic stopping
-        self.phase = CascadePhase::Ballistic;
-        info!("Cascade: Ballistic phase (max {} steps)", self.config.max_cascade_steps);
-
-        let ke_threshold_internal =
-            self.config.ballistic_ke_threshold_ev * gumol_core::units::from(1.0, "eV").unwrap();
-
-        let mut integrator = AdaptiveTimestep::new(
-            self.config.dt_max_ballistic,
-            self.config.dt_min,
-            self.config.max_displacement,
-        );
-        integrator.setup(system);
-
-        let mut stopping = ElectronicStopping::with_timestep(
-            self.config.electronic_stopping_beta,
-            self.config.electronic_stopping_threshold,
-            self.config.dt_max_ballistic,
-        );
-
-        // Ensure neighbor list is active
+        self.counts = [0; 4];
+        self.time_fs = 0.0;
+        self.last_dt = 0.0;
+        self.injected = false;
+        self.integrator = None;
+        self.stopping = None;
+        let mut damage = DamageAnalysis::new(system);
+        damage.set_threshold(self.config.damage_threshold);
+        self.damage = Some(damage);
+        self.peak_temperature = system.temperature();
+        system.simulated_degrees_of_freedom = gumol_core::DegreesOfFreedom::Particles;
+        system.simulated_temperature(None);
         if system.neighbor_list().is_none() {
             system.enable_neighbor_list();
         }
+        system.update_neighbor_list();
+        self.equilibration = Some(VelocityVerlet::new(self.config.dt_max_relaxation));
+        self.equilibration.as_mut().unwrap().setup(system);
+        for (output, _) in &mut self.outputs {
+            output.setup(system);
+        }
+        self.advance_phase();
+    }
 
-        for step in 0..self.config.max_cascade_steps {
-            integrator.integrate(system);
-            // Use the actual (adaptive) timestep of this step so the friction
-            // integrates over physical time
-            stopping.set_timestep(integrator.current_dt());
-            stopping.control(system);
-            system.step += 1;
-            system.update_neighbor_list();
+    fn advance_phase(&mut self) {
+        if self.phase == CascadePhase::Equilibration
+            && self.counts[0] >= self.config.equilibration_steps
+        {
+            self.phase = CascadePhase::Ballistic;
+        }
+        if matches!(self.phase, CascadePhase::Ballistic | CascadePhase::ThermalSpike)
+            && self.counts[1] + self.counts[2] >= self.config.max_cascade_steps
+        {
+            self.phase = CascadePhase::Relaxation;
+        }
+        if self.phase == CascadePhase::Relaxation && self.counts[3] >= self.config.relaxation_steps
+        {
+            self.phase = CascadePhase::Complete;
+        }
+    }
 
-            let temperature = system.temperature();
-            peak_temperature = peak_temperature.max(temperature);
-
-            // Write outputs at the configured stride
-            if self.config.output_frequency > 0 && step % self.config.output_frequency == 0 {
-                for output in &mut self.outputs {
-                    output.write(system);
-                }
+    /// Integrate exactly one step. The caller owns `system.step` advancement.
+    pub fn step(&mut self, system: &mut System) {
+        assert!(self.damage.is_some(), "cascade must be set up before stepping");
+        if self.phase == CascadePhase::Complete {
+            return;
+        }
+        if self.phase == CascadePhase::Equilibration {
+            self.equilibration.as_mut().unwrap().integrate(system);
+            self.last_dt = self.config.dt_max_relaxation;
+            self.counts[0] += 1;
+        } else {
+            if !self.injected {
+                self.config.pka.apply(system);
+                self.injected = true;
+                self.peak_temperature = self.peak_temperature.max(system.temperature());
             }
-
-            // Check phase transition based on max per-atom kinetic energy
-            let max_ke = max_per_atom_ke(system);
-
+            let relaxation = self.phase == CascadePhase::Relaxation;
+            if self.integrator.is_none() {
+                let mut integrator = AdaptiveTimestep::new(
+                    if relaxation {
+                        self.config.dt_max_relaxation
+                    } else {
+                        self.config.dt_max_ballistic
+                    },
+                    self.config.dt_min,
+                    self.config.max_displacement * if relaxation { 2.0 } else { 1.0 },
+                );
+                integrator.setup(system);
+                self.integrator = Some(integrator);
+                self.stopping = Some(ElectronicStopping::with_timestep(
+                    self.config.electronic_stopping_beta,
+                    self.config.electronic_stopping_threshold,
+                    self.config.dt_max_ballistic,
+                ));
+            }
+            let integrator = self.integrator.as_mut().unwrap();
+            integrator.integrate(system);
+            self.last_dt = integrator.current_dt();
+            if !relaxation {
+                let stopping = self.stopping.as_mut().unwrap();
+                stopping.set_timestep(self.last_dt);
+                stopping.control(system);
+            }
             match self.phase {
                 CascadePhase::Ballistic => {
-                    ballistic_steps += 1;
-                    if max_ke < ke_threshold_internal {
+                    self.counts[1] += 1;
+                    if max_per_atom_ke(system)
+                        < self.config.ballistic_ke_threshold_ev
+                            * gumol_core::units::from(1.0, "eV").unwrap()
+                    {
                         self.phase = CascadePhase::ThermalSpike;
-                        info!(
-                            "Cascade: Ballistic -> Thermal Spike at step {} (max KE = {:.2} eV)",
-                            step,
-                            max_ke / gumol_core::units::from(1.0, "eV").unwrap()
-                        );
                     }
                 }
                 CascadePhase::ThermalSpike => {
-                    thermal_spike_steps += 1;
-                    if temperature < self.config.thermal_spike_temperature_k {
+                    self.counts[2] += 1;
+                    if system.temperature() < self.config.thermal_spike_temperature_k {
                         self.phase = CascadePhase::Relaxation;
-                        info!(
-                            "Cascade: Thermal Spike -> Relaxation at step {} (T = {:.1} K)",
-                            step, temperature
-                        );
-                        break;
                     }
                 }
-                _ => break,
+                CascadePhase::Relaxation => self.counts[3] += 1,
+                _ => unreachable!(),
+            }
+            self.advance_phase();
+            if !relaxation && self.phase == CascadePhase::Relaxation {
+                self.integrator = None;
             }
         }
-
-        // Phase 4: Relaxation with larger timestep
-        if self.config.relaxation_steps > 0 {
-            self.phase = CascadePhase::Relaxation;
-            info!("Cascade: Relaxation phase ({} steps)", self.config.relaxation_steps);
-
-            let mut relax_integrator = AdaptiveTimestep::new(
-                self.config.dt_max_relaxation,
-                self.config.dt_min,
-                self.config.max_displacement * 2.0,
-            );
-            relax_integrator.setup(system);
-
-            for step in 0..self.config.relaxation_steps {
-                relax_integrator.integrate(system);
-                system.step += 1;
-                system.update_neighbor_list();
-                relaxation_steps_done += 1;
-
-                if self.config.output_frequency > 0 && step % self.config.output_frequency == 0 {
-                    for output in &mut self.outputs {
-                        output.write(system);
-                    }
-                }
+        self.advance_phase();
+        self.time_fs += self.last_dt;
+        self.peak_temperature = self.peak_temperature.max(system.temperature());
+        for (output, frequency) in &mut self.outputs {
+            if *frequency > 0 && system.step.is_multiple_of(*frequency) {
+                output.write(system);
             }
         }
+    }
 
-        // Phase 5: Damage analysis
-        self.phase = CascadePhase::Complete;
-        info!(
-            "Cascade: Damage tally (displacement threshold = {:.3} Å)",
-            self.config.damage_threshold
-        );
-        let damage = damage_analysis.analyze(system);
-
-        let total_steps = self.config.equilibration_steps
-            + ballistic_steps
-            + thermal_spike_steps
-            + relaxation_steps_done;
-
+    /// Finalize outputs and return a report, including partially completed cascades.
+    pub fn finish(&mut self, system: &System) -> CascadeReport {
+        for (output, _) in &mut self.outputs {
+            output.finish(system);
+        }
         let report = CascadeReport {
-            damage,
-            total_steps,
-            equilibration_steps: self.config.equilibration_steps,
-            ballistic_steps,
-            thermal_spike_steps,
-            relaxation_steps: relaxation_steps_done,
-            peak_temperature,
+            damage: self.damage.as_ref().expect("cascade setup required").analyze(system),
+            total_steps: self.counts.iter().sum(),
+            physical_time_fs: self.time_fs,
+            completed: self.phase == CascadePhase::Complete,
+            equilibration_steps: self.counts[0],
+            ballistic_steps: self.counts[1],
+            thermal_spike_steps: self.counts[2],
+            relaxation_steps: self.counts[3],
+            peak_temperature: self.peak_temperature,
             final_temperature: system.temperature(),
         };
-
-        info!("Cascade: Complete\n{}", report);
+        info!("Cascade report\n{report}");
         report
+    }
+
+    /// Run all configured phases using the same step implementation as the CLI.
+    pub fn run(&mut self, system: &mut System) -> CascadeReport {
+        self.setup(system);
+        while self.phase != CascadePhase::Complete {
+            system.step += 1;
+            self.step(system);
+        }
+        self.finish(system)
     }
 }
 
@@ -411,6 +440,44 @@ mod tests {
         assert_eq!(config.max_cascade_steps, 100_000);
         assert_eq!(config.output_frequency, 100);
         assert_eq!(config.damage_threshold, 0.75);
+    }
+
+    #[test]
+    fn bounded_steps_preserve_output_lifecycle_and_physical_time() {
+        use std::{cell::RefCell, rc::Rc};
+        struct Recorder(Rc<RefCell<Vec<u64>>>);
+        impl Output for Recorder {
+            fn setup(&mut self, _: &System) {
+                self.0.borrow_mut().push(0);
+            }
+            fn write(&mut self, system: &System) {
+                self.0.borrow_mut().push(system.step);
+            }
+            fn finish(&mut self, _: &System) {
+                self.0.borrow_mut().push(u64::MAX);
+            }
+        }
+        let recorded = Rc::new(RefCell::new(Vec::new()));
+        let mut config =
+            CascadeConfig::new(PKAInjection::new(0, 10.0, Vector3D::new(1.0, 0.0, 0.0)));
+        config.equilibration_steps = 2;
+        config.max_cascade_steps = 100;
+        let mut cascade = CascadeSimulation::new(config);
+        cascade.add_output_with_frequency(Box::new(Recorder(recorded.clone())), 2);
+        let mut system = test_system();
+        cascade.setup(&mut system);
+        assert_eq!(system.step, 0);
+        assert_eq!(system.kinetic_energy(), 0.0);
+        for _ in 0..5 {
+            system.step += 1;
+            cascade.step(&mut system);
+        }
+        let report = cascade.finish(&system);
+        assert_eq!(report.total_steps, 5);
+        assert_eq!(report.equilibration_steps, 2);
+        assert!(report.physical_time_fs > 4.0);
+        assert!(!report.completed);
+        assert_eq!(*recorded.borrow(), vec![0, 2, 4, u64::MAX]);
     }
 
     #[test]

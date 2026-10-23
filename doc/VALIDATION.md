@@ -10,17 +10,17 @@ Every push to `main`/`master` and every pull request runs:
 |-----|-----------------|--------|
 | `merge-markers` | `git grep '<<<<<<<'` on `*.rs`, `*.toml`, `*.md` | Block unresolved merge conflicts |
 | `fmt` | `cargo fmt --check` (nightly toolchain) | Formatting |
-| `clippy` | `cargo clippy --workspace --lib --bins` | Lint (stable) |
+| `clippy` | `cargo clippy --workspace --exclude gumol-gpu --lib --bins` | Lint (stable) |
 | `test` | See rows below (after fmt + clippy pass) | Core regression suite |
 | `gpu-lj-agreement` | `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` | GPU vs CPU LJ forces (skips without CUDA) |
 
 The `test` job runs, in order:
 
-1. `cargo test -p gumol-core --lib`
-2. `cargo test -p gumol-gpu --lib`
-3. `cargo test -p gumol-sim --lib`
-4. `cargo test -p gumol-input`
-5. `cargo test -p gumol --tests --release`
+1. `cargo test -p gumol-core --lib --features pme`
+2. `cargo test -p gumol-gpu --lib` (only when CUDA tooling is present)
+3. `cargo test -p gumol-sim --lib --tests --release`
+4. `cargo test -p gumol-input --features pme`
+5. `cargo test -p gumol --tests --release --features pme`
 
 Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks, MD/MC suites (helium, water, NaCl, butane, methane, argon, ethane), documentation examples (`tests/docs.rs`), Wolf/Ewald neighbor-list agreement, cascade and radiation smoke tests, neighbor-list consistency, PDB output round-trip, and triclinic Ewald force–energy geometry checks.
 
@@ -45,6 +45,48 @@ Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks,
 Tolerances for the GPU agreement test are documented in [`tests/gpu-lj-agreement.rs`](../tests/gpu-lj-agreement.rs) (absolute and relative thresholds on force components).
 
 Water NVE + Ewald energy drift is bounded at 3% relative (`tests/md-water.rs`); measured drift ≈ 2.4% on the 27-molecule f-SPC box (flexible bonds/angles, modest k-space convergence).
+
+### Convergence and sampling gates
+
+`tests/numerical-validation.rs` supplements the older endpoint tests and
+independent NIST LJ/SPCE reference fixtures:
+
+- Flexible water at 0.1, 0.05, and 0.025 fs runs over the same 10 fs interval.
+  The maximum absolute energy error over the entire trajectory, normalized by
+  initial kinetic energy, must fall by more than 2.5× on each timestep halving;
+  the finest timestep must stay below 0.1%. This is a short convergence check,
+  not a long-term stability qualification of the default water input.
+- PME forces on off-lattice charges in a tilted cell must converge toward
+  converged Ewald as grid spacing decreases from 2 to 1 to 0.5 Å, with final
+  relative L2 error below 0.1%. Independent central energy differences check
+  all force components and all nine virial components.
+- CSVR kinetic-energy means and variances are compared with the canonical
+  distribution across three seeds and 2, 3, and 10 particles, using 50,000
+  samples after equilibration. These simulation integration tests now run in CI.
+
+Core regressions compare sparse Monte Carlo trial energies with full evaluation
+across acceptance, rejection, long jumps, cell changes, and periodic/infinite
+boxes. Neighbor pairs in skewed and thin periodic boxes are checked against
+exhaustive search. PME cache tests mutate coordinates, charges, and cell without
+changing the step number, including calls through cloned solvers.
+
+Cascade tests enforce bounded execution, output lifecycle/cadence, and elapsed
+physical time. CLI tests protect the single-object JSON contract and verify
+that invalid validation inputs leave existing output and log files intact.
+Adaptive integration bounds the combined velocity and acceleration displacement
+and fails explicitly if the required timestep is below `dt_min`.
+
+### Radiation sampling scope
+
+Photon paths sample an untruncated exponential free path and allow transmission
+out of the box. Attenuation converts cm²/g × g/cm³ to inverse Å; the library
+`TrackGenerator::set_photon_mass_attenuation` accepts an explicit coefficient.
+The default `0.05 / sqrt(E / MeV)` cm²/g remains a heuristic water approximation,
+not a tabulated material model. A 10,000-seed regression checks transmission
+against the analytic exponential law. Charged-track steps stop at the boundary
+or available incident energy, whichever comes first, including coarse steps
+and straggling. These checks establish sampling and energy-budget consistency;
+they do not calibrate the transport model or its energy-transfer approximation.
 
 ## Exploratory / not a dosimetry product
 

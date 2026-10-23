@@ -70,7 +70,7 @@ impl Drop for EnsureLogger {
 
 impl Input {
     /// Setup the logger from the input file or to stdout as a default.
-    pub(crate) fn setup_logging(&self) -> Result<(), Error> {
+    pub(crate) fn setup_logging(&self, open_files: bool) -> Result<(), Error> {
         let _guard = EnsureLogger;
         if let Some(loggers) = self.config.get("log") {
             let loggers = loggers.as_table().ok_or(Error::from("'log' section must be a table"))?;
@@ -82,7 +82,7 @@ impl Input {
                     ));
                 }
 
-                let appender = read_appender(loggers, "main")?;
+                let appender = read_appender(loggers, "main", open_files)?;
                 let config = Config::builder()
                     .appender(appender)
                     .build(Root::builder().appender("main").build(log::LevelFilter::Trace))
@@ -98,7 +98,7 @@ impl Input {
                     let target = target.as_table().ok_or(Error::from(
                         "'targets' must be an array of tables in 'log' section",
                     ))?;
-                    let appender = read_appender(target, &i.to_string())?;
+                    let appender = read_appender(target, &i.to_string(), open_files)?;
                     appenders.push(appender);
                 }
 
@@ -157,7 +157,7 @@ fn setup_console_logger(target: console::Target, level: log::LevelFilter) {
     let _ = log4rs::init_config(config);
 }
 
-fn read_appender(config: &Table, name: &str) -> Result<Appender, Error> {
+fn read_appender(config: &Table, name: &str, open_files: bool) -> Result<Appender, Error> {
     let allowed_keys = ["target", "targets", "level", "append"];
     for key in config.keys() {
         if !allowed_keys.contains(&&**key) {
@@ -200,11 +200,13 @@ fn read_appender(config: &Table, name: &str) -> Result<Appender, Error> {
                 .map_or(Some(false), |x| x.as_bool())
                 .ok_or(Error::from("'append' must be a boolean in log file target"))?;
 
-            let appender =
-                FileAppender::builder().append(append_mode).encoder(Box::new(LogEncoder));
-
-            let appender = try_io!(appender.build(filename), filename.into());
-            Box::new(appender)
+            if open_files {
+                let appender =
+                    FileAppender::builder().append(append_mode).encoder(Box::new(LogEncoder));
+                Box::new(try_io!(appender.build(filename), filename.into()))
+            } else {
+                Box::new(ConsoleAppender::builder().target(console::Target::Stderr).build())
+            }
         }
     };
 

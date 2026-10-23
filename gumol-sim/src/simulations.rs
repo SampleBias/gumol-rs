@@ -25,6 +25,7 @@ impl OutputFrequency {
     }
 
     pub fn with_frequency(output: Box<dyn Output>, frequency: u64) -> OutputFrequency {
+        assert!(frequency > 0, "output frequency must be positive");
         OutputFrequency {
             frequency: frequency,
             output: output,
@@ -54,6 +55,8 @@ impl Output for OutputFrequency {
 pub struct Simulation {
     propagator: Box<dyn Propagator>,
     outputs: Vec<OutputFrequency>,
+    completed_steps: usize,
+    physical_time_fs: Option<f64>,
 }
 
 impl Simulation {
@@ -62,11 +65,15 @@ impl Simulation {
         Simulation {
             propagator: propagator,
             outputs: Vec::new(),
+            completed_steps: 0,
+            physical_time_fs: None,
         }
     }
 
     /// Run the simulation on System for `nsteps` steps.
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
+        self.completed_steps = 0;
+        self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
         match self.propagator.temperature_strategy() {
             TemperatureStrategy::External(temperature) => {
                 system.simulated_temperature(Some(temperature));
@@ -104,8 +111,15 @@ impl Simulation {
         self.setup(system);
 
         for i in 0..nsteps {
+            if self.propagator.is_complete() {
+                break;
+            }
             system.step += 1;
             self.propagator.propagate(system);
+            self.completed_steps += 1;
+            if let Some(dt) = self.propagator.timestep_fs() {
+                *self.physical_time_fs.get_or_insert(0.0) += dt;
+            }
 
             // Propagators that prefer a neighbor list (MD, minimization) update
             // it immediately after moving particles and before evaluating forces.
@@ -124,6 +138,20 @@ impl Simulation {
             }
         }
         self.finish(system);
+        sanity_check(system);
+    }
+
+    /// Integration steps actually completed in the last run.
+    pub fn completed_steps(&self) -> usize {
+        self.completed_steps
+    }
+    /// Physical time advanced during the last run, in fs; None for MC/minimization.
+    pub fn physical_time_fs(&self) -> Option<f64> {
+        self.physical_time_fs
+    }
+    /// Cascade report, including bounded runs.
+    pub fn cascade_report(&self) -> Option<&crate::radiation::CascadeReport> {
+        self.propagator.cascade_report()
     }
 
     /// Add a new `Output` algorithm in the outputs list
@@ -155,6 +183,15 @@ impl Simulation {
 
 /// Perform some sanity checks on the system
 fn sanity_check(system: &System) {
+    assert!(
+        system
+            .particles()
+            .position
+            .iter()
+            .chain(system.particles().velocity.iter())
+            .all(|v| v.iter().all(|x| x.is_finite())),
+        "simulation contains non-finite positions or velocities"
+    );
     for position in system.particles().position {
         // The value of 1e6 A should be a good enough threshold. Even with
         // big boxes (100 A), and going through the boxes multiple time,

@@ -20,6 +20,7 @@ mod energy;
 pub use self::energy::EnergyEvaluator;
 
 mod cache;
+mod spatial_bins;
 pub use self::cache::EnergyCache;
 
 mod neighbor;

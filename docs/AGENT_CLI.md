@@ -18,8 +18,11 @@ gumol --validate --output-format json simulation.toml
 
 Validation constructs the system and simulation configuration and loads
 referenced structures and potential files. It does not run dynamics, invoke the
-radiation report, or open/truncate configured output destinations. Destination
-availability and output-specific construction are checked when a run starts.
+radiation report, or open/truncate configured output or log destinations.
+Output types, positive frequencies, and custom template syntax are checked
+during validation. Destination availability is checked when a run starts.
+Negative step counts, non-finite numbers, invalid timestep bounds, and
+out-of-range PKA indices are configuration errors (exit code 3).
 
 Perform a bounded smoke run without changing the input file:
 
@@ -61,7 +64,7 @@ Example validation result:
 Example run result:
 
 ```json
-{"schema_version":2,"status":"ok","operation":"run","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1,"radiation":false,"gpu_requested":true,"gpu_active":false,"gpu_force_calls":0,"gpu_fallback_calls":0,"gpu_errors":0,"elapsed_ms":12}
+{"schema_version":2,"status":"ok","operation":"run","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1,"radiation":false,"gpu_requested":true,"gpu_active":false,"gpu_force_calls":0,"gpu_fallback_calls":0,"gpu_errors":0,"elapsed_ms":12,"completed_steps":1,"physical_time_fs":1.0,"cascade_report":null}
 ```
 
 Example error result:
@@ -69,6 +72,35 @@ Example error result:
 ```json
 {"schema_version":2,"status":"error","phase":"input","input":"missing.toml","message":"can not find 'missing.toml'","exit_code":3}
 ```
+
+### Actual progress and cascade budgets
+
+Run results add three fields within schema 2; existing fields are retained:
+
+- `steps`: requested/resolved integration budget, including a `--steps` override.
+- `completed_steps`: integration steps actually performed during this run.
+- `physical_time_fs`: sum of the timesteps actually used; zero for a zero-step
+  MD/cascade run, and `null` for Monte Carlo or minimization.
+- `cascade_report`: `null` for other propagators; otherwise contains `completed`,
+  `total_steps`, `physical_time_fs`, counts for `equilibration_steps`,
+  `ballistic_steps`, `thermal_spike_steps`, `relaxation_steps`, and `frenkel_pairs`.
+
+Cascades execute through the normal step loop. `--steps 0` prepares/finalizes
+outputs and analysis but performs no integration or PKA injection. Positive
+budgets can stop a cascade partway through its phases; this is successful bounded
+execution, with `cascade_report.completed: false`. A cascade may also finish
+before exhausting its budget. Consumers should use `completed_steps` for actual
+work and `cascade_report.completed` for phase completion.
+
+For compatibility with existing cascade inputs, TOML `nsteps = 0` resolves to
+the sum of equilibration, maximum cascade, and relaxation phase budgets.
+An explicit CLI `--steps 0` overrides that resolved budget. Other propagators
+continue to interpret TOML zero as zero steps.
+
+Each cascade output honors its own `frequency`; if omitted, it inherits
+`cascade.output_frequency`. That cascade default may be zero to disable
+periodic writes. Explicit per-output frequencies must be positive. Setup and
+finish hooks still run, and cadence uses the global system step in all phases.
 
 ### Migration from schema 1
 

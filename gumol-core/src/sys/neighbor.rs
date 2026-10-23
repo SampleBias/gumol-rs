@@ -11,8 +11,8 @@
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::{CellShape, UnitCell, Vector3D};
 use crate::{Configuration, System};
+use crate::{UnitCell, Vector3D};
 use log::trace;
 
 static NEXT_GENERATION: AtomicU64 = AtomicU64::new(1);
@@ -268,18 +268,7 @@ impl NeighborList {
 
     /// Compute cell grid dimensions from the actual unit cell geometry.
     fn resize_cells(&mut self, cell: &UnitCell) {
-        if cell.is_infinite() {
-            // For infinite cells, use a single cell (degrades to O(N²) but
-            // at least doesn't crash). Neighbor list is not useful here.
-            self.ncells = [1, 1, 1];
-        } else {
-            let lengths = cell.lengths();
-            self.ncells = [
-                (lengths[0] / self.cell_size).floor().max(1.0) as usize,
-                (lengths[1] / self.cell_size).floor().max(1.0) as usize,
-                (lengths[2] / self.cell_size).floor().max(1.0) as usize,
-            ];
-        }
+        self.ncells = super::spatial_bins::dimensions(cell, self.cell_size);
 
         let ncells_total = self.ncells[0] * self.ncells[1] * self.ncells[2];
         self.head.resize(ncells_total, -1);
@@ -349,9 +338,9 @@ impl NeighborList {
         if cell.is_infinite() {
             return [0; 3];
         }
-        let lengths = cell.lengths();
+        let fractional = cell.fractional(pos);
         std::array::from_fn(|axis| {
-            let fraction = (pos[axis] / lengths[axis]).rem_euclid(1.0);
+            let fraction = fractional[axis].rem_euclid(1.0);
             ((fraction * self.ncells[axis] as f64) as usize).min(self.ncells[axis] - 1) as i32
         })
     }
@@ -368,137 +357,64 @@ impl NeighborList {
         iz * self.ncells[0] * self.ncells[1] + iy * self.ncells[0] + ix
     }
 
-    /// Half-shell neighbor cell offsets.
-    ///
-    /// For each cell, we only check 13 of the 26 neighbor cells (plus
-    /// the same cell with i < j). This avoids double-counting without
-    /// needing a HashSet. The 13 offsets cover exactly one half of the
-    /// 3D neighbor stencil:
-    ///   - All 9 cells with dz = +1
-    ///   - 3 cells with dz = 0, dy = +1
-    ///   - 1 cell  with dz = 0, dy = 0, dx = +1
-    const HALF_SHELL_OFFSETS: [(i32, i32, i32); 13] = [
-        // dz = +1: all 9 neighbors in the z+1 layer
-        (-1, -1, 1),
-        (0, -1, 1),
-        (1, -1, 1),
-        (-1, 0, 1),
-        (0, 0, 1),
-        (1, 0, 1),
-        (-1, 1, 1),
-        (0, 1, 1),
-        (1, 1, 1),
-        // dz = 0, dy = +1: 3 neighbors in the y+1 row
-        (-1, 1, 0),
-        (0, 1, 0),
-        (1, 1, 0),
-        // dz = 0, dy = 0, dx = +1: 1 neighbor
-        (1, 0, 0),
-    ];
-
-    /// Build neighbor pairs using half-shell iteration.
-    ///
-    /// For same-cell pairs, use i < j to avoid duplicates.
-    /// For neighbor-cell pairs, the half-shell offsets ensure each cell
-    /// pair is visited exactly once.
+    /// Build each pair once. Deduplicated periodic bins handle thin grids.
     fn build_pairs<T>(&mut self, system: &T)
     where
         T: NeighborListSource + Sync,
     {
         self.pairs.clear();
         let r2_cut = self.effective_cutoff * self.effective_cutoff;
-
-        // With fewer than 3 cells in any dimension, the half-shell offsets
-        // wrap around and visit the same neighbor cell more than once, which
-        // would double-count pairs. Fall back to a direct O(N²) build in
-        // that case: it is correct, and such grids are small anyway.
-        if self.ncells.iter().any(|&n| n < 3) || system.cell().shape() == CellShape::Triclinic {
-            for i in 0..self.natoms {
-                let pos_i = system.position(i);
-                for j in (i + 1)..self.natoms {
-                    let pos_j = system.position(j);
-                    let r2 = self.distance2(system, pos_i, pos_j);
-                    if r2 < r2_cut {
-                        self.pairs.push((i, j));
-                    }
-                }
-            }
-            return;
-        }
-
-        // Distance checks are done in parallel over the cells, each cell
-        // producing its own local pair list; the lists are then merged and
-        // the per-atom adjacency is filled from the merged pairs.
-        let (nx, ny) = (self.ncells[0], self.ncells[1]);
-        let ncells_total = self.ncells[0] * self.ncells[1] * self.ncells[2];
-
-        let cell_pairs: Vec<Vec<(usize, usize)>> = (0..ncells_total)
+        let [nx, ny, _] = self.ncells;
+        let cell_pairs: Vec<Vec<(usize, usize)>> = (0..self.head.len())
             .into_par_iter()
-            .map(|center_idx| {
-                let ix = (center_idx % nx) as i32;
-                let iy = ((center_idx / nx) % ny) as i32;
-                let iz = (center_idx / (nx * ny)) as i32;
-
-                let mut local_pairs = Vec::new();
-
-                // Same-cell pairs
-                let mut i_particle = self.head[center_idx];
-                while i_particle >= 0 {
-                    let i = i_particle as usize;
-                    let pos_i = system.position(i);
-
-                    let mut j_particle = self.next[i_particle as usize];
-                    while j_particle >= 0 {
-                        let j = j_particle as usize;
-                        let pos_j = system.position(j);
-                        let r2 = self.distance2(system, pos_i, pos_j);
-                        if r2 < r2_cut {
-                            let (a, b) = if i < j { (i, j) } else { (j, i) };
-                            local_pairs.push((a, b));
-                        }
-                        j_particle = self.next[j_particle as usize];
-                    }
-                    i_particle = self.next[i_particle as usize];
+            .map(|center| {
+                if self.head[center] < 0 {
+                    return Vec::new();
                 }
-
-                // Half-shell neighbor cells
-                for &(dx, dy, dz) in &Self::HALF_SHELL_OFFSETS {
-                    let neighbor_idx = self.flatten_cell_index(&[ix + dx, iy + dy, iz + dz]);
-
-                    // Skip if the offset wraps around to the same cell
-                    // (happens when ncells < 3 in any dimension)
-                    if neighbor_idx == center_idx {
+                let ix = (center % nx) as i32;
+                let iy = ((center / nx) % ny) as i32;
+                let iz = (center / (nx * ny)) as i32;
+                let mut adjacent = [0usize; 27];
+                let mut count = 0;
+                for dx in -1..=1 {
+                    for dy in -1..=1 {
+                        for dz in -1..=1 {
+                            adjacent[count] = self.flatten_cell_index(&[ix + dx, iy + dy, iz + dz]);
+                            count += 1;
+                        }
+                    }
+                }
+                adjacent.sort_unstable();
+                let mut previous = usize::MAX;
+                let mut pairs = Vec::new();
+                for neighbor in adjacent {
+                    if neighbor < center || neighbor == previous {
                         continue;
                     }
-
-                    let mut i_particle = self.head[center_idx];
-                    while i_particle >= 0 {
-                        let i = i_particle as usize;
-                        let pos_i = system.position(i);
-
-                        let mut j_particle = self.head[neighbor_idx];
-                        while j_particle >= 0 {
-                            let j = j_particle as usize;
-                            let pos_j = system.position(j);
-                            let r2 = self.distance2(system, pos_i, pos_j);
-                            if r2 < r2_cut {
-                                let (a, b) = if i < j { (i, j) } else { (j, i) };
-                                local_pairs.push((a, b));
+                    previous = neighbor;
+                    let mut i = self.head[center];
+                    while i >= 0 {
+                        let mut j = self.head[neighbor];
+                        while j >= 0 {
+                            if (center != neighbor || i < j)
+                                && self.distance2(
+                                    system,
+                                    system.position(i as usize),
+                                    system.position(j as usize),
+                                ) < r2_cut
+                            {
+                                pairs.push(((i.min(j)) as usize, (i.max(j)) as usize));
                             }
-                            j_particle = self.next[j_particle as usize];
+                            j = self.next[j as usize];
                         }
-                        i_particle = self.next[i_particle as usize];
+                        i = self.next[i as usize];
                     }
                 }
-
-                local_pairs
+                pairs
             })
             .collect();
-
-        for local_pairs in cell_pairs {
-            for (i, j) in local_pairs {
-                self.pairs.push((i, j));
-            }
+        for pairs in cell_pairs {
+            self.pairs.extend(pairs);
         }
     }
 
@@ -724,6 +640,38 @@ mod tests {
         let nl = NeighborList::new(10.0);
         assert_eq!(nl.cutoff(), 10.0);
         assert_eq!(nl.update_frequency(), 10);
+    }
+
+    #[test]
+    fn skewed_and_thin_periodic_bins_match_all_pairs() {
+        use std::collections::BTreeSet;
+        for cell in [
+            UnitCell::triclinic(35.0, 40.0, 45.0, 60.0, 80.0, 70.0),
+            UnitCell::ortho(7.0, 50.0, 60.0),
+            UnitCell::ortho(5.0, 8.0, 40.0),
+        ] {
+            let mut system = System::with_cell(cell);
+            for i in 0..300 {
+                let fractional = Vector3D::new(
+                    (i as f64 * 0.61803398875).fract(),
+                    (i as f64 * 0.41421356237).fract(),
+                    (i as f64 * 0.73205080757).fract(),
+                );
+                system.add_molecule(crate::Molecule::new(crate::Particle::with_position(
+                    "Ar",
+                    cell.cartesian(&fractional),
+                )));
+            }
+            let mut nl = NeighborList::new(3.0);
+            nl.update(&system);
+            let expected: BTreeSet<_> = (0..system.size())
+                .flat_map(|i| (i + 1..system.size()).map(move |j| (i, j)))
+                .filter(|&(i, j)| system.nearest_image(i, j).norm2() < 3.9_f64.powi(2))
+                .collect();
+            let actual: BTreeSet<_> = nl.pairs().copied().collect();
+            assert_eq!(nl.npairs(), actual.len(), "duplicate pairs");
+            assert_eq!(actual, expected);
+        }
     }
 
     #[test]

@@ -1,12 +1,10 @@
-# Cascade TOML Fields (Dev 07 handoff)
+# Cascade TOML fields
 
-This document lists recommended TOML keys for the `[cascade]` section.
-Dev 07 implements the parser in `gumol-input`; Dev 05 owns the library API
+The `[cascade]` section is parsed by `gumol-input`; the simulation API lives
 in `gumol-sim/src/radiation/cascade.rs`.
 
 All fields map to public fields on [`CascadeConfig`](cascade.rs) unless noted.
-PKA parameters are nested under `[cascade.pka]` or flattened at the top level
-(Dev 07's choice).
+Use the flat PKA keys shown below.
 
 ## Required
 
@@ -16,8 +14,8 @@ PKA parameters are nested under `[cascade.pka]` or flattened at the top level
 | `pka_atom_index` | `PKAInjection::new(atom_index, ...)` | Index of knocked atom (default: 0) |
 | `pka_direction` | `PKAInjection::new(..., direction)` | `[x, y, z]` direction vector (normalized internally) |
 
-Alternatively, crystallographic direction via `pka_hkl = [h, k, l]` using
-`PKAInjection::along_direction`.
+Alternatively, use `pka_hkl = [h, k, l]` for direction components. The library
+offers the same convention through `PKAInjection::along_direction`.
 
 ## Integration limits
 
@@ -29,6 +27,11 @@ Alternatively, crystallographic direction via `pka_hkl = [h, k, l]` using
 | `output_frequency` | `output_frequency` | `100` | steps (stride for trajectory/output writes) |
 
 ## Timestep control
+
+The adaptive bound includes velocity and acceleration, including particles at
+rest. If the bound requires less than `dt_min`, the run fails with a diagnostic;
+lower `dt_min` explicitly for that workload. All bounds must be finite and
+positive, with `dt_min` no greater than either maximum.
 
 | TOML key | Rust field | Default | Units |
 |----------|------------|---------|-------|
@@ -60,8 +63,10 @@ Alternatively, crystallographic direction via `pka_hkl = [h, k, l]` using
 ## Example TOML (illustrative)
 
 ```toml
-[simulation]
-propagator = "cascade"
+[[simulations]]
+nsteps = 0                  # legacy full-phase budget; --steps overrides it
+[simulations.propagator]
+type = "Cascade"
 
 [cascade]
 pka_atom_index = 0
@@ -82,7 +87,7 @@ thermal_spike_temperature_k = 600.0
 damage_threshold = 0.5          # Å — atoms displaced less count as undisplaced
 ```
 
-## Construction pattern (Dev 07)
+## Library construction
 
 ```rust
 use gumol_sim::radiation::{CascadeConfig, CascadeSimulation, PKAInjection};
@@ -104,6 +109,13 @@ let report = cascade.run(&mut system);
 ## Notes
 
 - `PKAInjection::new` panics on zero/negative energy or zero direction.
-- `output_frequency = 1` writes every step; `0` disables output writes entirely.
+- `output_frequency = 1` writes every step; `0` disables periodic writes for
+  outputs without an explicit frequency. Each output can override this default
+  with its own positive `frequency`, honored in all phases.
+- TOML `nsteps = 0` resolves to the total phase budgets for compatibility.
+  A positive `nsteps` or `--steps N` bounds actual integration; `--steps 0`
+  performs no PKA injection or integration. Setup/finish hooks still run.
+- A partial report is available when a step budget ends before all phases;
+  reports include actual steps, physical time in fs, and phase completion.
 - Phase thresholds are heuristic — tune per material (see cascade module rustdoc).
 - Damage analysis runs automatically at the end of `CascadeSimulation::run`.

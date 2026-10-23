@@ -46,6 +46,9 @@ impl MolecularDynamics {
 }
 
 impl Propagator for MolecularDynamics {
+    fn timestep_fs(&self) -> Option<f64> {
+        self.integrator.timestep_fs()
+    }
     fn temperature_strategy(&self) -> TemperatureStrategy {
         TemperatureStrategy::Velocities
     }

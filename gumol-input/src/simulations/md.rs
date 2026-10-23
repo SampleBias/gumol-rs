@@ -16,6 +16,11 @@ impl FromToml for MolecularDynamics {
         // Get the timestep of the simulation
         let timestep = extract::str("timestep", config, "molecular dynamics propagator")?;
         let timestep = units::from_str(timestep)?;
+        if !timestep.is_finite() || timestep <= 0.0 {
+            return Err(Error::from(
+                "'timestep' must be finite and positive in molecular dynamics",
+            ));
+        }
 
         let mut md;
         if let Some(integrator) = config.get("integrator") {

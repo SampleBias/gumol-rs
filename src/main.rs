@@ -132,10 +132,18 @@ fn main() -> ExitCode {
         }
     };
 
-    let config = if validate_only {
-        parsed_input.validate()
-    } else {
-        parsed_input.read()
+    let config = catch_unwind(AssertUnwindSafe(|| {
+        if validate_only {
+            parsed_input.validate()
+        } else {
+            parsed_input.read()
+        }
+    }));
+    let config = match config {
+        Ok(config) => config,
+        Err(payload) => {
+            return report_error(json, 3, "configuration", input, panic_message(payload.as_ref()))
+        }
     };
     let mut config = match config {
         Ok(config) => config,
@@ -229,9 +237,18 @@ fn main() -> ExitCode {
     let elapsed = end.signed_duration_since(start);
     info!("Simulation ran for {}", format_elapsed(elapsed));
 
+    let physical_time = config
+        .simulation
+        .physical_time_fs()
+        .map_or_else(|| "null".into(), |t| t.to_string());
+    let cascade_report = config.simulation.cascade_report().map_or_else(|| "null".into(), |r| {
+        format!("{{\"completed\":{},\"total_steps\":{},\"physical_time_fs\":{},\"equilibration_steps\":{},\"ballistic_steps\":{},\"thermal_spike_steps\":{},\"relaxation_steps\":{},\"frenkel_pairs\":{}}}",
+            r.completed, r.total_steps, r.physical_time_fs, r.equilibration_steps, r.ballistic_steps,
+            r.thermal_spike_steps, r.relaxation_steps, r.damage.frenkel_pairs)
+    });
     if json {
         println!(
-            "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"elapsed_ms\":{}}}",
+            "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}}}",
             json_string(input),
             json_string(gumol::VERSION),
             atoms,
@@ -242,7 +259,10 @@ fn main() -> ExitCode {
             gpu_calls,
             gpu_fallbacks,
             gpu_errors,
-            timer.elapsed().as_millis()
+            timer.elapsed().as_millis(),
+            config.simulation.completed_steps(),
+            physical_time,
+            cascade_report
         );
     }
     ExitCode::SUCCESS

@@ -94,8 +94,23 @@ impl Input {
     }
 
     fn read_config(&self, attach_outputs: bool) -> Result<Config, Error> {
-        self.setup_logging()?;
+        self.setup_logging(attach_outputs)?;
         let mut system = self.read_system()?;
+        if !system.cell.is_infinite()
+            && (!system.cell.volume().is_finite() || system.cell.volume() <= 0.0)
+        {
+            return Err(Error::from("unit cell must have finite positive volume"));
+        }
+        for particle in system.particles() {
+            if !particle.mass.is_finite()
+                || *particle.mass < 0.0
+                || !particle.charge.is_finite()
+                || !particle.position.iter().all(|v| v.is_finite())
+                || !particle.velocity.iter().all(|v| v.is_finite())
+            {
+                return Err(Error::from("particle coordinates, velocities, masses and charges must be finite; masses must be non-negative"));
+            }
+        }
         self.apply_force_capping(&mut system)?;
         let is_cascade = self.is_cascade_propagator()?;
         let cascade = if is_cascade {
@@ -104,14 +119,17 @@ impl Input {
             None
         };
         if let Some(ref settings) = cascade {
+            if settings.config.pka.atom_index() >= system.size() {
+                return Err(Error::from("cascade PKA atom index out of range"));
+            }
             if let Some(ref particle) = settings.particle {
                 log::info!("Cascade projectile label: {particle}");
             }
         }
-        let simulation = self.read_simulation_with_outputs(attach_outputs)?;
         let nsteps = self.read_nsteps()?;
         let radiation = self.read_radiation()?;
         let gpu_profile = self.read_gpu_profile()?;
+        let simulation = self.read_simulation_with_outputs(attach_outputs)?;
 
         Ok(Config {
             system: system,

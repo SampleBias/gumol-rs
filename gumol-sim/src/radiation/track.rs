@@ -287,6 +287,8 @@ pub struct TrackGenerator {
     energy_straggling_sigma: f64,
     /// Seed for deterministic straggling draws (reproducible without an RNG).
     straggling_seed: u64,
+    /// Optional mass attenuation coefficient (cm²/g); otherwise a water proxy is used.
+    photon_mass_attenuation: Option<f64>,
 }
 
 impl TrackGenerator {
@@ -305,7 +307,16 @@ impl TrackGenerator {
             energy_straggling: false,
             energy_straggling_sigma: 0.15,
             straggling_seed: 0,
+            photon_mass_attenuation: None,
         }
+    }
+
+    /// Override the photon mass attenuation coefficient in cm²/g.
+    /// Supply a value appropriate for the photon energy and material. The default
+    /// is the exploratory water proxy 0.05 / sqrt(E/MeV), not a tabulated model.
+    pub fn set_photon_mass_attenuation(&mut self, coefficient: f64) {
+        assert!(coefficient.is_finite() && coefficient >= 0.0);
+        self.photon_mass_attenuation = Some(coefficient);
     }
 
     /// Set the segment step size (Å). Default: 1.0 Å.
@@ -389,7 +400,12 @@ impl TrackGenerator {
         entry: Vector3D,
         direction: Vector3D,
     ) -> RadiationTrack {
-        assert!(direction.norm2() > 1e-30, "Direction must be non-zero");
+        assert!(
+            direction.norm2().is_finite() && direction.norm2() > 1e-30,
+            "Direction must be non-zero"
+        );
+        assert!(particle.energy_mev().is_finite(), "particle energy must be finite");
+        assert!(self.inside_cell(&entry), "track entry must be inside the cell");
         let dir = direction.normalized();
 
         if particle.energy_mev() < 0.0 {
@@ -439,9 +455,12 @@ impl TrackGenerator {
             let let_kev_um = self.let_in_target(z, mass_amu, energy_mev);
             // Convert keV/µm → eV/Å  (1 µm = 10000 Å, 1 keV = 1000 eV)
             let de_per_angstrom = let_kev_um * 1000.0 / 10000.0; // eV/Å
-            let step = self.step_size;
-            let mean_deposited_ev = de_per_angstrom * step;
-            let deposited_ev = if self.energy_straggling && mean_deposited_ev > 0.0 {
+            let boundary_step = self.step_size * self.clip_fraction(&pos, &dir);
+            if boundary_step <= 0.0 {
+                break;
+            }
+            let mean_deposited_ev = de_per_angstrom * boundary_step;
+            let proposed = if self.energy_straggling && mean_deposited_ev > 0.0 {
                 apply_energy_straggling(
                     mean_deposited_ev,
                     self.energy_straggling_sigma,
@@ -451,52 +470,26 @@ impl TrackGenerator {
             } else {
                 mean_deposited_ev
             };
-
+            let remaining_ev = (particle.energy_mev() * 1e6 - total_deposited).max(0.0);
+            let deposited_ev = proposed.min(remaining_ev);
+            // Stop within the segment when the particle exhausts its energy.
+            let step = if proposed > remaining_ev {
+                boundary_step * remaining_ev / proposed
+            } else {
+                boundary_step
+            };
             let new_pos = pos + step * dir;
-
-            // Check if we've left the cell
-            if !self.inside_cell(&new_pos) {
-                // Clip to boundary
-                let fraction = self.clip_fraction(&pos, &dir);
-                if fraction > 1e-10 {
-                    let clipped_step = step * fraction;
-                    let clipped_deposit = if self.energy_straggling && mean_deposited_ev > 0.0 {
-                        apply_energy_straggling(
-                            de_per_angstrom * clipped_step,
-                            self.energy_straggling_sigma,
-                            self.straggling_seed,
-                            seg_idx,
-                        )
-                    } else {
-                        de_per_angstrom * clipped_step
-                    };
-                    let clipped_end = pos + clipped_step * dir;
-                    segments.push(TrackSegment {
-                        start: pos,
-                        end: clipped_end,
-                        deposited_energy_ev: clipped_deposit,
-                        let_kev_per_um: let_kev_um,
-                    });
-                    total_deposited += clipped_deposit;
-                    total_path += clipped_step;
-                }
-                break;
-            }
-
             segments.push(TrackSegment {
                 start: pos,
                 end: new_pos,
                 deposited_energy_ev: deposited_ev,
                 let_kev_per_um: let_kev_um,
             });
-
             total_deposited += deposited_ev;
             total_path += step;
-
-            // Update energy (MeV)
-            energy_mev -= deposited_ev / 1.0e6;
-            if energy_mev < 0.0 {
-                energy_mev = 0.0;
+            energy_mev = (particle.energy_mev() * 1e6 - total_deposited).max(0.0) / 1e6;
+            if boundary_step < self.step_size || energy_mev <= 0.0 {
+                break;
             }
 
             // Small-angle scattering (Highland formula approximation)
@@ -530,64 +523,58 @@ impl TrackGenerator {
         }
     }
 
-    /// Photon track: single interaction point (Compton/photoelectric).
-    ///
-    /// Photons do not have a continuous track; they interact at a depth
-    /// sampled from a truncated exponential attenuation distribution within
-    /// the simulation cell along `dir` when a non-zero `straggling_seed` is
-    /// configured (or at the traversal midpoint when `straggling_seed == 0`).
+    /// Sample an exponential free path, allowing transmission without interaction.
+    /// Energy transfer on interaction remains an exploratory Compton approximation.
     fn generate_photon_track(
         &self,
         particle: RadiationParticle,
         entry: Vector3D,
         dir: Vector3D,
     ) -> RadiationTrack {
-        let mut max_depth = self.cell_length;
+        let mut max_depth = f64::INFINITY;
         for d in 0..3 {
-            if dir[d] > 1e-12 {
-                let t = (self.cell_length - entry[d]) / dir[d];
-                if t > 0.0 && t < max_depth {
-                    max_depth = t;
-                }
-            } else if dir[d] < -1e-12 {
-                let t = -entry[d] / dir[d];
-                if t > 0.0 && t < max_depth {
-                    max_depth = t;
-                }
+            if dir[d] > 0.0 {
+                max_depth = max_depth.min((self.cell_length - entry[d]) / dir[d]);
+            } else if dir[d] < 0.0 {
+                max_depth = max_depth.min(-entry[d] / dir[d]);
             }
         }
-
-        let depth = if self.straggling_seed != 0 {
-            let h = straggling_hash(
-                self.straggling_seed,
-                (entry[0].to_bits() as usize)
-                    ^ (entry[1].to_bits() as usize).wrapping_mul(31)
-                    ^ (entry[2].to_bits() as usize).wrapping_mul(131),
-            );
-            let u = (0.5 * (h + 1.0)).clamp(1e-6, 1.0 - 1e-6);
-            // Truncated exponential on (0, max_depth) with scale lambda = max_depth:
-            let one_minus_exp = 1.0 - (-1.0_f64).exp();
-            -max_depth * (1.0_f64 - u * one_minus_exp).ln()
-        } else {
-            max_depth * 0.5
-        };
-        let interaction_point = entry + depth * dir;
-
-        // Compton electron energy approximation (fraction of photon energy)
         let energy_mev = particle.energy_mev();
-        let compton_fraction = energy_mev / (energy_mev + 0.511);
-        let deposited_ev = energy_mev * compton_fraction * 1.0e6;
-
-        let segment = TrackSegment {
-            start: entry,
-            end: interaction_point,
-            deposited_energy_ev: deposited_ev,
-            let_kev_per_um: gamma_let_proxy(energy_mev),
+        let mu = self.photon_mass_attenuation.unwrap_or_else(|| {
+            if energy_mev > 0.0 {
+                0.05 / energy_mev.sqrt()
+            } else {
+                0.0
+            }
+        }) * self.target_density
+            * 1e-8; // cm⁻¹ -> Å⁻¹
+        let u = straggling_hash(
+            self.straggling_seed ^ 0xA076_1D64_78BD_642F,
+            (entry[0].to_bits() ^ entry[1].to_bits() ^ entry[2].to_bits()) as usize,
+        )
+        .clamp(f64::EPSILON, 1.0 - f64::EPSILON);
+        let depth = if mu > 0.0 {
+            -(-u).ln_1p() / mu
+        } else {
+            f64::INFINITY
         };
-
+        if depth >= max_depth || energy_mev <= 0.0 {
+            return RadiationTrack {
+                particle,
+                segments: Vec::new(),
+                total_deposited_ev: 0.0,
+                total_path_length: max_depth.max(0.0),
+            };
+        }
+        let deposited_ev = energy_mev * (energy_mev / (energy_mev + 0.511)) * 1e6;
         RadiationTrack {
             particle,
-            segments: vec![segment],
+            segments: vec![TrackSegment {
+                start: entry,
+                end: entry + depth * dir,
+                deposited_energy_ev: deposited_ev,
+                let_kev_per_um: gamma_let_proxy(energy_mev),
+            }],
             total_deposited_ev: deposited_ev,
             total_path_length: depth,
         }
@@ -945,8 +932,43 @@ mod tests {
         let dir = Vector3D::new(1.0, 0.0, 0.0);
 
         let track = gen.generate(gamma, entry, dir);
-        assert_eq!(track.segments.len(), 1);
-        assert!(track.total_deposited_ev > 0.0);
+        // A nanometre-scale water box should usually transmit a MeV photon.
+        assert!(track.segments.is_empty());
+        assert_eq!(track.total_deposited_ev, 0.0);
+    }
+
+    #[test]
+    fn charged_track_cannot_deposit_more_than_incident_energy() {
+        let mut gen = TrackGenerator::new(1e8);
+        gen.set_step_size(1e7);
+        let energy_mev = 0.1;
+        let track = gen.generate(
+            RadiationParticle::Proton { energy_mev },
+            Vector3D::new(0.0, 5e7, 5e7),
+            Vector3D::new(1.0, 0.0, 0.0),
+        );
+        assert!(track.total_deposited_ev <= energy_mev * 1e6);
+    }
+
+    #[test]
+    fn photon_transmission_matches_exponential_attenuation() {
+        let mut gen = TrackGenerator::new(1e8); // 1 cm
+        gen.set_photon_mass_attenuation(1.0); // at default density: mu = 1 / cm
+        let mut transmitted = 0;
+        let n = 10000;
+        for seed in 0..n {
+            gen.set_straggling_seed(seed);
+            let track = gen.generate(
+                RadiationParticle::Gamma { energy_mev: 1.0 },
+                Vector3D::new(0.0, 5e7, 5e7),
+                Vector3D::new(1.0, 0.0, 0.0),
+            );
+            transmitted += usize::from(track.segments.is_empty());
+            assert!(track.total_path_length <= 1e8);
+            assert!(track.total_deposited_ev <= 1e6);
+        }
+        // About 4 binomial standard deviations; fixed seeds make this reproducible.
+        assert!((transmitted as f64 / n as f64 - (-1.0_f64).exp()).abs() < 0.02);
     }
 
     #[test]

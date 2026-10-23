@@ -9,6 +9,106 @@ fn fixture() -> String {
 }
 
 #[test]
+fn validation_rejects_bad_configuration_without_touching_outputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let destination = dir.path().join("keep.dat");
+    let logfile = dir.path().join("keep.log");
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    for (steps, frequency, typ, extra, timestep) in [
+        ("-1", "1", "Energy", "", "1 fs"),
+        ("1", "0", "Energy", "", "1 fs"),
+        ("1", "-1", "Energy", "", "1 fs"),
+        ("1", "1", "Unknown", "", "1 fs"),
+        ("1", "1", "Custom", ", template = '{broken'", "1 fs"),
+        ("1", "1", "Energy", "", "-1 fs"),
+        ("1", "1", "Energy", "", "1e999 fs"),
+    ] {
+        fs::write(&destination, "preserve output").unwrap();
+        fs::write(&logfile, "preserve log").unwrap();
+        let config = format!(
+            r#"[input]
+version = 1
+[log]
+target = "{}"
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = {steps}
+outputs = [{{type = "{typ}", file = "{}", frequency = {frequency}{extra}}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "{timestep}"
+"#,
+            logfile.display(),
+            destination.display()
+        );
+        let input = dir.path().join("input.toml");
+        fs::write(&input, config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        assert_eq!(
+            result.status.code(),
+            Some(3),
+            "case {steps}/{frequency}/{typ}/{timestep}: {:?}",
+            result
+        );
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1);
+        assert!(stdout.contains("\"status\":\"error\""));
+        assert_eq!(fs::read_to_string(&destination).unwrap(), "preserve output");
+        assert_eq!(fs::read_to_string(&logfile).unwrap(), "preserve log");
+    }
+}
+
+#[test]
+fn cascade_step_override_limits_actual_integration() {
+    let input = format!("{}/tests/data/cascade/smoke.toml", env!("CARGO_MANIFEST_DIR"));
+    for steps in [0, 1, 3] {
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "--steps",
+                &steps.to_string(),
+                "--output-format",
+                "json",
+                &input,
+            ])
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{:?}", result);
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert!(stdout.contains(&format!("\"completed_steps\":{steps}")), "{stdout}");
+        assert!(stdout.contains("\"physical_time_fs\":"), "{stdout}");
+        assert!(stdout.contains("\"completed\":false"), "{stdout}");
+        if steps == 0 {
+            assert!(stdout.contains("\"physical_time_fs\":0"), "{stdout}");
+        }
+    }
+}
+
+#[test]
+fn physical_time_distinguishes_md_from_monte_carlo() {
+    for (path, expected_time) in [
+        (fixture(), "2"),
+        (format!("{}/tests/data/mc-helium/nvt.toml", env!("CARGO_MANIFEST_DIR")), "null"),
+    ] {
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--steps", "2", "--output-format", "json", &path])
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{:?}", result);
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1);
+        assert!(stdout.contains("\"completed_steps\":2"), "{stdout}");
+        assert!(stdout.contains(&format!("\"physical_time_fs\":{expected_time},")), "{stdout}");
+        assert!(stdout.contains("\"cascade_report\":null"), "{stdout}");
+    }
+}
+
+#[test]
 fn validate_emits_one_json_status_object() {
     let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .args(["--validate", "--output-format", "json", &fixture()])

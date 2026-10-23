@@ -23,11 +23,13 @@ use super::Integrator;
 /// The timestep is adjusted each step based on the maximum particle
 /// displacement criterion:
 ///
-/// $$ \Delta t = \min\!\left(\Delta t_{\max},\;
-///    \frac{d_{\max}}{v_{\max}}\right) $$
+/// Choose the largest step below `dt_max` satisfying
+/// `v_max * dt + a_max * dt² / 2 <= max_displacement`, then limit its growth
+/// relative to the previous step. This bounds the Verlet position update
+/// even for particles initially at rest.
 ///
-/// where $d_{\max}$ is the maximum allowed displacement per step and
-/// $v_{\max}$ is the current maximum particle speed.
+/// If satisfying the bound requires a step below `dt_min`, integration fails
+/// with a diagnostic instead of silently violating the displacement limit.
 ///
 /// # Example
 ///
@@ -63,10 +65,13 @@ impl AdaptiveTimestep {
     /// * `max_displacement` - Maximum allowed particle displacement per step (Angstroms).
     ///   Typical value: 0.01-0.05 Å for radiation cascades.
     pub fn new(dt_max: f64, dt_min: f64, max_displacement: f64) -> AdaptiveTimestep {
-        assert!(dt_max > 0.0, "dt_max must be positive");
-        assert!(dt_min > 0.0, "dt_min must be positive");
+        assert!(dt_max.is_finite() && dt_max > 0.0, "dt_max must be finite and positive");
+        assert!(dt_min.is_finite() && dt_min > 0.0, "dt_min must be finite and positive");
         assert!(dt_min <= dt_max, "dt_min must be <= dt_max");
-        assert!(max_displacement > 0.0, "max_displacement must be positive");
+        assert!(
+            max_displacement.is_finite() && max_displacement > 0.0,
+            "max_displacement must be finite and positive"
+        );
         AdaptiveTimestep {
             dt_max,
             dt_min,
@@ -83,7 +88,7 @@ impl AdaptiveTimestep {
     /// After the timestep is reduced, it grows back by this factor each
     /// step until it reaches `dt_max`.
     pub fn set_growth_factor(&mut self, factor: f64) {
-        assert!(factor > 1.0, "Growth factor must be > 1.0");
+        assert!(factor.is_finite() && factor > 1.0, "Growth factor must be finite and > 1.0");
         self.growth_factor = factor;
     }
 
@@ -99,32 +104,26 @@ impl AdaptiveTimestep {
             v_max_sq = v_max_sq.max(velocity.norm2());
         }
 
-        if v_max_sq < 1e-30 {
-            return self.dt_max;
-        }
-
         let v_max = v_max_sq.sqrt();
-        let dt_velocity = self.max_displacement / v_max;
-
-        // Also limit based on maximum acceleration to prevent force spikes
-        // from causing issues
-        let mut a_max_sq = 0.0_f64;
-        for accel in &self.accelerations {
-            a_max_sq = a_max_sq.max(accel.norm2());
-        }
-
-        let dt_accel = if a_max_sq > 1e-30 {
-            // dt such that 0.5*a*dt² = max_displacement
-            (2.0 * self.max_displacement / a_max_sq.sqrt()).sqrt()
+        let a_max = self.accelerations.iter().map(|a| a.norm()).fold(0.0_f64, f64::max);
+        // Solve v*dt + a*dt²/2 <= d. This form avoids cancellation when a is small.
+        let denominator = v_max + (v_max * v_max + 2.0 * a_max * self.max_displacement).sqrt();
+        let desired = if denominator > 0.0 {
+            (2.0 * self.max_displacement / denominator).min(self.dt_max)
         } else {
             self.dt_max
         };
-
-        dt_velocity.min(dt_accel).clamp(self.dt_min, self.dt_max)
+        assert!(desired >= self.dt_min,
+            "adaptive timestep displacement limit requires dt={} fs below dt_min={} fs; reduce dt_min",
+            desired, self.dt_min);
+        desired
     }
 }
 
 impl Integrator for AdaptiveTimestep {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.current_dt)
+    }
     fn setup(&mut self, system: &System) {
         // Compute the initial accelerations so the first half-kick does not
         // use zero forces
@@ -185,6 +184,19 @@ mod tests {
     use gumol_core::{Molecule, Particle, System, UnitCell};
 
     #[test]
+    fn displacement_limit_includes_acceleration_at_rest() {
+        let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
+        let mut system = System::new();
+        system.add_molecule(Molecule::new(Particle::new("Ar")));
+        integrator.accelerations = vec![Vector3D::new(100.0, 0.0, 0.0)];
+        let dt = integrator.compute_dt(&system);
+        assert!(0.5 * 100.0 * dt * dt <= 0.03 * (1.0 + 1e-12));
+        system.particles_mut().velocity[0] = Vector3D::new(1.0, 0.0, 0.0);
+        let dt = integrator.compute_dt(&system);
+        assert!(dt + 0.5 * 100.0 * dt * dt <= 0.03 * (1.0 + 1e-12));
+    }
+
+    #[test]
     fn adaptive_timestep_basic() {
         let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
         assert_eq!(integrator.current_dt(), 1.0);
@@ -204,7 +216,7 @@ mod tests {
 
     #[test]
     fn adaptive_timestep_reduces_for_fast_particles() {
-        let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
+        let mut integrator = AdaptiveTimestep::new(1.0, 0.00001, 0.03);
 
         let mut system = System::with_cell(UnitCell::cubic(50.0));
         let mut p1 = Particle::new("Ar");
@@ -226,7 +238,7 @@ mod tests {
 
     #[test]
     fn adaptive_timestep_recovers() {
-        let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
+        let mut integrator = AdaptiveTimestep::new(1.0, 0.00001, 0.03);
 
         let mut system = System::with_cell(UnitCell::cubic(50.0));
         let mut p1 = Particle::new("Ar");
@@ -249,6 +261,18 @@ mod tests {
 
         // Should have recovered toward dt_max
         assert!(integrator.current_dt() > dt_small * 2.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "below dt_min")]
+    fn displacement_bound_is_not_silently_clamped_to_dt_min() {
+        let mut system = System::with_cell(UnitCell::cubic(50.0));
+        let mut particle = Particle::new("Ar");
+        particle.velocity = Vector3D::new(100.0, 0.0, 0.0);
+        system.add_molecule(Molecule::new(particle));
+        let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
+        integrator.setup(&system);
+        integrator.integrate(&mut system);
     }
 
     #[test]

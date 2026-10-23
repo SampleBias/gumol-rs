@@ -19,6 +19,23 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 
 ---
 
+## Approved phases 1–3 implementation
+
+- Correctness: combined velocity/acceleration timestep bound; stepwise cascade
+  budgets and independent output cadence; actual steps/time and partial reports;
+  validation without output/log side effects; photon transmission and bounded
+  charged energy deposition; reciprocal-cell transpose and CSVR noise fixes.
+- Validation: trajectory-wide energy convergence, PME grid convergence and
+  energy derivatives, multi-seed thermostat distribution checks in CI, and
+  serial CPU/runtime/memory/output benchmarks. See [validation](../doc/VALIDATION.md)
+  and [measurements](BENCHMARKS.md).
+- CPU performance: sparse finite-cutoff MC energy storage/local trial queries;
+  cell searches for tilted and thin boxes; reusable PME mesh/FFT/stencil/influence
+  storage with shared reciprocal energy/force/virial evaluation.
+
+These changes do not extend GPU force-field coverage, add checkpoints or new
+ensembles, or supply calibrated radiation transport tables.
+
 ## Open work (prioritized)
 
 ### Tier A — High impact
@@ -33,19 +50,18 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 |---|------|----------|---------------|
 | C3 | Relativistic Bethe-Bloch | `track.rs` | Full relativistic or PSTAR tables for GeV ions |
 | C4 | Spatial radical kinetics | `radicals.rs` | Compartment or reaction-diffusion PDE beyond well-mixed pool |
-| C5 | Cascade phase thresholds | `cascade.rs` | Expose KE/thermal cutoffs in TOML; document sensitivity |
+| C5 | Cascade phase thresholds | `cascade.rs` | Calibrate the exposed KE/thermal cutoffs and document sensitivity |
 
 ### Tier D — Tech debt
 
 | # | Item | Notes |
 |---|------|-------|
-| D2 | `EnergyCache` MC cell-list path | `move_molecule_cost` now allocates $O(m \cdot N)$, still evaluates $O(m \cdot N)$ pairs without NL |
 | D3 | `prefer_fp32` | Documented as reserved in `gumol-gpu`; implement mixed precision or remove |
 
 ### Wolf / Ewald optional follow-ups
 
 - Reuse `System` neighbor list for Wolf when NL cutoff ≥ Wolf cutoff (`gumol-core/src/energy/global/wolf.rs`)
-- MC `move_molecule_cost` cell-list path (still O(N²))
+- Incremental reciprocal electrostatics for MC (the sparse pair cache only accelerates finite-cutoff pair terms)
 - Ewald orthorhombic k-vector fast path (`ewald.rs:128`)
 - Tighten Wolf NaCl brute-force tolerance with larger cutoff
 

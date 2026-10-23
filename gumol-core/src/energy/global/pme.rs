@@ -49,7 +49,7 @@
 //! atomic virial.
 
 use std::f64::consts::PI;
-use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::sync::{Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use rustfft::num_complex::Complex as FftComplex;
 use rustfft::{Fft, FftPlanner};
@@ -80,44 +80,31 @@ type C64 = FftComplex<f64>;
 /// `M_k(x) = x/(k-1) · M_{k-1}(x) + (k-x)/(k-1) · M_{k-1}(x-1)`,
 /// with `M_k'(x) = M_{k-1}(x) - M_{k-1}(x-1)`.
 fn bspline(frac: f64, order: usize) -> (Vec<f64>, Vec<f64>) {
-    debug_assert!(order >= 2);
-    // `values[t]` holds `M_k(frac + t)` for the current order `k`.
     let mut values = vec![0.0; order];
-    // Order 1: M_1(frac + t) is 1 only for t = 0, since frac ∈ [0, 1).
-    values[0] = 1.0;
-
-    // Build up to order - 1 so that we can form the derivative from the
-    // (order - 1)-degree splines.
-    for k in 2..order {
-        let inv = 1.0 / f64::from((k - 1) as u32);
-        let mut next = vec![0.0; order];
-        for t in 0..order {
-            let xt = frac + t as f64;
-            let left = if t > 0 { values[t - 1] } else { 0.0 };
-            next[t] = xt * inv * values[t] + (k as f64 - xt) * inv * left;
-        }
-        values = next;
-    }
-
-    // Derivative of the order-`order` spline from the (order-1) splines.
     let mut derivatives = vec![0.0; order];
-    for t in 0..order {
-        let left = if t > 0 { values[t - 1] } else { 0.0 };
-        derivatives[t] = values[t] - left;
-    }
-
-    // One more recursion step to reach the requested order.
-    let k = order;
-    let inv = 1.0 / f64::from((k - 1) as u32);
-    let mut next = vec![0.0; order];
-    for t in 0..order {
-        let xt = frac + t as f64;
-        let left = if t > 0 { values[t - 1] } else { 0.0 };
-        next[t] = xt * inv * values[t] + (k as f64 - xt) * inv * left;
-    }
-    values = next;
-
+    bspline_into(frac, &mut values, &mut derivatives);
     (values, derivatives)
+}
+
+fn bspline_into(frac: f64, values: &mut [f64], derivatives: &mut [f64]) {
+    let order = values.len();
+    values.fill(0.0);
+    values[0] = 1.0;
+    for k in 2..order {
+        for t in (0..order).rev() {
+            let x = frac + t as f64;
+            let left = if t > 0 { values[t - 1] } else { 0.0 };
+            values[t] = (x * values[t] + (k as f64 - x) * left) / (k - 1) as f64;
+        }
+    }
+    for t in 0..order {
+        derivatives[t] = values[t] - if t > 0 { values[t - 1] } else { 0.0 };
+    }
+    for t in (0..order).rev() {
+        let x = frac + t as f64;
+        let left = if t > 0 { values[t - 1] } else { 0.0 };
+        values[t] = (x * values[t] + (order as f64 - x) * left) / (order - 1) as f64;
+    }
 }
 
 /// Compute the per-dimension B-spline modulus array `|b(m)|²` for a grid of
@@ -210,6 +197,8 @@ impl Plans {
 /// `(i0 * K1 + i1) * K2 + i2`.
 struct Grid {
     data: Vec<C64>,
+    line: Vec<C64>,
+    scratch: Vec<C64>,
     dims: [usize; 3],
 }
 
@@ -218,6 +207,8 @@ impl Grid {
         Grid {
             data: vec![C64::new(0.0, 0.0); dims[0] * dims[1] * dims[2]],
             dims,
+            line: Vec::new(),
+            scratch: Vec::new(),
         }
     }
 
@@ -240,22 +231,24 @@ impl Grid {
 
         // Axis 2 is contiguous: process each row of length k2 directly.
         let fft2 = fft(2);
-        let mut scratch = vec![C64::new(0.0, 0.0); fft2.get_inplace_scratch_len()];
+        let scratch_size = (0..3).map(|axis| fft(axis).get_inplace_scratch_len()).max().unwrap();
+        self.scratch.resize(scratch_size, C64::new(0.0, 0.0));
+        let scratch = &mut self.scratch;
         for row in self.data.chunks_exact_mut(k2) {
-            fft2.process_with_scratch(row, &mut scratch);
+            fft2.process_with_scratch(row, scratch);
         }
 
         // Axis 1 has stride k2.
         let fft1 = fft(1);
-        let mut line = vec![C64::new(0.0, 0.0); k1];
-        let mut scratch = vec![C64::new(0.0, 0.0); fft1.get_inplace_scratch_len()];
+        self.line.resize(k1, C64::new(0.0, 0.0));
+        let line = &mut self.line;
         for i0 in 0..k0 {
             for i2 in 0..k2 {
                 let base = i0 * k1 * k2 + i2;
                 for j in 0..k1 {
                     line[j] = self.data[base + j * k2];
                 }
-                fft1.process_with_scratch(&mut line, &mut scratch);
+                fft1.process_with_scratch(line, scratch);
                 for j in 0..k1 {
                     self.data[base + j * k2] = line[j];
                 }
@@ -265,16 +258,69 @@ impl Grid {
         // Axis 0 has stride k1 * k2.
         let fft0 = fft(0);
         let stride = k1 * k2;
-        let mut line = vec![C64::new(0.0, 0.0); k0];
-        let mut scratch = vec![C64::new(0.0, 0.0); fft0.get_inplace_scratch_len()];
+        self.line.resize(k0, C64::new(0.0, 0.0));
+        let line = &mut self.line;
         for offset in 0..stride {
             for j in 0..k0 {
                 line[j] = self.data[offset + j * stride];
             }
-            fft0.process_with_scratch(&mut line, &mut scratch);
+            fft0.process_with_scratch(line, scratch);
             for j in 0..k0 {
                 self.data[offset + j * stride] = line[j];
             }
+        }
+    }
+}
+
+struct AtomSpline {
+    base: [isize; 3],
+    weights: [Vec<f64>; 3],
+    derivatives: [Vec<f64>; 3],
+}
+impl AtomSpline {
+    fn new(order: usize) -> Self {
+        Self {
+            base: [0; 3],
+            weights: std::array::from_fn(|_| vec![0.0; order]),
+            derivatives: std::array::from_fn(|_| vec![0.0; order]),
+        }
+    }
+    fn update(&mut self, fractional: Vector3D, grid: [usize; 3]) {
+        for axis in 0..3 {
+            let scaled = fractional[axis] * grid[axis] as f64;
+            self.base[axis] = scaled.floor() as isize;
+            bspline_into(
+                scaled - scaled.floor(),
+                &mut self.weights[axis],
+                &mut self.derivatives[axis],
+            );
+        }
+    }
+}
+
+struct MeshWorkspace {
+    cell: Option<UnitCell>,
+    positions: Vec<Vector3D>,
+    charges: Vec<f64>,
+    grid: Grid,
+    stencils: Vec<AtomSpline>,
+    forces: Vec<Vector3D>,
+    force_valid: bool,
+    energy: f64,
+    virial: Matrix3,
+}
+impl MeshWorkspace {
+    fn new() -> Self {
+        Self {
+            cell: None,
+            positions: Vec::new(),
+            charges: Vec::new(),
+            grid: Grid::zeros([0; 3]),
+            stencils: Vec::new(),
+            forces: Vec::new(),
+            force_valid: false,
+            energy: 0.0,
+            virial: Matrix3::zero(),
         }
     }
 }
@@ -330,6 +376,11 @@ pub struct Pme {
     plans: Option<Plans>,
     /// Guard for cache invalidation of grid-dependent quantities.
     previous_cell: Option<UnitCell>,
+    /// Influence coefficients depend only on cell and solver parameters.
+    influences: Vec<(f64, Vector3D, f64)>,
+    /// Cloned solvers can share scratch safely: keys include exact coordinates,
+    /// charges, cell and grid dimensions, not just the simulation step number.
+    workspace: Arc<Mutex<MeshWorkspace>>,
 }
 
 impl Pme {
@@ -368,6 +419,8 @@ impl Pme {
             moduli: [Vec::new(), Vec::new(), Vec::new()],
             plans: None,
             previous_cell: None,
+            influences: Vec::new(),
+            workspace: Arc::new(Mutex::new(MeshWorkspace::new())),
         }
     }
 
@@ -429,75 +482,21 @@ impl Pme {
             );
         }
 
-        self.previous_cell = Some(*cell);
-    }
-
-    /// Spread the point charges onto the reciprocal grid using B-splines.
-    fn spread_charges(&self, cell: &UnitCell, positions: &[Vector3D], charges: &[f64]) -> Grid {
-        let [k0, k1, k2] = self.grid;
-        let mut grid = Grid::zeros(self.grid);
-
-        for (position, &charge) in positions.iter().zip(charges.iter()) {
-            if charge == 0.0 {
-                continue;
-            }
-
-            let fractional = cell.fractional(position);
-            let (base, weights) = self.atom_bsplines(fractional);
-            let (w0, w1, w2) = (&weights[0], &weights[1], &weights[2]);
-            let (b0, b1, b2) = (base[0], base[1], base[2]);
-
-            for t0 in 0..self.order {
-                let g0 = wrap(b0 - t0 as isize, k0);
-                let cw0 = charge * w0[t0];
-                for t1 in 0..self.order {
-                    let g1 = wrap(b1 - t1 as isize, k1);
-                    let cw01 = cw0 * w1[t1];
-                    for t2 in 0..self.order {
-                        let g2 = wrap(b2 - t2 as isize, k2);
-                        let idx = grid.index(g0, g1, g2);
-                        grid.data[idx].re += cw01 * w2[t2];
-                    }
+        self.influences.clear();
+        for i0 in 0..grid[0] {
+            for i1 in 0..grid[1] {
+                for i2 in 0..grid[2] {
+                    let influence = self.influence(cell, [i0, i1, i2]).map_or(
+                        (0.0, Vector3D::zero(), 0.0),
+                        |(k, k2, prefactor)| {
+                            (prefactor, k, -2.0 * (1.0 / k2 + 0.25 / self.alpha().powi(2)))
+                        },
+                    );
+                    self.influences.push(influence);
                 }
             }
         }
-
-        grid
-    }
-
-    /// Compute the integer base grid index and B-spline weights for an atom at
-    /// the given `fractional` coordinate.
-    fn atom_bsplines(&self, fractional: Vector3D) -> ([isize; 3], [Vec<f64>; 3]) {
-        let mut base = [0isize; 3];
-        let mut weights: [Vec<f64>; 3] = [Vec::new(), Vec::new(), Vec::new()];
-        for dim in 0..3 {
-            let scaled = fractional[dim] * self.grid[dim] as f64;
-            let floor = f64::floor(scaled);
-            base[dim] = floor as isize;
-            let (values, _) = bspline(scaled - floor, self.order);
-            weights[dim] = values;
-        }
-        (base, weights)
-    }
-
-    /// Compute the base grid index, B-spline weights and their derivatives for
-    /// an atom at the given `fractional` coordinate.
-    fn atom_bsplines_with_derivatives(
-        &self,
-        fractional: Vector3D,
-    ) -> ([isize; 3], [Vec<f64>; 3], [Vec<f64>; 3]) {
-        let mut base = [0isize; 3];
-        let mut weights: [Vec<f64>; 3] = [Vec::new(), Vec::new(), Vec::new()];
-        let mut derivatives: [Vec<f64>; 3] = [Vec::new(), Vec::new(), Vec::new()];
-        for dim in 0..3 {
-            let scaled = fractional[dim] * self.grid[dim] as f64;
-            let floor = f64::floor(scaled);
-            base[dim] = floor as isize;
-            let (values, deriv) = bspline(scaled - floor, self.order);
-            weights[dim] = values;
-            derivatives[dim] = deriv;
-        }
-        (base, weights, derivatives)
+        self.previous_cell = Some(*cell);
     }
 
     /// The signed reciprocal-lattice index and combined influence prefactor for
@@ -534,138 +533,144 @@ impl Pme {
         Some((k_vector, k2, prefactor))
     }
 
-    /// Reciprocal-space energy for an explicit set of positions and charges.
+    /// Prepare the mesh once for a configuration, deriving energy and virial
+    /// from the same FFT. Forces lazily perform the inverse FFT and gather.
+    fn mesh(
+        &self,
+        cell: &UnitCell,
+        positions: &[Vector3D],
+        charges: &[f64],
+        forces: bool,
+    ) -> MutexGuard<'_, MeshWorkspace> {
+        let mut guard = self.workspace.lock().expect("PME workspace lock poisoned");
+        let ws = &mut *guard;
+        let [k0, k1, k2] = self.grid;
+        let plans = self.plans.as_ref().expect("PME must be prepared before use");
+        if ws.cell.as_ref() != Some(cell)
+            || ws.positions != positions
+            || ws.charges != charges
+            || ws.grid.dims != self.grid
+        {
+            if ws.grid.dims != self.grid {
+                ws.grid = Grid::zeros(self.grid);
+            }
+            ws.grid.data.fill(C64::new(0.0, 0.0));
+            ws.stencils.resize_with(positions.len(), || AtomSpline::new(self.order));
+            for (atom, (&position, &charge)) in positions.iter().zip(charges).enumerate() {
+                if charge == 0.0 {
+                    continue;
+                }
+                let stencil = &mut ws.stencils[atom];
+                stencil.update(cell.fractional(&position), self.grid);
+                let [b0, b1, b2] = stencil.base;
+                for t0 in 0..self.order {
+                    for t1 in 0..self.order {
+                        for t2 in 0..self.order {
+                            let idx = ws.grid.index(
+                                wrap(b0 - t0 as isize, k0),
+                                wrap(b1 - t1 as isize, k1),
+                                wrap(b2 - t2 as isize, k2),
+                            );
+                            ws.grid.data[idx].re += charge
+                                * stencil.weights[0][t0]
+                                * stencil.weights[1][t1]
+                                * stencil.weights[2][t2];
+                        }
+                    }
+                }
+            }
+            ws.grid.transform(plans, false);
+            ws.energy = 0.0;
+            ws.virial = Matrix3::zero();
+            for (value, &(prefactor, k, factor)) in ws.grid.data.iter_mut().zip(&self.influences) {
+                let weight = prefactor * value.norm_sqr();
+                ws.energy += weight;
+                ws.virial += weight * (Matrix3::one() + factor * k.tensorial(&k));
+                *value *= prefactor;
+            }
+            ws.cell = Some(*cell);
+            ws.positions.clear();
+            ws.positions.extend_from_slice(positions);
+            ws.charges.clear();
+            ws.charges.extend_from_slice(charges);
+            ws.force_valid = false;
+        }
+        if forces && !ws.force_valid {
+            ws.grid.transform(plans, true);
+            ws.forces.resize(positions.len(), Vector3D::zero());
+            ws.forces.fill(Vector3D::zero());
+            let inverse = cell.matrix().inverse().transposed();
+            for (atom, &charge) in charges.iter().enumerate() {
+                if charge == 0.0 {
+                    continue;
+                }
+                let stencil = &ws.stencils[atom];
+                let [b0, b1, b2] = stencil.base;
+                let w = &stencil.weights;
+                let d = &stencil.derivatives;
+                let mut derivative = Vector3D::zero();
+                for t0 in 0..self.order {
+                    for t1 in 0..self.order {
+                        for t2 in 0..self.order {
+                            let idx = ws.grid.index(
+                                wrap(b0 - t0 as isize, k0),
+                                wrap(b1 - t1 as isize, k1),
+                                wrap(b2 - t2 as isize, k2),
+                            );
+                            let potential = ws.grid.data[idx].re;
+                            derivative[0] += d[0][t0] * w[1][t1] * w[2][t2] * potential;
+                            derivative[1] += w[0][t0] * d[1][t1] * w[2][t2] * potential;
+                            derivative[2] += w[0][t0] * w[1][t1] * d[2][t2] * potential;
+                        }
+                    }
+                }
+                for axis in 0..3 {
+                    derivative[axis] *= self.grid[axis] as f64;
+                }
+                ws.forces[atom] = -2.0 * charge * (inverse * derivative);
+            }
+            ws.force_valid = true;
+        }
+        guard
+    }
+
     fn reciprocal_energy_positions(
         &self,
         cell: &UnitCell,
         positions: &[Vector3D],
         charges: &[f64],
     ) -> f64 {
-        let plans = self.plans.as_ref().expect("PME must be prepared before use");
-        let mut grid = self.spread_charges(cell, positions, charges);
-        grid.transform(plans, false);
-
-        let [k0, k1, k2] = self.grid;
-        let mut energy = 0.0;
-        for i0 in 0..k0 {
-            for i1 in 0..k1 {
-                for i2 in 0..k2 {
-                    if let Some((_, _, prefactor)) = self.influence(cell, [i0, i1, i2]) {
-                        let idx = grid.index(i0, i1, i2);
-                        energy += prefactor * grid.data[idx].norm_sqr();
-                    }
-                }
-            }
-        }
-        energy
+        self.mesh(cell, positions, charges, false).energy
     }
 
-    /// Reciprocal-space energy for the current configuration.
     fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
-        let positions = configuration.particles().position;
-        let charges = configuration.particles().charge;
-        self.reciprocal_energy_positions(&configuration.cell, positions, charges)
+        self.reciprocal_energy_positions(
+            &configuration.cell,
+            configuration.particles().position,
+            configuration.particles().charge,
+        )
     }
 
-    /// Add the reciprocal-space forces for the current configuration.
     fn reciprocal_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
-        let plans = self.plans.as_ref().expect("PME must be prepared before use");
-        let cell = &configuration.cell;
-        let positions = configuration.particles().position;
-        let charges = configuration.particles().charge;
-
-        let mut grid = self.spread_charges(cell, positions, charges);
-        grid.transform(plans, false);
-
-        // Convolve with the influence function in reciprocal space.
-        let [k0, k1, k2] = self.grid;
-        for i0 in 0..k0 {
-            for i1 in 0..k1 {
-                for i2 in 0..k2 {
-                    let idx = grid.index(i0, i1, i2);
-                    match self.influence(cell, [i0, i1, i2]) {
-                        Some((_, _, prefactor)) => {
-                            grid.data[idx] *= prefactor;
-                        }
-                        None => grid.data[idx] = C64::new(0.0, 0.0),
-                    }
-                }
-            }
-        }
-
-        // Inverse transform gives the reciprocal potential on the grid.
-        grid.transform(plans, true);
-
-        // Gather forces by differentiating the B-spline assignment.
-        let inv_transposed = cell.matrix().inverse().transposed();
-        for (atom, (&position, &charge)) in positions.iter().zip(charges.iter()).enumerate() {
-            if charge == 0.0 {
-                continue;
-            }
-
-            let fractional = cell.fractional(&position);
-            let (base, weights, derivatives) = self.atom_bsplines_with_derivatives(fractional);
-            let (w0, w1, w2) = (&weights[0], &weights[1], &weights[2]);
-            let (d0, d1, d2) = (&derivatives[0], &derivatives[1], &derivatives[2]);
-            let (b0, b1, b2) = (base[0], base[1], base[2]);
-
-            let mut derivative = Vector3D::zero();
-            for t0 in 0..self.order {
-                let g0 = wrap(b0 - t0 as isize, k0);
-                for t1 in 0..self.order {
-                    let g1 = wrap(b1 - t1 as isize, k1);
-                    for t2 in 0..self.order {
-                        let g2 = wrap(b2 - t2 as isize, k2);
-                        let idx = grid.index(g0, g1, g2);
-                        let potential = grid.data[idx].re;
-                        derivative[0] += d0[t0] * w1[t1] * w2[t2] * potential;
-                        derivative[1] += w0[t0] * d1[t1] * w2[t2] * potential;
-                        derivative[2] += w0[t0] * w1[t1] * d2[t2] * potential;
-                    }
-                }
-            }
-
-            // Scale each fractional-derivative by the grid dimension, then map
-            // from fractional to Cartesian gradient via the inverse cell.
-            let scaled = Vector3D::new(
-                derivative[0] * self.grid[0] as f64,
-                derivative[1] * self.grid[1] as f64,
-                derivative[2] * self.grid[2] as f64,
-            );
-            // energy derivative w.r.t. Q(l) contributes a factor of 2.
-            forces[atom] += -2.0 * charge * (inv_transposed * scaled);
+        let mesh = self.mesh(
+            &configuration.cell,
+            configuration.particles().position,
+            configuration.particles().charge,
+            true,
+        );
+        for (force, reciprocal) in forces.iter_mut().zip(&mesh.forces) {
+            *force += reciprocal;
         }
     }
 
-    /// Reciprocal-space contribution to the atomic virial.
     fn reciprocal_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
-        let plans = self.plans.as_ref().expect("PME must be prepared before use");
-        let cell = &configuration.cell;
-        let positions = configuration.particles().position;
-        let charges = configuration.particles().charge;
-
-        let mut grid = self.spread_charges(cell, positions, charges);
-        grid.transform(plans, false);
-
-        let alpha = self.alpha();
-        let alpha_sq_inv_fourth = 0.25 / (alpha * alpha);
-
-        let [k0, k1, k2] = self.grid;
-        let mut virial = Matrix3::zero();
-        for i0 in 0..k0 {
-            for i1 in 0..k1 {
-                for i2 in 0..k2 {
-                    if let Some((k_vector, k2v, prefactor)) = self.influence(cell, [i0, i1, i2]) {
-                        let idx = grid.index(i0, i1, i2);
-                        let weight = prefactor * grid.data[idx].norm_sqr();
-                        let factor = -2.0 * (1.0 / k2v + alpha_sq_inv_fourth);
-                        let tensor = Matrix3::one() + factor * k_vector.tensorial(&k_vector);
-                        virial += weight * tensor;
-                    }
-                }
-            }
-        }
-        virial
+        self.mesh(
+            &configuration.cell,
+            configuration.particles().position,
+            configuration.particles().charge,
+            false,
+        )
+        .virial
     }
 }
 
@@ -774,8 +779,8 @@ impl GlobalCache for SharedPme {
     }
 
     fn update(&self) {
-        // Nothing is cached across accepted moves: `reciprocal_energy`
-        // recomputes the grid from the configuration on every call.
+        // Exact configuration keys distinguish accepted and rejected trials;
+        // the next evaluation can reuse the accepted trial mesh directly.
     }
 }
 
@@ -850,6 +855,39 @@ mod tests {
         let e_ewald = ewald.energy(&system);
         let e_pme = pme.energy(&system);
         assert_relative_eq!(e_ewald, e_pme, max_relative = 1e-4);
+    }
+
+    #[test]
+    fn mesh_cache_tracks_mutations_and_shared_clones() {
+        let mut system = charged_cluster();
+        let cached = SharedPme::new(Pme::new(9.0, 0.7, 6, None));
+        let clone = cached.clone();
+        for change in 0..4 {
+            let _ = cached.energy(&system);
+            match change {
+                0 => system.particles_mut().position[0][0] += 0.2,
+                1 => {
+                    system.particles_mut().charge[0] += 0.2;
+                    system.particles_mut().charge[1] -= 0.2;
+                }
+                2 => system.cell.scale_mut(1.01 * Matrix3::one()),
+                _ => system.particles_mut().position[1][1] -= 0.3,
+            }
+            let fresh = SharedPme::new(Pme::new(9.0, 0.7, 6, None));
+            let mut actual = vec![Vector3D::zero(); system.size()];
+            let mut expected = actual.clone();
+            clone.forces(&system, &mut actual);
+            fresh.forces(&system, &mut expected);
+            for (a, b) in actual.iter().zip(&expected) {
+                assert_relative_eq!(a, b, epsilon = 1e-12);
+            }
+            assert_relative_eq!(cached.energy(&system), fresh.energy(&system), epsilon = 1e-12);
+            assert_relative_eq!(
+                cached.atomic_virial(&system),
+                fresh.atomic_virial(&system),
+                epsilon = 1e-12
+            );
+        }
     }
 
     #[test]

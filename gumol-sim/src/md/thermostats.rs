@@ -196,10 +196,11 @@ impl CSVRThermostat {
     /// of n squared gaussian noises.
     fn sum_noises(&mut self, n: usize) -> (f64, f64) {
         if n == 0 {
-            return (0.0, 0.0);
+            return (self.normal.sample(&mut self.rng), 0.0);
         } else if n == 1 {
             let rr = self.normal.sample(&mut self.rng);
-            return (rr, rr * rr);
+            let independent = self.normal.sample(&mut self.rng);
+            return (rr, independent * independent);
         }
 
         let rr = self.normal.sample(&mut self.rng);
@@ -208,7 +209,8 @@ impl CSVRThermostat {
             return (rr, 2.0 * gamma.sample(&mut self.rng));
         } else {
             let gamma = self.gamma_with_shape((n - 1) / 2);
-            let wiener = 2.0 * gamma.sample(&mut self.rng) + rr * rr;
+            let independent = self.normal.sample(&mut self.rng);
+            let wiener = 2.0 * gamma.sample(&mut self.rng) + independent * independent;
             return (rr, wiener);
         }
     }
@@ -230,7 +232,12 @@ impl Thermostat for CSVRThermostat {
 
         let scale =
             exp_1 + exp_2 * (gauss * gauss + wiener) + 2.0 * gauss * f64::sqrt(exp_1 * exp_2);
-        let alpha = f64::sqrt(scale);
+        let sign = if exp_2 > 0.0 && gauss + (exp_1 / exp_2).sqrt() < 0.0 {
+            -1.0
+        } else {
+            1.0
+        };
+        let alpha = sign * f64::sqrt(scale.max(0.0));
         for velocity in system.particles_mut().velocity {
             *velocity *= alpha;
         }

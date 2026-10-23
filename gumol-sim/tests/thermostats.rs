@@ -76,40 +76,36 @@ fn berendsen_thermostat() {
 }
 
 #[test]
-fn csvr_thermostat() {
-    let mut system = testing_system();
-    let temperature = system.temperature();
-    assert_ulps_eq!(temperature, 300.0, epsilon = 1e-9);
-
-    let mut thermostat = CSVRThermostat::new(250.0, 10.0);
-    let mut integrator = VelocityVerlet::new(1.0);
-    integrator.setup(&system);
-    thermostat.setup(&system);
-
-    // equilibrate
-    for _ in 0..100 {
-        integrator.integrate(&mut system);
-        thermostat.apply(&mut system);
+fn csvr_canonical_distribution_across_seeds_and_degrees_of_freedom() {
+    use rand::SeedableRng;
+    for natoms in [2, 3, 10] {
+        for seed in [17, 42, 1234] {
+            let mut system = System::new();
+            for _ in 0..natoms {
+                let mut p = Particle::new("He");
+                p.velocity = Vector3D::new(0.01, 0.02, -0.01);
+                system.add_molecule(Molecule::new(p));
+            }
+            let rng = Box::new(rand_xorshift::XorShiftRng::seed_from_u64(seed));
+            let mut thermostat = CSVRThermostat::from_rng(250.0, 1.0, rng);
+            for _ in 0..1000 {
+                thermostat.apply(&mut system);
+            }
+            let mut sum = 0.0;
+            let mut sum2 = 0.0;
+            let samples = 50000;
+            for _ in 0..samples {
+                thermostat.apply(&mut system);
+                let scaled = system.kinetic_energy() / (K_BOLTZMANN * 250.0);
+                sum += scaled;
+                sum2 += scaled * scaled;
+            }
+            let mean = sum / samples as f64;
+            let variance = sum2 / samples as f64 - mean * mean;
+            let expected = system.degrees_of_freedom() as f64 / 2.0;
+            // Fixed seeds and tolerances exceeding sampling error including correlation.
+            assert_relative_eq!(mean, expected, max_relative = 0.025);
+            assert_relative_eq!(variance, expected, max_relative = 0.06);
+        }
     }
-
-    // accumulate
-    let mut kinetic = Vec::new();
-    for _ in 0..100 {
-        integrator.integrate(&mut system);
-        thermostat.apply(&mut system);
-        kinetic.push(system.kinetic_energy());
-    }
-
-    let temperature = 250.0;
-    let dof = system.degrees_of_freedom() as f64;
-    let mean = kinetic.iter().sum::<f64>() / kinetic.len() as f64;
-    let expected = dof * K_BOLTZMANN * temperature / 2.0;
-    assert_relative_eq!(mean, expected, epsilon = 1e-3);
-
-    let variance =
-        kinetic.iter().map(|t| (mean - t) * (mean - t)).sum::<f64>() / kinetic.len() as f64;
-
-    // expected variance
-    let expected = dof * (K_BOLTZMANN * temperature) * (K_BOLTZMANN * temperature) / 2.0;
-    assert_relative_eq!(variance, expected, epsilon = 1e-3);
 }

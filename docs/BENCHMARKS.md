@@ -148,6 +148,119 @@ code's price/performance. Cloud CPU speed and PCIe overhead matter too.
 
 No GPU speedup or cloud cost saving is claimed until the pilot is executed.
 
+## CPU phases 1–3 measurement protocol
+
+`examples/cpu_baseline.rs` measures finite-cutoff MC initialization and trial
+moves at two interaction cutoffs, repeated neighbor construction in tilted/thin boxes, and PME force-only
+or force/energy/virial evaluation. `scripts/cpu-baseline.py` runs prebuilt
+binaries serially, alternates before/after order, fixes Rayon threads, checks
+matching checksums/energies/physical time/defect counts, and reports medians and
+ranges over at least three repeats. Its small C helper uses Linux `wait4` to
+measure each child process's peak RSS without inheriting Python's memory peak.
+Building the helper and Rust binaries is outside the measured intervals.
+
+To reproduce against the pre-change source, build in separate target directories:
+
+```bash
+GUMOL_BASELINE_ROOT=$(mktemp -d /tmp/gumol-baseline.XXXXXX)
+git archive c063c0330a72f120607147b7e00003b248c7f458 | tar -x -C "$GUMOL_BASELINE_ROOT"
+cp examples/cpu_baseline.rs "$GUMOL_BASELINE_ROOT/examples/cpu_baseline.rs"
+cargo build --locked --release --features pme --manifest-path "$GUMOL_BASELINE_ROOT/Cargo.toml" --target-dir "$GUMOL_BASELINE_ROOT/target" --example cpu_baseline --example performance_probe
+cargo build --locked --release --features pme --example cpu_baseline --example performance_probe --bin gumol
+python3 -B scripts/cpu-baseline.py \
+  --before-cpu "$GUMOL_BASELINE_ROOT/target/release/examples/cpu_baseline" \
+  --after-cpu target/release/examples/cpu_baseline \
+  --before-dynamics "$GUMOL_BASELINE_ROOT/target/release/examples/performance_probe" \
+  --after-dynamics target/release/examples/performance_probe \
+  --cli target/release/gumol --threads 4 --repeats 3 \
+  --output /tmp/gumol-cpu-results.json
+```
+
+Run with no concurrent build/test jobs. These synthetic workloads isolate
+specific costs; they do not predict every production system. PME probes include
+real-space and pair terms as well as reciprocal PME, with unchanged grid spacing
+and interpolation order. The pair evaluator is deliberately left on its direct
+path in that probe, so its timings are not a mesh-only scaling benchmark.
+The MC speedup applies to finite-cutoff pair terms; reciprocal MC electrostatics
+still has its existing global cost. Retained PME grids and influence arrays trade
+memory for reduced allocation and computation.
+
+The dynamics matrix uses 2,000 atoms, 100 steps, and output-observable strides
+0/10 for neutral LJ, Wolf-charged, and synthetic cascade cases. Each advances
+1 fs, so dynamics milliseconds also equal milliseconds per simulated fs here.
+Separate CLI runs use 1,000 argon atoms, 100 steps of 0.01 fs, and real Energy +
+XYZ output at strides 1/10/100 or no outputs. These include file writes to local
+temporary storage, without an explicit filesystem sync. Output cadence is a
+measurement variable, not a changed simulation default.
+
+## CPU measurements — 2026-10-23
+
+AMD Ryzen 5 1600 (6 cores / 12 threads), Rust 1.97.1, release builds with PME,
+four Rayon threads, three serial repeats with alternating before/after order.
+Baseline: `c063c0330a72f120607147b7e00003b248c7f458` plus the CPU probe;
+after: the phases 1–3 working tree. [All 102 observations, ranges, and binary
+hashes](benchmarks/cpu-2026-10-23.json) are retained. Compared checksums, energies,
+physical times, and defect counts agreed within 1e-9 relative/absolute tolerance.
+
+Times below are milliseconds for the complete inner loop, shown as median
+[minimum–maximum]. MC setup is excluded from this table and recorded separately.
+Neighbor timings are construction only; PME includes the specified observables.
+
+| Workload | Before (ms) | After (ms) | Ratio | Peak RSS before → after (MiB) |
+|---|---:|---:|---:|---:|
+| MC, 500 atoms / 1,000 moves | 16.53 [15.40–16.56] | 4.22 [3.86–4.45] | 3.92× | 7.43 → 6.22 |
+| MC, 2,000 atoms / 1,000 moves | 51.64 [51.54–51.72] | 4.41 [3.79–4.42] | 11.72× | 36.53 → 6.83 |
+| MC, 8,000 atoms / 1,000 moves | 219.68 [215.77–251.10] | 5.14 [5.11–5.16] | 42.76× | 496.55 → 9.60 |
+| Tilted neighbors, 8,000 atoms / 10 builds | 10265.41 [9308.15–10280.72] | 44.39 [38.01–47.31] | 231.26× | 10.20 → 11.32 |
+| Thin neighbors, 8,000 atoms / 10 builds | 5294.26 [5215.83–5337.77] | 30.73 [25.10–32.42] | 172.29× | 9.35 → 10.11 |
+| PME F+E+V, 500 atoms / 10 evaluations | 201.24 [190.24–214.64] | 96.12 [91.14–126.36] | 2.09× | 6.59 → 7.64 |
+| PME F+E+V, 2,000 atoms / 10 evaluations | 1030.91 [894.59–1121.94] | 583.36 [570.75–592.10] | 1.77× | 9.87 → 15.18 |
+| PME forces, 500 atoms / 10 evaluations | 62.40 [62.11–70.18] | 49.76 [46.77–52.59] | 1.25× | 6.63 → 7.51 |
+| PME forces, 2,000 atoms / 10 evaluations | 330.02 [309.21–349.36] | 263.48 [246.60–293.87] | 1.25× | 9.93 → 15.14 |
+
+The first MC lattice uses 3.5 Å spacing and cutoff, so its initial pair energies
+are zero at the force-shifted boundary. A second case uses a 6 Å cutoff at the
+same density, storing roughly 26 nonzero neighbors per atom. This is a stronger
+check of the cache's memory and update costs. [Twelve additional observations](benchmarks/cpu-dense-2026-10-23.json)
+retain all repeats and binary hashes:
+
+| Denser-interaction MC | Before ms, median [range] | After ms, median [range] | Ratio | Peak RSS before → after (MiB) |
+|---|---:|---:|---:|---:|
+| 2,000 atoms / 1,000 moves | 52.25 [52.03–57.07] | 20.10 [19.76–21.14] | 2.60× | 36.67 → 7.61 |
+| 8,000 atoms / 1,000 moves | 219.84 [217.47–220.30] | 20.72 [19.23–20.72] | 10.61× | 496.61 → 14.06 |
+
+At 8,000 atoms with the 6 Å cutoff, initialization is 854 → 75 ms and full
+process wall time is 1,086 → 113 ms (9.6×). The smaller speedup than the sparse
+case illustrates the dependence on neighbor count; both cases keep the same
+cutoff and density across before/after runs.
+
+At 8,000 atoms, MC initialization fell from 850 to 21 ms; whole-process median
+wall time fell from 1,078 to 43 ms (25×), including initialization and teardown.
+The much larger neighbor-construction ratios replace an exhaustive search in
+geometries that previously bypassed cell bins; they are not full-MD speedups.
+At 2,000 atoms, retaining PME scratch/influence data raises peak RSS from
+about 10 to 15 MiB. Force-only PME improves by about 1.25× here.
+
+Ordinary cubic MD shows overlapping timing ranges: neutral LJ without outputs
+is 42.16 → 43.30 ms, charged Wolf is 106.40 → 104.87 ms, and the synthetic
+cascade is 49.21 → 44.77 ms. No broad MD speedup is established by these samples.
+All advance the same 1 fs; short synthetic cascades do not exercise sustained
+high-energy collisions.
+
+Actual CLI file-output cost for 1,000 atoms and 1 fs of MD:
+
+| Energy + XYZ cadence | Process wall ms, median [range] | Median bytes written |
+|---|---:|---:|
+| No outputs | 38.89 [33.53–40.15] | 0 |
+| Every 1 step(s) | 190.32 [187.56–192.97] | 1,474,776 |
+| Every 10 step(s) | 49.06 [48.14–55.78] | 147,500 |
+| Every 100 step(s) | 42.20 [40.86–49.15] | 15,001 |
+
+Local validation passed: core/input/simulation suites, thermostat integration
+sampling, root release tests with and without PME, CLI contracts, and numerical
+convergence/derivative tests. Formatting and Clippy pass with existing repository
+configuration/lint warnings. These are CPU results; no GPU execution is claimed.
+
 ## Local validation record — 2026-09-16
 
 - CPU core/simulation/input tests and the root release integration suite pass.

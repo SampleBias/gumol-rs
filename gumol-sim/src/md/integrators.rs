@@ -8,6 +8,10 @@ use gumol_core::{Matrix3, System, Vector3D};
 /// An integrator is an algorithm responsible for propagating the equations of
 /// motion in the system.
 pub trait Integrator {
+    /// Physical duration of a step in femtoseconds.
+    fn timestep_fs(&self) -> Option<f64> {
+        None
+    }
     /// Setup the integrator. This function is called once by every simulation
     /// run.
     fn setup(&mut self, _: &System) {}
@@ -40,6 +44,9 @@ impl VelocityVerlet {
 }
 
 impl Integrator for VelocityVerlet {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.timestep)
+    }
     fn setup(&mut self, system: &System) {
         // Compute the initial accelerations so the first half-kick does not
         // use zero forces
@@ -112,6 +119,9 @@ impl Verlet {
 }
 
 impl Integrator for Verlet {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.timestep)
+    }
     fn setup(&mut self, system: &System) {
         self.prevpos = vec![Vector3D::zero(); system.size()];
 
@@ -177,6 +187,9 @@ impl LeapFrog {
 }
 
 impl Integrator for LeapFrog {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.timestep)
+    }
     fn setup(&mut self, system: &System) {
         // Compute the initial accelerations so the first position update does
         // not use zero forces
@@ -278,6 +291,9 @@ impl BerendsenBarostat {
 }
 
 impl Integrator for BerendsenBarostat {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.timestep)
+    }
     fn setup(&mut self, system: &System) {
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
@@ -414,6 +430,9 @@ impl AnisoBerendsenBarostat {
 }
 
 impl Integrator for AnisoBerendsenBarostat {
+    fn timestep_fs(&self) -> Option<f64> {
+        Some(self.timestep)
+    }
     fn setup(&mut self, system: &System) {
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
