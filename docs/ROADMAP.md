@@ -36,6 +36,14 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 These changes do not extend GPU force-field coverage, add checkpoints or new
 ensembles, or supply calibrated radiation transport tables.
 
+## Advanced radiation parameters
+
+Native PDB building, CMAP, GPU Coulomb, reference-checked dosimetry, and direct
+protein ionization are specified as their own module plan in
+[advanced-radiation-parameters](./advanced-radiation-parameters/README.md).
+That plan is the source of truth for those five items. The open-work tables
+below stay the post-v0.2.0 list and do not schedule this module.
+
 ## Open work (prioritized)
 
 ### Tier A — High impact
