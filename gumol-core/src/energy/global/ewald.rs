@@ -1,5 +1,6 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
+use std::collections::HashMap;
 use std::f64;
 use std::f64::consts::{FRAC_2_SQRT_PI, PI};
 use std::ops::{Deref, Index, IndexMut, Range};
@@ -17,8 +18,8 @@ use crate::math::{erf, erfc};
 use crate::sys::NeighborList;
 use crate::utils::ThreadLocalVec;
 use crate::{Array3, Complex, Matrix3, Vector3D};
+use crate::{BondPath, PairRestriction};
 use crate::{CellShape, Configuration, UnitCell};
-use crate::{PairRestriction, RestrictionInfo};
 
 use super::{CoulombicPotential, GlobalCache, GlobalPotential};
 
@@ -254,6 +255,10 @@ pub struct Ewald {
     factors: EwaldFactorVec,
     /// Restriction scheme
     restriction: PairRestriction,
+    /// Per-pair Coulomb factor. `0` removes the direct interaction and keeps
+    /// only the reciprocal-space correction. Absent pairs use `restriction`.
+    /// A 1–2 or 1–3 pair never consults this map.
+    coulomb_scales: HashMap<(usize, usize), f64>,
     /// Cached phase factors (e^{i k r})
     eikr: Ewald3DArray,
     /// Fourier transform of the electrostatic density (\sum q_i e^{i k r})
@@ -281,6 +286,7 @@ impl Clone for Ewald {
             parameters: self.parameters.clone(),
             factors: self.factors.clone(),
             restriction: self.restriction,
+            coulomb_scales: self.coulomb_scales.clone(),
             eikr: self.eikr.clone(),
             rho: self.rho.clone(),
             field: self.field.clone(),
@@ -322,6 +328,7 @@ impl Ewald {
         Ewald {
             parameters: parameters,
             restriction: PairRestriction::None,
+            coulomb_scales: HashMap::new(),
             factors: EwaldFactorVec::new(),
             eikr: Ewald3DArray::zeros((0..0, 0, 0)),
             rho: Vec::new(),
@@ -414,52 +421,97 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
     pub fn set_restriction(&mut self, restriction: PairRestriction) {
         self.restriction = restriction;
     }
+
+    /// Replace the per-pair Coulomb scales.
+    ///
+    /// Keys are unordered atom indexes. The value is the fraction of the
+    /// direct Coulomb interaction that remains. Amber electrostatic 1–4
+    /// pairs use `1/SCEE`, which is `1/1.2` for ff14SB. A value of `0`
+    /// excludes the direct interaction. 1–2 and 1–3 pairs ignore this table
+    /// and follow [`set_restriction`](Self::set_restriction).
+    pub fn set_coulomb_pair_scales(&mut self, scales: HashMap<(usize, usize), f64>) {
+        self.coulomb_scales = scales
+            .into_iter()
+            .map(|((i, j), scale)| {
+                let key = if i < j { (i, j) } else { (j, i) };
+                (key, scale)
+            })
+            .collect();
+    }
+
+    /// Coulomb scale for atoms `i` and `j`.
+    ///
+    /// `1` is the full direct interaction. `0` cancels it, leaving the
+    /// reciprocal-space correction that makes the net pair energy zero.
+    fn coulomb_pair_scale(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+        let path = configuration.bond_path(i, j);
+        let bonded =
+            matches!(path, BondPath::OneBond | BondPath::TwoBonds | BondPath::SameParticle);
+        if !bonded {
+            let key = if i < j { (i, j) } else { (j, i) };
+            if let Some(&scale) = self.coulomb_scales.get(&key) {
+                return scale;
+            }
+        }
+        let info = self.restriction.information(path);
+        if info.excluded {
+            0.0
+        } else {
+            info.scaling
+        }
+    }
 }
 
 /// Real space part of the summation
 impl Ewald {
-    /// Get the real-space energy for one pair at distance `r` with charges `qi`
-    /// and `qj` ; and with restriction information for this pair in `info`.
-    #[allow(clippy::float_cmp)] // checking info.scaling
+    /// Real-space energy of one pair.
+    ///
+    /// `scale` is the fraction of the bare Coulomb interaction
+    /// \(q_i q_j / (4\pi\epsilon_0 r)\) that this pair should contribute. The
+    /// reciprocal sum still contains the full pair, so the real-space term is
+    /// \(C (s - \mathrm{erf}(\alpha r)) / r\) with
+    /// \(C = q_i q_j / (4\pi\epsilon_0)\). `s = 1` is the erfc form. `s = 0`
+    /// cancels the reciprocal contribution. Amber 1–4 electrostatics use
+    /// `s = 1/SCEE`.
+    #[allow(clippy::float_cmp)]
     #[inline]
-    fn real_space_energy_pair(&self, info: RestrictionInfo, qiqj: f64, r: f64) -> f64 {
-        assert_eq!(info.scaling, 1.0, "Scaling restriction scheme using Ewald are not implemented");
-        debug_assert!(!(r > self.rc && info.excluded), "excluded atoms are too far apart");
+    fn real_space_energy_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
+        debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
         if r > self.rc {
             return 0.0;
         }
 
-        if info.excluded {
-            // use a correction for excluded interaction, removing the energy
-            // from k-space
-            -qiqj / FOUR_PI_EPSILON_0 * erf(self.alpha * r) / r
+        let coulomb = qiqj / FOUR_PI_EPSILON_0;
+        if scale == 1.0 {
+            coulomb * erfc(self.alpha * r) / r
+        } else if scale == 0.0 {
+            -coulomb * erf(self.alpha * r) / r
         } else {
-            qiqj / FOUR_PI_EPSILON_0 * erfc(self.alpha * r) / r
+            coulomb * (scale - erf(self.alpha * r)) / r
         }
     }
 
-    /// Get the real-space force for one pair at distance `r` with charges
-    /// `qi` and `qj` ; and with restriction information for this pair in
-    /// `info`.
-    #[allow(clippy::float_cmp)] // checking info.scaling
+    /// Real-space force magnitude of one pair, in the convention
+    /// \(\vec F_i \mathrel{+}= f \vec r_{ij}\) with
+    /// \(\vec r_{ij} = \vec r_i - \vec r_j\).
+    ///
+    /// See [`real_space_energy_pair`](Self::real_space_energy_pair) for `scale`.
+    #[allow(clippy::float_cmp)]
     #[inline]
-    fn real_space_force_pair(&self, info: RestrictionInfo, qiqj: f64, r: f64) -> f64 {
-        assert_eq!(info.scaling, 1.0, "Scaling restriction scheme using Ewald are not implemented");
-        debug_assert!(!(r > self.rc && info.excluded), "excluded atoms are too far apart");
+    fn real_space_force_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
+        debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
         if r > self.rc {
             return 0.0;
         }
 
-        if info.excluded {
-            // use a correction for excluded interaction, removing the force
-            // from k-space
-            qiqj / (FOUR_PI_EPSILON_0 * r * r)
-                * (self.alpha * FRAC_2_SQRT_PI * f64::exp(-self.alpha * self.alpha * r * r)
-                    - erf(self.alpha * r) / r)
+        let coulomb = qiqj / FOUR_PI_EPSILON_0;
+        let damping = self.alpha * FRAC_2_SQRT_PI * f64::exp(-self.alpha * self.alpha * r * r);
+        if scale == 1.0 {
+            coulomb / (r * r) * (damping + erfc(self.alpha * r) / r)
+        } else if scale == 0.0 {
+            coulomb / (r * r) * (damping - erf(self.alpha * r) / r)
         } else {
-            qiqj / (FOUR_PI_EPSILON_0 * r * r)
-                * (self.alpha * FRAC_2_SQRT_PI * f64::exp(-self.alpha * self.alpha * r * r)
-                    + erfc(self.alpha * r) / r)
+            coulomb / (r * r) * (damping + (scale - erf(self.alpha * r)) / r)
         }
     }
 
@@ -520,11 +572,10 @@ impl Ewald {
                     continue;
                 }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
                 let r = configuration.nearest_image(i, j).norm();
-                local_energy += self.real_space_energy_pair(info, qi * qj, r);
+                local_energy += self.real_space_energy_pair(scale, qi * qj, r);
             }
 
             local_energy
@@ -546,11 +597,10 @@ impl Ewald {
                         return 0.0;
                     }
 
-                    let path = configuration.bond_path(i, j);
-                    let info = self.restriction.information(path);
+                    let scale = self.coulomb_pair_scale(configuration, i, j);
 
                     let r = configuration.nearest_image(i, j).norm();
-                    self.real_space_energy_pair(info, qi * qj, r)
+                    self.real_space_energy_pair(scale, qi * qj, r)
                 })
                 .sum()
         })
@@ -602,11 +652,10 @@ impl Ewald {
                     continue;
                 }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
                 let rij = configuration.nearest_image(i, j);
-                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                 force_i += force;
                 forces[j] -= force;
             }
@@ -637,11 +686,10 @@ impl Ewald {
                 }
 
                 let mut forces = thread_local_forces.borrow_mut();
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
                 let rij = configuration.nearest_image(i, j);
-                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                 forces[i] += force;
                 forces[j] -= force;
             });
@@ -694,11 +742,10 @@ impl Ewald {
                     continue;
                 }
 
-                let path = configuration.bond_path(i, j);
-                let info = self.restriction.information(path);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
                 let rij = configuration.nearest_image(i, j);
-                let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                 local_virial += force.tensorial(&rij);
             }
             local_virial
@@ -720,11 +767,10 @@ impl Ewald {
                         return Matrix3::zero();
                     }
 
-                    let path = configuration.bond_path(i, j);
-                    let info = self.restriction.information(path);
+                    let scale = self.coulomb_pair_scale(configuration, i, j);
 
                     let rij = configuration.nearest_image(i, j);
-                    let force = self.real_space_force_pair(info, qi * qj, rij.norm()) * rij;
+                    let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                     force.tensorial(&rij)
                 })
                 .sum()
@@ -770,11 +816,11 @@ impl Ewald {
                             continue;
                         }
 
-                        let path = configuration.bond_path(part_a, part_b);
-                        let info = self.restriction.information(path);
+                        let scale = self.coulomb_pair_scale(configuration, part_a, part_b);
 
                         let r_ab = configuration.nearest_image(part_a, part_b);
-                        let force = self.real_space_force_pair(info, q_a * q_b, r_ab.norm()) * r_ab;
+                        let force =
+                            self.real_space_force_pair(scale, q_a * q_b, r_ab.norm()) * r_ab;
                         let w_ab = force.tensorial(&r_ab);
                         local_virial += w_ab * (r_ab * r_ij) / r_ab.norm2();
                     }
@@ -819,11 +865,10 @@ impl Ewald {
                     let old_r = configuration.distance(part_i, part_j);
                     let new_r = configuration.cell.distance(&new_positions[i], &positions[part_j]);
 
-                    let path = configuration.bond_path(part_i, part_j);
-                    let info = self.restriction.information(path);
+                    let scale = self.coulomb_pair_scale(configuration, part_i, part_j);
 
-                    old_energy += self.real_space_energy_pair(info, qi * qj, old_r);
-                    new_energy += self.real_space_energy_pair(info, qi * qj, new_r);
+                    old_energy += self.real_space_energy_pair(scale, qi * qj, old_r);
+                    new_energy += self.real_space_energy_pair(scale, qi * qj, new_r);
                 }
             }
         }
@@ -1290,6 +1335,37 @@ mod tests {
             let mut forces = vec![Vector3D::zero(); 2];
             ewald.real_space_forces(&system, &mut forces);
             assert_relative_eq!((e - e1) / eps, forces[0][0], epsilon = 1e-6);
+        }
+
+        #[test]
+        fn scaled_pair_real_space_matches_analytic_and_force() {
+            use std::collections::HashMap;
+            use std::f64::consts::PI;
+
+            let system = nacl_pair();
+            let mut ewald = Ewald::new(8.0, 10, None);
+            let scale = 1.0 / 1.2;
+            let mut scales = HashMap::new();
+            let _ = scales.insert((0, 1), scale);
+            ewald.set_coulomb_pair_scales(scales);
+            ewald.prepare(&system.cell);
+
+            let r = 1.5;
+            let qiqj = -1.0;
+            let coulomb = qiqj / FOUR_PI_EPSILON_0;
+            let alpha = PI / 8.0;
+            let expected = coulomb * (scale - erf(alpha * r)) / r;
+            assert_relative_eq!(ewald.real_space_energy(&system), expected, epsilon = 1e-12);
+
+            let mut shifted = nacl_pair();
+            let eps = 1e-8;
+            shifted.particles_mut().position[0][0] += eps;
+            let energy = ewald.real_space_energy(&system);
+            let energy_shifted = ewald.real_space_energy(&shifted);
+            let mut forces = vec![Vector3D::zero(); 2];
+            ewald.real_space_forces(&system, &mut forces);
+            // One-sided difference at the unshifted geometry.
+            assert_relative_eq!((energy_shifted - energy) / eps, -forces[0][0], epsilon = 1e-5);
         }
 
         #[test]

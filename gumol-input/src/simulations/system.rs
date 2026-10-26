@@ -17,6 +17,12 @@ impl Input {
     pub fn read_system(&self) -> Result<System, Error> {
         let config = self.system_table()?;
 
+        if config.contains_key("amber_prmtop") {
+            let mut system = self.read_amber_system()?;
+            self.init_velocities(&mut system)?;
+            return Ok(system);
+        }
+
         let file = extract::str("file", config, "system")?;
         let file = get_input_path(&self.path, file);
         let mut trajectory = TrajectoryBuilder::new().open(file)?;
@@ -134,6 +140,64 @@ impl Input {
         }
 
         Ok(())
+    }
+
+    fn read_amber_system(&self) -> Result<System, Error> {
+        let config = self.system_table()?;
+        let prmtop_path =
+            get_input_path(&self.path, extract::str("amber_prmtop", config, "system")?);
+        let inpcrd_path =
+            get_input_path(&self.path, extract::str("amber_inpcrd", config, "system")?);
+        let prmtop =
+            std::fs::read_to_string(&prmtop_path).map_err(|err| Error::from((err, prmtop_path)))?;
+        let inpcrd =
+            std::fs::read_to_string(&inpcrd_path).map_err(|err| Error::from((err, inpcrd_path)))?;
+
+        let cutoff = if let Some(cutoff) = config.get("amber_cutoff") {
+            let cutoff = cutoff
+                .as_str()
+                .ok_or(Error::from("'amber_cutoff' must be a string in system"))?;
+            Some(units::from_str(cutoff)?)
+        } else {
+            None
+        };
+        let coulomb = match config.get("amber_coulomb").and_then(Value::as_str).unwrap_or("ewald") {
+            "ewald" => crate::AmberCoulomb::Ewald,
+            #[cfg(feature = "pme")]
+            "pme" => crate::AmberCoulomb::Pme,
+            #[cfg(not(feature = "pme"))]
+            "pme" => {
+                return Err(Error::from(
+                    "amber_coulomb = \"pme\" requires gumol-input built with the pme feature",
+                ))
+            }
+            other => {
+                return Err(Error::from(format!(
+                    "unknown amber_coulomb '{other}' (use ewald or pme)"
+                )))
+            }
+        };
+        let ewald_accuracy = match config.get("amber_ewald_accuracy") {
+            Some(Value::Float(value)) => *value,
+            Some(Value::Integer(value)) => *value as f64,
+            Some(_) => {
+                return Err(Error::from("'amber_ewald_accuracy' must be a number in system"))
+            }
+            None => 1e-5,
+        };
+        if ewald_accuracy <= 0.0 {
+            return Err(Error::from("'amber_ewald_accuracy' must be positive"));
+        }
+
+        crate::read_amber(
+            &prmtop,
+            &inpcrd,
+            &crate::AmberOptions {
+                cutoff,
+                coulomb,
+                ewald_accuracy,
+            },
+        )
     }
 
     fn read_potentials(&self, system: &mut System) -> Result<(), Error> {

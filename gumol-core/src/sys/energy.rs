@@ -31,14 +31,10 @@ impl<'a> EnergyEvaluator<'a> {
     #[inline]
     pub fn pair(&self, path: BondPath, r: f64, i: usize, j: usize) -> f64 {
         match self.system.pair_potential(i, j) {
-            Some(potential) => {
-                let info = potential.restriction().information(path);
-                if !info.excluded {
-                    info.scaling * potential.energy(r)
-                } else {
-                    0.0
-                }
-            }
+            Some(potential) => match self.system.pair_scale(i, j, path) {
+                Some(scale) => scale * potential.energy(r),
+                None => 0.0,
+            },
             None => 0.0,
         }
     }
@@ -153,6 +149,10 @@ impl<'a> EnergyEvaluator<'a> {
                 let phi = self.system.dihedral(i, j, k, m);
                 energy += self.dihedral(phi, i, j, k, m);
             }
+        }
+        for improper in self.system.interactions().impropers() {
+            let phi = self.system.dihedral(improper.i, improper.j, improper.k, improper.m);
+            energy += improper.potential.energy(phi);
         }
         return energy;
     }

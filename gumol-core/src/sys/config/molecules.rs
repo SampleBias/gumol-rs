@@ -118,6 +118,13 @@ impl Molecule {
         self.bonding.add_bond(i, other);
     }
 
+    /// Add `particle` with no bonds. The new atom is the last atom in the molecule.
+    pub fn push_unbonded(&mut self, particle: Particle) {
+        let i = self.particles.len();
+        self.particles.push(particle);
+        self.bonding.merge_with(Bonding::new(i));
+    }
+
     /// Add bond between particles at indexes `i` and `j` in this molecule.
     ///
     /// # Panics

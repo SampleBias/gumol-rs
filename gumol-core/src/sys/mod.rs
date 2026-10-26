@@ -14,6 +14,7 @@ pub use self::system::DegreesOfFreedom;
 pub use self::system::System;
 
 mod interactions;
+pub use self::interactions::ExplicitDihedral;
 pub use self::interactions::Interactions;
 
 mod energy;

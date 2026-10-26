@@ -283,8 +283,8 @@ impl_box_clone!(DihedralPotential, BoxCloneDihedral, box_clone_dihedral);
 
 mod functions;
 pub use self::functions::Mie;
-pub use self::functions::{BornMayerHuggins, Buckingham, Gaussian, Morse, Torsion};
-pub use self::functions::{CosineHarmonic, Harmonic, LennardJones, NullPotential};
+pub use self::functions::{BornMayerHuggins, Buckingham, Gaussian, Morse, Torsion, TorsionSum};
+pub use self::functions::{CosineHarmonic, Harmonic, LennardJones, LennardJonesAB, NullPotential};
 pub use self::functions::{PotentialSpline, ZBL};
 
 mod computations;

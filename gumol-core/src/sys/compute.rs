@@ -69,12 +69,13 @@ impl Forces {
                         let d = system.nearest_image(i, j);
                         let r = d.norm();
                         if let Some(potential) = system.pair_potential(i, j) {
-                            let info = potential.restriction().information(path);
-                            if !info.excluded && r > 1e-10 {
-                                // f(r) * d / r avoids a second sqrt from normalized()
-                                let force = info.scaling * potential.force(r) / r * d;
-                                forces[i] += force;
-                                forces[j] -= force;
+                            if let Some(scale) = system.pair_scale(i, j, path) {
+                                if r > 1e-10 {
+                                    // f(r) * d / r avoids a second sqrt from normalized()
+                                    let force = scale * potential.force(r) / r * d;
+                                    forces[i] += force;
+                                    forces[j] -= force;
+                                }
                             }
                         }
                     }
@@ -89,12 +90,13 @@ impl Forces {
                         let d = system.nearest_image(i, j);
                         let r = d.norm();
                         if let Some(potential) = system.pair_potential(i, j) {
-                            let info = potential.restriction().information(path);
-                            if !info.excluded && r > 1e-10 {
-                                // f(r) * d / r avoids a second sqrt from normalized()
-                                let force = info.scaling * potential.force(r) / r * d;
-                                force_i += force;
-                                forces[j] -= force;
+                            if let Some(scale) = system.pair_scale(i, j, path) {
+                                if r > 1e-10 {
+                                    // f(r) * d / r avoids a second sqrt from normalized()
+                                    let force = scale * potential.force(r) / r * d;
+                                    force_i += force;
+                                    forces[j] -= force;
+                                }
                             }
                         }
                     }
@@ -149,6 +151,16 @@ impl Forces {
                     forces[m] += force * d4;
                 }
             }
+        }
+
+        for improper in system.interactions().impropers() {
+            let (phi, d1, d2, d3, d4) =
+                system.dihedral_and_derivatives(improper.i, improper.j, improper.k, improper.m);
+            let force = improper.potential.force(phi);
+            forces[improper.i] += force * d1;
+            forces[improper.j] += force * d2;
+            forces[improper.k] += force * d3;
+            forces[improper.m] += force * d4;
         }
 
         if let Some(coulomb) = system.coulomb_potential() {
@@ -322,10 +334,9 @@ impl Compute for AtomicVirial {
                     let mut local_virial = Matrix3::zero();
                     let path = system.bond_path(i, j);
                     if let Some(potential) = system.pair_potential(i, j) {
-                        let info = potential.restriction().information(path);
-                        if !info.excluded {
+                        if let Some(scale) = system.pair_scale(i, j, path) {
                             let d = system.nearest_image(i, j);
-                            local_virial += info.scaling * potential.virial(&d);
+                            local_virial += scale * potential.virial(&d);
                         }
                     }
                     local_virial
@@ -340,10 +351,9 @@ impl Compute for AtomicVirial {
                     for j in (i + 1)..system.size() {
                         let path = system.bond_path(i, j);
                         if let Some(potential) = system.pair_potential(i, j) {
-                            let info = potential.restriction().information(path);
-                            if !info.excluded {
+                            if let Some(scale) = system.pair_scale(i, j, path) {
                                 let d = system.nearest_image(i, j);
-                                local_virial += info.scaling * potential.virial(&d);
+                                local_virial += scale * potential.virial(&d);
                             }
                         }
                     }
@@ -434,9 +444,8 @@ impl Compute for MolecularVirial {
                         let path = system.bond_path(part_a, part_b);
                         let r_ab = system.nearest_image(part_a, part_b);
                         if let Some(potential) = system.pair_potential(part_a, part_b) {
-                            let info = potential.restriction().information(path);
-                            if !info.excluded {
-                                let w_ab = info.scaling * potential.virial(&r_ab);
+                            if let Some(scale) = system.pair_scale(part_a, part_b, path) {
+                                let w_ab = scale * potential.virial(&r_ab);
                                 let norm2 = r_ab.norm2();
                                 // Avoid SIGFPE (division by zero) for overlapping particles
                                 if norm2 < 1e-20 {

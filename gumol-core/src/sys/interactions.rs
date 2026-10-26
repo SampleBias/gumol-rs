@@ -72,8 +72,38 @@ pub struct Interactions {
     angles: BTreeMap<AngleKind, Box<dyn AnglePotential>>,
     /// Dihedral angles potentials
     dihedrals: BTreeMap<DihedralKind, Box<dyn DihedralPotential>>,
+    /// Bond potentials addressed by atom index, in canonical `(min, max)` order.
+    indexed_bonds: BTreeMap<(usize, usize), Box<dyn BondPotential>>,
+    /// Angle potentials addressed by the canonical angle atom order.
+    indexed_angles: BTreeMap<(usize, usize, usize), Box<dyn AnglePotential>>,
+    /// Proper-dihedral potentials addressed by the canonical dihedral atom order.
+    indexed_dihedrals: BTreeMap<(usize, usize, usize, usize), Box<dyn DihedralPotential>>,
+    /// Improper dihedrals. These are not part of the bond graph, so they do
+    /// not create a 1–4 topological distance.
+    impropers: Vec<ExplicitDihedral>,
+    /// Per-pair Lennard-Jones factor. `0` excludes the pair. Absent pairs use
+    /// the pair-potential restriction.
+    lj_scales: BTreeMap<(usize, usize), f64>,
     /// Association particles names to particle kinds
     kinds: BTreeMap<String, ParticleKind>,
+}
+
+/// An improper dihedral evaluated in a fixed atom order.
+///
+/// The potential's angle convention is `(i, j, k, m)`. Reversing that order
+/// is the caller's responsibility.
+#[derive(Clone)]
+pub struct ExplicitDihedral {
+    /// First atom.
+    pub i: usize,
+    /// Second atom.
+    pub j: usize,
+    /// Third atom.
+    pub k: usize,
+    /// Fourth atom.
+    pub m: usize,
+    /// Potential evaluated at the dihedral angle of `(i, j, k, m)`.
+    pub potential: Box<dyn DihedralPotential>,
 }
 
 impl Interactions {
@@ -86,6 +116,11 @@ impl Interactions {
             bonds: BTreeMap::new(),
             angles: BTreeMap::new(),
             dihedrals: BTreeMap::new(),
+            indexed_bonds: BTreeMap::new(),
+            indexed_angles: BTreeMap::new(),
+            indexed_dihedrals: BTreeMap::new(),
+            impropers: Vec::new(),
+            lj_scales: BTreeMap::new(),
             kinds: BTreeMap::new(),
         }
     }
@@ -138,6 +173,57 @@ impl Interactions {
             warn!("replaced dihedral angle potential for ({}, {}, {}, {})", i, j, k, m);
         }
     }
+
+    /// Set the bond potential for the atom pair `(i, j)`.
+    ///
+    /// The pair is stored in canonical order. This potential is used instead
+    /// of the atom-type bond potential.
+    pub fn set_indexed_bond(&mut self, i: usize, j: usize, potential: Box<dyn BondPotential>) {
+        let key = if i < j { (i, j) } else { (j, i) };
+        let _ = self.indexed_bonds.insert(key, potential);
+    }
+
+    /// Set the angle potential for atoms `(i, j, k)`, with `j` the central atom.
+    ///
+    /// The key uses the same end-atom order as [`crate::Angle::new`].
+    pub fn set_indexed_angle(
+        &mut self,
+        i: usize,
+        j: usize,
+        k: usize,
+        potential: Box<dyn AnglePotential>,
+    ) {
+        let (i, k) = if i < k { (i, k) } else { (k, i) };
+        let _ = self.indexed_angles.insert((i, j, k), potential);
+    }
+
+    /// Set the proper-dihedral potential evaluated at the canonical atom order
+    /// of `(i, j, k, m)`.
+    ///
+    /// Canonical order is [`crate::Dihedral::new`]. Gumol's dihedral angle is
+    /// the same for that order and its reverse, so torsion phases are not
+    /// changed when the atoms are stored in canonical order.
+    pub fn set_indexed_dihedral(
+        &mut self,
+        i: usize,
+        j: usize,
+        k: usize,
+        m: usize,
+        potential: Box<dyn DihedralPotential>,
+    ) {
+        let _ = self.indexed_dihedrals.insert((i, j, k, m), potential);
+    }
+
+    /// Append an improper dihedral. It is not inserted into the bond graph.
+    pub fn add_improper(&mut self, improper: ExplicitDihedral) {
+        self.impropers.push(improper);
+    }
+
+    /// Record a Lennard-Jones scale for the unordered pair `(i, j)`.
+    pub fn set_lj_scale(&mut self, i: usize, j: usize, scale: f64) {
+        let key = if i < j { (i, j) } else { (j, i) };
+        let _ = self.lj_scales.insert(key, scale);
+    }
 }
 
 impl Interactions {
@@ -163,6 +249,40 @@ impl Interactions {
     pub fn dihedral(&self, dihedral: DihedralKind) -> Option<&dyn DihedralPotential> {
         let kind = normalize_dihedral(dihedral);
         self.dihedrals.get(&kind).map(|potential| &**potential)
+    }
+
+    /// Bond potential stored for the atom indexes `(i, j)`, if any.
+    pub fn indexed_bond(&self, i: usize, j: usize) -> Option<&dyn BondPotential> {
+        let key = if i < j { (i, j) } else { (j, i) };
+        self.indexed_bonds.get(&key).map(|potential| &**potential)
+    }
+
+    /// Angle potential stored for the canonical atom indexes, if any.
+    pub fn indexed_angle(&self, i: usize, j: usize, k: usize) -> Option<&dyn AnglePotential> {
+        let (i, k) = if i < k { (i, k) } else { (k, i) };
+        self.indexed_angles.get(&(i, j, k)).map(|potential| &**potential)
+    }
+
+    /// Proper-dihedral potential stored for the exact atom order `(i, j, k, m)`.
+    pub fn indexed_dihedral(
+        &self,
+        i: usize,
+        j: usize,
+        k: usize,
+        m: usize,
+    ) -> Option<&dyn DihedralPotential> {
+        self.indexed_dihedrals.get(&(i, j, k, m)).map(|potential| &**potential)
+    }
+
+    /// Improper dihedrals in insertion order.
+    pub fn impropers(&self) -> &[ExplicitDihedral] {
+        &self.impropers
+    }
+
+    /// Lennard-Jones scale recorded for the unordered pair, if any.
+    pub fn lj_scale(&self, i: usize, j: usize) -> Option<f64> {
+        let key = if i < j { (i, j) } else { (j, i) };
+        self.lj_scales.get(&key).copied()
     }
 
     /// Largest configured pair cutoff, or zero when there are no pair interactions.

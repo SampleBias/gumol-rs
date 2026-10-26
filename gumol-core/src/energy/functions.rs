@@ -110,6 +110,58 @@ impl PairPotential for LennardJones {
     }
 }
 
+/// Lennard-Jones potential in the Amber \(A/r^{12} - B/r^6\) form.
+///
+/// Amber stores `LENNARD_JONES_ACOEF` and `LENNARD_JONES_BCOEF`. This form
+/// stays defined when \(B = 0\), which a \((\sigma, \epsilon)\) conversion
+/// cannot represent. \(A\) and \(B\) use the engine energy unit and Ångström.
+#[derive(Clone, Copy, Debug)]
+pub struct LennardJonesAB {
+    /// Coefficient of \(r^{-12}\), in internal energy × Å¹².
+    pub a: f64,
+    /// Coefficient of \(r^{-6}\), in internal energy × Å⁶.
+    pub b: f64,
+}
+
+impl Potential for LennardJonesAB {
+    fn energy(&self, r: f64) -> f64 {
+        if r < 1e-15 {
+            return f64::MAX;
+        }
+        let r2 = r * r;
+        let r6 = r2 * r2 * r2;
+        let r12 = r6 * r6;
+        self.a / r12 - self.b / r6
+    }
+
+    fn force(&self, r: f64) -> f64 {
+        if r < 1e-15 {
+            return f64::MAX;
+        }
+        let r2 = r * r;
+        let r6 = r2 * r2 * r2;
+        let r7 = r6 * r;
+        let r13 = r6 * r7;
+        12.0 * self.a / r13 - 6.0 * self.b / r7
+    }
+}
+
+impl PairPotential for LennardJonesAB {
+    fn tail_energy(&self, cutoff: f64) -> f64 {
+        let rc2 = cutoff * cutoff;
+        let rc3 = rc2 * cutoff;
+        let rc9 = rc3 * rc3 * rc3;
+        self.a / (9.0 * rc9) - self.b / (3.0 * rc3)
+    }
+
+    fn tail_virial(&self, cutoff: f64) -> f64 {
+        let rc2 = cutoff * cutoff;
+        let rc3 = rc2 * cutoff;
+        let rc9 = rc3 * rc3 * rc3;
+        4.0 * self.a / (3.0 * rc9) - 2.0 * self.b / rc3
+    }
+}
+
 /// Harmonic potential.
 ///
 /// $$ V(x) = \frac{1}{2} k (x - x_0)^2 $$
@@ -260,6 +312,38 @@ impl Potential for Torsion {
 }
 
 impl DihedralPotential for Torsion {}
+
+/// Sum of periodic torsions on one dihedral.
+///
+/// Amber proper dihedrals are a Fourier series,
+/// \(V(\phi) = \sum_n k_n \left(1 + \cos(n \phi - \delta_n)\right)\),
+/// already expanded by `tleap` into one entry per term. Gumol's dihedral
+/// angle is unchanged when the four atoms are listed in reverse order, so a
+/// term keeps the phase written for either order.
+#[derive(Clone)]
+pub struct TorsionSum {
+    /// Fourier terms, each in the same angle convention.
+    pub terms: Vec<Torsion>,
+}
+
+impl TorsionSum {
+    /// Create a sum from `terms` in a shared atom order.
+    pub fn new(terms: Vec<Torsion>) -> TorsionSum {
+        TorsionSum { terms }
+    }
+}
+
+impl Potential for TorsionSum {
+    fn energy(&self, phi: f64) -> f64 {
+        self.terms.iter().map(|term| term.energy(phi)).sum()
+    }
+
+    fn force(&self, phi: f64) -> f64 {
+        self.terms.iter().map(|term| term.force(phi)).sum()
+    }
+}
+
+impl DihedralPotential for TorsionSum {}
 
 /// Buckingham potential.
 ///

@@ -429,6 +429,17 @@ impl Pme {
         self.ewald.set_restriction(restriction);
     }
 
+    /// Replace the per-pair Coulomb scales used by the real-space Ewald term.
+    ///
+    /// See [`Ewald::set_coulomb_pair_scales`]. PME reciprocal space is unchanged;
+    /// the real-space term carries the 1–4 correction.
+    pub fn set_coulomb_pair_scales(
+        &mut self,
+        scales: std::collections::HashMap<(usize, usize), f64>,
+    ) {
+        self.ewald.set_coulomb_pair_scales(scales);
+    }
+
     /// The Ewald splitting parameter `alpha`.
     #[inline]
     fn alpha(&self) -> f64 {

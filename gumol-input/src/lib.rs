@@ -52,10 +52,13 @@ macro_rules! try_io {
 }
 
 mod alternator;
+mod amber;
 mod error;
 mod extract;
 mod interactions;
 mod simulations;
+
+pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
 
 pub use self::error::Error;
 pub use self::interactions::InteractionsInput;

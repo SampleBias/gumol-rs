@@ -10,8 +10,10 @@ static NEXT_PAIR_REVISION: AtomicU64 = AtomicU64::new(1);
 use log_once::warn_once;
 use soa_derive::soa_zip;
 
+use super::interactions::ExplicitDihedral;
 use crate::sys::NeighborList;
-use crate::{AnglePotential, BondPotential, DihedralPotential, PairInteraction};
+use crate::Dihedral;
+use crate::{AnglePotential, BondPath, BondPotential, DihedralPotential, PairInteraction};
 use crate::{Composition, EnergyEvaluator, ForceProvider, Interactions};
 use crate::{Configuration, Molecule, UnitCell};
 use crate::{CoulombicPotential, GlobalPotential};
@@ -335,9 +337,115 @@ impl System {
         &self.interactions
     }
 
+    /// Set the bond potential for atoms `i` and `j`, overriding the atom-type potential.
+    pub fn set_indexed_bond_potential(
+        &mut self,
+        i: usize,
+        j: usize,
+        potential: Box<dyn BondPotential>,
+    ) {
+        self.interactions.set_indexed_bond(i, j, potential);
+    }
+
+    /// Set the angle potential for atoms `i`, `j`, and `k`, with `j` central.
+    ///
+    /// The stored key matches [`Angle::new`](crate::Angle::new).
+    pub fn set_indexed_angle_potential(
+        &mut self,
+        i: usize,
+        j: usize,
+        k: usize,
+        potential: Box<dyn AnglePotential>,
+    ) {
+        self.interactions.set_indexed_angle(i, j, k, potential);
+    }
+
+    /// Set the proper-dihedral potential for the canonical order of `(i, j, k, m)`.
+    ///
+    /// The potential is evaluated at [`Dihedral::new`] order. That angle equals
+    /// the angle of the reversed atom order, so torsion phases stay as written.
+    pub fn set_indexed_dihedral_potential(
+        &mut self,
+        i: usize,
+        j: usize,
+        k: usize,
+        m: usize,
+        potential: Box<dyn DihedralPotential>,
+    ) {
+        let dihedral = Dihedral::new(i, j, k, m);
+        self.interactions.set_indexed_dihedral(
+            dihedral.i(),
+            dihedral.j(),
+            dihedral.k(),
+            dihedral.m(),
+            potential,
+        );
+    }
+
+    /// Add an improper dihedral. It does not change bond-path exclusions.
+    pub fn add_improper_dihedral(
+        &mut self,
+        i: usize,
+        j: usize,
+        k: usize,
+        m: usize,
+        potential: Box<dyn DihedralPotential>,
+    ) {
+        self.interactions.add_improper(ExplicitDihedral {
+            i,
+            j,
+            k,
+            m,
+            potential,
+        });
+    }
+
+    /// Record a Lennard-Jones multiplier for the unordered pair `(i, j)`.
+    ///
+    /// A value of `0` excludes the pair. The factor replaces the restriction
+    /// scale for every bond path except a 1–2 or 1–3 pair, which keeps the
+    /// restriction. Amber 1–4 interactions use `1/SCNB` (default `1/2`).
+    pub fn set_lennard_jones_scale(&mut self, i: usize, j: usize, scale: f64) {
+        self.interactions.set_lj_scale(i, j, scale);
+    }
+
+    /// Scale applied to the Lennard-Jones interaction of atoms `i` and `j`.
+    ///
+    /// `None` means the pair is excluded. The scale multiplies energy, force,
+    /// and virial from the unscaled pair potential.
+    #[allow(clippy::float_cmp)]
+    pub fn pair_scale(&self, i: usize, j: usize, path: BondPath) -> Option<f64> {
+        let potential = self.pair_potential(i, j)?;
+        let info = potential.restriction().information(path);
+        let bonded =
+            matches!(path, BondPath::OneBond | BondPath::TwoBonds | BondPath::SameParticle);
+        if bonded {
+            if info.excluded {
+                None
+            } else {
+                Some(info.scaling)
+            }
+        } else if let Some(scale) = self.interactions.lj_scale(i, j) {
+            if scale == 0.0 {
+                None
+            } else {
+                Some(scale)
+            }
+        } else if info.excluded {
+            None
+        } else {
+            Some(info.scaling)
+        }
+    }
+
     /// Get the bond potential acting between the particles at indexes `i` and
     /// `j`.
+    ///
+    /// An index-addressed potential takes priority over the atom-type potential.
     pub fn bond_potential(&self, i: usize, j: usize) -> Option<&dyn BondPotential> {
+        if let Some(potential) = self.interactions.indexed_bond(i, j) {
+            return Some(potential);
+        }
         let kind_i = self.particles().kind[i];
         let kind_j = self.particles().kind[j];
         return self.interactions.bond((kind_i, kind_j));
@@ -345,7 +453,12 @@ impl System {
 
     /// Get the angle potential acting between the particles at indexes `i`, `j`
     /// and `k`.
+    ///
+    /// An index-addressed potential takes priority over the atom-type potential.
     pub fn angle_potential(&self, i: usize, j: usize, k: usize) -> Option<&dyn AnglePotential> {
+        if let Some(potential) = self.interactions.indexed_angle(i, j, k) {
+            return Some(potential);
+        }
         let kind_i = self.particles().kind[i];
         let kind_j = self.particles().kind[j];
         let kind_k = self.particles().kind[k];
@@ -354,6 +467,10 @@ impl System {
 
     /// Get the dihedral angles potential acting between the particles at
     /// indexes `i`, `j`, `k` and `m`.
+    ///
+    /// An index-addressed potential takes priority over the atom-type potential.
+    /// The lookup order is the order passed in, which for a bond-graph dihedral
+    /// is the canonical [`Dihedral`] order.
     pub fn dihedral_potential(
         &self,
         i: usize,
@@ -361,6 +478,9 @@ impl System {
         k: usize,
         m: usize,
     ) -> Option<&dyn DihedralPotential> {
+        if let Some(potential) = self.interactions.indexed_dihedral(i, j, k, m) {
+            return Some(potential);
+        }
         let kind_i = self.particles().kind[i];
         let kind_j = self.particles().kind[j];
         let kind_k = self.particles().kind[k];
