@@ -252,8 +252,8 @@ fn verlet_rebuilds_after_drift_before_evaluating_forces() {
     direct.clear_neighbor_list();
     let mut a = VelocityVerlet::new(1.0);
     let mut b = VelocityVerlet::new(1.0);
-    a.setup(&listed);
-    b.setup(&direct);
+    a.setup(&mut listed);
+    b.setup(&mut direct);
     a.integrate(&mut listed);
     b.integrate(&mut direct);
     for i in 0..2 {

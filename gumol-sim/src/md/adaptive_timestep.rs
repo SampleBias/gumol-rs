@@ -124,7 +124,7 @@ impl Integrator for AdaptiveTimestep {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.current_dt)
     }
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         // Compute the initial accelerations so the first half-kick does not
         // use zero forces
         system.forces_into(&mut self.forces);
@@ -207,7 +207,7 @@ mod tests {
         p1.mass = 39.948;
         system.add_molecule(Molecule::new(p1));
 
-        integrator.setup(&system);
+        integrator.setup(&mut system);
 
         // With zero velocity, dt should be dt_max
         integrator.integrate(&mut system);
@@ -224,7 +224,7 @@ mod tests {
         p1.mass = 39.948;
         system.add_molecule(Molecule::new(p1));
 
-        integrator.setup(&system);
+        integrator.setup(&mut system);
 
         // Give atom a high velocity (simulating PKA)
         system.particles_mut().velocity[0] = Vector3D::new(100.0, 0.0, 0.0);
@@ -246,7 +246,7 @@ mod tests {
         p1.mass = 39.948;
         system.add_molecule(Molecule::new(p1));
 
-        integrator.setup(&system);
+        integrator.setup(&mut system);
 
         // Fast particle
         system.particles_mut().velocity[0] = Vector3D::new(100.0, 0.0, 0.0);
@@ -271,7 +271,7 @@ mod tests {
         particle.velocity = Vector3D::new(100.0, 0.0, 0.0);
         system.add_molecule(Molecule::new(particle));
         let mut integrator = AdaptiveTimestep::new(1.0, 0.001, 0.03);
-        integrator.setup(&system);
+        integrator.setup(&mut system);
         integrator.integrate(&mut system);
     }
 

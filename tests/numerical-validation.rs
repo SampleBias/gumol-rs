@@ -13,7 +13,7 @@ fn flexible_water_energy_error_converges_with_timestep() {
     for dt in [0.1, 0.05, 0.025] {
         let mut system = initial.clone();
         let mut integrator = VelocityVerlet::new(dt);
-        integrator.setup(&system);
+        integrator.setup(&mut system);
         let mut max_error = 0.0_f64;
         // The same physical interval at each dt; measure the entire trajectory.
         for _ in 0..(10.0 / dt) as usize {

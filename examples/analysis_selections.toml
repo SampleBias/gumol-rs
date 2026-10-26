@@ -1,0 +1,72 @@
+# Selection file for structural analysis. A later protein is a new copy of
+# this file: the engine has no protein-specific observables.
+#
+# timestep must be the molecular-dynamics timestep. block defaults to 1 ns
+# when it is omitted. Residue numbers are 1-based indexes in topology order,
+# not author residue numbers. Atom indexes are 0-based.
+#
+# RMSD and RMSF use a Kabsch fit of the named atoms to the first analyzed
+# frame. RMSF is the fluctuation of those fitted positions about their mean.
+# Rg is mass-weighted. A hydrogen bond has d(D–A) <= 3.5 Å and a D–H–A angle
+# of at least 120°, with both heavy atoms in the selection. SASA is
+# Shrake–Rupley with a 1.4 Å probe; atoms outside the selection, including
+# solvent, still occlude the surface. Distances are minimum-image atom pairs.
+#
+# Point an output at this file. Paths are relative to the simulation file,
+# as for a structure path:
+#
+#   [[simulations.outputs]]
+#   type = "analysis"
+#   file = "observables.txt"
+#   frequency = 500
+#   selections = "analysis_selections.toml"
+
+timestep = "2 fs"
+block = "1 ns"
+
+[[selection]]
+name = "calpha"
+atom = ["CA"]
+
+# Protein residues only. Water and ions stay out of the sum, and they still
+# occlude SASA because every atom can bury a probe point. Add or remove a
+# name when the topology uses a different protonation or a nonstandard residue.
+[[selection]]
+name = "protein"
+residue = [
+    "ALA", "ARG", "ASN", "ASP", "ASH", "CYS", "CYX", "GLN", "GLU", "GLH", "GLY",
+    "HID", "HIE", "HIP", "HIS", "ILE", "LEU", "LYN", "LYS", "MET", "PHE", "PRO",
+    "SER", "THR", "TRP", "TYR", "VAL",
+]
+
+[[observable]]
+name = "rmsd-ca"
+kind = "rmsd"
+selection = "calpha"
+
+[[observable]]
+name = "rmsf-ca"
+kind = "rmsf"
+selection = "calpha"
+
+[[observable]]
+name = "rg-ca"
+kind = "rg"
+selection = "calpha"
+
+[[observable]]
+name = "sasa-protein"
+kind = "sasa"
+selection = "protein"
+
+[[observable]]
+name = "hbonds-protein"
+kind = "hbonds"
+selection = "protein"
+
+# Replace the indexes with the pair this protein actually measures.
+[[observable]]
+name = "named-pair"
+kind = "distance"
+first = 0
+second = 1

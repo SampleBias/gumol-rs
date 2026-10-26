@@ -10,6 +10,7 @@ static NEXT_PAIR_REVISION: AtomicU64 = AtomicU64::new(1);
 use log_once::warn_once;
 use soa_derive::soa_zip;
 
+use super::atom_label::AtomLabel;
 use super::interactions::ExplicitDihedral;
 use crate::sys::NeighborList;
 use crate::Dihedral;
@@ -65,6 +66,8 @@ pub struct System {
     /// Forces exceeding this will be scaled down. If None, force capping is disabled.
     /// This is critical for radiation damage simulations to prevent numerical instability.
     force_capping: Option<f64>,
+    /// Chemical names parallel to the particles. Empty, or one entry per atom.
+    atom_labels: Vec<AtomLabel>,
 }
 
 impl System {
@@ -92,7 +95,26 @@ impl System {
             force_provider: None,
             neighbor_list: None,
             force_capping: None,
+            atom_labels: Vec::new(),
         }
+    }
+
+    /// Replace the chemical labels. `labels` must contain one entry per atom.
+    ///
+    /// Particle names are left unchanged, so potential lookup is unaffected.
+    pub fn set_atom_labels(&mut self, labels: Vec<AtomLabel>) {
+        assert!(
+            labels.len() == self.size(),
+            "atom labels cover {} atoms but the system has {}",
+            labels.len(),
+            self.size()
+        );
+        self.atom_labels = labels;
+    }
+
+    /// Chemical labels, or an empty slice when this system has none.
+    pub fn atom_labels(&self) -> &[AtomLabel] {
+        &self.atom_labels
     }
 
     /// Set the force provider for GPU or other acceleration.

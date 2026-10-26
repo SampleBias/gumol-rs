@@ -86,23 +86,49 @@ impl FromToml for MolecularDynamics {
     }
 }
 
+fn constraint_policy(config: &Table, context: &str) -> Result<ConstraintPolicy, Error> {
+    let Some(value) = config.get("constraints") else {
+        return Ok(ConstraintPolicy::None);
+    };
+    let name = value
+        .as_str()
+        .ok_or_else(|| Error::from(format!("'constraints' must be a string in {context}")))?;
+    match name {
+        "none" => Ok(ConstraintPolicy::None),
+        "hydrogen-bonds" => Ok(ConstraintPolicy::HydrogenBonds),
+        other => Err(Error::from(format!(
+            "unknown constraints '{other}' in {context} (use \"none\" or \"hydrogen-bonds\")"
+        ))),
+    }
+}
+
+fn ensure_unconstrained(config: &Table, context: &str) -> Result<(), Error> {
+    if constraint_policy(config, context)? != ConstraintPolicy::None {
+        return Err(Error::from("constraints require VelocityVerlet or a Berendsen barostat"));
+    }
+    Ok(())
+}
+
 impl FromTomlWithData for Verlet {
     type Data = f64;
-    fn from_toml(_: &Table, timestep: f64) -> Result<Verlet, Error> {
+    fn from_toml(config: &Table, timestep: f64) -> Result<Verlet, Error> {
+        ensure_unconstrained(config, "Verlet integrator")?;
         Ok(Verlet::new(timestep))
     }
 }
 
 impl FromTomlWithData for VelocityVerlet {
     type Data = f64;
-    fn from_toml(_: &Table, timestep: f64) -> Result<VelocityVerlet, Error> {
-        Ok(VelocityVerlet::new(timestep))
+    fn from_toml(config: &Table, timestep: f64) -> Result<VelocityVerlet, Error> {
+        let policy = constraint_policy(config, "VelocityVerlet integrator")?;
+        Ok(VelocityVerlet::new(timestep).with_constraint_policy(policy))
     }
 }
 
 impl FromTomlWithData for LeapFrog {
     type Data = f64;
-    fn from_toml(_: &Table, timestep: f64) -> Result<LeapFrog, Error> {
+    fn from_toml(config: &Table, timestep: f64) -> Result<LeapFrog, Error> {
+        ensure_unconstrained(config, "LeapFrog integrator")?;
         Ok(LeapFrog::new(timestep))
     }
 }
@@ -133,18 +159,15 @@ impl FromTomlWithData for BerendsenBarostat {
         let pressure = extract::str("pressure", config, "Berendsen barostat")?;
         let pressure = units::from_str(pressure)?;
         let tau = extract::number("timestep", config, "Berendsen barostat")?;
-        if let Some(compressibility) =
+        let barostat = if let Some(compressibility) =
             extract_optional_compressibility(config, "Berendsen barostat")?
         {
-            Ok(BerendsenBarostat::with_compressibility(
-                timestep,
-                pressure,
-                tau,
-                compressibility,
-            ))
+            BerendsenBarostat::with_compressibility(timestep, pressure, tau, compressibility)
         } else {
-            Ok(BerendsenBarostat::new(timestep, pressure, tau))
-        }
+            BerendsenBarostat::new(timestep, pressure, tau)
+        };
+        let policy = constraint_policy(config, "Berendsen barostat")?;
+        Ok(barostat.with_constraint_policy(policy))
     }
 }
 
@@ -154,18 +177,20 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
         let pressure = extract::str("pressure", config, "anisotropic Berendsen barostat")?;
         let pressure = units::from_str(pressure)?;
         let tau = extract::number("timestep", config, "anisotropic Berendsen barostat")?;
-        if let Some(compressibility) =
+        let barostat = if let Some(compressibility) =
             extract_optional_compressibility(config, "anisotropic Berendsen barostat")?
         {
-            Ok(AnisoBerendsenBarostat::hydrostatic_with_compressibility(
+            AnisoBerendsenBarostat::hydrostatic_with_compressibility(
                 timestep,
                 pressure,
                 tau,
                 compressibility,
-            ))
+            )
         } else {
-            Ok(AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau))
-        }
+            AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau)
+        };
+        let policy = constraint_policy(config, "anisotropic Berendsen barostat")?;
+        Ok(barostat.with_constraint_policy(policy))
     }
 }
 
@@ -235,5 +260,86 @@ impl FromToml for Alternator<Rewrap> {
             1
         };
         Ok(Alternator::new(every, Rewrap))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use toml::value::Table;
+
+    use crate::FromToml;
+    use gumol_core::{DegreesOfFreedom, Molecule, Particle, System, UnitCell, Vector3D};
+    use gumol_sim::md::MolecularDynamics;
+    use gumol_sim::Propagator;
+
+    fn water() -> System {
+        let angle = 104.52_f64.to_radians();
+        let oh = 0.9572;
+        let mut system = System::with_cell(UnitCell::cubic(20.0));
+        let mut molecule = Molecule::new(Particle::with_position("O", Vector3D::zero()));
+        molecule
+            .add_particle_bonded_to(0, Particle::with_position("H", Vector3D::new(oh, 0.0, 0.0)));
+        molecule.add_particle_bonded_to(
+            0,
+            Particle::with_position("H", Vector3D::new(oh * angle.cos(), oh * angle.sin(), 0.0)),
+        );
+        system.add_molecule(molecule);
+        system
+    }
+
+    fn propagator(text: &str) -> Result<MolecularDynamics, Error> {
+        let config: Table = toml::from_str(text).expect("test toml");
+        MolecularDynamics::from_toml(&config)
+    }
+
+    #[test]
+    fn hydrogen_bond_constraints_reduce_degrees_of_freedom() {
+        let md = propagator(
+            r#"
+            timestep = "2 fs"
+            integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}
+            "#,
+        )
+        .expect("constraints");
+        assert_eq!(md.degrees_of_freedom(&water()), DegreesOfFreedom::Frozen(3));
+    }
+
+    #[test]
+    fn missing_constraints_keep_particle_degrees_of_freedom() {
+        let md = propagator(
+            r#"
+            timestep = "2 fs"
+            integrator = {type = "VelocityVerlet"}
+            "#,
+        )
+        .expect("default integrator");
+        assert_eq!(md.degrees_of_freedom(&water()), DegreesOfFreedom::Particles);
+    }
+
+    #[test]
+    fn unknown_constraints_are_rejected() {
+        let Err(error) = propagator(
+            r#"
+            timestep = "2 fs"
+            integrator = {type = "VelocityVerlet", constraints = "all-bonds"}
+            "#,
+        ) else {
+            panic!("unknown constraints were accepted");
+        };
+        assert!(error.to_string().contains("unknown constraints"), "{error}");
+    }
+
+    #[test]
+    fn verlet_rejects_constraints() {
+        let Err(error) = propagator(
+            r#"
+            timestep = "2 fs"
+            integrator = {type = "Verlet", constraints = "hydrogen-bonds"}
+            "#,
+        ) else {
+            panic!("Verlet accepted hydrogen-bond constraints");
+        };
+        assert!(error.to_string().contains("VelocityVerlet"), "{error}");
     }
 }

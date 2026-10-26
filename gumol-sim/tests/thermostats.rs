@@ -55,7 +55,7 @@ fn berendsen_thermostat() {
 
     let mut thermostat = BerendsenThermostat::new(250.0, 10.0);
     let mut integrator = VelocityVerlet::new(1.0);
-    integrator.setup(&system);
+    integrator.setup(&mut system);
     thermostat.setup(&system);
     // equilibrate
     for _ in 0..100 {

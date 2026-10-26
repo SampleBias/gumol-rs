@@ -53,10 +53,13 @@ impl Propagator for MolecularDynamics {
         TemperatureStrategy::Velocities
     }
 
-    fn degrees_of_freedom(&self, _: &System) -> DegreesOfFreedom {
-        // default to particles for now. change this if/when constrains are
-        // implemented
-        DegreesOfFreedom::Particles
+    fn degrees_of_freedom(&self, system: &System) -> DegreesOfFreedom {
+        let frozen = self.integrator.constrained_degrees_of_freedom(system);
+        if frozen == 0 {
+            DegreesOfFreedom::Particles
+        } else {
+            DegreesOfFreedom::Frozen(frozen)
+        }
     }
 
     fn prefers_neighbor_list(&self) -> bool {

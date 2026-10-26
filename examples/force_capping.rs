@@ -83,7 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("--- MD Integration WITHOUT force capping ---");
     system.disable_force_capping();
     let mut integrator = gumol_sim::md::VelocityVerlet::new(0.5); // 0.5 fs timestep
-    integrator.setup(&system);
+    integrator.setup(&mut system);
 
     for step in 0..5 {
         integrator.integrate(&mut system);
@@ -100,7 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("--- MD Integration WITH force capping (500.0 kJ/mol/nm) ---");
     system.set_force_capping(Some(500.0));
     let mut integrator_capped = gumol_sim::md::VelocityVerlet::new(0.5);
-    integrator_capped.setup(&system);
+    integrator_capped.setup(&mut system);
 
     for step in 0..5 {
         integrator_capped.integrate(&mut system);

@@ -25,6 +25,15 @@
 //! - [`AnisoBerendsenBarostat`](struct.AnisoBerendsenBarostat.html) anisotropic
 //!   Berendsen barostat coupled to a velocity-Verlet integrator
 //!
+//! # Constraints
+//!
+//! [`ConstraintPolicy`](enum.ConstraintPolicy.html) is opt-in. The default is
+//! unconstrained motion, so existing simulations keep their degrees of freedom.
+//! `HydrogenBonds` constrains bonds to hydrogen with SHAKE and RATTLE, and uses
+//! SETTLE for a symmetric three-site water. Velocity Verlet and both Berendsen
+//! barostats apply it. The CSVR thermostat then uses the reduced degrees of
+//! freedom.
+//!
 //! # Themostats
 //!
 //! [`Thermostat`](trait.Thermostat.html) are algorihtms used to fix the
@@ -50,6 +59,9 @@
 //!   rotational momentum of a system;
 //! - [`Rewrap`](struct.Rewrap.html): wrap all atoms from a system inside the
 //!   unit cell;
+
+mod constraints;
+pub use self::constraints::ConstraintPolicy;
 
 mod integrators;
 pub use self::integrators::Integrator;

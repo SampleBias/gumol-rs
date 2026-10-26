@@ -52,6 +52,7 @@ pub use self::cascade_propagator::CascadePropagator;
 pub use self::propagator::Propagator;
 pub use self::propagator::TemperatureStrategy;
 
+pub mod analysis;
 pub mod mc;
 pub mod md;
 pub mod min;

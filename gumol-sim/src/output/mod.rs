@@ -57,3 +57,6 @@ pub use self::simple_xyz::SimpleXYZOutput;
 
 mod pdb;
 pub use self::pdb::PDBOutput;
+
+mod analysis;
+pub use self::analysis::AnalysisOutput;

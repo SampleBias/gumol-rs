@@ -100,6 +100,14 @@ pub trait Potential: Sync + Send {
     fn energy(&self, x: f64) -> f64;
     /// Get the force norm corresponding to the variable `x`
     fn force(&self, x: f64) -> f64;
+    /// Equilibrium value of `x`, when this potential has one.
+    ///
+    /// Bond and angle constraints use this as the target distance or angle.
+    /// Potentials without a defined equilibrium return `None`, and the
+    /// constraint then keeps the distance from the configuration at setup.
+    fn equilibrium(&self) -> Option<f64> {
+        None
+    }
 }
 
 /// Marker trait for potentials that can be used for non-bonded two body

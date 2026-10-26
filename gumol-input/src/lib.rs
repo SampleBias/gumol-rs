@@ -53,6 +53,7 @@ macro_rules! try_io {
 
 mod alternator;
 mod amber;
+mod analysis;
 mod error;
 mod extract;
 mod interactions;

@@ -192,7 +192,88 @@ pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<
         add_coulomb(&mut system, options, cutoff, coulomb_scales);
     }
     warn_missing_bonded(&system);
+    attach_labels(&mut system, &flags, natom)?;
     Ok(system)
+}
+
+fn attach_labels(
+    system: &mut System,
+    flags: &BTreeMap<String, Flag>,
+    natom: usize,
+) -> Result<(), Error> {
+    let names = optional_text(flags, "ATOM_NAME")?;
+    let residues = optional_text(flags, "RESIDUE_LABEL")?;
+    let pointers = optional_integers(flags, "RESIDUE_POINTER")?;
+    let numbers = optional_integers(flags, "ATOMIC_NUMBER")?;
+    if names.is_none() && residues.is_none() && pointers.is_none() && numbers.is_none() {
+        return Ok(());
+    }
+    if residues.is_some() != pointers.is_some() {
+        return Err(Error::from("RESIDUE_LABEL and RESIDUE_POINTER must both be present"));
+    }
+    let mut labels = vec![gumol_core::AtomLabel::unknown(); natom];
+    if let Some(names) = names {
+        if names.len() != natom {
+            return Err(Error::from("ATOM_NAME must contain one entry per atom"));
+        }
+        for (label, name) in labels.iter_mut().zip(names) {
+            label.atom = name;
+        }
+    }
+    if let (Some(residues), Some(pointers)) = (residues, pointers) {
+        assign_residues(&mut labels, &residues, &pointers, natom)?;
+    }
+    if let Some(numbers) = numbers {
+        if numbers.len() != natom {
+            return Err(Error::from("ATOMIC_NUMBER must contain one entry per atom"));
+        }
+        for (label, number) in labels.iter_mut().zip(numbers) {
+            if !(0..=255).contains(&number) {
+                return Err(Error::from(format!("ATOMIC_NUMBER {number} is outside 0..=255")));
+            }
+            label.atomic_number = number as u8;
+        }
+    }
+    system.set_atom_labels(labels);
+    Ok(())
+}
+
+fn assign_residues(
+    labels: &mut [gumol_core::AtomLabel],
+    residues: &[String],
+    pointers: &[i64],
+    natom: usize,
+) -> Result<(), Error> {
+    if residues.len() != pointers.len() || residues.is_empty() {
+        return Err(Error::from(
+            "RESIDUE_LABEL and RESIDUE_POINTER must describe the same residues",
+        ));
+    }
+    let mut starts = Vec::with_capacity(pointers.len());
+    for (index, pointer) in pointers.iter().enumerate() {
+        if *pointer <= 0 {
+            return Err(Error::from("RESIDUE_POINTER entries are 1-based atom indexes"));
+        }
+        let start = (*pointer as usize) - 1;
+        if start >= natom {
+            return Err(Error::from("RESIDUE_POINTER points past the last atom"));
+        }
+        if index > 0 && start <= starts[index - 1] {
+            return Err(Error::from("RESIDUE_POINTER must increase"));
+        }
+        starts.push(start);
+    }
+    if starts[0] != 0 {
+        return Err(Error::from("the first RESIDUE_POINTER must be 1"));
+    }
+    for (residue, &start) in starts.iter().enumerate() {
+        let end = starts.get(residue + 1).copied().unwrap_or(natom);
+        for label in &mut labels[start..end] {
+            label.residue.clone_from(&residues[residue]);
+            label.residue_number = residue + 1;
+        }
+    }
+    Ok(())
 }
 
 fn cell_from_inpcrd(box_values: Option<[f64; 6]>) -> Result<UnitCell, Error> {
@@ -1049,6 +1130,14 @@ fn optional_integers(
     }
 }
 
+fn optional_text(flags: &BTreeMap<String, Flag>, name: &str) -> Result<Option<Vec<String>>, Error> {
+    if flags.contains_key(name) {
+        Ok(Some(flag_text(flags, name)?))
+    } else {
+        Ok(None)
+    }
+}
+
 fn optional_floats(flags: &BTreeMap<String, Flag>, name: &str) -> Result<Option<Vec<f64>>, Error> {
     if flags.contains_key(name) {
         Ok(Some(flag_floats(flags, name)?))
@@ -1533,5 +1622,87 @@ charges
             (amber_energy - reference_energy).abs() <= 1e-12 * scale,
             "{amber_energy} vs {reference_energy}"
         );
+        assert!(amber.atom_labels().is_empty());
+    }
+
+    #[test]
+    fn chemical_labels_are_kept_apart_from_the_force_field_type() {
+        let prmtop = format!(
+            "\
+%FLAG TITLE
+%FORMAT(20a4)
+labels
+%FLAG CHARGE
+%FORMAT(5E16.8)
+{charges}\
+%FLAG MASS
+%FORMAT(5E16.8)
+{masses}\
+%FLAG ATOM_TYPE_INDEX
+%FORMAT(10I8)
+{types}\
+%FLAG NONBONDED_PARM_INDEX
+%FORMAT(10I8)
+{lj_index}\
+%FLAG BOND_FORCE_CONSTANT
+%FORMAT(5E16.8)
+{bond_k}\
+%FLAG BOND_EQUIL_VALUE
+%FORMAT(5E16.8)
+{bond_r}\
+%FLAG BONDS_WITHOUT_HYDROGEN
+%FORMAT(10I8)
+{bond}\
+%FLAG LENNARD_JONES_ACOEF
+%FORMAT(5E16.8)
+{lj}\
+%FLAG LENNARD_JONES_BCOEF
+%FORMAT(5E16.8)
+{lj}\
+%FLAG AMBER_ATOM_TYPE
+%FORMAT(20a4)
+{types_names}\
+%FLAG ATOM_NAME
+%FORMAT(20a4)
+{atom_names}\
+%FLAG RESIDUE_LABEL
+%FORMAT(20a4)
+{residues}\
+%FLAG RESIDUE_POINTER
+%FORMAT(10I8)
+{pointers}\
+%FLAG ATOMIC_NUMBER
+%FORMAT(10I8)
+{numbers}\
+",
+            charges = format_floats(&[0.0, 0.0, 0.0]),
+            masses = format_floats(&[12.0, 14.0, 16.0]),
+            types = format_integers(&[1, 2, 3]),
+            lj_index = format_integers(&[1, 1, 1, 1, 1, 1, 1, 1, 1]),
+            bond_k = format_floats(&[1.0]),
+            bond_r = format_floats(&[1.0]),
+            bond = format_integers(&[0, 3, 1]),
+            lj = format_floats(&[0.0]),
+            types_names = format_text(&["CX", "N", "O"]),
+            atom_names = format_text(&["CA", "N", "O"]),
+            residues = format_text(&["ALA", "GLY"]),
+            pointers = format_integers(&[1, 3]),
+            numbers = format_integers(&[6, 7, 8]),
+        );
+        let inpcrd = "\
+labels
+       3
+   0.0000000   0.0000000   0.0000000   1.0000000   0.0000000   0.0000000
+   2.0000000   0.0000000   0.0000000
+";
+        let system = read_amber(&prmtop, inpcrd, &AmberOptions::default()).expect("labels");
+        assert_eq!(system.particles().name[0], "CX");
+        assert_eq!(system.atom_labels()[0].atom, "CA");
+        assert_eq!(system.atom_labels()[0].residue, "ALA");
+        assert_eq!(system.atom_labels()[0].residue_number, 1);
+        assert_eq!(system.atom_labels()[0].atomic_number, 6);
+        assert_eq!(system.atom_labels()[2].residue, "GLY");
+        assert_eq!(system.atom_labels()[2].residue_number, 2);
+        assert_eq!(system.atom_labels()[2].atomic_number, 8);
     }
 }

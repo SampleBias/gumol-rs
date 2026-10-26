@@ -1,0 +1,34 @@
+# NVT production wiring: CSVR at 310.15 K, 2 fs, hydrogen-bond constraints.
+#
+# This file is a smoke of those keys, not a scientifically parameterized
+# trajectory and not the 1 ns TIP3P drift gate. nsteps is 20. The bundled
+# water is one f-SPC molecule (O–H 1.0 Å, angle 109.5°) with Wolf
+# electrostatics, not TIP3P and not ff14SB. The library drift test uses
+# published TIP3P parameters.
+#
+# The CSVR `timestep` value is the coupling time in units of the MD step.
+# 500 × 2 fs = 1 ps. Density equilibration is a separate Berendsen barostat
+# run with the same `constraints = "hydrogen-bonds"` key; production stays NVT.
+#
+# Run from the repo root:
+#   cargo run --release --bin gumol -- examples/nvt_csvr_template.toml
+
+[input]
+version = 1
+
+[[systems]]
+file = "data/water_small.pdb"
+potentials = "data/water_wolf.toml"
+velocities = {init = "310.15 K"}
+
+[[simulations]]
+nsteps = 20
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "2 fs"
+integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}
+thermostat = {type = "CSVR", temperature = "310.15 K", timestep = 500}
+controls = [
+    {type = "RemoveTranslation", every = 10},
+]

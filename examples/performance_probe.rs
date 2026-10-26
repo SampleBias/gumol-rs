@@ -139,9 +139,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut adaptive = AdaptiveTimestep::new(0.01, 0.00001, 0.03);
     let mut stopping = ElectronicStopping::with_timestep(0.001, 0.0, 0.01);
     if workload == "cascade" {
-        adaptive.setup(&system);
+        adaptive.setup(&mut system);
     } else {
-        verlet.setup(&system);
+        verlet.setup(&mut system);
     }
     let initial_energy = system.total_energy();
     let warmup_ms = warmup.elapsed().as_secs_f64() * 1000.0;

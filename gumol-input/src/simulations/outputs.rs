@@ -1,14 +1,19 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
+use std::fs;
 use std::path::PathBuf;
 use toml::value::Table;
 
+use gumol_core::units;
 use gumol_core::System;
+use gumol_sim::analysis::AnalysisPlan;
 use gumol_sim::output::Output;
+use gumol_sim::output::{AnalysisOutput, EnergyOutput, PropertiesOutput, TrajectoryOutput};
 use gumol_sim::output::{CellOutput, CustomOutput, ForcesOutput, PDBOutput, StressOutput};
-use gumol_sim::output::{EnergyOutput, PropertiesOutput, TrajectoryOutput};
 
+use crate::analysis::parse_analysis;
 use crate::extract;
+use crate::simulations::get_input_path;
 use crate::{Error, FromToml, Input};
 
 pub type OutputFrequency = (Box<dyn Output>, u64);
@@ -36,6 +41,10 @@ impl Input {
                         let template = extract::str("template", output, "custom output")?;
                         CustomOutput::validate_template(template)
                             .map_err(|e| Error::from(e.to_string()))?;
+                    }
+                    "analysis" => {
+                        let _ = get_file(output)?;
+                        let _ = analysis_plan(self, output)?;
                     }
                     other => return Err(Error::from(format!("unknown output type '{other}'"))),
                 }
@@ -75,6 +84,11 @@ impl Input {
                     "cell" => Box::new(CellOutput::from_toml(output)?),
                     "custom" => Box::new(CustomOutput::from_toml(output)?),
                     "pdb" => Box::new(PdbTrajectoryOutput::from_toml(output)?),
+                    "analysis" => {
+                        let path = get_file(output)?;
+                        let plan = analysis_plan(self, output)?;
+                        Box::new(try_io!(AnalysisOutput::new(path, plan), PathBuf::from(path)))
+                    }
                     other => return Err(Error::from(format!("unknown output type '{other}'"))),
                 };
 
@@ -98,6 +112,38 @@ fn output_frequency(config: &Table) -> Result<u64, Error> {
         return Err(Error::from("'frequency' must be positive in output"));
     }
     Ok(frequency as u64)
+}
+
+fn analysis_plan(input: &Input, output: &Table) -> Result<AnalysisPlan, Error> {
+    let selections = extract::str("selections", output, "analysis output")?;
+    let path = get_input_path(&input.path, selections);
+    let text = fs::read_to_string(&path).map_err(|err| Error::from((err, path.clone())))?;
+    let plan = parse_analysis(&text)?;
+    if let Some(timestep) = molecular_dynamics_timestep(input)? {
+        let scale = timestep.abs().max(plan.timestep_fs.abs()).max(1.0e-12);
+        if (timestep - plan.timestep_fs).abs() / scale > 1.0e-9 {
+            return Err(Error::from(format!(
+                "analysis timestep does not match the molecular dynamics timestep ({timestep} fs)"
+            )));
+        }
+    }
+    Ok(plan)
+}
+
+fn molecular_dynamics_timestep(input: &Input) -> Result<Option<f64>, Error> {
+    let config = input.simulation_table()?;
+    let Some(propagator) = config.get("propagator") else {
+        return Ok(None);
+    };
+    let propagator = propagator
+        .as_table()
+        .ok_or(Error::from("'propagator' must be a table in simulation"))?;
+    if extract::typ(propagator, "propagator")? != "MolecularDynamics" {
+        return Ok(None);
+    }
+    let text = extract::str("timestep", propagator, "molecular dynamics propagator")?;
+    let timestep = units::from_str(text).map_err(|err| Error::from(err.to_string()))?;
+    Ok(Some(timestep))
 }
 
 fn get_file(config: &Table) -> Result<&str, Error> {

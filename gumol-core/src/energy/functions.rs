@@ -197,6 +197,10 @@ impl Potential for Harmonic {
     fn force(&self, x: f64) -> f64 {
         self.k * (self.x0 - x)
     }
+
+    fn equilibrium(&self) -> Option<f64> {
+        Some(self.x0)
+    }
 }
 
 impl PairPotential for Harmonic {
@@ -259,6 +263,10 @@ impl Potential for CosineHarmonic {
 
     fn force(&self, x: f64) -> f64 {
         self.k * (f64::cos(x) - self.cos_x0) * f64::sin(x)
+    }
+
+    fn equilibrium(&self) -> Option<f64> {
+        Some(self.cos_x0.clamp(-1.0, 1.0).acos())
     }
 }
 

@@ -9,7 +9,9 @@ pub use self::config::*;
 mod force_provider;
 pub use self::force_provider::ForceProvider;
 
+mod atom_label;
 mod system;
+pub use self::atom_label::AtomLabel;
 pub use self::system::DegreesOfFreedom;
 pub use self::system::System;
 

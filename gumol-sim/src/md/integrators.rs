@@ -4,6 +4,8 @@ use soa_derive::soa_zip;
 
 use gumol_core::{Matrix3, System, Vector3D};
 
+use super::constraints::{ConstraintPolicy, StepConstraints};
+
 /// The `Integrator` trait define integrator interface for molecular dynamics.
 /// An integrator is an algorithm responsible for propagating the equations of
 /// motion in the system.
@@ -14,10 +16,17 @@ pub trait Integrator {
     }
     /// Setup the integrator. This function is called once by every simulation
     /// run.
-    fn setup(&mut self, _: &System) {}
+    fn setup(&mut self, _: &mut System) {}
     /// Integrate the equations of motion. This is called at every step of the
     /// simulation.
     fn integrate(&mut self, system: &mut System);
+    /// Degrees of freedom removed by holonomic constraints in `system`.
+    ///
+    /// Unconstrained integrators return 0. Velocity Verlet and the Berendsen
+    /// barostats report a [`ConstraintPolicy`] when one is selected.
+    fn constrained_degrees_of_freedom(&self, _: &System) -> usize {
+        0
+    }
 }
 
 /// Velocity-Verlet integrator.
@@ -30,6 +39,8 @@ pub struct VelocityVerlet {
     accelerations: Vec<Vector3D>,
     /// Reusable buffer for force computations
     forces: Vec<Vector3D>,
+    /// Optional holonomic constraints. The default is none.
+    constraints: StepConstraints,
 }
 
 impl VelocityVerlet {
@@ -39,7 +50,17 @@ impl VelocityVerlet {
             timestep: timestep,
             accelerations: Vec::new(),
             forces: Vec::new(),
+            constraints: StepConstraints::none(),
         }
+    }
+
+    /// Constrain bonds selected by `policy`.
+    ///
+    /// [`VelocityVerlet::new`] is unconstrained, which leaves existing
+    /// simulations unchanged.
+    pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> VelocityVerlet {
+        self.constraints = StepConstraints::new(policy);
+        self
     }
 }
 
@@ -47,9 +68,13 @@ impl Integrator for VelocityVerlet {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }
-    fn setup(&mut self, system: &System) {
-        // Compute the initial accelerations so the first half-kick does not
-        // use zero forces
+    fn constrained_degrees_of_freedom(&self, system: &System) -> usize {
+        self.constraints.frozen_degrees(system)
+    }
+    fn setup(&mut self, system: &mut System) {
+        // Project constraints before the initial forces so the first half-kick
+        // starts from a satisfied geometry.
+        self.constraints.prepare(system);
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
@@ -63,6 +88,7 @@ impl Integrator for VelocityVerlet {
 
     fn integrate(&mut self, system: &mut System) {
         let dt = self.timestep;
+        self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
         for (position, velocity, acceleration) in
@@ -72,6 +98,8 @@ impl Integrator for VelocityVerlet {
             *position += velocity * dt;
         }
 
+        self.constraints.constrain_positions(system);
+        self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t
@@ -92,6 +120,7 @@ impl Integrator for VelocityVerlet {
         {
             *velocity += 0.5 * dt * acceleration;
         }
+        self.constraints.constrain_velocities(system);
     }
 }
 
@@ -122,7 +151,7 @@ impl Integrator for Verlet {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         self.prevpos = vec![Vector3D::zero(); system.size()];
 
         let dt = self.timestep;
@@ -190,7 +219,7 @@ impl Integrator for LeapFrog {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }
-    fn setup(&mut self, system: &System) {
+    fn setup(&mut self, system: &mut System) {
         // Compute the initial accelerations so the first position update does
         // not use zero forces
         system.forces_into(&mut self.forces);
@@ -259,6 +288,8 @@ pub struct BerendsenBarostat {
     forces: Vec<Vector3D>,
     /// Storing the scaling factor
     eta: f64,
+    /// Optional holonomic constraints. The default is none.
+    constraints: StepConstraints,
 }
 
 impl BerendsenBarostat {
@@ -286,7 +317,16 @@ impl BerendsenBarostat {
             accelerations: Vec::new(),
             forces: Vec::new(),
             eta: 1.0,
+            constraints: StepConstraints::none(),
         }
+    }
+
+    /// Constrain bonds selected by `policy` after the position scaling.
+    ///
+    /// [`BerendsenBarostat::new`] is unconstrained.
+    pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> BerendsenBarostat {
+        self.constraints = StepConstraints::new(policy);
+        self
     }
 }
 
@@ -294,7 +334,11 @@ impl Integrator for BerendsenBarostat {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }
-    fn setup(&mut self, system: &System) {
+    fn constrained_degrees_of_freedom(&self, system: &System) -> usize {
+        self.constraints.frozen_degrees(system)
+    }
+    fn setup(&mut self, system: &mut System) {
+        self.constraints.prepare(system);
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
@@ -309,6 +353,7 @@ impl Integrator for BerendsenBarostat {
     #[allow(clippy::manual_assert)]
     fn integrate(&mut self, system: &mut System) {
         let dt = self.timestep;
+        self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
         for (position, velocity, acceleration) in
@@ -333,6 +378,8 @@ impl Integrator for BerendsenBarostat {
             }
         };
 
+        self.constraints.constrain_positions(system);
+        self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         let eta3 = 1.0 - self.compressibility / self.tau * (self.pressure - system.pressure());
         self.eta = f64::cbrt(eta3);
@@ -352,6 +399,7 @@ impl Integrator for BerendsenBarostat {
             }
             *velocity += 0.5 * dt * acceleration;
         }
+        self.constraints.constrain_velocities(system);
     }
 }
 
@@ -373,6 +421,8 @@ pub struct AnisoBerendsenBarostat {
     forces: Vec<Vector3D>,
     /// Storing the scaling factor
     eta: Matrix3,
+    /// Optional holonomic constraints. The default is none.
+    constraints: StepConstraints,
 }
 
 impl AnisoBerendsenBarostat {
@@ -401,7 +451,16 @@ impl AnisoBerendsenBarostat {
             accelerations: Vec::new(),
             forces: Vec::new(),
             eta: Matrix3::one(),
+            constraints: StepConstraints::none(),
         }
+    }
+
+    /// Constrain bonds selected by `policy` after the position scaling.
+    ///
+    /// [`AnisoBerendsenBarostat::new`] is unconstrained.
+    pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> AnisoBerendsenBarostat {
+        self.constraints = StepConstraints::new(policy);
+        self
     }
 
     /// Create a new anisotropic Berendsen barostat with an integration timestep
@@ -433,7 +492,11 @@ impl Integrator for AnisoBerendsenBarostat {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }
-    fn setup(&mut self, system: &System) {
+    fn constrained_degrees_of_freedom(&self, system: &System) -> usize {
+        self.constraints.frozen_degrees(system)
+    }
+    fn setup(&mut self, system: &mut System) {
+        self.constraints.prepare(system);
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
@@ -448,6 +511,7 @@ impl Integrator for AnisoBerendsenBarostat {
     #[allow(clippy::manual_assert)]
     fn integrate(&mut self, system: &mut System) {
         let dt = self.timestep;
+        self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
         for (position, velocity, acceleration) in
@@ -472,6 +536,8 @@ impl Integrator for AnisoBerendsenBarostat {
             }
         };
 
+        self.constraints.constrain_positions(system);
+        self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         let factor = self.timestep * self.compressibility / self.tau;
         self.eta = Matrix3::one() - factor * (self.stress - system.stress());
@@ -491,6 +557,7 @@ impl Integrator for AnisoBerendsenBarostat {
             }
             *velocity += 0.5 * dt * acceleration;
         }
+        self.constraints.constrain_velocities(system);
     }
 }
 
@@ -526,9 +593,9 @@ mod tests {
 
     #[test]
     fn berendsen_barostat_setup_computes_initial_accelerations() {
-        let system = two_atom_system();
+        let mut system = two_atom_system();
         let mut barostat = BerendsenBarostat::new(1.0, 0.0, 1000.0);
-        barostat.setup(&system);
+        barostat.setup(&mut system);
         assert_eq!(barostat.accelerations.len(), 2);
         assert!(barostat.accelerations[0].norm() > 0.0);
         assert_relative_eq!(
@@ -540,9 +607,9 @@ mod tests {
 
     #[test]
     fn aniso_berendsen_barostat_setup_computes_initial_accelerations() {
-        let system = two_atom_system();
+        let mut system = two_atom_system();
         let mut barostat = AnisoBerendsenBarostat::hydrostatic(1.0, 0.0, 1000.0);
-        barostat.setup(&system);
+        barostat.setup(&mut system);
         assert_eq!(barostat.accelerations.len(), 2);
         assert!(barostat.accelerations[0].norm() > 0.0);
     }
@@ -558,7 +625,7 @@ mod tests {
 
         let frac_before = system.particles().position[0] / system.cell.a();
         let mut barostat = BerendsenBarostat::with_compressibility(1.0, 1e-4, 100.0, 500.0);
-        barostat.setup(&system);
+        barostat.setup(&mut system);
         // Step 1 computes eta from target pressure; step 2 applies eta to positions & cell
         barostat.integrate(&mut system);
         barostat.integrate(&mut system);
