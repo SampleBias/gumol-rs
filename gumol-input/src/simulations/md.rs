@@ -177,17 +177,40 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
         let pressure = extract::str("pressure", config, "anisotropic Berendsen barostat")?;
         let pressure = units::from_str(pressure)?;
         let tau = extract::number("timestep", config, "anisotropic Berendsen barostat")?;
-        let barostat = if let Some(compressibility) =
-            extract_optional_compressibility(config, "anisotropic Berendsen barostat")?
-        {
-            AnisoBerendsenBarostat::hydrostatic_with_compressibility(
-                timestep,
-                pressure,
-                tau,
-                compressibility,
-            )
-        } else {
-            AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau)
+        let coupling = match config.get("coupling") {
+            None => "anisotropic",
+            Some(value) => value.as_str().ok_or(Error::from(
+                "'coupling' must be a string in anisotropic Berendsen barostat",
+            ))?,
+        };
+        let compressibility =
+            extract_optional_compressibility(config, "anisotropic Berendsen barostat")?;
+        let barostat = match (coupling, compressibility) {
+            ("anisotropic", Some(compressibility)) => {
+                AnisoBerendsenBarostat::hydrostatic_with_compressibility(
+                    timestep,
+                    pressure,
+                    tau,
+                    compressibility,
+                )
+            }
+            ("anisotropic", None) => AnisoBerendsenBarostat::hydrostatic(timestep, pressure, tau),
+            ("semi-isotropic", Some(compressibility)) => {
+                AnisoBerendsenBarostat::semi_isotropic_with_compressibility(
+                    timestep,
+                    pressure,
+                    tau,
+                    compressibility,
+                )
+            }
+            ("semi-isotropic", None) => {
+                AnisoBerendsenBarostat::semi_isotropic(timestep, pressure, tau)
+            }
+            (other, _) => {
+                return Err(Error::from(format!(
+                    "unknown barostat coupling '{other}' (use anisotropic or semi-isotropic)"
+                )))
+            }
         };
         let policy = constraint_policy(config, "anisotropic Berendsen barostat")?;
         Ok(barostat.with_constraint_policy(policy))
@@ -341,5 +364,22 @@ mod tests {
             panic!("Verlet accepted hydrogen-bond constraints");
         };
         assert!(error.to_string().contains("VelocityVerlet"), "{error}");
+    }
+
+    #[test]
+    fn semi_isotropic_coupling_is_opt_in() {
+        use crate::FromTomlWithData;
+        use gumol_sim::md::BarostatCoupling;
+
+        let config: Table = toml::from_str(
+            r#"
+            pressure = "1 atm"
+            timestep = 500
+            coupling = "semi-isotropic"
+            "#,
+        )
+        .expect("toml");
+        let barostat = AnisoBerendsenBarostat::from_toml(&config, 2.0).expect("barostat");
+        assert_eq!(barostat.coupling(), BarostatCoupling::SemiIsotropic);
     }
 }

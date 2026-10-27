@@ -423,6 +423,24 @@ pub struct AnisoBerendsenBarostat {
     eta: Matrix3,
     /// Optional holonomic constraints. The default is none.
     constraints: StepConstraints,
+    /// How the target stress is applied to the cell. The default is fully
+    /// anisotropic, including shear.
+    coupling: BarostatCoupling,
+}
+
+/// How a Berendsen barostat turns the stress into a cell scaling.
+///
+/// [`BarostatCoupling::Anisotropic`] is the historical behavior. Lipid bilayers
+/// use [`BarostatCoupling::SemiIsotropic`]: the lateral edges share one scale
+/// factor and the normal edge has its own, with no shear. That is the coupling
+/// in Dickson, Walker, and Gould, *J. Chem. Theory Comput.* **2022**, *18*,
+/// 1726, DOI 10.1021/acs.jctc.1c01217.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BarostatCoupling {
+    /// Scale each cell component from the full stress tensor, including shear.
+    Anisotropic,
+    /// Couple x and y to the mean lateral pressure and z to the normal pressure.
+    SemiIsotropic,
 }
 
 impl AnisoBerendsenBarostat {
@@ -452,6 +470,7 @@ impl AnisoBerendsenBarostat {
             forces: Vec::new(),
             eta: Matrix3::one(),
             constraints: StepConstraints::none(),
+            coupling: BarostatCoupling::Anisotropic,
         }
     }
 
@@ -486,6 +505,42 @@ impl AnisoBerendsenBarostat {
             compressibility,
         )
     }
+
+    /// Semi-isotropic coupling at hydrostatic `pressure`.
+    ///
+    /// x and y share one scale factor. z is independent. Off-diagonal scales
+    /// stay zero, so an orthorhombic cell does not shear. This is the lipid
+    /// coupling. [`AnisoBerendsenBarostat::new`] stays fully anisotropic.
+    pub fn semi_isotropic(timestep: f64, pressure: f64, tau: f64) -> AnisoBerendsenBarostat {
+        AnisoBerendsenBarostat::semi_isotropic_with_compressibility(
+            timestep,
+            pressure,
+            tau,
+            WATER_COMPRESSIBILITY,
+        )
+    }
+
+    /// Semi-isotropic coupling with an explicit isothermal `compressibility`.
+    pub fn semi_isotropic_with_compressibility(
+        timestep: f64,
+        pressure: f64,
+        tau: f64,
+        compressibility: f64,
+    ) -> AnisoBerendsenBarostat {
+        let mut barostat = AnisoBerendsenBarostat::hydrostatic_with_compressibility(
+            timestep,
+            pressure,
+            tau,
+            compressibility,
+        );
+        barostat.coupling = BarostatCoupling::SemiIsotropic;
+        barostat
+    }
+
+    /// The cell coupling selected for this barostat.
+    pub fn coupling(&self) -> BarostatCoupling {
+        self.coupling
+    }
 }
 
 impl Integrator for AnisoBerendsenBarostat {
@@ -496,6 +551,11 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        if self.coupling == BarostatCoupling::SemiIsotropic
+            && system.cell.shape() != gumol_core::CellShape::Orthorhombic
+        {
+            panic!("semi-isotropic Berendsen coupling requires an orthorhombic cell");
+        }
         self.constraints.prepare(system);
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
@@ -540,7 +600,7 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         let factor = self.timestep * self.compressibility / self.tau;
-        self.eta = Matrix3::one() - factor * (self.stress - system.stress());
+        self.eta = berendsen_scaling(self.stress, system.stress(), factor, self.coupling);
 
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
@@ -558,6 +618,28 @@ impl Integrator for AnisoBerendsenBarostat {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
+    }
+}
+
+fn berendsen_scaling(
+    target: Matrix3,
+    stress: Matrix3,
+    factor: f64,
+    coupling: BarostatCoupling,
+) -> Matrix3 {
+    match coupling {
+        BarostatCoupling::Anisotropic => Matrix3::one() - factor * (target - stress),
+        BarostatCoupling::SemiIsotropic => {
+            let lateral_target = 0.5 * (target[0][0] + target[1][1]);
+            let lateral = 0.5 * (stress[0][0] + stress[1][1]);
+            let lateral_scale = 1.0 - factor * (lateral_target - lateral);
+            let normal_scale = 1.0 - factor * (target[2][2] - stress[2][2]);
+            Matrix3::new([
+                [lateral_scale, 0.0, 0.0],
+                [0.0, lateral_scale, 0.0],
+                [0.0, 0.0, normal_scale],
+            ])
+        }
     }
 }
 
@@ -634,5 +716,63 @@ mod tests {
         assert_relative_eq!(frac_before[0], frac_after[0], epsilon = 1e-12);
         assert_relative_eq!(frac_before[1], frac_after[1], epsilon = 1e-12);
         assert_relative_eq!(frac_before[2], frac_after[2], epsilon = 1e-12);
+    }
+
+    fn repulsive_pair() -> System {
+        let mut system = System::with_cell(UnitCell::ortho(40.0, 40.0, 50.0));
+        let mut first = Particle::new("Ar");
+        first.mass = 39.948;
+        first.position = Vector3D::new(15.0, 20.0, 25.0);
+        let mut second = Particle::new("Ar");
+        second.mass = 39.948;
+        second.position = Vector3D::new(17.0, 20.0, 25.0);
+        system.add_molecule(Molecule::new(first));
+        system.add_molecule(Molecule::new(second));
+        system.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    sigma: 3.4,
+                    epsilon: 1.0,
+                }),
+                8.0,
+            ),
+        );
+        system
+    }
+
+    #[test]
+    fn semi_isotropic_coupling_scales_x_and_y_together() {
+        let mut system = repulsive_pair();
+        let mut barostat =
+            AnisoBerendsenBarostat::semi_isotropic_with_compressibility(1.0, 0.0, 100.0, 1.0);
+        assert_eq!(barostat.coupling(), BarostatCoupling::SemiIsotropic);
+        barostat.setup(&mut system);
+        barostat.integrate(&mut system);
+        let before = system.cell.lengths();
+        let stress = system.stress();
+        let factor = 1.0 / 100.0;
+        let lateral = 0.5 * (stress[0][0] + stress[1][1]);
+        let lateral_scale = 1.0 - factor * (0.0 - lateral);
+        let normal_scale = 1.0 - factor * (0.0 - stress[2][2]);
+        assert!((lateral_scale - normal_scale).abs() > 1e-8);
+        barostat.integrate(&mut system);
+        let after = system.cell.lengths();
+        assert_relative_eq!(after[0] / before[0], lateral_scale, epsilon = 1e-12);
+        assert_relative_eq!(after[1] / before[1], lateral_scale, epsilon = 1e-12);
+        assert_relative_eq!(after[2] / before[2], normal_scale, epsilon = 1e-12);
+        let matrix = system.cell.matrix();
+        assert_eq!(matrix[0][1], 0.0);
+        assert_eq!(matrix[0][2], 0.0);
+        assert_eq!(matrix[1][2], 0.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "orthorhombic")]
+    fn semi_isotropic_coupling_rejects_a_triclinic_cell() {
+        let mut system = System::with_cell(UnitCell::triclinic(30.0, 30.0, 30.0, 80.0, 90.0, 90.0));
+        system.add_molecule(Molecule::new(Particle::new("Ar")));
+        let mut barostat = AnisoBerendsenBarostat::semi_isotropic(1.0, 0.0, 100.0);
+        barostat.setup(&mut system);
     }
 }

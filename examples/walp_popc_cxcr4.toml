@@ -1,0 +1,45 @@
+# Gate F. WALP23 in POPC, then CXCR4.
+#
+# This is a study record, not a runnable simulation. Lipid21 parameters are
+# not in this repository. The topology enters through amber_prmtop.
+#
+# Bilayer reference: Dickson, Walker, and Gould, J. Chem. Theory Comput. 2022,
+# 18, 1726, DOI 10.1021/acs.jctc.1c01217. Homogeneous POPC, 128 lipids, 5120
+# TIP3P waters, 303 K, 1 atm. Pressure coupling is semi-isotropic Berendsen
+# with a 1 ps relaxation time. The reported area per lipid is 63.92 Å² and
+# the head-to-head thickness DHH is 38.50 Å. That 303 K validation is not the
+# physiologic protein temperature of 310.15 K.
+#
+# The peptide required before any CXCR4 trajectory is WALP23,
+# acetyl-GWW(LA)8LWWA-amide: GWWLALALALALALALALALWWA.
+# Strandberg, Özdirekcan, Rijkers, van der Wel, Koeppe, Liskamp, and Killian,
+# Biophys. J. 2004, 86, 3709, DOI 10.1529/biophysj.103.035402.
+#
+# CXCR4 starts from PDB 3ODU (Wu et al., Science 2010, 330, 1066,
+# DOI 10.1126/science.1194396). Remove T4 lysozyme residues 1002-1161 and the
+# ligand IT1t. The receptor segments that remain are residues 2-229 and
+# 230-319. The intracellular loop between them is a gap, not a built loop.
+# Deposited point mutations stay until a separate record reverts them.
+# Embed the receptor in the POPC bilayer named above. A water-only CXCR4 run
+# is not a study condition.
+
+[gate]
+name = "F"
+peptide = "WALP23"
+sequence = "GWWLALALALALALALALALWWA"
+bilayer = "POPC"
+force_field = "Lipid21"
+temperature_K = 303.0
+pressure = "1 atm"
+coupling = "semi-isotropic"
+area_per_lipid_A2 = 63.92
+head_separation_A = 38.50
+lipids = 128
+waters = 5120
+
+[cxcr4]
+pdb = "3ODU"
+remove = ["T4 lysozyme 1002-1161", "IT1t"]
+keep = ["CXCR4 2-229", "CXCR4 230-319"]
+condition = "POPC bilayer"
+excluded = "water-only"

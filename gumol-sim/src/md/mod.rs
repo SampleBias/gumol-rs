@@ -23,7 +23,9 @@
 //! - [`BerendsenBarostat`](struct.BerendsenBarostat.html): isotropic Berendsen
 //!   barostat coupled to a velocity-Verlet integrator;
 //! - [`AnisoBerendsenBarostat`](struct.AnisoBerendsenBarostat.html) anisotropic
-//!   Berendsen barostat coupled to a velocity-Verlet integrator
+//!   Berendsen barostat coupled to a velocity-Verlet integrator. Its default
+//!   coupling includes shear. `semi_isotropic` couples the lateral edges and
+//!   leaves the normal edge free, which is the lipid-bilayer coupling.
 //!
 //! # Constraints
 //!
@@ -67,6 +69,7 @@ mod integrators;
 pub use self::integrators::Integrator;
 
 pub use self::integrators::AnisoBerendsenBarostat;
+pub use self::integrators::BarostatCoupling;
 pub use self::integrators::BerendsenBarostat;
 pub use self::integrators::LeapFrog;
 pub use self::integrators::VelocityVerlet;
