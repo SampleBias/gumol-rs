@@ -10,8 +10,10 @@ mod force_provider;
 pub use self::force_provider::ForceProvider;
 
 mod atom_label;
+mod metal;
 mod system;
 pub use self::atom_label::AtomLabel;
+pub use self::metal::*;
 pub use self::system::DegreesOfFreedom;
 pub use self::system::System;
 

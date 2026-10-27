@@ -94,3 +94,6 @@ pub use self::thermostats::RescaleThermostat;
 
 mod molecular_dynamics;
 pub use self::molecular_dynamics::MolecularDynamics;
+
+#[cfg(test)]
+mod metal_site;

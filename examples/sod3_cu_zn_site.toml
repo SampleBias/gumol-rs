@@ -1,0 +1,62 @@
+# SOD3 catalytic-domain metal site.
+#
+# This is a study record, not a runnable simulation. Copy the table into a
+# system once that system's atom order is the order named below.
+#
+# Construct: PDB 2JLP chain A, residues 38-205 (Antonyuk, Strange, Marklund,
+# and Hasnain, J. Mol. Biol. 2009, 388, 310, DOI 10.1016/j.jmb.2009.03.026).
+# The C-terminal heparin-binding region is absent from the crystal. That
+# absence is a named truncation, not a modeled tail.
+#
+# Atom order of this record, not PDB serial numbers:
+# 0 copper, 1 zinc,
+# 2 His96 ND1, 3 His98 NE2, 4 His163 NE2,
+# 5 His113 ND1, 6 His121 ND1, 7 His124 ND1, 8 Asp127 OD1.
+#
+# Distances are the deposited chain A coordinates, copper alternate A
+# (occupancy 0.70), rounded to 0.001 Å. His113 NE2 is 3.152 Å from that
+# copper, so it is not a copper ligand. Zinc-OD2 of Asp127 is 2.745 Å and
+# is not a bond.
+
+[[metal_site]]
+model = "mera-adasme-2014-reduced"
+copper = 0
+zinc = 1
+copper_nd1 = [2]
+copper_ne2 = [3, 4]
+zinc_nd1 = [5, 6, 7]
+zinc_od1 = [8]
+
+notes = [
+    "N-glycan omitted. Asn89 is present in 2JLP as an unmodified asparagine, and the deposited model contains no carbohydrate residues.",
+    "Heparin-binding tail omitted as a named truncation. 2JLP chain A contains residues 38-205. The C-terminal heparin-binding region is not in the crystal and is not modeled.",
+    "Metal model: Mera-Adasme, Sadeghian, Sundholm, and Ochsenfeld, J. Phys. Chem. B 2014, 118, 13106, DOI 10.1021/jp5078906. Reduced Cu(I)/Zn(II) bonds and angles. Force constants are the published AMBER values. Bond equilibria are the 2JLP distances below, not the paper's fitted distances. No Cu-Zn bond. The crystal Cu-Zn separation for copper alternate A is 6.654 Å and is an analysis distance. Metal-histidine improper torsions are not installed. RESP charges from the paper's supporting information are not included.",
+]
+
+[[metal_site.bond_equilibrium]]
+ligand = 2
+distance = "2.165 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 3
+distance = "2.029 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 4
+distance = "2.077 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 5
+distance = "2.006 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 6
+distance = "2.144 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 7
+distance = "1.993 A"
+
+[[metal_site.bond_equilibrium]]
+ligand = 8
+distance = "2.057 A"

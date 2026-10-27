@@ -19,6 +19,7 @@ impl Input {
 
         if config.contains_key("amber_prmtop") {
             let mut system = self.read_amber_system()?;
+            self.apply_metal_sites(&mut system)?;
             self.init_velocities(&mut system)?;
             return Ok(system);
         }
@@ -52,6 +53,7 @@ impl Input {
         };
 
         self.read_potentials(&mut system)?;
+        self.apply_metal_sites(&mut system)?;
         self.init_velocities(&mut system)?;
 
         if !with_cell && system.cell.is_infinite() {
@@ -119,6 +121,17 @@ impl Input {
         } else {
             Ok(None)
         }
+    }
+
+    fn apply_metal_sites(&self, system: &mut System) -> Result<(), Error> {
+        let config = self.system_table()?;
+        for site in crate::metal::read_metal_sites(config)? {
+            for note in &site.notes {
+                log::info!("metal site: {note}");
+            }
+            site.site.install(system).map_err(|err| Error::from(err.to_string()))?;
+        }
+        Ok(())
     }
 
     fn init_velocities(&self, system: &mut System) -> Result<(), Error> {

@@ -57,6 +57,7 @@ mod analysis;
 mod error;
 mod extract;
 mod interactions;
+mod metal;
 mod simulations;
 
 pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
