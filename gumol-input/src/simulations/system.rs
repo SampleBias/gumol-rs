@@ -145,8 +145,22 @@ impl Input {
             if velocities.get("init").is_some() {
                 let temperature = extract::str("init", velocities, "velocities initializer")?;
                 let temperature = units::from_str(temperature)?;
-                let mut velocities = BoltzmannVelocities::new(temperature);
-                velocities.init(system);
+                let mut initializer = BoltzmannVelocities::new(temperature);
+                // An omitted seed keeps the initializer's built-in sequence.
+                if let Some(seed) = velocities.get("seed") {
+                    let seed = seed.as_integer().ok_or_else(|| {
+                        Error::from("'velocities.seed' must be a non-negative integer")
+                    })?;
+                    if seed < 0 {
+                        return Err(Error::from(
+                            "'velocities.seed' must be a non-negative integer",
+                        ));
+                    }
+                    initializer.seed(seed as u64);
+                }
+                initializer.init(system);
+            } else if velocities.contains_key("seed") {
+                return Err(Error::from("'velocities.seed' requires 'velocities.init'"));
             } else {
                 warn!("'velocities' key does nothing in this input file");
             }

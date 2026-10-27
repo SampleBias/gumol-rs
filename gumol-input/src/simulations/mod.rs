@@ -151,3 +151,48 @@ fn get_input_path<P1: AsRef<Path>, P2: AsRef<Path>>(root: P1, path: P2) -> PathB
         parent.join(path)
     }
 }
+
+#[cfg(test)]
+mod velocity_seed {
+    use std::path::PathBuf;
+
+    use super::Input;
+
+    fn system(seed: &str) -> gumol_core::System {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../examples/velocity_seed.toml");
+        let text = format!(
+            r#"
+[input]
+version = 1
+
+[[systems]]
+file = "data/water_small.pdb"
+velocities = {{init = "310.15 K"{seed}}}
+"#
+        );
+        let input = Input::from_str(path, &text).expect("input");
+        input.read_system().expect("system")
+    }
+
+    fn component(system: &gumol_core::System, index: usize) -> f64 {
+        system.particles().into_iter().next().expect("particle").velocity[index]
+    }
+
+    #[test]
+    fn an_omitted_seed_keeps_the_builtin_initializer() {
+        let first = system("");
+        let second = system("");
+        assert!((component(&first, 0) - component(&second, 0)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn distinct_seeds_draw_distinct_velocities() {
+        let first = system(", seed = 1");
+        let again = system(", seed = 1");
+        let other = system(", seed = 2");
+        assert!((component(&first, 0) - component(&again, 0)).abs() < 1e-12);
+        let separated =
+            (0..3).any(|index| (component(&first, index) - component(&other, index)).abs() > 1e-6);
+        assert!(separated);
+    }
+}

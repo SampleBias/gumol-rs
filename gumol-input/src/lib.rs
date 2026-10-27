@@ -59,6 +59,7 @@ mod extract;
 mod interactions;
 mod metal;
 mod simulations;
+mod study;
 
 pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
 
@@ -66,6 +67,7 @@ pub use self::error::Error;
 pub use self::interactions::InteractionsInput;
 pub use self::simulations::{setup_agent_logger, setup_default_logger};
 pub use self::simulations::{Config, Input};
+pub use self::study::{read_study, ConditionKind, Study, StudyCell, StudyRole};
 
 /// Convert a TOML table to a Rust type.
 pub trait FromToml: Sized {

@@ -1,0 +1,79 @@
+# Manuscript matrix for SOD3 and CXCR4. This file is not a simulation input.
+# Reading it checks the matrix. It does not create a trajectory and it does
+# not run the 20 ns screen or the 100 ns lead.
+#
+# Each cell is one protein, one condition, and one velocity seed. The seed is
+# `velocities.seed` on the Boltzmann initializer. Five seeds are listed. A
+# manuscript report may use three of them.
+#
+# Production is NVT with CSVR, a 2 fs step, and hydrogen-bond constraints.
+# Berendsen pressure coupling, including semi-isotropic bilayer coupling, is
+# equilibration only and is not a cell. Lipid21 POPC at 303 K is a membrane
+# check, not a protein temperature.
+#
+# Salt is 0.15 mol/L monovalent salt in the named topology. The engine does
+# not add ions. Thermal stress uses that same topology at 330.00 K. Oxidative
+# stress is omitted until a second topology names its side-chain modifications
+# and a published parameter set. A water-only membrane run is not a condition.
+#
+# Topology and coordinate files are named here and are not in the repository.
+# Selections are the shared analysis file. A later protein is another
+# [[protein]] table with the same production block.
+
+[study]
+name = "sod3-cxcr4"
+role = "manuscript"
+
+[production]
+ensemble = "NVT"
+timestep = "2 fs"
+constraints = "hydrogen-bonds"
+thermostat = "CSVR"
+barostat = "none"
+salt = "0.15 mol/L"
+seeds = [1, 2, 3, 4, 5]
+manuscript_minimum_seeds = 3
+screen = "20 ns"
+lead = "100 ns"
+
+# 2JLP chain A, residues 38-205. The heparin-binding tail is outside this
+# truncation. Asn89 is an unmodified asparagine. The reduced Cu/Zn site is
+# recorded in sod3_cu_zn_site.toml and is installed from that record when
+# the Amber topology is read. The topology is not built here.
+[[protein]]
+name = "SOD3"
+construct = "2JLP residues 38-205, N-glycan omitted, reduced Cu/Zn site"
+topology = "sod3.prmtop"
+coordinates = "sod3.inpcrd"
+selections = "analysis_selections.toml"
+
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+
+[[protein.condition]]
+kind = "thermal"
+temperature = "330.00 K"
+
+# 3ODU. T4 lysozyme residues 1002-1161 and the ligand IT1t are removed.
+# CXCR4 residues 2-229 and 230-319 are kept. The intracellular loop between
+# those segments is a gap, not a built loop and not a peptide bond. Deposited
+# point mutations stay. The receptor is embedded in POPC. WALP23 in POPC is
+# the peptide gate and is recorded in walp_popc_cxcr4.toml. A water-only
+# CXCR4 run is not a study condition.
+[[protein]]
+name = "CXCR4"
+construct = "3ODU residues 2-229 and 230-319; T4 lysozyme 1002-1161 and IT1t removed; gap between 229 and 230"
+topology = "cxcr4_popc.prmtop"
+coordinates = "cxcr4_popc.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+
+[[protein.condition]]
+kind = "thermal"
+temperature = "330.00 K"
