@@ -1,0 +1,137 @@
+# Twenty standard residues. Heavy-atom names and bonds only.
+# Formal charge is the common protonation: ASP and GLU −1, LYS and ARG +1,
+# HIS 0. Hydrogens are not listed and are not added.
+# Each bond is a pair of atom names.
+
+[ALA]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"]]
+
+[ARG]
+charge = 1
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD", "NE", "CZ", "NH1", "NH2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD"],
+    ["CD", "NE"], ["NE", "CZ"], ["CZ", "NH1"], ["CZ", "NH2"],
+]
+
+[ASN]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "OD1", "ND2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "OD1"], ["CG", "ND2"],
+]
+
+[ASP]
+charge = -1
+atoms = ["N", "CA", "C", "O", "CB", "CG", "OD1", "OD2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "OD1"], ["CG", "OD2"],
+]
+
+[CYS]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "SG"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "SG"]]
+
+[GLN]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD", "OE1", "NE2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD"],
+    ["CD", "OE1"], ["CD", "NE2"],
+]
+
+[GLU]
+charge = -1
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD", "OE1", "OE2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD"],
+    ["CD", "OE1"], ["CD", "OE2"],
+]
+
+[GLY]
+charge = 0
+atoms = ["N", "CA", "C", "O"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"]]
+
+[HIS]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "ND1", "CD2", "CE1", "NE2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "ND1"],
+    ["ND1", "CE1"], ["CE1", "NE2"], ["NE2", "CD2"], ["CD2", "CG"],
+]
+
+[ILE]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG1", "CG2", "CD1"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG1"], ["CG1", "CD1"], ["CB", "CG2"],
+]
+
+[LEU]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD1", "CD2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD1"], ["CG", "CD2"],
+]
+
+[LYS]
+charge = 1
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD", "CE", "NZ"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD"], ["CD", "CE"],
+    ["CE", "NZ"],
+]
+
+[MET]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "SD", "CE"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "SD"], ["SD", "CE"]]
+
+[PHE]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD1", "CD2", "CE1", "CE2", "CZ"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD1"], ["CD1", "CE1"],
+    ["CE1", "CZ"], ["CZ", "CE2"], ["CE2", "CD2"], ["CD2", "CG"],
+]
+
+[PRO]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD"], ["CD", "N"]]
+
+[SER]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "OG"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "OG"]]
+
+[THR]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "OG1", "CG2"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "OG1"], ["CB", "CG2"]]
+
+[TRP]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD1", "CD2", "NE1", "CE2", "CE3", "CZ2", "CZ3", "CH2"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD1"], ["CD1", "NE1"],
+    ["NE1", "CE2"], ["CE2", "CD2"], ["CD2", "CG"], ["CD2", "CE3"], ["CE3", "CZ3"], ["CZ3", "CH2"],
+    ["CH2", "CZ2"], ["CZ2", "CE2"],
+]
+
+[TYR]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG", "CD1", "CD2", "CE1", "CE2", "CZ", "OH"]
+bonds = [
+    ["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG"], ["CG", "CD1"], ["CD1", "CE1"],
+    ["CE1", "CZ"], ["CZ", "CE2"], ["CE2", "CD2"], ["CD2", "CG"], ["CZ", "OH"],
+]
+
+[VAL]
+charge = 0
+atoms = ["N", "CA", "C", "O", "CB", "CG1", "CG2"]
+bonds = [["N", "CA"], ["CA", "C"], ["C", "O"], ["CA", "CB"], ["CB", "CG1"], ["CB", "CG2"]]

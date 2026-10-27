@@ -18,7 +18,7 @@ schematic dose rate. Five capabilities sit outside that layer:
 
 | Phase | Capability | After this phase, an agent can |
 |-------|------------|--------------------------------|
-| 1 | [Native PDB builder](./phase-01-native-pdb-builder.md) | Read and write residue-faithful PDB, and build an extended peptide, from the CLI |
+| 1 | [Native PDB builder](./phase-01-native-pdb-builder.md) | Shipped as `gumol pdb`. Read and write residue-faithful PDB, and build an extended peptide |
 | 2 | [CMAP](./phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
 | 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Run Wolf, and Ewald or PME real space, on the GPU and see that in the JSON result |
 | 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Compute a reference-checked absorbed dose from pinned tables |

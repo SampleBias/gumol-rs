@@ -3,6 +3,7 @@
 use toml::de::from_str as parse_toml;
 use toml::value::Table;
 
+use std::cell::RefCell;
 use std::fs::File;
 use std::io::prelude::*;
 use std::path::{Path, PathBuf};
@@ -59,6 +60,8 @@ pub struct Input {
     path: PathBuf,
     /// The TOML configuration
     config: Table,
+    /// Residue topology from `pdb_reader = "native"`, when that reader was used.
+    pdb_topology: RefCell<Option<gumol_sim::pdb::Topology>>,
 }
 
 impl Input {
@@ -78,7 +81,13 @@ impl Input {
         Ok(Input {
             path: path,
             config: config,
+            pdb_topology: RefCell::new(None),
         })
+    }
+
+    /// Residue topology captured when the system used `pdb_reader = "native"`.
+    pub fn pdb_topology(&self) -> Option<gumol_sim::pdb::Topology> {
+        self.pdb_topology.borrow().clone()
     }
 
     /// Read input file and get the corresponding `Config`
@@ -194,5 +203,74 @@ velocities = {{init = "310.15 K"{seed}}}
         let separated =
             (0..3).any(|index| (component(&first, index) - component(&other, index)).abs() > 1e-6);
         assert!(separated);
+    }
+}
+
+#[cfg(test)]
+mod native_pdb {
+    use std::fs;
+    use std::path::PathBuf;
+
+    use super::Input;
+
+    fn scratch() -> PathBuf {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../target/native-pdb-test")
+            .join(std::process::id().to_string());
+        fs::create_dir_all(&path).expect("scratch");
+        path
+    }
+
+    #[test]
+    fn native_reader_keeps_the_residue_and_lets_the_cell_key_override() {
+        let dir = scratch();
+        let pdb = dir.join("water.pdb");
+        fs::write(
+            &pdb,
+            "CRYST1   40.000   40.000   40.000  90.00  90.00  90.00 P 1\n\
+             HETATM    1  O   HOH A   1       1.000   2.000   3.000  1.00  0.00           O\n\
+             END\n",
+        )
+        .expect("pdb");
+        let text = format!(
+            r#"
+[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+cell = 12
+"#,
+            pdb.display()
+        );
+        let input = Input::from_str(dir.join("input.toml"), &text).expect("input");
+        let system = input.read_system().expect("system");
+        assert_eq!(system.size(), 1);
+        assert!((system.cell.lengths()[0] - 12.0).abs() < 1e-9);
+        let topology = input.pdb_topology().expect("topology");
+        assert_eq!(topology.residues[0].name.trim(), "HOH");
+        assert_eq!(system.particles().name[0], "O");
+    }
+
+    #[test]
+    fn native_reader_rejects_a_non_pdb_path() {
+        let dir = scratch();
+        let xyz = dir.join("helium.xyz");
+        fs::write(&xyz, "1\n\nHe 0 0 0\n").expect("xyz");
+        let text = format!(
+            r#"
+[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+"#,
+            xyz.display()
+        );
+        let input = Input::from_str(dir.join("input.toml"), &text).expect("input");
+        let Err(error) = input.read_system() else {
+            panic!("a non-PDB path was accepted");
+        };
+        assert!(error.to_string().contains(".pdb"));
     }
 }

@@ -145,3 +145,54 @@ failure.
 
 Use an orchestrator-level timeout for resource control. Gumol does not prompt
 for input, so stdin can be closed in unattended environments.
+
+## Structure tools
+
+`gumol pdb` reads a residue-faithful PDB, writes one, or builds an extended
+peptide. These commands stand on their own. A simulation that omits
+`pdb_reader` still loads through Chemfiles, and Amber `prmtop` input is
+unchanged.
+
+```bash
+gumol pdb validate --output-format json structure.pdb
+gumol pdb write --structure structure.pdb --output copy.pdb --output-format json
+gumol pdb peptide --sequence ACDEF --conformation extended \
+  --output peptide.pdb --output-format json
+```
+
+`--output-format` and `--quiet` may sit before or after `pdb`. `--validate` on
+`pdb write` and `pdb peptide` checks the structure and does not create or
+truncate `--output` or `--topology-json`.
+
+Tool JSON is a separate contract from simulation JSON:
+
+- stdout is still exactly one JSON object, and logs stay on stderr;
+- `schema_version` is `1` and `family` is `tools`;
+- simulation results stay on schema 2 and do not carry `family`.
+
+A successful read reports `atoms`, `residues`, `chains`, `models`,
+`alt_loc_dropped`, `gaps`, `standard_residues`, `solvent_residues`,
+`other_residues`, `bonds`, `bond_source` (`conect` or `residue-library`),
+`has_cryst1`, and `elapsed_ms`. The operation is `pdb-validate`, `pdb-write`,
+or `pdb-peptide`. A peptide result also includes `sequence`, `conformation`,
+and `side_chains` (`cb_only`).
+
+```json
+{"schema_version":1,"family":"tools","status":"error","phase":"input","input":"broken.pdb","message":"line 1: truncated ATOM line","exit_code":3}
+```
+
+Exit codes match the simulation contract: 2 for arguments, 3 for a bad
+structure or sequence, 4 when a requested write fails. Argument errors for a
+command line that contains `pdb` use the tool object above, including an empty
+`input` when parsing fails before the file is known.
+
+A system can select the same reader without leaving the simulation command:
+
+```toml
+[[systems]]
+file = "structure.pdb"
+pdb_reader = "native"
+```
+
+`pdb_reader` must be `native`, and the file must end in `.pdb`. Omit the key
+to keep Chemfiles. When both `CRYST1` and `cell` are present, `cell` wins.

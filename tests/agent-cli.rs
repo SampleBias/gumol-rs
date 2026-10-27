@@ -120,6 +120,8 @@ fn validate_emits_one_json_status_object() {
     assert_eq!(stdout.lines().count(), 1);
     assert!(stdout.contains("\"status\":\"ok\""));
     assert!(stdout.contains("\"operation\":\"validate\""));
+    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(!stdout.contains("\"family\""));
     assert!(stdout.contains("\"atoms\":125"));
 }
 
@@ -239,6 +241,168 @@ fn require_gpu_fails_instead_of_reporting_a_successful_cpu_run() {
     assert!(stdout.contains("\"schema_version\":2"));
     assert!(stdout.contains("\"phase\":\"gpu\""));
     assert!(stdout.contains("\"status\":\"error\""));
+}
+
+#[test]
+fn pdb_validate_emits_a_tools_object_and_rejects_a_truncated_atom() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("ala.pdb");
+    fs::write(
+        &pdb,
+        "ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00  0.00           N\nEND\n",
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["pdb", "validate", "--output-format", "json"])
+        .arg(&pdb)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":1"));
+    assert!(stdout.contains("\"family\":\"tools\""));
+    assert!(stdout.contains("\"operation\":\"pdb-validate\""));
+    assert!(stdout.contains("\"atoms\":1"));
+    assert!(stdout.contains("\"bond_source\":\"residue-library\""));
+
+    let broken = directory.path().join("broken.pdb");
+    fs::write(&broken, "ATOM short\n").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["pdb", "validate", "--output-format", "json"])
+        .arg(&broken)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":1"));
+    assert!(stdout.contains("\"family\":\"tools\""));
+    assert!(stdout.contains("\"exit_code\":3"));
+}
+
+#[test]
+fn pdb_validate_flag_does_not_create_or_change_outputs() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("ala.pdb");
+    let destination = directory.path().join("copy.pdb");
+    fs::write(
+        &pdb,
+        "ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00  0.00           N\nEND\n",
+    )
+    .unwrap();
+    fs::write(&destination, "preserve").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "pdb",
+            "write",
+            "--structure",
+            pdb.to_str().unwrap(),
+            "--output",
+            destination.to_str().unwrap(),
+            "--validate",
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    assert_eq!(fs::read_to_string(&destination).unwrap(), "preserve");
+    let peptide = directory.path().join("peptide.pdb");
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "pdb",
+            "peptide",
+            "--sequence",
+            "AA",
+            "--conformation",
+            "extended",
+            "--output",
+            peptide.to_str().unwrap(),
+            "--validate",
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"operation\":\"pdb-peptide\""));
+    assert!(stdout.contains("\"side_chains\":\"cb_only\""));
+    assert!(!peptide.exists());
+}
+
+#[test]
+fn native_pdb_reader_validates_inside_a_simulation_input() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("water.pdb");
+    fs::write(
+        &pdb,
+        "HETATM    1  O   HOH A   1       0.000   0.000   0.000  1.00  0.00           O\nEND\n",
+    )
+    .unwrap();
+    let input = directory.path().join("water.toml");
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+cell = 20
+[[simulations]]
+nsteps = 0
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#,
+            pdb.display()
+        ),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"atoms\":1"));
+    assert!(!stdout.contains("\"family\""));
+
+    let xyz = directory.path().join("not.xyz");
+    fs::write(&xyz, "1\n\nHe 0 0 0\n").unwrap();
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+[[simulations]]
+nsteps = 0
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#,
+            xyz.display()
+        ),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":2"));
 }
 
 #[test]

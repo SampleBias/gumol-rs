@@ -57,6 +57,7 @@ pub mod mc;
 pub mod md;
 pub mod min;
 pub mod output;
+pub mod pdb;
 pub mod radiation;
 
 mod simulations;

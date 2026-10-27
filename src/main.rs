@@ -11,7 +11,10 @@ use clap::{Arg, ArgMatches, Command};
 use log::{error, info, warn};
 
 use gumol::input::Input;
+use gumol_sim::pdb::error_json;
 use gumol_sim::radiation::run_radiation_report;
+
+mod pdb_cmd;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
     Command::new("gumol")
@@ -49,6 +52,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .value_name("FORMAT")
                 .value_parser(["text", "json"])
                 .default_value("text")
+                .global(true)
                 .help("Final status format; JSON is emitted as one object on stdout"),
         )
         .arg(
@@ -69,8 +73,11 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .short('q')
                 .long("quiet")
                 .action(clap::ArgAction::SetTrue)
+                .global(true)
                 .help("Suppress informational logs"),
         )
+        .subcommand(pdb_cmd::command())
+        .subcommand_negates_reqs(true)
         .try_get_matches()
 }
 
@@ -83,6 +90,11 @@ fn main() -> ExitCode {
             let raw: Vec<_> = std::env::args_os().skip(1).take_while(|a| a != "--").collect();
             let json_requested = raw.iter().any(|a| a == "--output-format=json")
                 || raw.windows(2).any(|a| a[0] == "--output-format" && a[1] == "json");
+            let tool = raw.iter().any(|arg| arg == "pdb");
+            if error.exit_code() != 0 && json_requested && tool {
+                println!("{}", error_json("arguments", "", &error.to_string(), 2));
+                return ExitCode::from(2);
+            }
             if error.exit_code() != 0 && json_requested {
                 return report_error(true, 2, "arguments", "", &error.to_string());
             }
@@ -90,6 +102,14 @@ fn main() -> ExitCode {
             return ExitCode::from(error.exit_code() as u8);
         }
     };
+    if let Some(matches) = args.subcommand_matches("pdb") {
+        let json = pdb_json(matches);
+        let quiet = pdb_quiet(matches);
+        if json || quiet {
+            gumol_input::setup_agent_logger(quiet);
+        }
+        return pdb_cmd::run(matches);
+    }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");
 
@@ -266,6 +286,18 @@ fn main() -> ExitCode {
         );
     }
     ExitCode::SUCCESS
+}
+
+fn pdb_json(matches: &ArgMatches) -> bool {
+    matches
+        .subcommand()
+        .and_then(|(_, sub)| sub.get_one::<String>("output-format"))
+        .map(String::as_str)
+        == Some("json")
+}
+
+fn pdb_quiet(matches: &ArgMatches) -> bool {
+    matches.subcommand().is_some_and(|(_, sub)| sub.get_flag("quiet"))
 }
 
 fn report_error(json: bool, code: u8, phase: &str, input: &str, message: &str) -> ExitCode {

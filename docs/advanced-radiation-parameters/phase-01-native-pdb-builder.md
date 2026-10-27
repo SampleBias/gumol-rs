@@ -1,6 +1,9 @@
 # Phase 1 — Native PDB builder
 
-**Status:** spec only. Implement this phase first.
+**Status:** shipped as the standalone `gumol pdb` commands. JSON `family` is
+`tools`, schema 1. The code lives in `gumol-sim/src/pdb/` and
+`gumol-sim/data/pdb/`. This directory name is the historical spec, not the
+command name.
 
 **Depends on:** the current `gumol` CLI and `System` types. No other phase.
 

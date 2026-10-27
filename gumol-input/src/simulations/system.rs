@@ -1,5 +1,7 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
+use std::path::Path;
+
 use toml::value::{Table, Value};
 
 use gumol_core::units;
@@ -26,6 +28,9 @@ impl Input {
 
         let file = extract::str("file", config, "system")?;
         let file = get_input_path(&self.path, file);
+        if let Some(reader) = config.get("pdb_reader") {
+            return self.read_native_pdb(&file, reader);
+        }
         let mut trajectory = TrajectoryBuilder::new().open(file)?;
 
         let with_cell = self.read_cell()?.map_or(false, |cell| {
@@ -225,6 +230,36 @@ impl Input {
                 ewald_accuracy,
             },
         )
+    }
+
+    fn read_native_pdb(&self, file: &Path, reader: &Value) -> Result<System, Error> {
+        let reader = reader
+            .as_str()
+            .ok_or(Error::from("'pdb_reader' should be a string in system"))?;
+        if reader != "native" {
+            return Err(Error::from("pdb_reader must be \"native\""));
+        }
+        let extension = file.extension().and_then(|ext| ext.to_str()).unwrap_or("");
+        if !extension.eq_ignore_ascii_case("pdb") {
+            return Err(Error::from("pdb_reader = \"native\" requires a .pdb file"));
+        }
+        let structure = gumol_sim::pdb::read_pdb_path(file, gumol_sim::pdb::ReadOptions::default())
+            .map_err(|err| Error::from(err.to_string()))?;
+        *self.pdb_topology.borrow_mut() = Some(structure.topology.clone());
+        let mut system = structure.system;
+        if let Some(cell) = self.read_cell()? {
+            system.cell = cell;
+        } else if system.cell.is_infinite() {
+            warn!(
+                "No unit cell in the system, using an infinite unit cell.\n\
+                 You can get rid of this warning by using `cell = []` in the \
+                 input file if this is what you want."
+            );
+        }
+        self.read_potentials(&mut system)?;
+        self.apply_metal_sites(&mut system)?;
+        self.init_velocities(&mut system)?;
+        Ok(system)
     }
 
     fn read_potentials(&self, system: &mut System) -> Result<(), Error> {

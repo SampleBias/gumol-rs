@@ -654,6 +654,7 @@ dependencies = [
  "rayon",
  "soa_derive",
  "tempfile",
+ "toml",
 ]
 
 [[package]]

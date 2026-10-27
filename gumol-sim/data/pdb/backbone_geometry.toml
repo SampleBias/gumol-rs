@@ -1,0 +1,16 @@
+# Extended peptide geometry owned by this file.
+# φ, ψ, and ω are the backbone dihedrals. Lengths are Ångströms.
+# Angles are degrees. Side chains past CB are not built.
+conformation = "extended"
+phi_deg = -135.0
+psi_deg = 135.0
+omega_deg = 180.0
+n_ca = 1.458
+ca_c = 1.525
+c_n = 1.329
+c_o = 1.231
+ca_cb = 1.530
+angle_n_ca_c = 111.2
+angle_ca_c_n = 116.2
+angle_c_n_ca = 121.7
+angle_ca_c_o = 120.8
