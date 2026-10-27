@@ -1110,8 +1110,46 @@ mod tests {
         system
     }
 
+    fn relative_drift(system: &mut System, steps: usize) -> f64 {
+        let mut velocities = BoltzmannVelocities::new(310.15);
+        velocities.init(system);
+        let mut dynamics = MolecularDynamics::from_integrator(Box::new(
+            VelocityVerlet::new(2.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds),
+        ));
+        assert_eq!(dynamics.degrees_of_freedom(system), DegreesOfFreedom::Frozen(12));
+        dynamics.setup(system);
+        assert_tip3p_geometry(system);
+        let energy = system.total_energy();
+        let kinetic = system.kinetic_energy();
+        assert!(energy.is_finite() && kinetic.is_finite());
+        let scale = energy.abs().max(kinetic.abs()).max(1.0e-6);
+        let mut worst = 0.0_f64;
+        for _ in 0..steps {
+            dynamics.propagate(system);
+            assert_tip3p_geometry(system);
+            let relative = (system.total_energy() - energy).abs() / scale;
+            assert!(relative.is_finite());
+            worst = worst.max(relative);
+        }
+        worst
+    }
+
     #[test]
     fn tip3p_nve_drift_stays_inside_the_bound() {
+        let mut system = tip3p_box();
+        let worst = relative_drift(&mut system, DRIFT_STEPS);
+        assert!(
+            worst < RELATIVE_ENERGY_DRIFT,
+            "relative energy drift {worst} over 1 ps exceeded {RELATIVE_ENERGY_DRIFT}"
+        );
+    }
+
+    /// Manuscript Gate B: the 1 ps box for 1 ns. Ignored so CI stays at 1 ps.
+    /// The relative bound was fixed from the 1 ps measurement before this run.
+    #[test]
+    #[ignore]
+    fn tip3p_nve_drift_over_one_nanosecond() {
+        const NANOSECOND_STEPS: usize = 500_000;
         let mut system = tip3p_box();
         let mut velocities = BoltzmannVelocities::new(310.15);
         velocities.init(&mut system);
@@ -1125,17 +1163,33 @@ mod tests {
         let kinetic = system.kinetic_energy();
         assert!(energy.is_finite() && kinetic.is_finite());
         let scale = energy.abs().max(kinetic.abs()).max(1.0e-6);
+        eprintln!("gate B initial total {energy} kinetic {kinetic} scale {scale}");
+        let started = std::time::Instant::now();
         let mut worst = 0.0_f64;
-        for _ in 0..DRIFT_STEPS {
+        let mut worst_step = 0_usize;
+        for step in 1..=NANOSECOND_STEPS {
             dynamics.propagate(&mut system);
             assert_tip3p_geometry(&system);
             let relative = (system.total_energy() - energy).abs() / scale;
             assert!(relative.is_finite());
-            worst = worst.max(relative);
+            if relative > worst {
+                worst = relative;
+                worst_step = step;
+            }
+            if step == 500 || step == 5_000 || step == 50_000 || step == NANOSECOND_STEPS {
+                let elapsed_ps = step as f64 * 2.0 / 1_000.0;
+                eprintln!(
+                    "gate B {elapsed_ps} ps current {relative} worst {worst} at step {worst_step}"
+                );
+            }
         }
+        eprintln!(
+            "gate B finished in {:.1} s, bound {RELATIVE_ENERGY_DRIFT}",
+            started.elapsed().as_secs_f64()
+        );
         assert!(
             worst < RELATIVE_ENERGY_DRIFT,
-            "relative energy drift {worst} over 1 ps exceeded {RELATIVE_ENERGY_DRIFT}"
+            "relative energy drift {worst} over 1 ns exceeded {RELATIVE_ENERGY_DRIFT}"
         );
     }
 }
