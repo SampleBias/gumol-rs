@@ -1,7 +1,7 @@
 # Advanced radiation parameters
 
 Phased plan for the next radiation module in gumol-rs. The documents in this
-directory are the spec. Phases 1 through 4 are implemented. The markdown itself
+directory are the spec. Phases 1 through 5 are implemented. The markdown itself
 does not change runtime behavior.
 
 The module stays inside this repository. The viewer stays the separate
@@ -21,7 +21,7 @@ schematic dose rate. Five capabilities sit outside that layer:
 | 2 | [CMAP](./phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
 | 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Shipped: Wolf and Ewald/PME real space on the GPU, reported in simulation JSON |
 | 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Shipped as `gumol dose`. Reference-checked absorbed dose from a pinned table |
-| 5 | [Direct ionization](./phase-05-direct-ionization.md) | Assign direct ionizations on a protein and write a view file plus a JSON report |
+| 5 | [Direct ionization](./phase-05-direct-ionization.md) | Shipped as `gumol ionize`. Assign direct ionizations on a protein and write a view file plus a JSON report |
 
 Intended order is 1 → 2 → 3 → 4 → 5. Phase 1 lands the CLI dispatcher the
 later commands plug into. After that dispatcher exists, phase 3 (files under
@@ -150,4 +150,4 @@ table hash they were computed from.
 | 2 CMAP | written | shipped as `gumol cmap check` and `[[cmap]]` |
 | 3 GPU Coulomb | written | shipped: Wolf and Ewald/PME real space on GPU; reciprocal space on CPU |
 | 4 Certified dosimetry | written | shipped as `gumol dose compute` and `gumol dose compare` |
-| 5 Direct ionization | written | not started |
+| 5 Direct ionization | written | shipped as `gumol ionize` |

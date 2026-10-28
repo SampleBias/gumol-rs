@@ -58,6 +58,11 @@ pub fn write_pdb(structure: &Structure, options: WriteOptions) -> Result<String,
                 atom.b_factor,
                 &atom.element,
             ));
+            if let Some(column) =
+                formal_charge_column(structure.system.particles().charge[atom.system_index])
+            {
+                text.push_str(&column);
+            }
             text.push('\n');
             serial += 1;
         }
@@ -164,4 +169,22 @@ fn atom_line(
 
 fn alt_or_blank(alt_loc: &str) -> char {
     alt_loc.chars().next().unwrap_or(' ')
+}
+
+/// PDB columns 79–80. Only a non-zero integer whose magnitude fits in one digit
+/// has a column. Zero stays blank so an uncharged file matches the previous writer.
+fn formal_charge_column(charge: f64) -> Option<String> {
+    if !charge.is_finite() {
+        return None;
+    }
+    let rounded = charge.round();
+    if (charge - rounded).abs() > 1.0e-6 {
+        return None;
+    }
+    let magnitude = rounded as i32;
+    if magnitude == 0 || magnitude.abs() > 9 {
+        return None;
+    }
+    let sign = if magnitude > 0 { '+' } else { '-' };
+    Some(format!("{}{sign}", magnitude.abs()))
 }

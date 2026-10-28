@@ -302,3 +302,73 @@ A simulation may add `[dosimetry]` without removing `[radiation]`. The pre-run
 log keeps the exploratory `dose_rate_gy_per_day` line and adds a
 `dosimetry assurance=...` line. The simulation result stays schema 3 and gains
 a `dosimetry` object only when that block is present.
+
+## Ionize
+
+`gumol ionize` fires one or more tracks through a native PDB structure and
+lists direct ionizations on non-solvent atoms. It does not move atoms, delete
+atoms, or break bonds. Direct counts and indirect water-radiolysis yields stay
+in separate objects and are not added into one damage total. The family is
+`advanced-radiation`, `schema_version` is 1, and the operation is `ionize`.
+
+```bash
+gumol ionize \
+  --structure protein.pdb \
+  --particle proton \
+  --energy-mev 10 \
+  --seed 7 \
+  --report protein.ionization.json \
+  --view protein.view.pdb \
+  --track protein.track.json \
+  --output-format json
+```
+
+`--particle` is `proton`, `alpha`, `electron`, or `gamma`. `--w-ev` defaults to
+30 and `--radius` defaults to 3 Å. `--events` defaults to 1. `--seed` is
+required unless `--deterministic` is set. A zero or non-finite `--direction`
+is exit 3. A negative or non-finite `--energy-mev` is exit 4. A missing
+structure is exit 3. `--validate` parses the PDB and the flags, writes
+nothing, and returns `direct` and `indirect` as null.
+
+Counts use λ = deposited eV / W on each segment midpoint. Stochastic runs name
+`rng` as `rand::StdRng` (`rand` 0.8 ChaCha12, seeded with `seed_from_u64`).
+Segment counts are Poisson. Each ionization samples one non-solvent atom
+inside the radius, with replacement, weighted by atomic number. Solvent
+residues `HOH`, `WAT`, and `SOL` are not direct targets; their deposited
+energy still feeds the indirect column. `--deterministic` sets the count to
+`round(λ)` (half away from zero), picks the largest atomic number, and breaks
+ties toward the smaller PDB serial. It uses no random numbers. The same seed
+repeats the same `hits` array.
+
+Atom names `N`, `CA`, `C`, and `O` are `backbone`. Every other assigned atom
+is `side_chain`. A residue does not need a full backbone quartet. Hits with
+no protein atom in the radius increment `direct.unassigned` and do not invent
+a residue. `direct.ionizations` is `backbone + side_chain`.
+
+The indirect object is the existing `WaterRadiolysis` yield on the same
+tracks. Its `model` is `water-radiolysis-g-value`. `--no-indirect` leaves
+`indirect` null and does not call that function. `--dose` copies
+`absorbed_dose_rate_gy_per_day` and `assurance` into `dose_assurance`. It
+does not recompute the dose. Without `--dose`, `dose_assurance` is null.
+
+`--report` writes `.ionization.json`: the stdout object plus `hits` and
+`charge_deltas`. Each hit has `event`, `atom_serial`, `atom_name`,
+`residue_name`, `chain`, `sequence`, `x`, `y`, `z`, `energy_ev`, and
+`class`. `charge_delta` is the number of direct hits on that atom.
+`--track` writes `.track.json` with segment midpoints
+(`event`, `x`, `y`, `z`, `deposited_ev`, `let_kev_per_um`).
+
+`--view` writes a structure PDB with the same coordinates and residue
+columns. Occupancy is 1. B-factors are 0 (no event), 2 (side chain), or 3
+(backbone). The larger code wins. Input B-factors are not copied. Code 1 is
+reserved for an unclassified ionization; this command always classifies.
+`--apply-charges` requires `--charged-pdb` and writes a structure PDB whose
+particle charge is the input charge plus the hit count. An integer formal
+charge from 1 to 9 is also written in PDB columns 79–80 (`2+`, `1-`). The
+input file is not modified.
+
+A simulation may add `[ionization]` with `structure_from_system = true` and
+`pdb_reader = "native"`. The block runs once before the propagator. Charges
+enter the running system only when `apply_charges = true` (default false).
+A run without the block is unchanged. `--validate` on that simulation does
+not create the report, view, track, or charged PDB.

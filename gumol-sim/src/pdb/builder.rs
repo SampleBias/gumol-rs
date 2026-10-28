@@ -80,6 +80,7 @@ pub fn build_peptide(request: &PeptideRequest) -> Result<Structure, PdbError> {
                 occupancy: 1.0,
                 b_factor: 0.0,
                 element: element_of(name),
+                charge: None,
                 model: 1,
             });
             serial += 1;
@@ -180,6 +181,14 @@ fn assemble(records: &PdbRecords, options: ReadOptions) -> Result<Structure, Pdb
     }
     if options.formal_charges {
         apply_formal_charges(&mut system, &topology_residues, options.charged_termini);
+    }
+    // A charge column on the ATOM line is the charge stored for this structure.
+    // It replaces a library formal charge when both are present.
+    for (raw_index, raw) in records.atoms.iter().enumerate() {
+        if let Some(charge) = raw.charge {
+            let index = system_index[raw_index];
+            system.particles_mut().charge[index] = charge;
+        }
     }
     let bonds = bond_pairs
         .iter()

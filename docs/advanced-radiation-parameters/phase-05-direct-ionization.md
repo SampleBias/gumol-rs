@@ -1,6 +1,6 @@
 # Phase 5 — Direct ionization of the protein
 
-**Status:** spec only.
+**Status:** implemented. `gumol ionize` assigns direct hits with λ = E / W, writes the view PDB and the ionization report, and leaves indirect yields on the existing G-value model. Bond scission is not part of this phase.
 
 **Depends on:** [phase 1](./phase-01-native-pdb-builder.md) for residue
 identity, and the existing track generator in

@@ -19,6 +19,7 @@ mod cmap;
 mod dosimetry;
 mod force_capping;
 mod gpu;
+mod ionization;
 mod logging;
 mod mc;
 mod md;
@@ -52,6 +53,8 @@ pub struct Config {
     pub radiation: Option<RadiationTomlSettings>,
     /// Optional `[dosimetry]` block. It does not replace `[radiation]`.
     pub dosimetry: Option<gumol_sim::radiation::advanced::dosimetry::DosimetryTomlSettings>,
+    /// Optional `[ionization]` block. It runs once before the propagator.
+    pub ionization: Option<gumol_sim::radiation::advanced::ionization::IonizationTomlSettings>,
     /// Optional `[gpu] profile` name for CLI GPU setup.
     pub gpu_profile: Option<String>,
     /// Parsed `[cascade]` metadata when propagator type is Cascade.
@@ -143,6 +146,7 @@ impl Input {
         let nsteps = self.read_nsteps()?;
         let radiation = self.read_radiation()?;
         let dosimetry = self.read_dosimetry()?;
+        let ionization = self.read_ionization()?;
         let gpu_profile = self.read_gpu_profile()?;
         let simulation = self.read_simulation_with_outputs(attach_outputs)?;
 
@@ -152,6 +156,7 @@ impl Input {
             nsteps: nsteps,
             radiation: radiation,
             dosimetry: dosimetry,
+            ionization: ionization,
             gpu_profile: gpu_profile,
             cascade: cascade,
         })

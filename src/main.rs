@@ -16,10 +16,15 @@ use gumol_sim::radiation::advanced::cmap::error_json as cmap_error_json;
 use gumol_sim::radiation::advanced::dosimetry::{
     error_json as dose_error_json, evaluate_settings, simulation_json,
 };
+use gumol_sim::radiation::advanced::ionization::{
+    error_json as ionize_error_json, ionize, report_json as ionize_report_json,
+    track_json as ionize_track_json, view_pdb as ionize_view_pdb,
+};
 use gumol_sim::radiation::run_radiation_report;
 
 mod cmap_cmd;
 mod dose_cmd;
+mod ionize_cmd;
 mod pdb_cmd;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
@@ -92,6 +97,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
         .subcommand(pdb_cmd::command())
         .subcommand(cmap_cmd::command())
         .subcommand(dose_cmd::command())
+        .subcommand(ionize_cmd::command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -108,6 +114,7 @@ fn main() -> ExitCode {
             let pdb = raw.iter().any(|arg| arg == "pdb");
             let cmap = raw.iter().any(|arg| arg == "cmap");
             let dose = raw.iter().any(|arg| arg == "dose");
+            let ionize = raw.iter().any(|arg| arg == "ionize");
             if error.exit_code() != 0 && json_requested && pdb {
                 println!("{}", error_json("arguments", "", &error.to_string(), 2));
                 return ExitCode::from(2);
@@ -118,6 +125,10 @@ fn main() -> ExitCode {
             }
             if error.exit_code() != 0 && json_requested && dose {
                 println!("{}", dose_error_json("arguments", "", &error.to_string(), 2));
+                return ExitCode::from(2);
+            }
+            if error.exit_code() != 0 && json_requested && ionize {
+                println!("{}", ionize_error_json("arguments", "", &error.to_string(), 2));
                 return ExitCode::from(2);
             }
             if error.exit_code() != 0 && json_requested {
@@ -150,6 +161,14 @@ fn main() -> ExitCode {
             gumol_input::setup_agent_logger(quiet);
         }
         return dose_cmd::run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("ionize") {
+        let json = pdb_json(matches);
+        let quiet = pdb_quiet(matches);
+        if json || quiet {
+            gumol_input::setup_agent_logger(quiet);
+        }
+        return ionize_cmd::run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");
@@ -257,6 +276,93 @@ fn main() -> ExitCode {
             );
         }
         return ExitCode::SUCCESS;
+    }
+
+    if let Some(settings) = config.ionization.clone() {
+        let topology = match parsed_input.pdb_topology() {
+            Some(topology) => topology,
+            None => {
+                return report_error(
+                    json,
+                    3,
+                    "configuration",
+                    input,
+                    "[ionization] requires pdb_reader = \"native\"",
+                )
+            }
+        };
+        let ion_started = Instant::now();
+        let ion_settings = settings.to_settings();
+        let outcome = match ionize(&config.system, &topology, &ion_settings) {
+            Ok(outcome) => outcome,
+            Err(error) => {
+                return report_error(
+                    json,
+                    error.exit_code(),
+                    error.phase(),
+                    input,
+                    &error.to_string(),
+                )
+            }
+        };
+        let ion_elapsed = ion_started.elapsed().as_millis();
+        if let Some(path) = &settings.report {
+            let text = ionize_report_json(input, &ion_settings, &outcome, ion_elapsed);
+            if let Err(error) = std::fs::write(path, text) {
+                return report_error(json, 4, "execution", input, &error.to_string());
+            }
+        }
+        if let Some(path) = &settings.view {
+            match ionize_view_pdb(&config.system, &topology, &outcome.hits) {
+                Ok(text) => {
+                    if let Err(error) = std::fs::write(path, text) {
+                        return report_error(json, 4, "execution", input, &error.to_string());
+                    }
+                }
+                Err(error) => {
+                    return report_error(
+                        json,
+                        error.exit_code(),
+                        error.phase(),
+                        input,
+                        &error.to_string(),
+                    )
+                }
+            }
+        }
+        if let Some(path) = &settings.track {
+            if let Err(error) = std::fs::write(path, ionize_track_json(&outcome)) {
+                return report_error(json, 4, "execution", input, &error.to_string());
+            }
+        }
+        if let Some(path) = &settings.charged_pdb {
+            match gumol_sim::radiation::advanced::ionization::charged_pdb(
+                &config.system,
+                &topology,
+                &outcome.charge_deltas,
+            ) {
+                Ok(text) => {
+                    if let Err(error) = std::fs::write(path, text) {
+                        return report_error(json, 4, "execution", input, &error.to_string());
+                    }
+                }
+                Err(error) => {
+                    return report_error(
+                        json,
+                        error.exit_code(),
+                        error.phase(),
+                        input,
+                        &error.to_string(),
+                    )
+                }
+            }
+        }
+        if settings.apply_charges {
+            gumol_sim::radiation::advanced::ionization::apply_charge_deltas(
+                &mut config.system,
+                &outcome.charge_deltas,
+            );
+        }
     }
 
     // Set up GPU acceleration if requested

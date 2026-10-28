@@ -800,3 +800,324 @@ fn gpu_requirement_cannot_be_confused_with_input_validation() {
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
 }
+
+fn carbon_line() -> String {
+    let mut text = String::new();
+    for serial in 1..=8 {
+        let x = (serial - 1) as f64;
+        text.push_str(&format!(
+            "ATOM  {serial:5} {name:<4} {residue:<3} A{sequence:4}    {x:8.3}{y:8.3}{z:8.3}  1.00 40.00           {element:>2}\n",
+            name = "CA",
+            residue = "GLY",
+            sequence = 1,
+            y = 0.0,
+            z = 0.0,
+            element = "C",
+        ));
+    }
+    text.push_str("END\n");
+    text
+}
+
+fn pdb_xyz(line: &str) -> (f64, f64, f64) {
+    (
+        line[30..38].trim().parse().unwrap(),
+        line[38..46].trim().parse().unwrap(),
+        line[46..54].trim().parse().unwrap(),
+    )
+}
+
+#[test]
+fn ionize_validate_does_not_touch_outputs_and_leaves_counts_null() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("protein.pdb");
+    fs::write(&pdb, carbon_line()).unwrap();
+    let report = directory.path().join("protein.ionization.json");
+    let view = directory.path().join("protein.view.pdb");
+    fs::write(&report, "preserve report").unwrap();
+    fs::write(&view, "preserve view").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "ionize",
+            "--validate",
+            "--output-format",
+            "json",
+            "--structure",
+        ])
+        .arg(&pdb)
+        .args([
+            "--particle",
+            "proton",
+            "--energy-mev",
+            "10",
+            "--seed",
+            "7",
+            "--report",
+        ])
+        .arg(&report)
+        .arg("--view")
+        .arg(&view)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"family\":\"advanced-radiation\""));
+    assert!(stdout.contains("\"operation\":\"ionize\""));
+    assert!(stdout.contains("\"direct\":null"));
+    assert!(stdout.contains("\"indirect\":null"));
+    assert!(stdout.contains("\"dose_assurance\":null"));
+    assert_eq!(fs::read_to_string(&report).unwrap(), "preserve report");
+    assert_eq!(fs::read_to_string(&view).unwrap(), "preserve view");
+}
+
+#[test]
+fn ionize_writes_a_view_track_and_repeatable_hits() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("protein.pdb");
+    fs::write(&pdb, carbon_line()).unwrap();
+    let report = directory.path().join("protein.ionization.json");
+    let view = directory.path().join("protein.view.pdb");
+    let track = directory.path().join("protein.track.json");
+    let charged = directory.path().join("protein.charged.pdb");
+    let run = |report: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "ionize",
+                "--output-format",
+                "json",
+                "--deterministic",
+                "--structure",
+            ])
+            .arg(&pdb)
+            .args(["--particle", "proton", "--energy-mev", "0.1", "--report"])
+            .arg(report)
+            .arg("--view")
+            .arg(&view)
+            .arg("--track")
+            .arg(&track)
+            .arg("--apply-charges")
+            .arg("--charged-pdb")
+            .arg(&charged)
+            .output()
+            .unwrap()
+    };
+    let first = run(&report);
+    assert!(first.status.success(), "{:?}", first);
+    let stdout = String::from_utf8(first.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"rng\":\"deterministic-round\""));
+    assert!(stdout.contains("\"direct\":{"));
+    let again_path = directory.path().join("again.ionization.json");
+    let second = run(&again_path);
+    assert!(second.status.success(), "{:?}", second);
+    let left = fs::read_to_string(&report).unwrap();
+    let right = fs::read_to_string(&again_path).unwrap();
+    let hits = |text: &str| -> String {
+        text.split("\"hits\":")
+            .nth(1)
+            .unwrap()
+            .split(",\"charge_deltas\"")
+            .next()
+            .unwrap()
+            .to_string()
+    };
+    assert_eq!(hits(&left), hits(&right));
+    let track_text = fs::read_to_string(&track).unwrap();
+    assert!(track_text.contains("\"segments\""));
+    assert!(track_text.contains("\"deposited_ev\""));
+
+    let validated = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["pdb", "validate", "--output-format", "json"])
+        .arg(&pdb)
+        .output()
+        .unwrap();
+    assert!(validated.status.success(), "{:?}", validated);
+    let input_summary = String::from_utf8(validated.stdout).unwrap();
+    let view_check = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["pdb", "validate", "--output-format", "json"])
+        .arg(&view)
+        .output()
+        .unwrap();
+    assert!(view_check.status.success(), "{:?}", view_check);
+    let view_summary = String::from_utf8(view_check.stdout).unwrap();
+    assert!(input_summary.contains("\"residues\":1"), "{input_summary}");
+    assert!(view_summary.contains("\"residues\":1"), "{view_summary}");
+    for line in fs::read_to_string(&view).unwrap().lines() {
+        if line.starts_with("ATOM") {
+            let factor: f64 = line[60..66].trim().parse().unwrap();
+            let code = factor.round() as i32;
+            assert!(matches!(code, 0..=3), "{line}");
+            assert!((factor - f64::from(code)).abs() < 1e-6);
+        }
+    }
+    let charged_text = fs::read_to_string(&charged).unwrap();
+    let view_text = fs::read_to_string(&view).unwrap();
+    assert!(charged_text.contains("40.00"));
+    assert!(!view_text.contains("40.00"));
+    let input_coords: Vec<_> = carbon_line()
+        .lines()
+        .filter(|line| line.starts_with("ATOM"))
+        .map(pdb_xyz)
+        .collect();
+    let charged_coords: Vec<_> = charged_text
+        .lines()
+        .filter(|line| line.starts_with("ATOM"))
+        .map(pdb_xyz)
+        .collect();
+    assert_eq!(input_coords.len(), charged_coords.len());
+    for (left, right) in input_coords.iter().zip(charged_coords.iter()) {
+        assert!((left.0 - right.0).abs() < 1e-3);
+        assert!((left.1 - right.1).abs() < 1e-3);
+        assert!((left.2 - right.2).abs() < 1e-3);
+    }
+}
+
+#[test]
+fn ionize_rejects_a_missing_structure_a_zero_direction_and_a_negative_energy() {
+    let directory = tempfile::tempdir().unwrap();
+    let missing = directory.path().join("missing.pdb");
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "ionize",
+            "--output-format",
+            "json",
+            "--deterministic",
+            "--structure",
+        ])
+        .arg(&missing)
+        .args(["--particle", "proton", "--energy-mev", "10"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"exit_code\":3"));
+
+    let pdb = directory.path().join("protein.pdb");
+    fs::write(&pdb, carbon_line()).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "ionize",
+            "--output-format",
+            "json",
+            "--deterministic",
+            "--structure",
+        ])
+        .arg(&pdb)
+        .args([
+            "--particle",
+            "proton",
+            "--energy-mev",
+            "10",
+            "--direction",
+            "0,0,0",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3), "{:?}", output);
+
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "ionize",
+            "--output-format",
+            "json",
+            "--deterministic",
+            "--structure",
+        ])
+        .arg(&pdb)
+        .args(["--particle", "proton", "--energy-mev", "-1"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(4), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("\"phase\":\"execution\""));
+}
+
+#[test]
+fn ionization_block_writes_before_dynamics_and_validate_writes_nothing() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("protein.pdb");
+    fs::write(&pdb, carbon_line()).unwrap();
+    let report = directory.path().join("run.ionization.json");
+    let input = directory.path().join("run.toml");
+    let body = format!(
+        r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+[[simulations]]
+nsteps = 0
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "Verlet"}}
+[ionization]
+structure_from_system = true
+particle = "proton"
+energy_mev = 10
+deterministic = true
+report = "{}"
+"#,
+        pdb.display(),
+        report.display()
+    );
+    fs::write(&input, &body).unwrap();
+    fs::write(&report, "preserve report").unwrap();
+    let validated = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(validated.status.success(), "{:?}", validated);
+    let stdout = String::from_utf8(validated.stdout).unwrap();
+    assert!(stdout.contains("\"schema_version\":3"));
+    assert!(!stdout.contains("\"operation\":\"ionize\""));
+    assert_eq!(fs::read_to_string(&report).unwrap(), "preserve report");
+
+    let ran = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--steps", "0", "--output-format", "json", "--no-radiation"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(ran.status.success(), "{:?}", ran);
+    let stdout = String::from_utf8(ran.stdout).unwrap();
+    assert!(stdout.contains("\"operation\":\"run\""));
+    assert!(!stdout.contains("\"family\""));
+    let written = fs::read_to_string(&report).unwrap();
+    assert!(written.contains("\"operation\":\"ionize\""));
+    assert!(written.contains("\"hits\""));
+
+    let plain = directory.path().join("plain.toml");
+    fs::write(
+        &plain,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+[[simulations]]
+nsteps = 0
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "Verlet"}}
+"#,
+            pdb.display()
+        ),
+    )
+    .unwrap();
+    let plain_report = directory.path().join("absent.ionization.json");
+    let plain_run = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--steps", "0", "--output-format", "json", "--no-radiation"])
+        .arg(&plain)
+        .output()
+        .unwrap();
+    assert!(plain_run.status.success(), "{:?}", plain_run);
+    assert!(!plain_report.exists());
+    let stdout = String::from_utf8(plain_run.stdout).unwrap();
+    assert!(stdout.contains("\"operation\":\"run\""));
+    assert!(!stdout.contains("ionization"));
+}

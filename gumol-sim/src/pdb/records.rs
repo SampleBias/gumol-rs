@@ -20,6 +20,8 @@ pub struct RawAtom {
     pub occupancy: f64,
     pub b_factor: f64,
     pub element: String,
+    /// Formal charge from PDB columns 79–80, when those columns are present.
+    pub charge: Option<f64>,
     pub model: usize,
 }
 
@@ -148,8 +150,30 @@ fn parse_atom(line: &str) -> Result<RawAtom, PdbError> {
         occupancy,
         b_factor,
         element,
+        charge: parse_formal_charge(cols(line, 79, 80)),
         model: 1,
     })
+}
+
+/// PDB columns 79–80, for example `2+` or `1-`. Blank means the file did not say.
+fn parse_formal_charge(text: &str) -> Option<f64> {
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    let (sign, digits) = if let Some(rest) = text.strip_prefix('+') {
+        (1.0, rest)
+    } else if let Some(rest) = text.strip_prefix('-') {
+        (-1.0, rest)
+    } else if let Some(rest) = text.strip_suffix('+') {
+        (1.0, rest)
+    } else if let Some(rest) = text.strip_suffix('-') {
+        (-1.0, rest)
+    } else {
+        (1.0, text)
+    };
+    let magnitude: i32 = digits.parse().ok()?;
+    Some(sign * f64::from(magnitude))
 }
 
 fn parse_cryst1(line: &str) -> Result<UnitCell, PdbError> {
