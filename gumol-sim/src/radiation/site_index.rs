@@ -47,9 +47,43 @@ impl SiteIndex {
         }
         (best.0, best.1.sqrt())
     }
+
+    /// Return sites in their original order, preserving weighted sampling order.
+    pub(super) fn within_radius(&self, point: Vector3D, radius: f64) -> Vec<usize> {
+        let point = Self::wrap(point, self.lengths);
+        let mut found = Vec::new();
+        if let Some(root) = &self.root {
+            root.collect_within(point, self.lengths, radius * radius, &mut found);
+        }
+        found.sort_unstable();
+        found
+    }
 }
 
 impl Node {
+    fn collect_within(
+        &self,
+        point: Vector3D,
+        lengths: Option<Vector3D>,
+        radius2: f64,
+        found: &mut Vec<usize>,
+    ) {
+        let mut delta = point - self.point;
+        if let Some(lengths) = lengths {
+            for axis in 0..3 {
+                delta[axis] -= (delta[axis] / lengths[axis]).round() * lengths[axis];
+            }
+        }
+        if delta.norm2() <= radius2 {
+            found.push(self.site);
+        }
+        for child in self.children.iter().flatten() {
+            if child.lower_bound(point, lengths) <= radius2 + 32.0 * f64::EPSILON * radius2.max(1.0)
+            {
+                child.collect_within(point, lengths, radius2, found);
+            }
+        }
+    }
     fn build(points: &mut [(usize, Vector3D)], depth: usize) -> Option<Box<Self>> {
         if points.is_empty() {
             return None;
@@ -171,5 +205,43 @@ mod tests {
         let cell = UnitCell::cubic(10.0);
         let sites = [Vector3D::new(9.0, 0.0, 0.0), Vector3D::new(1.0, 0.0, 0.0)];
         assert_eq!(SiteIndex::new(&sites, &cell).unwrap().nearest(Vector3D::zero()), (0, 1.0));
+    }
+
+    #[test]
+    fn radius_queries_match_exhaustive_search_in_original_order() {
+        let sites: Vec<_> = (0..257)
+            .map(|i| {
+                Vector3D::new(
+                    (i * 17 % 101) as f64 / 5.0,
+                    (i * 29 % 113) as f64 / 7.0,
+                    (i * 43 % 127) as f64 / 9.0,
+                )
+            })
+            .collect();
+        for cell in [UnitCell::infinite(), UnitCell::ortho(23.0, 19.0, 17.0)] {
+            let tree = SiteIndex::new(&sites, &cell).unwrap();
+            for i in 0..100 {
+                let point = Vector3D::new(i as f64 * 0.73 - 20.0, i as f64 * 0.31, i as f64 * 0.17);
+                for radius in [0.0, 1.0, 3.0, 20.0] {
+                    let expected: Vec<_> = sites
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(j, &site)| {
+                            let mut delta = point - site;
+                            cell.vector_image(&mut delta);
+                            (delta.norm2() <= radius * radius).then_some(j)
+                        })
+                        .collect();
+                    assert_eq!(tree.within_radius(point, radius), expected);
+                }
+            }
+        }
+        let sites = [Vector3D::new(1.0, 0.0, 0.0), Vector3D::new(-1.0, 0.0, 0.0)];
+        assert_eq!(
+            SiteIndex::new(&sites, &UnitCell::infinite())
+                .unwrap()
+                .within_radius(Vector3D::zero(), 1.0),
+            vec![0, 1]
+        );
     }
 }

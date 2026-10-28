@@ -974,6 +974,41 @@ fn ionize_writes_a_view_track_and_repeatable_hits() {
 }
 
 #[test]
+fn ionize_rejects_malformed_dose_json_without_writing_report() {
+    let directory = tempfile::tempdir().unwrap();
+    let pdb = directory.path().join("protein.pdb");
+    let dose = directory.path().join("dose.json");
+    let report = directory.path().join("report.json");
+    fs::write(&pdb, carbon_line()).unwrap();
+    fs::write(
+        &dose,
+        r#"{"assurance":"user-table","absorbed_dose_rate_gy_per_day":1} trailing"#,
+    )
+    .unwrap();
+    fs::write(&report, "preserve").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "ionize",
+            "--output-format",
+            "json",
+            "--deterministic",
+            "--structure",
+        ])
+        .arg(&pdb)
+        .args(["--particle", "proton", "--energy-mev", "0.1", "--dose"])
+        .arg(&dose)
+        .arg("--report")
+        .arg(&report)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    let json: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(json["status"], "error");
+    assert_eq!(json["phase"], "input");
+    assert_eq!(fs::read_to_string(report).unwrap(), "preserve");
+}
+
+#[test]
 fn ionize_rejects_a_missing_structure_a_zero_direction_and_a_negative_energy() {
     let directory = tempfile::tempdir().unwrap();
     let missing = directory.path().join("missing.pdb");

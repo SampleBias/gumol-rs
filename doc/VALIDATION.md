@@ -97,6 +97,14 @@ they do not calibrate the transport model or its energy-transfer approximation.
 - **Direct ionization (`gumol ionize`)** counts events with λ = deposited energy / W (default W = 30 eV) and weights candidate atoms by atomic number. It is bookkeeping on a classical structure, not a cross-section or quantum ionization model. Indirect yields are the existing G-value function and stay in their own column.
 - **Collision cascades and damage metrics** depend on force fields and thresholds; compare to literature or MD codes for your material and energy range.
 
+Wigner–Seitz damage distances are minimum-image distances to the nearest
+reference site, not distances to each atom's original position. A same-species
+site occupant at or beyond the configured threshold is reported as `Displaced`
+and counted in `DamageReport::displaced`; previously it was labeled
+`Undisplaced` but omitted from the undisplaced count. Adding this enum variant
+and report field may require updates to downstream Rust consumers. Vacancy,
+interstitial, replacement, and Frenkel-pair calculations are unchanged.
+
 ## Input-file integration tests
 
 | Area | What runs | Where |

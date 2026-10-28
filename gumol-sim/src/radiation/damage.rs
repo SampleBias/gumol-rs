@@ -12,7 +12,11 @@
 //!   at a site that already has one).
 //! - **Replacement**: An atom occupying a site that originally belonged to a
 //!   different species (antisites in compounds).
-//! - **Undisplaced**: An atom still at (or returned to) its original site.
+//! - **Undisplaced**: A same-species site occupant within the distance threshold.
+//! - **Displaced**: A same-species site occupant beyond the distance threshold.
+//!
+//! Distances are measured to the nearest reference site, not to the atom's
+//! original position. Site ownership is based on occupancy, not atom identity.
 
 use gumol_core::{System, Vector3D};
 
@@ -25,8 +29,10 @@ pub enum DefectType {
     Interstitial,
     /// Atom occupies a site of a different species
     Replacement,
-    /// Atom is at its original site
+    /// Same-species site occupant within the distance threshold
     Undisplaced,
+    /// Atom occupies a same-species site but is beyond the distance threshold
+    Displaced,
 }
 
 /// Result of a damage analysis on a single atom.
@@ -38,7 +44,7 @@ pub struct AtomDefect {
     pub site_index: usize,
     /// Defect classification
     pub defect_type: DefectType,
-    /// Displacement from original site (Angstroms)
+    /// Minimum-image distance to the nearest reference site (Angstroms)
     pub displacement: f64,
     /// Atom species name
     pub species: String,
@@ -55,8 +61,10 @@ pub struct DamageReport {
     pub interstitials: usize,
     /// Number of replacement collisions (antisites)
     pub replacements: usize,
-    /// Number of atoms still at their original site
+    /// Same-species site occupants within the distance threshold
     pub undisplaced: usize,
+    /// Same-species site occupants beyond the distance threshold
+    pub displaced: usize,
     /// Maximum displacement observed (Angstroms)
     pub max_displacement: f64,
     /// Mean displacement of displaced atoms (Angstroms)
@@ -128,7 +136,7 @@ impl DamageAnalysis {
 
     /// Set the displacement threshold (Angstroms).
     ///
-    /// Atoms displaced less than this from their reference site are
+    /// Atoms less than this distance from their nearest reference site are
     /// considered "undisplaced". Default: 0.75 Å (approximately half the
     /// nearest-neighbor distance in most metals).
     pub fn set_threshold(&mut self, threshold: f64) {
@@ -203,6 +211,7 @@ impl DamageAnalysis {
         let mut interstitials = 0;
         let mut replacements = 0;
         let mut undisplaced = 0;
+        let mut displaced = 0;
         let mut max_displacement = 0.0_f64;
         let mut total_displaced_dist = 0.0;
         let mut n_displaced = 0;
@@ -227,9 +236,10 @@ impl DamageAnalysis {
                     // Displaced but on a same-species site -- still counts
                     // as displaced for damage quantification
                     n_displaced += 1;
+                    displaced += 1;
                     total_displaced_dist += displacement;
                     max_displacement = max_displacement.max(displacement);
-                    DefectType::Undisplaced
+                    DefectType::Displaced
                 } else {
                     replacements += 1;
                     n_displaced += 1;
@@ -278,6 +288,7 @@ impl DamageAnalysis {
             interstitials,
             replacements,
             undisplaced,
+            displaced,
             max_displacement,
             mean_displacement,
             defects,
@@ -308,6 +319,7 @@ impl std::fmt::Display for DamageReport {
         writeln!(f, "Interstitials:    {}", self.interstitials)?;
         writeln!(f, "Replacements:     {}", self.replacements)?;
         writeln!(f, "Undisplaced:      {}", self.undisplaced)?;
+        writeln!(f, "Displaced:        {}", self.displaced)?;
         writeln!(f, "Max displacement: {:.3} Å", self.max_displacement)?;
         writeln!(f, "Mean displacement: {:.3} Å", self.mean_displacement)?;
         Ok(())
@@ -439,10 +451,14 @@ mod tests {
         // Default threshold 0.75 -> this is "displaced" but still claims site
         let report = analysis.analyze(&damaged);
         assert_eq!(report.frenkel_pairs, 0);
+        assert_eq!(report.displaced, 1);
+        assert_eq!(report.undisplaced, 7);
+        assert_eq!(report.defects[0].defect_type, DefectType::Displaced);
 
         // Raise threshold -> classified as undisplaced
         analysis.set_threshold(1.5);
         let report = analysis.analyze(&damaged);
         assert_eq!(report.undisplaced, 8);
+        assert_eq!(report.displaced, 0);
     }
 }

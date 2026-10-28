@@ -638,6 +638,7 @@ dependencies = [
  "rand",
  "rand_xorshift",
  "rayon",
+ "serde_json",
  "tempfile",
 ]
 
@@ -700,6 +701,7 @@ dependencies = [
  "rand_distr",
  "rand_xorshift",
  "rayon",
+ "serde_json",
  "sha2",
  "soa_derive",
  "tempfile",

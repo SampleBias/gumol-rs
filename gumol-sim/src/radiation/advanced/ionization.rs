@@ -28,7 +28,7 @@
 use std::fmt::Write as _;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use gumol_core::{System, Vector3D};
+use gumol_core::{System, UnitCell, Vector3D};
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use rand_distr::{Distribution, Poisson};
@@ -293,10 +293,25 @@ impl IonizationTomlSettings {
 
 /// Read `assurance` and `absorbed_dose_rate_gy_per_day` from a phase 4 JSON object.
 pub fn read_dose_citation(text: &str) -> Result<DoseCitation, IonizeFailure> {
-    let assurance = json_string_field(text, "assurance")
-        .map_err(|message| IonizeFailure::Input(format!("dose file: {message}")))?;
-    let absorbed_dose_rate_gy_per_day = json_f64_field(text, "absorbed_dose_rate_gy_per_day")
-        .map_err(|message| IonizeFailure::Input(format!("dose file: {message}")))?;
+    let value: serde_json::Value = serde_json::from_str(text)
+        .map_err(|error| IonizeFailure::Input(format!("dose file: invalid JSON: {error}")))?;
+    let assurance = value
+        .get("assurance")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| IonizeFailure::Input("dose file: 'assurance' must be a string".into()))?
+        .to_string();
+    let dose = value.get("absorbed_dose_rate_gy_per_day").ok_or_else(|| {
+        IonizeFailure::Input("dose file: missing 'absorbed_dose_rate_gy_per_day'".into())
+    })?;
+    let absorbed_dose_rate_gy_per_day = if dose.is_null() {
+        None
+    } else {
+        Some(dose.as_f64().filter(|v| v.is_finite()).ok_or_else(|| {
+            IonizeFailure::Input(
+                "dose file: 'absorbed_dose_rate_gy_per_day' must be a finite number or null".into(),
+            )
+        })?)
+    };
     Ok(DoseCitation {
         absorbed_dose_rate_gy_per_day,
         assurance,
@@ -638,6 +653,10 @@ fn assign_tracks(
     settings: &IonizeSettings,
 ) -> Result<IonizeOutcome, IonizeFailure> {
     let atoms = located_atoms(system, topology);
+    // Ionization uses Euclidean PDB coordinates even for a periodic system.
+    let positions: Vec<_> = atoms.iter().map(|atom| atom.position).collect();
+    let index = super::super::site_index::SiteIndex::new(&positions, &UnitCell::infinite())
+        .expect("infinite cells support spatial indexing");
     let mut rng = if settings.deterministic {
         None
     } else {
@@ -667,8 +686,10 @@ fn assign_tracks(
                 continue;
             }
             let midpoint = segment.midpoint();
-            let candidates: Vec<&LocatedAtom> = atoms
-                .iter()
+            let candidates: Vec<&LocatedAtom> = index
+                .within_radius(midpoint, settings.radius_angstrom)
+                .into_iter()
+                .map(|i| &atoms[i])
                 .filter(|atom| !atom.solvent)
                 .filter(|atom| (atom.position - midpoint).norm2() <= radius2)
                 .collect();
@@ -1030,62 +1051,6 @@ fn json_f64(value: f64) -> String {
     }
 }
 
-fn json_string_field(text: &str, key: &str) -> Result<String, String> {
-    let rest = field_after_colon(text, key)?;
-    if !rest.starts_with('"') {
-        return Err(format!("'{key}' must be a string"));
-    }
-    let mut out = String::new();
-    let mut chars = rest[1..].chars();
-    while let Some(character) = chars.next() {
-        match character {
-            '"' => return Ok(out),
-            '\\' => {
-                let escaped = chars.next().ok_or_else(|| format!("'{key}' has a broken escape"))?;
-                out.push(match escaped {
-                    '"' => '"',
-                    '\\' => '\\',
-                    'n' => '\n',
-                    'r' => '\r',
-                    't' => '\t',
-                    other => other,
-                });
-            }
-            other => out.push(other),
-        }
-    }
-    Err(format!("'{key}' string is not closed"))
-}
-
-fn json_f64_field(text: &str, key: &str) -> Result<Option<f64>, String> {
-    let rest = field_after_colon(text, key)?;
-    if rest.starts_with("null") {
-        return Ok(None);
-    }
-    let end = rest
-        .find(|character: char| {
-            !(character.is_ascii_digit() || matches!(character, '+' | '-' | '.' | 'e' | 'E'))
-        })
-        .unwrap_or(rest.len());
-    let token = &rest[..end];
-    if token.is_empty() {
-        return Err(format!("'{key}' is missing a number"));
-    }
-    let value: f64 = token.parse().map_err(|_| format!("'{key}' is not a number"))?;
-    if !value.is_finite() {
-        return Err(format!("'{key}' is not finite"));
-    }
-    Ok(Some(value))
-}
-
-fn field_after_colon<'a>(text: &'a str, key: &str) -> Result<&'a str, String> {
-    let pattern = format!("\"{key}\"");
-    let start = text.find(&pattern).ok_or_else(|| format!("missing '{key}'"))?;
-    let rest = text[start + pattern.len()..].trim_start();
-    let rest = rest.strip_prefix(':').ok_or_else(|| format!("'{key}' has no value"))?;
-    Ok(rest.trim_start())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1409,5 +1374,18 @@ mod tests {
         let missing = read_dose_citation("{}");
         assert!(missing.is_err());
         assert_eq!(missing.err().map(|err| err.exit_code()), Some(3));
+        let escaped = read_dose_citation(
+            r#"{"assurance":"user\u002dtable","absorbed_dose_rate_gy_per_day":null}"#,
+        )
+        .unwrap();
+        assert_eq!(escaped.assurance, "user-table");
+        assert_eq!(escaped.absorbed_dose_rate_gy_per_day, None);
+        for bad in [
+            r#"{"nested":{"assurance":"wrong","absorbed_dose_rate_gy_per_day":1}}"#,
+            r#"{"assurance":"user-table","absorbed_dose_rate_gy_per_day":1} trailing"#,
+            r#"{"assurance":"user-table","absorbed_dose_rate_gy_per_day":1oops}"#,
+        ] {
+            assert!(read_dose_citation(bad).is_err());
+        }
     }
 }
