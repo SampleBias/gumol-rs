@@ -49,31 +49,31 @@ Gumol extends Lumol with:
 
 - **Standard structures** — PDB, XYZ, and other Chemfiles-supported formats (`System::from_file`, input TOML).
 - **Full Lumol-style physics** — Pair potentials (LJ, Buckingham, Mie, Morse, ZBL, splines), bonded terms, Ewald/Wolf electrostatics (CPU), periodic boundaries.
-- **Hybrid CPU/GPU** — CUDA kernels (NVRTC) for large homogeneous non-bonded workloads; CPU for bonded, electrostatics, and small systems.
+- **Hybrid CPU/GPU** — Optional CUDA kernels for supported pair forces and real-space Wolf/Ewald/PME Coulomb; bonded terms and reciprocal-space electrostatics remain on the CPU.
 - **O(N) neighbor lists** — Cell-linked lists for forces, energy, and virial.
 - **Force capping** — Stability during violent collision / cascade dynamics (TOML `[force_capping]` or Rust API).
 
-### Radiation environment (library API)
+### Radiation environment
 
 - **Collision cascades** — PKA injection, electronic stopping, adaptive timestep, Wigner–Seitz–style damage analysis in crystalline-like systems.
 - **Particle tracks** — Bethe–Bloch-style deposition, multiple particle types, track generation through a simulation box.
 - **Space environments** — GCR / SPE / trapped-belt / Mars-surface style presets; sampling and dose-rate estimates.
 - **Water radiolysis & radicals** — G-value–based yields, spatial radical inventory, bulk scavenging kinetics (e.g. superoxide removal).
+- **Agent tools** — `gumol dose` computes dose from a spectrum and stopping-power table; `gumol ionize` reports direct ionization assignments separately from indirect radiolysis yields.
 
 ---
 
 ## Hardware requirements
 
-- **GPU**: NVIDIA GPU with CUDA (Pascal 6.1+). Profiles for GTX 1050 class, Turing, etc. (`gumol_gpu::GpuProfile`).
-- **CUDA**: Toolkit 11.0+
+- **GPU (optional)**: NVIDIA GPU with CUDA (Pascal 6.1+) and a compatible driver and CUDA toolkit 11.0+.
 - **CPU / RAM**: Multi-core recommended; 8 GB+ for large systems.
 
 ---
 
 ## Architecture
 
-- **GPU path**: Large homogeneous systems, non-bonded LJ-like work.
-- **CPU path**: Bonded terms, Ewald/Wolf, integrators, small systems.
+- **GPU path**: Supported pair forces and real-space Coulomb calculations.
+- **CPU path**: Integrators, bonded terms, reciprocal-space electrostatics, and unsupported GPU cases.
 
 ### Workspace crates
 
@@ -114,7 +114,7 @@ Chemfiles (used for PDB/XYZ I/O) may require **CMake** on your system when build
 
 ### 1. Run a simulation (CLI)
 
-Always pass a **TOML input file** as the first argument. From the repository root, after `cargo build --release`:
+Pass a **TOML input file** to run a simulation. From the repository root, after `cargo build --release`:
 
 | Goal | Command |
 |------|--------|
@@ -124,7 +124,7 @@ Always pass a **TOML input file** as the first argument. From the repository roo
 Notes:
 
 - **`--gpu`** only has an effect if you built with `--features gpu`. Otherwise the binary warns and runs on CPU.
-- If CUDA is missing, the GPU is incompatible with your system, or pair forces cannot use the GPU path, Gumol **logs a warning** and continues using **CPU** for those forces (bonded terms and electrostatics are always computed on CPU).
+- If CUDA or a compatible GPU path is unavailable, Gumol can fall back to CPU. Use `--require-gpu` or `--require-gpu-coulomb` when actual device execution is required.
 
 ### Agent and automation CLI
 
@@ -137,12 +137,17 @@ gumol --validate --output-format json simulation.toml
 
 # Run a cheap smoke test without editing the TOML
 gumol --steps 1 --no-radiation --output-format json simulation.toml
+
+# Check the bundled dose reference and validate a PDB
+gumol dose compare --output-format json
+gumol pdb validate --output-format json structure.pdb
 ```
 
 With `--output-format json`, stdout contains exactly one versioned JSON status
 object; diagnostics and logs go to stderr. Automation should use the process
 exit code for control flow and parse stdout for details. See
-[Agent CLI contract](docs/AGENT_CLI.md) for fields, exit codes, and examples.
+[Agent CLI contract](docs/AGENT_CLI.md) for fields, exit codes, GPU counters,
+and `pdb`, `cmap`, `dose`, and `ionize` examples.
 
 To run without `./target/release/`, install the binary on your PATH, for example:
 
@@ -157,8 +162,9 @@ From the same repository root:
 
 ```bash
 cargo test -p gumol-core --lib
-cargo test -p gumol-gpu --lib
 cargo test -p gumol-sim --lib
+cargo test -p gumol-input
+cargo test -p gumol --test agent-cli
 cargo test -p gumol --tests --release
 ```
 
@@ -186,8 +192,9 @@ let accelerator = GpuAccelerator::new()?; // detect the actual device architectu
 system.set_force_provider(std::sync::Arc::new(GpuForceProvider::new(accelerator)));
 ```
 
-Use `--require-gpu` for runs that must not fall back to CPU. JSON schema 2
-reports actual GPU force calls and fallbacks; see the [CLI contract](docs/AGENT_CLI.md).
+Use `--require-gpu` to require GPU pair-force execution and
+`--require-gpu-coulomb` to require a real-space Coulomb kernel. Simulation JSON
+schema 3 reports actual GPU calls and fallbacks; see the [CLI contract](docs/AGENT_CLI.md).
 See [performance validation and the RunPod pilot](docs/BENCHMARKS.md) for the
 benchmark matrix, current limitations, and cloud budget safeguards.
 
@@ -266,7 +273,14 @@ Rust API examples: `cargo run --example force_capping --release`, `cargo run --e
 
 ### Validation and limitations
 
-See **[doc/VALIDATION.md](doc/VALIDATION.md)** for what is **regression-tested** versus **exploratory** (presets, radiolysis, cascades are not a certified dosimetry product without your own calibration). For commands to run those tests locally, see **How to run** → **Run the test suite** above.
+Radiation presets, radiolysis, direct ionization, and cascades are exploratory
+and require appropriate material-specific validation. The dose tool's
+`reference-checked` label refers to its pinned table and comparison fixture,
+not external certification. Wigner–Seitz damage distances are measured to the
+nearest reference site, not an atom's original position. See
+[doc/VALIDATION.md](doc/VALIDATION.md) for validation and limitations.
+
+Run the damage-analysis scaling benchmark with `cargo bench --bench radiation`.
 
 ---
 
