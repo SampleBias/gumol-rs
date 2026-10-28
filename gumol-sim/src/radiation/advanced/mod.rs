@@ -3,7 +3,8 @@
 
 //! Workflows that sit on a native PDB topology.
 //!
-//! The CMAP correction is the piece implemented here. Certified dosimetry and
-//! direct ionization stay in later phases of the advanced radiation plan.
+//! CMAP corrections and reference-checked dosimetry live here. Direct
+//! ionization stays in a later phase of the advanced radiation plan.
 
 pub mod cmap;
+pub mod dosimetry;

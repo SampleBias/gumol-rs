@@ -1,0 +1,12 @@
+table_set_version = "2026.1"
+comparison_suite = "2026.1"
+
+[[tables]]
+id = "pstar_proton_water"
+file = "pstar_proton_water.txt"
+particle = "proton"
+material = "water"
+density_g_per_cm3 = 1.0
+version = "NIST-PSTAR-liquid-water"
+citation = "M.J. Berger et al., ICRU Report 49 (1993), tabulated by NIST PSTAR for protons in liquid water (https://physics.nist.gov/PhysRefData/Star/Text/PSTAR.html). Energy window 0.001 MeV to 10000 MeV. Total mass stopping power."
+sha256 = "c83562d5717483959f5430852a2e2b74c512c107c5bd77bad658cbb2435036bd"

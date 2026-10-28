@@ -1,6 +1,6 @@
 # Phase 4 — Certified dosimetry
 
-**Status:** spec only.
+**Status:** implemented. `gumol dose compute` and `gumol dose compare` read the pinned NIST PSTAR water table. The legacy preset estimator is unchanged. Heavier-ion tables and signature checks are not part of this phase.
 
 **Depends on:** the phase 1 CLI dispatcher for the `dose` subcommand. The
 dose integral itself does not need a protein structure. Track LET helpers in

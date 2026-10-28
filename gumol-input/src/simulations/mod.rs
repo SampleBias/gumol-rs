@@ -16,6 +16,7 @@ use crate::Error;
 
 mod cascade;
 mod cmap;
+mod dosimetry;
 mod force_capping;
 mod gpu;
 mod logging;
@@ -49,6 +50,8 @@ pub struct Config {
     pub nsteps: usize,
     /// Optional `[radiation]` block: environment logging and sampled tracks (CPU, pre-MD).
     pub radiation: Option<RadiationTomlSettings>,
+    /// Optional `[dosimetry]` block. It does not replace `[radiation]`.
+    pub dosimetry: Option<gumol_sim::radiation::advanced::dosimetry::DosimetryTomlSettings>,
     /// Optional `[gpu] profile` name for CLI GPU setup.
     pub gpu_profile: Option<String>,
     /// Parsed `[cascade]` metadata when propagator type is Cascade.
@@ -139,6 +142,7 @@ impl Input {
         }
         let nsteps = self.read_nsteps()?;
         let radiation = self.read_radiation()?;
+        let dosimetry = self.read_dosimetry()?;
         let gpu_profile = self.read_gpu_profile()?;
         let simulation = self.read_simulation_with_outputs(attach_outputs)?;
 
@@ -147,6 +151,7 @@ impl Input {
             simulation: simulation,
             nsteps: nsteps,
             radiation: radiation,
+            dosimetry: dosimetry,
             gpu_profile: gpu_profile,
             cascade: cascade,
         })

@@ -1,0 +1,9 @@
+particle = "proton"
+energy_unit = "MeV"
+fluence_unit = "per_cm2_s_MeV"
+
+[power_law]
+amplitude = 1.0
+spectral_index = 2.5
+e_min = 1.0
+e_max = 100.0

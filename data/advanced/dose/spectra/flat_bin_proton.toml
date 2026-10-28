@@ -1,0 +1,11 @@
+particle = "proton"
+energy_unit = "MeV"
+fluence_unit = "per_cm2_s_MeV"
+
+# Flat fluence across one PSTAR bin. The hand integral of S(E) linear in ln E
+# from 10 MeV to 12.5 MeV is the comparison fixture.
+[power_law]
+amplitude = 1.0
+spectral_index = 0.0
+e_min = 10.0
+e_max = 12.5

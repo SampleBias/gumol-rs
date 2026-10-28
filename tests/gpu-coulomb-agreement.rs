@@ -11,8 +11,8 @@
 use gumol::compute::Forces;
 use gumol::gpu::{GpuAccelerator, GpuForceProvider};
 use gumol::{
-    CoulombicPotential, Ewald, ForceProvider, Matrix3, Molecule, PairRestriction,
-    Particle, SharedEwald, System, UnitCell, Vector3D, Wolf,
+    CoulombicPotential, Ewald, ForceProvider, Matrix3, Molecule, PairRestriction, Particle,
+    SharedEwald, System, UnitCell, Vector3D, Wolf,
 };
 
 const ABS_TOL: f64 = 1e-8;

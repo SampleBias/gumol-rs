@@ -185,7 +185,7 @@ Tool JSON is a separate contract from simulation JSON:
 
 - stdout is still exactly one JSON object, and logs stay on stderr;
 - `schema_version` is `1` and `family` is `tools`;
-- simulation results stay on schema 2 and do not carry `family`.
+- simulation results stay on schema 3 and do not carry `family`.
 
 A successful read reports `atoms`, `residues`, `chains`, `models`,
 `alt_loc_dropped`, `gaps`, `standard_residues`, `solvent_residues`,
@@ -220,7 +220,7 @@ to keep Chemfiles. When both `CRYST1` and `cell` are present, `cell` wins.
 with the native reader. It is off unless this command, or a `[[cmap]]` block,
 requests it. Amber `prmtop` input keeps its Fourier dihedrals and does not
 gain a CMAP term. The correction is part of the dihedral energy. This command
-does not change simulation schema 2.
+does not change the simulation schema.
 
 ```bash
 gumol cmap check \
@@ -265,3 +265,40 @@ A second `[[cmap]]` entry may set `chain` or `residue_name`. The more specific
 entry wins. `[[cmap]]` without `pdb_reader = "native"` is exit 3. The shipped
 `data/advanced/cmap/example.dat` is a synthetic surface for tests, not a
 CHARMM or Amber parameter file.
+
+## Dose
+
+`gumol dose compute` integrates a spectrum against a pinned mass-stopping-power
+table. It does not replace `[radiation]` or `estimated_dose_rate_gy_per_day`.
+The family is `advanced-radiation`, `schema_version` is 1, and the operation
+is `dose-compute`. `assurance` is `reference-checked` only when the built-in
+NIST PSTAR water table matches `data/advanced/dose/tables.lock.toml`.
+`--table` is always `user-table`. `--estimator exploratory` with `--preset`
+calls the legacy estimator and is `exploratory`.
+
+```bash
+gumol dose compute \
+  --spectrum data/advanced/dose/spectra/monoenergetic_proton.toml \
+  --material water \
+  --output-format json
+gumol dose compare --output-format json
+```
+
+`--material` must be `water` in this phase. `--quadrature` defaults to 200 and
+values below 20 are exit 3. `--equivalent` adds `equivalent_dose_rate_sv_per_day`
+from the ICRP 60 quality factor; otherwise that field is null.
+`--validate` parses the spectrum and checks the lock, writes nothing, and
+returns null dose fields. A lock mismatch is exit 4 even under `--validate`.
+`--output` writes `.dose.json`, which is the stdout object plus
+`spectrum_sha256`, `integral_relative_remainder`, `citations`, and, when
+`--attestation` was passed, `attestation_sha256`. The binary stores that hash
+and does not decide that a signature is valid.
+
+`gumol dose compare` runs the shipped hand-integrated fixture. Exit 4 if
+`failures` is not zero. `dose compare --validate` only checks that each
+built-in table matches `tables.lock.toml` and does not integrate.
+
+A simulation may add `[dosimetry]` without removing `[radiation]`. The pre-run
+log keeps the exploratory `dose_rate_gy_per_day` line and adds a
+`dosimetry assurance=...` line. The simulation result stays schema 3 and gains
+a `dosimetry` object only when that block is present.

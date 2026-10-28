@@ -1,0 +1,8 @@
+particle = "proton"
+energy_unit = "MeV"
+fluence_unit = "per_cm2_s_MeV"
+
+[[points]]
+energy = 100.0
+fluence = 1.0
+width_mev = 1.0

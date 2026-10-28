@@ -229,6 +229,7 @@ fn step_override_supports_fast_agent_smoke_runs() {
     assert!(stdout.contains("\"gpu_coulomb_fallback_calls\":0"));
     assert!(stdout.contains("\"gpu_coulomb_errors\":0"));
     assert!(stdout.contains("\"gpu_coulomb_active\":false"));
+    assert!(!stdout.contains("\"dosimetry\""));
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -572,6 +573,223 @@ integrator = {{type = "Verlet"}}
     assert!(stdout.contains("\"operation\":\"run\""));
     assert!(stdout.contains("\"gpu_coulomb_active\":false"));
     assert!(!stdout.contains("\"family\""));
+}
+
+#[test]
+fn dose_compute_reports_a_reference_checked_rate_and_compare_passes() {
+    let spectrum = format!(
+        "{}/data/advanced/dose/spectra/monoenergetic_proton.toml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "dose",
+            "compute",
+            "--spectrum",
+            &spectrum,
+            "--material",
+            "water",
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"operation\":\"dose-compute\""));
+    assert!(stdout.contains("\"family\":\"advanced-radiation\""));
+    assert!(stdout.contains("\"assurance\":\"reference-checked\""));
+    assert!(stdout.contains("\"equivalent_dose_rate_sv_per_day\":null"));
+    assert!(stdout.contains("\"table_set_version\":\"2026.1\""));
+
+    let compared = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["dose", "compare", "--output-format", "json"])
+        .output()
+        .unwrap();
+    assert!(compared.status.success(), "{:?}", compared);
+    let compared_stdout = String::from_utf8(compared.stdout).unwrap();
+    assert!(compared_stdout.contains("\"operation\":\"dose-compare\""));
+    assert!(compared_stdout.contains("\"failures\":0"));
+}
+
+#[test]
+fn dose_validate_does_not_touch_the_output_and_leaves_doses_null() {
+    let directory = tempfile::tempdir().unwrap();
+    let destination = directory.path().join("keep.dose.json");
+    fs::write(&destination, "preserve dose").unwrap();
+    let spectrum = format!(
+        "{}/data/advanced/dose/spectra/monoenergetic_proton.toml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "dose",
+            "compute",
+            "--validate",
+            "--spectrum",
+            &spectrum,
+            "--material",
+            "water",
+            "--output",
+            destination.to_str().unwrap(),
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    assert_eq!(fs::read_to_string(&destination).unwrap(), "preserve dose");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("\"absorbed_dose_rate_gy_per_day\":null"));
+    assert!(stdout.contains("\"assurance\":\"reference-checked\""));
+}
+
+#[test]
+fn dose_user_table_stays_user_table_and_a_tampered_builtin_exits_4() {
+    let spectrum =
+        format!("{}/data/advanced/dose/spectra/flat_bin_proton.toml", env!("CARGO_MANIFEST_DIR"));
+    let table = format!("{}/data/advanced/dose/pstar_proton_water.txt", env!("CARGO_MANIFEST_DIR"));
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "dose",
+            "compute",
+            "--spectrum",
+            &spectrum,
+            "--material",
+            "water",
+            "--table",
+            &table,
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("\"assurance\":\"user-table\""));
+    assert!(stdout.contains(
+        "\"table_sha256\":\"c83562d5717483959f5430852a2e2b74c512c107c5bd77bad658cbb2435036bd\""
+    ));
+
+    let directory = tempfile::tempdir().unwrap();
+    let source = format!("{}/data/advanced/dose", env!("CARGO_MANIFEST_DIR"));
+    fs::copy(format!("{source}/tables.lock.toml"), directory.path().join("tables.lock.toml"))
+        .unwrap();
+    let tampered = directory.path().join("pstar_proton_water.txt");
+    let mut bytes = fs::read(format!("{source}/pstar_proton_water.txt")).unwrap();
+    let last = bytes.len() - 1;
+    bytes[last] = if bytes[last] == b'0' { b'1' } else { b'0' };
+    fs::write(&tampered, bytes).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("GUMOL_DOSE_DIR", directory.path())
+        .args([
+            "dose",
+            "compute",
+            "--validate",
+            "--spectrum",
+            &spectrum,
+            "--material",
+            "water",
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(4), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("\"phase\":\"execution\""));
+    assert!(stdout.contains("sha256"));
+
+    let compared = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("GUMOL_DOSE_DIR", directory.path())
+        .args(["dose", "compare", "--validate", "--output-format", "json"])
+        .output()
+        .unwrap();
+    assert_eq!(compared.status.code(), Some(4), "{:?}", compared);
+}
+
+#[test]
+fn dose_exploratory_matches_the_legacy_preset() {
+    let expected = gumol_sim::radiation::mars_surface().estimated_dose_rate_gy_per_day();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "dose",
+            "compute",
+            "--estimator",
+            "exploratory",
+            "--preset",
+            "mars_surface",
+            "--output-format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("\"assurance\":\"exploratory\""));
+    assert!(stdout.contains("\"equivalent_dose_rate_sv_per_day\":null"));
+    let got = json_f64(&stdout, "absorbed_dose_rate_gy_per_day");
+    assert!(got.is_finite() && got >= 0.0);
+    assert!((got - expected).abs() <= 1e-12 * expected.abs().max(1.0));
+}
+
+#[test]
+fn simulation_dosimetry_is_added_beside_the_exploratory_radiation_line() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = directory.path().join("both.toml");
+    let helium = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let spectrum = format!(
+        "{}/data/advanced/dose/spectra/monoenergetic_proton.toml",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{helium}"
+cell = 10
+velocities = {{init = "300 K"}}
+[systems.potentials.pairs]
+He-He = {{type = "lj", sigma = "2 A", epsilon = "0.2 kJ/mol", cutoff = {{shifted = "4.5 A"}}}}
+[[simulations]]
+nsteps = 0
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "Verlet"}}
+[radiation]
+enabled = true
+environment = "mars_surface"
+sample_events = 0
+[dosimetry]
+spectrum = "{spectrum}"
+material = "water"
+"#
+        ),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--steps", "0", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stdout.contains("\"dosimetry\":{"));
+    assert!(stdout.contains("\"assurance\":\"reference-checked\""));
+    assert!(!stdout.contains("\"family\""));
+    assert!(stderr.contains("dose_rate_gy_per_day:"));
+    assert!(stderr.contains("dosimetry assurance=reference-checked"));
+}
+
+fn json_f64(text: &str, key: &str) -> f64 {
+    let pattern = format!("\"{key}\":");
+    let rest = text.split(&pattern).nth(1).unwrap_or_else(|| panic!("missing {key}"));
+    rest.split([',', '}']).next().unwrap().parse().unwrap()
 }
 
 #[test]

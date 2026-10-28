@@ -13,9 +13,13 @@ use log::{error, info, warn};
 use gumol::input::Input;
 use gumol_sim::pdb::error_json;
 use gumol_sim::radiation::advanced::cmap::error_json as cmap_error_json;
+use gumol_sim::radiation::advanced::dosimetry::{
+    error_json as dose_error_json, evaluate_settings, simulation_json,
+};
 use gumol_sim::radiation::run_radiation_report;
 
 mod cmap_cmd;
+mod dose_cmd;
 mod pdb_cmd;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
@@ -87,6 +91,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
         )
         .subcommand(pdb_cmd::command())
         .subcommand(cmap_cmd::command())
+        .subcommand(dose_cmd::command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -102,12 +107,17 @@ fn main() -> ExitCode {
                 || raw.windows(2).any(|a| a[0] == "--output-format" && a[1] == "json");
             let pdb = raw.iter().any(|arg| arg == "pdb");
             let cmap = raw.iter().any(|arg| arg == "cmap");
+            let dose = raw.iter().any(|arg| arg == "dose");
             if error.exit_code() != 0 && json_requested && pdb {
                 println!("{}", error_json("arguments", "", &error.to_string(), 2));
                 return ExitCode::from(2);
             }
             if error.exit_code() != 0 && json_requested && cmap {
                 println!("{}", cmap_error_json("arguments", "", &error.to_string(), 2));
+                return ExitCode::from(2);
+            }
+            if error.exit_code() != 0 && json_requested && dose {
+                println!("{}", dose_error_json("arguments", "", &error.to_string(), 2));
                 return ExitCode::from(2);
             }
             if error.exit_code() != 0 && json_requested {
@@ -132,6 +142,14 @@ fn main() -> ExitCode {
             gumol_input::setup_agent_logger(quiet);
         }
         return cmap_cmd::run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("dose") {
+        let json = pdb_json(matches);
+        let quiet = pdb_quiet(matches);
+        if json || quiet {
+            gumol_input::setup_agent_logger(quiet);
+        }
+        return dose_cmd::run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");
@@ -202,16 +220,35 @@ fn main() -> ExitCode {
 
     let atoms = config.system.size();
     let has_radiation = config.radiation.is_some();
+    let dosimetry_report = match config.dosimetry.as_ref() {
+        Some(settings) => match evaluate_settings(settings) {
+            Ok(report) => Some(report),
+            Err(error) => {
+                return report_error(
+                    json,
+                    error.exit_code(),
+                    error.phase(),
+                    input,
+                    &error.to_string(),
+                )
+            }
+        },
+        None => None,
+    };
+    let dosimetry_json = dosimetry_report
+        .as_ref()
+        .map_or_else(String::new, |report| format!(",\"dosimetry\":{}", simulation_json(report)));
 
     if validate_only {
         if json {
             println!(
-                "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}}}",
+                "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}{}}}",
                 json_string(input),
                 json_string(gumol::VERSION),
                 atoms,
                 config.nsteps,
-                has_radiation
+                has_radiation,
+                dosimetry_json
             );
         } else if !quiet {
             println!(
@@ -254,6 +291,14 @@ fn main() -> ExitCode {
                 return report_error(json, 4, "radiation", input, &err.to_string());
             }
         }
+    }
+    if let Some(report) = &dosimetry_report {
+        info!(
+            "dosimetry assurance={} absorbed_dose_rate_gy_per_day={:.6e} table_sha256={}",
+            report.assurance_name(),
+            report.absorbed_dose_rate_gy_per_day.unwrap_or(0.0),
+            report.table_sha256.as_deref().unwrap_or("none")
+        );
     }
 
     let start = Local::now();
@@ -312,7 +357,7 @@ fn main() -> ExitCode {
     });
     if json {
         println!(
-            "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"gpu_coulomb_calls\":{},\"gpu_coulomb_fallback_calls\":{},\"gpu_coulomb_errors\":{},\"gpu_coulomb_active\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}}}",
+            "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"gpu_coulomb_calls\":{},\"gpu_coulomb_fallback_calls\":{},\"gpu_coulomb_errors\":{},\"gpu_coulomb_active\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}{}}}",
             json_string(input),
             json_string(gumol::VERSION),
             atoms,
@@ -330,7 +375,8 @@ fn main() -> ExitCode {
             timer.elapsed().as_millis(),
             config.simulation.completed_steps(),
             physical_time,
-            cascade_report
+            cascade_report,
+            dosimetry_json
         );
     }
     ExitCode::SUCCESS

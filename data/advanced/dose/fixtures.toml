@@ -1,0 +1,8 @@
+# Hand integral of a unit flat fluence across the 10–12.5 MeV PSTAR bin,
+# with S linear in ln E. Tolerance is the quadrature allowance, not a
+# change to the analytic value.
+[[fixtures]]
+name = "flat-fluence-10-to-12.5-MeV"
+spectrum = "spectra/flat_bin_proton.toml"
+expected_absorbed_gy_per_s = 1.6730841366635913e-08
+relative_tolerance = 1.0e-6

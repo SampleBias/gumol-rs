@@ -1,7 +1,7 @@
 # Advanced radiation parameters
 
 Phased plan for the next radiation module in gumol-rs. The documents in this
-directory are the spec. Phases 1, 2, and 3 are implemented. The markdown itself
+directory are the spec. Phases 1 through 4 are implemented. The markdown itself
 does not change runtime behavior.
 
 The module stays inside this repository. The viewer stays the separate
@@ -20,7 +20,7 @@ schematic dose rate. Five capabilities sit outside that layer:
 | 1 | [Native PDB builder](./phase-01-native-pdb-builder.md) | Shipped as `gumol pdb`. Read and write residue-faithful PDB, and build an extended peptide |
 | 2 | [CMAP](./phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
 | 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Shipped: Wolf and Ewald/PME real space on the GPU, reported in simulation JSON |
-| 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Compute a reference-checked absorbed dose from pinned tables |
+| 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Shipped as `gumol dose`. Reference-checked absorbed dose from a pinned table |
 | 5 | [Direct ionization](./phase-05-direct-ionization.md) | Assign direct ionizations on a protein and write a view file plus a JSON report |
 
 Intended order is 1 → 2 → 3 → 4 → 5. Phase 1 lands the CLI dispatcher the
@@ -58,8 +58,8 @@ Use these as the base. Do not reimplement them inside the new module.
 | Amber `prmtop` / `inpcrd` reader | `gumol-input/src/amber.rs` | Expanded topology, charges, bonds, angles, Fourier dihedrals. No CMAP grid. |
 | Radiation PDB trajectory writer | `gumol-sim/src/output/pdb.rs` | Writes REMARK metadata. Residue columns are derived from the particle name. Occupancy carries a force magnitude and the B-factor carries a single energy. |
 | One-dimensional dihedrals | `Torsion` and `TorsionSum` in `gumol-core/src/energy/functions.rs`; forces in `gumol-core/src/sys/compute.rs` | `V(φ)` only. No coupled (φ, ψ) term. |
-| CPU Coulomb | Wolf, Ewald, and PME (`--features pme`) | GPU pair forces explicitly skip Coulomb (`gumol-gpu/README.md`, `gumol-gpu/src/dispatcher.rs`). |
-| Exploratory dose | `SpaceRadiationEnvironment::estimated_dose_rate_gy_per_day` | Twenty-point LET quadrature and a water conversion factor. Labeled exploratory in `doc/VALIDATION.md`. |
+| CPU Coulomb | Wolf, Ewald, and PME (`--features pme`) | Real-space Wolf and Ewald/PME can run on the GPU. Reciprocal space stays on the CPU. |
+| Exploratory dose | `SpaceRadiationEnvironment::estimated_dose_rate_gy_per_day` | Twenty-point LET quadrature and a water conversion factor. Labeled exploratory in `doc/VALIDATION.md`. `gumol dose` does not replace it. |
 | Indirect aqueous damage | `gumol-sim/src/radiation/radicals.rs` | G-value water radiolysis and SOD kinetics. The module text states the dominant pathway is indirect. |
 | Tracks and cascades | `track.rs`, `cascade.rs`, `damage.rs` | Track segments carry deposited energy. Cascade damage is a Wigner–Seitz lattice tally, not a residue ionization. |
 | Agent CLI for simulations | `docs/AGENT_CLI.md`, `schema_version` 3 | `gumol INPUT.toml` with `--validate` and `--output-format json`. |
@@ -149,5 +149,5 @@ table hash they were computed from.
 | 1 Native PDB builder | written | shipped as `gumol pdb` |
 | 2 CMAP | written | shipped as `gumol cmap check` and `[[cmap]]` |
 | 3 GPU Coulomb | written | shipped: Wolf and Ewald/PME real space on GPU; reciprocal space on CPU |
-| 4 Certified dosimetry | written | not started |
+| 4 Certified dosimetry | written | shipped as `gumol dose compute` and `gumol dose compare` |
 | 5 Direct ionization | written | not started |

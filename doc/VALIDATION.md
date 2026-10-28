@@ -39,6 +39,7 @@ Integration tests under `tests/` include NIST Lennard-Jones and SPCE benchmarks,
 | LJ neighbor-list forces | NL path matches O(N²) fallback; skin displacement rebuild; auto-enable at N ≥ 500 | `tests/neighbor-consistency.rs` |
 | Cascade end-to-end | TOML `[cascade]` + `Cascade` propagator completes; damage tally smoke | `tests/cascade-smoke.rs` |
 | Radiation TOML phase | Preset environments, deterministic track sampling, `[radiation]` parse | `tests/radiation-smoke.rs` |
+| Reference-checked dose | Pinned proton-in-water stopping powers, hand-integrated bin, lock mismatch | `gumol dose compare` and `tests/agent-cli.rs` |
 | PDB trajectory output | Write MD frames; count ATOM/HETATM records; short argon trajectory + energy (SIGFPE scope) | `tests/pdb-output.rs` |
 | GPU vs CPU (optional) | Homogeneous LJ pair forces vs CPU reference; **skips** without CUDA or if kernel init fails | `cargo test -p gumol --features gpu --test gpu-lj-agreement --release` |
 
@@ -90,7 +91,7 @@ they do not calibrate the transport model or its energy-transfer approximation.
 
 ## Exploratory / not a dosimetry product
 
-- **Space radiation presets** (GCR, SPE, trapped belt, Mars surface) and **dose-rate estimates** are simplified schematics for simulation workflows, not certified mission dosimetry.
+- **Space radiation presets** (GCR, SPE, trapped belt, Mars surface) and **`estimated_dose_rate_gy_per_day`** are simplified schematics for simulation workflows, not mission dosimetry. A separate calculator, `gumol dose compute`, can report `assurance: "reference-checked"` when it uses the pinned NIST PSTAR water table whose sha256 matches `data/advanced/dose/tables.lock.toml`. That label means the table hash and the shipped comparison fixture agree. It does not mean an outside authority has approved the binary. Preset dose rates stay on this exploratory list. `--estimator exploratory` calls the legacy function and is labeled `exploratory`.
 - **Water radiolysis, radical pools, and scavenging kinetics** are useful for mechanism exploration; calibrate against experiment for quantitative yields.
 - **Collision cascades and damage metrics** depend on force fields and thresholds; compare to literature or MD codes for your material and energy range.
 
