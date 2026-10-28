@@ -43,8 +43,10 @@ support is unavailable.
 For benchmarks and GPU-required jobs, use `--require-gpu` instead. It implies
 `--gpu`, rejects `--validate`, and exits with code 4 if CUDA initialization,
 compatibility, a force calculation, or the requirement for at least one actual
-GPU force calculation fails. It does not require bonded terms or electrostatics
-to run on the GPU: these remain CPU calculations in the hybrid provider.
+GPU force calculation fails. It checks pair forces only. Real-space Wolf and
+Ewald/PME Coulomb are a separate device path. Reciprocal space, bonded terms,
+and the force cap stay on the CPU. `--require-gpu-coulomb` implies `--gpu` and
+fails unless a Coulomb kernel ran.
 
 ## Stream contract
 
@@ -52,25 +54,25 @@ In JSON mode:
 
 - stdout contains exactly one newline-terminated JSON object;
 - human-readable logs and warnings go to stderr;
-- `schema_version` is currently `2`;
+- `schema_version` is currently `3`;
 - success and failure are primarily indicated by the process exit code.
 
 Example validation result:
 
 ```json
-{"schema_version":2,"status":"ok","operation":"validate","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1000,"radiation":false}
+{"schema_version":3,"status":"ok","operation":"validate","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1000,"radiation":false}
 ```
 
 Example run result:
 
 ```json
-{"schema_version":2,"status":"ok","operation":"run","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1,"radiation":false,"gpu_requested":true,"gpu_active":false,"gpu_force_calls":0,"gpu_fallback_calls":0,"gpu_errors":0,"elapsed_ms":12,"completed_steps":1,"physical_time_fs":1.0,"cascade_report":null}
+{"schema_version":3,"status":"ok","operation":"run","input":"simulation.toml","version":"0.1.0-abc1234","atoms":125,"steps":1,"radiation":false,"gpu_requested":true,"gpu_active":false,"gpu_force_calls":0,"gpu_fallback_calls":0,"gpu_errors":0,"gpu_coulomb_calls":0,"gpu_coulomb_fallback_calls":0,"gpu_coulomb_errors":0,"gpu_coulomb_active":false,"elapsed_ms":12,"completed_steps":1,"physical_time_fs":1.0,"cascade_report":null}
 ```
 
 Example error result:
 
 ```json
-{"schema_version":2,"status":"error","phase":"input","input":"missing.toml","message":"can not find 'missing.toml'","exit_code":3}
+{"schema_version":3,"status":"error","phase":"input","input":"missing.toml","message":"can not find 'missing.toml'","exit_code":3}
 ```
 
 ### Actual progress and cascade budgets
@@ -112,12 +114,26 @@ by an installed GPU provider; it stays zero when initialization/compatibility
 prevented installation. `gpu_errors` counts CUDA errors during force calls,
 not initial device setup errors. The error object retains its existing shape.
 
-Use `--require-gpu` for an unambiguous GPU execution gate. Existing consumers
+Use `--require-gpu` for an unambiguous GPU pair-force gate. Existing consumers
 must accept schema 2 explicitly before relying on the changed `gpu_active`
 meaning. Command-line parsing errors use exit code 2; in JSON mode they now
 emit the same single error-object shape with `phase: "arguments"` and an empty
 `input` (the arguments have not been successfully parsed). Text-mode argument
 errors and explicit `--help`/`--version` retain Clap's normal presentation.
+
+### Migration from schema 2
+
+Run results add four Coulomb fields. Validation and error objects move to
+schema 3 without those fields. `gpu_coulomb_active` means `gpu_coulomb_calls > 0`.
+`gpu_coulomb_fallback_calls` counts Coulomb evaluations that stayed on the CPU
+after a GPU provider was installed, including triclinic cells and solvers with
+no device kernel. It stays zero when no Coulomb potential is present.
+`gpu_coulomb_errors` counts CUDA errors during a Coulomb call. `--require-gpu`
+still succeeds when pair forces ran on the device and Coulomb stayed on the
+host. `--require-gpu-coulomb` implies `--gpu`, rejects `--validate`, and exits
+4 with `phase: "execution"` when the binary has no CUDA, no Coulomb kernel
+completed, or a CUDA error occurred. The message names that missing piece.
+Existing consumers must accept schema 3 before reading the Coulomb fields.
 
 ## Exit codes
 
@@ -141,6 +157,7 @@ failure.
 | `--no-radiation` | Skip the optional pre-run radiation report |
 | `--gpu` | Request GPU acceleration, with safe CPU fallback |
 | `--require-gpu` | Require actual GPU pair-force execution; fail on fallback |
+| `--require-gpu-coulomb` | Require a real-space Coulomb kernel on the device |
 | `--quiet` | Suppress informational logs; errors remain on stderr |
 
 Use an orchestrator-level timeout for resource control. Gumol does not prompt
@@ -196,3 +213,55 @@ pdb_reader = "native"
 
 `pdb_reader` must be `native`, and the file must end in `.pdb`. Omit the key
 to keep Chemfiles. When both `CRYST1` and `cell` are present, `cell` wins.
+
+## CMAP
+
+`gumol cmap check` evaluates a backbone \((\phi, \psi)\) correction on a PDB read
+with the native reader. It is off unless this command, or a `[[cmap]]` block,
+requests it. Amber `prmtop` input keeps its Fourier dihedrals and does not
+gain a CMAP term. The correction is part of the dihedral energy. This command
+does not change simulation schema 2.
+
+```bash
+gumol cmap check \
+  --structure peptide.pdb \
+  --grid data/advanced/cmap/example.dat \
+  --output-format json
+```
+
+`--output-format` and `--quiet` may sit before or after `cmap`. `--validate`
+loads the structure and the grid, returns the residue counts, and does not
+create or truncate `--output` or `--view`. On a validate run, `energy_kj_mol`
+and `max_force_relative_error` are `null`.
+
+A successful check reports `mapped_residues`, `skipped_residues`,
+`energy_kj_mol`, and `max_force_relative_error`. The family is
+`advanced-radiation`, `schema_version` is 1, and the operation is `cmap-check`.
+Chain ends, gaps, and residues missing N, CA, or C are counted in
+`skipped_residues`. The command exits 4 when the analytic Cartesian forces
+disagree with a central difference of the CMAP energy by more than \(10^{-4}\).
+
+```json
+{"schema_version":1,"family":"advanced-radiation","status":"error","phase":"input","input":"peptide.pdb","message":"CMAP grid steps must be positive","exit_code":3}
+```
+
+`--output` writes a `.cmap.json` sidecar with `chain`, `sequence`, `phi_deg`,
+`psi_deg`, and `energy_kj_mol` for each mapped residue. `--view` writes a PDB
+whose B-factor is that residue's CMAP energy in kJ/mol. The structure PDB
+itself is left unchanged.
+
+A simulation can request the same correction:
+
+```toml
+[[systems]]
+file = "peptide.pdb"
+pdb_reader = "native"
+
+[[cmap]]
+grid = "maps/protein.dat"
+```
+
+A second `[[cmap]]` entry may set `chain` or `residue_name`. The more specific
+entry wins. `[[cmap]]` without `pdb_reader = "native"` is exit 3. The shipped
+`data/advanced/cmap/example.dat` is a synthetic surface for tests, not a
+CHARMM or Amber parameter file.

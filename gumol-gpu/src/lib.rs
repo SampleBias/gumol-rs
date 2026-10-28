@@ -9,10 +9,11 @@
 //! ## Scope
 //!
 //! The GPU path handles homogeneous Lennard-Jones and generalized multi-species
-//! pair potentials. Bonded terms (bonds, angles, dihedrals), Coulomb
-//! electrostatics, and global potentials are computed on the CPU inside
-//! [`GpuForceProvider`]. Systems with Coulomb enabled still use the GPU for
-//! pair forces when compatible; see [`dispatcher::check_gpu_compatibility`].
+//! pair potentials, plus Wolf and Ewald/PME real-space Coulomb on orthorhombic
+//! and infinite cells. Bonded terms, reciprocal-space electrostatics, global
+//! potentials, and force capping stay on the CPU inside [`GpuForceProvider`].
+//! See [`dispatcher::check_gpu_compatibility`] for the pair path and
+//! [`coulomb_gpu_compatible`] for the Coulomb path.
 //!
 //! ## Force capping
 //!
@@ -36,11 +37,13 @@ use std::sync::{Arc, Mutex};
 
 use cudarc::driver::{CudaSlice, DeviceSlice};
 
+pub mod coulomb;
 pub mod dispatcher;
 pub mod kernels;
 pub mod memory;
 pub mod profile;
 
+pub use coulomb::{coulomb_gpu_compatible, CoulombDeviceOutput};
 pub use dispatcher::{check_gpu_compatibility, GpuCompatibility};
 pub use memory::{GpuSystemState, NeighborListParams};
 pub use profile::{GpuProfile, GpuProfileBuilder};
@@ -146,6 +149,7 @@ pub struct GpuAccelerator {
     /// the accelerator stays `Sync` for use behind a shared [`GpuForceProvider`].
     persistent: Mutex<Option<PersistentState>>,
     dispatch: Mutex<Option<DispatchCache>>,
+    coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
 }
 
 impl GpuAccelerator {
@@ -164,6 +168,7 @@ impl GpuAccelerator {
             profile: GpuProfile::from_compute_capability(major, minor),
             persistent: Mutex::new(None),
             dispatch: Mutex::new(None),
+            coulomb: Mutex::new(None),
         })
     }
 
@@ -179,7 +184,20 @@ impl GpuAccelerator {
             profile,
             persistent: Mutex::new(None),
             dispatch: Mutex::new(None),
+            coulomb: Mutex::new(None),
         })
+    }
+
+    /// Real-space Coulomb on the device, plus the CPU reciprocal remainder.
+    ///
+    /// `Ok(None)` means the solver stays on the CPU: a triclinic cell, no
+    /// Coulomb potential, or a solver without a device kernel.
+    pub fn evaluate_coulomb(
+        &self,
+        system: &System,
+    ) -> Result<Option<CoulombDeviceOutput>, GpuError> {
+        let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
+        coulomb::evaluate(&self.device, &self.profile, &mut buffers, system)
     }
 
     /// Check if GPU acceleration is available on this system
@@ -428,15 +446,27 @@ pub struct GpuExecutionStats {
     gpu_calls: AtomicU64,
     fallback_calls: AtomicU64,
     errors: AtomicU64,
+    coulomb_calls: AtomicU64,
+    coulomb_fallback_calls: AtomicU64,
+    coulomb_errors: AtomicU64,
 }
 
 impl GpuExecutionStats {
-    /// Return (successful GPU calls, CPU fallbacks, CUDA errors).
+    /// Return (successful GPU pair-force calls, CPU pair fallbacks, CUDA pair errors).
     pub fn snapshot(&self) -> (u64, u64, u64) {
         (
             self.gpu_calls.load(Ordering::Relaxed),
             self.fallback_calls.load(Ordering::Relaxed),
             self.errors.load(Ordering::Relaxed),
+        )
+    }
+
+    /// Return (Coulomb kernel calls, CPU Coulomb fallbacks, CUDA Coulomb errors).
+    pub fn coulomb_snapshot(&self) -> (u64, u64, u64) {
+        (
+            self.coulomb_calls.load(Ordering::Relaxed),
+            self.coulomb_fallback_calls.load(Ordering::Relaxed),
+            self.coulomb_errors.load(Ordering::Relaxed),
         )
     }
 }
@@ -491,8 +521,7 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                     self.exclusion_cache.lock().expect("GPU exclusion cache mutex poisoned");
                 correct_intramolecular_exclusions(system, forces, &mut cache);
                 drop(cache);
-                Forces.add_non_pair_forces(system, forces);
-                Forces.apply_force_capping(system, forces);
+                Forces.add_non_coulomb_forces(system, forces);
             }
             result => {
                 self.stats.fallback_calls.fetch_add(1, Ordering::Relaxed);
@@ -511,7 +540,39 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                 if self.stats.fallback_calls.load(Ordering::Relaxed) == 1 {
                     log::warn!("GPU force computation fell back to CPU: {reason}");
                 }
-                Forces.compute_into(system, forces);
+                Forces.compute_without_coulomb(system, forces);
+            }
+        }
+        self.merge_coulomb(system, forces);
+        Forces.apply_force_capping(system, forces);
+    }
+}
+
+impl GpuForceProvider {
+    fn merge_coulomb(&self, system: &System, forces: &mut [Vector3D]) {
+        if system.coulomb_potential().is_none() {
+            return;
+        }
+        match self.accelerator.evaluate_coulomb(system) {
+            Ok(Some(output)) => {
+                for (force, extra) in forces.iter_mut().zip(output.forces) {
+                    *force += extra;
+                }
+                self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
+            }
+            Ok(None) => {
+                self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                if let Some(coulomb) = system.coulomb_potential() {
+                    coulomb.forces(system, forces);
+                }
+            }
+            Err(error) => {
+                self.stats.coulomb_errors.fetch_add(1, Ordering::Relaxed);
+                self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                log::warn!("GPU Coulomb fell back to CPU: {error}");
+                if let Some(coulomb) = system.coulomb_potential() {
+                    coulomb.forces(system, forces);
+                }
             }
         }
     }

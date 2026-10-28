@@ -756,6 +756,49 @@ impl CoulombicPotential for SharedPme {
     fn set_restriction(&mut self, restriction: PairRestriction) {
         self.write().set_restriction(restriction);
     }
+
+    fn real_space_kernel(&self) -> Option<crate::energy::RealSpaceKernel> {
+        let pme = self.read();
+        Some(crate::energy::RealSpaceKernel::Ewald {
+            alpha: pme.alpha(),
+            cutoff: pme.cutoff(),
+        })
+    }
+
+    fn coulomb_scale(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+        self.read().ewald.coulomb_pair_scale(configuration, i, j)
+    }
+
+    #[allow(clippy::float_cmp)]
+    fn real_space_scale_delta(&self, qiqj: f64, distance: f64, scale: f64) -> (f64, f64) {
+        if scale == 1.0 {
+            return (0.0, 0.0);
+        }
+        let pme = self.read();
+        let energy = pme.ewald.real_space_energy_pair(scale, qiqj, distance)
+            - pme.ewald.real_space_energy_pair(1.0, qiqj, distance);
+        let force = pme.ewald.real_space_force_pair(scale, qiqj, distance)
+            - pme.ewald.real_space_force_pair(1.0, qiqj, distance);
+        (energy, force)
+    }
+
+    fn add_reciprocal_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        pme.reciprocal_forces(configuration, forces);
+    }
+
+    fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        pme.ewald.self_energy(configuration) + pme.reciprocal_energy(configuration)
+    }
+
+    fn reciprocal_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        pme.reciprocal_atomic_virial(configuration)
+    }
 }
 
 impl GlobalCache for SharedPme {

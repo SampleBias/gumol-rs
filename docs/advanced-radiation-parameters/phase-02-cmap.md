@@ -1,6 +1,6 @@
 # Phase 2 — CMAP
 
-**Status:** spec only.
+**Status:** implemented. `gumol cmap check` and `[[cmap]]` evaluate the correction. Simulation schema 2 is unchanged.
 
 **Depends on:** [phase 1](./phase-01-native-pdb-builder.md) for residue
 identity and backbone atom names. The force evaluation itself uses dihedral

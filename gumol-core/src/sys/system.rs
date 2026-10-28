@@ -12,6 +12,7 @@ use soa_derive::soa_zip;
 
 use super::atom_label::AtomLabel;
 use super::interactions::ExplicitDihedral;
+use crate::energy::{CmapGrid, CmapTerm};
 use crate::sys::NeighborList;
 use crate::Dihedral;
 use crate::{AnglePotential, BondPath, BondPotential, DihedralPotential, PairInteraction};
@@ -68,6 +69,10 @@ pub struct System {
     force_capping: Option<f64>,
     /// Chemical names parallel to the particles. Empty, or one entry per atom.
     atom_labels: Vec<AtomLabel>,
+    /// CMAP grids referenced by [`System::cmap_terms`].
+    cmap_grids: Vec<CmapGrid>,
+    /// Backbone (φ, ψ) corrections. Empty unless a caller registered them.
+    cmap_terms: Vec<CmapTerm>,
 }
 
 impl System {
@@ -96,7 +101,36 @@ impl System {
             neighbor_list: None,
             force_capping: None,
             atom_labels: Vec::new(),
+            cmap_grids: Vec::new(),
+            cmap_terms: Vec::new(),
         }
+    }
+
+    /// Store `grid` and return the id a [`CmapTerm`] uses.
+    pub fn add_cmap_grid(&mut self, grid: CmapGrid) -> usize {
+        self.cmap_grids.push(grid);
+        self.cmap_grids.len() - 1
+    }
+
+    /// Register one backbone correction. `term.grid` must come from [`System::add_cmap_grid`].
+    pub fn add_cmap_term(&mut self, term: CmapTerm) {
+        assert!(term.grid < self.cmap_grids.len(), "CMAP term references a missing grid");
+        self.cmap_terms.push(term);
+    }
+
+    /// Registered CMAP corrections, in insertion order.
+    pub fn cmap_terms(&self) -> &[CmapTerm] {
+        &self.cmap_terms
+    }
+
+    /// Grids stored on this system.
+    pub fn cmap_grids(&self) -> &[CmapGrid] {
+        &self.cmap_grids
+    }
+
+    /// Grid `id` previously returned by [`System::add_cmap_grid`].
+    pub fn cmap_grid(&self, id: usize) -> &CmapGrid {
+        &self.cmap_grids[id]
     }
 
     /// Replace the chemical labels. `labels` must contain one entry per atom.

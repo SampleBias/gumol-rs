@@ -199,6 +199,72 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     /// future call to `GlobalPotential::energy`, `GlobalPotential::force` or
     /// `GlobalPotential::virial` should use this restriction.
     fn set_restriction(&mut self, restriction: PairRestriction);
+
+    /// Real-space kernel parameters, when this solver has a device implementation.
+    ///
+    /// Reciprocal-space and mesh work stay on the CPU. The default is `None`,
+    /// which keeps the whole solver on the host.
+    fn real_space_kernel(&self) -> Option<RealSpaceKernel> {
+        None
+    }
+
+    /// Scale applied to the pair `(i, j)` by the CPU solver.
+    ///
+    /// `0` drops a Wolf pair. Ewald and PME use the same scale as their
+    /// real-space term, including the reciprocal-space cancellation at scale 0.
+    fn coulomb_scale(&self, _configuration: &Configuration, _i: usize, _j: usize) -> f64 {
+        1.0
+    }
+
+    /// Energy and force-scalar difference between `scale` and a scale-1 real-space pair.
+    ///
+    /// The force on atom `i` is `force_scalar * rij` with `rij = ri - rj`.
+    /// Host exclusion correction uses this so the device can sum every pair at
+    /// scale 1 and the CPU formulas stay the source of the exclusion rule.
+    fn real_space_scale_delta(&self, _qiqj: f64, _distance: f64, _scale: f64) -> (f64, f64) {
+        (0.0, 0.0)
+    }
+
+    /// Add reciprocal-space forces. Wolf does nothing.
+    fn add_reciprocal_forces(&self, _configuration: &Configuration, _forces: &mut [Vector3D]) {}
+
+    /// Reciprocal energy plus the Ewald/PME self term.
+    ///
+    /// Wolf returns 0: the device kernel includes the Wolf self energy.
+    fn reciprocal_energy(&self, _configuration: &Configuration) -> f64 {
+        0.0
+    }
+
+    /// Reciprocal atomic virial. Wolf returns zero.
+    fn reciprocal_atomic_virial(&self, _configuration: &Configuration) -> Matrix3 {
+        Matrix3::zero()
+    }
+}
+
+/// Real-space electrostatic kernel a GPU can evaluate.
+///
+/// The shift constants for Wolf are the ones the CPU solver already uses.
+/// Ewald and PME share the erfc real-space sum; their reciprocal work is separate.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RealSpaceKernel {
+    /// Shifted Wolf pair sum.
+    Wolf {
+        /// Damping parameter.
+        alpha: f64,
+        /// Real-space cutoff in Å.
+        cutoff: f64,
+        /// `erfc(alpha * cutoff) / cutoff`.
+        energy_shift: f64,
+        /// Shift subtracted from the force factor.
+        force_shift: f64,
+    },
+    /// Ewald or PME real-space erfc sum at pair scale 1.
+    Ewald {
+        /// Splitting parameter.
+        alpha: f64,
+        /// Real-space cutoff in Å.
+        cutoff: f64,
+    },
 }
 
 impl_box_clone!(CoulombicPotential, BoxCloneCoulombic, box_clone_coulombic);

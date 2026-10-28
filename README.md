@@ -312,6 +312,7 @@ Open an issue before large architectural changes.
 - Site: https://samplebias.github.io/gumol-rs  
 - User manual, input reference, API docs
 - [docs/README.md](docs/README.md) — documentation index
+- [docs/HANDOFF.md](docs/HANDOFF.md) — **technical handoff for the next senior developer**
 - [docs/GUIDE.md](docs/GUIDE.md) — workflows, contributor guide, benchmarks
 - [docs/ROADMAP.md](docs/ROADMAP.md) — post-v0.2.0 work
 - Product requirements: [tasks/PRD.md](tasks/PRD.md)

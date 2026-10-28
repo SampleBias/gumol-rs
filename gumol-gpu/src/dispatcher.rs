@@ -6,8 +6,8 @@
 //! Determines when to use GPU vs CPU based on system characteristics
 //! and GPU profile.
 //!
-//! Coulomb electrostatics are not computed on the GPU; [`GpuForceProvider`]
-//! adds them on the CPU after pair forces are returned from the device.
+//! Pair compatibility is independent of Coulomb. Wolf and Ewald/PME real space
+//! use [`crate::coulomb_gpu_compatible`]; reciprocal space stays on the CPU.
 
 use gumol_core::{CellShape, PairRestriction, ParticleKind, System};
 use std::collections::BTreeSet;
@@ -44,7 +44,8 @@ pub struct GpuCompatibility {
 ///
 /// Requirements:
 /// - Every configured pair interaction must have an exact GPU representation
-/// - Bonded, Coulomb, and global contributions are added separately on CPU
+/// - Bonded terms and global potentials are added separately on the CPU.
+///   Real-space Coulomb has its own device path.
 /// - Periodic orthorhombic cell (or infinite)
 /// - Particle count within profile limits
 ///

@@ -543,6 +543,34 @@ impl CoulombicPotential for Wolf {
     fn set_restriction(&mut self, restriction: PairRestriction) {
         self.restriction = restriction;
     }
+
+    fn real_space_kernel(&self) -> Option<crate::energy::RealSpaceKernel> {
+        Some(crate::energy::RealSpaceKernel::Wolf {
+            alpha: self.alpha,
+            cutoff: self.cutoff,
+            energy_shift: self.energy_constant,
+            force_shift: self.force_constant,
+        })
+    }
+
+    fn coulomb_scale(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+        let info = self.restriction.information(configuration.bond_path(i, j));
+        if info.excluded {
+            0.0
+        } else {
+            info.scaling
+        }
+    }
+
+    #[allow(clippy::float_cmp)]
+    fn real_space_scale_delta(&self, qiqj: f64, distance: f64, scale: f64) -> (f64, f64) {
+        if scale == 1.0 {
+            return (0.0, 0.0);
+        }
+        let energy = self.energy_pair(qiqj, distance);
+        let force = self.force_pair(qiqj, distance);
+        ((scale - 1.0) * energy, (scale - 1.0) * force)
+    }
 }
 
 #[cfg(test)]

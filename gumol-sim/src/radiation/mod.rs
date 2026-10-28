@@ -53,6 +53,7 @@ pub use self::report::{
     format_radiation_settings, run_radiation_report, RadiationReportSummary, RadiationTomlSettings,
 };
 
+pub mod advanced;
 pub mod radicals;
 pub use self::radicals::{
     LocalizedRadical, RadicalInventory, RadicalKinetics, RadicalSpecies, WaterRadiolysis,

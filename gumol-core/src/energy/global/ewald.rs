@@ -443,7 +443,12 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
     ///
     /// `1` is the full direct interaction. `0` cancels it, leaving the
     /// reciprocal-space correction that makes the net pair energy zero.
-    fn coulomb_pair_scale(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+    pub(crate) fn coulomb_pair_scale(
+        &self,
+        configuration: &Configuration,
+        i: usize,
+        j: usize,
+    ) -> f64 {
         let path = configuration.bond_path(i, j);
         let bonded =
             matches!(path, BondPath::OneBond | BondPath::TwoBonds | BondPath::SameParticle);
@@ -475,7 +480,7 @@ impl Ewald {
     /// `s = 1/SCEE`.
     #[allow(clippy::float_cmp)]
     #[inline]
-    fn real_space_energy_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
+    pub(crate) fn real_space_energy_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
         debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
         if r > self.rc {
             return 0.0;
@@ -498,7 +503,7 @@ impl Ewald {
     /// See [`real_space_energy_pair`](Self::real_space_energy_pair) for `scale`.
     #[allow(clippy::float_cmp)]
     #[inline]
-    fn real_space_force_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
+    pub(crate) fn real_space_force_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
         debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
         if r > self.rc {
             return 0.0;
@@ -1189,6 +1194,49 @@ impl GlobalPotential for SharedEwald {
 impl CoulombicPotential for SharedEwald {
     fn set_restriction(&mut self, restriction: PairRestriction) {
         self.write().restriction = restriction;
+    }
+
+    fn real_space_kernel(&self) -> Option<crate::energy::RealSpaceKernel> {
+        let ewald = self.read();
+        Some(crate::energy::RealSpaceKernel::Ewald {
+            alpha: ewald.alpha,
+            cutoff: ewald.rc,
+        })
+    }
+
+    fn coulomb_scale(&self, configuration: &Configuration, i: usize, j: usize) -> f64 {
+        self.read().coulomb_pair_scale(configuration, i, j)
+    }
+
+    #[allow(clippy::float_cmp)]
+    fn real_space_scale_delta(&self, qiqj: f64, distance: f64, scale: f64) -> (f64, f64) {
+        if scale == 1.0 {
+            return (0.0, 0.0);
+        }
+        let ewald = self.read();
+        let energy = ewald.real_space_energy_pair(scale, qiqj, distance)
+            - ewald.real_space_energy_pair(1.0, qiqj, distance);
+        let force = ewald.real_space_force_pair(scale, qiqj, distance)
+            - ewald.real_space_force_pair(1.0, qiqj, distance);
+        (energy, force)
+    }
+
+    fn add_reciprocal_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+        let mut ewald = self.write();
+        ewald.prepare(&configuration.cell);
+        ewald.k_space_forces(configuration, forces);
+    }
+
+    fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
+        let mut ewald = self.write();
+        ewald.prepare(&configuration.cell);
+        ewald.self_energy(configuration) + ewald.k_space_energy(configuration)
+    }
+
+    fn reciprocal_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+        let mut ewald = self.write();
+        ewald.prepare(&configuration.cell);
+        ewald.k_space_atomic_virial(configuration)
     }
 }
 

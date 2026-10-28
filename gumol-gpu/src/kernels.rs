@@ -684,3 +684,159 @@ pub fn build_pair_params_table(
 
     table
 }
+
+// ============================================================================
+// Real-space Coulomb (Wolf and Ewald/PME erfc)
+// ============================================================================
+
+const COULOMB_KERNEL_SRC: &str = r#"
+extern "C" __global__ void coulomb_real_space(
+    const double* __restrict__ positions,
+    const double* __restrict__ charges,
+    double* __restrict__ forces,
+    double* __restrict__ energy,
+    double* __restrict__ virial,
+    const double* __restrict__ params,
+    int n,
+    int mode
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+
+    const double alpha = params[0];
+    const double cutoff = params[1];
+    const double energy_shift = params[2];
+    const double force_shift = params[3];
+    const double prefactor = params[4];
+    const double two_over_sqrt_pi = params[5];
+    const double cell_a = params[6];
+    const double cell_b = params[7];
+    const double cell_c = params[8];
+    const double cutoff2 = cutoff * cutoff;
+
+    const double qi = charges[i];
+    const double xi = positions[3 * i];
+    const double yi = positions[3 * i + 1];
+    const double zi = positions[3 * i + 2];
+
+    double fx = 0.0, fy = 0.0, fz = 0.0;
+    double e = 0.0;
+    double v00 = 0.0, v01 = 0.0, v02 = 0.0;
+    double v10 = 0.0, v11 = 0.0, v12 = 0.0;
+    double v20 = 0.0, v21 = 0.0, v22 = 0.0;
+
+    if (mode == 0) {
+        // Match Wolf::self_energy_sum, which contributes the negative of this term.
+        e = -qi * qi * 0.5 * (energy_shift + alpha * two_over_sqrt_pi) * prefactor;
+    }
+
+    for (int j = 0; j < n; ++j) {
+        if (j == i) continue;
+        const double qj = charges[j];
+        const double qiqj = qi * qj;
+        if (qiqj == 0.0) continue;
+
+        double dx = xi - positions[3 * j];
+        double dy = yi - positions[3 * j + 1];
+        double dz = zi - positions[3 * j + 2];
+        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= rint(dx / cell_a) * cell_a;
+        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= rint(dy / cell_b) * cell_b;
+        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= rint(dz / cell_c) * cell_c;
+
+        const double r2 = dx * dx + dy * dy + dz * dz;
+        if (r2 > cutoff2 || r2 < 1e-24) continue;
+        const double r = sqrt(r2);
+        const double erfc_ar = erfc(alpha * r);
+        const double exp_term = exp(-alpha * alpha * r2);
+
+        double fix, fiy, fiz;
+        if (mode == 0) {
+            e += 0.5 * qiqj * (erfc_ar / r - energy_shift) * prefactor;
+            const double factor = erfc_ar / r2 + alpha * two_over_sqrt_pi * exp_term / r;
+            const double scale = qiqj * (factor - force_shift) * prefactor / r;
+            fix = scale * dx;
+            fiy = scale * dy;
+            fiz = scale * dz;
+        } else {
+            e += 0.5 * qiqj * prefactor * erfc_ar / r;
+            const double damping = alpha * two_over_sqrt_pi * exp_term;
+            const double scale = qiqj * prefactor * (damping + erfc_ar / r) / r2;
+            fix = scale * dx;
+            fiy = scale * dy;
+            fiz = scale * dz;
+        }
+        fx += fix;
+        fy += fiy;
+        fz += fiz;
+        v00 += 0.5 * fix * dx;
+        v01 += 0.5 * fix * dy;
+        v02 += 0.5 * fix * dz;
+        v10 += 0.5 * fiy * dx;
+        v11 += 0.5 * fiy * dy;
+        v12 += 0.5 * fiy * dz;
+        v20 += 0.5 * fiz * dx;
+        v21 += 0.5 * fiz * dy;
+        v22 += 0.5 * fiz * dz;
+    }
+
+    forces[3 * i] = fx;
+    forces[3 * i + 1] = fy;
+    forces[3 * i + 2] = fz;
+    energy[i] = e;
+    virial[9 * i] = v00;
+    virial[9 * i + 1] = v01;
+    virial[9 * i + 2] = v02;
+    virial[9 * i + 3] = v10;
+    virial[9 * i + 4] = v11;
+    virial[9 * i + 5] = v12;
+    virial[9 * i + 6] = v20;
+    virial[9 * i + 7] = v21;
+    virial[9 * i + 8] = v22;
+}
+"#;
+
+fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
+    if device.has_func("gumol_coulomb", "coulomb_real_space") {
+        return Ok(());
+    }
+    let ptx = compile_kernel(COULOMB_KERNEL_SRC, profile)?;
+    device
+        .load_ptx(ptx, "gumol_coulomb", &["coulomb_real_space"])
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+    Ok(())
+}
+
+/// Launch the all-pairs real-space Coulomb kernel.
+///
+/// `mode` is 0 for Wolf and 1 for the Ewald/PME erfc sum. `params` is
+/// alpha, cutoff, energy shift, force shift, 1/(4 pi epsilon0), 2/sqrt(pi),
+/// and the three orthorhombic cell lengths. Non-finite lengths disable wrapping.
+pub fn launch_coulomb_real_space(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    charges: &CudaSlice<f64>,
+    forces: &mut CudaSlice<f64>,
+    energy: &mut CudaSlice<f64>,
+    virial: &mut CudaSlice<f64>,
+    params: &CudaSlice<f64>,
+    n_atoms: usize,
+    mode: i32,
+) -> Result<(), GpuError> {
+    load_coulomb_kernel(device, profile)?;
+    let func: CudaFunction = device
+        .get_func("gumol_coulomb", "coulomb_real_space")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block_size = profile.block_size;
+    let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
+    let cfg = LaunchConfig {
+        grid_dim: (grid_size, 1, 1),
+        block_dim: (block_size, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    unsafe {
+        func.launch(cfg, (positions, charges, forces, energy, virial, params, n_atoms as i32, mode))
+    }
+    .map_err(|_| GpuError::KernelLaunchFailed)?;
+    Ok(())
+}

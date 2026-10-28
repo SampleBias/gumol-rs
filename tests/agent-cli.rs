@@ -120,7 +120,7 @@ fn validate_emits_one_json_status_object() {
     assert_eq!(stdout.lines().count(), 1);
     assert!(stdout.contains("\"status\":\"ok\""));
     assert!(stdout.contains("\"operation\":\"validate\""));
-    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"schema_version\":3"));
     assert!(!stdout.contains("\"family\""));
     assert!(stdout.contains("\"atoms\":125"));
 }
@@ -145,6 +145,12 @@ fn invalid_input_has_json_error_and_stable_exit_code() {
 fn invalid_arguments_keep_the_single_json_object_contract() {
     for arguments in [
         vec!["--require-gpu", "--validate", "--output-format", "json"],
+        vec![
+            "--require-gpu-coulomb",
+            "--validate",
+            "--output-format",
+            "json",
+        ],
         vec!["--unknown-option", "--output-format=json"],
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
@@ -155,7 +161,7 @@ fn invalid_arguments_keep_the_single_json_object_contract() {
         assert_eq!(output.status.code(), Some(2));
         let stdout = String::from_utf8(output.stdout).unwrap();
         assert_eq!(stdout.lines().count(), 1);
-        assert!(stdout.contains("\"schema_version\":2"));
+        assert!(stdout.contains("\"schema_version\":3"));
         assert!(stdout.contains("\"phase\":\"arguments\""));
     }
 }
@@ -215,10 +221,14 @@ fn step_override_supports_fast_agent_smoke_runs() {
     assert_eq!(stdout.lines().count(), 1);
     assert!(stdout.contains("\"operation\":\"run\""));
     assert!(stdout.contains("\"steps\":0"));
-    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"schema_version\":3"));
     assert!(stdout.contains("\"gpu_active\":false"));
     assert!(stdout.contains("\"gpu_force_calls\":0"));
     assert!(stdout.contains("\"gpu_fallback_calls\":0"));
+    assert!(stdout.contains("\"gpu_coulomb_calls\":0"));
+    assert!(stdout.contains("\"gpu_coulomb_fallback_calls\":0"));
+    assert!(stdout.contains("\"gpu_coulomb_errors\":0"));
+    assert!(stdout.contains("\"gpu_coulomb_active\":false"));
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -238,9 +248,31 @@ fn require_gpu_fails_instead_of_reporting_a_successful_cpu_run() {
     assert_eq!(output.status.code(), Some(4));
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.lines().count(), 1);
-    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"schema_version\":3"));
     assert!(stdout.contains("\"phase\":\"gpu\""));
     assert!(stdout.contains("\"status\":\"error\""));
+}
+
+#[cfg(not(feature = "gpu"))]
+#[test]
+fn require_gpu_coulomb_fails_when_the_binary_has_no_cuda() {
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "--require-gpu-coulomb",
+            "--steps",
+            "0",
+            "--output-format",
+            "json",
+            &fixture(),
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(4));
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":3"));
+    assert!(stdout.contains("\"phase\":\"execution\""));
+    assert!(stdout.contains("without CUDA"));
 }
 
 #[test]
@@ -370,7 +402,7 @@ timestep = "1 fs"
     assert!(output.status.success(), "{:?}", output);
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.lines().count(), 1);
-    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"schema_version\":3"));
     assert!(stdout.contains("\"atoms\":1"));
     assert!(!stdout.contains("\"family\""));
 
@@ -402,7 +434,144 @@ timestep = "1 fs"
     assert_eq!(output.status.code(), Some(3), "{:?}", output);
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(stdout.lines().count(), 1);
-    assert!(stdout.contains("\"schema_version\":2"));
+    assert!(stdout.contains("\"schema_version\":3"));
+}
+
+#[test]
+fn cmap_check_reports_a_force_error_and_validate_does_not_write() {
+    let directory = tempfile::tempdir().unwrap();
+    let structure = gumol_sim::pdb::build_peptide(&gumol_sim::pdb::PeptideRequest {
+        sequence: "ACDEF".to_string(),
+        conformation: "extended".to_string(),
+        box_angstrom: None,
+        charged_termini: false,
+    })
+    .unwrap();
+    let pdb = directory.path().join("peptide.pdb");
+    fs::write(
+        &pdb,
+        gumol_sim::pdb::write_pdb(&structure, gumol_sim::pdb::WriteOptions { conect: false })
+            .unwrap(),
+    )
+    .unwrap();
+    let grid = format!("{}/data/advanced/cmap/example.dat", env!("CARGO_MANIFEST_DIR"));
+    let output_path = directory.path().join("peptide.cmap.json");
+    let view = directory.path().join("peptide-view.pdb");
+    fs::write(&output_path, "preserve sidecar").unwrap();
+    fs::write(&view, "preserve view").unwrap();
+
+    let validated = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "cmap",
+            "check",
+            "--validate",
+            "--output-format",
+            "json",
+            "--structure",
+        ])
+        .arg(&pdb)
+        .arg("--grid")
+        .arg(&grid)
+        .arg("--output")
+        .arg(&output_path)
+        .arg("--view")
+        .arg(&view)
+        .output()
+        .unwrap();
+    assert!(validated.status.success(), "{:?}", validated);
+    let stdout = String::from_utf8(validated.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"family\":\"advanced-radiation\""));
+    assert!(stdout.contains("\"operation\":\"cmap-check\""));
+    assert!(stdout.contains("\"mapped_residues\":3"));
+    assert!(stdout.contains("\"skipped_residues\":2"));
+    assert!(stdout.contains("\"energy_kj_mol\":null"));
+    assert!(stdout.contains("\"max_force_relative_error\":null"));
+    assert_eq!(fs::read_to_string(&output_path).unwrap(), "preserve sidecar");
+    assert_eq!(fs::read_to_string(&view).unwrap(), "preserve view");
+
+    let checked = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["cmap", "check", "--output-format", "json", "--structure"])
+        .arg(&pdb)
+        .arg("--grid")
+        .arg(&grid)
+        .arg("--output")
+        .arg(&output_path)
+        .arg("--view")
+        .arg(&view)
+        .output()
+        .unwrap();
+    assert!(checked.status.success(), "{:?}", checked);
+    let stdout = String::from_utf8(checked.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"status\":\"ok\""));
+    assert!(!stdout.contains("\"energy_kj_mol\":null"));
+    let sidecar = fs::read_to_string(&output_path).unwrap();
+    assert!(sidecar.contains("\"phi_deg\""));
+    assert!(sidecar.contains("\"energy_kj_mol\""));
+    let view_text = fs::read_to_string(&view).unwrap();
+    assert!(view_text.contains("ATOM"));
+    assert!(view_text.contains("ALA"));
+}
+
+#[test]
+fn cmap_simulation_runs_one_step_on_schema_3() {
+    let directory = tempfile::tempdir().unwrap();
+    let structure = gumol_sim::pdb::build_peptide(&gumol_sim::pdb::PeptideRequest {
+        sequence: "ACDEF".to_string(),
+        conformation: "extended".to_string(),
+        box_angstrom: Some(40.0),
+        charged_termini: false,
+    })
+    .unwrap();
+    let pdb = directory.path().join("peptide.pdb");
+    fs::write(
+        &pdb,
+        gumol_sim::pdb::write_pdb(&structure, gumol_sim::pdb::WriteOptions { conect: false })
+            .unwrap(),
+    )
+    .unwrap();
+    let grid = directory.path().join("flat.dat");
+    fs::write(
+        &grid,
+        "units kJ/mol\nphi_min_deg -180\nphi_step_deg 180\nphi_count 2\npsi_min_deg -180\npsi_step_deg 180\npsi_count 2\n0 0 0 0\n",
+    )
+    .unwrap();
+    let input = directory.path().join("run.toml");
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+pdb_reader = "native"
+[[cmap]]
+grid = "{}"
+[[simulations]]
+nsteps = 1
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "Verlet"}}
+"#,
+            pdb.display(),
+            grid.display()
+        ),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--steps", "1", "--no-radiation", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output);
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    assert!(stdout.contains("\"schema_version\":3"));
+    assert!(stdout.contains("\"operation\":\"run\""));
+    assert!(stdout.contains("\"gpu_coulomb_active\":false"));
+    assert!(!stdout.contains("\"family\""));
 }
 
 #[test]

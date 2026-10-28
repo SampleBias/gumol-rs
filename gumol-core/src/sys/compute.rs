@@ -39,6 +39,18 @@ impl Forces {
     /// provided buffer. The buffer is cleared and resized as needed, so its
     /// allocation is reused across calls (e.g. across MD steps).
     pub fn compute_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        self.assemble(system, forces, true, true);
+    }
+
+    /// Pair, bonded, and global forces, without Coulomb and without the force cap.
+    ///
+    /// The hybrid GPU provider uses this when pair forces stayed on the CPU but
+    /// real-space Coulomb may still run on the device.
+    pub fn compute_without_coulomb(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        self.assemble(system, forces, false, false);
+    }
+
+    fn assemble(&self, system: &System, forces: &mut Vec<Vector3D>, with_coulomb: bool, cap: bool) {
         let natoms = system.size();
 
         forces.clear();
@@ -107,13 +119,19 @@ impl Forces {
             scratch.sum_into_reuse(forces);
         });
 
-        self.add_non_pair_forces(system, forces);
-        self.apply_force_capping(system, forces);
+        self.add_non_coulomb_forces(system, forces);
+        if with_coulomb {
+            if let Some(coulomb) = system.coulomb_potential() {
+                coulomb.forces(system, forces);
+            }
+        }
+        if cap {
+            self.apply_force_capping(system, forces);
+        }
     }
 
-    /// Add bonded, Coulomb and global contributions to an existing force buffer.
-    /// Shared by the CPU and hybrid GPU providers to keep their physics identical.
-    pub fn add_non_pair_forces(&self, system: &System, forces: &mut [Vector3D]) {
+    /// Add bonded and global contributions, leaving Coulomb to the caller.
+    pub fn add_non_coulomb_forces(&self, system: &System, forces: &mut [Vector3D]) {
         assert_eq!(forces.len(), system.size());
         for molecule in system.molecules() {
             for bond in molecule.bonds() {
@@ -163,9 +181,7 @@ impl Forces {
             forces[improper.m] += force * d4;
         }
 
-        if let Some(coulomb) = system.coulomb_potential() {
-            coulomb.forces(system, forces);
-        }
+        add_cmap_forces(system, forces);
 
         for global in system.global_potentials() {
             global.forces(system, forces);
@@ -226,6 +242,49 @@ impl Compute for Forces {
         let mut forces = Vec::with_capacity(system.size());
         self.compute_into(system, &mut forces);
         forces
+    }
+}
+
+/// CMAP forces only. Bonded, pair, and Coulomb forces are not included.
+///
+/// The Cartesian contribution is \(-\partial V/\partial\phi\,\partial\phi/\partial\mathbf{r}
+/// -\partial V/\partial\psi\,\partial\psi/\partial\mathbf{r}\). The GPU pair kernel does
+/// not evaluate this correction; [`Forces::add_non_coulomb_forces`] adds it on the
+/// host for both the CPU and GPU providers.
+pub fn cmap_forces(system: &System) -> Vec<Vector3D> {
+    let mut forces = vec![Vector3D::zero(); system.size()];
+    add_cmap_forces(system, &mut forces);
+    forces
+}
+
+/// Add CMAP forces into `forces`. `forces` already has one entry per atom.
+#[allow(clippy::similar_names)]
+pub fn add_cmap_forces(system: &System, forces: &mut [Vector3D]) {
+    assert_eq!(forces.len(), system.size());
+    for term in system.cmap_terms() {
+        let (phi, p1, p2, p3, p4) =
+            system.dihedral_and_derivatives(term.phi[0], term.phi[1], term.phi[2], term.phi[3]);
+        let (psi, s1, s2, s3, s4) =
+            system.dihedral_and_derivatives(term.psi[0], term.psi[1], term.psi[2], term.psi[3]);
+        let (_, dphi, dpsi) = system.cmap_grid(term.grid).energy_and_derivatives(phi, psi);
+        let phi_atoms = [
+            (term.phi[0], p1),
+            (term.phi[1], p2),
+            (term.phi[2], p3),
+            (term.phi[3], p4),
+        ];
+        for (atom, gradient) in phi_atoms {
+            forces[atom] -= dphi * gradient;
+        }
+        let psi_atoms = [
+            (term.psi[0], s1),
+            (term.psi[1], s2),
+            (term.psi[2], s3),
+            (term.psi[3], s4),
+        ];
+        for (atom, gradient) in psi_atoms {
+            forces[atom] -= dpsi * gradient;
+        }
     }
 }
 

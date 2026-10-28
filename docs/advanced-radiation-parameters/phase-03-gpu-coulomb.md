@@ -1,6 +1,6 @@
 # Phase 3 — GPU Coulomb
 
-**Status:** spec only.
+**Status:** implemented. Wolf and Ewald/PME real space run on the GPU. Reciprocal Ewald and the PME mesh stay on the CPU. cuFFT reciprocal PME is not part of this phase.
 
 **Depends on:** the existing GPU pair-force path (`gpu` feature) and the CPU
 Wolf, Ewald, and PME solvers. It does not depend on phases 1 or 2. It is

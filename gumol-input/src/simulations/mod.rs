@@ -15,6 +15,7 @@ use crate::validate;
 use crate::Error;
 
 mod cascade;
+mod cmap;
 mod force_capping;
 mod gpu;
 mod logging;
@@ -105,6 +106,7 @@ impl Input {
     fn read_config(&self, attach_outputs: bool) -> Result<Config, Error> {
         self.setup_logging(attach_outputs)?;
         let mut system = self.read_system()?;
+        self.apply_cmap(&mut system)?;
         if !system.cell.is_infinite()
             && (!system.cell.volume().is_finite() || system.cell.volume() <= 0.0)
         {

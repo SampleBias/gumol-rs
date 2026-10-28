@@ -154,7 +154,19 @@ impl<'a> EnergyEvaluator<'a> {
             let phi = self.system.dihedral(improper.i, improper.j, improper.k, improper.m);
             energy += improper.potential.energy(phi);
         }
+        energy += self.cmap();
         return energy;
+    }
+
+    /// CMAP correction. This is already included in [`EnergyEvaluator::dihedrals`].
+    pub fn cmap(&self) -> f64 {
+        let mut energy = 0.0;
+        for term in self.system.cmap_terms() {
+            let phi = self.system.dihedral(term.phi[0], term.phi[1], term.phi[2], term.phi[3]);
+            let psi = self.system.dihedral(term.psi[0], term.psi[1], term.psi[2], term.psi[3]);
+            energy += self.system.cmap_grid(term.grid).energy(phi, psi);
+        }
+        energy
     }
 
     /// Compute the energy of the electrostatic interactions

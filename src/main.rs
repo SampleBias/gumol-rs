@@ -12,8 +12,10 @@ use log::{error, info, warn};
 
 use gumol::input::Input;
 use gumol_sim::pdb::error_json;
+use gumol_sim::radiation::advanced::cmap::error_json as cmap_error_json;
 use gumol_sim::radiation::run_radiation_report;
 
+mod cmap_cmd;
 mod pdb_cmd;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
@@ -39,6 +41,13 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .action(clap::ArgAction::SetTrue)
                 .conflicts_with("validate")
                 .help("Require actual CUDA force execution; fail instead of falling back to CPU"),
+        )
+        .arg(
+            Arg::new("require-gpu-coulomb")
+                .long("require-gpu-coulomb")
+                .action(clap::ArgAction::SetTrue)
+                .conflicts_with("validate")
+                .help("Require a real-space Coulomb kernel on the device; fail if it does not run"),
         )
         .arg(
             Arg::new("validate")
@@ -77,6 +86,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .help("Suppress informational logs"),
         )
         .subcommand(pdb_cmd::command())
+        .subcommand(cmap_cmd::command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -90,9 +100,14 @@ fn main() -> ExitCode {
             let raw: Vec<_> = std::env::args_os().skip(1).take_while(|a| a != "--").collect();
             let json_requested = raw.iter().any(|a| a == "--output-format=json")
                 || raw.windows(2).any(|a| a[0] == "--output-format" && a[1] == "json");
-            let tool = raw.iter().any(|arg| arg == "pdb");
-            if error.exit_code() != 0 && json_requested && tool {
+            let pdb = raw.iter().any(|arg| arg == "pdb");
+            let cmap = raw.iter().any(|arg| arg == "cmap");
+            if error.exit_code() != 0 && json_requested && pdb {
                 println!("{}", error_json("arguments", "", &error.to_string(), 2));
+                return ExitCode::from(2);
+            }
+            if error.exit_code() != 0 && json_requested && cmap {
+                println!("{}", cmap_error_json("arguments", "", &error.to_string(), 2));
                 return ExitCode::from(2);
             }
             if error.exit_code() != 0 && json_requested {
@@ -109,6 +124,14 @@ fn main() -> ExitCode {
             gumol_input::setup_agent_logger(quiet);
         }
         return pdb_cmd::run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("cmap") {
+        let json = pdb_json(matches);
+        let quiet = pdb_quiet(matches);
+        if json || quiet {
+            gumol_input::setup_agent_logger(quiet);
+        }
+        return cmap_cmd::run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");
@@ -140,7 +163,8 @@ fn main() -> ExitCode {
 
     let input = args.get_one::<String>("input.toml").unwrap();
     let require_gpu = args.get_flag("require-gpu");
-    let use_gpu = args.get_flag("gpu") || require_gpu;
+    let require_gpu_coulomb = args.get_flag("require-gpu-coulomb");
+    let use_gpu = args.get_flag("gpu") || require_gpu || require_gpu_coulomb;
     let validate_only = args.get_flag("validate");
     let skip_radiation = args.get_flag("no-radiation");
     let steps_override = args.get_one::<usize>("steps").copied();
@@ -182,7 +206,7 @@ fn main() -> ExitCode {
     if validate_only {
         if json {
             println!(
-                "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}}}",
+                "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"validate\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{}}}",
                 json_string(input),
                 json_string(gumol::VERSION),
                 atoms,
@@ -201,10 +225,21 @@ fn main() -> ExitCode {
     // Set up GPU acceleration if requested
     // NOTE: This must come AFTER input.read() so the logger is initialized
     let gpu_session = if use_gpu {
-        match setup_gpu_acceleration(&mut config.system, config.gpu_profile.as_deref(), require_gpu)
-        {
+        match setup_gpu_acceleration(
+            &mut config.system,
+            config.gpu_profile.as_deref(),
+            require_gpu,
+            require_gpu_coulomb,
+        ) {
             Ok(session) => session,
-            Err(message) => return report_error(json, 4, "gpu", input, &message),
+            Err(message) => {
+                let phase = if require_gpu_coulomb {
+                    "execution"
+                } else {
+                    "gpu"
+                };
+                return report_error(json, 4, phase, input, &message);
+            }
         }
     } else {
         info!("Using CPU-only computation");
@@ -239,6 +274,7 @@ fn main() -> ExitCode {
     }
 
     let (gpu_calls, gpu_fallbacks, gpu_errors) = gpu_session.snapshot();
+    let (coulomb_calls, coulomb_fallbacks, coulomb_errors) = gpu_session.coulomb_snapshot();
     if require_gpu && gpu_calls == 0 {
         return report_error(
             json,
@@ -247,6 +283,14 @@ fn main() -> ExitCode {
             input,
             "GPU required but no CUDA force evaluation completed",
         );
+    }
+    if require_gpu_coulomb && (coulomb_calls == 0 || coulomb_errors > 0) {
+        let message = if coulomb_errors > 0 {
+            "GPU Coulomb required but a CUDA error occurred during Coulomb evaluation"
+        } else {
+            "GPU Coulomb required but no Coulomb kernel completed"
+        };
+        return report_error(json, 4, "execution", input, message);
     }
     let end = Local::now();
     info!(
@@ -268,7 +312,7 @@ fn main() -> ExitCode {
     });
     if json {
         println!(
-            "{{\"schema_version\":2,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}}}",
+            "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"gpu_coulomb_calls\":{},\"gpu_coulomb_fallback_calls\":{},\"gpu_coulomb_errors\":{},\"gpu_coulomb_active\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}}}",
             json_string(input),
             json_string(gumol::VERSION),
             atoms,
@@ -279,6 +323,10 @@ fn main() -> ExitCode {
             gpu_calls,
             gpu_fallbacks,
             gpu_errors,
+            coulomb_calls,
+            coulomb_fallbacks,
+            coulomb_errors,
+            coulomb_calls > 0,
             timer.elapsed().as_millis(),
             config.simulation.completed_steps(),
             physical_time,
@@ -303,7 +351,7 @@ fn pdb_quiet(matches: &ArgMatches) -> bool {
 fn report_error(json: bool, code: u8, phase: &str, input: &str, message: &str) -> ExitCode {
     if json {
         println!(
-            "{{\"schema_version\":2,\"status\":\"error\",\"phase\":{},\"input\":{},\"message\":{},\"exit_code\":{}}}",
+            "{{\"schema_version\":3,\"status\":\"error\",\"phase\":{},\"input\":{},\"message\":{},\"exit_code\":{}}}",
             json_string(phase),
             json_string(input),
             json_string(message),
@@ -357,6 +405,14 @@ impl GpuSession {
         }
         (0, 0, 0)
     }
+
+    fn coulomb_snapshot(&self) -> (u64, u64, u64) {
+        #[cfg(feature = "gpu")]
+        if let Some(stats) = &self.stats {
+            return stats.coulomb_snapshot();
+        }
+        (0, 0, 0)
+    }
 }
 
 /// Set up an optional CUDA provider; defaults to actual device detection.
@@ -365,8 +421,12 @@ fn setup_gpu_acceleration(
     system: &mut gumol_core::System,
     profile_name: Option<&str>,
     strict: bool,
+    require_coulomb: bool,
 ) -> Result<GpuSession, String> {
-    use gumol_gpu::{check_gpu_compatibility, GpuAccelerator, GpuForceProvider, GpuProfile};
+    use gumol_gpu::{
+        check_gpu_compatibility, coulomb_gpu_compatible, GpuAccelerator, GpuForceProvider,
+        GpuProfile,
+    };
     let accelerator = match profile_name {
         Some(name) => match GpuProfile::from_name(name) {
             Some(profile) => GpuAccelerator::with_profile(profile),
@@ -381,13 +441,25 @@ fn setup_gpu_acceleration(
     match accelerator {
         Ok(accelerator) => {
             let compat = check_gpu_compatibility(system, accelerator.profile());
-            if !compat.compatible {
+            let coulomb_ok = coulomb_gpu_compatible(system);
+            if strict && !compat.compatible {
                 let reason = compat.reason.as_deref().unwrap_or("incompatible system");
-                if strict {
-                    return Err(format!("GPU required: {reason}"));
-                }
+                return Err(format!("GPU required: {reason}"));
+            }
+            if require_coulomb && !coulomb_ok {
+                return Err(
+                    "GPU Coulomb required but no device kernel applies (triclinic cell, no Coulomb solver, or an unsupported solver)"
+                        .into(),
+                );
+            }
+            if !compat.compatible && !coulomb_ok {
+                let reason = compat.reason.as_deref().unwrap_or("incompatible system");
                 warn!("GPU pair forces unavailable: {reason}");
                 return Ok(GpuSession::default());
+            }
+            if !compat.compatible {
+                let reason = compat.reason.as_deref().unwrap_or("incompatible system");
+                warn!("GPU pair forces unavailable: {reason}; Coulomb can still use the device");
             }
             info!(
                 "GPU provider initialized: {} ({})",
@@ -400,7 +472,7 @@ fn setup_gpu_acceleration(
             Ok(GpuSession { stats: Some(stats) })
         }
         Err(error) => {
-            if strict {
+            if strict || require_coulomb {
                 return Err(error.to_string());
             }
             warn!("GPU initialization failed: {error}; using CPU");
@@ -414,9 +486,10 @@ fn setup_gpu_acceleration(
     _system: &mut gumol_core::System,
     _profile_name: Option<&str>,
     strict: bool,
+    require_coulomb: bool,
 ) -> Result<GpuSession, String> {
     let message = "Gumol was built without CUDA support; build with --features gpu";
-    if strict {
+    if strict || require_coulomb {
         return Err(message.into());
     }
     warn!("{message}; using CPU");

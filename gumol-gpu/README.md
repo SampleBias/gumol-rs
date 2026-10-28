@@ -6,14 +6,18 @@ CUDA-accelerated pair force computation for [Gumol](../README.md).
 
 | Computed on GPU | Computed on CPU (inside `GpuForceProvider`) |
 |-----------------|---------------------------------------------|
-| Homogeneous Lennard-Jones pair forces | Bonds, angles, dihedrals |
-| Generalized multi-species pair potentials (LJ, ZBL, spline) | Coulomb / electrostatics |
-| | Global potentials |
-| | Intramolecular pair exclusions / scaling |
+| Homogeneous Lennard-Jones pair forces | Bonds, angles, dihedrals, CMAP |
+| Generalized multi-species pair potentials (LJ, ZBL, spline) | Ewald reciprocal space and the PME mesh |
+| Wolf electrostatics (orthorhombic and infinite cells) | Triclinic Coulomb, and solvers without a device kernel |
+| Ewald and PME real-space erfc sums | Global potentials |
+| | Pair and Coulomb exclusions / 1–4 scaling |
 | | Force capping |
 
-Electrostatics are excluded from GPU kernels by design. Systems with Coulomb
-enabled may still use the GPU for pair forces when otherwise compatible.
+The Coulomb kernel sums every pair at scale 1. The host then applies the CPU
+solver's exclusion and 1–4 rule, and adds the CPU reciprocal contribution.
+A triclinic cell keeps the whole Coulomb solver on the CPU. Pair-force
+compatibility is unchanged: `--require-gpu` does not require Coulomb on the
+device. `--require-gpu-coulomb` does.
 
 ## Requirements
 

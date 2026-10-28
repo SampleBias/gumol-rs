@@ -1,9 +1,8 @@
 # Advanced radiation parameters
 
 Phased plan for the next radiation module in gumol-rs. The documents in this
-directory are the spec. Implementation starts at
-[phase 1](./phase-01-native-pdb-builder.md) when that work is requested.
-Nothing in this directory changes runtime behavior on its own.
+directory are the spec. Phases 1, 2, and 3 are implemented. The markdown itself
+does not change runtime behavior.
 
 The module stays inside this repository. The viewer stays the separate
 [gumol-viz-engine](https://github.com/SampleBias/gumol-viz-engine) repository
@@ -20,7 +19,7 @@ schematic dose rate. Five capabilities sit outside that layer:
 |-------|------------|--------------------------------|
 | 1 | [Native PDB builder](./phase-01-native-pdb-builder.md) | Shipped as `gumol pdb`. Read and write residue-faithful PDB, and build an extended peptide |
 | 2 | [CMAP](./phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
-| 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Run Wolf, and Ewald or PME real space, on the GPU and see that in the JSON result |
+| 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Shipped: Wolf and Ewald/PME real space on the GPU, reported in simulation JSON |
 | 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Compute a reference-checked absorbed dose from pinned tables |
 | 5 | [Direct ionization](./phase-05-direct-ionization.md) | Assign direct ionizations on a protein and write a view file plus a JSON report |
 
@@ -63,7 +62,7 @@ Use these as the base. Do not reimplement them inside the new module.
 | Exploratory dose | `SpaceRadiationEnvironment::estimated_dose_rate_gy_per_day` | Twenty-point LET quadrature and a water conversion factor. Labeled exploratory in `doc/VALIDATION.md`. |
 | Indirect aqueous damage | `gumol-sim/src/radiation/radicals.rs` | G-value water radiolysis and SOD kinetics. The module text states the dominant pathway is indirect. |
 | Tracks and cascades | `track.rs`, `cascade.rs`, `damage.rs` | Track segments carry deposited energy. Cascade damage is a Wigner–Seitz lattice tally, not a residue ionization. |
-| Agent CLI for simulations | `docs/AGENT_CLI.md`, `schema_version` 2 | `gumol INPUT.toml` with `--validate` and `--output-format json`. |
+| Agent CLI for simulations | `docs/AGENT_CLI.md`, `schema_version` 3 | `gumol INPUT.toml` with `--validate` and `--output-format json`. |
 
 `PDBOutput` and the Chemfiles reader stay as they are. The native builder is
 an additional path, selected by subcommand or by `pdb_reader = "native"`.
@@ -93,7 +92,7 @@ flags on every subcommand:
 | `--validate` | Used by commands that would write files. Parse and report. Create or truncate nothing. |
 
 JSON objects from these subcommands use a separate family so they do not
-collide with simulation schema 2:
+collide with simulation schema 3:
 
 ```json
 {"schema_version":1,"family":"advanced-radiation","status":"ok","operation":"pdb-validate","input":"structure.pdb"}
@@ -116,10 +115,9 @@ Exit codes match `docs/AGENT_CLI.md`:
 
 Each phase that adds or changes a public JSON field updates `docs/AGENT_CLI.md`
 and `tests/agent-cli.rs` in the same change. Subcommand objects stay on
-`family: "advanced-radiation"` and `schema_version` 1. The simulation result
-stays on schema 2 until the first of phase 3 or phase 4 adds fields to that
-object. That phase bumps the simulation schema to 3. The other phase only
-adds its own fields under schema 3.
+`family: "advanced-radiation"` and `schema_version` 1. Phase 3 bumped the
+simulation result to schema 3 and added the Coulomb counters on `operation: "run"`.
+Phase 4 adds its own fields under schema 3.
 
 Commands are non-interactive. Stdin may be closed. Validation must not create
 or truncate outputs.
@@ -148,8 +146,8 @@ table hash they were computed from.
 
 | Phase | Spec | Implementation |
 |-------|------|----------------|
-| 1 Native PDB builder | written | not started |
-| 2 CMAP | written | not started |
-| 3 GPU Coulomb | written | not started |
+| 1 Native PDB builder | written | shipped as `gumol pdb` |
+| 2 CMAP | written | shipped as `gumol cmap check` and `[[cmap]]` |
+| 3 GPU Coulomb | written | shipped: Wolf and Ewald/PME real space on GPU; reciprocal space on CPU |
 | 4 Certified dosimetry | written | not started |
 | 5 Direct ionization | written | not started |
