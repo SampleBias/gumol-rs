@@ -19,6 +19,26 @@ use crate::{Error, FromToml, Input};
 pub type OutputFrequency = (Box<dyn Output>, u64);
 
 impl Input {
+    /// Paths of configured trajectory outputs supported by the viewer handoff.
+    pub fn viewer_outputs(&self) -> Result<Vec<PathBuf>, Error> {
+        self.validate_outputs()?;
+        let config = self.simulation_table()?;
+        let mut paths = Vec::new();
+        if let Some(outputs) = config.get("outputs").and_then(|v| v.as_array()) {
+            for output in outputs {
+                let table = output.as_table().ok_or(Error::from("invalid output table"))?;
+                let typ = extract::typ(table, "output")?.to_lowercase();
+                let path = PathBuf::from(get_file(table)?);
+                let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+                if typ == "pdb"
+                    || (typ == "trajectory" && matches!(ext.as_str(), "xyz" | "pdb" | "dcd"))
+                {
+                    paths.push(path);
+                }
+            }
+        }
+        Ok(paths)
+    }
     /// Parse output specifications without opening any destinations.
     pub(crate) fn validate_outputs(&self) -> Result<(), Error> {
         let config = self.simulation_table()?;

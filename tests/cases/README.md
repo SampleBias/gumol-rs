@@ -35,7 +35,9 @@ input tests create and clean up output files in their working directory. Cargo
 builds and Criterion measurements use the normal Cargo target directory.
 
 Results default to a newly created `/tmp/gumol-cases-*` directory, printed at
-the end. `--output-dir` accepts a new directory outside the repository; it
+the end. Open that directory's `index.html` in a browser to see the case
+statuses, individual step summaries, test counts, and links to captured stdout
+and stderr. `results.json` remains available for automation. `--output-dir` accepts a new directory outside the repository; it
 will not overwrite an existing directory. Keep or remove it as desired. Each
 case contains its manifest copy, separate stdout/stderr logs and work files.
 `results.json` reports the source revision and dirty state, platform, compiler,

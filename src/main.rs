@@ -26,6 +26,7 @@ mod cmap_cmd;
 mod dose_cmd;
 mod ionize_cmd;
 mod pdb_cmd;
+mod viz_handoff;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
     Command::new("gumol")
@@ -63,6 +64,52 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .long("validate")
                 .action(clap::ArgAction::SetTrue)
                 .help("Validate input and referenced files without running or creating outputs"),
+        )
+        .arg(
+            Arg::new("view")
+                .long("view")
+                .action(clap::ArgAction::SetTrue)
+                .conflicts_with("validate")
+                .help("Validate and open the completed trajectory in gumol-viz"),
+        )
+        .arg(
+            Arg::new("viz-executable")
+                .long("viz-executable")
+                .requires("view")
+                .help("Path to gumol-viz (default: search PATH)"),
+        )
+        .arg(
+            Arg::new("view-output")
+                .long("view-output")
+                .requires("view")
+                .help("Select a configured trajectory output"),
+        )
+        .arg(
+            Arg::new("view-play")
+                .long("view-play")
+                .action(clap::ArgAction::SetTrue)
+                .requires("view")
+                .conflicts_with("view-screenshot")
+                .help("Start trajectory playback"),
+        )
+        .arg(
+            Arg::new("view-screenshot")
+                .long("view-screenshot")
+                .requires("view")
+                .help("Capture a screenshot instead of opening an interactive viewer"),
+        )
+        .arg(
+            Arg::new("view-topology")
+                .long("view-topology")
+                .requires("view")
+                .help("Topology file for DCD trajectories"),
+        )
+        .arg(
+            Arg::new("view-timeout")
+                .long("view-timeout")
+                .requires("view")
+                .value_parser(clap::value_parser!(u64).range(1..))
+                .help("Viewer validation and screenshot timeout in seconds (default: 60)"),
         )
         .arg(
             Arg::new("output-format")
@@ -211,6 +258,36 @@ fn main() -> ExitCode {
         Err(err) => {
             return report_error(json, 3, "input", input, &err.to_string());
         }
+    };
+
+    let viewer = if args.get_flag("view") {
+        let paths = match parsed_input.viewer_outputs() {
+            Ok(paths) => paths,
+            Err(err) => return report_error(json, 3, "configuration", input, &err.to_string()),
+        };
+        let cwd = match std::env::current_dir() {
+            Ok(cwd) => cwd,
+            Err(err) => return report_error(json, 3, "viewer", input, &err.to_string()),
+        };
+        let output = match viz_handoff::select(
+            paths,
+            args.get_one::<String>("view-output").map(String::as_str),
+            &cwd,
+        ) {
+            Ok(path) => path,
+            Err(err) => return report_error(json, 3, "viewer", input, &err),
+        };
+        let exe = match viz_handoff::discover(std::ffi::OsStr::new(
+            args.get_one::<String>("viz-executable")
+                .map(String::as_str)
+                .unwrap_or("gumol-viz"),
+        )) {
+            Ok(path) => path,
+            Err(err) => return report_error(json, 3, "viewer", input, &err),
+        };
+        Some((exe, output))
+    } else {
+        None
     };
 
     let config = catch_unwind(AssertUnwindSafe(|| {
@@ -461,6 +538,20 @@ fn main() -> ExitCode {
             r.completed, r.total_steps, r.physical_time_fs, r.equilibration_steps, r.ballistic_steps,
             r.thermal_spike_steps, r.relaxation_steps, r.damage.frenkel_pairs)
     });
+    let completed_steps = config.simulation.completed_steps();
+    drop(config.simulation);
+    if let Some((exe, output)) = viewer {
+        if let Err(err) = viz_handoff::handoff(
+            &exe,
+            &output,
+            args.get_one::<String>("view-topology").map(String::as_str),
+            args.get_flag("view-play"),
+            args.get_one::<String>("view-screenshot").map(String::as_str),
+            std::time::Duration::from_secs(*args.get_one::<u64>("view-timeout").unwrap_or(&60)),
+        ) {
+            return report_error(json, 4, "viewer", input, &err);
+        }
+    }
     if json {
         println!(
             "{{\"schema_version\":3,\"status\":\"ok\",\"operation\":\"run\",\"input\":{},\"version\":{},\"atoms\":{},\"steps\":{},\"radiation\":{},\"gpu_requested\":{},\"gpu_active\":{},\"gpu_force_calls\":{},\"gpu_fallback_calls\":{},\"gpu_errors\":{},\"gpu_coulomb_calls\":{},\"gpu_coulomb_fallback_calls\":{},\"gpu_coulomb_errors\":{},\"gpu_coulomb_active\":{},\"elapsed_ms\":{},\"completed_steps\":{},\"physical_time_fs\":{},\"cascade_report\":{}{}}}",
@@ -479,7 +570,7 @@ fn main() -> ExitCode {
             coulomb_errors,
             coulomb_calls > 0,
             timer.elapsed().as_millis(),
-            config.simulation.completed_steps(),
+            completed_steps,
             physical_time,
             cascade_report,
             dosimetry_json

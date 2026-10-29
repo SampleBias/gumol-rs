@@ -197,6 +197,30 @@ def version(args: list[str]) -> str | None:
         return None
 
 
+def write_html_report(destination: Path, record: dict) -> None:
+    """Write a self-contained browser view alongside results.json."""
+    data = json.dumps(record, allow_nan=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    page = r'''<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gumol test results</title>
+<style>
+:root{color-scheme:light dark;font:15px system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem;background:Canvas;color:CanvasText}
+h1{margin-bottom:.25rem}.muted{opacity:.72}.summary,.case,.step{border:1px solid color-mix(in srgb,CanvasText 20%,transparent);border-radius:9px;padding:1rem;margin:1rem 0}
+.summary{display:flex;gap:1.5rem;flex-wrap:wrap}.pill{font-weight:700}.pass{color:#2e9b59}.fail{color:#e05252}.measured{color:#c78b17}.case h2{margin:.1rem 0}.step{margin:.6rem 0;padding:.75rem}.meta{font-size:.9rem;opacity:.8}code,pre{font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto;background:color-mix(in srgb,CanvasText 6%,Canvas);padding:.8rem;border-radius:5px}a{margin-right:1rem}
+</style><body><h1>Gumol test results</h1><div id="app"></div>
+<script type="application/json" id="results">__RESULTS__</script>
+<script>
+const d=JSON.parse(document.querySelector('#results').textContent), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cases=d.results||[], counts={pass:0,fail:0,measured:0};cases.forEach(c=>counts[c.status]=(counts[c.status]||0)+1);
+let html=`<div class="summary"><span><b>${cases.length}</b> cases</span>${Object.entries(counts).map(([k,v])=>`<span class="pill ${k}">${v} ${k}</span>`).join('')}<span class="muted">Suite: ${esc(d.suite)} · Started: ${esc(d.started_utc||'')}</span></div>`;
+html+=`<p class="meta">Revision ${esc(d.revision||'unknown')} · ${esc(d.platform||'')} · ${esc(d.rustc||'')}</p>`;
+for(const c of cases){html+=`<section class="case"><h2><span class="pill ${esc(c.status)}">${esc(c.status.toUpperCase())}</span> ${esc(c.title)}</h2><div class="meta">${esc(c.id)} · ${esc(c.classification)} · ${esc(c.difficulty)}</div>`;
+for(const s of c.steps||[]){const t=s.tests||{};html+=`<div class="step"><b class="pill ${esc(s.status)}">${esc(s.status.toUpperCase())}</b> ${esc(s.name)} <span class="meta">${Number(s.elapsed_seconds||0).toFixed(2)} s · exit ${esc(s.exit_code)}</span><p><code>${esc((s.command||[]).join(' '))}</code></p>${s.error?`<p class="fail">${esc(s.error)}</p>`:''}${s.tests?`<p>${t.passed} passed · ${t.failed} failed · ${t.ignored} ignored</p>`:''}<a href="${encodeURI(c.id+'/'+s.name+'.stdout.log')}">stdout log</a><a href="${encodeURI(c.id+'/'+s.name+'.stderr.log')}">stderr log</a></div>`}
+html+='</section>'}document.querySelector('#app').innerHTML=html;
+</script></body></html>'''.replace("__RESULTS__", data)
+    (destination / "index.html").write_text(page)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=SUITES, default="quick")
@@ -252,9 +276,11 @@ def main() -> int:
             result = run_case(case, destination, binary, args.timeout)
             record["results"].append(result)
             (destination / "results.json").write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+            write_html_report(destination, record)
             print(f"  {result['status']}" + (f": {result['steps'][-1]['error']}" if result['status'] == 'fail' else ""), flush=True)
         record["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
         (destination / "results.json").write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+        write_html_report(destination, record)
         print(f"Results: {destination}")
         return 1 if any(c["status"] == "fail" for c in record["results"]) else 0
     except (ValueError, OSError, subprocess.SubprocessError, tomllib.TOMLDecodeError) as exc:

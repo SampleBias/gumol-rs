@@ -1,5 +1,31 @@
 # Agent CLI contract
 
+## Send a completed trajectory to gumol-viz
+
+Install `gumol-viz` from the separate `gumol-viz-engine` project and place its
+executable on `PATH`, or pass its path using `--viz-executable PATH`. Configure
+a `trajectory` output with an XYZ, PDB, or DCD extension, or a `PDB` output,
+in the simulation TOML. After the run finishes, `--view` closes the output,
+validates it with gumol-viz, and starts the interactive viewer:
+
+```bash
+gumol --view --view-play simulation.toml
+gumol --view --view-output results.xyz --viz-executable /path/to/gumol-viz simulation.toml
+gumol --view --view-screenshot frame.png --view-timeout 60 simulation.toml
+gumol --view --view-output trajectory.dcd --view-topology structure.pdb simulation.toml
+```
+
+If more than one eligible trajectory is configured, `--view-output` must name
+one of them. Relative output, topology, and screenshot paths use the process
+working directory. DCD requires a matching topology when the viewer reports
+that one is needed. Viewer validation and screenshots each have a 60 second
+timeout, adjustable with `--view-timeout` (positive seconds). Screenshots need
+a working graphical display and renderer. The interactive process is launched
+without waiting for it to close; launch does not confirm rendering. Viewer
+diagnostics go to stderr and the existing JSON stdout object remains unchanged.
+Selection and discovery errors return exit 3; validation, launch and screenshot
+errors return exit 4 with phase `viewer`.
+
 Gumol exposes a non-interactive command-line contract intended for coding
 agents, CI jobs, and workflow orchestrators. The traditional invocation remains
 supported:

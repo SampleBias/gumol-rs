@@ -1156,3 +1156,174 @@ integrator = {{type = "Verlet"}}
     assert!(stdout.contains("\"operation\":\"run\""));
     assert!(!stdout.contains("ionization"));
 }
+
+#[cfg(unix)]
+#[test]
+fn viewer_handoff_selects_output_and_validates_before_screenshot() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let input = dir.path().join("input.toml");
+    fs::write(&input, format!(r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "trajectory", file = "one.xyz", frequency = 1}}, {{type = "PDB", file = "two.pdb", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#)).unwrap();
+    let viewer = dir.path().join("gumol-viz");
+    fs::write(
+        &viewer,
+        r##"#!/usr/bin/python3
+import json, os, sys
+args = sys.argv[1:]
+with open(os.environ['VIZ_LOG'], 'a') as f: f.write(json.dumps(args) + '\n')
+assert os.path.isabs(args[-1]) and os.path.getsize(args[-1]) > 0
+result = dict(schema_version=1, status='ok', atoms=2, frames=1, needs_topology=False)
+if '--screenshot' in args:
+    image = args[args.index('--screenshot') + 1]
+    open(image, 'wb').write(b'png')
+    result['screenshot'] = image
+print(json.dumps(result))
+"##,
+    )
+    .unwrap();
+    fs::set_permissions(&viewer, fs::Permissions::from_mode(0o755)).unwrap();
+    let log = dir.path().join("viewer.log");
+    let run = |extra: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .current_dir(dir.path())
+            .env("VIZ_LOG", &log)
+            .env("PATH", dir.path())
+            .args(["--view", "--output-format", "json"])
+            .args(extra)
+            .arg(&input)
+            .output()
+            .unwrap()
+    };
+    let ambiguous = run(&[]);
+    assert_eq!(ambiguous.status.code(), Some(3));
+    assert!(!dir.path().join("one.xyz").exists());
+    assert!(String::from_utf8_lossy(&ambiguous.stdout).contains("multiple trajectory"));
+    let result = run(&[
+        "--view-output",
+        "./one.xyz",
+        "--view-screenshot",
+        "picture.png",
+    ]);
+    assert!(result.status.success(), "{:?}", result);
+    let json: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(json["status"], "ok");
+    let calls: Vec<Vec<String>> = fs::read_to_string(&log)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(calls.len(), 2);
+    assert_eq!(&calls[0][..4], ["--validate", "--quiet", "--output-format", "json"]);
+    assert_eq!(calls[0].last().unwrap(), &dir.path().join("one.xyz").to_string_lossy());
+    assert_eq!(&calls[1][..4], ["--screenshot", "picture.png", "--output-format", "json"]);
+    assert!(dir.path().join("picture.png").exists());
+    let interactive = run(&[
+        "--view-output",
+        "two.pdb",
+        "--view-play",
+        "--view-topology",
+        "topology.pdb",
+    ]);
+    assert!(interactive.status.success(), "{:?}", interactive);
+    let started = std::time::Instant::now();
+    let calls = loop {
+        let calls: Vec<Vec<String>> = fs::read_to_string(&log)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        if calls.len() == 4 { break calls; }
+        assert!(started.elapsed() < std::time::Duration::from_secs(3));
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    };
+    assert!(calls[2].windows(2).any(|args| args == ["--topology", "topology.pdb"]));
+    assert_eq!(&calls[3][..3], ["--play", "--topology", "topology.pdb"]);
+    assert_eq!(calls[3].last().unwrap(), &dir.path().join("two.pdb").to_string_lossy());
+}
+
+#[cfg(unix)]
+#[test]
+fn viewer_handoff_reports_discovery_and_invalid_json() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let input = dir.path().join("input.toml");
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "trajectory", file = "out.xyz", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#
+        ),
+    )
+    .unwrap();
+    let viewer = dir.path().join("viewer");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .current_dir(dir.path())
+            .args(["--view", "--output-format", "json", "--viz-executable"])
+            .arg(&viewer)
+            .arg(&input)
+            .output()
+            .unwrap()
+    };
+    let missing = run();
+    assert_eq!(missing.status.code(), Some(3));
+    assert!(String::from_utf8_lossy(&missing.stdout).contains("cannot find executable"));
+    fs::write(&viewer, "#!/bin/sh\nprintf 'not json\\n'\n").unwrap();
+    fs::set_permissions(&viewer, fs::Permissions::from_mode(0o755)).unwrap();
+    let invalid = run();
+    assert_eq!(invalid.status.code(), Some(4));
+    let value: serde_json::Value = serde_json::from_slice(&invalid.stdout).unwrap();
+    assert!(value["message"].as_str().unwrap().contains("invalid gumol-viz JSON"));
+    for response in [
+        r#"{"schema_version":2,"status":"ok","atoms":2,"frames":1}"#,
+        r#"{"schema_version":1,"status":"error","message":"bad"}"#,
+        r#"{"schema_version":1,"status":"ok","atoms":0,"frames":1}"#,
+        r#"{"schema_version":1,"status":"ok","atoms":2,"frames":1,"needs_topology":true}"#,
+    ] {
+        fs::write(&viewer, format!("#!/bin/sh\nprintf '%s\\n' '{response}'\n")).unwrap();
+        let failure = run();
+        assert_eq!(failure.status.code(), Some(4), "{:?}", failure);
+        let value: serde_json::Value = serde_json::from_slice(&failure.stdout).unwrap();
+        assert_eq!(value["phase"], "viewer");
+    }
+    fs::write(&viewer, "#!/bin/sh\nexec /usr/bin/sleep 3\n").unwrap();
+    let timed = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(dir.path())
+        .args([
+            "--view",
+            "--view-timeout",
+            "1",
+            "--output-format",
+            "json",
+            "--viz-executable",
+        ])
+        .arg(&viewer)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert_eq!(timed.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&timed.stdout).contains("timed out"));
+}
