@@ -1,0 +1,11 @@
+
+running 6 tests
+test sys::chfl::tests::frame_cache_detects_a_different_bond_with_the_same_count ... ok
+test sys::chfl::tests::read_pdb_water ... ok
+test sys::chfl::tests::read_water ... ok
+test sys::chfl::tests::frame_cache_tracks_geometry_and_invalidates_topology_changes ... ok
+test sys::chfl::tests::read_propane ... ok
+test sys::chfl::tests::cached_trajectory_frames_match_fresh_frames_after_system_changes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 252 filtered out; finished in 0.01s
+

@@ -1,0 +1,29 @@
+   Compiling strsim v0.11.1
+   Compiling fnv v1.0.7
+   Compiling ident_case v1.0.1
+   Compiling thiserror v1.0.69
+   Compiling libloading v0.8.9
+   Compiling thiserror-impl v1.0.69
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling cudarc v0.9.15
+   Compiling static_assertions v1.1.0
+   Compiling bytemuck v1.25.0
+   Compiling nvml-wrapper-sys v0.8.0
+   Compiling darling_core v0.20.11
+error: failed to run custom build command for `cudarc v0.9.15`
+
+Caused by:
+  process didn't exit successfully: `/home/s4mpl3bi4s/gumol-rs/target/release/build/cudarc-f6294719508c502d/build-script-build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=build.rs
+  cargo:rerun-if-env-changed=CUDA_ROOT
+  cargo:rerun-if-env-changed=CUDA_PATH
+  cargo:rerun-if-env-changed=CUDA_TOOLKIT_ROOT_DIR
+
+  --- stderr
+
+  thread 'main' (7853) panicked at /home/s4mpl3bi4s/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cudarc-0.9.15/build.rs:21:13:
+  Unable to find `include/cuda.h` under any of: ["/usr", "/usr/local/cuda", "/opt/cuda", "/usr/lib/cuda", "C:/Program Files/NVIDIA GPU Computing Toolkit", "C:/CUDA"]. Set the `CUDA_ROOT` environment variable to `$CUDA_ROOT/include/cuda.h` to override path.
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...

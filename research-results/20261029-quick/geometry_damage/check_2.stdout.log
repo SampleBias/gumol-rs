@@ -1,0 +1,12 @@
+
+running 7 tests
+test radiation::damage::tests::damage_report_display ... ok
+test radiation::damage::tests::replacement_collision ... ok
+test radiation::damage::tests::perfect_lattice_no_damage ... ok
+test radiation::damage::tests::triclinic_damage_counts_match_nearest_site_occupancy ... ok
+test radiation::damage::tests::single_displacement ... ok
+test radiation::damage::tests::threshold_affects_classification ... ok
+test radiation::damage::tests::small_displacement_below_threshold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 175 filtered out; finished in 0.00s
+

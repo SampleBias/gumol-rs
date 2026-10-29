@@ -1,0 +1,21 @@
+schema_version = 1
+id = "gpu_agreement"
+title = "Strict CUDA force and Coulomb agreement"
+difficulty = "hard"
+suites = ["gpu"]
+classification = "reference"
+features = ["gpu", "pair-potentials", "wolf", "ewald", "pme"]
+reference = "CPU force, energy and virial comparisons with tolerances in GPU integration tests."
+seed = "Deterministic inputs; GUMOL_REQUIRE_GPU=1 enforced."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol-gpu", "--lib", "--release"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--features", "gpu,pme", "--test", "gpu-lj-agreement", "--test", "gpu-coulomb-agreement", "--release"]
+exit_code = 0

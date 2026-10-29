@@ -1,0 +1,13 @@
+error: failed to download `cudarc v0.9.15`
+
+Caused by:
+  unable to get packages from source
+
+Caused by:
+  failed to unpack package `cudarc v0.9.15`
+
+Caused by:
+  failed to create directory `/home/s4mpl3bi4s/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cudarc-0.9.15`
+
+Caused by:
+  Read-only file system (os error 30)

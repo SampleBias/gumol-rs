@@ -1,0 +1,13 @@
+
+running 8 tests
+test cutoff_4_lrc::nist4 ... ok
+test cutoff_3_lrc::nist4 ... ok
+test cutoff_3_lrc::nist2 ... ok
+test cutoff_4_lrc::nist2 ... ok
+test cutoff_4_lrc::nist1 ... ok
+test cutoff_3_lrc::nist3 ... ok
+test cutoff_4_lrc::nist3 ... ok
+test cutoff_3_lrc::nist1 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

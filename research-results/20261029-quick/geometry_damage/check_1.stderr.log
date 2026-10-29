@@ -1,0 +1,4 @@
+   Compiling gumol-core v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-core)
+   Compiling gumol-sim v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-sim)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.88s
+     Running unittests src/lib.rs (target/debug/deps/gumol_sim-dafced748b47653d)

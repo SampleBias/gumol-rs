@@ -1,0 +1,21 @@
+schema_version = 1
+id = "reference_forces"
+title = "Pair forces and NIST Lennard-Jones reference"
+difficulty = "easy"
+suites = ["quick", "full"]
+classification = "reference"
+features = ["pair-potentials", "forces", "virial"]
+reference = "Analytic potential tests and NIST Lennard-Jones fixtures in tests/nist-lj.rs."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol-core", "--lib", "energy::functions::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "nist-lj", "--release"]
+exit_code = 0

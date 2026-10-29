@@ -1,0 +1,7 @@
+   Compiling serde_json v1.0.150
+   Compiling gumol-core v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-core)
+   Compiling log4rs v1.4.0
+   Compiling gumol-sim v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-sim)
+   Compiling gumol-input v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-input)
+   Compiling gumol v0.1.0 (/home/s4mpl3bi4s/gumol-rs)
+    Finished `release` profile [optimized] target(s) in 14.40s

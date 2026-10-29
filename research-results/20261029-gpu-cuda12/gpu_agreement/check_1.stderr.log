@@ -1,0 +1,11 @@
+   Compiling cudarc v0.9.15
+   Compiling darling_macro v0.20.11
+   Compiling thiserror v1.0.69
+   Compiling ndarray v0.15.6
+   Compiling darling v0.20.11
+   Compiling wrapcenum-derive v0.4.1
+   Compiling nvml-wrapper v0.10.0
+   Compiling gumol-core v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-core)
+   Compiling gumol-gpu v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-gpu)
+    Finished `release` profile [optimized] target(s) in 7.35s
+     Running unittests src/lib.rs (target/release/deps/gumol_gpu-11e3b143e17e86ab)

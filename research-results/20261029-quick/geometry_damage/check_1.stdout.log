@@ -1,0 +1,10 @@
+
+running 5 tests
+test radiation::site_index::tests::equal_distances_choose_the_first_reference_site ... ok
+test radiation::site_index::tests::triclinic_ties_choose_first_site ... ok
+test radiation::site_index::tests::periodic_and_unbounded_search_match_exhaustive_reference ... ok
+test radiation::site_index::tests::radius_queries_match_exhaustive_search_in_original_order ... ok
+test radiation::site_index::tests::triclinic_nearest_matches_exhaustive_with_skew_and_periodic_images ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.09s
+

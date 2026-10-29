@@ -1,0 +1,3 @@
+   Compiling gumol v0.1.0 (/home/s4mpl3bi4s/gumol-rs)
+    Finished `release` profile [optimized] target(s) in 0.85s
+     Running tests/neighbor-consistency.rs (target/release/deps/neighbor_consistency-7e3dd2fb5d0297b9)

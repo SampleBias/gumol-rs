@@ -1,0 +1,9 @@
+Printing logs to the console as default.
+Using CPU-only computation
+Running gumol version 0.1.0-c063c03
+Simulation started the 2026-10-29 at 09:18:03
+ 
+All particles are allowed to move in this simulation
+
+Simulation ended the 2026-10-29 at 09:18:03
+Simulation ran for 0min 0s

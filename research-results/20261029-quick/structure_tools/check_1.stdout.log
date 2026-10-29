@@ -1,0 +1,8 @@
+
+running 3 tests
+test pdb_validate_emits_a_tools_object_and_rejects_a_truncated_atom ... ok
+test native_pdb_reader_validates_inside_a_simulation_input ... ok
+test pdb_validate_flag_does_not_create_or_change_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.04s
+

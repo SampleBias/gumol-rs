@@ -1,0 +1,14 @@
+
+running 9 tests
+test unbounded_potential_disables_a_finite_neighbor_list ... ok
+test pair_entering_cutoff_is_retained_between_rebuilds ... ok
+test cell_and_cutoff_changes_invalidate_neighbors ... ok
+test verlet_rebuilds_after_drift_before_evaluating_forces ... ok
+test force_scratch_is_safe_for_nested_parallel_simulations ... ok
+test skin_displacement_triggers_neighbor_list_rebuild ... ok
+test lj_forces_neighbor_list_matches_direct ... ok
+test periodic_unwrapped_positions_use_the_same_cell_partition ... ok
+test auto_neighbor_list_large_system ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

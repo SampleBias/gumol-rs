@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "suite": "gpu",
+  "started_utc": "2026-10-29T16:31:03.908904+00:00",
+  "revision": "acd07e5a1e1aa24eaedf5b915f7d51239e94d4eb",
+  "working_tree_dirty": true,
+  "platform": "Linux-7.2.8-10-omarchy-x86_64-with-glibc2.44",
+  "python": "3.14.8",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+  "rayon_threads": "4",
+  "results": [
+    {
+      "id": "gpu_agreement",
+      "title": "Strict CUDA force and Coulomb agreement",
+      "difficulty": "hard",
+      "classification": "reference",
+      "features": [
+        "gpu",
+        "pair-potentials",
+        "wolf",
+        "ewald",
+        "pme"
+      ],
+      "reference": "CPU force, energy and virial comparisons with tolerances in GPU integration tests.",
+      "seed": "Deterministic inputs; GUMOL_REQUIRE_GPU=1 enforced.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "check_1",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol-gpu",
+            "--lib",
+            "--release"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 7.586561,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 11,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "check_2",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol",
+            "--features",
+            "gpu,pme",
+            "--test",
+            "gpu-lj-agreement",
+            "--test",
+            "gpu-coulomb-agreement",
+            "--release"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 14.939548,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 14,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-gpu-cuda12/gpu_agreement/work",
+      "manifest_sha256": "80e101d6617f7fb693404385dfeede1ed2f3e6a36c2ae321f1f3bb173e7df11c",
+      "input_sha256": {}
+    }
+  ],
+  "skipped": [
+    {
+      "id": "cli_outputs",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "invalid_input",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "reference_forces",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "structure_tools",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "water_dynamics",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "mc_minimization",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "electrostatics",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "geometry_damage",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "cmap_analysis",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "dose_reference",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "cascade",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "radiation",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "scaling_output",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "composed_workflow",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "library_regressions",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "output_cadence",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "direct_ionization",
+      "status": "skipped",
+      "reason": "not selected"
+    }
+  ],
+  "gpu": "NVIDIA GeForce GTX 1050 Ti, 580.178.04, 4096 MiB",
+  "finished_utc": "2026-10-29T16:31:26.538679+00:00"
+}

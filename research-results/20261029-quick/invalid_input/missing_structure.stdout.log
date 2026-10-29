@@ -1,0 +1,1 @@
+{"schema_version":3,"status":"error","phase":"configuration","input":"bad.toml","message":"could not open the file at 'missing.xyz'","exit_code":3}

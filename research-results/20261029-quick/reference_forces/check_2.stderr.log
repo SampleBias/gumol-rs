@@ -1,0 +1,6 @@
+   Compiling gumol-core v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-core)
+   Compiling gumol-sim v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-sim)
+   Compiling gumol-input v0.1.0 (/home/s4mpl3bi4s/gumol-rs/gumol-input)
+   Compiling gumol v0.1.0 (/home/s4mpl3bi4s/gumol-rs)
+    Finished `release` profile [optimized] target(s) in 10.07s
+     Running tests/nist-lj.rs (target/release/deps/nist_lj-04e276f4b37f8979)

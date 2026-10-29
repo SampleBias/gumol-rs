@@ -1,0 +1,9 @@
+[input]
+version = 1
+[[systems]]
+file = "missing.xyz"
+[[simulations]]
+nsteps = 1
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"

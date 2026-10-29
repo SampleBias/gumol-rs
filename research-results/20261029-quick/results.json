@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "suite": "quick",
+  "started_utc": "2026-10-29T16:17:48.291540+00:00",
+  "revision": "acd07e5a1e1aa24eaedf5b915f7d51239e94d4eb",
+  "working_tree_dirty": false,
+  "platform": "Linux-7.2.8-10-omarchy-x86_64-with-glibc2.44",
+  "python": "3.14.8",
+  "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+  "rayon_threads": "4",
+  "results": [
+    {
+      "id": "cli_outputs",
+      "title": "Validate and run a two-atom system with output cadence",
+      "difficulty": "easy",
+      "classification": "software",
+      "features": [
+        "input",
+        "cli",
+        "md",
+        "energy-output",
+        "xyz-output"
+      ],
+      "reference": "CLI contract docs/AGENT_CLI.md; 4 steps at frequency 2 produce frames at steps 2 and 4.",
+      "seed": "No randomized velocities.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "validate",
+          "status": "pass",
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+            "--validate",
+            "--output-format",
+            "json",
+            "simulation.toml"
+          ],
+          "cwd": "/tmp/gumol-study-20261029-quick/cli_outputs/work",
+          "elapsed_seconds": 0.003886,
+          "exit_code": 0,
+          "error": null,
+          "tests": null
+        },
+        {
+          "name": "run",
+          "status": "pass",
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+            "--output-format",
+            "json",
+            "simulation.toml"
+          ],
+          "cwd": "/tmp/gumol-study-20261029-quick/cli_outputs/work",
+          "elapsed_seconds": 0.006712,
+          "exit_code": 0,
+          "error": null,
+          "tests": null
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-quick/cli_outputs/work",
+      "manifest_sha256": "a4c72f409108d60401402c599b02dbd07098f364e71d5ec5d5d7db30e4cb4c2c",
+      "input_sha256": {
+        "atoms.xyz": "2e3b3fc198dbae0f34418f5b1e150eca4c5b0d79f700d21c38c5262b7185d795",
+        "simulation.toml": "9baf332a2bac87a900a750c61c4889f4b1219f94acf4218fe1f007334010d81e"
+      }
+    },
+    {
+      "id": "invalid_input",
+      "title": "Missing structure reports an input error",
+      "difficulty": "easy",
+      "classification": "software",
+      "features": [
+        "input",
+        "errors",
+        "cli"
+      ],
+      "reference": "docs/AGENT_CLI.md: input failures have exit code 3 and a single JSON error object.",
+      "seed": "Not applicable.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "missing_structure",
+          "status": "pass",
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+            "--validate",
+            "--output-format",
+            "json",
+            "bad.toml"
+          ],
+          "cwd": "/tmp/gumol-study-20261029-quick/invalid_input/work",
+          "elapsed_seconds": 0.005113,
+          "exit_code": 3,
+          "error": null,
+          "tests": null
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-quick/invalid_input/work",
+      "manifest_sha256": "7d40f9d1fdbdb61546dfa153261f2276beb2828f6e3e1f1b5beabd748f84e3d9",
+      "input_sha256": {
+        "bad.toml": "705a223bdf453c2a402b34a458c3066b249600f4987d5887fc7b776ef8fb677f"
+      }
+    },
+    {
+      "id": "reference_forces",
+      "title": "Pair forces and NIST Lennard-Jones reference",
+      "difficulty": "easy",
+      "classification": "reference",
+      "features": [
+        "pair-potentials",
+        "forces",
+        "virial"
+      ],
+      "reference": "Analytic potential tests and NIST Lennard-Jones fixtures in tests/nist-lj.rs.",
+      "seed": "Deterministic inputs.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "check_1",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol-core",
+            "--lib",
+            "energy::functions::tests"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 4.484843,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 15,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "check_2",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol",
+            "--test",
+            "nist-lj",
+            "--release"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 10.202827,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 8,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-quick/reference_forces/work",
+      "manifest_sha256": "91106b6d6e95a6218eab5a5598f8a33ddd5199d5dde23615ae3d1ec423abd142",
+      "input_sha256": {}
+    },
+    {
+      "id": "structure_tools",
+      "title": "Native PDB and trajectory round trips",
+      "difficulty": "easy",
+      "classification": "software",
+      "features": [
+        "pdb",
+        "xyz",
+        "structures",
+        "trajectory"
+      ],
+      "reference": "Existing parser and CLI round-trip assertions.",
+      "seed": "Deterministic inputs.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "check_1",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol",
+            "--test",
+            "agent-cli",
+            "pdb_"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 5.04887,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 3,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "check_2",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol-core",
+            "--lib",
+            "sys::chfl::tests"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 0.095509,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 6,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-quick/structure_tools/work",
+      "manifest_sha256": "cd0a253c3e52eccb71b72537f5a62bc7b440d2e4c333ed2c0b00cf860e013184",
+      "input_sha256": {}
+    },
+    {
+      "id": "geometry_damage",
+      "title": "Periodic geometry and damage analysis",
+      "difficulty": "medium",
+      "classification": "software",
+      "features": [
+        "geometry",
+        "neighbor-list",
+        "damage"
+      ],
+      "reference": "Exact exhaustive-search comparisons and known defect counts in the linked tests.",
+      "seed": "Deterministic inputs.",
+      "status": "pass",
+      "steps": [
+        {
+          "name": "check_1",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol-sim",
+            "--lib",
+            "radiation::site_index::tests"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 5.026304,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 5,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "check_2",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol-sim",
+            "--lib",
+            "radiation::damage::tests"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 0.111257,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 7,
+            "failed": 0,
+            "ignored": 0
+          }
+        },
+        {
+          "name": "check_3",
+          "status": "pass",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "gumol",
+            "--test",
+            "neighbor-consistency",
+            "--release"
+          ],
+          "cwd": "/home/s4mpl3bi4s/gumol-rs",
+          "elapsed_seconds": 0.921967,
+          "exit_code": 0,
+          "error": null,
+          "tests": {
+            "passed": 9,
+            "failed": 0,
+            "ignored": 0
+          }
+        }
+      ],
+      "artifacts": "/tmp/gumol-study-20261029-quick/geometry_damage/work",
+      "manifest_sha256": "3f6548b6233425af93770ab2c443bf14cc0a6659db360710f748c043a3db294f",
+      "input_sha256": {}
+    }
+  ],
+  "skipped": [
+    {
+      "id": "water_dynamics",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "mc_minimization",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "electrostatics",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "cmap_analysis",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "dose_reference",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "cascade",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "radiation",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "gpu_agreement",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "scaling_output",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "composed_workflow",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "library_regressions",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "output_cadence",
+      "status": "skipped",
+      "reason": "not selected"
+    },
+    {
+      "id": "direct_ionization",
+      "status": "skipped",
+      "reason": "not selected"
+    }
+  ],
+  "binary_sha256": "14e1d351d72b41333a0c824bbe7ebb868a4a92101c618fd18a9c27c72b38be1e",
+  "finished_utc": "2026-10-29T16:18:29.212733+00:00"
+}

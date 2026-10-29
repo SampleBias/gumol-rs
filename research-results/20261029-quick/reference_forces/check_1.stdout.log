@@ -1,0 +1,20 @@
+
+running 15 tests
+test energy::functions::tests::buckingham ... ok
+test energy::functions::tests::born ... ok
+test energy::functions::tests::cosine_harmonic ... ok
+test energy::functions::tests::gaussian ... ok
+test energy::functions::tests::harmonic ... ok
+test energy::functions::tests::morse ... ok
+test energy::functions::tests::potential_spline ... ok
+test energy::functions::tests::lj ... ok
+test energy::functions::tests::null ... ok
+test energy::functions::tests::test_mie ... ok
+test energy::functions::tests::test_gaussian_wrong_input - should panic ... ok
+test energy::functions::tests::test_mie_tail_divergence ... ok
+test energy::functions::tests::torsion ... ok
+test energy::functions::tests::zbl ... ok
+test energy::functions::tests::test_mie_n_lower_m - should panic ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 243 filtered out; finished in 0.00s
+
