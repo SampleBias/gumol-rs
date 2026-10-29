@@ -1,0 +1,27 @@
+schema_version = 1
+id = "cascade"
+title = "Bounded collision cascade"
+difficulty = "hard"
+suites = ["full"]
+classification = "exploratory"
+features = ["cascade", "adaptive-timestep", "force-capping", "damage"]
+reference = "Cascade smoke and adaptive timestep invariants; no external material calibration."
+seed = "Deterministic smoke fixture; see linked test."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "cascade-smoke", "--release"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::cascade"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "md::adaptive_timestep::tests"]
+exit_code = 0

@@ -1,0 +1,42 @@
+schema_version = 1
+id = "composed_workflow"
+title = "PDB ionization, simulation and output analysis"
+difficulty = "hard"
+suites = ["full"]
+classification = "exploratory"
+features = ["pdb", "ionization", "md", "analysis", "trajectory"]
+reference = "Synthetic structure and deterministic ionization; exercises integration and artifact integrity, not a calibrated protein study."
+seed = "Deterministic ionization; no randomized velocities."
+[[steps]]
+name = "structure"
+kind = "cli"
+args = ["pdb", "validate", "--output-format", "json", "protein.pdb"]
+exit_code = 0
+json_equal = {schema_version = 1, family = "tools", status = "ok", operation = "pdb-validate", atoms = 8}
+[[steps]]
+name = "ionize"
+kind = "cli"
+args = ["ionize", "--output-format", "json", "--deterministic", "--structure", "protein.pdb", "--particle", "proton", "--energy-mev", "0.1", "--report", "report.json", "--view", "view.pdb", "--track", "track.json"]
+exit_code = 0
+json_equal = {schema_version = 1, family = "advanced-radiation", status = "ok", operation = "ionize", rng = "deterministic-round"}
+present = ["report.json", "view.pdb", "track.json"]
+[[steps]]
+name = "validate"
+kind = "cli"
+args = ["--validate", "--output-format", "json", "simulation.toml"]
+exit_code = 0
+json_equal = {schema_version = 3, status = "ok", operation = "validate", atoms = 8, steps = 4}
+absent = ["energy.dat", "trajectory.xyz"]
+[[steps]]
+name = "simulate"
+kind = "cli"
+args = ["--output-format", "json", "simulation.toml"]
+exit_code = 0
+json_equal = {schema_version = 3, status = "ok", operation = "run", atoms = 8, completed_steps = 4}
+energy_steps = {path = "energy.dat", steps = [2, 4]}
+xyz_frames = {path = "trajectory.xyz", atoms = 8, frames = 2}
+[[steps]]
+name = "analysis_regression"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "analysis::tests"]
+exit_code = 0

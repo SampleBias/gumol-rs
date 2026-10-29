@@ -1,0 +1,13 @@
+[input]
+version = 1
+[[systems]]
+file = "view.pdb"
+pdb_reader = "native"
+cell = 40
+[[simulations]]
+nsteps = 4
+outputs = [{type = "Energy", file = "energy.dat", frequency = 2}, {type = "Trajectory", file = "trajectory.xyz", frequency = 2}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "0.01 fs"
+integrator = {type = "VelocityVerlet"}

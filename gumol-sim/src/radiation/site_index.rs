@@ -1,5 +1,5 @@
 // Gumol — BSD-3-Clause
-//! Exact nearest-reference-site search for orthorhombic and infinite cells.
+//! Exact nearest-reference-site search for periodic and infinite cells.
 
 use gumol_core::{CellShape, UnitCell, Vector3D};
 
@@ -14,6 +14,92 @@ struct Node {
 pub(super) struct SiteIndex {
     root: Option<Box<Node>>,
     lengths: Option<Vector3D>,
+}
+
+/// Fractional-coordinate tree with conservative Cartesian distance bounds.
+pub(super) struct TriclinicSiteIndex<'a> {
+    root: Option<Box<Node>>,
+    sites: &'a [Vector3D],
+    cell: UnitCell,
+    heights: Vector3D,
+    margin: f64,
+}
+
+impl<'a> TriclinicSiteIndex<'a> {
+    pub(super) fn new(sites: &'a [Vector3D], cell: &UnitCell) -> Option<Self> {
+        let heights = cell.lengths();
+        if (0..3).any(|i| !heights[i].is_finite() || heights[i] <= 0.0) {
+            return None;
+        }
+        let mut scale = 1.0_f64;
+        let mut points = Vec::with_capacity(sites.len());
+        for (i, site) in sites.iter().enumerate() {
+            let fractional = cell.fractional(site);
+            if (0..3).any(|axis| !fractional[axis].is_finite() || fractional[axis].abs() > 10_000.0)
+            {
+                return None;
+            }
+            for axis in 0..3 {
+                scale = scale.max(site[axis].abs());
+            }
+            points.push((i, SiteIndex::wrap(fractional, Some(Vector3D::new(1.0, 1.0, 1.0)))));
+        }
+        Some(Self {
+            root: Node::build(&mut points, 0),
+            sites,
+            cell: *cell,
+            heights,
+            margin: 1e-10 * scale.max(cell.a()).max(cell.b()).max(cell.c()),
+        })
+    }
+
+    /// Returns None for coordinates too large for a reliable wrapped bound.
+    pub(super) fn nearest(&self, point: Vector3D) -> Option<(usize, f64)> {
+        let fractional = self.cell.fractional(&point);
+        if (0..3).any(|axis| !fractional[axis].is_finite() || fractional[axis].abs() > 10_000.0) {
+            return None;
+        }
+        let wrapped = SiteIndex::wrap(fractional, Some(Vector3D::new(1.0, 1.0, 1.0)));
+        let margin = self.margin.max(1e-10 * point.norm());
+        let mut best = (usize::MAX, f64::INFINITY);
+        if let Some(root) = &self.root {
+            self.search(root, point, wrapped, margin, &mut best);
+        }
+        Some((best.0, best.1.sqrt()))
+    }
+
+    fn search(
+        &self,
+        node: &Node,
+        point: Vector3D,
+        wrapped: Vector3D,
+        margin: f64,
+        best: &mut (usize, f64),
+    ) {
+        let mut delta = point - self.sites[node.site];
+        self.cell.vector_image(&mut delta);
+        let d2 = delta.norm2();
+        if d2 < best.1 || (d2 == best.1 && node.site < best.0) {
+            *best = (node.site, d2);
+        }
+        let bounds = node.children.each_ref().map(|child| {
+            child
+                .as_ref()
+                .map_or(f64::INFINITY, |c| c.triclinic_bound(wrapped, self.heights, margin))
+        });
+        let order = if bounds[0] <= bounds[1] {
+            [0, 1]
+        } else {
+            [1, 0]
+        };
+        for child in order {
+            if bounds[child] <= best.1 {
+                if let Some(node) = &node.children[child] {
+                    self.search(node, point, wrapped, margin, best);
+                }
+            }
+        }
+    }
 }
 
 impl SiteIndex {
@@ -61,6 +147,19 @@ impl SiteIndex {
 }
 
 impl Node {
+    fn triclinic_bound(&self, point: Vector3D, heights: Vector3D, margin: f64) -> f64 {
+        // Each fractional component measures distance between parallel cell
+        // faces. Its physical distance is a lower bound on the vector norm.
+        (0..3)
+            .map(|axis| {
+                let distance = |x: f64| (self.low[axis] - x).max(x - self.high[axis]).max(0.0);
+                let d = distance(point[axis])
+                    .min(distance(point[axis] - 1.0))
+                    .min(distance(point[axis] + 1.0));
+                (d * heights[axis] - margin).max(0.0).powi(2)
+            })
+            .fold(0.0, f64::max)
+    }
     fn collect_within(
         &self,
         point: Vector3D,
@@ -166,6 +265,57 @@ impl Node {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn triclinic_nearest_matches_exhaustive_with_skew_and_periodic_images() {
+        for cell in [
+            UnitCell::triclinic(23.0, 19.0, 17.0, 75.0, 80.0, 70.0),
+            UnitCell::triclinic(40.0, 4.0, 18.0, 90.0, 85.0, 35.0),
+            UnitCell::triclinic(10.0, 10.0, 10.0, 60.0, 60.0, 30.0),
+        ] {
+            let sites: Vec<_> = (0..257)
+                .map(|i| {
+                    cell.cartesian(&Vector3D::new(
+                        (i * 17 % 101) as f64 / 31.0 - 1.0,
+                        (i * 29 % 113) as f64 / 37.0 - 1.0,
+                        (i * 43 % 127) as f64 / 41.0 - 1.0,
+                    ))
+                })
+                .collect();
+            let index = TriclinicSiteIndex::new(&sites, &cell).unwrap();
+            for i in 0..400 {
+                let point = cell.cartesian(&Vector3D::new(
+                    (i * 19 % 151) as f64 / 29.0 - 2.0,
+                    (i * 31 % 157) as f64 / 33.0 - 2.0,
+                    (i * 47 % 163) as f64 / 39.0 - 2.0,
+                ));
+                let expected = sites
+                    .iter()
+                    .enumerate()
+                    .map(|(j, &site)| {
+                        let mut d = point - site;
+                        cell.vector_image(&mut d);
+                        (j, d.norm2())
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
+                    .unwrap();
+                let actual = index.nearest(point).unwrap();
+                assert_eq!(actual.0, expected.0, "cell {cell:?}, query {i}");
+                assert_eq!(actual.1, expected.1.sqrt());
+            }
+            assert!(index.nearest(cell.cartesian(&Vector3D::new(20_000.0, 0.0, 0.0))).is_none());
+        }
+    }
+
+    #[test]
+    fn triclinic_ties_choose_first_site() {
+        let cell = UnitCell::triclinic(10.0, 12.0, 15.0, 70.0, 80.0, 65.0);
+        let sites = [Vector3D::new(1.0, 0.0, 0.0), Vector3D::new(1.0, 0.0, 0.0)];
+        assert_eq!(
+            TriclinicSiteIndex::new(&sites, &cell).unwrap().nearest(Vector3D::zero()),
+            Some((0, 1.0))
+        );
+    }
 
     #[test]
     fn periodic_and_unbounded_search_match_exhaustive_reference() {

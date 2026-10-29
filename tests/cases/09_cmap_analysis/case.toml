@@ -1,0 +1,27 @@
+schema_version = 1
+id = "cmap_analysis"
+title = "CMAP force derivatives and structure analysis"
+difficulty = "medium"
+suites = ["full"]
+classification = "software"
+features = ["cmap", "analysis"]
+reference = "Finite-difference and analytic geometric checks in core and simulation tests."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol-core", "--lib", "energy::cmap::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "analysis::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "agent-cli", "cmap_"]
+exit_code = 0

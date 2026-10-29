@@ -1,0 +1,14 @@
+[input]
+version = 1
+[[systems]]
+file = "atoms.xyz"
+cell = 40
+[systems.potentials.pairs]
+Ar-Ar = {type="lj", sigma="3 A", epsilon="1 kJ/mol", cutoff={force_shifted="5 A"}}
+[[simulations]]
+nsteps = 100
+outputs = [{type="Energy",file="energy-1.dat",frequency=1}, {type="Trajectory",file="trajectory-1.xyz",frequency=1}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "0.01 fs"
+integrator = {type="VelocityVerlet"}

@@ -1,0 +1,27 @@
+schema_version = 1
+id = "geometry_damage"
+title = "Periodic geometry and damage analysis"
+difficulty = "medium"
+suites = ["quick", "full"]
+classification = "software"
+features = ["geometry", "neighbor-list", "damage"]
+reference = "Exact exhaustive-search comparisons and known defect counts in the linked tests."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::site_index::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::damage::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "neighbor-consistency", "--release"]
+exit_code = 0

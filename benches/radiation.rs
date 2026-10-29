@@ -2,6 +2,7 @@
 //! Wigner–Seitz analysis scaling, including index construction.
 use criterion::{black_box, criterion_group, criterion_main, Criterion, SamplingMode};
 use gumol::sim::radiation::DamageAnalysis;
+use gumol::UnitCell;
 
 mod utils;
 
@@ -13,6 +14,21 @@ fn damage_scaling(c: &mut Criterion) {
         let analysis = DamageAnalysis::new(&system);
         group.bench_function(format!("orthorhombic/{n}"), |b| {
             b.iter(|| black_box(analysis.analyze(black_box(&system))));
+        });
+
+        let mut tilted = system.clone();
+        let length = system.cell.a();
+        tilted.cell = UnitCell::triclinic(length, length, length, 75.0, 80.0, 70.0);
+        let cell = tilted.cell;
+        for position in tilted.particles_mut().position.iter_mut() {
+            *position = cell.cartesian(&(*position / length));
+        }
+        let analysis = DamageAnalysis::new(&tilted);
+        for (i, position) in tilted.particles_mut().position.iter_mut().enumerate() {
+            position[0] += (i % 7) as f64 * 0.03;
+        }
+        group.bench_function(format!("triclinic/{n}"), |b| {
+            b.iter(|| black_box(analysis.analyze(black_box(&tilted))));
         });
     }
     group.finish();

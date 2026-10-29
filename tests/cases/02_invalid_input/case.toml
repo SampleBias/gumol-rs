@@ -1,0 +1,16 @@
+schema_version = 1
+id = "invalid_input"
+title = "Missing structure reports an input error"
+difficulty = "easy"
+suites = ["quick", "full"]
+classification = "software"
+features = ["input", "errors", "cli"]
+reference = "docs/AGENT_CLI.md: input failures have exit code 3 and a single JSON error object."
+seed = "Not applicable."
+[[steps]]
+name = "missing_structure"
+kind = "cli"
+args = ["--validate", "--output-format", "json", "bad.toml"]
+exit_code = 3
+json_equal = { schema_version = 3, status = "error", phase = "configuration", exit_code = 3 }
+absent = ["energy.dat", "trajectory.xyz"]

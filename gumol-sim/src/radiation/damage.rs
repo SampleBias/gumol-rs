@@ -157,10 +157,15 @@ impl DamageAnalysis {
         let n_sites = self.reference_positions.len();
         assert!(n_sites > 0 || n_atoms == 0, "damage analysis needs reference sites");
         let site_index = super::site_index::SiteIndex::new(&self.reference_positions, &system.cell);
+        let triclinic_index = if system.cell.shape() == gumol_core::CellShape::Triclinic {
+            super::site_index::TriclinicSiteIndex::new(&self.reference_positions, &system.cell)
+        } else {
+            None
+        };
 
         // For each atom, find the nearest reference site and the distance.
-        // Exact spatial queries run in parallel over atoms. Triclinic cells
-        // retain the exhaustive minimum-image search as a correctness fallback.
+        // Exact spatial queries run in parallel over atoms; unusual coordinates
+        // fall back to the exhaustive minimum-image search.
         use rayon::prelude::*;
         let atom_to_nearest_site: Vec<(usize, f64)> = (0..n_atoms)
             .into_par_iter()
@@ -168,6 +173,10 @@ impl DamageAnalysis {
                 let pos = &system.particles().position[i];
                 if let Some(index) = &site_index {
                     return index.nearest(*pos);
+                }
+                if let Some(result) = triclinic_index.as_ref().and_then(|index| index.nearest(*pos))
+                {
+                    return result;
                 }
                 let mut best_site = 0;
                 let mut best_dist2 = f64::MAX;
@@ -361,6 +370,23 @@ mod tests {
         assert_eq!(report.interstitials, 0);
         assert_eq!(report.replacements, 0);
         assert_eq!(report.undisplaced, 8);
+    }
+
+    #[test]
+    fn triclinic_damage_counts_match_nearest_site_occupancy() {
+        let cell = UnitCell::triclinic(20.0, 18.0, 16.0, 75.0, 80.0, 70.0);
+        let mut system = System::with_cell(cell);
+        for x in [0.1, 0.3, 0.5] {
+            let position = cell.cartesian(&Vector3D::new(x, 0.2, 0.2));
+            system.add_molecule(Molecule::new(Particle::with_position("Si", position)));
+        }
+        let analysis = DamageAnalysis::new(&system);
+        let first = system.particles().position[0];
+        system.particles_mut().position[1] = first + cell.cartesian(&Vector3D::new(1.0, 0.0, 0.0));
+        let report = analysis.analyze(&system);
+        assert_eq!((report.vacancies, report.interstitials, report.frenkel_pairs), (1, 1, 1));
+        assert_eq!(report.vacancy_sites, vec![1]);
+        assert_eq!(report.defects[1].site_index, 0);
     }
 
     #[test]

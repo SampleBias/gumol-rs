@@ -1,0 +1,19 @@
+schema_version = 1
+id = "direct_ionization"
+title = "Direct ionization bookkeeping"
+difficulty = "medium"
+suites = ["full"]
+classification = "exploratory"
+features = ["ionization", "pdb", "radicals"]
+reference = "Deterministic and seeded bookkeeping tests, not an externally validated cross-section model."
+seed = "Individual tests use deterministic mode or specified seeds."
+[[steps]]
+name = "cli"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "agent-cli", "ioniz"]
+exit_code = 0
+[[steps]]
+name = "library"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::advanced::ionization::tests"]
+exit_code = 0

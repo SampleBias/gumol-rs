@@ -1,0 +1,21 @@
+schema_version = 1
+id = "structure_tools"
+title = "Native PDB and trajectory round trips"
+difficulty = "easy"
+suites = ["quick", "full"]
+classification = "software"
+features = ["pdb", "xyz", "structures", "trajectory"]
+reference = "Existing parser and CLI round-trip assertions."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "agent-cli", "pdb_"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-core", "--lib", "sys::chfl::tests"]
+exit_code = 0

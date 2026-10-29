@@ -1,0 +1,27 @@
+schema_version = 1
+id = "library_regressions"
+title = "Core, simulation and input library regressions"
+difficulty = "hard"
+suites = ["full"]
+classification = "software"
+features = ["core-api", "simulation-api", "input", "potentials", "propagators", "outputs"]
+reference = "Existing library and input tests, including good and bad configuration fixtures; does not imply complete public API coverage."
+seed = "Individual tests control their own seeds where needed."
+[[steps]]
+name = "core"
+kind = "cargo"
+args = ["test", "-p", "gumol-core", "--lib", "--features", "pme"]
+workdir = "isolated"
+exit_code = 0
+[[steps]]
+name = "simulation"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib"]
+workdir = "isolated"
+exit_code = 0
+[[steps]]
+name = "input"
+kind = "cargo"
+args = ["test", "-p", "gumol-input", "--features", "pme"]
+workdir = "isolated"
+exit_code = 0

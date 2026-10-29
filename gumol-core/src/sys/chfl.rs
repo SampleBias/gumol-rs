@@ -2,6 +2,7 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 //! [Chemfiles](https://chemfiles.org/) conversion for Gumol.
+use std::collections::HashSet;
 use std::path::Path;
 use std::sync::Once;
 
@@ -10,7 +11,7 @@ use soa_derive::soa_zip;
 
 use crate::sys::Permutation;
 use crate::Vector3D;
-use crate::{CellShape, Molecule, Particle, ParticleRef, System, UnitCell};
+use crate::{Bond, CellShape, Molecule, Particle, ParticleRef, System, UnitCell};
 
 impl<'a> From<&'a chemfiles::Atom> for Particle {
     fn from(atom: &'a chemfiles::Atom) -> Particle {
@@ -170,7 +171,79 @@ impl<'a> From<&'a System> for chemfiles::Frame {
 ///
 /// let system = trajectory.read().unwrap();
 /// ```
-pub struct Trajectory(chemfiles::Trajectory);
+pub struct Trajectory {
+    file: chemfiles::Trajectory,
+    write_frame: Option<CachedFrame>,
+}
+
+struct CachedFrame {
+    frame: chemfiles::Frame,
+    atoms: Vec<(String, u64)>,
+    bonds: HashSet<Bond>,
+}
+
+impl CachedFrame {
+    fn new(system: &System) -> Self {
+        let mut bonds = HashSet::new();
+        for molecule in system.molecules() {
+            bonds.extend(molecule.bonds().iter().copied());
+        }
+        Self {
+            frame: system.into(),
+            atoms: system
+                .particles()
+                .name
+                .iter()
+                .zip(system.particles().mass.iter())
+                .map(|(name, mass)| (name.clone(), mass.to_bits()))
+                .collect(),
+            bonds,
+        }
+    }
+
+    fn matches(&self, system: &System) -> bool {
+        // A trajectory can be reused with a different or mutated System.
+        // Compare the exact fields used to build the Chemfiles topology;
+        // a hash alone could miss a change through collision.
+        let particles = system.particles();
+        if self.atoms.len() != system.size()
+            || !self.atoms.iter().zip(particles.name.iter().zip(particles.mass.iter())).all(
+                |((name, mass), (current_name, current_mass))| {
+                    name == current_name && *mass == current_mass.to_bits()
+                },
+            )
+        {
+            return false;
+        }
+        let mut count = 0;
+        for molecule in system.molecules() {
+            for bond in molecule.bonds() {
+                count += 1;
+                if !self.bonds.contains(bond) {
+                    return false;
+                }
+            }
+        }
+        count == self.bonds.len()
+    }
+
+    fn update(&mut self, system: &System) {
+        self.frame.set_step(system.step as usize);
+        for (position, output) in
+            soa_zip!(system.particles(), [position], self.frame.positions_mut())
+        {
+            *output = **position;
+        }
+        for (velocity, output) in soa_zip!(
+            system.particles(),
+            [velocity],
+            self.frame.velocities_mut().expect("velocities were just added")
+        ) {
+            *output = **velocity;
+        }
+        self.frame.set_cell(&(&system.cell).into());
+    }
+}
 
 /// Possible modes when opening a [`Trajectory`](struct.Trajectory.html).
 pub enum OpenMode {
@@ -274,7 +347,10 @@ impl<'a> TrajectoryBuilder<'a> {
             OpenMode::Append => 'a',
         };
         let trajectory = chemfiles::Trajectory::open_with_format(path, mode, self.format)?;
-        return Ok(Trajectory(trajectory));
+        return Ok(Trajectory {
+            file: trajectory,
+            write_frame: None,
+        });
     }
 }
 
@@ -293,7 +369,7 @@ impl Trajectory {
     /// ```
     pub fn read(&mut self) -> Result<System, chemfiles::Error> {
         let mut frame = chemfiles::Frame::new();
-        self.0.read(&mut frame)?;
+        self.file.read(&mut frame)?;
         return Ok(frame.into());
     }
 
@@ -312,7 +388,7 @@ impl Trajectory {
     /// ```
     pub fn read_guess_bonds(&mut self) -> Result<System, chemfiles::Error> {
         let mut frame = chemfiles::Frame::new();
-        self.0.read(&mut frame)?;
+        self.file.read(&mut frame)?;
         frame.guess_bonds()?;
         return Ok(frame.into());
     }
@@ -332,7 +408,12 @@ impl Trajectory {
     /// trajectory.write(&system).unwrap();
     /// ```
     pub fn write(&mut self, system: &System) -> Result<(), chemfiles::Error> {
-        self.0.write(&system.into())
+        if !self.write_frame.as_ref().is_some_and(|frame| frame.matches(system)) {
+            self.write_frame = Some(CachedFrame::new(system));
+        }
+        let cached = self.write_frame.as_mut().expect("frame was just initialized");
+        cached.update(system);
+        self.file.write(&cached.frame)
     }
 
     /// Set the unit cell associated with a trajectory. This cell will be used
@@ -353,7 +434,7 @@ impl Trajectory {
     /// assert_eq!(system.cell, UnitCell::cubic(10.0));
     /// ```
     pub fn set_cell(&mut self, cell: &UnitCell) {
-        self.0.set_cell(&cell.into());
+        self.file.set_cell(&cell.into());
     }
 
     /// Set the topology associated with this trajectory by reading the first
@@ -374,7 +455,7 @@ impl Trajectory {
     /// let system = trajectory.read().unwrap();
     /// ```
     pub fn set_topology_file(&mut self, path: &str) -> Result<(), chemfiles::Error> {
-        self.0.set_topology_file(path)?;
+        self.file.set_topology_file(path)?;
         Ok(())
     }
 }
@@ -414,6 +495,88 @@ mod tests {
     use super::*;
     use crate::{Angle, Bond, MoleculeHash};
     use std::io::prelude::*;
+
+    #[test]
+    fn cached_trajectory_frames_match_fresh_frames_after_system_changes() {
+        let temp = tempfile::tempdir().unwrap();
+        for format in ["XYZ", "PDB"] {
+            let cached_path = temp.path().join(format!("cached.{format}"));
+            let fresh_path = temp.path().join(format!("fresh.{format}"));
+            let mut cached = TrajectoryBuilder::new()
+                .mode(OpenMode::Write)
+                .format(format)
+                .open(&cached_path)
+                .unwrap();
+            let mut fresh =
+                chemfiles::Trajectory::open_with_format(&fresh_path, 'w', format).unwrap();
+            let mut system = System::with_cell(UnitCell::cubic(20.0));
+            system
+                .add_molecule(Molecule::new(Particle::with_position("O", [1.0, 2.0, 3.0].into())));
+            system
+                .add_molecule(Molecule::new(Particle::with_position("H", [2.0, 2.0, 3.0].into())));
+            let mut write = |system: &System| {
+                cached.write(system).unwrap();
+                fresh.write(&system.into()).unwrap();
+            };
+            write(&system);
+            system.step = 7;
+            system.cell = UnitCell::triclinic(21.0, 22.0, 23.0, 75.0, 80.0, 70.0);
+            system.particles_mut().position[0] = [3.0, 4.0, 5.0].into();
+            system.particles_mut().velocity[0] = [0.1, 0.2, 0.3].into();
+            write(&system);
+            system.particles_mut().name[0] = "C".into();
+            system.particles_mut().mass[0] = 12.5;
+            write(&system);
+            let _ = system.add_bond(0, 1);
+            write(&system);
+            system
+                .add_molecule(Molecule::new(Particle::with_position("He", [4.0, 5.0, 6.0].into())));
+            write(&system);
+            drop(write);
+            drop(cached);
+            drop(fresh);
+            assert_eq!(
+                std::fs::read(&cached_path).unwrap(),
+                std::fs::read(&fresh_path).unwrap(),
+                "{format}"
+            );
+        }
+    }
+
+    #[test]
+    fn frame_cache_tracks_geometry_and_invalidates_topology_changes() {
+        let mut system = System::with_cell(UnitCell::cubic(10.0));
+        system.add_molecule(Molecule::new(Particle::new("O")));
+        system.add_molecule(Molecule::new(Particle::new("H")));
+        let mut cached = CachedFrame::new(&system);
+        system.particles_mut().velocity[0] = [1.0, 2.0, 3.0].into();
+        system.particles_mut().position[0] = [4.0, 5.0, 6.0].into();
+        assert!(cached.matches(&system));
+        cached.update(&system);
+        let fresh: chemfiles::Frame = (&system).into();
+        assert_eq!(cached.frame.positions(), fresh.positions());
+        assert_eq!(cached.frame.velocities(), fresh.velocities());
+        system.particles_mut().mass[0] += 1.0;
+        assert!(!cached.matches(&system));
+        cached = CachedFrame::new(&system);
+        system.particles_mut().name[0] = "C".into();
+        assert!(!cached.matches(&system));
+        cached = CachedFrame::new(&system);
+        let _ = system.add_bond(0, 1);
+        assert!(!cached.matches(&system));
+    }
+
+    #[test]
+    fn frame_cache_detects_a_different_bond_with_the_same_count() {
+        let mut first = System::new();
+        for _ in 0..3 {
+            first.add_molecule(Molecule::new(Particle::new("H")));
+        }
+        let mut second = first.clone();
+        let _ = first.add_bond(0, 1);
+        let _ = second.add_bond(1, 2);
+        assert!(!CachedFrame::new(&first).matches(&second));
+    }
 
     static WATER: &str = "3
 

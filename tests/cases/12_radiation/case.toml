@@ -1,0 +1,27 @@
+schema_version = 1
+id = "radiation"
+title = "Track and radiolysis sampling"
+difficulty = "hard"
+suites = ["full"]
+classification = "exploratory"
+features = ["radiation", "tracks", "radicals", "radiolysis"]
+reference = "Analytic photon transmission and energy-budget invariants; no external radiation calibration."
+seed = "Tests specify sampling seeds where required."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "radiation-smoke"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::track::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "radiation::radicals::tests"]
+exit_code = 0

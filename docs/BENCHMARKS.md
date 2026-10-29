@@ -15,7 +15,9 @@ data together on the Pod; do not send individual MD steps across the network.
 2. CPU hot paths: reused force scratch/output buffers, chunked pair evaluation,
    unique-kind startup validation, no duplicate potential-energy computation
    in energy output, and exact spatial nearest-site queries for orthorhombic
-   and infinite-cell damage analysis. Triclinic analysis remains exhaustive.
+   and periodic-cell damage analysis. Triclinic searches use conservative
+   fractional-coordinate bounds, with an exhaustive fallback for unusual
+   coordinates or invalid geometry.
 3. Hybrid GPU path: skin-protected CSR neighbors, uploads tied to rebuild
    generations, cached dispatch/type/parameter tables, reusable host/device
    buffers, and sparse topology corrections for common exclusions.
@@ -148,6 +150,25 @@ code's price/performance. Cloud CPU speed and PCIe overhead matter too.
 
 No GPU speedup or cloud cost saving is claimed until the pilot is executed.
 
+## Tilted-cell damage analysis
+
+`RAYON_NUM_THREADS=4 cargo bench --bench radiation -- triclinic --noplot`
+compares complete damage analysis, including index construction, on a synthetic
+tilted lattice with small displacements. On an Intel Core i7-10750H, release
+build, Criterion's 10-sample estimates before and after the indexed search were:
+
+| Atoms | Exhaustive | Indexed |
+|---:|---:|---:|
+| 500 | 1.42 ms | 0.275 ms |
+| 2,000 | 22.03 ms | 1.32 ms |
+| 5,000 | 140.53 ms | 3.44 ms |
+| 10,000 | 565.12 ms | 6.97 ms |
+
+These are measurements of analysis only, not end-to-end cascade speedups.
+Highly skewed geometries can reduce pruning efficiency; unusually large
+fractional coordinates use the exhaustive fallback. The comparison preserves
+the existing fractional minimum-image convention.
+
 ## CPU phases 1–3 measurement protocol
 
 `examples/cpu_baseline.rs` measures finite-cutoff MC initialization and trial
@@ -255,6 +276,27 @@ Actual CLI file-output cost for 1,000 atoms and 1 fs of MD:
 | Every 1 step(s) | 190.32 [187.56–192.97] | 1,474,776 |
 | Every 10 step(s) | 49.06 [48.14–55.78] | 147,500 |
 | Every 100 step(s) | 42.20 [40.86–49.15] | 15,001 |
+
+### Trajectory frame reuse
+
+On an Intel Core i7-10750H with four Rayon threads, five serial release CLI
+runs of the same 1,000-atom, 100-step synthetic argon input were measured
+before and after frame reuse. Both versions wrote every step; wall time
+includes startup and local file writes, without explicit filesystem sync.
+The runs were grouped by version, so these figures are indicative rather than
+an alternating controlled comparison.
+
+| Outputs | Before median [range] ms | After median [range] ms |
+|---|---:|---:|
+| None | 20.12 [20.04–20.53] | 19.58 [19.39–20.40] |
+| Energy | 35.28 [33.83–36.94] | 33.70 [31.70–38.43] |
+| XYZ trajectory | 100.90 [100.47–104.41] | 60.82 [60.00–65.78] |
+| Energy + XYZ trajectory | 112.36 [110.22–117.07] | 71.86 [71.39–77.91] |
+
+Trajectory frame reuse checks particle names, masses and bonds before each
+write, rebuilding the frame when topology changes. Coordinates, velocities,
+cell and step are refreshed on every frame. Output frequency remains an input
+choice; output-heavy workloads still incur the cost of writing their data.
 
 Local validation passed: core/input/simulation suites, thermostat integration
 sampling, root release tests with and without PME, CLI contracts, and numerical

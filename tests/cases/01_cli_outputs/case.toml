@@ -1,0 +1,26 @@
+schema_version = 1
+id = "cli_outputs"
+title = "Validate and run a two-atom system with output cadence"
+difficulty = "easy"
+suites = ["quick", "full"]
+classification = "software"
+features = ["input", "cli", "md", "energy-output", "xyz-output"]
+reference = "CLI contract docs/AGENT_CLI.md; 4 steps at frequency 2 produce frames at steps 2 and 4."
+seed = "No randomized velocities."
+
+[[steps]]
+name = "validate"
+kind = "cli"
+args = ["--validate", "--output-format", "json", "simulation.toml"]
+exit_code = 0
+json_equal = { schema_version = 3, status = "ok", operation = "validate", atoms = 2, steps = 4 }
+absent = ["energy.dat", "trajectory.xyz"]
+
+[[steps]]
+name = "run"
+kind = "cli"
+args = ["--output-format", "json", "simulation.toml"]
+exit_code = 0
+json_equal = { schema_version = 3, status = "ok", operation = "run", atoms = 2, completed_steps = 4 }
+energy_steps = { path = "energy.dat", steps = [2, 4] }
+xyz_frames = { path = "trajectory.xyz", atoms = 2, frames = 2 }

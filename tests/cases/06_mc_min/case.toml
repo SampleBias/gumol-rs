@@ -1,0 +1,27 @@
+schema_version = 1
+id = "mc_minimization"
+title = "Monte Carlo energy cache and minimization"
+difficulty = "medium"
+suites = ["full"]
+classification = "software"
+features = ["monte-carlo", "minimization", "energy-cache"]
+reference = "Full-energy comparisons in gumol-core cache tests and minimization regression tests."
+seed = "Existing tests control their own randomness."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol-core", "--lib", "sys::cache::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "min::"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "mc::"]
+exit_code = 0

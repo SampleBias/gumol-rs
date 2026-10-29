@@ -1,0 +1,21 @@
+schema_version = 1
+id = "scaling_output"
+title = "Tilted-cell scaling and trajectory output"
+difficulty = "hard"
+suites = ["long"]
+classification = "performance"
+features = ["performance", "damage", "trajectory", "output-frequency"]
+reference = "Criterion timings and output smoke; timings are measurements, not performance pass thresholds."
+seed = "Synthetic deterministic lattice; argon smoke uses a fixed seed."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["bench", "--bench", "radiation", "--", "triclinic/10000", "--noplot"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "pdb-output", "--release", "argon_trajectory_output_short_run"]
+exit_code = 0

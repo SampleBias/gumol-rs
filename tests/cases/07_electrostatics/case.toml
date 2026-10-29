@@ -1,0 +1,21 @@
+schema_version = 1
+id = "electrostatics"
+title = "Electrostatic references and convergence"
+difficulty = "medium"
+suites = ["full"]
+classification = "reference"
+features = ["wolf", "ewald", "pme", "electrostatics"]
+reference = "NIST SPCE fixtures and numerical Ewald/PME comparisons; tolerances in the linked tests."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "nist-spce", "--release"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "wolf-neighbor-agreement", "--test", "ewald-neighbor-agreement", "--test", "ewald-triclinic-force-energy", "--test", "pme-ewald-agreement", "--features", "pme", "--release"]
+exit_code = 0

@@ -329,6 +329,7 @@ Open an issue before large architectural changes.
 - [docs/HANDOFF.md](docs/HANDOFF.md) — **technical handoff for the next senior developer**
 - [docs/GUIDE.md](docs/GUIDE.md) — workflows, contributor guide, benchmarks
 - [docs/ROADMAP.md](docs/ROADMAP.md) — post-v0.2.0 work
+- [tests/cases/README.md](tests/cases/README.md) — runnable study cases and coverage map
 - Product requirements: [tasks/PRD.md](tasks/PRD.md)
 
 ---

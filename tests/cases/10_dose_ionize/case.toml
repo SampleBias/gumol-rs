@@ -1,0 +1,15 @@
+schema_version = 1
+id = "dose_reference"
+title = "Reference-checked dose"
+difficulty = "medium"
+suites = ["full"]
+classification = "reference"
+features = ["dose"]
+reference = "Pinned PSTAR table and hand-integrated comparison in CLI tests; this is not external certification."
+seed = "Deterministic inputs."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "agent-cli", "dose_"]
+exit_code = 0
