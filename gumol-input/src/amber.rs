@@ -712,6 +712,32 @@ fn read_dihedrals(flags: &BTreeMap<String, Flag>) -> Result<Vec<DihedralTerm>, E
             "DIHEDRAL_FORCE_CONSTANT, DIHEDRAL_PERIODICITY, and DIHEDRAL_PHASE differ in length",
         ));
     }
+    // AMBER stores these alongside the torsion parameters (NPTRA), and
+    // each dihedral's fifth integer selects the corresponding parameter.
+    let scee = optional_floats(flags, "SCEE_SCALE_FACTOR")?.unwrap_or_default();
+    let scnb = optional_floats(flags, "SCNB_SCALE_FACTOR")?.unwrap_or_default();
+    if scee.is_empty() != scnb.is_empty() {
+        return Err(Error::from(
+            "SCEE_SCALE_FACTOR and SCNB_SCALE_FACTOR must both be present or both be absent",
+        ));
+    }
+    if !scee.is_empty() && scee.len() != constants.len() {
+        return Err(Error::from(format!(
+            "SCEE_SCALE_FACTOR has {} entries for {} dihedral parameters",
+            scee.len(),
+            constants.len()
+        )));
+    }
+    if !scnb.is_empty() && scnb.len() != constants.len() {
+        return Err(Error::from(format!(
+            "SCNB_SCALE_FACTOR has {} entries for {} dihedral parameters",
+            scnb.len(),
+            constants.len()
+        )));
+    }
+    if scee.iter().chain(&scnb).any(|scale| *scale < 0.0) {
+        return Err(Error::from("SCEE_SCALE_FACTOR and SCNB_SCALE_FACTOR must be non-negative"));
+    }
     let mut raw = Vec::new();
     for name in ["DIHEDRALS_INC_HYDROGEN", "DIHEDRALS_WITHOUT_HYDROGEN"] {
         let Some(entries) = optional_integers(flags, name)? else {
@@ -749,40 +775,10 @@ fn read_dihedrals(flags: &BTreeMap<String, Flag>) -> Result<Vec<DihedralTerm>, E
                     n: n as usize,
                     delta: phases[parameter],
                 },
-                scee: 1.2,
-                scnb: 2.0,
+                scee: scee.get(parameter).copied().unwrap_or(1.2),
+                scnb: scnb.get(parameter).copied().unwrap_or(2.0),
             });
         }
-    }
-    let scee = optional_floats(flags, "SCEE_SCALE_FACTOR")?.unwrap_or_default();
-    let scnb = optional_floats(flags, "SCNB_SCALE_FACTOR")?.unwrap_or_default();
-    if scee.is_empty() != scnb.is_empty() {
-        return Err(Error::from(
-            "SCEE_SCALE_FACTOR and SCNB_SCALE_FACTOR must both be present or both be absent",
-        ));
-    }
-    if !scee.is_empty() && scee.len() != raw.len() {
-        return Err(Error::from(format!(
-            "SCEE_SCALE_FACTOR has {} entries for {} dihedrals",
-            scee.len(),
-            raw.len()
-        )));
-    }
-    if !scnb.is_empty() && scnb.len() != raw.len() {
-        return Err(Error::from(format!(
-            "SCNB_SCALE_FACTOR has {} entries for {} dihedrals",
-            scnb.len(),
-            raw.len()
-        )));
-    }
-    for (term, (scee, scnb)) in raw.iter_mut().zip(scee.into_iter().zip(scnb)) {
-        if scee < 0.0 || scnb < 0.0 {
-            return Err(Error::from(
-                "SCEE_SCALE_FACTOR and SCNB_SCALE_FACTOR must be non-negative",
-            ));
-        }
-        term.scee = scee;
-        term.scnb = scnb;
     }
     Ok(raw)
 }
@@ -1197,6 +1193,44 @@ mod tests {
         }
         text.push('\n');
         text
+    }
+
+    #[test]
+    fn dihedral_scales_follow_parameter_indices_not_term_order() {
+        let text = format!(
+            "\
+%FLAG DIHEDRAL_FORCE_CONSTANT
+%FORMAT(5E16.8)
+{k}\
+%FLAG DIHEDRAL_PERIODICITY
+%FORMAT(5E16.8)
+{n}\
+%FLAG DIHEDRAL_PHASE
+%FORMAT(5E16.8)
+{phase}\
+%FLAG SCEE_SCALE_FACTOR
+%FORMAT(5E16.8)
+{scee}\
+%FLAG SCNB_SCALE_FACTOR
+%FORMAT(5E16.8)
+{scnb}\
+%FLAG DIHEDRALS_WITHOUT_HYDROGEN
+%FORMAT(10I8)
+{terms}\
+",
+            k = format_floats(&[1.0, 2.0]),
+            n = format_floats(&[1.0, 2.0]),
+            phase = format_floats(&[0.0, 0.0]),
+            scee = format_floats(&[1.2, 1.5]),
+            scnb = format_floats(&[2.0, 3.0]),
+            // Three instances share two parameters, in nonsequential order.
+            terms = format_integers(&[0, 3, 6, 9, 2, 3, 6, 9, 12, 1, 6, 9, 12, 15, 2]),
+        );
+        let terms = read_dihedrals(&parse_flags(&text).unwrap()).unwrap();
+        assert_eq!(terms.len(), 3);
+        assert_eq!((terms[0].scee, terms[0].scnb), (1.5, 3.0));
+        assert_eq!((terms[1].scee, terms[1].scnb), (1.2, 2.0));
+        assert_eq!((terms[2].scee, terms[2].scnb), (1.5, 3.0));
     }
 
     #[test]

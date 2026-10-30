@@ -1,0 +1,13 @@
+
+running 8 tests
+test md::constraints::tests::tip3p_nve_drift_over_one_nanosecond ... ignored
+test md::constraints::tests::hydrogen_mass_limit_excludes_helium_and_includes_deuterium ... ok
+test md::constraints::tests::asymmetric_water_uses_shake_and_heavy_bonds_stay_free ... ok
+test md::constraints::tests::settle_matches_shake_and_restores_tip3p ... ok
+test md::constraints::tests::unconstrained_motion_is_the_default_and_constraints_hold_the_bond ... ok
+test md::constraints::tests::barostats_keep_constrained_water_geometry ... ok
+test md::constraints::tests::isolated_constrained_water_holds_kinetic_energy ... ok
+test md::constraints::tests::tip3p_nve_drift_stays_inside_the_bound ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 174 filtered out; finished in 1.76s
+

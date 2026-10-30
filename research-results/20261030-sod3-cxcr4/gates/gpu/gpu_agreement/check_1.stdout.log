@@ -1,0 +1,16 @@
+
+running 11 tests
+test dispatcher::tests::different_lj_parameters_use_generalized_kernel ... ok
+test dispatcher::tests::missing_pairs_are_zero_in_the_generalized_table ... ok
+test dispatcher::tests::triclinic_geometry_requires_cpu_while_force_shift_uses_generalized_gpu ... ok
+test profile::tests::arch_string_matches_compute_capability ... ok
+test dispatcher::tests::one_unsupported_pair_rejects_the_whole_gpu_dispatch ... ok
+test profile::tests::from_compute_capability_selects_preset ... ok
+test profile::tests::available_names_includes_aliases ... ok
+test profile::tests::prefer_fp32_does_not_change_kernel_precision ... ok
+test profile::tests::from_name_maps_presets ... ok
+test profile::tests::from_name_unknown_returns_none ... ok
+test tests::test_gpu_availability ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

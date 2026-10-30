@@ -1,0 +1,24 @@
+
+running 7 tests
+test wolf_triclinic_stays_on_cpu ... ok
+test wolf_orthorhombic_matches_cpu ... ok
+test wolf_bond_exclusion_and_scaled_one_four_match_cpu ... ok
+test ewald_real_plus_reciprocal_matches_cpu ... ok
+test pme_real_plus_mesh_matches_cpu ... ok
+test wolf_infinite_cell_matches_cpu ... ok
+test ewald_scaled_fragment_matches_cpu ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+
+running 7 tests
+test unsupported_system_reports_fallback_and_strict_mode_fails ... ok
+test spline_branches_boundaries_and_periodic_images_match_cpu ... ok
+test force_shifted_pair_potentials_match_cpu ... ok
+test equal_sized_systems_and_parameter_changes_invalidate_device_tables ... ok
+test exclusions_and_capping_match_complete_cpu_forces ... ok
+test infinite_cells_do_not_apply_periodic_wrapping ... ok
+test naive_tiled_and_csr_match_direct_cpu ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

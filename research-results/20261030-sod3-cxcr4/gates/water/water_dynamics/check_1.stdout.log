@@ -1,0 +1,14 @@
+
+running 3 tests
+Printing logs to the console as default.
+Charge set to +0.41 for 54 H particles
+Charge set to -0.82 for 27 O particles
+PME grid set to 12x12x14 (order 4, spacing target 2 Å)
+PME grid set to 24x24x28 (order 4, spacing target 1 Å)
+PME grid set to 48x48x50 (order 4, spacing target 0.5 Å)
+test electrostatics::mesh_refinement_converges_to_ewald_forces ... ok
+test electrostatics::pme_force_and_virial_are_energy_derivatives ... ok
+test flexible_water_energy_error_converges_with_timestep ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+

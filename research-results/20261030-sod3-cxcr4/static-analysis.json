@@ -1,0 +1,35 @@
+{
+  "scope": "Deposited single-coordinate static analysis. No trajectory, stress exposure, simulation, or function measured.",
+  "units": "angstrom",
+  "sod3": {
+    "source": "2JLP chain A residues 38-205, copper alternate A",
+    "sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+    "calpha": {
+      "atom_count": 168,
+      "radius_of_gyration_angstrom": 15.036
+    },
+    "metal_site_distances_angstrom": {
+      "Cu-Zn": 6.654,
+      "Cu-His96 ND1": 2.165,
+      "Cu-His98 NE2": 2.029,
+      "Cu-His163 NE2": 2.077,
+      "Zn-His113 ND1": 2.006,
+      "Zn-His121 ND1": 2.144,
+      "Zn-His124 ND1": 1.993,
+      "Zn-Asp127 OD1": 2.057
+    },
+    "cys45_sg_cys190_sg_angstrom": 2.021,
+    "cys107_sg_cys189_sg_angstrom": 2.179
+  },
+  "cxcr4": {
+    "source": "3ODU chain A deposited receptor residues 27-319; T4 lysozyme omitted, L125W retained",
+    "sha256": "398ddce7a1f7dbe35df064f1b38e70686ba74e30c663bc718fad4cfae24f78f1",
+    "calpha": {
+      "atom_count": 293,
+      "radius_of_gyration_angstrom": 21.526
+    },
+    "ser229_c_to_lys230_n_angstrom": 9.872,
+    "cys28_sg_cys274_sg_angstrom": 2.026,
+    "cys109_sg_cys186_sg_angstrom": 2.05
+  }
+}

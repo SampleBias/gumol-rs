@@ -1,0 +1,4 @@
+   Compiling gumol v0.1.0 (/home/s4mpl3bi4s/gumol-rs)
+    Finished `release` profile [optimized] target(s) in 2.56s
+     Running tests/gpu-coulomb-agreement.rs (target/release/deps/gpu_coulomb_agreement-151172e16bdf46b4)
+     Running tests/gpu-lj-agreement.rs (target/release/deps/gpu_lj_agreement-7b697826608f2137)

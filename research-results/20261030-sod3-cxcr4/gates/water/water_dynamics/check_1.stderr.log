@@ -1,0 +1,3 @@
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 0.18s
+     Running tests/numerical-validation.rs (target/release/deps/numerical_validation-d89471844658f99e)

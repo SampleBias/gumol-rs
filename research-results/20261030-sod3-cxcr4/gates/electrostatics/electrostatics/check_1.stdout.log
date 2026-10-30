@@ -1,0 +1,21 @@
+
+running 16 tests
+test cutoff_10::nist1_forces ... ok
+test cutoff_10::nist3_forces ... ok
+test cutoff_9::nist2_forces ... ok
+test cutoff_9::nist3_forces ... ok
+test cutoff_10::nist4_forces ... ok
+test cutoff_10::nist1 ... ok
+test cutoff_9::nist3 ... ok
+test cutoff_10::nist3 ... ok
+test cutoff_9::nist2 ... ok
+test cutoff_9::nist1 ... ok
+test cutoff_10::nist4 ... ok
+test cutoff_9::nist4 ... ok
+test cutoff_10::nist2 ... ok
+test cutoff_10::nist2_forces ... ok
+test cutoff_9::nist1_forces ... ok
+test cutoff_9::nist4_forces ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+

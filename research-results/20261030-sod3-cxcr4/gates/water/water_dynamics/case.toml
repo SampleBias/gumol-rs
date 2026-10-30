@@ -1,0 +1,27 @@
+schema_version = 1
+id = "water_dynamics"
+title = "Water convergence and constrained dynamics"
+difficulty = "medium"
+suites = ["full"]
+classification = "reference"
+features = ["md", "thermostats", "constraints", "energy-convergence"]
+reference = "tests/numerical-validation.rs trajectory-wide convergence gates; constraint library tests."
+seed = "Thermostat tests document seeds where applicable."
+
+[[steps]]
+name = "check_1"
+kind = "cargo"
+args = ["test", "-p", "gumol", "--test", "numerical-validation", "--features", "pme", "--release"]
+exit_code = 0
+
+[[steps]]
+name = "check_2"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "md::constraints::tests"]
+exit_code = 0
+
+[[steps]]
+name = "check_3"
+kind = "cargo"
+args = ["test", "-p", "gumol-sim", "--lib", "md::controls::tests"]
+exit_code = 0

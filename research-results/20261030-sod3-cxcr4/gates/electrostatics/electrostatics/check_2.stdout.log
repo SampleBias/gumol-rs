@@ -1,0 +1,37 @@
+
+running 5 tests
+test nacl_pair ... ok
+test triclinic_cell ... ok
+test small_lattice ... ok
+test with_alpha_and_restrictions ... ok
+test medium_lattice ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test triclinic_real_space_energy_force_geometry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test nacl_pair ... ok
+test small_lattice ... ok
+test water_with_exclusions ... ok
+test with_explicit_alpha ... ok
+test cluster ... ok
+test medium_lattice ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 5 tests
+test nacl_pair ... ok
+test triclinic_cell ... ok
+test small_lattice ... ok
+test with_alpha_and_restrictions ... ok
+test medium_lattice ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

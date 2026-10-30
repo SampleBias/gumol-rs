@@ -1,0 +1,5 @@
+    Finished `release` profile [optimized] target(s) in 0.09s
+     Running tests/ewald-neighbor-agreement.rs (target/release/deps/ewald_neighbor_agreement-2fbe73c1bd3c944f)
+     Running tests/ewald-triclinic-force-energy.rs (target/release/deps/ewald_triclinic_force_energy-713fa29d849bdd65)
+     Running tests/pme-ewald-agreement.rs (target/release/deps/pme_ewald_agreement-d8971f070d0916a0)
+     Running tests/wolf-neighbor-agreement.rs (target/release/deps/wolf_neighbor_agreement-8f0be5076cbe56ea)

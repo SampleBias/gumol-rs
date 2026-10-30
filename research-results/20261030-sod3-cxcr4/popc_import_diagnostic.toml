@@ -1,0 +1,20 @@
+# Import diagnostic only. This is not a membrane validation or study condition.
+# Input files are temporary products of the diagnostic conversion, not protein inputs.
+[input]
+version = 1
+
+[[systems]]
+amber_prmtop = "/tmp/gumol-reference-popc-normalized.prmtop"
+amber_inpcrd = "/tmp/gumol-reference-popc.inpcrd"
+amber_cutoff = "10 A"
+amber_coulomb = "pme"
+velocities = {init = "303 K", seed = 1}
+
+[[simulations]]
+nsteps = 1
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "2 fs"
+integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}
+thermostat = {type = "CSVR", temperature = "303 K", timestep = 500}
