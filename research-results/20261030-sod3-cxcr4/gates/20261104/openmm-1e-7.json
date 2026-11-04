@@ -1,0 +1,23 @@
+{
+  "atoms": 32512,
+  "openmm_ewald_error_tolerance": 1e-07,
+  "dispersion_correction_enabled": false,
+  "gromacs_openmm_energy_kj_mol": -244028.71869154926,
+  "amber_openmm_energy_kj_mol": -244028.7190829282,
+  "amber_openmm_components_kj_mol": {
+    "0:HarmonicBondForce": 9246.655062800864,
+    "1:HarmonicAngleForce": 35084.0774486032,
+    "2:PeriodicTorsionForce": 21010.883225070782,
+    "3:NonbondedForce": -309370.33481940307,
+    "4:CMMotionRemover": 0.0
+  },
+  "amber_openmm_energy_without_dispersion_correction_kj_mol": -244028.7190829282,
+  "energy_difference_kj_mol": -0.0003913789405487478,
+  "force_component_rms_difference_kj_mol_nm": 7.191165713160322e-05,
+  "max_atom_force_difference_kj_mol_nm": 0.0014066048069736135,
+  "note": "One static configuration; the GROMACS source includes rigid water. It does not validate an ensemble or membrane dynamics.",
+  "gumol_energy_kj_mol": -244033.09520438084,
+  "gumol_minus_amber_openmm_energy_kj_mol": -4.376121452631196,
+  "gumol_force_component_rms_difference_kj_mol_nm": 0.4427693668590728,
+  "gumol_max_atom_force_difference_kj_mol_nm": 3.9366779271417283
+}

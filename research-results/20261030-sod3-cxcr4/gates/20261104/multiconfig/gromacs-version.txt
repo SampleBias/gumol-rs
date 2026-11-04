@@ -1,0 +1,28 @@
+         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:
+
+Executable:   /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin.AVX2_256/gmx_d
+Data prefix:  /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env
+Working dir:  /home/s4mpl3bi4s/gumol-rs
+Command line:
+  gmx_d --version
+
+GROMACS version:     2024.5-conda_forge
+Precision:           double
+Memory model:        64 bit
+MPI library:         thread_mpi
+OpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)
+GPU support:         disabled
+SIMD instructions:   AVX2_256
+CPU FFT library:     fftw-3.3.11-sse2-avx
+GPU FFT library:     none
+Multi-GPU FFT:       none
+RDTSCP usage:        disabled
+TNG support:         enabled
+Hwloc support:       disabled
+Tracing support:     disabled
+C compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0
+C compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG
+C++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0
+C++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG
+BLAS library:        Internal
+LAPACK library:      Internal

@@ -28,6 +28,7 @@ zinc_nd1 = [5, 6, 7]
 zinc_od1 = [8]
 
 notes = [
+    "The cited Mera-Adasme et al. parameterization was optimized for reduced SOD1, not SOD3. Transferring it to this SOD3 site requires independent validation.",
     "N-glycan omitted. Asn89 is present in 2JLP as an unmodified asparagine, and the deposited model contains no carbohydrate residues.",
     "Heparin-binding tail omitted as a named truncation. 2JLP chain A contains residues 38-205. The C-terminal heparin-binding region is not in the crystal and is not modeled.",
     "Metal model: Mera-Adasme, Sadeghian, Sundholm, and Ochsenfeld, J. Phys. Chem. B 2014, 118, 13106, DOI 10.1021/jp5078906. Reduced Cu(I)/Zn(II) bonds and angles. Force constants are the published AMBER values. Bond equilibria are the 2JLP distances below, not the paper's fitted distances. No Cu-Zn bond. The crystal Cu-Zn separation for copper alternate A is 6.654 Å and is an analysis distance. Metal-histidine improper torsions are not installed. RESP charges from the paper's supporting information are not included.",

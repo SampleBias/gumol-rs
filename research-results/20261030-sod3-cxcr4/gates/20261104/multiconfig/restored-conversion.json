@@ -1,0 +1,33 @@
+{
+  "scope": "Diagnostic conversion, not validated for production",
+  "restored_source_pairs": 45568,
+  "exception_types": 152,
+  "max_pair_rmin_rounding_difference_angstrom": 5.6123102418759174e-06,
+  "charge_scale_min": 0.833230389129092,
+  "charge_scale_max": 0.8333717181022571,
+  "zero_amplitude_periodicities_normalized": 3456,
+  "exception_max_abs_difference": {
+    "charge_product_e2": 1.1820960876818276e-09,
+    "sigma_nm": 5.000957764289549e-07,
+    "epsilon_kj_mol": 1.2613045607956508e-09
+  },
+  "exception_abs_tolerances": {
+    "charge_product_e2": 1e-06,
+    "sigma_nm": 1e-06,
+    "epsilon_kj_mol": 1e-05
+  },
+  "files": {
+    "popc-pairs-raw.prmtop": {
+      "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/restored-pairs-v2/popc-pairs-raw.prmtop",
+      "sha256": "345278272ef6e8405327f48b2d016cb76711af51101c0721a3202366ac9d2d6a"
+    },
+    "popc-pairs-normalized.prmtop": {
+      "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/restored-pairs-v2/popc-pairs-normalized.prmtop",
+      "sha256": "0c54cf16715d676fdc3967676f7e6ee68f4878ea00c78833e9cfa585c1b65722"
+    },
+    "popc-pairs.inpcrd": {
+      "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/restored-pairs-v2/popc-pairs.inpcrd",
+      "sha256": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524"
+    }
+  }
+}

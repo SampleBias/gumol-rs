@@ -1,0 +1,68 @@
+{
+  "scope": "Short diagnostic trajectory; XYZ output precision limits measured errors",
+  "topology_sha256": "0c54cf16715d676fdc3967676f7e6ee68f4878ea00c78833e9cfa585c1b65722",
+  "trajectory_sha256": "497d2d065b905e0fb85207f48af8e22a756ec11e1e463d58eb5d94f0dabbd09e",
+  "water_molecules": 5120,
+  "frames": [
+    {
+      "frame": 0,
+      "max_oh_error_angstrom": 0.0001243285323904164,
+      "max_hh_error_angstrom": 0.00012183124479481222,
+      "rms_all_distance_error_angstrom": 3.657306858108932e-05
+    },
+    {
+      "frame": 1,
+      "max_oh_error_angstrom": 0.00014037803280075867,
+      "max_hh_error_angstrom": 0.00012740909091379926,
+      "rms_all_distance_error_angstrom": 3.679002653261601e-05
+    },
+    {
+      "frame": 2,
+      "max_oh_error_angstrom": 0.00013029827745081324,
+      "max_hh_error_angstrom": 0.0001175149222936156,
+      "rms_all_distance_error_angstrom": 3.739643040552799e-05
+    },
+    {
+      "frame": 3,
+      "max_oh_error_angstrom": 0.00013203480630519238,
+      "max_hh_error_angstrom": 0.00011694689729324637,
+      "rms_all_distance_error_angstrom": 3.676585323327851e-05
+    },
+    {
+      "frame": 4,
+      "max_oh_error_angstrom": 0.00013860698490186785,
+      "max_hh_error_angstrom": 0.00012611453047584043,
+      "rms_all_distance_error_angstrom": 3.701678636100877e-05
+    },
+    {
+      "frame": 5,
+      "max_oh_error_angstrom": 0.00012743489362487814,
+      "max_hh_error_angstrom": 0.00011908923384029713,
+      "rms_all_distance_error_angstrom": 3.6783747815389084e-05
+    },
+    {
+      "frame": 6,
+      "max_oh_error_angstrom": 0.00012971854006127437,
+      "max_hh_error_angstrom": 0.0001255399801338708,
+      "rms_all_distance_error_angstrom": 3.697836292591942e-05
+    },
+    {
+      "frame": 7,
+      "max_oh_error_angstrom": 0.0001371297510620595,
+      "max_hh_error_angstrom": 0.00012537478115759448,
+      "rms_all_distance_error_angstrom": 3.738838010594388e-05
+    },
+    {
+      "frame": 8,
+      "max_oh_error_angstrom": 0.0001327582403084504,
+      "max_hh_error_angstrom": 0.00012673869369117519,
+      "rms_all_distance_error_angstrom": 3.71143445208488e-05
+    },
+    {
+      "frame": 9,
+      "max_oh_error_angstrom": 0.0001335886722045876,
+      "max_hh_error_angstrom": 0.00012007763705601526,
+      "rms_all_distance_error_angstrom": 3.68269945863334e-05
+    }
+  ]
+}

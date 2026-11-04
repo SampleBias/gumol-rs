@@ -50,6 +50,8 @@ pub struct AmberOptions {
     pub coulomb: AmberCoulomb,
     /// Relative accuracy passed to [`Ewald::with_accuracy`].
     pub ewald_accuracy: f64,
+    /// Target PME grid spacing in Å. Ignored for classical Ewald.
+    pub pme_spacing: f64,
 }
 
 impl Default for AmberOptions {
@@ -58,6 +60,7 @@ impl Default for AmberOptions {
             cutoff: None,
             coulomb: AmberCoulomb::Ewald,
             ewald_accuracy: 1.0e-5,
+            pme_spacing: 1.0,
         }
     }
 }
@@ -105,6 +108,9 @@ struct DihedralTerm {
 pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<System, Error> {
     if options.ewald_accuracy <= 0.0 {
         return Err(Error::from("Amber Ewald accuracy must be positive"));
+    }
+    if !options.pme_spacing.is_finite() || options.pme_spacing <= 0.0 {
+        return Err(Error::from("Amber PME spacing must be finite and positive"));
     }
     let flags = parse_flags(prmtop)?;
     let natom = flag_floats(&flags, "CHARGE")?.len();
@@ -506,7 +512,7 @@ fn add_coulomb(
         #[cfg(feature = "pme")]
         AmberCoulomb::Pme => {
             let ewald = Ewald::with_accuracy(cutoff, options.ewald_accuracy, system);
-            let mut pme = gumol_core::Pme::new(cutoff, 1.0, 4, Some(ewald.alpha));
+            let mut pme = gumol_core::Pme::new(cutoff, options.pme_spacing, 4, Some(ewald.alpha));
             pme.set_restriction(PairRestriction::Exclude13);
             pme.set_coulomb_pair_scales(scales);
             system.set_coulomb_potential(Box::new(gumol_core::SharedPme::new(pme)));
@@ -1657,6 +1663,35 @@ charges
             "{amber_energy} vs {reference_energy}"
         );
         assert!(amber.atom_labels().is_empty());
+
+        #[cfg(feature = "pme")]
+        for spacing in [0.7, 2.2] {
+            options.coulomb = AmberCoulomb::Pme;
+            options.pme_spacing = spacing;
+            let imported = read_amber(&prmtop, inpcrd, &options).expect("Amber PME");
+            let alpha = Ewald::with_accuracy(8.0, options.ewald_accuracy, &reference).alpha;
+            let mut pme = gumol_core::Pme::new(8.0, spacing, 4, Some(alpha));
+            pme.set_restriction(PairRestriction::Exclude13);
+            let mut scales = HashMap::new();
+            let _ = scales.insert((0, 3), 1.0 / 1.2);
+            pme.set_coulomb_pair_scales(scales);
+            reference.set_coulomb_potential(Box::new(gumol_core::SharedPme::new(pme)));
+            let actual = EnergyEvaluator::new(&imported).coulomb();
+            let expected = EnergyEvaluator::new(&reference).coulomb();
+            assert!((actual - expected).abs() <= 1e-12 * expected.abs().max(1.0));
+        }
+    }
+
+    #[test]
+    fn amber_rejects_invalid_pme_spacing() {
+        for spacing in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            let options = AmberOptions {
+                pme_spacing: spacing,
+                ..AmberOptions::default()
+            };
+            let error = read_amber("", "", &options).err().expect("invalid spacing");
+            assert!(error.to_string().contains("spacing"));
+        }
     }
 
     #[test]

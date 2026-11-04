@@ -1,0 +1,44 @@
+{
+  "scope": "Incomplete truncated scaffolds; no parameterization or simulation",
+  "records": [
+    {
+      "output": "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/derived/sod3-C195S-scaffold.pdb",
+      "sha256": "6de4781e4340dbc2ee1903312d8b08507ed9b173af416a5487ada24ab8297db0",
+      "mature_numbering_substitutions": [
+        "CYS-195-SER"
+      ],
+      "common_reference_reversion_mature": "THR-40-ALA",
+      "missing_heavy_atoms_built": 1,
+      "sequence_check": {
+        "observed_residues": 168,
+        "chains": [
+          "A"
+        ],
+        "hetero_elements": [
+          "CU",
+          "ZN"
+        ]
+      }
+    },
+    {
+      "output": "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/derived/sod3-N180A-R186A-control-scaffold.pdb",
+      "sha256": "704da0fe29ff975fc874399e32143cac71b52daa99828f85875a87587ea78150",
+      "mature_numbering_substitutions": [
+        "ASN-180-ALA",
+        "ARG-186-ALA"
+      ],
+      "common_reference_reversion_mature": "THR-40-ALA",
+      "missing_heavy_atoms_built": 0,
+      "sequence_check": {
+        "observed_residues": 168,
+        "chains": [
+          "A"
+        ],
+        "hetero_elements": [
+          "CU",
+          "ZN"
+        ]
+      }
+    }
+  ]
+}

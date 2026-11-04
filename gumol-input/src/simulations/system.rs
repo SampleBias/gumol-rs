@@ -221,6 +221,8 @@ impl Input {
             return Err(Error::from("'amber_ewald_accuracy' must be positive"));
         }
 
+        let pme_spacing = read_amber_pme_spacing(config)?;
+
         crate::read_amber(
             &prmtop,
             &inpcrd,
@@ -228,6 +230,7 @@ impl Input {
                 cutoff,
                 coulomb,
                 ewald_accuracy,
+                pme_spacing,
             },
         )
     }
@@ -279,6 +282,45 @@ impl Input {
             warn!("No potentials found in input file");
         }
         Ok(())
+    }
+}
+
+fn read_amber_pme_spacing(config: &Table) -> Result<f64, Error> {
+    let spacing = match config.get("amber_pme_spacing") {
+        Some(value) => units::from_str(value.as_str().ok_or(Error::from(
+            "'amber_pme_spacing' must be a string with distance units in system",
+        ))?)?,
+        None => 1.0,
+    };
+    if !spacing.is_finite() || spacing <= 0.0 {
+        return Err(Error::from("'amber_pme_spacing' must be finite and positive"));
+    }
+    Ok(spacing)
+}
+
+#[cfg(test)]
+mod amber_pme_spacing_tests {
+    use super::read_amber_pme_spacing;
+    use toml::value::Table;
+
+    #[test]
+    fn reads_defaults_and_distance_units_and_rejects_invalid_values() {
+        for (text, expected) in [
+            ("", 1.0),
+            ("amber_pme_spacing = '0.5 A'", 0.5),
+            ("amber_pme_spacing = '0.05 nm'", 0.5),
+        ] {
+            let table: Table = toml::from_str(text).unwrap();
+            assert!((read_amber_pme_spacing(&table).unwrap() - expected).abs() < 1e-12);
+        }
+        for text in [
+            "amber_pme_spacing = '-0.5 A'",
+            "amber_pme_spacing = '0 A'",
+            "amber_pme_spacing = 0.5",
+        ] {
+            let table: Table = toml::from_str(text).unwrap();
+            assert!(read_amber_pme_spacing(&table).is_err());
+        }
     }
 }
 

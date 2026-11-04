@@ -197,6 +197,7 @@ mod tests {
         assert!(notes.contains("38-205"));
         assert!(notes.contains("6.654"));
         assert!(notes.contains("10.1021/jp5078906"));
+        assert!(notes.contains("SOD1"));
 
         let terms = &sites[0].site;
         close(amber_k(terms, 2), 104.7);

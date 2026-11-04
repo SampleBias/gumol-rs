@@ -1,0 +1,34 @@
+{
+  "scope": "One static configuration; water harmonic terms removed for comparison only",
+  "coordinate_sha256": "b0ae2b2b88bc66292e27a92703c89473310c0f4a5f73afbbc971dd2920dc7133",
+  "gromacs_components_kj_mol": {
+    "bond": 8718.294985,
+    "angle": 35875.759374,
+    "proper_dihedral": 21519.644666,
+    "improper_dihedral": -257.018977,
+    "lj_short_range": 8593.384615,
+    "coulomb_short_range": -407989.439089,
+    "coulomb_reciprocal": 23370.020992,
+    "potential": -310169.353434
+  },
+  "water_harmonic_bonds": 10240,
+  "water_harmonic_angles": 5120,
+  "water_harmonic_energy_kj_mol": 6.667728871808433e-08,
+  "water_harmonic_force_component_rms_kj_mol_nm": 0.0010567211203422792,
+  "comparisons": {
+    "openmm": {
+      "energy_difference_after_subtracting_water_bonded_kj_mol": -0.44541200099047273,
+      "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.003066415115499724,
+      "water_force_component_rms_kj_mol_nm": 0.003949463045854519,
+      "non_water_force_component_rms_kj_mol_nm": 0.0019633698181061093,
+      "max_atom_force_difference_kj_mol_nm": 0.04895750822805919
+    },
+    "gumol": {
+      "energy_difference_after_subtracting_water_bonded_kj_mol": -0.357451849791687,
+      "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.002857945691591059,
+      "water_force_component_rms_kj_mol_nm": 0.003467382513348333,
+      "non_water_force_component_rms_kj_mol_nm": 0.0021715697415100876,
+      "max_atom_force_difference_kj_mol_nm": 0.04024817032978801
+    }
+  }
+}

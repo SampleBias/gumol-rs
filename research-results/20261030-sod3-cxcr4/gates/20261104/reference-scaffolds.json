@@ -1,0 +1,39 @@
+{
+  "scope": "Incomplete scaffolds, not simulation inputs",
+  "records": [
+    {
+      "source": "2jlp.pdb",
+      "mutation": "THR-40-ALA",
+      "missing_residues_reported_from_filtered_pdb": {},
+      "missing_heavy_atoms_built": 0,
+      "output": "source/derived/sod3-reference-scaffold.pdb",
+      "sha256": "3f43fa0651589145d7168d8c0deae36b28b2b0dce2ade5dc63a276ecaa46d55e",
+      "sequence_check": {
+        "observed_residues": 168,
+        "chains": [
+          "A"
+        ],
+        "hetero_elements": [
+          "CU",
+          "ZN"
+        ]
+      }
+    },
+    {
+      "source": "3odu.pdb",
+      "mutation": "TRP-125-LEU",
+      "missing_residues_reported_from_filtered_pdb": {},
+      "missing_heavy_atoms_built": 3,
+      "output": "source/derived/cxcr4-reference-scaffold.pdb",
+      "sha256": "baa552d99fee6060adea8e117fe80f866933fb63851aa1c4dd4de52548127763",
+      "sequence_check": {
+        "observed_residues": 293,
+        "chains": [
+          "A",
+          "B"
+        ],
+        "hetero_elements": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "scope": "Short correlated diagnostic configurations, not production",
+  "generator": "OpenMM CPU LangevinMiddle",
+  "threads": 4,
+  "temperature_K": 303,
+  "friction_per_ps": 1,
+  "timestep_fs": 2,
+  "integrator_seed": 20261104,
+  "velocity_seed": 20261105,
+  "constraint_tolerance": 1e-06,
+  "constraints": 25856,
+  "water_hh_constraints_restored_from_gromacs": 5120,
+  "pme_error_tolerance": 1e-06,
+  "dispersion_correction": false,
+  "frames": [
+    {
+      "step": 100,
+      "time_fs": 200,
+      "file": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/multiconfig-rigid/frame-100.inpcrd",
+      "sha256": "25af77eb55346f0a4ffccf6c403b71a0baa5856c2e8d0769c96a0a5a28ed7da6",
+      "potential_energy_kj_mol": -244541.00521957345
+    },
+    {
+      "step": 200,
+      "time_fs": 400,
+      "file": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/multiconfig-rigid/frame-200.inpcrd",
+      "sha256": "b537d4c7dbb399ca8caeedbd2939995f6e835595debe12f1b80567ace64e361a",
+      "potential_energy_kj_mol": -243719.69957305043
+    }
+  ]
+}

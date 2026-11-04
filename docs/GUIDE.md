@@ -26,6 +26,26 @@ cargo build --release --features gpu
 
 Commands below use `./target/release/gumol` unless the binary is on your `PATH`.
 
+### Amber PME mesh spacing
+
+Amber topologies can set the PME grid target spacing explicitly. Build with
+`cargo build --release --features pme` and add these fields to a `[[systems]]`
+table containing `amber_prmtop` and `amber_inpcrd`:
+
+```toml
+amber_cutoff = "10 A"
+amber_coulomb = "pme"
+amber_ewald_accuracy = 1e-7
+amber_pme_spacing = "0.5 A"
+```
+
+The default spacing is 1 Å and the interpolation order is 4. The requested
+spacing is a target: grid dimensions are rounded to FFT-friendly sizes. The
+accuracy value controls the Ewald splitting estimate; it is not a guarantee of
+the PME mesh error. Check convergence of both settings for the system being
+studied. In the Rust API the corresponding `AmberOptions` field is
+`pme_spacing`, in Å; struct literals must include it or use `..Default::default()`.
+
 ### Tier 1 — Small molecule MD with force capping
 
 **Goal:** Short MD on flexible water with Wolf electrostatics and TOML force capping.

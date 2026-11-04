@@ -1,0 +1,85 @@
+{
+  "reference": "openmm-1e-7.txt",
+  "reference_energy_kj_mol": -244028.7190829282,
+  "atoms": 32512,
+  "comparisons": {
+    "gumol-snapshot.txt": {
+      "energy_kj_mol": -244033.09520438084,
+      "energy_difference_kj_mol": -4.376121452631196,
+      "force_component_rms_difference_kj_mol_nm": 0.4427693668590754,
+      "max_atom_force_difference_kj_mol_nm": 3.936677927141537
+    },
+    "gumol-ewald.txt": {
+      "energy_kj_mol": -244046.380065939,
+      "energy_difference_kj_mol": -17.660983010806376,
+      "force_component_rms_difference_kj_mol_nm": 0.46976615337329547,
+      "max_atom_force_difference_kj_mol_nm": 4.147783487027976
+    },
+    "gumol-pme-tight.txt": {
+      "energy_kj_mol": -244036.27700583742,
+      "energy_difference_kj_mol": -7.557922909210902,
+      "force_component_rms_difference_kj_mol_nm": 0.12254801470596656,
+      "max_atom_force_difference_kj_mol_nm": 1.091360832216266
+    },
+    "gumol-pme-spacing-0.75.txt": {
+      "energy_kj_mol": -244030.92669058268,
+      "energy_difference_kj_mol": -2.2076076544763055,
+      "force_component_rms_difference_kj_mol_nm": 0.03437172020400952,
+      "max_atom_force_difference_kj_mol_nm": 0.4448933953771234
+    },
+    "gumol-pme-spacing-0.5.txt": {
+      "energy_kj_mol": -244028.9825229322,
+      "energy_difference_kj_mol": -0.2634400039969478,
+      "force_component_rms_difference_kj_mol_nm": 0.009831842537257435,
+      "max_atom_force_difference_kj_mol_nm": 0.10785766408673882
+    },
+    "gumol-pme-1e-9-spacing-0.5.txt": {
+      "energy_kj_mol": -244030.82504119296,
+      "energy_difference_kj_mol": -2.1059582647576462,
+      "force_component_rms_difference_kj_mol_nm": 0.020397198908452045,
+      "max_atom_force_difference_kj_mol_nm": 0.22771247539660927
+    },
+    "gumol-pme-1e-9-spacing-0.35.txt": {
+      "energy_kj_mol": -244029.0175386589,
+      "energy_difference_kj_mol": -0.298455730691785,
+      "force_component_rms_difference_kj_mol_nm": 0.006073077552452511,
+      "max_atom_force_difference_kj_mol_nm": 0.07534998317657193
+    },
+    "gumol-pme-1e-9-spacing-0.25.txt": {
+      "energy_kj_mol": -244028.6608160063,
+      "energy_difference_kj_mol": 0.058266921900212765,
+      "force_component_rms_difference_kj_mol_nm": 0.0031126185487266246,
+      "max_atom_force_difference_kj_mol_nm": 0.05718132687400468
+    },
+    "gumol-ewald-tight.txt": {
+      "energy_kj_mol": -244033.30623543033,
+      "energy_difference_kj_mol": -4.587152502121171,
+      "force_component_rms_difference_kj_mol_nm": 0.02612002269651564,
+      "max_atom_force_difference_kj_mol_nm": 0.42425173216792506
+    },
+    "gumol-ewald-1e-9.txt": {
+      "energy_kj_mol": -244029.42920349914,
+      "energy_difference_kj_mol": -0.7101205709332135,
+      "force_component_rms_difference_kj_mol_nm": 0.004359522770240735,
+      "max_atom_force_difference_kj_mol_nm": 0.07027567564944918
+    },
+    "gumol-ewald-1e-11.txt": {
+      "energy_kj_mol": -244028.58144142898,
+      "energy_difference_kj_mol": 0.1376414992264472,
+      "force_component_rms_difference_kj_mol_nm": 0.0023905827313065397,
+      "max_atom_force_difference_kj_mol_nm": 0.056271072200120176
+    },
+    "openmm-1e-6.txt": {
+      "energy_kj_mol": -244028.68668523518,
+      "energy_difference_kj_mol": 0.032397693023085594,
+      "force_component_rms_difference_kj_mol_nm": 0.0009207595516564896,
+      "max_atom_force_difference_kj_mol_nm": 0.011050842853497713
+    },
+    "openmm-1e-8.txt": {
+      "energy_kj_mol": -244028.79325121705,
+      "energy_difference_kj_mol": -0.07416828884743154,
+      "force_component_rms_difference_kj_mol_nm": 0.0008546975565722588,
+      "max_atom_force_difference_kj_mol_nm": 0.010983784698627388
+    }
+  }
+}

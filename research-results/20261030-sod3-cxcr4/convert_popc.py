@@ -6,6 +6,7 @@ for production without independent force, constraint, and ensemble checks.
 """
 
 import argparse
+import re
 from pathlib import Path
 
 import parmed
@@ -17,6 +18,9 @@ def main():
     parser.add_argument("coordinates")
     parser.add_argument("output_dir", type=Path)
     args = parser.parse_args()
+    topology_text = Path(args.topology).read_text(encoding="utf8")
+    if re.search(r"^\s*\[\s*pairs_nb\s*\]", topology_text, re.IGNORECASE | re.MULTILINE):
+        raise ValueError("topology has [ pairs_nb ] terms that this converter does not preserve; use convert_popc_pairs.py")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     structure = parmed.load_file(args.topology, xyz=args.coordinates)
     raw = args.output_dir / "popc-raw.prmtop"

@@ -6,6 +6,10 @@ oxidative exposure, membrane-property validation or efficacy test was run.
 The approved comparison is recorded in `../../examples/study_manifest.toml`;
 the manifest itself does not run a study.
 
+For the proposed expanded candidate-ranking study, see
+`CANDIDATE_STUDY.md`. It records the candidate panel, a numbering and
+reference-sequence correction, and additional readiness gates.
+
 ## Source and construct audit
 
 - Manuscript: `~/Downloads/Scimed_Gumol.pdf`.
@@ -58,6 +62,13 @@ torsion parameter index. The correction and regression test are in
 
 ## POPC conversion and one-step smoke diagnostic
 
+**Correction:** A follow-up found that both the original OpenMM GROMACS
+reader and the earlier ParmEd conversion omitted 45,568 explicit
+`[ pairs_nb ]` interactions. Their previous apparent agreement compared two
+systems sharing that omission and does not establish agreement with the source
+force field. The earlier 10-step smoke also used the incomplete conversion.
+See `gates/20261104/multiconfig/README.md` for the restored-pair diagnostic.
+
 The original input is the [Zenodo Lipid21 bilayer dataset, DOI
 10.5281/zenodo.14776136](https://zenodo.org/records/14776136), files
 `POPC.top` and `POPC.gro`. Their published MD5 values match the downloaded
@@ -109,10 +120,10 @@ equilibration, area per lipid, bilayer thickness or peptide stability.
 4. Run short independently seeded equilibration/pilot trajectories and measure
    actual hardware throughput, storage and stability before the 400 ns screen.
 
-The conversion files and Python environment used here are under `/tmp` and may
-be deleted by the system. Recreate them with `convert_popc.py`, the retained
-source files, and the versions above; the diagnostic TOML records the exact
-temporary paths used for the run and must be updated for regenerated files.
+The original conversion and Python environment were under `/tmp` and may have
+been deleted. That conversion omitted explicit source pairs and must not be
+used for production. Use `convert_popc_pairs.py` and the follow-up record for
+the corrected diagnostic; any TOML must be updated for regenerated paths.
 
 ## Static Gumol Viz views
 

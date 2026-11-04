@@ -1,0 +1,123 @@
+{
+  "scope": "OpenMM topology representation only; no dynamics or Gumol force check",
+  "atoms": 32512,
+  "max_coordinate_difference_nm": 1.7763568394002505e-15,
+  "max_mass_difference_dalton": 0.0,
+  "particle_max_abs_difference": {
+    "charge_e": 2.2170637548057925e-09,
+    "sigma_nm": 0.08908987181403394,
+    "epsilon_kj_mol": 3.34199712348493e-09
+  },
+  "particle_max_sigma_difference_when_epsilon_exceeds_1e-6_kj_mol": 1.189557341518821e-10,
+  "exception_counts": {
+    "gromacs": 110720,
+    "amber": 110720,
+    "only_gromacs": 0,
+    "only_amber": 0,
+    "gromacs_charge_product_over_1e-10_e2": 0,
+    "gromacs_epsilon_over_1e-6_kj_mol": 0
+  },
+  "exception_max_abs_difference": {
+    "charge_product_e2": 3.767858140668879e-11,
+    "epsilon_kj_mol": 7.112799995208337e-11,
+    "sigma_nm_for_nonzero_lj": 0.7784335000250464,
+    "sigma_nm_when_epsilon_exceeds_1e-6_kj_mol": 0.0,
+    "sigma_difference_over_1e-6_nm_count": 110720,
+    "max_epsilon_for_changed_sigma_kj_mol": 7.112799995208337e-11
+  },
+  "constraints": {
+    "gromacs": 25856,
+    "amber": 20736,
+    "only_gromacs": 5120,
+    "only_amber": 0,
+    "max_common_distance_difference_nm": 1.3877787807814457e-17
+  },
+  "constraint_settings": "OpenMM HBonds and rigidWater=True",
+  "water_geometry": {
+    "waters": 5120,
+    "max_oh_target_difference_nm": 1.3877787807814457e-17,
+    "max_hh_target_difference_nm": 2.4516086383208346e-10,
+    "method": "Amber equilibrium bonds and angle versus GROMACS constraints"
+  },
+  "constraints_only_in_gromacs_classified": [
+    {
+      "elements": [
+        "H",
+        "H"
+      ],
+      "same_residue": true,
+      "count": 5120
+    }
+  ],
+  "constraints_only_in_gromacs_samples": [
+    {
+      "indices": [
+        17153,
+        17154
+      ],
+      "gromacs_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "gromacs_atoms": [
+        "H1",
+        "H2"
+      ],
+      "amber_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "amber_atoms": [
+        "H1",
+        "H2"
+      ],
+      "target_nm": 0.15139006545273223
+    },
+    {
+      "indices": [
+        17156,
+        17157
+      ],
+      "gromacs_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "gromacs_atoms": [
+        "H1",
+        "H2"
+      ],
+      "amber_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "amber_atoms": [
+        "H1",
+        "H2"
+      ],
+      "target_nm": 0.15139006545273223
+    },
+    {
+      "indices": [
+        17159,
+        17160
+      ],
+      "gromacs_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "gromacs_atoms": [
+        "H1",
+        "H2"
+      ],
+      "amber_residues": [
+        "HOH",
+        "HOH"
+      ],
+      "amber_atoms": [
+        "H1",
+        "H2"
+      ],
+      "target_nm": 0.15139006545273223
+    }
+  ]
+}
