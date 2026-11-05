@@ -1,0 +1,34 @@
+; Five atom chain with one harmonic angle and one periodic torsion.
+[ defaults ]
+1 2 yes 1.0 1.0
+
+[ atomtypes ]
+CX 12.0 0.0 A 0.1 0.0
+
+[ moleculetype ]
+CHAIN 1
+
+[ atoms ]
+1 CX 1 CHN C1 1 0.0 12.0
+2 CX 1 CHN C2 1 0.0 12.0
+3 CX 1 CHN C3 1 0.0 12.0
+4 CX 1 CHN C4 1 0.0 12.0
+5 CX 1 CHN C5 1 0.0 12.0
+
+[ bonds ]
+1 2 1 0.15 0.0
+2 3 1 0.15 0.0
+3 4 1 0.15 0.0
+4 5 1 0.15 0.0
+
+[ angles ]
+1 2 3 1 63.02535746439056 100.0
+
+[ dihedrals ]
+1 2 3 4 1 11.459155902616466 7.0 2
+
+[ system ]
+Angular stress diagnostic
+
+[ molecules ]
+CHAIN 1

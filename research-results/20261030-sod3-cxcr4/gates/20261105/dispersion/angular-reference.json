@@ -1,0 +1,29 @@
+{
+  "scope": "Static unconstrained angle and torsion reference, not production validation",
+  "gromacs_version": "2024.5 double precision",
+  "input_sha256": {
+    "angular.top": "d8e8dda4c1c0679b454e8aa7ef4ee8220f5a9b10e331856dd272308bc7bc863f",
+    "angular.gro": "aebcaa90d77c7ac54a4955bdf3c8327ffccc708fdf5f8b1c796f9715f735f760",
+    "angular.mdp": "c1477dca01cadeabf4a75b379da5ffe7c04e11fdfbf1384adb5bfac4ce9c434d"
+  },
+  "angle_energy_kj_mol": 30.331115944676,
+  "proper_torsion_energy_kj_mol": 13.780132026817,
+  "total_potential_energy_kj_mol": 44.111247971493,
+  "pressure_tensor_bar": [
+    [
+      -36.322714316976,
+      -27.242732565538,
+      -5.692010823661
+    ],
+    [
+      -27.242732565538,
+      34.11332972654,
+      7.667056841955
+    ],
+    [
+      -5.692010823661,
+      7.667056841955,
+      2.209386373298
+    ]
+  ]
+}

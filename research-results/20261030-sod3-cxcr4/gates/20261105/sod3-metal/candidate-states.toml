@@ -1,0 +1,35 @@
+# Hypotheses for review only. This is not an AmberTools, QM or Gumol input.
+# Geometric alternates are starting coordinates, not proven redox assignments.
+
+[study]
+protein = "human SOD3; UniProt P08294; mature 2JLP numbering"
+status = "unparameterized"
+intended_primary = "oxidized-bridged"
+intended_sensitivity = "reduced-unbridged"
+cluster_charge = "unresolved; determine after specifying caps, waters and protonation"
+spin_multiplicity = "unresolved; determine for each complete quantum cluster"
+
+[[state]]
+name = "oxidized-bridged"
+purpose = "proposed primary resting-state hypothesis"
+formal_metal_states = ["Cu(II)", "Zn(II)"]
+starting_coordinates = "2JLP chain A copper alternate B; hypothesis, not a redox assignment"
+proposed_copper_donors = ["H96 ND1", "H98 NE2", "H113 NE2", "H163 NE2"]
+proposed_zinc_donors = ["H113 ND1", "H121 ND1", "H124 ND1", "D127 OD1"]
+his113 = "dual-coordinating bridge requires an explicitly modeled nonstandard protonation/charge state"
+water_A2128 = "2.392 A from Cu-B; occupancy correlation and coordination not resolved"
+water_treatment = "compare explicitly included and omitted hypotheses before selecting a model"
+
+[[state]]
+name = "reduced-unbridged"
+purpose = "proposed state-sensitivity hypothesis"
+formal_metal_states = ["Cu(I)", "Zn(II)"]
+starting_coordinates = "2JLP chain A copper alternate A; hypothesis, not a redox assignment"
+proposed_copper_donors = ["H96 ND1", "H98 NE2", "H163 NE2"]
+proposed_zinc_donors = ["H113 ND1", "H121 ND1", "H124 ND1", "D127 OD1"]
+his113 = "protonated unbridged hypothesis; verify tautomer, geometry and charge"
+water_A2128 = "3.462 A from Cu-A; solvent and coordination treatment unresolved"
+
+[gates]
+required = ["explicit caps and hydrogens", "water-state decision", "cluster charge and spin", "QM geometry and Hessian", "charge fit", "consistent force-field topology", "independent validation", "complete protein and assembly"]
+do_not_infer = ["crystal alternate equals a particular redox state", "classical fixed-state MD computes catalytic activity", "SOD1 parameters are validated for SOD3"]

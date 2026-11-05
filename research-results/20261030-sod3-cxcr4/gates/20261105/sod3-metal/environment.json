@@ -1,0 +1,25 @@
+{
+  "scope": "Temporary AmberTools installation; does not validate a metal model",
+  "prefix": "/tmp/gumol-sod3-ambertools",
+  "ambertools": {
+    "version": "26.0",
+    "build": "cuda_None_nompi_py312hd652fd9_100",
+    "channel": "conda-forge",
+    "package_url": "https://conda.anaconda.org/conda-forge/linux-64/ambertools-26.0-cuda_None_nompi_py312hd652fd9_100.conda"
+  },
+  "mcpb_py_sha256": "2aaccab0b6cc2b2d2a218efb4ddc56a7ab7539a1ac6c8e217d5c032189c501d0",
+  "mcpb_py_help_exit_code": 0,
+  "parser_supported_software": [
+    "g03",
+    "g09",
+    "g16",
+    "gau",
+    "gms"
+  ],
+  "qm_utilities_present": [
+    "sqm",
+    "quick"
+  ],
+  "qm_output_compatibility": "not validated",
+  "environment_is_temporary": true
+}

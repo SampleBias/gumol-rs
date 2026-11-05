@@ -1,0 +1,171 @@
+{
+  "scope": "Initial constrained dimer with harmonic nonconstraint force; continuous diagnostic only",
+  "time_ps": 0,
+  "input": {
+    "positions_nm": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.1,
+        1.0,
+        1.0
+      ],
+      [
+        0.85,
+        1.0,
+        1.0
+      ]
+    ],
+    "velocities_nm_ps": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "masses_u": [
+      12,
+      1,
+      12
+    ],
+    "nonconstraint_forces_kj_mol_nm": [
+      [
+        24.999999999999993,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -24.999999999999993,
+        -0.0,
+        -0.0
+      ]
+    ],
+    "box_nm": [
+      3,
+      3,
+      3
+    ],
+    "constraints": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "bond": {
+    "force_constant_kj_mol_nm2": 500,
+    "equilibrium_distance_nm": 0.2
+  },
+  "prototype": {
+    "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+    "constraints": 1,
+    "matrix_condition_number": 1.0,
+    "max_linear_residual": 2.7755575615628914e-17,
+    "max_radial_velocity_nm2_ps": 0.0,
+    "constraint_virial_kj_mol": [
+      [
+        0.19230769230769243,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "kinetic_plus_constraint_pressure_tensor_bar": [
+      [
+        0.11827201333147065,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "note": "Add nonconstraint virial separately when physical forces are present."
+  },
+  "nonconstraint_bond_virial_kj_mol": [
+    [
+      3.7499999999999996,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "prototype_total_pressure_tensor_bar": [
+    [
+      2.4245762732951466,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "gromacs_pressure_tensor_bar": [
+    [
+      2.424576026034,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "max_tensor_difference_bar": 2.472611466686203e-07
+}

@@ -1,0 +1,311 @@
+{
+  "scope": "Continuous constraint solver vs GROMACS at initial time; isolated rotating three-site molecule, not production",
+  "source_topology_sha256": "bce68520638459020ea90f477306993156b5966bf17ffc7200ad4a9f087c5ad8",
+  "source_coordinates_sha256": "69a02787cdbe4f6ea8f5627394517f55295368fd7730786bedda2c69d05c0b58",
+  "gromacs": "2024.5 double precision md-vv LINCS",
+  "timestep_results": [
+    {
+      "dt_fs": 0.01,
+      "comparison_time_ps": 0,
+      "max_pressure_tensor_difference_bar": 5.266616267957103e-07,
+      "prototype": {
+        "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+        "constraints": 3,
+        "matrix_condition_number": 15.278460555052051,
+        "max_linear_residual": 0.0,
+        "max_radial_velocity_nm2_ps": 1.0422218643668657e-14,
+        "constraint_virial_kj_mol": [
+          [
+            -0.1536292779870442,
+            0.06274266326306328,
+            0.0
+          ],
+          [
+            0.06274266326306328,
+            -0.10144246094383226,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "kinetic_plus_constraint_pressure_tensor_bar": [
+          [
+            -0.04619243208020853,
+            0.0540513467976268,
+            -0.032223296231021985
+          ],
+          [
+            0.0540513467976268,
+            -0.0060868956895011525,
+            -0.050073179595746385
+          ],
+          [
+            -0.03222329623102198,
+            -0.050073179595746385,
+            0.052279327769709664
+          ]
+        ],
+        "note": "Add nonconstraint virial separately when physical forces are present."
+      },
+      "gromacs_pressure_tensor_bar": [
+        [
+          -0.046192814868,
+          0.054050820136,
+          -0.03222329622
+        ],
+        [
+          0.054050820136,
+          -0.006086425389,
+          -0.050073179578
+        ],
+        [
+          -0.03222329622,
+          -0.050073179578,
+          0.052279327752
+        ]
+      ],
+      "gromacs_pressure_bar": 2.9165e-08,
+      "final_step": {
+        "time_ps": 1e-05,
+        "max_radial_velocity_nm2_ps": 2.1143212339559144e-09,
+        "gromacs_pressure_tensor_bar": [
+          [
+            -0.046107617394,
+            0.053996646562,
+            -0.032217758991
+          ],
+          [
+            0.053996646562,
+            -0.006017105535,
+            -0.050076652632
+          ],
+          [
+            -0.032217758991,
+            -0.050076652632,
+            0.052279327574
+          ]
+        ],
+        "prototype": {
+          "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+          "constraints": 3,
+          "matrix_condition_number": 15.278460555051508,
+          "max_linear_residual": 2.7755575615628914e-17,
+          "max_radial_velocity_nm2_ps": 2.1143212339559144e-09,
+          "constraint_virial_kj_mol": [
+            [
+              -0.15363472119549207,
+              0.06274003251524368,
+              4.502868960982485e-06
+            ],
+            [
+              0.06274003251524368,
+              -0.10143701759059855,
+              -2.824391822891966e-06
+            ],
+            [
+              4.502868960982485e-06,
+              -2.824391822891966e-06,
+              -1.4478566189489806e-10
+            ]
+          ],
+          "kinetic_plus_constraint_pressure_tensor_bar": [
+            [
+              -0.04619817366200411,
+              0.05404873332399342,
+              -0.032217756151250485
+            ],
+            [
+              0.05404873332399342,
+              -0.006081153929519385,
+              -0.0500766547322186
+            ],
+            [
+              -0.032217756151250485,
+              -0.05007665473221861,
+              0.05227932759152351
+            ]
+          ],
+          "note": "Add nonconstraint virial separately when physical forces are present."
+        },
+        "max_pressure_tensor_difference_bar": 9.055626800411054e-05
+      }
+    },
+    {
+      "dt_fs": 0.1,
+      "comparison_time_ps": 0,
+      "max_pressure_tensor_difference_bar": 4.857932501152289e-06,
+      "prototype": {
+        "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+        "constraints": 3,
+        "matrix_condition_number": 15.278460555052051,
+        "max_linear_residual": 0.0,
+        "max_radial_velocity_nm2_ps": 1.0422218643668657e-14,
+        "constraint_virial_kj_mol": [
+          [
+            -0.1536292779870442,
+            0.06274266326306328,
+            0.0
+          ],
+          [
+            0.06274266326306328,
+            -0.10144246094383226,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "kinetic_plus_constraint_pressure_tensor_bar": [
+          [
+            -0.04619243208020853,
+            0.0540513467976268,
+            -0.032223296231021985
+          ],
+          [
+            0.0540513467976268,
+            -0.0060868956895011525,
+            -0.050073179595746385
+          ],
+          [
+            -0.03222329623102198,
+            -0.050073179595746385,
+            0.052279327769709664
+          ]
+        ],
+        "note": "Add nonconstraint virial separately when physical forces are present."
+      },
+      "gromacs_pressure_tensor_bar": [
+        [
+          -0.046197118932,
+          0.054048198671,
+          -0.03222329622
+        ],
+        [
+          0.054048198671,
+          -0.006082037757,
+          -0.050073179578
+        ],
+        [
+          -0.03222329622,
+          -0.050073179578,
+          0.052279327752
+        ]
+      ],
+      "gromacs_pressure_bar": 5.7021e-08,
+      "final_step": {
+        "time_ps": 0.0001,
+        "max_radial_velocity_nm2_ps": 2.1143352370771122e-08,
+        "gromacs_pressure_tensor_bar": [
+          [
+            -0.046163706795,
+            0.053970100706,
+            -0.032167911557
+          ],
+          [
+            0.053970100706,
+            -0.005960834986,
+            -0.050107889644
+          ],
+          [
+            -0.032167911557,
+            -0.050107889644,
+            0.052279309943
+          ]
+        ],
+        "prototype_rejection": "velocities do not satisfy distance constraints"
+      }
+    },
+    {
+      "dt_fs": 1.0,
+      "comparison_time_ps": 0,
+      "max_pressure_tensor_difference_bar": 4.810285279147064e-05,
+      "prototype": {
+        "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+        "constraints": 3,
+        "matrix_condition_number": 15.278460555052051,
+        "max_linear_residual": 0.0,
+        "max_radial_velocity_nm2_ps": 1.0422218643668657e-14,
+        "constraint_virial_kj_mol": [
+          [
+            -0.1536292779870442,
+            0.06274266326306328,
+            0.0
+          ],
+          [
+            0.06274266326306328,
+            -0.10144246094383226,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "kinetic_plus_constraint_pressure_tensor_bar": [
+          [
+            -0.04619243208020853,
+            0.0540513467976268,
+            -0.032223296231021985
+          ],
+          [
+            0.0540513467976268,
+            -0.0060868956895011525,
+            -0.050073179595746385
+          ],
+          [
+            -0.03222329623102198,
+            -0.050073179595746385,
+            0.052279327769709664
+          ]
+        ],
+        "note": "Add nonconstraint virial separately when physical forces are present."
+      },
+      "gromacs_pressure_tensor_bar": [
+        [
+          -0.046240534933,
+          0.054020371175,
+          -0.03222329622
+        ],
+        [
+          0.054020371175,
+          -0.006039192397,
+          -0.050073179578
+        ],
+        [
+          -0.03222329622,
+          -0.050073179578,
+          0.052279327752
+        ]
+      ],
+      "gromacs_pressure_bar": -1.33193e-07,
+      "final_step": {
+        "time_ps": 0.001,
+        "max_radial_velocity_nm2_ps": 2.1144617181733522e-07,
+        "gromacs_pressure_tensor_bar": [
+          [
+            -0.046720303949,
+            0.053703016935,
+            -0.031668221299
+          ],
+          [
+            0.053703016935,
+            -0.005403092876,
+            -0.050418238198
+          ],
+          [
+            -0.031668221299,
+            -0.050418238198,
+            0.052277546851
+          ]
+        ],
+        "prototype_rejection": "velocities do not satisfy distance constraints"
+      }
+    }
+  ]
+}

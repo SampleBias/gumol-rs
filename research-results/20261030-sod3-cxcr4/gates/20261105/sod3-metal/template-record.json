@@ -1,0 +1,44 @@
+{
+  "scope": "coordinate templates only; no charge, spin, caps or force field",
+  "source_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "records": [
+    {
+      "file": "research-results/20261030-sod3-cxcr4/source/derived/metal-site-templates/2jlp-chainA-cuA-uncapped.pdb",
+      "sha256": "a85e5fcba8f4c27d2845a193d182f9ba84ff823d720dffd64a51efae78a82e4a",
+      "copper_alt_in_source": "A",
+      "copper_occupancy_in_source": 0.7,
+      "chain": "A",
+      "mature_residues": [
+        96,
+        98,
+        113,
+        121,
+        124,
+        127,
+        163
+      ],
+      "water_residue": 2128,
+      "water_is_not_assigned_as_ligand": true,
+      "atom_count": 71
+    },
+    {
+      "file": "research-results/20261030-sod3-cxcr4/source/derived/metal-site-templates/2jlp-chainA-cuB-uncapped.pdb",
+      "sha256": "8e431465440f99b728a68d8144d589df279c4941e2f6603fecbba0af7283c761",
+      "copper_alt_in_source": "B",
+      "copper_occupancy_in_source": 0.3,
+      "chain": "A",
+      "mature_residues": [
+        96,
+        98,
+        113,
+        121,
+        124,
+        127,
+        163
+      ],
+      "water_residue": 2128,
+      "water_is_not_assigned_as_ligand": true,
+      "atom_count": 71
+    }
+  ]
+}

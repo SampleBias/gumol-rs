@@ -377,6 +377,70 @@ impl Compute for Volume {
 /// If all the interactions are pair interactions, this definition reduces to
 /// $$ \underline{W} = \sum_i \sum_{j > i} \vec r_{ij} \otimes \vec f_{ij} $$
 pub struct AtomicVirial;
+
+/// Tensor contribution from one angular force component. Bond vectors are
+/// unwrapped along the same i-j-k-m path used by the dihedral geometry.
+fn dihedral_force_virial(
+    system: &System,
+    atoms: [usize; 4],
+    scale: f64,
+    derivatives: [Vector3D; 4],
+) -> Matrix3 {
+    let [i, j, k, m] = atoms;
+    let r_i = system.nearest_image(i, j);
+    let r_k = system.nearest_image(k, j);
+    let r_m = r_k + system.nearest_image(m, k);
+    (scale * derivatives[0]).tensorial(&r_i)
+        + (scale * derivatives[2]).tensorial(&r_k)
+        + (scale * derivatives[3]).tensorial(&r_m)
+}
+
+/// Angular forces have zero scalar virial under isotropic scaling, but
+/// generally have nonzero tensor components under anisotropic strain.
+fn angular_atomic_virial(system: &System) -> Matrix3 {
+    let mut virial = Matrix3::zero();
+    for molecule in system.molecules() {
+        for angle in molecule.angles() {
+            let (i, j, k) = (angle.i(), angle.j(), angle.k());
+            if let Some(potential) = system.angle_potential(i, j, k) {
+                let (theta, d1, _, d3) = system.angle_and_derivatives(i, j, k);
+                let scale = potential.force(theta);
+                virial += (scale * d1).tensorial(&system.nearest_image(i, j));
+                virial += (scale * d3).tensorial(&system.nearest_image(k, j));
+            }
+        }
+        for dihedral in molecule.dihedrals() {
+            let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+            if let Some(potential) = system.dihedral_potential(i, j, k, m) {
+                let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                virial += dihedral_force_virial(
+                    system,
+                    [i, j, k, m],
+                    potential.force(phi),
+                    [d1, d2, d3, d4],
+                );
+            }
+        }
+    }
+    for improper in system.interactions().impropers() {
+        let atoms = [improper.i, improper.j, improper.k, improper.m];
+        let (phi, d1, d2, d3, d4) =
+            system.dihedral_and_derivatives(atoms[0], atoms[1], atoms[2], atoms[3]);
+        virial +=
+            dihedral_force_virial(system, atoms, improper.potential.force(phi), [d1, d2, d3, d4]);
+    }
+    for term in system.cmap_terms() {
+        let (phi, p1, p2, p3, p4) =
+            system.dihedral_and_derivatives(term.phi[0], term.phi[1], term.phi[2], term.phi[3]);
+        let (psi, s1, s2, s3, s4) =
+            system.dihedral_and_derivatives(term.psi[0], term.psi[1], term.psi[2], term.psi[3]);
+        let derivatives = system.cmap_grid(term.grid).energy_and_derivatives(phi, psi);
+        virial += dihedral_force_virial(system, term.phi, -derivatives.1, [p1, p2, p3, p4]);
+        virial += dihedral_force_virial(system, term.psi, -derivatives.2, [s1, s2, s3, s4]);
+    }
+    virial
+}
+
 impl Compute for AtomicVirial {
     type Output = Matrix3;
     fn compute(&self, system: &System) -> Matrix3 {
@@ -444,9 +508,7 @@ impl Compute for AtomicVirial {
             }
         }
 
-        // Angles and dihedrals potentials do not contribute as they only have
-        // an angular part (see DL_POLY 4 manual page 18, or Smith, W., 1993,
-        // CCP5 Information Quarterly, 39, 14. 18, 21, 24).
+        virial += angular_atomic_virial(system);
 
         if let Some(coulomb) = system.coulomb_potential() {
             virial += coulomb.atomic_virial(system);
@@ -875,8 +937,16 @@ mod test {
         let w = units::from(100.0, "kJ/mol/A").unwrap();
         expected[0][0] = 2.0 * w;
         expected[1][1] = 1.0 * w;
+        let angle_k = units::from(100.0, "kJ/mol/deg^2").unwrap();
+        let angle_delta = units::from(2.0, "deg").unwrap();
+        expected[0][1] = -2.0 * angle_k * angle_delta;
+        expected[1][0] = expected[0][1];
 
-        assert_ulps_eq!(virial, expected);
+        for i in 0..3 {
+            for j in 0..3 {
+                assert!((virial[i][j] - expected[i][j]).abs() < 1e-12);
+            }
+        }
         assert_eq!(virial, system.virial());
     }
 

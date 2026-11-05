@@ -158,6 +158,17 @@ the constraint issue. Keep pressure-coupled production blocked until pressure
 and stress under constraints are independently validated. See
 `gates/20261105/dispersion/README.md`.
 
+The subsequent pressure follow-up corrects angular contributions to the atomic
+stress tensor and validates them on small reference systems. A separate
+coupled-constraint virial prototype remains outside the integrator; the NPT
+gate is still open. See `gates/20261105/dispersion/PRESSURE_PROGRESS.md`.
+
+The SOD3 follow-up audited both copper alternates across all four crystal
+chains and prepared two uncapped site-coordinate templates. The two chain-A
+alternates differ substantially in Cu–His113 distance. Neither template is a
+parameterized metal model, and crystal geometry does not establish redox or
+protonation state. See `gates/20261105/sod3-metal/README.md`.
+
 ## POPC warning investigation
 
 The saved smoke log includes many missing bond, angle and dihedral warnings.
