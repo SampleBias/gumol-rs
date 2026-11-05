@@ -9,6 +9,8 @@ the manifest itself does not run a study.
 For the proposed expanded candidate-ranking study, see
 `CANDIDATE_STUDY.md`. It records the candidate panel, a numbering and
 reference-sequence correction, and additional readiness gates.
+It also records the newer active-state 8K3Z CXCR4 scaffold and its unresolved
+terminal and candidate-variant limitations.
 
 ## Source and construct audit
 

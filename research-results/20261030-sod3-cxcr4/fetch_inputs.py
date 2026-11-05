@@ -11,6 +11,9 @@ SOURCE = Path(__file__).resolve().parent / "source"
 FILES = {
     "2jlp.pdb": ("https://files.rcsb.org/download/2JLP.pdb", "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40"),
     "3odu.pdb": ("https://files.rcsb.org/download/3ODU.pdb", "398ddce7a1f7dbe35df064f1b38e70686ba74e30c663bc718fad4cfae24f78f1"),
+    "8k3z.cif": ("https://files.rcsb.org/download/8K3Z.cif", "1a46db86edcdb1a84b8194198652e769667aaafb78f16de0af4bc7143ffa7169"),
+    "P08294.fasta": ("https://rest.uniprot.org/uniprotkb/P08294.fasta", "17ba3c1db7e6521d9bbb03fc8e3b58e2af5e519a0821708133461d2108256610"),
+    "P61073.fasta": ("https://rest.uniprot.org/uniprotkb/P61073.fasta", "bf8272d554fb8faa1159ffa93db85dcdb64063cfdc8b8ebf8965a9cd4df6372d"),
     "zenodo-popc.gro": ("https://zenodo.org/records/14776136/files/POPC.gro", "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702"),
     "zenodo-popc.top": ("https://zenodo.org/records/14776136/files/POPC.top", "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959"),
 }

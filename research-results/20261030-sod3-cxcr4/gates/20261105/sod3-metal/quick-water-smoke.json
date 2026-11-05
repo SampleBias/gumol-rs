@@ -1,0 +1,40 @@
+{
+  "scope": "Water-only serial QUICK ESP and AmberTools RESP smoke; not SOD3 or MCPB validation",
+  "quick_documentation": "https://github.com/merzlab/QUICK-docs/blob/master/docs/source/hands-on-tutorials.rst",
+  "method": "B3LYP/cc-pVDZ",
+  "esp_grid_spacing_A": 0.5,
+  "quick_sha256": "a455cbdb7f95ee322546b771296d4bf006ac6bda1dff7328d0514f98f2a64e6f",
+  "antechamber_program_sha256": "de3a547adb696868c7622554863868671d1e5f6b9f271faa46af47a44dbff998",
+  "total_energy_hartree": -76.408944016,
+  "esp_grid_bytes": 87630,
+  "resp_charges_e": {
+    "O1": -0.779762,
+    "H1": 0.389881,
+    "H2": 0.389881
+  },
+  "resp_total_charge_e": 0.0,
+  "commands": [
+    [
+      "/tmp/gumol-sod3-ambertools/bin/quick",
+      "water.in"
+    ],
+    [
+      "/tmp/gumol-sod3-ambertools/bin/antechamber",
+      "-i",
+      "water.out",
+      "-fi",
+      "quick",
+      "-o",
+      "water-resp.mol2",
+      "-fo",
+      "mol2",
+      "-c",
+      "resp",
+      "-nc",
+      "0",
+      "-s",
+      "2"
+    ]
+  ],
+  "full_outputs": "source/derived/quick-water-esp-resp-smoke-20261105/"
+}

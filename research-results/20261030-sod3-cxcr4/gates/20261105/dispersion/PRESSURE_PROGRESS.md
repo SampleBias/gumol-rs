@@ -83,3 +83,87 @@ The forced-dimer input uses `forced-dimer.{top,gro}` with
 `water-constraints.mdp`. Its physical bond force and ordinary virial must be
 included separately from the constraint contribution, as recorded in
 `forced-dimer-prototype.json`.
+
+## Component-wise diagnostic
+
+`constraint_virial_components.py` partitions the constraint graph into
+connected components, solves each with the same condition-checked dense
+reference, and combines their virials with the kinetic tensor of **all** atoms,
+including unconstrained atoms. It supports more than 128 constraints overall,
+but rejects any single component with more than 128 constraints. It is a
+research diagnostic, not an engine implementation: it still assumes an
+orthorhombic box and constraint-consistent velocities, reports no nonconstraint
+virial and does not resolve finite-step integration or barostat timing.
+
+`test_constraint_virial_components.py` compares against the original dense
+reference for coupled water, a force-driven coupled water, and disconnected
+dimers plus a free atom; it also checks the existing GROMACS water result,
+periodic-image and constraint-order invariance, duplicate rejection and the
+component size limit. In a synthetic scale check on this machine, 10,800
+copies of the same three-site snapshot (32,400 atoms and 32,400 constraints)
+were evaluated as 10,800 independent components in approximately 2.45 seconds;
+the maximum reported linear residual was zero at displayed precision. The
+copies occupy overlapping positions and have no interactions: this tests
+algorithmic grouping only, not a physical membrane or production performance.
+No trajectories were generated and the engine's pressure remains uncorrected.
+
+## Discrete position and velocity impulses
+
+`constraint_step_impulses.py` is an independent one-step, dense SHAKE/RATTLE
+experiment. It calculates a position-projection impulse and a final
+velocity-projection impulse separately, with their virial contributions
+weighted over the step. The caller must supply the nonconstraint forces at
+both ends. The experiment holds the orthorhombic cell fixed, assumes a
+constraint-consistent starting state, and excludes thermostats and barostats.
+It is not connected to the engine. `test_constraint_step_impulses.py` checks
+an analytic rotating dimer, a constant-force dimer, coupled water constraints,
+and periodic-image/order invariance.
+
+`compare_constraint_step_references.py` explores one convention: combine the
+candidate step-averaged constraint virial with the mean endpoint kinetic
+tensor, then compare with the arithmetic mean of the saved GROMACS endpoint
+pressure tensors for the isolated three-site system. At 0.01, 0.1 and 1 fs,
+the maximum differences were approximately 4.50e-5, 4.07e-5 and 7.94e-5 bar,
+respectively (`constraint-step-comparison.json`). These numbers are **not a
+validation result or acceptance criterion**: the equivalence of the reported
+GROMACS endpoint times and this step-average convention has not been
+established, the constraint algorithms differ, and the comparison is not
+monotonic in timestep. The 0.1 fs input snapshot is reused as the initial
+condition for all three comparisons. Resolve the pressure time levels and
+measure against synchronized states and impulses before using this expression
+in either barostat; include cell scaling and thermostat behavior in subsequent
+tests. Constrained pressure-coupled production remains blocked.
+
+## Synchronized trajectory comparison
+
+`compare_synchronized_constraint_pressure.py` runs double-precision GROMACS
+on the same isolated force-free three-site system, extracts coordinates,
+velocities and pressure at each saved time, and compares the pressure tensor
+with the continuous diagnostic at that frame. The extracted velocities are
+first projected onto the coupled constraints; the projection magnitude is
+reported, and the comparison is therefore not a claim that both engines use
+the same raw velocity time level. GROMACS's only preprocessing warning is
+allowed explicitly because this isolated diagnostic deliberately leaves
+center-of-mass removal off; any different warning aborts the script.
+
+For identical 0.2 ps simulated durations, the 0.1 fs run exported 2,001
+frames and the 1 fs run exported 201 frames. The largest component differences
+were 1.17e-4 and 1.57e-4 bar respectively; the maximum velocity projection
+components were 6.74e-8 and 6.74e-7 nm/ps. Exact values, input hashes and
+launcher and actual binary hashes are in `synchronized-pressure-comparison.json`.
+An exploratory comparison of integer frame offsets −2 through +2 gave the
+smallest tensor-component RMS difference at zero offset for both timesteps;
+this does not resolve possible half-step timing or establish equivalence of
+the discrete and continuous estimators.
+These runs have neither physical nonconstraint forces nor pressure coupling,
+and the pressure conventions have not been reconciled. They provide further
+diagnostic evidence, not a prespecified production pass. The current study
+gate remains open.
+
+To reproduce with the locally installed GROMACS and a new temporary directory:
+
+```bash
+python compare_synchronized_constraint_pressure.py \
+  --gmx /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin/gmx_d \
+  --output-dir /tmp/NEW-CONSTRAINT-COMPARISON --duration-ps 0.2
+```

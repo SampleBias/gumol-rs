@@ -1,6 +1,6 @@
 # SOD3 copper–zinc model preparation
 
-Status: **coordinate templates and model hypotheses only**. No metal-site
+Status: **starting cluster geometries and model hypotheses only**. No metal-site
 force field, QM calculation, complete protein construct or production-ready
 topology has been produced. The candidate variants have not been ranked.
 
@@ -46,6 +46,69 @@ reduced unbridged sensitivity model, including their tentative donor graphs
 and unresolved charge, spin and water decisions. These are pre-parameterization
 hypotheses, not validated assignments.
 
+`CLUSTER_DESIGN.md` expands the proposed donor-compatible histidine tautomers,
+conditional formal-charge bookkeeping, and the checks required before building
+and parameterizing complete capped QM clusters.
+
+## Capped starting clusters
+
+`build_sod3_capped_clusters.py` constructs four tentative capped and
+hydrogenated geometries in ignored
+`source/derived/sod3-capped-clusters-audited-20261105/`: oxidized and reduced
+hypotheses, each with and without the deposited water oxygen A2128. The
+four protein segments cover mature residues 96–98, 113, 121–127, and 163.
+Keeping adjacent ligands in the same segment avoids overlapping caps and adds
+neutral intervening residues to this proposed model. ACE and NME cap heavy
+atoms reuse the immediately neighboring crystal backbone coordinates, with
+the mapping stored in the local `manifest.json`.
+
+OpenMM 8.6.1 Amber14 templates supplied hydrogens with explicit histidine
+tautomers **before** metal ions were added. For the oxidized hypothesis,
+His113 HE2 was then removed and the residue renamed HIN; this creates a
+starting imidazolate geometry, not a parameterized residue. Water hydrogens
+were generated independently and have an arbitrary orientation. No metal
+bonds, bond orders, partial charges, or force field are supplied. The PDBs
+are **not ready for QM or MD** and should not be interpreted as validated
+oxidation-state assignments.
+
+The four structures contain 231, 234, 232, and 235 atoms respectively. With
+the conditional +2 charge bookkeeping in `CLUSTER_DESIGN.md`, their electron
+counts are 963, 973, 964, and 974; the proposed doublet/singlet multiplicities
+pass electron parity only, not electronic-state validation. The build audits
+every mapped heavy atom and ion against the original source after writing;
+maximum deviations were 0.000 Å at PDB precision. It also reports very close
+inter-residue hydrogen pairs: **both water-present geometries have a 1.641 Å
+His98 HE1–water H1 contact**, which requires water reorientation and further
+inspection before a QM calculation. The 0.75 Å gross-overlap check is not a
+complete steric or chemical validation. Checksums, scope and audit results
+are in `cluster-build-record.json`; the full manifest includes atom mapping.
+
+`prepare_sod3_water_orientations.py` produced two alternative starting water
+orientations in ignored `source/derived/sod3-water-rotations-20261105/`. The
+seeded search rotates only the two water hydrogens about the fixed deposited
+oxygen and maximizes a simple minimum-distance score, using the explicit
+element cutoffs in `water-orientation-record.json`. The closest water-H to
+environment-H distances increased from 1.641 Å to 2.762 Å for the oxidized
+starting structure and 2.492 Å for the reduced one. All other PDB lines are
+unchanged, and water pair distances changed by less than 0.001 Å from PDB
+rounding. **This is steric screening, not energy minimization**: hydrogen-bond
+direction, metal coordination, occupancy and the physical water orientation
+remain unvalidated. The candidates must still be reviewed and optimized in a
+justified electronic/environment model before use.
+
+Rebuild from the study directory with a *new* output directory using the
+OpenMM study environment:
+
+```bash
+/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python build_sod3_capped_clusters.py \
+  source/2jlp.pdb source/derived/NEW-CLUSTER-DIRECTORY
+```
+
+The builder checks the original PDB checksum and refuses to overwrite an
+existing output directory. PDB headers and hydrogen placement can depend on
+software version and date; compare source mapping and audit results, not
+just file hashes, when rebuilding.
+
 ## Prepared coordinate templates
 
 `prepare_sod3_metal_templates.py` extracts chain A residues His96, His98,
@@ -72,14 +135,43 @@ and can disappear. The package is not part of the Gumol distribution.
 [MCPB.py](https://doi.org/10.1021/acs.jcim.5b00674) can derive bonded metal
 models and charges from quantum calculations. The environment also contains
 `sqm` and `quick`; the installed MCPB parser explicitly lists Gaussian and
-GAMESS-US formats, and direct compatibility of those bundled tools with the
-required Hessian and charge-fitting workflow has not been established. No
+GAMESS-US formats. A water-only QUICK-to-RESP path now works as described
+below, but direct compatibility with MCPB's metal Hessian and charge-fitting
+workflow has not been established. No
 Gaussian/GAMESS-US executable or completed SOD3-specific calculation was
 found in this session.
 The selected package build and `MCPB.py` checksum are in `environment.json`.
 To recreate the temporary environment with micromamba, use
 `micromamba create -p /tmp/gumol-sod3-ambertools -c conda-forge ambertools=26 python=3.12`;
 set `AMBERHOME` to that prefix when invoking its `MCPB.py` directly.
+
+The serial `quick` executable also requires `QUICK_BASIS` to point to
+`$AMBERHOME/AmberTools/src/quick/basis`. Using the
+[QUICK tutorial](https://github.com/merzlab/QUICK-docs/blob/master/docs/source/hands-on-tutorials.rst)
+water example, `quick_esp_resp_smoke.py` ran B3LYP/cc-pVDZ, produced a
+nonempty electrostatic-potential grid, and passed its output to AmberTools
+`antechamber -fi quick -c resp`. The result had charges −0.779762, +0.389881,
++0.389881 e and a zero sum; details and executable hashes are in
+`quick-water-smoke.json`. The job is a **water tooling smoke test**, not a
+validated SOD3 calculation, metal force field, MCPB import, or endorsement of
+this method for the SOD3 cluster. Reproduce with a new ignored output path:
+
+```bash
+python quick_esp_resp_smoke.py --amberhome /tmp/gumol-sod3-ambertools \
+  --output-dir source/derived/NEW-QUICK-SMOKE-DIRECTORY
+```
+
+`quick_open_shell_metal_smoke.py` separately ran an intentionally small,
+unoptimized Cu/Zn/water model at UDFT B3LYP/3-21G, charge +4 and multiplicity
+2. QUICK reported convergence after 51 cycles, 33 alpha and 32 beta electrons,
+and normal termination; the recorded energy and hashes are in
+`quick-open-shell-smoke.json`. This demonstrates an open-shell CPU calculation
+with both elements, not a validated SOD3 geometry, electronic state, method,
+spin-contamination check, Hessian or RESP charge fit. A separate UHF/3-21G
+attempt on the same coordinates exhausted 100 SCF cycles while still reporting
+normal termination and returning exit code zero. Consequently the scripted
+check requires an explicit SCF convergence message and rejects that failure;
+normal termination or exit status alone is insufficient.
 
 For each proposed state, define and review the complete coordination graph,
 explicit waters, protonation, oxidation, total cluster charge and electronic

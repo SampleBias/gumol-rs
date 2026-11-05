@@ -1,0 +1,79 @@
+{
+  "scope": "Synchronized fixed-cell force-free water pressure diagnostic; not production validation",
+  "version_output": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin.AVX2_256/gmx_d\nData prefix:  /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env\nWorking dir:  /tmp/gumol-pressure-sync-offset-20261105\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gromacs_launcher_sha256": "16f4e3a437ef6c572bf4474426826507c8322442acb331483c0eaa0603c69f1b",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "inputs_sha256": {
+    "water-constraints.top": "bce68520638459020ea90f477306993156b5966bf17ffc7200ad4a9f087c5ad8",
+    "water-constraints.gro": "69a02787cdbe4f6ea8f5627394517f55295368fd7730786bedda2c69d05c0b58",
+    "water-constraints.mdp": "8f0e70ca7946f8b3e1b222a9d09abec3d5b01d159fb8d569305d015d60b663bb"
+  },
+  "method": "project exported velocities, evaluate continuous constraint virial and kinetic tensor",
+  "limitations": "discrete pressure time convention unverified; no external forces, thermostat or barostat",
+  "results": [
+    {
+      "dt_fs": 0.1,
+      "frames": 2001,
+      "duration_ps": 0.2,
+      "initial_tensor_max_difference_bar": 4.857932489023102e-06,
+      "final_tensor_max_difference_bar": 0.00011117424715777896,
+      "largest_frame_tensor_difference_bar": 0.00011672891428814863,
+      "max_unprojected_radial_velocity_nm2_ps": 2.2410174660425497e-08,
+      "max_velocity_projection_component_nm_ps": 6.737730492978322e-08,
+      "exploratory_frame_offsets": [
+        {
+          "diagnostic_frame_offset": -2,
+          "tensor_component_rms_difference_bar": 0.00010090181578291396
+        },
+        {
+          "diagnostic_frame_offset": -1,
+          "tensor_component_rms_difference_bar": 6.795772129406068e-05
+        },
+        {
+          "diagnostic_frame_offset": 0,
+          "tensor_component_rms_difference_bar": 4.6509036450860727e-05
+        },
+        {
+          "diagnostic_frame_offset": 1,
+          "tensor_component_rms_difference_bar": 5.3053448745081284e-05
+        },
+        {
+          "diagnostic_frame_offset": 2,
+          "tensor_component_rms_difference_bar": 8.106761050069735e-05
+        }
+      ]
+    },
+    {
+      "dt_fs": 1.0,
+      "frames": 201,
+      "duration_ps": 0.2,
+      "initial_tensor_max_difference_bar": 4.8102852779390026e-05,
+      "final_tensor_max_difference_bar": 0.0001524149353325458,
+      "largest_frame_tensor_difference_bar": 0.00015654426302906532,
+      "max_unprojected_radial_velocity_nm2_ps": 2.2406422429607775e-07,
+      "max_velocity_projection_component_nm_ps": 6.739088059398712e-07,
+      "exploratory_frame_offsets": [
+        {
+          "diagnostic_frame_offset": -2,
+          "tensor_component_rms_difference_bar": 0.0008179495663047027
+        },
+        {
+          "diagnostic_frame_offset": -1,
+          "tensor_component_rms_difference_bar": 0.00042502575842153287
+        },
+        {
+          "diagnostic_frame_offset": 0,
+          "tensor_component_rms_difference_bar": 6.36603071468755e-05
+        },
+        {
+          "diagnostic_frame_offset": 1,
+          "tensor_component_rms_difference_bar": 0.0003718282062781971
+        },
+        {
+          "diagnostic_frame_offset": 2,
+          "tensor_component_rms_difference_bar": 0.000763026947862798
+        }
+      ]
+    }
+  ]
+}

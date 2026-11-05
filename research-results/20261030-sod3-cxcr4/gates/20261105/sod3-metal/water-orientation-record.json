@@ -1,0 +1,41 @@
+{
+  "scope": "Steric-only candidate water rotations, not optimized QM or MD structures",
+  "samples_per_model": 1024,
+  "random_seed": 20261105,
+  "cutoffs_A": {
+    "H": 1.8,
+    "C": 1.6,
+    "N": 1.4,
+    "O": 1.4,
+    "S": 1.7,
+    "CU": 1.4,
+    "ZN": 1.4
+  },
+  "method": "maximize smallest water-H/environment distance divided by element cutoff",
+  "limitations": "No energies, metal coordination, hydrogen-bond directionality or occupancy validation",
+  "models": [
+    {
+      "file": "oxidized-bridged-water-present-steric-rotation.pdb",
+      "sha256": "70052ece55cebc7d09bd9220dea07e91fefde6d48900b29e05a1504d4ec597a0",
+      "source_file": "oxidized-bridged-water-present.pdb",
+      "source_sha256": "2de78ee4e7deab8f6007df9e1437b55773cc33d26d155f90143c0b09a0c962e0",
+      "copper_alternate": "B",
+      "initial_minimum_normalized_distance": 0.9117892124286375,
+      "selected_minimum_normalized_distance": 1.5343710256793963,
+      "nearest_environment_hydrogen_A": 2.7618678462229136,
+      "max_water_distance_change_A": 0.00035941611277645613
+    },
+    {
+      "file": "reduced-unbridged-water-present-steric-rotation.pdb",
+      "sha256": "c77e7dc8d623b78d40023ceb785f662af928f76885e7ea0d293195c9e89b0ce8",
+      "source_file": "reduced-unbridged-water-present.pdb",
+      "source_sha256": "5e81f57b4a0c19c6c7ebbe344b7e0c6d263ec53e9001c3fc479f169cc235b357",
+      "copper_alternate": "A",
+      "initial_minimum_normalized_distance": 0.9117892124286375,
+      "selected_minimum_normalized_distance": 1.3842761178212861,
+      "nearest_environment_hydrogen_A": 2.491697012078315,
+      "max_water_distance_change_A": 0.0002840902258423039
+    }
+  ],
+  "full_outputs": "source/derived/sod3-water-rotations-20261105/"
+}

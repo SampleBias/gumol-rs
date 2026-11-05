@@ -1,0 +1,128 @@
+{
+  "scope": "Exploratory comparison; conventions not established equivalent; not validation",
+  "inputs_sha256": {
+    "water-initial-snapshot.json": "e432ed977f180c1d78295659585749296e69e54364cd60912db8581e9ca37e63",
+    "water-constraint-prototype.json": "4c1ab1aff09d769ed66939ef3297c537fa1ae556b3c2514cff44e4f3d4bc659c"
+  },
+  "kinetic_convention": "mean of initial and final kinetic tensors",
+  "gromacs_convention": "arithmetic mean of saved endpoint tensors; time semantics unresolved",
+  "results": [
+    {
+      "dt_fs": 0.01,
+      "candidate_kinetic_plus_constraint_tensor_bar": [
+        [
+          -0.046195257913456626,
+          0.05405000842642909,
+          -0.0322205269103203
+        ],
+        [
+          0.05405000842642909,
+          -0.006083959448953383,
+          -0.05007491664903804
+        ],
+        [
+          -0.0322205269103203,
+          -0.050074916649038057,
+          0.05227932768066451
+        ]
+      ],
+      "mean_of_saved_gromacs_endpoint_tensors_bar": [
+        [
+          -0.046150216130999996,
+          0.054023733349,
+          -0.0322205276055
+        ],
+        [
+          0.054023733349,
+          -0.006051765462,
+          -0.050074916105
+        ],
+        [
+          -0.0322205276055,
+          -0.050074916105,
+          0.052279327663
+        ]
+      ],
+      "max_absolute_tensor_difference_bar": 4.5041782456629875e-05,
+      "max_final_radial_velocity_nm2_ps": 1.734723475976807e-18
+    },
+    {
+      "dt_fs": 0.1,
+      "candidate_kinetic_plus_constraint_tensor_bar": [
+        [
+          -0.04622111940895878,
+          0.05403827061514727,
+          -0.032195597498521404
+        ],
+        [
+          0.05403827061514727,
+          -0.006058205495561365,
+          -0.050090541193078875
+        ],
+        [
+          -0.0321955974985214,
+          -0.050090541193078875,
+          0.05227931886518159
+        ]
+      ],
+      "mean_of_saved_gromacs_endpoint_tensors_bar": [
+        [
+          -0.0461804128635,
+          0.0540091496885,
+          -0.0321956038885
+        ],
+        [
+          0.0540091496885,
+          -0.006021436371500001,
+          -0.050090534611
+        ],
+        [
+          -0.0321956038885,
+          -0.050090534611,
+          0.0522793188475
+        ]
+      ],
+      "max_absolute_tensor_difference_bar": 4.070654545878377e-05,
+      "max_final_radial_velocity_nm2_ps": 4.336808689942018e-19
+    },
+    {
+      "dt_fs": 1.0,
+      "candidate_kinetic_plus_constraint_tensor_bar": [
+        [
+          -0.04647853861127651,
+          0.05391933503146533,
+          -0.03194576017328902
+        ],
+        [
+          0.05391933503146533,
+          -0.0058004982239847885,
+          -0.05024589832026892
+        ],
+        [
+          -0.03194576017328902,
+          -0.05024589832026892,
+          0.0522784373163596
+        ]
+      ],
+      "mean_of_saved_gromacs_endpoint_tensors_bar": [
+        [
+          -0.046480419441,
+          0.053861694055,
+          -0.0319457587595
+        ],
+        [
+          0.053861694055,
+          -0.0057211426365000005,
+          -0.050245708888
+        ],
+        [
+          -0.0319457587595,
+          -0.050245708888,
+          0.0522784373015
+        ]
+      ],
+      "max_absolute_tensor_difference_bar": 7.935558748478795e-05,
+      "max_final_radial_velocity_nm2_ps": 3.469446951953614e-18
+    }
+  ]
+}

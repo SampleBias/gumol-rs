@@ -1,0 +1,104 @@
+{
+  "scope": "Unoptimized capped and hydrogenated starting geometries; not QM inputs or MD topologies",
+  "source_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "openmm_version": "8.6.1.dev-b399af4",
+  "segments_mature_numbering": [
+    [
+      96,
+      98
+    ],
+    [
+      113,
+      113
+    ],
+    [
+      121,
+      127
+    ],
+    [
+      163,
+      163
+    ]
+  ],
+  "tautomer_hypotheses": {
+    "96": "HIE",
+    "98": "HID",
+    "113": "HIE",
+    "121": "HIE",
+    "124": "HIE",
+    "163": "HID"
+  },
+  "water_orientation": "arbitrary; generated without metal",
+  "hydrogen_placement": "OpenMM Amber14, before metals; oxidized His113 HE2 removed afterward",
+  "models": [
+    {
+      "file": "oxidized-bridged-water-absent.pdb",
+      "sha256": "5bbbe41dece6153b5df588b0f02f1f0a6d4eb2d67a440d633706b0a7b7429417",
+      "atoms": 231,
+      "formal_charge_hypothesis": 2,
+      "electron_count_for_hypothesized_charge": 963,
+      "candidate_multiplicity_not_validated": 2,
+      "copper_alternate": "B",
+      "water_A2128": false,
+      "max_source_coordinate_deviation_A": 0.0,
+      "closest_atom_pair_A": 1.00248142127423,
+      "inter_residue_H_H_below_1_8_A": []
+    },
+    {
+      "file": "oxidized-bridged-water-present.pdb",
+      "sha256": "2de78ee4e7deab8f6007df9e1437b55773cc33d26d155f90143c0b09a0c962e0",
+      "atoms": 234,
+      "formal_charge_hypothesis": 2,
+      "electron_count_for_hypothesized_charge": 973,
+      "candidate_multiplicity_not_validated": 2,
+      "copper_alternate": "B",
+      "water_A2128": true,
+      "max_source_coordinate_deviation_A": 0.0,
+      "closest_atom_pair_A": 0.9569482744641933,
+      "inter_residue_H_H_below_1_8_A": [
+        {
+          "atoms": [
+            "A:HIS98:HE1",
+            "F:HOH2128:H1"
+          ],
+          "distance_A": 1.6412205823715478
+        }
+      ]
+    },
+    {
+      "file": "reduced-unbridged-water-absent.pdb",
+      "sha256": "098815e33030776508c3668c998964b58d7a6ef4e6fa8ca990fdd2f8ec814e23",
+      "atoms": 232,
+      "formal_charge_hypothesis": 2,
+      "electron_count_for_hypothesized_charge": 964,
+      "candidate_multiplicity_not_validated": 1,
+      "copper_alternate": "A",
+      "water_A2128": false,
+      "max_source_coordinate_deviation_A": 0.0,
+      "closest_atom_pair_A": 1.00248142127423,
+      "inter_residue_H_H_below_1_8_A": []
+    },
+    {
+      "file": "reduced-unbridged-water-present.pdb",
+      "sha256": "5e81f57b4a0c19c6c7ebbe344b7e0c6d263ec53e9001c3fc479f169cc235b357",
+      "atoms": 235,
+      "formal_charge_hypothesis": 2,
+      "electron_count_for_hypothesized_charge": 974,
+      "candidate_multiplicity_not_validated": 1,
+      "copper_alternate": "A",
+      "water_A2128": true,
+      "max_source_coordinate_deviation_A": 0.0,
+      "closest_atom_pair_A": 0.9569482744641933,
+      "inter_residue_H_H_below_1_8_A": [
+        {
+          "atoms": [
+            "A:HIS98:HE1",
+            "F:HOH2128:H1"
+          ],
+          "distance_A": 1.6412205823715478
+        }
+      ]
+    }
+  ],
+  "full_manifest_and_models": "source/derived/sod3-capped-clusters-audited-20261105/"
+}

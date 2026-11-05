@@ -1,0 +1,23 @@
+{
+  "scope": "Cu/Zn/water open-shell SCF tooling smoke only; not SOD3 or production parameters",
+  "method": "UDFT B3LYP/3-21G",
+  "charge": 4,
+  "multiplicity": 2,
+  "alpha_electrons": 33,
+  "beta_electrons": 32,
+  "total_energy_hartree": -3477.121951027,
+  "quick_sha256": "a455cbdb7f95ee322546b771296d4bf006ac6bda1dff7328d0514f98f2a64e6f",
+  "input_sha256": "6b3988f1c7cfe1bda2cc8c70d8338a315f4578ca37ad27ba8b3f0766fb678104",
+  "spin_contamination": "not assessed",
+  "hessian_and_resp": "not assessed",
+  "environment": "serial CPU, OMP_NUM_THREADS=1",
+  "full_outputs": "source/derived/quick-cu-zn-open-shell-smoke-20261105/",
+  "uhf_3_21g_failure_observation": {
+    "charge": 4,
+    "multiplicity": 2,
+    "scf_limit": 100,
+    "status": "not converged despite exit 0 and normal termination",
+    "log_sha256": "cff017ab5e2884299078ca3c49d430c71856656f82b09fa16a7fc7abb61dea8a",
+    "note": "separate illustrative UHF job at the same geometry; no parameterization"
+  }
+}

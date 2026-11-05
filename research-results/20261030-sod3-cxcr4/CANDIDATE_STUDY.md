@@ -66,6 +66,37 @@ document reconstruction and uncertainty. Reconstructed flexible regions are
 not experimental coordinates. See [RCSB 3ODU](https://www.rcsb.org/structure/3ODU)
 and `structure-audit.json`.
 
+A second structural reference is now available: [8K3Z](https://www.rcsb.org/structure/8K3Z)
+is an experimentally resolved CXCL12–CXCR4–Gi **active-state complex**. Its
+chain A coordinates cover canonical CXCR4 residues 25–320 and match the pinned
+P61073 sequence at every observed residue, including leucine 125. The backbone
+is continuous at 229/230 (C–N 1.336 Å); its chain has no observed alternate
+atom locations and PDBFixer reports no missing internal heavy atoms. Sulfur
+pairs 28/274 and 109/186 are approximately 2.03–2.04 Å apart and require an
+explicit disulfide decision during topology preparation. PDBFixer reports
+terminal OXT absent at residue 320. See `gates/20261105/cxcr4-active-scaffold.json`.
+
+`prepare_cxcr4_active_scaffold.py` extracts the chain into ignored
+`source/derived/cxcr4-8k3z-active-audited-20261105/`, checking source and
+sequence hashes, residue identities, every peptide connection and serialized
+heavy-atom coordinates. The extraction omits CXCL12 and Gi and is not proof
+that an isolated receptor retains the active conformation. It also omits
+residues 1–24 and 321–352: **R334X, E343K and E343D are still outside the
+model**. The scaffold has no hydrogens, glycans, membrane, terminal chemistry
+or force field and is not simulation-ready. It is an additional conformational
+reference, not an automatic replacement for the inactive 3ODU comparison.
+Resolve the biological state and treat active/inactive starting conformations
+as a controlled modeling choice before comparing candidates.
+
+The [AlphaFold DB reference model](https://www.rcsb.org/structure/AF_AFP61073F1)
+includes all 352 residues and is a possible source of a *predicted* tail for
+further assessment. On 2026-11-05 the AlphaFold API identified model version 6,
+but attempts to retrieve its coordinates and predicted-aligned-error file
+returned HTTP 403. No local tail confidence analysis or hybrid model was
+performed. Global model confidence cannot substitute for residue-specific
+confidence, and a single predicted flexible-tail conformation would not by
+itself validate a variant comparison.
+
 ## Efficient execution order
 
 1. **Define model scope.** Record source sequences, isoforms, residue numbering,
