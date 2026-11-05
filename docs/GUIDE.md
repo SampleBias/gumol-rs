@@ -46,6 +46,28 @@ the PME mesh error. Check convergence of both settings for the system being
 studied. In the Rust API the corresponding `AmberOptions` field is
 `pme_spacing`, in Å; struct literals must include it or use `..Default::default()`.
 
+### Optional Amber dispersion correction
+
+Amber systems can explicitly enable Gumol's existing homogeneous
+Lennard-Jones energy and virial tail approximation:
+
+```toml
+amber_dispersion_correction = true
+```
+
+The default is `false`; this option requires a periodic cell. The approximation
+uses all ordered atom-type counts, including self and excluded pairs, and
+assumes uniform density outside the cutoff. Other engines may use different
+pair-counting and pressure conventions. In particular, the virial correction
+is not simply the volume derivative of Gumol's reported tail energy. Treat
+this as an explicit modeling choice and validate pressure, constraints and
+membrane observables for the target system before any pressure-coupled
+production run. A constrained-dimer diagnostic also exposes a missing
+constraint-virial contribution to pressure; this option does not fix it. Do not
+use constrained pressure-coupled dynamics for the SOD3/CXCR4 study until that
+gate is resolved. The diagnostics are in
+`research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/README.md`.
+
 ### Tier 1 — Small molecule MD with force capping
 
 **Goal:** Short MD on flexible water with Wolf electrostatics and TOML force capping.

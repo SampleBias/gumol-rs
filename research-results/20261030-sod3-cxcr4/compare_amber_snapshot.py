@@ -19,6 +19,8 @@ def main():
     parser.add_argument("amber_crd", type=Path)
     parser.add_argument("gumol_snapshot", type=Path)
     parser.add_argument("--ewald-error-tolerance", type=float, default=1e-7)
+    parser.add_argument("--openmm-snapshot", type=Path,
+                        help="write OpenMM energy and forces to a new file")
     args = parser.parse_args()
     if not 0 < args.ewald_error_tolerance < 1:
         parser.error("--ewald-error-tolerance must be between 0 and 1")
@@ -32,6 +34,10 @@ def main():
     nonbonded[0].setUseDispersionCorrection(False)
     nonbonded[0].setEwaldErrorTolerance(args.ewald_error_tolerance)
     energy, forces, components = evaluate(system, coordinates.positions, coordinates.boxVectors)
+    if args.openmm_snapshot:
+        with args.openmm_snapshot.open("x", encoding="utf8") as snapshot:
+            snapshot.write(f"energy_kj_mol {energy:.12f}\n")
+            np.savetxt(snapshot, forces, fmt="%.12f")
     with args.gumol_snapshot.open(encoding="utf8") as snapshot:
         header = snapshot.readline().split()
         if len(header) != 2 or header[0] != "energy_kj_mol":

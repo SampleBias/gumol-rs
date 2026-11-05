@@ -145,6 +145,19 @@ configuration and two correlated short-run frames after accounting for rigid
 water harmonic terms. These are static diagnostics; membrane equilibration,
 prospective tolerances, and production validation remain outstanding.
 
+On 2026-11-05, three separately seeded 2 ps POPC diagnostics and a small
+Gumol mesh scan were performed. The starts were shared and unequilibrated;
+the results do not close the membrane gate. Full-precision periodic coordinate
+preparation and the numerical findings are recorded in
+`gates/20261105/README.md`.
+
+The follow-up dispersion audit identified a substantial pressure correction
+and reproduced a missing constraint-virial contribution on a rotating dimer.
+An optional Amber dispersion correction is now available, but it does not fix
+the constraint issue. Keep pressure-coupled production blocked until pressure
+and stress under constraints are independently validated. See
+`gates/20261105/dispersion/README.md`.
+
 ## POPC warning investigation
 
 The saved smoke log includes many missing bond, angle and dihedral warnings.

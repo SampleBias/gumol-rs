@@ -1,0 +1,150 @@
+{
+  "scope": "Shared-start 2 ps diagnostics; not production validation",
+  "prospective_gumol_vs_gromacs_triggers": {
+    "absolute_energy_kj_mol": 1,
+    "force_component_rms_kj_mol_nm": 0.01,
+    "maximum_atom_force_kj_mol_nm": 0.2
+  },
+  "replicas": [
+    {
+      "replica": 1,
+      "velocity_seed": 51101,
+      "thermostat_seed": 52101,
+      "coordinate_sha256": "7f655121073ca35631d7c399ff56504a60531d23c406e49a19b592c0f9f0193e",
+      "maximum_bond_A": 1.7229416190182054,
+      "restart_roundtrip_error_A": 4.9999101747744135e-08,
+      "gro_roundtrip_error_nm": 1.7763568394002505e-15,
+      "gumol_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.2247732647228986,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.0024364297033058644,
+        "water_force_component_rms_kj_mol_nm": 0.0029535861575948246,
+        "non_water_force_component_rms_kj_mol_nm": 0.0018547068818261286,
+        "max_atom_force_difference_kj_mol_nm": 0.027844189868324487
+      },
+      "openmm_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.3330147330998443,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.002686623509868891,
+        "water_force_component_rms_kj_mol_nm": 0.003557118241891525,
+        "non_water_force_component_rms_kj_mol_nm": 0.001533183771794229,
+        "max_atom_force_difference_kj_mol_nm": 0.0504372731074771
+      },
+      "water_harmonic_energy_kj_mol": 2.6974715574571505e-06,
+      "investigation_triggered": false,
+      "temperature_min_max_K": [
+        302.555265,
+        317.063536
+      ],
+      "gromacs_short_run_reported_ns_per_day": 7.452
+    },
+    {
+      "replica": 2,
+      "velocity_seed": 51102,
+      "thermostat_seed": 52102,
+      "coordinate_sha256": "8400d6c239cf38942922912e6230a15d5ff1598c039f2ecd88560a260bcf7358",
+      "maximum_bond_A": 1.6887331303747648,
+      "restart_roundtrip_error_A": 5.000000058430487e-08,
+      "gro_roundtrip_error_nm": 1.7763568394002505e-15,
+      "gumol_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.22522904252400622,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.0024266024078074943,
+        "water_force_component_rms_kj_mol_nm": 0.002934105844831381,
+        "non_water_force_component_rms_kj_mol_nm": 0.00185797224433374,
+        "max_atom_force_difference_kj_mol_nm": 0.030617819821345694
+      },
+      "openmm_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.33629953587660566,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.00269178025784771,
+        "water_force_component_rms_kj_mol_nm": 0.0035429561486027225,
+        "non_water_force_component_rms_kj_mol_nm": 0.0015790096330517405,
+        "max_atom_force_difference_kj_mol_nm": 0.0463213816689663
+      },
+      "water_harmonic_energy_kj_mol": 2.698817355749359e-06,
+      "investigation_triggered": false,
+      "temperature_min_max_K": [
+        302.544013,
+        319.312217
+      ],
+      "gromacs_short_run_reported_ns_per_day": 7.703
+    },
+    {
+      "replica": 3,
+      "velocity_seed": 51103,
+      "thermostat_seed": 52103,
+      "coordinate_sha256": "e8c3d84d7e185222c776f1a34ea454b350c0bc55acb24ce93eceea9bcb5ded54",
+      "maximum_bond_A": 1.6886038085847066,
+      "restart_roundtrip_error_A": 4.999920122372714e-08,
+      "gro_roundtrip_error_nm": 1.7763568394002505e-15,
+      "gumol_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.2224511371459812,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.0023934668398325715,
+        "water_force_component_rms_kj_mol_nm": 0.0029198250870216234,
+        "non_water_force_component_rms_kj_mol_nm": 0.0017956003189844,
+        "max_atom_force_difference_kj_mol_nm": 0.024806499754553943
+      },
+      "openmm_vs_gromacs": {
+        "energy_difference_after_subtracting_water_bonded_kj_mol": -0.31866057333536446,
+        "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.002652067910517712,
+        "water_force_component_rms_kj_mol_nm": 0.003497314706699832,
+        "non_water_force_component_rms_kj_mol_nm": 0.001542324975879156,
+        "max_atom_force_difference_kj_mol_nm": 0.05063514337647713
+      },
+      "water_harmonic_energy_kj_mol": 2.6998270335566244e-06,
+      "investigation_triggered": false,
+      "temperature_min_max_K": [
+        303.862219,
+        317.132299
+      ],
+      "gromacs_short_run_reported_ns_per_day": 7.4
+    }
+  ],
+  "gromacs_reference_1e14_minus_1e12_on_replica_1": {
+    "energy_kj_mol": -0.13322899997001514,
+    "force_component_rms_kj_mol_nm": 0.002176766342005381
+  },
+  "exploratory_gumol_mesh_spacing_A_on_replica_1": {
+    "0.35": {
+      "energy_difference_after_subtracting_water_bonded_kj_mol": -0.5716596499551088,
+      "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.005780735709765391,
+      "water_force_component_rms_kj_mol_nm": 0.007237687745307101,
+      "non_water_force_component_rms_kj_mol_nm": 0.004053558497573542,
+      "max_atom_force_difference_kj_mol_nm": 0.08060380396847096
+    },
+    "0.4": {
+      "energy_difference_after_subtracting_water_bonded_kj_mol": -0.9224412536714226,
+      "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.008814427141741512,
+      "water_force_component_rms_kj_mol_nm": 0.011096703030767327,
+      "non_water_force_component_rms_kj_mol_nm": 0.006082694920379331,
+      "max_atom_force_difference_kj_mol_nm": 0.11642035037650056
+    },
+    "0.5": {
+      "energy_difference_after_subtracting_water_bonded_kj_mol": -2.3725683233351447,
+      "force_component_rms_after_subtracting_water_bonded_kj_mol_nm": 0.020494728613456838,
+      "water_force_component_rms_kj_mol_nm": 0.026106986558002154,
+      "non_water_force_component_rms_kj_mol_nm": 0.0136315156081287,
+      "max_atom_force_difference_kj_mol_nm": 0.2646306146647212
+    }
+  },
+  "gumol_30step_smoke": {
+    "schema_version": 3,
+    "status": "ok",
+    "operation": "run",
+    "input": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-popc/restored-pairs-v2/popc-10step-smoke.toml",
+    "version": "0.1.0-292e2b9",
+    "atoms": 32512,
+    "steps": 30,
+    "radiation": false,
+    "gpu_requested": false,
+    "gpu_active": false,
+    "gpu_force_calls": 0,
+    "gpu_fallback_calls": 0,
+    "gpu_errors": 0,
+    "gpu_coulomb_calls": 0,
+    "gpu_coulomb_fallback_calls": 0,
+    "gpu_coulomb_errors": 0,
+    "gpu_coulomb_active": false,
+    "elapsed_ms": 72980,
+    "completed_steps": 30,
+    "physical_time_fs": 60,
+    "cascade_report": null
+  }
+}

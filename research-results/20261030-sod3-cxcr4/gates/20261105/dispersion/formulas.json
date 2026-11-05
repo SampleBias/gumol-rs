@@ -1,0 +1,32 @@
+{
+  "scope": "Static dispersion diagnostic; no NPT validation",
+  "amber_top_sha256": "0c54cf16715d676fdc3967676f7e6ee68f4878ea00c78833e9cfa585c1b65722",
+  "amber_crd_sha256": "7f655121073ca35631d7c399ff56504a60531d23c406e49a19b592c0f9f0193e",
+  "atoms": 32512,
+  "cutoff_nm": 1.0,
+  "volume_nm3": 307.2635355122193,
+  "gumol_formula": {
+    "energy_kj_mol": -3161.3899972085787,
+    "atomic_virial_pressure_bar": -341.5752027951559,
+    "pair_count_convention": "all ordered type counts, including self and excluded pairs"
+  },
+  "openmm": {
+    "method": "CutoffPeriodic, CPU, on/off NonbondedForce dispersion correction",
+    "volume_points": [
+      {
+        "volume_nm3": 304.1909001570971,
+        "on_minus_off_energy_kj_mol": -3193.445211107144
+      },
+      {
+        "volume_nm3": 307.2635355122193,
+        "on_minus_off_energy_kj_mol": -3161.510758996068
+      },
+      {
+        "volume_nm3": 310.3361708673415,
+        "on_minus_off_energy_kj_mol": -3130.208672273322
+      }
+    ],
+    "pressure_from_negative_energy_volume_derivative_bar": -170.87407236815042
+  },
+  "pressure_conversion_kj_mol_nm3_to_bar": 16.60539067173847
+}

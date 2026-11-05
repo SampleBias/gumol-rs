@@ -1,0 +1,20 @@
+{
+  "scope": "Static GROMACS correction and 1-step Gumol on/off diagnostics; pressure-coupled dynamics not validated",
+  "gromacs": {
+    "mode": "zero-step, original source GRO coordinates and velocities",
+    "source_coordinates_sha256": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "dispersion_energy_kj_mol": -3162.007368,
+    "potential_delta_kj_mol": -3162.0073679999914,
+    "reported_pressure_correction_bar": -341.767646,
+    "pressure_delta_bar": -341.767646
+  },
+  "gumol": {
+    "mode": "one-step constrained NVT diagnostic; equal initial configurations and random seeds",
+    "coordinate_sha256": "7f655121073ca35631d7c399ff56504a60531d23c406e49a19b592c0f9f0193e",
+    "potential_delta_kj_mol": -3161.3899972077925,
+    "pressure_delta_bar": -341.57514437389545,
+    "pressure_on_bar": 13071.860019429394,
+    "pressure_off_bar": 13413.43516380329,
+    "absolute_pressures_unvalidated": true
+  }
+}

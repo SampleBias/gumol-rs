@@ -1,0 +1,33 @@
+{
+  "scope": "Checksums identify local inputs and executables; this is not production validation.",
+  "repository_head": "b31860b58ed714dcb30e6b33ce1cb7ba97148ad9",
+  "study_scripts_include_uncommitted_changes": true,
+  "python": "3.12.14",
+  "openmm": "8.6.1.dev-b399af4",
+  "parmed": "4.3.1",
+  "numpy": "2.5.4",
+  "gromacs": "2024.5-conda_forge double precision",
+  "sha256": {
+    "source_topology": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "source_coordinates": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "amber_topology": "0c54cf16715d676fdc3967676f7e6ee68f4878ea00c78833e9cfa585c1b65722",
+    "amber_reference_coordinates": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "gromacs_reference_tpr_1e14": "9c85dad320568edb946298146b472491f47d57cf3ab099bf4a598389b5e82ed1",
+    "gromacs_reference_tpr_1e12": "c2217dc85e39081622cc00092a7d39404ec3d4c93acd33b211087bd0b86f8585",
+    "gumol_snapshot_binary": "705e6e7e351e978705d05b1c4fab0e00ceca31be48e23a5713d823ad6212fd7b",
+    "gumol_binary": "f15c5410d75941445b48683cdcd7fe7692352a81c63033f9db3244bcbc99fa85",
+    "gromacs_binary_launcher": "16f4e3a437ef6c572bf4474426826507c8322442acb331483c0eaa0603c69f1b",
+    "gromacs_binary_avx2": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "simulation_mdp_template": "b8326bb8d0c8ef4a092b6bc511f07022c69f6882b971aed8b83801a51daf7f4e",
+    "coordinate_preparation_script": "6338599f48aee3f317f8b8fed5b6d1541e09dd495b6862cc0e7321bdeeae8040",
+    "gromacs_comparison_script": "cf692bb735c57a77a2d479b9d3763e93b9762fa8e1afbb54d9407635f9e60a52",
+    "amber_comparison_script": "cd9276917ca100caa464e26efabb2594d251af1569e229081ffb1f73b78a871a",
+    "summary_script": "add39d9e98ba38851f417f09a7bd8001ac33b0e1a1e2c2c2cd636a8624eb214f",
+    "replica_1_tpr": "dfaaae7d3c58afd5212532e964200233016b92404435e9ae75f59e2db6d8acb9",
+    "replica_1_processed_mdp": "51baefc47bac7b2caf3c10d149271a1722dce953c902c46b8834a5d8486e00c5",
+    "replica_2_tpr": "4c224c0303976f2fd26ee6f6db13d2e5007bb547e1ef4f9651f00409af82cc74",
+    "replica_2_processed_mdp": "ccdbb56e1aa9a877641beba6476df4c10d94ef38dc55efc43fb6806728bd62ba",
+    "replica_3_tpr": "fc8ac02b26e7cdfe5bb4a5913bc4c82645b945ad08a02db1e983503332e1b498",
+    "replica_3_processed_mdp": "f4c6d4383b898a8a21bb84c220e1287df60449fd4dc02952e08d717a4e515603"
+  }
+}

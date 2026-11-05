@@ -223,7 +223,9 @@ impl Input {
 
         let pme_spacing = read_amber_pme_spacing(config)?;
 
-        crate::read_amber(
+        let dispersion_correction = read_amber_dispersion_correction(config)?;
+
+        crate::amber::read_amber_with_dispersion(
             &prmtop,
             &inpcrd,
             &crate::AmberOptions {
@@ -232,6 +234,7 @@ impl Input {
                 ewald_accuracy,
                 pme_spacing,
             },
+            dispersion_correction,
         )
     }
 
@@ -298,9 +301,17 @@ fn read_amber_pme_spacing(config: &Table) -> Result<f64, Error> {
     Ok(spacing)
 }
 
+fn read_amber_dispersion_correction(config: &Table) -> Result<bool, Error> {
+    match config.get("amber_dispersion_correction") {
+        Some(Value::Boolean(value)) => Ok(*value),
+        Some(_) => Err(Error::from("'amber_dispersion_correction' must be a boolean in system")),
+        None => Ok(false),
+    }
+}
+
 #[cfg(test)]
 mod amber_pme_spacing_tests {
-    use super::read_amber_pme_spacing;
+    use super::{read_amber_dispersion_correction, read_amber_pme_spacing};
     use toml::value::Table;
 
     #[test]
@@ -321,6 +332,20 @@ mod amber_pme_spacing_tests {
             let table: Table = toml::from_str(text).unwrap();
             assert!(read_amber_pme_spacing(&table).is_err());
         }
+    }
+
+    #[test]
+    fn dispersion_is_opt_in_and_requires_a_boolean() {
+        for (text, expected) in [
+            ("", false),
+            ("amber_dispersion_correction = false", false),
+            ("amber_dispersion_correction = true", true),
+        ] {
+            let table: Table = toml::from_str(text).unwrap();
+            assert_eq!(read_amber_dispersion_correction(&table).unwrap(), expected);
+        }
+        let table: Table = toml::from_str("amber_dispersion_correction = 'true'").unwrap();
+        assert!(read_amber_dispersion_correction(&table).is_err());
     }
 }
 

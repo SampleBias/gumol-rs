@@ -106,6 +106,15 @@ struct DihedralTerm {
 /// its own molecule when those components occupy contiguous index ranges.
 /// Otherwise every atom is placed in one molecule so the indexes stay put.
 pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<System, Error> {
+    read_amber_with_dispersion(prmtop, inpcrd, options, false)
+}
+
+pub(crate) fn read_amber_with_dispersion(
+    prmtop: &str,
+    inpcrd: &str,
+    options: &AmberOptions,
+    dispersion_correction: bool,
+) -> Result<System, Error> {
     if options.ewald_accuracy <= 0.0 {
         return Err(Error::from("Amber Ewald accuracy must be positive"));
     }
@@ -173,6 +182,9 @@ pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<
     }
 
     let mut system = System::with_cell(cell_from_inpcrd(coordinates.cell)?);
+    if dispersion_correction && system.cell.is_infinite() {
+        return Err(Error::from("Amber dispersion correction requires a periodic cell"));
+    }
     add_molecules(
         &mut system,
         natom,
@@ -188,7 +200,15 @@ pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<
     add_bonded_potentials(&mut system, &bonds, &angles, &dihedrals);
     if has_lj {
         let cutoff = options.cutoff.expect("cutoff checked above");
-        add_lennard_jones(&mut system, ntypes, &type_names, &lj_index, &acoef, &bcoef, cutoff)?;
+        add_lennard_jones(
+            &mut system,
+            &type_names,
+            &lj_index,
+            &acoef,
+            &bcoef,
+            cutoff,
+            dispersion_correction,
+        )?;
         for (&(i, j), &scale) in &lj_scales {
             system.set_lennard_jones_scale(i, j, scale);
         }
@@ -450,13 +470,14 @@ fn add_bonded_potentials(
 
 fn add_lennard_jones(
     system: &mut System,
-    ntypes: usize,
     type_names: &[String],
     lj_index: &[i64],
     acoef: &[f64],
     bcoef: &[f64],
     cutoff: f64,
+    dispersion_correction: bool,
 ) -> Result<(), Error> {
+    let ntypes = type_names.len();
     for type_i in 0..ntypes {
         for type_j in type_i..ntypes {
             let index = lj_parameter_index(lj_index, ntypes, type_i, type_j)?;
@@ -473,6 +494,9 @@ fn add_lennard_jones(
             }
             let mut interaction = PairInteraction::new(Box::new(LennardJonesAB { a, b }), cutoff);
             interaction.set_restriction(PairRestriction::Exclude13);
+            if dispersion_correction {
+                interaction.enable_tail_corrections();
+            }
             system.set_pair_potential((&type_names[type_i], &type_names[type_j]), interaction);
         }
     }
@@ -1447,6 +1471,51 @@ dihedral
             "{pairs} vs {}",
             0.5 * full
         );
+        assert_eq!(system.energy_evaluator().pairs_tail(), 0.0);
+        let old_forces = system.forces();
+        let old_virial = system.virial();
+        let corrected = read_amber_with_dispersion(&prmtop, inpcrd, &options, true)
+            .expect("periodic correction");
+        let expected_tail = 2.0 * PI * 16.0 / system.volume()
+            * (a / (9.0 * 8.0_f64.powi(9)) - b / (3.0 * 8.0_f64.powi(3)));
+        let expected_pressure = 2.0 * PI * 16.0 / system.volume().powi(2)
+            * (4.0 * a / (3.0 * 8.0_f64.powi(9)) - 2.0 * b / 8.0_f64.powi(3))
+            / 3.0;
+        let actual_tail = corrected.energy_evaluator().pairs_tail();
+        assert!((actual_tail - expected_tail).abs() < 1e-12 * expected_tail.abs());
+        let pressure_delta = (corrected.virial() - old_virial).trace() / (3.0 * system.volume());
+        assert!((pressure_delta - expected_pressure).abs() < 1e-7 * expected_pressure.abs());
+        assert_eq!(old_forces, corrected.forces());
+        let no_box = format!("{}\n", inpcrd.lines().take(4).collect::<Vec<_>>().join("\n"));
+        let error = read_amber_with_dispersion(&prmtop, &no_box, &options, true)
+            .err()
+            .expect("nonperiodic correction must fail");
+        assert!(error.to_string().contains("requires a periodic cell"));
+
+        // Exercise the TOML setting end-to-end through the real Amber reader.
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory =
+            std::env::temp_dir().join(format!("gumol-amber-tail-{}-{unique}", std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        std::fs::write(directory.join("test.prmtop"), &prmtop).unwrap();
+        std::fs::write(directory.join("test.inpcrd"), inpcrd).unwrap();
+        for (setting, expected) in [
+            ("", 0.0),
+            ("amber_dispersion_correction = false", 0.0),
+            ("amber_dispersion_correction = true", expected_tail),
+        ] {
+            let config = format!("[input]\nversion = 1\n[[systems]]\namber_prmtop = 'test.prmtop'\namber_inpcrd = 'test.inpcrd'\namber_cutoff = '8 A'\n{setting}\n");
+            let input = crate::Input::from_str(directory.join("test.toml"), &config).unwrap();
+            let imported = input.read_system().unwrap();
+            assert!(
+                (imported.energy_evaluator().pairs_tail() - expected).abs()
+                    < 1e-12 * expected_tail.abs()
+            );
+        }
+        std::fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

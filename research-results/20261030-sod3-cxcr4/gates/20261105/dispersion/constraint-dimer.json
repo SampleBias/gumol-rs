@@ -1,0 +1,36 @@
+{
+  "scope": "Isolated rigid rotating dimer, one 0.01 fs step, not membrane simulation",
+  "dimer_box_length_A": 30,
+  "dimer_bond_length_A": 1,
+  "gromacs": {
+    "version": "2024.5 double precision",
+    "integrator": "md-vv and LINCS",
+    "output": {
+      "time_ps": 1e-05,
+      "kinetic_energy_kj_mol": 0.461538461538,
+      "pressure_bar": 2.8776e-08,
+      "stress_diagonal_bar": [
+        -0.567705566113,
+        0.567705652441,
+        0.0
+      ],
+      "constraint_rmsd": 0.0
+    }
+  },
+  "gumol": {
+    "integrator": "VelocityVerlet and hydrogen-bond constraint",
+    "bond_length_A": 1.0,
+    "radial_relative_velocity_A_fs": 0.0,
+    "gumol_reported_pressure_bar": 0.189235188833,
+    "analytical_constraint_pressure_bar": -0.189235188832,
+    "analytically_corrected_pressure_bar": 1e-12,
+    "gumol_stress_xx_bar": 5.68e-09,
+    "corrected_stress_xx_bar": -0.567705555139,
+    "gumol_stress_yy_bar": 0.567705560819,
+    "corrected_stress_yy_bar": 0.567705555142,
+    "gumol_stress_zz_bar": 0.0,
+    "corrected_stress_zz_bar": 0.0
+  },
+  "max_diagonal_difference_after_analytic_correction_bar": 9.729899996813174e-08,
+  "analytical_assumption": "No external forces, center-of-mass velocity zero, radial relative velocity zero; constraint virial cancels internal kinetic scalar pressure."
+}

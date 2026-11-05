@@ -1,0 +1,37 @@
+; Short shared-start diagnostic. Not a production membrane protocol.
+integrator              = md
+dt                      = 0.002
+nsteps                  = 1000
+cutoff-scheme           = Verlet
+nstlist                 = 20
+verlet-buffer-tolerance = 0.005
+rcoulomb                = 1.0
+coulombtype             = PME
+coulomb-modifier        = None
+fourierspacing          = 0.12
+pme-order               = 5
+ewald-rtol              = 1e-5
+vdwtype                 = Cut-off
+vdw-modifier            = None
+rvdw                    = 1.0
+DispCorr                = no
+pbc                     = xyz
+constraints             = h-bonds
+constraint-algorithm    = lincs
+lincs-order             = 4
+tcoupl                  = v-rescale
+tc-grps                 = System
+tau-t                   = 1.0
+ref-t                   = 303
+pcoupl                  = no
+gen-vel                 = yes
+gen-temp                = 303
+; gen-seed and ld-seed supplied per replica by the runner.
+gen-seed                = 51101
+ld-seed                 = 52101
+nstcalcenergy           = 10
+nstenergy               = 100
+nstlog                  = 100
+nstxout                 = 1000
+nstvout                 = 0
+nstfout                 = 0
