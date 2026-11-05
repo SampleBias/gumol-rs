@@ -121,7 +121,9 @@ pub struct Observable {
 /// A complete analysis request. Times are in fs.
 #[derive(Clone, Debug)]
 pub struct AnalysisPlan {
-    /// Propagator timestep. Sample time is `step * timestep_fs`.
+    /// Nominal propagator timestep in fs. Simulations supply their actual
+    /// accumulated physical time; direct output calls without a clock use
+    /// `step * timestep_fs` for compatibility.
     pub timestep_fs: f64,
     /// Block length in fs; the parser's project default is 1 ns.
     pub block_fs: f64,

@@ -30,7 +30,21 @@ impl Input {
                 let output = output
                     .as_table()
                     .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
-                if extract::typ(output, "output")?.eq_ignore_ascii_case("analysis") {
+                let typ = extract::typ(output, "output")?;
+                let timed_trajectory = typ.eq_ignore_ascii_case("trajectory")
+                    && Path::new(get_file(output)?)
+                        .extension()
+                        .and_then(|ext| ext.to_str())
+                        .is_some_and(|ext| {
+                            ["gro", "xtc", "trr"].iter().any(|name| ext.eq_ignore_ascii_case(name))
+                        });
+                if (typ.eq_ignore_ascii_case("analysis") || timed_trajectory)
+                    && molecular_dynamics_timestep(self)?.is_none()
+                    && !self.is_cascade_propagator()?
+                {
+                    return Err(Error::from("analysis and GRO/XTC/TRR trajectory outputs require a propagator with physical time; use a time-free trajectory format for Monte Carlo or minimization"));
+                }
+                if typ.eq_ignore_ascii_case("analysis") {
                     let plan = analysis_plan(self, output)?;
                     gumol_sim::analysis::resolve(&plan, system)
                         .map_err(|err| Error::from(format!("analysis selections: {err}")))?;

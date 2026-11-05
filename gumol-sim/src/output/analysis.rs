@@ -115,6 +115,26 @@ impl Output for AnalysisOutput {
     }
 
     fn write(&mut self, system: &System) {
+        self.write_at_time(
+            system,
+            system
+                .simulation_time_fs()
+                .unwrap_or(system.step as f64 * self.plan.timestep_fs),
+        );
+    }
+
+    fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
+        let time_fs = time_fs.expect("analysis requires a known physical simulation time");
+        self.write_at_time(system, time_fs);
+    }
+
+    fn finish(&mut self, system: &System) {
+        self.finish_analysis(system);
+    }
+}
+
+impl AnalysisOutput {
+    fn write_at_time(&mut self, system: &System, time_fs: f64) {
         self.ensure(system);
         let Some(resolved) = self.resolved.clone() else {
             return;
@@ -132,7 +152,6 @@ impl Output for AnalysisOutput {
             });
             self.fitted[index].push(fitted);
         }
-        let time_fs = system.step as f64 * self.plan.timestep_fs;
         self.times_fs.push(time_fs);
         self.rows.push(values.clone());
         let mut line = format!("{} {:.8}", system.step, time_fs / 1000.0);
@@ -142,7 +161,7 @@ impl Output for AnalysisOutput {
         write_output!(self, "{line}");
     }
 
-    fn finish(&mut self, system: &System) {
+    fn finish_analysis(&mut self, system: &System) {
         let Some(resolved) = self.resolved.clone() else {
             return;
         };
@@ -249,6 +268,42 @@ mod tests {
     use crate::analysis::{Observable, ObservableKind, SelectionQuery};
     use gumol_core::{Molecule, Particle, Vector3D};
     use std::io::Read;
+
+    #[test]
+    fn analysis_uses_supplied_physical_times_instead_of_nominal_timestep() {
+        let mut system = System::new();
+        system.add_molecule(Molecule::new(Particle::with_position("C", [0.0, 0.0, 0.0].into())));
+        system.add_molecule(Molecule::new(Particle::with_position("C", [2.0, 0.0, 0.0].into())));
+        let plan = AnalysisPlan {
+            timestep_fs: 2.0,
+            block_fs: 4.0,
+            selections: vec![],
+            observables: vec![Observable {
+                name: "pair".into(),
+                kind: ObservableKind::Distance {
+                    first: 0,
+                    second: 1,
+                },
+            }],
+        };
+        let file = tempfile::NamedTempFile::new().unwrap();
+        {
+            let mut output = AnalysisOutput::new(file.path(), plan).unwrap();
+            output.setup(&system);
+            system.step = 1;
+            output.write_with_time(&system, Some(1.5));
+            system.step = 2;
+            output.write_with_time(&system, Some(2.0));
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+                || output.write_with_time(&system, None)
+            ))
+            .is_err());
+            output.finish(&system);
+        }
+        let report = std::fs::read_to_string(file.path()).unwrap();
+        assert!(report.contains("1 0.00150000 2.00000000"), "{report}");
+        assert!(report.contains("2 0.00200000 2.00000000"), "{report}");
+    }
 
     #[test]
     fn hbond_occupancy_reports_samples_and_block_fractions() {

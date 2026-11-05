@@ -44,6 +44,12 @@ impl Output for OutputFrequency {
         }
     }
 
+    fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
+        if system.step % self.frequency == 0 {
+            self.output.write_with_time(system, time_fs);
+        }
+    }
+
     fn finish(&mut self, system: &System) {
         self.output.finish(system);
     }
@@ -74,6 +80,12 @@ impl Simulation {
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
         self.completed_steps = 0;
         self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
+        if self.physical_time_fs.is_some()
+            && system.step == 0
+            && system.simulation_time_fs().is_none()
+        {
+            system.set_simulation_time_fs(Some(0.0));
+        }
         match self.propagator.temperature_strategy() {
             TemperatureStrategy::External(temperature) => {
                 system.simulated_temperature(Some(temperature));
@@ -118,7 +130,17 @@ impl Simulation {
             self.propagator.propagate(system);
             self.completed_steps += 1;
             if let Some(dt) = self.propagator.timestep_fs() {
+                assert!(
+                    dt.is_finite() && dt > 0.0,
+                    "physical timestep must be finite and positive"
+                );
                 *self.physical_time_fs.get_or_insert(0.0) += dt;
+                if !self.propagator.updates_system_time() {
+                    let time = system.simulation_time_fs().map(|value| value + dt);
+                    system.set_simulation_time_fs(time);
+                }
+            } else {
+                system.set_simulation_time_fs(None);
             }
 
             // Propagators that prefer a neighbor list (MD, minimization) update
@@ -130,7 +152,7 @@ impl Simulation {
             }
 
             for output in &mut self.outputs {
-                output.write(system);
+                output.write_with_time(system, system.simulation_time_fs());
             }
 
             if i % 10_000 == 0 {
@@ -221,4 +243,111 @@ fn sanity_check(system: &System) {
 
 fn any<F: Fn(f64) -> bool>(vector: &Vector3D, function: F) -> bool {
     function(vector[0]) || function(vector[1]) || function(vector[2])
+}
+
+#[cfg(test)]
+mod time_tests {
+    use super::*;
+    use gumol_core::{Molecule, Particle};
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    struct VariableSteps {
+        n: usize,
+        dt: f64,
+    }
+    impl Propagator for VariableSteps {
+        fn temperature_strategy(&self) -> TemperatureStrategy {
+            TemperatureStrategy::None
+        }
+        fn degrees_of_freedom(&self, _: &System) -> DegreesOfFreedom {
+            DegreesOfFreedom::Particles
+        }
+        fn timestep_fs(&self) -> Option<f64> {
+            Some(self.dt)
+        }
+        fn propagate(&mut self, _: &mut System) {
+            self.dt = [1.0, 2.0, 0.5, 1.0][self.n % 4];
+            self.n += 1;
+        }
+    }
+    struct Recorder(Rc<RefCell<Vec<Option<f64>>>>);
+    impl Output for Recorder {
+        fn write(&mut self, _: &System) {
+            panic!("timed output expected");
+        }
+        fn write_with_time(&mut self, _: &System, time: Option<f64>) {
+            self.0.borrow_mut().push(time);
+        }
+    }
+    fn system() -> System {
+        let mut system = System::new();
+        system.add_molecule(Molecule::new(Particle::new("Ar")));
+        system
+    }
+
+    #[test]
+    fn actual_step_durations_accumulate_across_runs() {
+        let records = Rc::new(RefCell::new(Vec::new()));
+        let mut simulation = Simulation::new(Box::new(VariableSteps { n: 0, dt: 1.0 }));
+        simulation.add_output(Box::new(Recorder(records.clone())));
+        let mut system = system();
+        simulation.run(&mut system, 3);
+        simulation.run(&mut system, 1);
+        assert_eq!(*records.borrow(), vec![Some(1.0), Some(3.0), Some(3.5), Some(4.5)]);
+        assert_eq!(system.simulation_time_fs(), Some(4.5));
+        assert_eq!(simulation.physical_time_fs(), Some(1.0));
+    }
+
+    #[test]
+    fn unknown_start_time_stays_unknown_until_explicitly_supplied() {
+        let records = Rc::new(RefCell::new(Vec::new()));
+        let mut simulation = Simulation::new(Box::new(VariableSteps { n: 0, dt: 1.0 }));
+        simulation.add_output(Box::new(Recorder(records.clone())));
+        let mut system = system();
+        system.step = 10;
+        simulation.run(&mut system, 1);
+        assert_eq!(*records.borrow(), vec![None]);
+        system.set_simulation_time_fs(Some(50.0));
+        simulation.run(&mut system, 1);
+        assert_eq!(*records.borrow(), vec![None, Some(52.0)]);
+    }
+
+    #[test]
+    fn adaptive_integrator_reports_accumulated_actual_time() {
+        use crate::md::{AdaptiveTimestep, Control, MolecularDynamics};
+        struct SpeedChange;
+        impl Control for SpeedChange {
+            fn control(&mut self, system: &mut System) {
+                system.particles_mut().velocity[0] = [0.06, 0.0, 0.0].into();
+            }
+        }
+        let mut md =
+            MolecularDynamics::from_integrator(Box::new(AdaptiveTimestep::new(2.0, 0.01, 0.03)));
+        md.add_control(Box::new(SpeedChange));
+        let mut simulation = Simulation::new(Box::new(md));
+        let records = Rc::new(RefCell::new(Vec::new()));
+        simulation.add_output(Box::new(Recorder(records.clone())));
+        let dir = tempfile::tempdir().unwrap();
+        let trajectory = dir.path().join("adaptive.gro");
+        simulation.add_output(Box::new(crate::output::TrajectoryOutput::new(&trajectory).unwrap()));
+        let mut system = system();
+        system.particles_mut().velocity[0] = [0.02, 0.0, 0.0].into();
+        simulation.run(&mut system, 3);
+        let times = records.borrow();
+        for (actual, expected) in times.iter().zip([1.5, 2.0, 2.5]) {
+            assert!((actual.unwrap() - expected).abs() < 1e-12, "{times:?}");
+        }
+        drop(simulation);
+        let text = std::fs::read_to_string(trajectory).unwrap();
+        let titles: Vec<_> = text.lines().filter(|line| line.starts_with("Gumol t=")).collect();
+        assert_eq!(
+            titles,
+            [
+                "Gumol t= 0.00150000",
+                "Gumol t= 0.00200000",
+                "Gumol t= 0.00250000"
+            ]
+        );
+    }
 }

@@ -14,6 +14,7 @@ use gumol_core::{OpenMode, Trajectory, TrajectoryBuilder, TrajectoryError};
 /// [chemfiles]: http://chemfiles.github.io
 pub struct TrajectoryOutput {
     file: Trajectory,
+    requires_time: bool,
 }
 
 impl TrajectoryOutput {
@@ -27,9 +28,14 @@ impl TrajectoryOutput {
     where
         P: AsRef<Path>,
     {
+        let requires_time =
+            path.as_ref().extension().and_then(|ext| ext.to_str()).is_some_and(|ext| {
+                ["gro", "xtc", "trr"].iter().any(|name| ext.eq_ignore_ascii_case(name))
+            });
         let builder = TrajectoryBuilder::new().mode(OpenMode::Write);
         Ok(TrajectoryOutput {
             file: builder.open(path)?,
+            requires_time,
         })
     }
 
@@ -47,6 +53,9 @@ impl TrajectoryOutput {
         let builder = TrajectoryBuilder::new().mode(OpenMode::Write).format(format);
         Ok(TrajectoryOutput {
             file: builder.open(path)?,
+            requires_time: ["gro", "xtc", "trr"]
+                .iter()
+                .any(|name| format.eq_ignore_ascii_case(name)),
         })
     }
 }
@@ -59,6 +68,14 @@ impl Output for TrajectoryOutput {
                 panic!("Error in while writing trajectory: {}", err);
             }
         }
+    }
+
+    fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
+        assert!(time_fs.is_some() || !self.requires_time,
+            "trajectory format requires known physical time; choose a format without physical timestamps or establish a time origin");
+        self.file.write_with_time(system, time_fs).unwrap_or_else(|err| {
+            panic!("Error while writing trajectory: {err}");
+        });
     }
 }
 

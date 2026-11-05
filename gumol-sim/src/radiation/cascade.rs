@@ -199,6 +199,7 @@ pub struct CascadeSimulation {
     stopping: Option<ElectronicStopping>,
     counts: [usize; 4],
     time_fs: f64,
+    output_time_origin_fs: Option<f64>,
     last_dt: f64,
     peak_temperature: f64,
     injected: bool,
@@ -217,6 +218,7 @@ impl CascadeSimulation {
             stopping: None,
             counts: [0; 4],
             time_fs: 0.0,
+            output_time_origin_fs: None,
             last_dt: 0.0,
             peak_temperature: 0.0,
             injected: false,
@@ -248,6 +250,11 @@ impl CascadeSimulation {
         self.phase = CascadePhase::Equilibration;
         self.counts = [0; 4];
         self.time_fs = 0.0;
+        self.output_time_origin_fs =
+            system
+                .simulation_time_fs()
+                .or_else(|| if system.step == 0 { Some(0.0) } else { None });
+        system.set_simulation_time_fs(self.output_time_origin_fs);
         self.last_dt = 0.0;
         self.injected = false;
         self.integrator = None;
@@ -356,10 +363,15 @@ impl CascadeSimulation {
         }
         self.advance_phase();
         self.time_fs += self.last_dt;
+        system
+            .set_simulation_time_fs(self.output_time_origin_fs.map(|origin| origin + self.time_fs));
         self.peak_temperature = self.peak_temperature.max(system.temperature());
         for (output, frequency) in &mut self.outputs {
             if *frequency > 0 && system.step.is_multiple_of(*frequency) {
-                output.write(system);
+                output.write_with_time(
+                    system,
+                    self.output_time_origin_fs.map(|origin| origin + self.time_fs),
+                );
             }
         }
     }
@@ -445,7 +457,7 @@ mod tests {
     #[test]
     fn bounded_steps_preserve_output_lifecycle_and_physical_time() {
         use std::{cell::RefCell, rc::Rc};
-        struct Recorder(Rc<RefCell<Vec<u64>>>);
+        struct Recorder(Rc<RefCell<Vec<u64>>>, Rc<RefCell<Vec<f64>>>);
         impl Output for Recorder {
             fn setup(&mut self, _: &System) {
                 self.0.borrow_mut().push(0);
@@ -453,18 +465,24 @@ mod tests {
             fn write(&mut self, system: &System) {
                 self.0.borrow_mut().push(system.step);
             }
+            fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
+                self.write(system);
+                self.1.borrow_mut().push(time_fs.expect("physical time"));
+            }
             fn finish(&mut self, _: &System) {
                 self.0.borrow_mut().push(u64::MAX);
             }
         }
         let recorded = Rc::new(RefCell::new(Vec::new()));
+        let times = Rc::new(RefCell::new(Vec::new()));
         let mut config =
             CascadeConfig::new(PKAInjection::new(0, 10.0, Vector3D::new(1.0, 0.0, 0.0)));
         config.equilibration_steps = 2;
         config.max_cascade_steps = 100;
         let mut cascade = CascadeSimulation::new(config);
-        cascade.add_output_with_frequency(Box::new(Recorder(recorded.clone())), 2);
+        cascade.add_output_with_frequency(Box::new(Recorder(recorded.clone(), times.clone())), 2);
         let mut system = test_system();
+        system.set_simulation_time_fs(Some(40.0));
         cascade.setup(&mut system);
         assert_eq!(system.step, 0);
         assert_eq!(system.kinetic_energy(), 0.0);
@@ -478,6 +496,28 @@ mod tests {
         assert!(report.physical_time_fs > 4.0);
         assert!(!report.completed);
         assert_eq!(*recorded.borrow(), vec![0, 2, 4, u64::MAX]);
+        assert_eq!(times.borrow().len(), 2);
+        assert!(times.borrow()[0] > 40.0 && times.borrow()[1] > times.borrow()[0]);
+        assert!(times.borrow()[1] < 40.0 + report.physical_time_fs);
+        assert!(
+            (system.simulation_time_fs().unwrap() - 40.0 - report.physical_time_fs).abs() < 1e-12
+        );
+    }
+
+    #[test]
+    fn cascade_through_simulation_updates_clock_once() {
+        let mut config =
+            CascadeConfig::new(PKAInjection::new(0, 10.0, Vector3D::new(1.0, 0.0, 0.0)));
+        config.equilibration_steps = 2;
+        config.max_cascade_steps = 100;
+        let mut system = test_system();
+        system.set_simulation_time_fs(Some(40.0));
+        let mut simulation =
+            crate::Simulation::new(Box::new(crate::CascadePropagator::new(config)));
+        simulation.run(&mut system, 5);
+        let elapsed = simulation.cascade_report().unwrap().physical_time_fs;
+        assert!((simulation.physical_time_fs().unwrap() - elapsed).abs() < 1e-12);
+        assert!((system.simulation_time_fs().unwrap() - 40.0 - elapsed).abs() < 1e-12);
     }
 
     #[test]

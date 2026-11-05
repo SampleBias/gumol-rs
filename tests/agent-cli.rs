@@ -9,6 +9,91 @@ fn fixture() -> String {
 }
 
 #[test]
+fn gro_trajectory_records_physical_time_for_each_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let trajectory = dir.path().join("trajectory.gro");
+    let input = dir.path().join("input.toml");
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 3
+outputs = [{{type = "Trajectory", file = "{}", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "2 fs"
+integrator = {{type = "VelocityVerlet"}}
+"#,
+            trajectory.display()
+        ),
+    )
+    .unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
+    let text = fs::read_to_string(&trajectory).unwrap();
+    let titles: Vec<_> = text.lines().filter(|line| line.starts_with("Gumol t=")).collect();
+    assert_eq!(
+        titles,
+        vec![
+            "Gumol t= 0.00200000",
+            "Gumol t= 0.00400000",
+            "Gumol t= 0.00600000"
+        ]
+    );
+}
+
+#[test]
+fn validation_rejects_timed_trajectory_without_a_physical_clock() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let output = dir.path().join("trajectory.xtc");
+    let input = dir.path().join("input.toml");
+    fs::write(&output, "preserve").unwrap();
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Trajectory", file = "{}"}}]
+[simulations.propagator]
+type = "MonteCarlo"
+temperature = "300 K"
+moves = [{{type = "Translate", delta = "1 A", frequency = 1}}]
+"#,
+            output.display()
+        ),
+    )
+    .unwrap();
+    for validate in [true, false] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command.args(["--output-format", "json"]);
+        if validate {
+            command.arg("--validate");
+        }
+        let result = command.arg(&input).output().unwrap();
+        assert!(!result.status.success(), "{result:?}");
+        assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
+        assert_eq!(fs::read_to_string(&output).unwrap(), "preserve");
+    }
+}
+
+#[test]
 fn hbond_occupancy_is_validated_and_reported_by_the_cli() {
     let dir = tempfile::tempdir().unwrap();
     let structure = dir.path().join("bond.xyz");

@@ -456,3 +456,23 @@ equally weighted, and no equilibration period is excluded automatically. Use a
 predeclared sampling schedule and analysis window; these values are not an
 uncertainty estimate. Independent comparison and chemical validation remain
 required before using the metric for the study.
+
+## Physical time in trajectory outputs
+
+For molecular dynamics and cascade runs, GRO, XTC and TRR trajectory frames
+now contain the accumulated physical time in picoseconds. Adaptive steps use
+the duration actually applied to each step. Analysis reports use the same
+physical clock rather than multiplying the step number by a fixed timestep.
+When starting a new CLI run from a structure file, its initial configuration is
+the zero of this run's clock; this does not restore the time, integrator state,
+random state or step counter of an earlier run. Restart fidelity remains an
+open production requirement. Older trajectory files produced without frame
+times are not repaired by this change.
+
+Monte Carlo and minimization have no physical clock. Configuration validation
+rejects `Analysis` outputs and GRO/XTC/TRR trajectory outputs for these
+propagators; use a time-free trajectory format for coordinate snapshots. At the
+library level, an existing system with a nonzero step and unknown time is not
+assigned a guessed time; a caller with a verified origin may set
+`System::set_simulation_time_fs`. Format precision, other trajectory formats,
+checkpoint restoration and long adaptive runs need separate validation.

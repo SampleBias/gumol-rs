@@ -187,8 +187,10 @@ then derives presence using Gumol's distance and D–H–A angle thresholds. The
 two present and four absent frames agree in frame order; GRO coordinate
 rounding and this narrow geometry limit the comparison. GROMACS's own
 `hbond-legacy` uses a different angle definition, so its default cutoff was
-not used as an equivalent. The probe also exposes a production blocker: the
-six GRO frames have no usable time, and `gmx check` reports zero time spacing
-for six-frame Gumol XTC and TRR files. Do not infer physical trajectory time
-from these metadata. See the [recorded result](gates/20261105/final-push/hbond-geometry-result.json)
-and [gate ledger](../../docs/FINAL_PUSH_GATE_LEDGER.md).
+not used as an equivalent. Before the timing fix, the six GRO frames had no
+usable time and `gmx check` reported zero time spacing for XTC and TRR; that
+[original result](gates/20261105/final-push/hbond-geometry-result.json) remains
+as historical evidence. With the fix, GROMACS reads GRO times from 0.001 to
+0.006 ps and reports 0.001 ps spacing for XTC and TRR in this toy. The newer
+[result](gates/20261105/final-push/hbond-geometry-time-fixed-result.json) and
+[gate ledger](../../docs/FINAL_PUSH_GATE_LEDGER.md) record the remaining limits.

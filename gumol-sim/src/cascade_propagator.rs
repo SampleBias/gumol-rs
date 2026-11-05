@@ -57,6 +57,9 @@ impl Propagator for CascadePropagator {
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.cascade.last_timestep())
     }
+    fn updates_system_time(&self) -> bool {
+        true
+    }
     fn finish(&mut self, system: &System) {
         self.report = Some(self.cascade.finish(system));
     }

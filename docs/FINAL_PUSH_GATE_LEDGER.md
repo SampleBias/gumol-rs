@@ -18,14 +18,15 @@ Baseline revision: `a8a272f9daee81d449f717d5c9f637a634fc0ddd`. The [Final Push P
 | Manuscript analysis and ranking | Open | Scalar metrics and block means are implemented for selected atoms. Explicit donor–hydrogen–acceptor triplets now support sampled geometric occupancy, with basic topology validation; chemically suitable assignments, prepared-system mappings and independent reference comparisons remain necessary. An initial trajectory summary computes means, terminal means, slopes and variance for explicitly specified windows; independent validation, run-provenance integration, residue/domain aggregation, periodic reconstruction, inferential statistics, multiple-testing adjustment and composite ranking remain open. The [plan](FINAL_PUSH_PLAN.md#manuscript-requirements-and-current-coverage) maps each manuscript deliverable to remaining work. |
 | Pilot, production and analysis | Not started | Requires preceding gates, frozen analysis, actual host throughput, resources and a reviewed run protocol. No candidate ranking or efficacy claim exists. |
 
-**Trajectory timing blocker:** in a six-step force-free toy run, GROMACS read
-all six Gumol-written GRO frames at time zero and reported zero time spacing
-for the XTC and TRR outputs. The analysis text report did contain the expected
-step-derived times. The Chemfiles writer sets the frame step but does not set
-its physical `time` property; GRO titles also lack `t=`. This needs a proper
-physical-time propagation and restart/variable-timestep design, with
-format-specific round-trip and external-reader tests, before relying on
-trajectory timestamps. The reproducible probe and its limited geometry result
-are in the [study record](../research-results/20261030-sod3-cxcr4/README.md#per-trajectory-scalar-summaries).
+**Trajectory timing: partial.** The former zero-timestamp bug is fixed for
+GRO, XTC and TRR in the tested fixed-step toy: GROMACS reads six successive
+times and the expected spacing. The engine accumulates actual step durations;
+unit tests cover changing timesteps, multiple in-memory runs, an unknown start
+time and format round-trips. A new CLI run starts a new zero from its input
+structure: restoring an earlier run's clock, step and integrator state through
+a checkpoint is not implemented. Other formats, real study systems and long
+adaptive/restart scenarios remain unvalidated. Earlier files are not repaired.
+The [study record](../research-results/20261030-sod3-cxcr4/README.md#per-trajectory-scalar-summaries)
+links the probe and its limited geometry result.
 
 Update this ledger with dated commands, exact revisions, artifacts, criteria and failures as work proceeds. Historical observations and small fixture passes do not close prospective scientific gates.

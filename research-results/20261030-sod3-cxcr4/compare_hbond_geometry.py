@@ -79,22 +79,24 @@ integrator={type='VelocityVerlet'}
         distances = [10 * float(line.split()[1]) for line in (root / 'distance.xvg').read_text().splitlines()]
         if not (len(rows) == len(angles) == len(distances) == 6):
             raise ValueError('unexpected frame count')
-        if any(row[0] != 0 for row in angle_rows):
-            raise ValueError('GRO frame times no longer match this documented probe')
+        expected_times = [0.001 * index for index in range(1, 7)]
+        if any(abs(row[0] - expected) > 1e-7 for row, expected in zip(angle_rows, expected_times)):
+            raise ValueError('GRO frame times do not match the simulation')
         presence = [int(distance <= 3.5 and abs(angle) >= 120) for distance, angle in zip(distances, angles)]
         actual = [int(row[2]) for row in rows]
         if presence != actual or any(abs(row[3] - ref) > 0.006 for row, ref in zip(rows, distances)):
             raise ValueError('Gumol and reference geometry disagree')
-        timestamp_checks = {'gro': 'six frames read at time zero'}
+        timestamp_checks = {'gro': [row[0] for row in angle_rows]}
         original_config = (root / 'input.toml').read_text()
         for extension in ('xtc', 'trr'):
             config = root / f'input-{extension}.toml'
             config.write_text(original_config.replace('trajectory.gro', f'trajectory.{extension}'))
             run([gumol, '--output-format', 'json', str(config)], root)
             checked = run([gmx, 'check', '-f', f'trajectory.{extension}'], root)
-            if not re.search(r'(?m)^Time\s+6\s+0(?:\.0+)?\s*$', checked.stdout + checked.stderr):
+            match = re.search(r'(?m)^Time\s+6\s+(\S+)\s*$', checked.stdout + checked.stderr)
+            if match is None or abs(float(match.group(1)) - 0.001) > 1e-7:
                 raise ValueError(f'unexpected {extension} timing result')
-            timestamp_checks[extension] = 'six frames, zero timestep reported by gmx check'
+            timestamp_checks[extension] = {'frames': 6, 'timestep_ps': float(match.group(1))}
         print(json.dumps({
             'scope': 'force-free collinear three-atom toy, no periodic crossing; GRO frame order used',
             'gumol_binary_sha256': hashlib.sha256(Path(gumol).read_bytes()).hexdigest(),
@@ -103,7 +105,7 @@ integrator={type='VelocityVerlet'}
             'gromacs_distances_angstrom': distances,
             'gromacs_angles_degrees_signed': angles,
             'gromacs_derived_presence': presence,
-            'trajectory_time_limitation': timestamp_checks,
+            'trajectory_time_check': timestamp_checks,
         }, indent=2))
 
 

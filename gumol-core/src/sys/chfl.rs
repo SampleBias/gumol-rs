@@ -181,6 +181,7 @@ impl<'a> From<&'a System> for chemfiles::Frame {
 pub struct Trajectory {
     file: chemfiles::Trajectory,
     write_frame: Option<CachedFrame>,
+    gro: bool,
 }
 
 struct CachedFrame {
@@ -352,6 +353,14 @@ impl<'a> TrajectoryBuilder<'a> {
     /// ```
     pub fn open<P: AsRef<Path>>(self, path: P) -> Result<Trajectory, chemfiles::Error> {
         redirect_chemfiles_warnings();
+        let gro = if self.format.is_empty() {
+            path.as_ref()
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("gro"))
+        } else {
+            self.format.eq_ignore_ascii_case("GRO")
+        };
         let mode = match self.mode {
             OpenMode::Read => 'r',
             OpenMode::Write => 'w',
@@ -361,6 +370,7 @@ impl<'a> TrajectoryBuilder<'a> {
         return Ok(Trajectory {
             file: trajectory,
             write_frame: None,
+            gro,
         });
     }
 }
@@ -419,11 +429,36 @@ impl Trajectory {
     /// trajectory.write(&system).unwrap();
     /// ```
     pub fn write(&mut self, system: &System) -> Result<(), chemfiles::Error> {
-        if !self.write_frame.as_ref().is_some_and(|frame| frame.matches(system)) {
+        self.write_with_time(system, system.simulation_time_fs())
+    }
+
+    /// Write a frame with physical time in fs, when known. Formats differ in
+    /// their support for time metadata; XTC and TRR encode zero when no time
+    /// is provided, so a caller requiring a real time must reject `None`.
+    pub fn write_with_time(
+        &mut self,
+        system: &System,
+        time_fs: Option<f64>,
+    ) -> Result<(), chemfiles::Error> {
+        assert!(
+            time_fs.is_none_or(|time| time.is_finite() && time >= 0.0),
+            "trajectory time must be finite and non-negative"
+        );
+        if !self.write_frame.as_ref().is_some_and(|frame| {
+            frame.matches(system) && (time_fs.is_some() || frame.frame.get("time").is_none())
+        }) {
             self.write_frame = Some(CachedFrame::new(system));
         }
         let cached = self.write_frame.as_mut().expect("frame was just initialized");
         cached.update(system);
+        if let Some(time_fs) = time_fs {
+            let time_ps = time_fs / FS_PER_PS;
+            cached.frame.set("time", time_ps);
+            if self.gro {
+                let title = format!("Gumol t= {time_ps:.8}");
+                cached.frame.set("name", title.as_str());
+            }
+        }
         self.file.write(&cached.frame)
     }
 
@@ -507,6 +542,47 @@ mod tests {
     use crate::{Angle, Bond, MoleculeHash};
     use approx::assert_relative_eq;
     use std::io::prelude::*;
+
+    #[test]
+    fn trajectory_time_metadata_tracks_known_time_and_clears_unknown_time() {
+        let dir = tempfile::tempdir().unwrap();
+        for extension in ["gro", "xtc", "trr"] {
+            let path = dir.path().join(format!("time.{extension}"));
+            let mut system = System::with_cell(UnitCell::cubic(40.0));
+            system
+                .add_molecule(Molecule::new(Particle::with_position("Ar", [1.0, 1.0, 1.0].into())));
+            {
+                let mut writer =
+                    TrajectoryBuilder::new().mode(OpenMode::Write).open(&path).unwrap();
+                system.set_simulation_time_fs(Some(2.5));
+                writer.write(&system).unwrap();
+                system.set_simulation_time_fs(Some(5.0));
+                writer.write(&system).unwrap();
+                system.set_simulation_time_fs(None);
+                writer.write(&system).unwrap();
+            }
+            if extension == "gro" {
+                let text = std::fs::read_to_string(path).unwrap();
+                let titles: Vec<_> = text.lines().step_by(4).collect();
+                assert_eq!(titles[0], "Gumol t= 0.00250000");
+                assert_eq!(titles[1], "Gumol t= 0.00500000");
+                assert!(!titles[2].contains("t="));
+            } else {
+                let mut reader = chemfiles::Trajectory::open(&path, 'r').unwrap();
+                for expected in [0.0025, 0.005, 0.0] {
+                    let mut frame = chemfiles::Frame::new();
+                    reader.read(&mut frame).unwrap();
+                    let Some(chemfiles::Property::Double(actual)) = frame.get("time") else {
+                        panic!("missing time in {extension}");
+                    };
+                    assert!(
+                        (actual - expected).abs() < 1e-8,
+                        "{extension}: {actual} vs {expected}"
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn chemfiles_frame_velocities_use_picoseconds() {

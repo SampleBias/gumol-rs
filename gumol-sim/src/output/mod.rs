@@ -16,6 +16,12 @@ pub trait Output {
     /// Write the output from the system.
     fn write(&mut self, system: &System);
 
+    /// Write with physical time in fs when it is known. Existing outputs may
+    /// ignore the time; `None` means that no physical time is available.
+    fn write_with_time(&mut self, system: &System, _time_fs: Option<f64>) {
+        self.write(system);
+    }
+
     /// Function called once at the end of the simulation.
     fn finish(&mut self, _: &System) {}
 }

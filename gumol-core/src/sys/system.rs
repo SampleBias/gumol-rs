@@ -59,6 +59,8 @@ pub struct System {
     pub simulated_degrees_of_freedom: DegreesOfFreedom,
     /// The current simulation step
     pub step: u64,
+    /// Physical time of this state, in fs, when the time origin is known.
+    simulation_time_fs: Option<f64>,
     /// Optional force provider (e.g. GPU accelerator). When set, forces() uses it.
     force_provider: Option<std::sync::Arc<dyn ForceProvider>>,
     /// Optional neighbor list for efficient force computation
@@ -95,6 +97,7 @@ impl System {
             interactions: Interactions::new(),
             pair_revision: NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed),
             step: 0,
+            simulation_time_fs: None,
             external_temperature: None,
             simulated_degrees_of_freedom: DegreesOfFreedom::Particles,
             force_provider: None,
@@ -104,6 +107,20 @@ impl System {
             cmap_grids: Vec::new(),
             cmap_terms: Vec::new(),
         }
+    }
+
+    /// Physical time in fs, or `None` if the time origin is unknown.
+    pub fn simulation_time_fs(&self) -> Option<f64> {
+        self.simulation_time_fs
+    }
+
+    /// Set the known physical time in fs, or clear an unknown time origin.
+    pub fn set_simulation_time_fs(&mut self, time: Option<f64>) {
+        assert!(
+            time.is_none_or(|value| value.is_finite() && value >= 0.0),
+            "simulation time must be finite and non-negative"
+        );
+        self.simulation_time_fs = time;
     }
 
     /// Store `grid` and return the id a [`CmapTerm`] uses.

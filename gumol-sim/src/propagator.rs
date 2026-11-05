@@ -30,6 +30,10 @@ pub trait Propagator {
     fn timestep_fs(&self) -> Option<f64> {
         None
     }
+    /// Whether `propagate` updates the system's physical clock itself.
+    fn updates_system_time(&self) -> bool {
+        false
+    }
     /// Report from a completed or bounded cascade run.
     fn cascade_report(&self) -> Option<&crate::radiation::CascadeReport> {
         None

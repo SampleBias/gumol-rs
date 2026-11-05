@@ -1,0 +1,55 @@
+{
+  "scope": "force-free collinear three-atom toy, no periodic crossing; GRO frame order used",
+  "gumol_binary_sha256": "0ad609f833f927cb66e36d31e41838068828f41db8f3802bb1a2324a010aa064",
+  "gromacs_binary_sha256": "94cde615d7413169e4a9a8a1dfa762434a5d01a52ed60c7706db62b59dfb77a1",
+  "gumol_presence": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "gromacs_distances_angstrom": [
+    3.0,
+    3.4000000000000004,
+    3.8,
+    4.2,
+    4.6000000000000005,
+    5.0
+  ],
+  "gromacs_angles_degrees_signed": [
+    -180.0,
+    -180.0,
+    -180.0,
+    -180.0,
+    -180.0,
+    -180.0
+  ],
+  "gromacs_derived_presence": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "trajectory_time_check": {
+    "gro": [
+      0.001,
+      0.002,
+      0.003,
+      0.004,
+      0.005,
+      0.006
+    ],
+    "xtc": {
+      "frames": 6,
+      "timestep_ps": 0.001
+    },
+    "trr": {
+      "frames": 6,
+      "timestep_ps": 0.001
+    }
+  }
+}
