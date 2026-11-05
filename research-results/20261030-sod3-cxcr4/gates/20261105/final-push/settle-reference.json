@@ -1,0 +1,307 @@
+{
+  "scope": "Synthetic force-driven SETTLE initial frame; not production validation",
+  "protocol_sha256": "bb9c7153dc23dbce60164adcbccf62998791d01255188520ca01d0016a057905",
+  "inputs_sha256": {
+    "settle-lj.top": "94dda5931e798473bcf4a012846935fab3c5ae9b46b69b02880b511cc45e1d50",
+    "settle-lj.gro": "b59dd3ece6e81d10a02b3c4632f901e85004680ab20c323562c887d131e37416",
+    "settle-lj.mdp": "4bc5fefedba3c53a3e87f85ad5eb19084e68ed61900560e13aadaa936e9d3837"
+  },
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_version_output": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-final-push-gromacs/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-final-push-gromacs\nWorking dir:  /tmp/gumol-final-push-settle\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gromacs_settle_detected": true,
+  "input": {
+    "positions_nm": [
+      [
+        1.00000000000373,
+        1.00000000000049,
+        1.0
+      ],
+      [
+        1.09572000000372,
+        0.999999999949791,
+        1.0
+      ],
+      [
+        0.976001279137144,
+        1.09266272064244,
+        1.0
+      ],
+      [
+        1.4,
+        1.0,
+        1.0
+      ]
+    ],
+    "velocities_nm_ps": [
+      [
+        0.0160724973797324,
+        -0.0124401707954486,
+        0.00289102043
+      ],
+      [
+        0.0160724975368986,
+        0.284291829197959,
+        -0.22683697957
+      ],
+      [
+        -0.271181936603927,
+        -0.0868362054802012,
+        0.18094948729
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "masses_u": [
+      15.9994,
+      1.008,
+      1.008,
+      12.0
+    ],
+    "nonconstraint_forces_kj_mol_nm": [
+      [
+        2.7510194779387414,
+        -3.3703595402708837e-12,
+        -0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.7510194779387414,
+        3.3703595402708837e-12,
+        0.0
+      ]
+    ],
+    "box_nm": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "constraints": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ]
+  },
+  "lj_energy_kj_mol": -0.23408346177173592,
+  "lj_virial_kj_mol": [
+    [
+      -1.1004077911652352,
+      1.3481438160957821e-12,
+      0.0
+    ],
+    [
+      1.348143816095782e-12,
+      -1.651652926732492e-24,
+      -0.0
+    ],
+    [
+      0.0,
+      -0.0,
+      -0.0
+    ]
+  ],
+  "gromacs_physical_forces_kj_mol_nm": [
+    [
+      2.75101947793863,
+      -3.36730529510508e-12,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -2.75101947793863,
+      3.36730529510508e-12,
+      0.0
+    ]
+  ],
+  "gromacs_lj_energy_kj_mol": -0.234083461772,
+  "diagnostic_pressure_tensor_bar": [
+    [
+      -0.7148726453020512,
+      0.05877325394784519,
+      -0.0322232962310135
+    ],
+    [
+      0.058773253947845196,
+      -0.007383804649824115,
+      -0.050073179595752984
+    ],
+    [
+      -0.03222329623101349,
+      -0.050073179595752984,
+      0.052279327769709664
+    ]
+  ],
+  "gromacs_pressure_tensor_bar": [
+    [
+      -0.714878885532,
+      0.058770540056,
+      -0.032223296216
+    ],
+    [
+      0.058770541708,
+      -0.007380295418,
+      -0.05007317958
+    ],
+    [
+      -0.032223297401,
+      -0.050073182494,
+      0.052279327752
+    ]
+  ],
+  "continuous_diagnostic": {
+    "scope": "Instantaneous continuous-constraint diagnostic; not production pressure",
+    "constraints": 3,
+    "matrix_condition_number": 15.278460555051408,
+    "max_linear_residual": 0.0,
+    "max_radial_velocity_nm2_ps": 2.345346139520643e-15,
+    "constraint_virial_kj_mol": [
+      [
+        -0.14048080603295032,
+        0.0704203804305729,
+        0.0
+      ],
+      [
+        0.07042038043057292,
+        -0.10355120638808535,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "kinetic_plus_constraint_pressure_tensor_bar": [
+      [
+        -0.03810593157895746,
+        0.05877325394701606,
+        -0.0322232962310135
+      ],
+      [
+        0.05877325394701607,
+        -0.007383804649824115,
+        -0.050073179595752984
+      ],
+      [
+        -0.03222329623101349,
+        -0.050073179595752984,
+        0.052279327769709664
+      ]
+    ],
+    "note": "Add nonconstraint virial separately when physical forces are present."
+  },
+  "differences": {
+    "energy_difference_kj_mol": 2.640943019827091e-13,
+    "max_force_component_difference_kj_mol_nm": 1.1146639167236572e-13,
+    "max_pressure_component_difference_bar": 6.240229948772935e-06
+  },
+  "prespecified_limits": {
+    "energy_difference_kj_mol": 1e-06,
+    "max_force_component_difference_kj_mol_nm": 1e-05,
+    "max_pressure_component_difference_bar": 2e-05
+  },
+  "all_investigation_triggers_met": true,
+  "exploratory_final_frame": {
+    "time_ps": 0.0001,
+    "positions_nm": [
+      [
+        1.00000160827485,
+        0.999998756190281,
+        1.00000028910204
+      ],
+      [
+        1.09572160091814,
+        1.00002843139205,
+        0.999977316302043
+      ],
+      [
+        0.975974164712913,
+        1.09265403147901,
+        1.00001809494873
+      ],
+      [
+        1.39999999885374,
+        1.0,
+        1.0
+      ]
+    ],
+    "velocities_nm_ps": [
+      [
+        0.0160929245825945,
+        -0.0124360325884601,
+        0.00289102030476315
+      ],
+      [
+        0.0159457840108424,
+        0.28433699483698,
+        -0.226836961428283
+      ],
+      [
+        -0.271106531612586,
+        -0.086947054057122,
+        0.180949471037466
+      ],
+      [
+        -2.2925332214555e-05,
+        -3.5643832301171e-11,
+        8.28479520557352e-12
+      ]
+    ],
+    "physical_forces_kj_mol_nm": [
+      [
+        2.75106025355456,
+        8.55452311958633e-06,
+        -1.98835084933764e-06
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -2.75106025355456,
+        -8.55452311958633e-06,
+        1.98835084933764e-06
+      ]
+    ],
+    "energy_difference_kj_mol": 5.016265181012614e-13,
+    "max_force_component_difference_kj_mol_nm": 1.2168044349891716e-13,
+    "max_radial_velocity_nm2_ps": 1.022252300305693e-15,
+    "max_pressure_component_difference_bar": 6.237199058900522e-06
+  },
+  "limitations": "one initial frame; no real water force field, thermostat, long-range electrostatics or barostat"
+}

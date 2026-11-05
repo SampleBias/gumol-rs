@@ -1,0 +1,24 @@
+{
+  "scope": "Analytical explicit pairs_nb terms; not an independent GROMACS evaluation",
+  "source_sha256": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+  "coordinate_sha256": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+  "entries": 45568,
+  "unique_pairs": 45568,
+  "included_in_openmm_exception_pairs": 45568,
+  "not_in_openmm_exception_pairs": 0,
+  "nonzero_charge_products": 45568,
+  "nonzero_epsilon": 45568,
+  "coulomb_energy_kj_mol": -75002.8069268959,
+  "lennard_jones_energy_kj_mol": 7727.990309376088,
+  "sum_energy_kj_mol": -67274.8166175198,
+  "added_force_component_rms_kj_mol_nm": 65.54793235172806,
+  "added_force_max_atom_kj_mol_nm": 1168.8841366301262,
+  "minimum_pair_distance_nm": 0.19970227840463017,
+  "maximum_pair_distance_nm": 0.4170119902352926,
+  "assumptions": "One POPC_128 molecule in this checksum-verified topology; minimum-image orthorhombic pair distances; plain Coulomb and Lennard-Jones, no cutoff.",
+  "openmm_custom_bond_verification": {
+    "energy_difference_kj_mol": 6.257323548197746e-10,
+    "force_component_rms_difference_kj_mol_nm": 1.6903988413421544e-14,
+    "max_atom_force_difference_kj_mol_nm": 4.263256414560601e-13
+  }
+}

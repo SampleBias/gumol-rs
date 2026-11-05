@@ -6,8 +6,6 @@ use std::io::prelude::*;
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 use gumol_core::System;
 
@@ -32,12 +30,12 @@ impl CellOutput {
 impl Output for CellOutput {
     #[allow(clippy::non_ascii_literal)]
     fn setup(&mut self, _: &System) {
-        writeln_or_log!(self, "# Unit cell of the simulation");
-        writeln_or_log!(self, "# Step A/Å B/Å C/Å α/deg β/deg γ/deg");
+        write_output!(self, "# Unit cell of the simulation");
+        write_output!(self, "# Step A/Å B/Å C/Å α/deg β/deg γ/deg");
     }
 
     fn write(&mut self, system: &System) {
-        writeln_or_log!(
+        write_output!(
             self,
             "{} {} {} {} {} {} {}",
             system.step,
@@ -48,6 +46,9 @@ impl Output for CellOutput {
             system.cell.beta(),
             system.cell.gamma()
         );
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 

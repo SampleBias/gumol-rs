@@ -6,8 +6,6 @@ use std::io::prelude::*;
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 
 use gumol_core::units;
@@ -37,15 +35,18 @@ impl PropertiesOutput {
 
 impl Output for PropertiesOutput {
     fn setup(&mut self, _: &System) {
-        writeln_or_log!(self, "# Physical properties of the simulation");
-        writeln_or_log!(self, "# Step Volume/A^3 Temperature/K Pressure/bar");
+        write_output!(self, "# Physical properties of the simulation");
+        write_output!(self, "# Step Volume/A^3 Temperature/K Pressure/bar");
     }
 
     fn write(&mut self, system: &System) {
         let volume = units::to(system.volume(), "A^3").expect("bad unit");
         let temperature = units::to(system.temperature(), "K").expect("bad unit");
         let pressure = units::to(system.pressure(), "bar").expect("bad unit");
-        writeln_or_log!(self, "{} {} {} {}", system.step, volume, temperature, pressure);
+        write_output!(self, "{} {} {} {}", system.step, volume, temperature, pressure);
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 

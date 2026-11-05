@@ -1,7 +1,7 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 use toml::value::Table;
 
 use gumol_core::units;
@@ -46,6 +46,7 @@ impl Input {
             let outputs = outputs
                 .as_array()
                 .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
+            let mut destinations: Vec<(PathBuf, Option<fs::Metadata>)> = Vec::new();
             for output in outputs {
                 let output = output
                     .as_table()
@@ -68,6 +69,18 @@ impl Input {
                     }
                     other => return Err(Error::from(format!("unknown output type '{other}'"))),
                 }
+                let path = PathBuf::from(get_file(output)?);
+                let resolved = output_identity(&path)?;
+                let metadata = fs::metadata(&path).ok();
+                if destinations.iter().any(|(other, other_metadata)| {
+                    *other == resolved || same_file(metadata.as_ref(), other_metadata.as_ref())
+                }) {
+                    return Err(Error::from(format!(
+                        "multiple outputs refer to the same destination '{}'",
+                        path.display()
+                    )));
+                }
+                destinations.push((resolved, metadata));
             }
         }
         Ok(())
@@ -119,6 +132,88 @@ impl Input {
             Ok(Vec::new())
         }
     }
+}
+
+// Output paths are relative to the process working directory, not the input
+// file. Resolve existing symlinks (including parent directories) before
+// comparing destinations, without opening or creating an output.
+fn output_identity(path: &Path) -> Result<PathBuf, Error> {
+    output_identity_inner(path, 0)
+}
+
+fn output_identity_inner(path: &Path, depth: usize) -> Result<PathBuf, Error> {
+    if depth > 40 {
+        return Err(Error::from(format!("too many symlinks in output path '{}'", path.display())));
+    }
+    if let Ok(resolved) = fs::canonicalize(path) {
+        return Ok(resolved);
+    }
+    let absolute = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        let cwd = std::env::current_dir().map_err(|err| Error::from(err.to_string()))?;
+        cwd.join(path)
+    };
+    let mut existing = absolute.as_path();
+    let mut suffix = Vec::new();
+    while let Err(err) = fs::canonicalize(existing) {
+        if err.kind() != std::io::ErrorKind::NotFound {
+            return Err(Error::from(format!(
+                "cannot resolve output path '{}': {err}",
+                path.display()
+            )));
+        }
+        if fs::symlink_metadata(existing).is_ok_and(|metadata| metadata.file_type().is_symlink()) {
+            let target = fs::read_link(existing).map_err(|err| {
+                Error::from(format!("cannot read output symlink '{}': {err}", existing.display()))
+            })?;
+            let parent = existing.parent().ok_or_else(|| {
+                Error::from(format!("cannot resolve output path '{}'", path.display()))
+            })?;
+            let mut target = parent.join(target);
+            for part in suffix.iter().rev() {
+                target.push(part);
+            }
+            return output_identity_inner(&target, depth + 1);
+        }
+        let name = existing.file_name().ok_or_else(|| {
+            Error::from(format!("cannot resolve output path '{}'", path.display()))
+        })?;
+        suffix.push(name.to_os_string());
+        existing = existing.parent().ok_or_else(|| {
+            Error::from(format!("cannot resolve output path '{}'", path.display()))
+        })?;
+    }
+    let mut resolved = fs::canonicalize(existing).map_err(|err| {
+        Error::from(format!("cannot resolve output path '{}': {err}", path.display()))
+    })?;
+    for part in suffix.iter().rev() {
+        resolved.push(part);
+    }
+    // Paths below a missing parent cannot be opened, but normalizing their
+    // lexical components still catches equivalent declarations during validate.
+    let mut normalized = PathBuf::new();
+    for component in resolved.components() {
+        match component {
+            Component::ParentDir => {
+                let _ = normalized.pop();
+            }
+            Component::CurDir => {}
+            other => normalized.push(other.as_os_str()),
+        }
+    }
+    Ok(normalized)
+}
+
+#[cfg(unix)]
+fn same_file(first: Option<&fs::Metadata>, second: Option<&fs::Metadata>) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    matches!((first, second), (Some(a), Some(b)) if a.dev() == b.dev() && a.ino() == b.ino())
+}
+
+#[cfg(not(unix))]
+fn same_file(_: Option<&fs::Metadata>, _: Option<&fs::Metadata>) -> bool {
+    false
 }
 
 fn output_frequency(config: &Table) -> Result<u64, Error> {
@@ -251,7 +346,7 @@ impl Output for PdbTrajectoryOutput {
 
     fn write(&mut self, system: &System) {
         if let Err(err) = self.0.write(system) {
-            log::error!("PDB output write failed: {err}");
+            panic!("PDB output write failed: {err}");
         }
     }
 

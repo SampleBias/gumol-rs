@@ -1,0 +1,108 @@
+{
+  "scope": "Active-state truncated CXCR4 heavy-atom scaffold; not a simulation input",
+  "source": "https://www.rcsb.org/structure/8K3Z",
+  "source_sha256": "1a46db86edcdb1a84b8194198652e769667aaafb78f16de0af4bc7143ffa7169",
+  "fasta_sha256": "bf8272d554fb8faa1159ffa93db85dcdb64063cfdc8b8ebf8965a9cd4df6372d",
+  "openmm_version": "8.6.1.dev-b399af4",
+  "chain": "A",
+  "canonical_range": [
+    25,
+    320
+  ],
+  "reference_length": 352,
+  "observed_residues": 296,
+  "observed_atoms": 2390,
+  "max_output_coordinate_deviation_A": 0.0,
+  "sequence_mismatches": [],
+  "source_alternates": "none for chain A protein atoms",
+  "missing_internal_heavy_atoms_reported_by_pdbfixer": 0,
+  "missing_terminal_atoms_reported_by_pdbfixer": {
+    "320": [
+      "OXT"
+    ]
+  },
+  "max_peptide_C_N_A": 1.3434574797885603,
+  "peptide_229_230_C_N_A": 1.3361025409750555,
+  "close_cysteine_sulfur_pairs_A": [
+    {
+      "residues": [
+        28,
+        274
+      ],
+      "distance_A": 2.0322140635277566
+    },
+    {
+      "residues": [
+        109,
+        186
+      ],
+      "distance_A": 2.0371406431564756
+    }
+  ],
+  "missing_canonical_residues": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    321,
+    322,
+    323,
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349,
+    350,
+    351,
+    352
+  ],
+  "limitations": [
+    "CXCL12/G protein-bound active conformation; partners omitted from extraction",
+    "missing canonical N and C termini including all planned tail variants",
+    "no terminal chemistry, hydrogens, glycans, membrane or force field",
+    "not evidence that extracted isolated receptor retains active state"
+  ],
+  "output": "cxcr4-8k3z-active-scaffold.pdb",
+  "output_sha256": "bd84d05a90ee2752eaa6f33504393e2d1db72bf9ce7c82b8e76fdae9f600d4c2"
+}

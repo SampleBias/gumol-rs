@@ -273,7 +273,15 @@ impl FromToml for CSVRThermostat {
         let temperature = extract::str("temperature", config, "CSVR thermostat")?;
         let temperature = units::from_str(temperature)?;
         let tau = extract::number("timestep", config, "CSVR thermostat")?;
-        Ok(CSVRThermostat::new(temperature, tau))
+        match config.get("seed") {
+            None => Ok(CSVRThermostat::new(temperature, tau)),
+            Some(value) => {
+                let seed = value.as_integer().filter(|seed| *seed >= 0).ok_or_else(|| {
+                    Error::from("'seed' must be a non-negative integer in CSVR thermostat")
+                })?;
+                Ok(CSVRThermostat::with_seed(temperature, tau, seed as u64))
+            }
+        }
     }
 }
 
@@ -338,6 +346,27 @@ mod tests {
     fn propagator(text: &str) -> Result<MolecularDynamics, Error> {
         let config: Table = toml::from_str(text).expect("test toml");
         MolecularDynamics::from_toml(&config)
+    }
+
+    #[test]
+    fn csvr_seed_is_checked_and_controls_the_stream() {
+        fn thermostat(seed: &str) -> Result<CSVRThermostat, Error> {
+            let config: Table =
+                toml::from_str(&format!("temperature = '300 K'\ntimestep = 100\nseed = {seed}\n"))
+                    .expect("test toml");
+            CSVRThermostat::from_toml(&config)
+        }
+        let mut velocities = Vec::new();
+        for seed in ["17", "17", "18"] {
+            let mut system = water();
+            system.particles_mut().velocity[0] = Vector3D::new(1.0, 0.0, 0.0);
+            thermostat(seed).unwrap().apply(&mut system);
+            velocities.push(system.particles().velocity[0]);
+        }
+        assert_eq!(velocities[0], velocities[1]);
+        assert_ne!(velocities[0], velocities[2]);
+        assert!(thermostat("-1").is_err());
+        assert!(thermostat("'17'").is_err());
     }
 
     #[test]

@@ -22,13 +22,20 @@ pub trait Output {
 
 mod tests;
 
-macro_rules! writeln_or_log {
+macro_rules! write_output {
     ($this: expr, $($args: expr),* $(,)*) => (
         if let Err(err) = writeln!(&mut $this.file, $($args,)*) {
-            error!("could not write to file '{}': {}", $this.path.display(), err);
-            return;
+            panic!("could not write to file '{}': {}", $this.path.display(), err);
         }
     );
+}
+
+macro_rules! flush_output {
+    ($this: expr) => {
+        if let Err(err) = $this.file.flush() {
+            panic!("could not flush file '{}': {}", $this.path.display(), err);
+        }
+    };
 }
 
 mod cell;

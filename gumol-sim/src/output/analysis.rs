@@ -11,8 +11,6 @@ use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 use crate::analysis::{
     fluctuation_frame, means, reference_frame, resolve, rmsf, scalars, AnalysisPlan,
@@ -69,26 +67,26 @@ impl AnalysisOutput {
         let Some(resolved) = &self.resolved else {
             return;
         };
-        writeln_or_log!(self, "# gumol analysis");
-        writeln_or_log!(
+        write_output!(self, "# gumol analysis");
+        write_output!(
             self,
             "# rmsd and rmsf: Kabsch fit of the named atoms to the first analyzed frame"
         );
-        writeln_or_log!(
+        write_output!(
             self,
             "# rmsf: root-mean-square distance of the fitted positions from their mean, angstrom"
         );
-        writeln_or_log!(self, "# rg: mass-weighted radius of gyration, angstrom");
-        writeln_or_log!(
+        write_output!(self, "# rg: mass-weighted radius of gyration, angstrom");
+        write_output!(
             self,
             "# hbond: d(D-A) <= {HBOND_MAX_DISTANCE} A and angle D-H-A >= {HBOND_MIN_ANGLE} degrees; both heavy atoms are in the selection"
         );
-        writeln_or_log!(
+        write_output!(
             self,
             "# sasa: Shrake-Rupley, probe {PROBE_RADIUS} A, Bondi organic radii, area of the selection, occlusion by every atom, angstrom^2"
         );
-        writeln_or_log!(self, "# distance: minimum-image pair distance, angstrom");
-        writeln_or_log!(
+        write_output!(self, "# distance: minimum-image pair distance, angstrom");
+        write_output!(
             self,
             "# block_fs {} timestep_fs {} ; block means are arithmetic and a short final block is kept",
             self.plan.block_fs,
@@ -99,7 +97,7 @@ impl AnalysisOutput {
             header.push(' ');
             header.push_str(scalar_name(column));
         }
-        writeln_or_log!(self, "{header}");
+        write_output!(self, "{header}");
     }
 }
 
@@ -133,7 +131,7 @@ impl Output for AnalysisOutput {
         for value in &values {
             push_number(&mut line, *value);
         }
-        writeln_or_log!(self, "{line}");
+        write_output!(self, "{line}");
     }
 
     fn finish(&mut self, system: &System) {
@@ -145,18 +143,19 @@ impl Output for AnalysisOutput {
             self.write_rmsf(system, fluctuation, &samples);
         }
         if resolved.scalars.is_empty() {
+            flush_output!(self);
             return;
         }
         let blocks = means(&self.times_fs, &self.rows, self.plan.block_fs).unwrap_or_else(|err| {
             panic!("analysis block means failed: {err}");
         });
-        writeln_or_log!(self, "# blocks");
+        write_output!(self, "# blocks");
         let mut header = String::from("# block start_ps end_ps samples");
         for column in &resolved.scalars {
             header.push(' ');
             header.push_str(scalar_name(column));
         }
-        writeln_or_log!(self, "{header}");
+        write_output!(self, "{header}");
         for (index, block) in blocks.iter().enumerate() {
             let mut line = format!(
                 "{index} {:.8} {:.8} {}",
@@ -167,9 +166,9 @@ impl Output for AnalysisOutput {
             for value in &block.means {
                 push_number(&mut line, *value);
             }
-            writeln_or_log!(self, "{line}");
+            write_output!(self, "{line}");
         }
-        let _ = self.file.flush();
+        flush_output!(self);
     }
 }
 
@@ -184,11 +183,11 @@ impl AnalysisOutput {
             return;
         }
         let values = rmsf(samples).unwrap_or_else(|err| panic!("RMSF failed: {err}"));
-        writeln_or_log!(self, "# rmsf {} selection {}", fluctuation.name, fluctuation.selection);
-        writeln_or_log!(self, "# index atom residue residue_number rmsf_A");
+        write_output!(self, "# rmsf {} selection {}", fluctuation.name, fluctuation.selection);
+        write_output!(self, "# index atom residue residue_number rmsf_A");
         for (offset, &index) in fluctuation.indices.iter().enumerate() {
             let (atom, residue, number) = label_of(system, index);
-            writeln_or_log!(self, "{index} {atom} {residue} {number} {:.8}", values[offset]);
+            write_output!(self, "{index} {atom} {residue} {number} {:.8}", values[offset]);
         }
     }
 }
@@ -213,6 +212,44 @@ mod tests {
     use crate::analysis::{Observable, ObservableKind, SelectionQuery};
     use gumol_core::{Molecule, Particle, Vector3D};
     use std::io::Read;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn flush_failure_is_reported_even_without_scalar_observables() {
+        let plan = AnalysisPlan {
+            timestep_fs: 2.0,
+            block_fs: 4.0,
+            selections: vec![SelectionQuery {
+                name: "all".into(),
+                all: true,
+                indices: Vec::new(),
+                atoms: Vec::new(),
+                particle_names: Vec::new(),
+                residues: Vec::new(),
+                residue_numbers: Vec::new(),
+                elements: Vec::new(),
+            }],
+            observables: vec![Observable {
+                name: "rmsf".into(),
+                kind: ObservableKind::Rmsf {
+                    selection: "all".into(),
+                },
+            }],
+        };
+        let mut output = AnalysisOutput::new("/dev/full", plan).unwrap();
+        let mut system = System::new();
+        for point in [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]] {
+            system.add_molecule(Molecule::new(Particle::with_position("C", point.into())));
+        }
+        output.setup(&system);
+        output.write(&system);
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            output.finish(&system);
+        }));
+        let message = result.expect_err("flush to /dev/full must fail");
+        let message = message.downcast_ref::<String>().expect("panic message");
+        assert!(message.contains("could not flush file"), "{message}");
+    }
 
     #[test]
     fn report_records_the_fit_and_a_zero_rmsd_on_the_first_frame() {

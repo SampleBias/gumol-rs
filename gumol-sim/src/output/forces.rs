@@ -6,8 +6,6 @@ use std::io::prelude::*;
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 use gumol_core::units;
 use gumol_core::System;
@@ -37,14 +35,17 @@ impl Output for ForcesOutput {
         let names = system.particles().name;
         let conversion = units::to(1.0, "kJ/mol/A").expect("bad unit");
 
-        writeln_or_log!(self, "{}", forces.len());
-        writeln_or_log!(self, "forces in kJ/mol/A at step {}", system.step);
+        write_output!(self, "{}", forces.len());
+        write_output!(self, "forces in kJ/mol/A at step {}", system.step);
         for (i, force) in forces.iter().enumerate() {
             let x = conversion * force[0];
             let y = conversion * force[1];
             let z = conversion * force[2];
-            writeln_or_log!(self, "{} {} {} {}", names[i], x, y, z);
+            write_output!(self, "{} {} {} {}", names[i], x, y, z);
         }
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 

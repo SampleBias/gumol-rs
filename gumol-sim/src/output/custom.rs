@@ -11,9 +11,6 @@ use std::path::{Path, PathBuf};
 use caldyn::Error as CaldynError;
 use caldyn::{Context, Expr};
 
-use log::error;
-use log_once::{error_once, warn_once};
-
 use super::Output;
 use gumol_core::{units, System};
 
@@ -141,15 +138,7 @@ fn get_output_context(system: &System) -> Context<'_> {
         units::CONVERSION_FACTORS.get(name).copied().or_else(|| {
             macro_rules! get_particle_data {
                 ($index: ident, $data: ident) => {
-                    system.particles().$data.get($index).cloned().unwrap_or_else(|| {
-                        warn_once!(
-                            "index out of bound in custom output: \
-                                  index is {}, but we only have {} atoms",
-                            $index,
-                            system.size()
-                        );
-                        return num_traits::Zero::zero();
-                    })
+                    system.particles().$data.get($index).cloned()?
                 };
             }
             if name.contains('[') {
@@ -282,16 +271,18 @@ impl CustomOutput {
 
 impl Output for CustomOutput {
     fn setup(&mut self, _: &System) {
-        writeln_or_log!(self, "# Custom output");
-        writeln_or_log!(self, "# {}", self.template);
+        write_output!(self, "# Custom output");
+        write_output!(self, "# {}", self.template);
     }
 
     fn write(&mut self, system: &System) {
-        if let Ok(formatted) = self.args.format(system) {
-            writeln_or_log!(self, "{}", formatted);
-        } else {
-            error_once!("Could not evaluate custom output {}", self.template);
-        }
+        let formatted = self.args.format(system).unwrap_or_else(|err| {
+            panic!("could not evaluate custom output '{}': {}", self.template, err)
+        });
+        write_output!(self, "{}", formatted);
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 
@@ -324,6 +315,14 @@ mod tests {
         assert!(FormatArgs::new("{3 + 4} }").is_err());
         assert!(FormatArgs::new("{3 + { 4}").is_err());
         assert!(FormatArgs::new("{3 + {} }").is_err());
+    }
+
+    #[test]
+    fn missing_variables_and_out_of_range_atoms_are_errors() {
+        let system = testing_system();
+        assert!(FormatArgs::new("{x[2]}").unwrap().format(&system).is_err());
+        assert!(FormatArgs::new("{not_a_property}").unwrap().format(&system).is_err());
+        assert_eq!(FormatArgs::new("{x[1]}").unwrap().format(&system).unwrap(), "1.3");
     }
 
     #[test]

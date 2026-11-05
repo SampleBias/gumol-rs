@@ -235,6 +235,12 @@ The `BerendsenThermostat` rustdoc still says CSVR is unimplemented — **stale**
 | CSVR | Implemented | `"CSVR"` |
 | Nosé–Hoover | Not implemented | — |
 
+CSVR accepts an optional non-negative integer seed, for example
+`thermostat = {type = "CSVR", temperature = "310.15 K", timestep = 500, seed = 101}`.
+Record a distinct thermostat seed for each replica in addition to its velocity
+seed. Omitting the thermostat seed retains the historical fixed random stream.
+This seed initializes a run; it does not provide checkpoint or restart state.
+
 ### Further reading
 
 | Document | Purpose |

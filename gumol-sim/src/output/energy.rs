@@ -6,8 +6,6 @@ use std::io::prelude::*;
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 use gumol_core::units;
 use gumol_core::System;
@@ -32,15 +30,18 @@ impl EnergyOutput {
 
 impl Output for EnergyOutput {
     fn setup(&mut self, _: &System) {
-        writeln_or_log!(self, "# Energy of the simulation (kJ/mol)");
-        writeln_or_log!(self, "# Step Potential Kinetic Total");
+        write_output!(self, "# Energy of the simulation (kJ/mol)");
+        write_output!(self, "# Step Potential Kinetic Total");
     }
 
     fn write(&mut self, system: &System) {
         let potential = units::to(system.potential_energy(), "kJ/mol").expect("bad unit");
         let kinetic = units::to(system.kinetic_energy(), "kJ/mol").expect("bad unit");
         let total = potential + kinetic;
-        writeln_or_log!(self, "{} {} {} {}", system.step, potential, kinetic, total);
+        write_output!(self, "{} {} {} {}", system.step, potential, kinetic, total);
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 

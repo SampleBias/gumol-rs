@@ -7,6 +7,8 @@
 # published TIP3P parameters.
 #
 # The CSVR `timestep` value is the coupling time in units of the MD step.
+# CSVR supports an optional non-negative integer `seed`; assign a distinct
+# thermostat seed to each replica. Omitting it preserves the historical stream.
 # 500 × 2 fs = 1 ps. Constrained pressure-coupled density equilibration is
 # currently blocked because the constraint virial is missing; this NVT smoke
 # is not evidence that a scientifically equilibrated starting density exists.

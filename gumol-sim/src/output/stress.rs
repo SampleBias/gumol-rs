@@ -6,8 +6,6 @@ use std::io::prelude::*;
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
 
-use log::error;
-
 use super::Output;
 use gumol_core::units;
 use gumol_core::System;
@@ -52,7 +50,10 @@ impl Output for StressOutput {
         let xy = stress[0][1] * conversion;
         let xz = stress[0][2] * conversion;
         let yz = stress[1][2] * conversion;
-        writeln_or_log!(self, "{} {} {} {} {} {} {}", system.step, xx, yy, zz, xy, xz, yz);
+        write_output!(self, "{} {} {} {} {} {} {}", system.step, xx, yy, zz, xy, xz, yz);
+    }
+    fn finish(&mut self, _: &System) {
+        flush_output!(self);
     }
 }
 

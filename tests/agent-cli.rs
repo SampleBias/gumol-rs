@@ -8,6 +8,138 @@ fn fixture() -> String {
     format!("{}/tests/data/md-helium/nve-verlet.toml", env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(unix)]
+#[test]
+fn duplicate_output_destinations_are_rejected_before_truncation() {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let first = dir.path().join("keep.dat");
+    let symlink_file = dir.path().join("symbolic.dat");
+    let hardlink_file = dir.path().join("hard.dat");
+    let symlink_dir = dir.path().join("alias");
+    let dangling = dir.path().join("dangling.dat");
+    fs::write(&first, "preserve me").unwrap();
+    symlink(&first, &symlink_file).unwrap();
+    fs::hard_link(&first, &hardlink_file).unwrap();
+    symlink(dir.path(), &symlink_dir).unwrap();
+    symlink("new.dat", &dangling).unwrap();
+    let cases = [
+        (first.clone(), first.clone()),
+        (first.clone(), dir.path().join(".").join("keep.dat")),
+        (first.clone(), symlink_file),
+        (first.clone(), hardlink_file),
+        (dir.path().join("new.dat"), symlink_dir.join("new.dat")),
+        (dir.path().join("new.dat"), dangling),
+    ];
+    for (first_path, second_path) in cases {
+        let config = format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Energy", file = "{}"}}, {{type = "Cell", file = "{}"}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#,
+            first_path.display(),
+            second_path.display()
+        );
+        let input = dir.path().join("input.toml");
+        fs::write(&input, config).unwrap();
+        for validate in [true, false] {
+            let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+            command.args(["--output-format", "json"]);
+            if validate {
+                command.arg("--validate");
+            }
+            let result = command.arg(&input).output().unwrap();
+            assert_eq!(result.status.code(), Some(3), "{first_path:?} {second_path:?}: {result:?}");
+            let stdout = String::from_utf8(result.stdout).unwrap();
+            assert_eq!(stdout.lines().count(), 1);
+            assert!(stdout.contains("same destination"), "{stdout}");
+            assert_eq!(fs::read_to_string(&first).unwrap(), "preserve me");
+            assert!(!dir.path().join("new.dat").exists());
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn output_write_failures_report_simulation_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    for typ in ["Energy", "Cell", "Forces", "Properties", "Stress", "PDB"] {
+        let config = format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "{typ}", file = "/dev/full", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#
+        );
+        let input = dir.path().join("input.toml");
+        fs::write(&input, config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(4), "{typ}: {result:?}");
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1, "{typ}: {stdout}");
+        assert!(stdout.contains("\"status\":\"error\""), "{typ}: {stdout}");
+        assert!(stdout.contains("\"phase\":\"simulation\""), "{typ}: {stdout}");
+    }
+}
+
+#[test]
+fn invalid_custom_output_values_report_simulation_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    for expression in ["x[99999]", "not_a_property"] {
+        let output = dir.path().join("custom.txt");
+        let config = format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Custom", file = "{}", frequency = 1, template = "{{{expression}}}"}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#,
+            output.display()
+        );
+        let input = dir.path().join("input.toml");
+        fs::write(&input, config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(4), "{expression}: {result:?}");
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1, "{expression}: {stdout}");
+        assert!(stdout.contains("\"status\":\"error\""), "{expression}: {stdout}");
+        assert!(stdout.contains("could not evaluate custom output"), "{expression}: {stdout}");
+    }
+}
+
 #[test]
 fn validation_rejects_bad_configuration_without_touching_outputs() {
     let dir = tempfile::tempdir().unwrap();

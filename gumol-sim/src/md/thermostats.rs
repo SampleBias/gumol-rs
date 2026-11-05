@@ -161,6 +161,13 @@ impl CSVRThermostat {
         return CSVRThermostat::from_rng(temperature, tau, rng);
     }
 
+    /// Create a thermostat with an explicitly seeded random stream.
+    /// Use a distinct seed for each independently seeded replica.
+    pub fn with_seed(temperature: f64, tau: f64, seed: u64) -> CSVRThermostat {
+        let rng = Box::new(rand_xorshift::XorShiftRng::seed_from_u64(seed));
+        CSVRThermostat::from_rng(temperature, tau, rng)
+    }
+
     /// Create a new `CSVRThermostat` enforcing the given `temperature`, with a
     /// timestep of `tau` times the integrator timestep, using the given `rng`
     /// when generating random noise.
@@ -249,6 +256,16 @@ mod tests {
     use super::*;
 
     // The actual thermostat code is tested in gumol-sim/tests/thermostats.rs
+
+    #[test]
+    fn csvr_seed_selects_reproducible_distinct_streams() {
+        let mut first = CSVRThermostat::with_seed(300.0, 100.0, 17);
+        let mut repeat = CSVRThermostat::with_seed(300.0, 100.0, 17);
+        let mut other = CSVRThermostat::with_seed(300.0, 100.0, 18);
+        let first_draws = (first.sum_noises(5), first.sum_noises(5));
+        assert_eq!(first_draws, (repeat.sum_noises(5), repeat.sum_noises(5)));
+        assert_ne!(first_draws, (other.sum_noises(5), other.sum_noises(5)));
+    }
 
     #[test]
     #[should_panic(expected = "The temperature must be positive in thermostats.")]

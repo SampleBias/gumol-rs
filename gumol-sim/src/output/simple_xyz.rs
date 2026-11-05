@@ -16,7 +16,7 @@ use gumol_core::System;
 /// when converting System to Frame.
 pub struct SimpleXYZOutput {
     file: BufWriter<File>,
-    _path: PathBuf,
+    path: PathBuf,
 }
 
 impl SimpleXYZOutput {
@@ -29,7 +29,7 @@ impl SimpleXYZOutput {
         let file = BufWriter::new(File::create(path.as_ref())?);
         Ok(SimpleXYZOutput {
             file,
-            _path: path.as_ref().to_owned(),
+            path: path.as_ref().to_owned(),
         })
     }
 }
@@ -53,18 +53,18 @@ impl Output for SimpleXYZOutput {
             0.0,
             c
         );
-        let _ = writeln!(self.file, "{}", header);
+        write_output!(self, "{}", header);
 
         // Write atoms
         let particles = system.particles();
         for i in 0..system.size() {
             let name = &particles.name[i];
             let pos = &particles.position[i];
-            let _ = writeln!(self.file, "{} {:.6} {:.6} {:.6}", name, pos[0], pos[1], pos[2]);
+            write_output!(self, "{} {:.6} {:.6} {:.6}", name, pos[0], pos[1], pos[2]);
         }
 
         // Flush to ensure data is written
-        let _ = self.file.flush();
+        flush_output!(self);
     }
 }
 
@@ -83,5 +83,15 @@ F 0.000000 0.000000 0.000000
 F 1.300000 0.000000 0.000000
 ",
         );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn write_failure_is_reported() {
+        let mut output = SimpleXYZOutput::new("/dev/full").unwrap();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            output.write(&super::super::tests::testing_system());
+        }));
+        assert!(result.is_err());
     }
 }
