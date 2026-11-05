@@ -431,6 +431,8 @@ pub struct AnisoBerendsenBarostat {
     /// How the target stress is applied to the cell. The default is fully
     /// anisotropic, including shear.
     coupling: BarostatCoupling,
+    /// Opt-in diagnostic linear scaling with tau expressed in MD steps.
+    reference_linear_scaling: bool,
 }
 
 /// How a Berendsen barostat turns the stress into a cell scaling.
@@ -476,6 +478,7 @@ impl AnisoBerendsenBarostat {
             eta: Matrix3::one(),
             constraints: StepConstraints::none(),
             coupling: BarostatCoupling::Anisotropic,
+            reference_linear_scaling: false,
         }
     }
 
@@ -527,6 +530,26 @@ impl AnisoBerendsenBarostat {
         )
     }
 
+    /// Select experimental linear semi-isotropic scaling with `tau` in MD
+    /// steps. This does not correct constraint virials or validate the
+    /// barostat's pressure time level; it is intended for reference checks.
+    ///
+    /// Panics unless semi-isotropic coupling was selected first and `tau` is
+    /// finite and positive.
+    pub fn with_reference_linear_scaling(mut self) -> AnisoBerendsenBarostat {
+        assert_eq!(
+            self.coupling,
+            BarostatCoupling::SemiIsotropic,
+            "reference-linear scaling requires semi-isotropic coupling"
+        );
+        assert!(
+            self.tau.is_finite() && self.tau > 0.0,
+            "reference-linear scaling requires a positive finite tau"
+        );
+        self.reference_linear_scaling = true;
+        self
+    }
+
     /// Semi-isotropic coupling with an explicit isothermal `compressibility`.
     pub fn semi_isotropic_with_compressibility(
         timestep: f64,
@@ -558,6 +581,9 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        if self.reference_linear_scaling {
+            log::warn!("reference-linear semi-isotropic scaling is experimental; pressure time levels and constrained pressure are not validated");
+        }
         if self.constraints.requested() {
             log::warn!("anisotropic Berendsen barostat stress omits the constraint virial; constrained pressure coupling is diagnostic only");
         }
@@ -609,7 +635,11 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.constrain_positions(system);
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
-        let factor = self.timestep * self.compressibility / self.tau;
+        let factor = if self.reference_linear_scaling {
+            self.compressibility / (3.0 * self.tau)
+        } else {
+            self.timestep * self.compressibility / self.tau
+        };
         self.eta = berendsen_scaling(self.stress, system.stress(), factor, self.coupling);
 
         system.forces_into(&mut self.forces);
@@ -775,6 +805,59 @@ mod tests {
         assert_eq!(matrix[0][1], 0.0);
         assert_eq!(matrix[0][2], 0.0);
         assert_eq!(matrix[1][2], 0.0);
+    }
+
+    #[test]
+    fn reference_linear_first_scale_matches_force_free_gromacs_reference() {
+        for (dt, tau, reference) in [
+            (1.0, 1000.0, 0.99966666666675),
+            (2.0, 500.0, 0.99933333333325),
+        ] {
+            let mut system = System::with_cell(UnitCell::cubic(40.0));
+            let mut atom = Particle::new("Ar");
+            atom.mass = 39.948;
+            atom.position = Vector3D::new(10.0, 10.0, 10.0);
+            system.add_molecule(Molecule::new(atom));
+            let pressure = gumol_core::units::from_str("100 bar").unwrap();
+            let compressibility = gumol_core::units::from_str("0.01 bar^-1").unwrap();
+            let mut barostat = AnisoBerendsenBarostat::semi_isotropic_with_compressibility(
+                dt,
+                pressure,
+                tau,
+                compressibility,
+            )
+            .with_reference_linear_scaling();
+            barostat.setup(&mut system);
+            barostat.integrate(&mut system);
+            assert_relative_eq!(system.cell.a(), 40.0, epsilon = 1e-12);
+            barostat.integrate(&mut system);
+            for length in system.cell.lengths().iter() {
+                assert!((length / 40.0 - reference).abs() <= 2e-5);
+            }
+        }
+    }
+
+    #[test]
+    fn legacy_semi_isotropic_scale_is_preserved_at_two_fs() {
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        let mut atom = Particle::new("Ar");
+        atom.mass = 39.948;
+        atom.position = Vector3D::new(10.0, 10.0, 10.0);
+        system.add_molecule(Molecule::new(atom));
+        let pressure = gumol_core::units::from_str("100 bar").unwrap();
+        let compressibility = gumol_core::units::from_str("0.01 bar^-1").unwrap();
+        let mut barostat = AnisoBerendsenBarostat::semi_isotropic_with_compressibility(
+            2.0,
+            pressure,
+            500.0,
+            compressibility,
+        );
+        barostat.setup(&mut system);
+        barostat.integrate(&mut system);
+        barostat.integrate(&mut system);
+        for length in system.cell.lengths().iter() {
+            assert_relative_eq!(length / 40.0, 0.996, epsilon = 1e-12);
+        }
     }
 
     #[test]

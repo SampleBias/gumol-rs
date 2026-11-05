@@ -236,6 +236,30 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
                 )))
             }
         };
+        let barostat = match config.get("scaling") {
+            None => barostat,
+            Some(value) => {
+                match value.as_str() {
+                    Some("legacy") => barostat,
+                    Some("reference-linear") if coupling == "semi-isotropic" => {
+                        if !tau.is_finite() || tau <= 0.0 {
+                            return Err(Error::from("reference-linear scaling requires a positive finite barostat timestep"));
+                        }
+                        barostat.with_reference_linear_scaling()
+                    }
+                    Some("reference-linear") => {
+                        return Err(Error::from(
+                            "reference-linear scaling requires semi-isotropic coupling",
+                        ));
+                    }
+                    _ => {
+                        return Err(Error::from(
+                            "unknown barostat scaling (use legacy or reference-linear)",
+                        ))
+                    }
+                }
+            }
+        };
         let policy = barostat_constraint_policy(config, "anisotropic Berendsen barostat")?;
         Ok(barostat.with_constraint_policy(policy))
     }
@@ -471,5 +495,22 @@ mod tests {
         .expect("toml");
         let barostat = AnisoBerendsenBarostat::from_toml(&config, 2.0).expect("barostat");
         assert_eq!(barostat.coupling(), BarostatCoupling::SemiIsotropic);
+    }
+
+    #[test]
+    fn reference_linear_scaling_requires_semi_isotropic_and_positive_tau() {
+        for (coupling, scaling, tau, allowed) in [
+            ("semi-isotropic", "reference-linear", "500", true),
+            ("semi-isotropic", "legacy", "500", true),
+            ("anisotropic", "reference-linear", "500", false),
+            ("semi-isotropic", "reference-linear", "0", false),
+            ("semi-isotropic", "invalid", "500", false),
+        ] {
+            let text = format!(
+                "pressure = '1 bar'\ntimestep = {tau}\ncoupling = '{coupling}'\nscaling = '{scaling}'"
+            );
+            let config: Table = toml::from_str(&text).unwrap();
+            assert_eq!(AnisoBerendsenBarostat::from_toml(&config, 2.0).is_ok(), allowed, "{text}");
+        }
     }
 }

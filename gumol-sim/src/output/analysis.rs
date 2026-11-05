@@ -86,6 +86,14 @@ impl AnalysisOutput {
             "# sasa: Shrake-Rupley, probe {PROBE_RADIUS} A, Bondi organic radii, area of the selection, occlusion by every atom, angstrom^2"
         );
         write_output!(self, "# distance: minimum-image pair distance, angstrom");
+        if resolved
+            .scalars
+            .iter()
+            .any(|scalar| matches!(scalar, ResolvedScalar::HbondOccupancy { .. }))
+        {
+            write_output!(self, "# hbond_occupancy: explicit donor/hydrogen/acceptor; fraction of sampled frames satisfying the stated geometric criterion");
+            write_output!(self, "# hbond_occupancy summary fields: name donor_index hydrogen_index acceptor_index present_frames sampled_frames fraction");
+        }
         write_output!(
             self,
             "# block_fs {} timestep_fs {} ; block means are arithmetic and a short final block is kept",
@@ -141,6 +149,34 @@ impl Output for AnalysisOutput {
         let fitted = std::mem::take(&mut self.fitted);
         for (fluctuation, samples) in resolved.fluctuations.iter().zip(fitted) {
             self.write_rmsf(system, fluctuation, &samples);
+        }
+        for (column, scalar) in resolved.scalars.iter().enumerate() {
+            if let ResolvedScalar::HbondOccupancy {
+                name,
+                donor,
+                hydrogen,
+                acceptor,
+            } = scalar
+            {
+                let total = self.rows.len();
+                let present = self.rows.iter().filter(|row| row[column] == 1.0).count();
+                let fraction = if total == 0 {
+                    "NA".to_string()
+                } else {
+                    format!("{:.8}", present as f64 / total as f64)
+                };
+                write_output!(
+                    self,
+                    "# hbond_occupancy {} {} {} {} {} {} {}",
+                    name,
+                    donor,
+                    hydrogen,
+                    acceptor,
+                    present,
+                    total,
+                    fraction
+                );
+            }
         }
         if resolved.scalars.is_empty() {
             flush_output!(self);
@@ -202,6 +238,7 @@ fn scalar_name(column: &ResolvedScalar) -> &str {
         | ResolvedScalar::Rg { name, .. }
         | ResolvedScalar::Sasa { name, .. }
         | ResolvedScalar::Hbonds { name, .. }
+        | ResolvedScalar::HbondOccupancy { name, .. }
         | ResolvedScalar::Distance { name, .. } => name,
     }
 }
@@ -212,6 +249,54 @@ mod tests {
     use crate::analysis::{Observable, ObservableKind, SelectionQuery};
     use gumol_core::{Molecule, Particle, Vector3D};
     use std::io::Read;
+
+    #[test]
+    fn hbond_occupancy_reports_samples_and_block_fractions() {
+        let mut system = System::new();
+        let mut molecule = Molecule::new(Particle::with_position("O", [0.0, 0.0, 0.0].into()));
+        molecule.add_particle_bonded_to(0, Particle::with_position("H", [1.0, 0.0, 0.0].into()));
+        system.add_molecule(molecule);
+        system.add_molecule(Molecule::new(Particle::with_position("O", [3.0, 0.0, 0.0].into())));
+        let plan = AnalysisPlan {
+            timestep_fs: 1.0,
+            block_fs: 2.0,
+            selections: vec![],
+            observables: vec![Observable {
+                name: "target".into(),
+                kind: ObservableKind::HbondOccupancy {
+                    donor: 0,
+                    hydrogen: 1,
+                    acceptor: 2,
+                },
+            }],
+        };
+        let file = tempfile::NamedTempFile::new().unwrap();
+        {
+            let mut output = AnalysisOutput::new(file.path(), plan.clone()).unwrap();
+            output.setup(&system);
+            output.write(&system);
+            system.step = 1;
+            system.particles_mut().position[2] = [4.0, 0.0, 0.0].into();
+            output.write(&system);
+            system.step = 2;
+            system.particles_mut().position[2] = [3.0, 0.0, 0.0].into();
+            output.write(&system);
+            output.finish(&system);
+        }
+        let report = std::fs::read_to_string(file.path()).unwrap();
+        assert!(report.contains("# hbond_occupancy target 0 1 2 2 3 0.66666667"), "{report}");
+        assert!(report.contains("0 0.00000000 0.00200000 2 0.50000000"), "{report}");
+        assert!(report.contains("1 0.00200000 0.00400000 1 1.00000000"), "{report}");
+
+        let empty = tempfile::NamedTempFile::new().unwrap();
+        {
+            let mut output = AnalysisOutput::new(empty.path(), plan).unwrap();
+            output.setup(&system);
+            output.finish(&system);
+        }
+        let report = std::fs::read_to_string(empty.path()).unwrap();
+        assert!(report.contains("# hbond_occupancy target 0 1 2 0 0 NA"), "{report}");
+    }
 
     #[cfg(target_os = "linux")]
     #[test]

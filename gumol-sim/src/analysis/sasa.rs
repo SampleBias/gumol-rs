@@ -7,7 +7,7 @@
 //! atom. A point is buried when it lies inside another atom's expanded sphere.
 //! Every atom in the system can bury a point, including solvent that is not
 //! part of the reported selection. The reported area is the sum over the
-//! selection only. The probe radius used for the manuscript is 1.4 Å.
+//! selection only. The current probe radius is 1.4 Å.
 //! See Shrake and Rupley, J. Mol. Biol. 79, 351–371 (1973).
 
 use std::collections::HashMap;

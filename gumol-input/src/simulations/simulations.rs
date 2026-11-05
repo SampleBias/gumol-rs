@@ -16,6 +16,7 @@ impl Input {
         &self,
         attach_outputs: bool,
     ) -> Result<Simulation, Error> {
+        self.validate_file_collisions()?;
         let mut propagator = self.read_propagator()?;
         let outputs = if attach_outputs {
             self.read_outputs()?

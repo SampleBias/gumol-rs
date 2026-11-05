@@ -1,0 +1,732 @@
+{
+  "scope": "force-free one-atom diagnostic; not production validation",
+  "limit": 2e-05,
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-final-push-gromacs/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-final-push-gromacs\nWorking dir:  /tmp/gumol-barostat-scaling-20261105-e\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gromacs_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gumol_binary_sha256": "c5f59ad529fe94d258a6fb2390946808e3f1fb21bcb52f4a5d624b2e2505e668",
+  "protocol_sha256": "4d0f1b55b1d1395e8a57cf4f4487d6b90e26666489936eeb560959df775f8152",
+  "script_sha256": "38a42f1fcf4b0e80e2eeaf34ed6a49a2f65af2456ce6a9081e455bc45703c36f",
+  "inputs_sha256": {
+    "system.top": "4d9eb5fb97afc223c5136d63c819d1de1a1e75ec8d9b89ad74301a4c13fe0353",
+    "system.gro": "50874c5fd6549046ef84fcc8183267c01ea891d97fe99b28a445dfb34cdc5414",
+    "system.xyz": "4b8c38fdbcf8392dc5f1318f445932a4ea3c3c54573686bc8a70295b0ede69b3"
+  },
+  "cases": [
+    {
+      "dt_fs": 1,
+      "coupling": "isotropic",
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.001,
+          3.998666666667,
+          3.998666666667,
+          3.998666666667
+        ],
+        [
+          0.002,
+          3.997333777778,
+          3.997333777778,
+          3.997333777778
+        ],
+        [
+          0.003,
+          3.996001333185,
+          3.996001333185,
+          3.996001333185
+        ],
+        [
+          0.004,
+          3.994669332741,
+          3.994669332741,
+          3.994669332741
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.98666221975144,
+          39.98666221975144,
+          39.98666221975144,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.97332888691243,
+          39.97332888691243,
+          39.97332888691243,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.96,
+          39.96,
+          39.96,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gromacs_pressure_rows_bar": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0
+        ],
+        [
+          0.002,
+          0.0
+        ],
+        [
+          0.003,
+          0.0
+        ],
+        [
+          0.004,
+          0.0
+        ]
+      ],
+      "gromacs_velocity_rows_nm_ps": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.003,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_pressure_velocity_rows": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "mdp": "integrator = md-vv\ndt = 0.001\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = isotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01\nref-p = 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-scaling-20261105-e/system.xyz\"\ncell = 40\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Custom\", file = \"pressure.txt\", template = \"{pressure / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"1 fs\"\nintegrator = {type = \"BerendsenBarostat\", pressure = \"100 bar\", timestep = 1000, compressibility = \"0.01 bar^-1\"}\n",
+      "input_hashes": {
+        "input.mdp": "b1106198319841e0404bcf2d8bf5112da4e81319c8fabe2d97b415dfb8219134",
+        "input.toml": "b0b6286836b0bc543e42f0300542fc9db1505ff453d7255f70b871b38f9fcf3e"
+      },
+      "gromacs_first_scale": {
+        "label": 0.001,
+        "scale": [
+          0.99966666666675,
+          0.99966666666675,
+          0.99966666666675
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.9996665554937859,
+          0.9996665554937859,
+          0.9996665554937859
+        ]
+      },
+      "analytic_first_order_scale": 0.9996666666666667,
+      "max_scale_difference": 1.1117296405682708e-07,
+      "within_prespecified_limit": true
+    },
+    {
+      "dt_fs": 1,
+      "coupling": "semiisotropic",
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.001,
+          3.998666666667,
+          3.998666666667,
+          3.998666666667
+        ],
+        [
+          0.002,
+          3.997333777778,
+          3.997333777778,
+          3.997333777778
+        ],
+        [
+          0.003,
+          3.996001333185,
+          3.996001333185,
+          3.996001333185
+        ],
+        [
+          0.004,
+          3.994669332741,
+          3.994669332741,
+          3.994669332741
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.96,
+          39.96,
+          39.96,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.92004,
+          39.92004,
+          39.92004,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.88011996,
+          39.88011996,
+          39.88011996,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gromacs_pressure_rows_bar": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0
+        ],
+        [
+          0.002,
+          0.0
+        ],
+        [
+          0.003,
+          0.0
+        ],
+        [
+          0.004,
+          0.0
+        ]
+      ],
+      "gromacs_velocity_rows_nm_ps": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.003,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_pressure_velocity_rows": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "mdp": "integrator = md-vv\ndt = 0.001\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = semiisotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01 0.01\nref-p = 100 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-scaling-20261105-e/system.xyz\"\ncell = 40\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Custom\", file = \"pressure.txt\", template = \"{pressure / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"1 fs\"\nintegrator = {type = \"AnisoBerendsenBarostat\", pressure = \"100 bar\", timestep = 1000, compressibility = \"0.01 bar^-1\", coupling = \"semi-isotropic\"}\n",
+      "input_hashes": {
+        "input.mdp": "01e8290ca61446833d56abac9014e45997748b35d15622912dc1b7eb2fb309a7",
+        "input.toml": "5fa5c9bbf0731927b9a47ebac0363335d0004adaa04ca7b29c6e7fb89608c396"
+      },
+      "gromacs_first_scale": {
+        "label": 0.001,
+        "scale": [
+          0.99966666666675,
+          0.99966666666675,
+          0.99966666666675
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.999,
+          0.999,
+          0.999
+        ]
+      },
+      "analytic_first_order_scale": 0.9996666666666667,
+      "max_scale_difference": 0.000666666666749971,
+      "within_prespecified_limit": false
+    },
+    {
+      "dt_fs": 2,
+      "coupling": "isotropic",
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.002,
+          3.997333333333,
+          3.997333333333,
+          3.997333333333
+        ],
+        [
+          0.004,
+          3.994668444444,
+          3.994668444444,
+          3.994668444444
+        ],
+        [
+          0.006,
+          3.992005332148,
+          3.992005332148,
+          3.992005332148
+        ],
+        [
+          0.008,
+          3.98934399526,
+          3.98934399526,
+          3.98934399526
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.973315535776095,
+          39.973315535776095,
+          39.973315535776095,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.946648873067964,
+          39.946648873067964,
+          39.946648873067964,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.92000000000001,
+          39.92000000000001,
+          39.92000000000001,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gromacs_pressure_rows_bar": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0
+        ],
+        [
+          0.004,
+          0.0
+        ],
+        [
+          0.006,
+          0.0
+        ],
+        [
+          0.008,
+          0.0
+        ]
+      ],
+      "gromacs_velocity_rows_nm_ps": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.006,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.008,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_pressure_velocity_rows": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "mdp": "integrator = md-vv\ndt = 0.002\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = isotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01\nref-p = 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-scaling-20261105-e/system.xyz\"\ncell = 40\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Custom\", file = \"pressure.txt\", template = \"{pressure / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\nintegrator = {type = \"BerendsenBarostat\", pressure = \"100 bar\", timestep = 500, compressibility = \"0.01 bar^-1\"}\n",
+      "input_hashes": {
+        "input.mdp": "66b661472c38bb5cb4e19859ba834ce204475f1f85e3cdf3459be07f5ad742eb",
+        "input.toml": "13164ce6e44dcd39eb345616dd7853d286021af3f30c3d122202d9eba9608557"
+      },
+      "gromacs_first_scale": {
+        "label": 0.002,
+        "scale": [
+          0.99933333333325,
+          0.99933333333325,
+          0.99933333333325
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.9993328883944024,
+          0.9993328883944024,
+          0.9993328883944024
+        ]
+      },
+      "analytic_first_order_scale": 0.9993333333333333,
+      "max_scale_difference": 4.44938847654619e-07,
+      "within_prespecified_limit": true
+    },
+    {
+      "dt_fs": 2,
+      "coupling": "semiisotropic",
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.002,
+          3.997333333333,
+          3.997333333333,
+          3.997333333333
+        ],
+        [
+          0.004,
+          3.994668444444,
+          3.994668444444,
+          3.994668444444
+        ],
+        [
+          0.006,
+          3.992005332148,
+          3.992005332148,
+          3.992005332148
+        ],
+        [
+          0.008,
+          3.98934399526,
+          3.98934399526,
+          3.98934399526
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.84,
+          39.84,
+          39.84,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.680640000000004,
+          39.680640000000004,
+          39.680640000000004,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.52191744,
+          39.52191744,
+          39.52191744,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gromacs_pressure_rows_bar": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0
+        ],
+        [
+          0.004,
+          0.0
+        ],
+        [
+          0.006,
+          0.0
+        ],
+        [
+          0.008,
+          0.0
+        ]
+      ],
+      "gromacs_velocity_rows_nm_ps": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.006,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.008,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_pressure_velocity_rows": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "mdp": "integrator = md-vv\ndt = 0.002\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = semiisotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01 0.01\nref-p = 100 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-scaling-20261105-e/system.xyz\"\ncell = 40\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Custom\", file = \"pressure.txt\", template = \"{pressure / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\nintegrator = {type = \"AnisoBerendsenBarostat\", pressure = \"100 bar\", timestep = 500, compressibility = \"0.01 bar^-1\", coupling = \"semi-isotropic\"}\n",
+      "input_hashes": {
+        "input.mdp": "97893e854cccdab145895daa1063db75cfe44a9f161ae661ea4c79b0e5f393c2",
+        "input.toml": "c4db3cdc0392d7cda1ecdb5d09234bd5d842083a7ba54f5fabe8f509145f753c"
+      },
+      "gromacs_first_scale": {
+        "label": 0.002,
+        "scale": [
+          0.99933333333325,
+          0.99933333333325,
+          0.99933333333325
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.9960000000000001,
+          0.9960000000000001,
+          0.9960000000000001
+        ]
+      },
+      "analytic_first_order_scale": 0.9993333333333333,
+      "max_scale_difference": 0.0033333333332499215,
+      "within_prespecified_limit": false
+    }
+  ]
+}

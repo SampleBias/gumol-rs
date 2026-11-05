@@ -683,6 +683,7 @@ dependencies = [
  "gumol-sim",
  "log",
  "log4rs",
+ "tempfile",
  "toml",
  "walkdir",
 ]

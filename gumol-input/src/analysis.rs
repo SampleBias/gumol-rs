@@ -10,7 +10,7 @@ use gumol_sim::analysis::{AnalysisPlan, Observable, ObservableKind, SelectionQue
 
 use crate::Error;
 
-/// Manuscript block length, 1 ns, in fs.
+/// Default block length, 1 ns, in fs. The manuscript does not specify a size.
 const DEFAULT_BLOCK_FS: f64 = 1.0e6;
 
 /// Parse a selection file. `timestep` must be the propagator timestep.
@@ -101,9 +101,14 @@ fn observable_rows(value: &Value) -> Result<Vec<Observable>, Error> {
                 first: required_usize(row, "first")?,
                 second: required_usize(row, "second")?,
             },
+            "hbond_occupancy" => ObservableKind::HbondOccupancy {
+                donor: required_usize(row, "donor")?,
+                hydrogen: required_usize(row, "hydrogen")?,
+                acceptor: required_usize(row, "acceptor")?,
+            },
             other => {
                 return Err(Error::from(format!(
-                    "unknown analysis kind '{other}' (rmsd, rmsf, rg, sasa, hbonds, distance)"
+                    "unknown analysis kind '{other}' (rmsd, rmsf, rg, sasa, hbonds, hbond_occupancy, distance)"
                 )))
             }
         };
@@ -219,5 +224,24 @@ mod tests {
         )
         .expect_err("kind");
         assert!(error.to_string().contains("unknown analysis kind"), "{error}");
+    }
+
+    #[test]
+    fn explicit_hbond_occupancy_requires_nonnegative_atom_indices() {
+        let prefix = "timestep = '2 fs'\n[[observable]]\nname = 'bond'\nkind = 'hbond_occupancy'\n";
+        let plan =
+            parse_analysis(&format!("{prefix}donor = 2\nhydrogen = 3\nacceptor = 7\n")).unwrap();
+        assert!(matches!(
+            plan.observables[0].kind,
+            ObservableKind::HbondOccupancy {
+                donor: 2,
+                hydrogen: 3,
+                acceptor: 7
+            }
+        ));
+        assert!(
+            parse_analysis(&format!("{prefix}donor = -1\nhydrogen = 3\nacceptor = 7\n")).is_err()
+        );
+        assert!(parse_analysis(&format!("{prefix}donor = 2\nhydrogen = 3\n")).is_err());
     }
 }

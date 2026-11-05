@@ -13,6 +13,9 @@ use crate::sys::Permutation;
 use crate::Vector3D;
 use crate::{Bond, CellShape, Molecule, Particle, ParticleRef, System, UnitCell};
 
+// Chemfiles uses Å/ps, while Gumol uses Å/fs for velocities.
+const FS_PER_PS: f64 = 1000.0;
+
 impl<'a> From<&'a chemfiles::Atom> for Particle {
     fn from(atom: &'a chemfiles::Atom) -> Particle {
         let name = atom.atomic_type();
@@ -55,7 +58,7 @@ impl From<chemfiles::Frame> for System {
 
         if let Some(velocities) = frame.velocities() {
             for (i, velocity) in velocities.iter().enumerate() {
-                system.particles_mut().velocity[i] = Vector3D::from(*velocity);
+                system.particles_mut().velocity[i] = Vector3D::from(*velocity) / FS_PER_PS;
             }
         }
 
@@ -135,7 +138,11 @@ impl<'a> From<&'a System> for chemfiles::Frame {
             [velocity],
             frame.velocities_mut().expect("velocities were just added")
         ) {
-            *chfl_velocity = **velocity;
+            *chfl_velocity = [
+                velocity[0] * FS_PER_PS,
+                velocity[1] * FS_PER_PS,
+                velocity[2] * FS_PER_PS,
+            ];
         }
 
         let mut topology = chemfiles::Topology::new();
@@ -239,7 +246,11 @@ impl CachedFrame {
             [velocity],
             self.frame.velocities_mut().expect("velocities were just added")
         ) {
-            *output = **velocity;
+            *output = [
+                velocity[0] * FS_PER_PS,
+                velocity[1] * FS_PER_PS,
+                velocity[2] * FS_PER_PS,
+            ];
         }
         self.frame.set_cell(&(&system.cell).into());
     }
@@ -494,7 +505,58 @@ fn redirect_chemfiles_warnings() {
 mod tests {
     use super::*;
     use crate::{Angle, Bond, MoleculeHash};
+    use approx::assert_relative_eq;
     use std::io::prelude::*;
+
+    #[test]
+    fn chemfiles_frame_velocities_use_picoseconds() {
+        let mut frame = chemfiles::Frame::new();
+        frame.add_velocities();
+        frame.add_atom(&chemfiles::Atom::new("Ar"), [1.0, 2.0, 3.0], Some([30.0, -10.0, 2.0]));
+        let mut system: System = frame.into();
+        for (actual, expected) in system.particles().velocity[0].iter().zip([0.03, -0.01, 0.002]) {
+            assert_relative_eq!(*actual, expected, epsilon = 1e-14);
+        }
+        let fresh: chemfiles::Frame = (&system).into();
+        assert_eq!(fresh.velocities().unwrap()[0], [30.0, -10.0, 2.0]);
+
+        let mut cached = CachedFrame::new(&system);
+        system.particles_mut().velocity[0] = [0.04, 0.05, -0.06].into();
+        cached.update(&system);
+        assert_eq!(cached.frame.velocities().unwrap()[0], [40.0, 50.0, -60.0]);
+    }
+
+    #[test]
+    fn gro_velocity_read_and_write_uses_physical_units() {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("input.gro");
+        let gro = format!(
+            "velocity reference\n    1\n{:5}{:<5}{:>5}{:5}{:8.3}{:8.3}{:8.3}{:8.4}{:8.4}{:8.4}\n   4.00000   4.00000   4.00000\n",
+            1, "ARG", "Ar", 1, 1.0, 1.0, 1.0, 3.0, -1.0, 0.2
+        );
+        std::fs::write(&input, gro).unwrap();
+        let mut system = TrajectoryBuilder::new().open(&input).unwrap().read().unwrap();
+        for (actual, expected) in system.particles().velocity[0].iter().zip([0.03, -0.01, 0.002]) {
+            assert_relative_eq!(*actual, expected, epsilon = 1e-12);
+        }
+
+        let output = dir.path().join("output.gro");
+        {
+            let mut trajectory =
+                TrajectoryBuilder::new().mode(OpenMode::Write).open(&output).unwrap();
+            trajectory.write(&system).unwrap();
+            system.particles_mut().velocity[0] = [0.04, 0.05, -0.06].into();
+            trajectory.write(&system).unwrap();
+        }
+        let mut trajectory = chemfiles::Trajectory::open(&output, 'r').unwrap();
+        for expected in [[30.0, -10.0, 2.0], [40.0, 50.0, -60.0]] {
+            let mut frame = chemfiles::Frame::new();
+            trajectory.read(&mut frame).unwrap();
+            for (actual, expected) in frame.velocities().unwrap()[0].iter().zip(expected) {
+                assert_relative_eq!(*actual, expected, epsilon = 1e-6);
+            }
+        }
+    }
 
     #[test]
     fn cached_trajectory_frames_match_fresh_frames_after_system_changes() {

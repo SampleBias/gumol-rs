@@ -90,6 +90,16 @@ pub enum ObservableKind {
         /// Selection name.
         selection: String,
     },
+    /// Presence of one explicitly chosen donor–hydrogen–acceptor triplet.
+    /// The fraction of sampled frames with value 1 is its geometric occupancy.
+    HbondOccupancy {
+        /// Zero-based donor atom index.
+        donor: usize,
+        /// Zero-based hydrogen atom index.
+        hydrogen: usize,
+        /// Zero-based acceptor atom index.
+        acceptor: usize,
+    },
     /// Minimum-image distance between two 0-based atom indexes, in Å.
     Distance {
         /// First atom.
@@ -113,7 +123,7 @@ pub struct Observable {
 pub struct AnalysisPlan {
     /// Propagator timestep. Sample time is `step * timestep_fs`.
     pub timestep_fs: f64,
-    /// Block length. The manuscript value is 1 ns (`1.0e6` fs).
+    /// Block length in fs; the parser's project default is 1 ns.
     pub block_fs: f64,
     /// Named selections.
     pub selections: Vec<SelectionQuery>,
@@ -162,6 +172,17 @@ pub enum ResolvedScalar {
         name: String,
         /// Atoms that may donate or accept.
         indices: Vec<usize>,
+    },
+    /// Per-frame 0/1 presence for one explicitly specified hydrogen bond.
+    HbondOccupancy {
+        /// Column name.
+        name: String,
+        /// Zero-based donor index.
+        donor: usize,
+        /// Zero-based hydrogen index.
+        hydrogen: usize,
+        /// Zero-based acceptor index.
+        acceptor: usize,
     },
     /// Named pair distance.
     Distance {
@@ -230,6 +251,19 @@ pub fn resolve(plan: &AnalysisPlan, system: &System) -> Result<ResolvedAnalysis,
                 name: observable.name.clone(),
                 indices: lookup(&selections, selection)?,
             }),
+            ObservableKind::HbondOccupancy {
+                donor,
+                hydrogen,
+                acceptor,
+            } => {
+                hbond::validate_triplet(system, *donor, *hydrogen, *acceptor)?;
+                scalars.push(ResolvedScalar::HbondOccupancy {
+                    name: observable.name.clone(),
+                    donor: *donor,
+                    hydrogen: *hydrogen,
+                    acceptor: *acceptor,
+                });
+            }
             ObservableKind::Rmsf { selection } => fluctuations.push(ResolvedFluctuation {
                 name: observable.name.clone(),
                 selection: selection.clone(),
@@ -292,6 +326,18 @@ pub fn scalars(
                 sasa_area(system, indices, PROBE_RADIUS, SPHERE_POINTS)?
             }
             ResolvedScalar::Hbonds { indices, .. } => count_hbonds(system, indices)? as f64,
+            ResolvedScalar::HbondOccupancy {
+                donor,
+                hydrogen,
+                acceptor,
+                ..
+            } => {
+                if hbond::triplet_present(system, *donor, *hydrogen, *acceptor)? {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
             ResolvedScalar::Distance { first, second, .. } => pair_distance(
                 &system.cell,
                 system.particles().position[*first],

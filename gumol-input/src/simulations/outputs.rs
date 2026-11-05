@@ -19,6 +19,26 @@ use crate::{Error, FromToml, Input};
 pub type OutputFrequency = (Box<dyn Output>, u64);
 
 impl Input {
+    /// Check analysis atom selections and topology before opening outputs.
+    pub(crate) fn validate_analysis_for_system(&self, system: &System) -> Result<(), Error> {
+        let config = self.simulation_table()?;
+        if let Some(outputs) = config.get("outputs") {
+            let outputs = outputs
+                .as_array()
+                .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
+            for output in outputs {
+                let output = output
+                    .as_table()
+                    .ok_or(Error::from("'outputs' must be an array of tables in simulation"))?;
+                if extract::typ(output, "output")?.eq_ignore_ascii_case("analysis") {
+                    let plan = analysis_plan(self, output)?;
+                    gumol_sim::analysis::resolve(&plan, system)
+                        .map_err(|err| Error::from(format!("analysis selections: {err}")))?;
+                }
+            }
+        }
+        Ok(())
+    }
     /// Paths of configured trajectory outputs supported by the viewer handoff.
     pub fn viewer_outputs(&self) -> Result<Vec<PathBuf>, Error> {
         self.validate_outputs()?;
@@ -137,7 +157,7 @@ impl Input {
 // Output paths are relative to the process working directory, not the input
 // file. Resolve existing symlinks (including parent directories) before
 // comparing destinations, without opening or creating an output.
-fn output_identity(path: &Path) -> Result<PathBuf, Error> {
+pub(super) fn output_identity(path: &Path) -> Result<PathBuf, Error> {
     output_identity_inner(path, 0)
 }
 
@@ -206,13 +226,13 @@ fn output_identity_inner(path: &Path, depth: usize) -> Result<PathBuf, Error> {
 }
 
 #[cfg(unix)]
-fn same_file(first: Option<&fs::Metadata>, second: Option<&fs::Metadata>) -> bool {
+pub(super) fn same_file(first: Option<&fs::Metadata>, second: Option<&fs::Metadata>) -> bool {
     use std::os::unix::fs::MetadataExt;
     matches!((first, second), (Some(a), Some(b)) if a.dev() == b.dev() && a.ino() == b.ino())
 }
 
 #[cfg(not(unix))]
-fn same_file(_: Option<&fs::Metadata>, _: Option<&fs::Metadata>) -> bool {
+pub(super) fn same_file(_: Option<&fs::Metadata>, _: Option<&fs::Metadata>) -> bool {
     false
 }
 

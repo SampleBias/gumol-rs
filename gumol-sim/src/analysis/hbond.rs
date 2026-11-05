@@ -77,6 +77,78 @@ fn donor_pair(system: &System, i: usize, j: usize) -> Option<(usize, usize)> {
     }
 }
 
+/// Validate an explicitly named donor–hydrogen–acceptor triplet.
+/// Chemical donor and acceptor suitability still requires model-specific review.
+pub(super) fn validate_triplet(
+    system: &System,
+    donor: usize,
+    hydrogen: usize,
+    acceptor: usize,
+) -> Result<(), AnalysisError> {
+    if [donor, hydrogen, acceptor].iter().any(|&i| i >= system.size()) {
+        return Err(AnalysisError::new("hydrogen-bond atom index is outside the system"));
+    }
+    if donor == hydrogen || donor == acceptor || hydrogen == acceptor {
+        return Err(AnalysisError::new("hydrogen-bond triplet requires three distinct atoms"));
+    }
+    if !is_acceptor(system, donor)
+        || !is_hydrogen(system, hydrogen)
+        || !is_acceptor(system, acceptor)
+    {
+        return Err(AnalysisError::new(
+            "hydrogen-bond triplet requires an N/O/S donor, H, and N/O/S acceptor",
+        ));
+    }
+    let owner = molecule_index(system);
+    if owner[donor] != owner[hydrogen]
+        || !owner[donor].is_some_and(|molecule| {
+            system
+                .molecule(molecule)
+                .bond_distances(donor, hydrogen)
+                .contains(BondDistances::ONE)
+        })
+    {
+        return Err(AnalysisError::new("hydrogen-bond donor and hydrogen must be bonded"));
+    }
+    if covalently_close(system, &owner, donor, acceptor) {
+        return Err(AnalysisError::new("hydrogen-bond donor and acceptor are covalently close"));
+    }
+    Ok(())
+}
+
+/// Evaluate the geometric criterion for a validated triplet in one frame.
+pub(super) fn triplet_present(
+    system: &System,
+    donor: usize,
+    hydrogen: usize,
+    acceptor: usize,
+) -> Result<bool, AnalysisError> {
+    if [donor, hydrogen, acceptor].iter().any(|&i| i >= system.size()) {
+        return Err(AnalysisError::new("hydrogen-bond atom index is outside the system"));
+    }
+    let positions = system.particles().position;
+    if [donor, hydrogen, acceptor]
+        .iter()
+        .any(|&i| !positions[i].iter().all(|value| value.is_finite()))
+    {
+        return Err(AnalysisError::new("hydrogen-bond positions must be finite"));
+    }
+    let separation = system.distance(donor, acceptor);
+    let mut to_donor = positions[donor] - positions[hydrogen];
+    let mut to_acceptor = positions[acceptor] - positions[hydrogen];
+    system.cell.vector_image(&mut to_donor);
+    system.cell.vector_image(&mut to_acceptor);
+    let denom = to_donor.norm() * to_acceptor.norm();
+    if denom < 1.0e-12 || !denom.is_finite() || !separation.is_finite() {
+        return Err(AnalysisError::new("hydrogen-bond geometry is degenerate"));
+    }
+    let cosine = (to_donor * to_acceptor) / denom;
+    if !cosine.is_finite() {
+        return Err(AnalysisError::new("hydrogen-bond angle is not finite"));
+    }
+    Ok(separation <= MAX_DISTANCE && cosine <= MIN_ANGLE_DEGREES.to_radians().cos())
+}
+
 fn is_hydrogen(system: &System, index: usize) -> bool {
     atomic_number(system, index) == 1
 }

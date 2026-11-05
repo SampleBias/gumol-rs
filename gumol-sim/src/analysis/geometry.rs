@@ -128,8 +128,7 @@ pub struct BlockMean {
 /// Arithmetic means of samples in successive blocks of length `block_fs`.
 ///
 /// A sample at time `t` belongs to block `floor(t / block_fs)`. A trailing
-/// block with fewer samples is kept; `samples` shows that it is short. The
-/// manuscript block length is 1 ns, which is `1.0e6` fs.
+/// block with fewer samples is kept; `samples` shows that it is short.
 pub fn block_means(
     times_fs: &[f64],
     rows: &[Vec<f64>],

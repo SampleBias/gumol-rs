@@ -1,0 +1,425 @@
+{
+  "scope": "synthetic one-atom unequal-stress diagnostic; not production validation",
+  "protocol_sha256": "3b84d352ddda2d01d8c4a87f83425858daaf0deefa4fd4a8e2e4e95f14fdb43e",
+  "script_sha256": "6342b3b53d8a21515707e6d42ba53f2582554d657124680a0d98fdd3565e4392",
+  "helper_script_sha256": "babdc5d809d1e96be38b5b4c781477b010c82f2260b23d39395972d1278c3303",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-final-push-gromacs/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-final-push-gromacs\nWorking dir:  /tmp/gumol-barostat-unequal-stress-20261105\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gromacs_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gumol_binary_sha256": "e486e656b5a20325a203f688cbae1500796c249e7788bcdb63dc98406eb75c41",
+  "inputs_sha256": {
+    "system.top": "717cc13a5a1d168d4638d0f5dc20998e58571fcd66e1230ab132ce5644a6d757",
+    "system.gro": "d174a74f9b83d3c72ee15dadcf2c79b9a722fa6287013fa149eea5fb791c538d"
+  },
+  "cases": [
+    {
+      "dt_fs": 1,
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.001,
+          3.999288559304,
+          3.999288559304,
+          3.998666666667
+        ],
+        [
+          0.002,
+          3.998577673788,
+          3.998577673788,
+          3.997333777778
+        ],
+        [
+          0.003,
+          3.997867343363,
+          3.997867343363,
+          3.996001333185
+        ],
+        [
+          0.004,
+          3.997157567939,
+          3.997157567939,
+          3.994669332741
+        ]
+      ],
+      "gromacs_stress_rows_bar": [
+        [
+          0.0,
+          93.283895577005,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          93.348203479632,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          93.412535687294,
+          0.0,
+          0.0
+        ],
+        [
+          0.003,
+          93.476892181573,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          93.541272944016,
+          0.0,
+          0.0
+        ]
+      ],
+      "gromacs_velocities_nm_ps": [
+        [
+          0.0,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.003,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          3.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.9928855919726,
+          39.9928855919726,
+          39.986666666666665,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.98577673574583,
+          39.98577673574583,
+          39.97333777777778,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.978673430428145,
+          39.978673430428145,
+          39.960013331851854,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gumol_stress_bar_and_velocities_angstrom_fs": [
+        [
+          93.28387958906626,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.34818748564713,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.41251968726755,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.47687617551044,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ]
+      ],
+      "gromacs_first_scale": {
+        "label": 0.001,
+        "scale": [
+          0.999822139826,
+          0.999822139826,
+          0.99966666666675
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.999822139799315,
+          0.999822139799315,
+          0.9996666666666666
+        ]
+      },
+      "max_initial_stress_difference_bar": 1.5987938738248886e-05,
+      "max_initial_velocity_difference_nm_ps": 0.0,
+      "max_first_scale_difference": 2.6684987552982875e-11,
+      "reference_first_scale_anisotropy": 0.00015547315925001914,
+      "checks": {
+        "initial_stress_within_0_05_bar": true,
+        "initial_x_stress_above_10_bar": true,
+        "initial_yz_stress_within_1e_8_bar": true,
+        "initial_velocities_agree_within_1e_8_nm_ps": true,
+        "first_scale_within_2e_5": true,
+        "reference_scale_anisotropy_at_least_1e_5": true
+      },
+      "mdp": "integrator = md-vv\ndt = 0.001\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = semiisotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01 0.01\nref-p = 100 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\nnstfout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-unequal-stress-20261105/system.gro\"\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Forces\", file = \"forces.txt\"}, {type = \"Custom\", file = \"state.txt\", template = \"{stress.xx / bar} {stress.yy / bar} {stress.zz / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"1 fs\"\nintegrator = {type = \"AnisoBerendsenBarostat\", pressure = \"100 bar\", timestep = 1000, compressibility = \"0.01 bar^-1\", coupling = \"semi-isotropic\", scaling = \"reference-linear\"}\n",
+      "input_hashes": {
+        "input.mdp": "67f2140c602ba1abf98b37566b1723a4925e892d1a1f57ec2b69a3f46a46e41b",
+        "input.toml": "dffae351badce63cd515364b300ec407e1e69d32a88474ce95711ba215e0c983"
+      }
+    },
+    {
+      "dt_fs": 2,
+      "gromacs_box_rows_nm": [
+        [
+          0.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          0.002,
+          3.998577118608,
+          3.998577118608,
+          3.997333333333
+        ],
+        [
+          0.004,
+          3.997156458439,
+          3.997156458439,
+          3.994668444444
+        ],
+        [
+          0.006,
+          3.99573801878,
+          3.99573801878,
+          3.992005332148
+        ],
+        [
+          0.008,
+          3.994321798917,
+          3.994321798917,
+          3.98934399526
+        ]
+      ],
+      "gromacs_stress_rows_bar": [
+        [
+          0.0,
+          93.283895577005,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          93.412572013009,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          93.541345673807,
+          0.0,
+          0.0
+        ],
+        [
+          0.006,
+          93.670216411561,
+          0.0,
+          0.0
+        ],
+        [
+          0.008,
+          93.799184077822,
+          0.0,
+          0.0
+        ]
+      ],
+      "gromacs_velocities_nm_ps": [
+        [
+          0.0,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.002,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.004,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.006,
+          3.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.008,
+          3.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "gumol_box_rows_angstrom": [
+        [
+          1.0,
+          40.0,
+          40.0,
+          40.0,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          2.0,
+          39.98577118394521,
+          39.98577118394521,
+          39.97333333333333,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          3.0,
+          39.97156458012405,
+          39.97156458012405,
+          39.946684444444436,
+          90.0,
+          90.0,
+          90.0
+        ],
+        [
+          4.0,
+          39.95738018140225,
+          39.95738018140225,
+          39.92005332148147,
+          90.0,
+          90.0,
+          90.0
+        ]
+      ],
+      "gumol_stress_bar_and_velocities_angstrom_fs": [
+        [
+          93.28387958906626,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.41255601297662,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.54132966169925,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ],
+        [
+          93.67020038739632,
+          0.0,
+          0.0,
+          0.03,
+          0.0,
+          0.0
+        ]
+      ],
+      "gromacs_first_scale": {
+        "label": 0.002,
+        "scale": [
+          0.999644279652,
+          0.999644279652,
+          0.99933333333325
+        ]
+      },
+      "gumol_first_scale": {
+        "label": 2.0,
+        "scale": [
+          0.9996442795986302,
+          0.9996442795986302,
+          0.9993333333333332
+        ]
+      },
+      "max_initial_stress_difference_bar": 1.5987938738248886e-05,
+      "max_initial_velocity_difference_nm_ps": 0.0,
+      "max_first_scale_difference": 5.3369753061360825e-11,
+      "reference_first_scale_anisotropy": 0.0003109463187499495,
+      "checks": {
+        "initial_stress_within_0_05_bar": true,
+        "initial_x_stress_above_10_bar": true,
+        "initial_yz_stress_within_1e_8_bar": true,
+        "initial_velocities_agree_within_1e_8_nm_ps": true,
+        "first_scale_within_2e_5": true,
+        "reference_scale_anisotropy_at_least_1e_5": true
+      },
+      "mdp": "integrator = md-vv\ndt = 0.002\nnsteps = 4\ncutoff-scheme = Verlet\nnstlist = 1\nrlist = 1\ncoulombtype = Cut-off\nrcoulomb = 1\nvdwtype = Cut-off\nrvdw = 1\npbc = xyz\nconstraints = none\ncomm-mode = none\ntcoupl = no\npcoupl = Berendsen\npcoupltype = semiisotropic\nnstpcouple = 1\ntau-p = 1\ncompressibility = 0.01 0.01\nref-p = 100 100\nnstenergy = 1\nnstcalcenergy = 1\nnstlog = 1\nnstxout = 1\nnstvout = 1\nnstfout = 1\ngen-vel = no\n",
+      "gumol_input": "[input]\nversion = 1\n[[systems]]\nfile = \"/tmp/gumol-barostat-unequal-stress-20261105/system.gro\"\n[[simulations]]\nnsteps = 4\noutputs = [{type = \"Cell\", file = \"cell.txt\"}, {type = \"Forces\", file = \"forces.txt\"}, {type = \"Custom\", file = \"state.txt\", template = \"{stress.xx / bar} {stress.yy / bar} {stress.zz / bar} {vx[0]} {vy[0]} {vz[0]}\"}]\n[simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\nintegrator = {type = \"AnisoBerendsenBarostat\", pressure = \"100 bar\", timestep = 500, compressibility = \"0.01 bar^-1\", coupling = \"semi-isotropic\", scaling = \"reference-linear\"}\n",
+      "input_hashes": {
+        "input.mdp": "0c6c781ef811d27302fcc528c060f5c24b7d31a2f0ac86f0ba3192592d36e1d4",
+        "input.toml": "6894d84119889e4eb3c9054907207e442710abcc25923e921308126bc52ba253"
+      }
+    }
+  ]
+}

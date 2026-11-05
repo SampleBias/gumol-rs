@@ -11,6 +11,9 @@
 # of at least 120°, with both heavy atoms in the selection. SASA is
 # Shrake–Rupley with a 1.4 Å probe; atoms outside the selection, including
 # solvent, still occlude the surface. Distances are minimum-image atom pairs.
+# For named hydrogen-bond occupancy, add a hbond_occupancy observable with
+# donor, hydrogen, and acceptor set to the verified 0-based atom indices.
+# Review their chemical roles and topology for each prepared system.
 #
 # Point an output at this file. Paths are relative to the simulation file,
 # as for a structure path:
@@ -70,3 +73,11 @@ name = "named-pair"
 kind = "distance"
 first = 0
 second = 1
+
+# Example only: replace all three indices before uncommenting.
+# [[observable]]
+# name = "reviewed-hbond"
+# kind = "hbond_occupancy"
+# donor = 0
+# hydrogen = 1
+# acceptor = 2

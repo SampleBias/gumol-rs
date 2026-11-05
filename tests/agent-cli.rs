@@ -8,6 +8,260 @@ fn fixture() -> String {
     format!("{}/tests/data/md-helium/nve-verlet.toml", env!("CARGO_MANIFEST_DIR"))
 }
 
+#[test]
+fn hbond_occupancy_is_validated_and_reported_by_the_cli() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = dir.path().join("bond.xyz");
+    fs::write(&structure, "3\nexplicit triplet\nO 0 0 0\nH 1 0 0\nO 3 0 0\n").unwrap();
+    let selections = dir.path().join("analysis.toml");
+    let report = dir.path().join("analysis.dat");
+    let input = dir.path().join("input.toml");
+    let config = format!(
+        r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+cell = 20
+guess_bonds = true
+[[simulations]]
+nsteps = 2
+outputs = [{{type = "Analysis", file = "{}", selections = "{}", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "VelocityVerlet"}}
+"#,
+        structure.display(),
+        report.display(),
+        selections.display()
+    );
+    fs::write(&input, config).unwrap();
+    let selection = |acceptor| {
+        format!(
+        "timestep = '1 fs'\nblock = '2 fs'\n[[observable]]\nname = 'target'\nkind = 'hbond_occupancy'\ndonor = 0\nhydrogen = 1\nacceptor = {acceptor}\n"
+    )
+    };
+    fs::write(&selections, selection(3)).unwrap();
+    fs::write(&report, "preserve existing output").unwrap();
+    for validate in [true, false] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command.args(["--output-format", "json"]);
+        if validate {
+            command.arg("--validate");
+        }
+        let result = command.arg(&input).output().unwrap();
+        assert!(!result.status.success(), "{result:?}");
+        assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
+        assert_eq!(fs::read_to_string(&report).unwrap(), "preserve existing output");
+    }
+    fs::write(&selections, selection(2)).unwrap();
+    let validated = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(validated.status.success(), "{validated:?}");
+    assert_eq!(fs::read_to_string(&report).unwrap(), "preserve existing output");
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
+    let report = fs::read_to_string(report).unwrap();
+    assert!(report.contains("# hbond_occupancy target 0 1 2 2 2 1.00000000"), "{report}");
+}
+
+#[test]
+fn gro_velocity_is_converted_for_dynamics_and_trajectory_output() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = dir.path().join("input.gro");
+    let gro = format!(
+        "velocity reference\n    1\n{:5}{:<5}{:>5}{:5}{:8.3}{:8.3}{:8.3}{:8.4}{:8.4}{:8.4}\n   4.00000   4.00000   4.00000\n",
+        1, "ARG", "Ar", 1, 1.0, 1.0, 1.0, 3.0, -1.0, 0.2
+    );
+    fs::write(&structure, gro).unwrap();
+    let data = dir.path().join("velocity.dat");
+    let trajectory = dir.path().join("trajectory.gro");
+    let config = format!(
+        r#"[input]
+version = 1
+[[systems]]
+file = "{}"
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Custom", file = "{}", template = "{{vx[0]}} {{vy[0]}} {{vz[0]}}"}}, {{type = "Trajectory", file = "{}"}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {{type = "VelocityVerlet"}}
+"#,
+        structure.display(),
+        data.display(),
+        trajectory.display()
+    );
+    let input = dir.path().join("input.toml");
+    fs::write(&input, config).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let stdout = String::from_utf8(result.stdout).unwrap();
+    assert_eq!(stdout.lines().count(), 1);
+    let text = fs::read_to_string(data).unwrap();
+    let line = text.lines().find(|line| !line.starts_with('#')).unwrap();
+    let values: Vec<f64> = line.split_whitespace().map(|value| value.parse().unwrap()).collect();
+    assert_eq!(values.len(), 3);
+    for (actual, expected) in values.iter().zip([0.03, -0.01, 0.002]) {
+        assert!((actual - expected).abs() < 1e-12, "{actual} != {expected}");
+    }
+    let text = fs::read_to_string(trajectory).unwrap();
+    let atom = text.lines().nth(2).unwrap();
+    let written_nm_per_ps: f64 = atom[44..52].trim().parse().unwrap();
+    assert!((written_nm_per_ps - 3.0).abs() < 1e-4);
+}
+
+#[test]
+fn reference_linear_barostat_validation_is_explicit() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    for (coupling, scaling, constraints, expected) in [
+        ("semi-isotropic", "reference-linear", "none", 0),
+        ("semi-isotropic", "legacy", "none", 0),
+        ("anisotropic", "reference-linear", "none", 3),
+        ("semi-isotropic", "reference-linear", "hydrogen-bonds", 3),
+    ] {
+        let output = dir.path().join("must-not-exist.dat");
+        let config = format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Energy", file = "{}"}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "2 fs"
+integrator = {{type = "AnisoBerendsenBarostat", pressure = "1 bar", timestep = 500, coupling = "{coupling}", scaling = "{scaling}", constraints = "{constraints}"}}
+"#,
+            output.display()
+        );
+        let input = dir.path().join("input.toml");
+        fs::write(&input, config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        assert_eq!(
+            result.status.code(),
+            Some(expected),
+            "{coupling}/{scaling}/{constraints}: {result:?}"
+        );
+        assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
+        assert!(!output.exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn input_log_and_output_aliases_are_rejected_before_files_are_opened() {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("input.toml");
+    let structure = dir.path().join("structure.xyz");
+    let source = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    fs::copy(source, &structure).unwrap();
+    let structure_contents = fs::read(&structure).unwrap();
+    let alias = dir.path().join("structure-hardlink.xyz");
+    fs::hard_link(&structure, &alias).unwrap();
+    let config_alias = dir.path().join("config-symlink.toml");
+    symlink(&input, &config_alias).unwrap();
+    let log = dir.path().join("run.log");
+    let log_alias = dir.path().join("run-link.log");
+    symlink(&log, &log_alias).unwrap();
+    let output = dir.path().join("energy.dat");
+    let selection = dir.path().join("selections.toml");
+    fs::write(&selection, "selection must remain").unwrap();
+    let dose = dir.path().join("dose.json");
+    fs::write(&dose, "dose must remain").unwrap();
+
+    for case in 0..9 {
+        fs::write(&log, "log must remain").unwrap();
+        fs::write(&output, "output must remain").unwrap();
+        let log_section = match case {
+            0 => format!("[log]\ntarget = \"{}\"\n", input.display()),
+            1 => format!("[log]\ntarget = \"{}\"\n", alias.display()),
+            4 => format!("[log]\ntarget = \"{}\"\n", output.display()),
+            7 => format!(
+                "[log]\ntargets = [{{target = '{}'}}, {{target = '{}'}}]\n",
+                log.display(),
+                log_alias.display()
+            ),
+            _ => format!("[log]\ntarget = \"{}\"\n", log.display()),
+        };
+        let output_section = match case {
+            2 => format!("outputs = [{{type = 'Energy', file = '{}'}}]", config_alias.display()),
+            3 => format!("outputs = [{{type = 'Energy', file = '{}'}}]", structure.display()),
+            5 => format!(
+                "outputs = [{{type = 'Analysis', file = '{}', selections = '{}'}}]",
+                selection.display(),
+                selection.display()
+            ),
+            8 => "outputs = [{type = 'Energy', file = 'structure.xyz'}]".to_string(),
+            _ => format!("outputs = [{{type = 'Energy', file = '{}'}}]", output.display()),
+        };
+        let ionization = if case == 6 {
+            format!("[ionization]\ndose = '{}'\nreport = '{}'\n", dose.display(), dose.display())
+        } else {
+            String::new()
+        };
+        let config = format!(
+            r#"[input]
+version = 1
+{log_section}
+[[systems]]
+file = "{}"
+cell = 30
+{ionization}
+[[simulations]]
+nsteps = 1
+{output_section}
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+"#,
+            structure.display()
+        );
+        fs::write(&input, &config).unwrap();
+        for validate in [true, false] {
+            let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+            command.args(["--output-format", "json"]);
+            command.current_dir(dir.path());
+            if validate {
+                command.arg("--validate");
+            }
+            let result = command.arg(&input).output().unwrap();
+            assert_eq!(result.status.code(), Some(3), "case {case}: {result:?}");
+            let stdout = String::from_utf8(result.stdout).unwrap();
+            assert_eq!(stdout.lines().count(), 1, "case {case}: {stdout}");
+            assert!(stdout.contains("\"status\":\"error\""), "case {case}: {stdout}");
+            assert_eq!(fs::read(&structure).unwrap(), structure_contents, "case {case}");
+            assert_eq!(fs::read_to_string(&input).unwrap(), config, "case {case}");
+            assert_eq!(fs::read_to_string(&log).unwrap(), "log must remain", "case {case}");
+            assert_eq!(fs::read_to_string(&output).unwrap(), "output must remain", "case {case}");
+            assert_eq!(fs::read_to_string(&selection).unwrap(), "selection must remain");
+            assert_eq!(fs::read_to_string(&dose).unwrap(), "dose must remain");
+        }
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn duplicate_output_destinations_are_rejected_before_truncation() {

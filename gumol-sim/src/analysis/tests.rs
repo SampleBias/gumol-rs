@@ -121,6 +121,43 @@ fn hydrogen_bond_at_exactly_120_degrees_counts() {
         Vector3D::new(1.0, 3.0_f64.sqrt(), 0.0),
     )));
     assert_eq!(hbond::count(&system, &[0, 1, 2]).unwrap(), 1);
+    hbond::validate_triplet(&system, 0, 1, 2).unwrap();
+    assert!(hbond::triplet_present(&system, 0, 1, 2).unwrap());
+}
+
+#[test]
+fn explicit_hbond_triplet_checks_topology_and_periodic_geometry() {
+    let mut system = System::with_cell(UnitCell::cubic(20.0));
+    let mut molecule = Molecule::new(Particle::with_position("O", [19.0, 0.0, 0.0].into()));
+    molecule.add_particle_bonded_to(0, Particle::with_position("H", [0.0, 0.0, 0.0].into()));
+    system.add_molecule(molecule);
+    system.add_molecule(Molecule::new(Particle::with_position("O", [2.5, 0.0, 0.0].into())));
+    assert!(hbond::validate_triplet(&system, 0, 1, 2).is_ok());
+    assert!(hbond::triplet_present(&system, 0, 1, 2).unwrap());
+    system.particles_mut().position[2] = [2.51, 0.0, 0.0].into();
+    assert!(!hbond::triplet_present(&system, 0, 1, 2).unwrap());
+    system.particles_mut().position[2] = [0.0, 2.0, 0.0].into();
+    assert!(!hbond::triplet_present(&system, 0, 1, 2).unwrap());
+    system.particles_mut().position[2] = [0.0, 0.0, 0.0].into();
+    assert!(hbond::triplet_present(&system, 0, 1, 2).is_err());
+    system.particles_mut().position[2] = [f64::NAN, 0.0, 0.0].into();
+    assert!(hbond::triplet_present(&system, 0, 1, 2).is_err());
+    assert!(hbond::validate_triplet(&system, 0, 1, 3).is_err());
+    assert!(hbond::validate_triplet(&system, 0, 1, 0).is_err());
+    assert!(hbond::validate_triplet(&system, 2, 1, 0).is_err());
+    system.particles_mut().name[2] = "C".into();
+    assert!(hbond::validate_triplet(&system, 0, 1, 2).is_err());
+}
+
+#[test]
+fn explicit_hbond_triplet_rejects_nearby_covalent_acceptor() {
+    let mut molecule = Molecule::new(Particle::new("O"));
+    molecule.add_particle_bonded_to(0, Particle::new("H"));
+    molecule.add_particle_bonded_to(0, Particle::new("C"));
+    molecule.add_particle_bonded_to(2, Particle::new("O"));
+    let mut system = System::new();
+    system.add_molecule(molecule);
+    assert!(hbond::validate_triplet(&system, 0, 1, 3).is_err());
 }
 
 #[test]

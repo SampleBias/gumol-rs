@@ -50,8 +50,27 @@ syntax are checked, and duplicate simulation output destinations are rejected
 before any output is opened. Output paths are relative to the process working
 directory; symlinks and, on Unix, existing hard links are considered when
 comparing destinations. Destination availability is checked when a run starts.
+Before opening log or simulation output files, the simulation also rejects
+collisions among configured log, simulation and ionization destinations, and
+between those destinations and known input files such as the configuration,
+structure, topology, potential, selection, CMAP, Monte Carlo molecule,
+dosimetry and ionization dose files. Ionization paths are resolved relative to
+the input file. The check reflects filesystem state at validation time; it
+cannot prevent another process from changing paths before files are opened.
 Negative step counts, non-finite numbers, invalid timestep bounds, and
 out-of-range PKA indices are configuration errors (exit code 3).
+
+Velocity-bearing structures read through Chemfiles are converted from
+Chemfiles' Å/ps to Gumol's Å/fs; velocity-bearing trajectory outputs use the
+reverse conversion. This corrects older behavior that omitted the factor of
+1,000. See [the velocity compatibility note](GUIDE.md#chemfiles-velocity-units)
+before reusing files written by earlier versions.
+
+The anisotropic Berendsen integrator accepts the opt-in
+`coupling = "semi-isotropic", scaling = "reference-linear"` for experimental
+reference checks. The barostat `timestep` is a positive coupling time in MD
+steps. The legacy scaling remains the default, and the existing constrained
+pressure diagnostic gate still applies. See [the scaling audit](BERENDSEN_SCALING_AUDIT.md).
 
 Perform a bounded smoke run without changing the input file:
 
@@ -406,3 +425,34 @@ A simulation may add `[ionization]` with `structure_from_system = true` and
 enter the running system only when `apply_charges = true` (default false).
 A run without the block is unchanged. `--validate` on that simulation does
 not create the report, view, track, or charged PDB.
+## Named hydrogen-bond occupancy
+
+An `Analysis` output can measure the geometric occupancy of an explicitly
+chosen bond. In its selection file, add an observable such as:
+
+```toml
+[[observable]]
+name = "example-bond"
+kind = "hbond_occupancy"
+donor = 10
+hydrogen = 11
+acceptor = 24
+```
+
+These are zero-based system atom indices, and the example numbers are not a
+study selection. The donor must be N, O or S bonded to H, the acceptor must be
+N, O or S, and the donor and acceptor may not be one or two bonds apart. The
+topology and indices are checked against the system during `--validate` and
+before opening the analysis output. These checks do **not** determine chemical
+donor or acceptor suitability; review each triplet and its model-specific atom
+mapping. The calculation assumes a fixed topology.
+
+Each sampled frame contains `1` when the minimum-image donor–acceptor distance
+is at most 3.5 Å and the donor–hydrogen–acceptor angle is at least 120 degrees,
+and `0` otherwise. The final `# hbond_occupancy` line identifies the triplet,
+number of present frames, number sampled, and their ratio; zero samples produce
+`NA`. Block means for this column are sampled-frame fractions. Frames are
+equally weighted, and no equilibration period is excluded automatically. Use a
+predeclared sampling schedule and analysis window; these values are not an
+uncertainty estimate. Independent comparison and chemical validation remain
+required before using the metric for the study.

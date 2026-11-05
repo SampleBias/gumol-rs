@@ -152,3 +152,43 @@ of each scene. See `views/sod3-cartoon-fixed.png` and
 `views/cxcr4-cartoon-fixed.png`. The static coordinate measurements and their
 limitations are in `STATIC_ANALYSIS.md` and `static-analysis.json`. This
 viewer check does not address the simulation preparation gates above.
+## Per-trajectory scalar summaries
+
+`summarize_trajectory.py` reads one Gumol analysis report and writes JSON to
+stdout. Supply all window boundaries in picoseconds, for example:
+
+```sh
+python3 summarize_trajectory.py observables.txt --start-ps 1000 --terminal-start-ps 8000 --end-ps 10000 > trajectory-summary.json
+```
+
+The numbers above illustrate the interface; they are not a study protocol.
+The windows are inclusive, and must be selected before examining outcomes. The
+tool computes equal-sample arithmetic means, an ordinary least-squares slope
+per ps, and within-trajectory sample variance with `n - 1` denominator. It
+records the source SHA-256, requested windows and sample counts. It rejects
+irregular sampling, invalid values, insufficient coverage and a missing final
+block section. A block section alone cannot prove that a run finished or that
+its data are scientifically valid: check the run record and provenance as well.
+The requested boundaries must be covered by the recorded samples; the first
+analysis sample may occur after time zero.
+The result describes one trajectory and does not estimate independent-replica
+uncertainty or perform the manuscript's comparative statistical tests. Verify
+selections, units, source identity and independent numerical references before
+use in the study.
+
+On 2026-11-05, a six-frame force-free toy run was read by the tool, and a
+four-sample synthetic series agreed with NumPy/SciPy for the four scalar
+statistics. These checks exercise the interface and arithmetic only; they do
+not validate prepared proteins, production trajectories or scientific choices.
+
+The separate `compare_hbond_geometry.py --gumol PATH --gmx PATH` probe compares
+six force-free, collinear frames using GROMACS 2024.5 `angle` and `distance`,
+then derives presence using Gumol's distance and D–H–A angle thresholds. The
+two present and four absent frames agree in frame order; GRO coordinate
+rounding and this narrow geometry limit the comparison. GROMACS's own
+`hbond-legacy` uses a different angle definition, so its default cutoff was
+not used as an equivalent. The probe also exposes a production blocker: the
+six GRO frames have no usable time, and `gmx check` reports zero time spacing
+for six-frame Gumol XTC and TRR files. Do not infer physical trajectory time
+from these metadata. See the [recorded result](gates/20261105/final-push/hbond-geometry-result.json)
+and [gate ledger](../../docs/FINAL_PUSH_GATE_LEDGER.md).

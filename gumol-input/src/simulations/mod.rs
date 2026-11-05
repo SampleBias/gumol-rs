@@ -27,6 +27,7 @@ mod min;
 mod outputs;
 mod propagator;
 mod radiation;
+mod safety;
 #[allow(clippy::module_inception)]
 mod simulations;
 mod system;
@@ -110,6 +111,7 @@ impl Input {
     }
 
     fn read_config(&self, attach_outputs: bool) -> Result<Config, Error> {
+        self.validate_file_collisions()?;
         self.setup_logging(attach_outputs)?;
         let mut system = self.read_system()?;
         self.apply_cmap(&mut system)?;
@@ -148,6 +150,7 @@ impl Input {
         let dosimetry = self.read_dosimetry()?;
         let ionization = self.read_ionization()?;
         let gpu_profile = self.read_gpu_profile()?;
+        self.validate_analysis_for_system(&system)?;
         let simulation = self.read_simulation_with_outputs(attach_outputs)?;
 
         Ok(Config {

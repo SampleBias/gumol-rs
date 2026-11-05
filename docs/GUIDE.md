@@ -26,6 +26,20 @@ cargo build --release --features gpu
 
 Commands below use `./target/release/gumol` unless the binary is on your `PATH`.
 
+### Chemfiles velocity units
+
+Chemfiles represents velocities in Å/ps; Gumol uses Å/fs. The trajectory
+interface converts between them when reading and writing velocity-bearing
+formats such as GRO. Earlier Gumol versions omitted this conversion: imported
+Chemfiles velocities were 1,000 times too large, and exported velocities were
+1,000 times too small in Chemfiles units. Review previous results and any
+velocity files produced by those versions before reuse; no automatic migration
+can identify their origin. This correction does not change the separate Amber
+restart reader or files that contain no velocities. Explicit velocity
+initialization still replaces velocities read from a structure file.
+
+See the [Chemfiles 0.10.4 unit documentation](https://chemfiles.org/chemfiles/0.10.4/overview.html#units).
+
 ### Amber PME mesh spacing
 
 Amber topologies can set the PME grid target spacing explicitly. Build with
@@ -77,6 +91,14 @@ production equilibration. The Rust barostat API logs a warning when this
 constraint policy is selected. Reported pressure and stress also omit the
 constraint contribution in constrained fixed-volume runs, even though those
 runs do not use pressure for cell scaling.
+
+For reference experiments, `AnisoBerendsenBarostat` accepts
+`coupling = "semi-isotropic", scaling = "reference-linear"`. Its barostat
+`timestep` is a coupling time measured in MD steps. This opt-in linear scale
+matches the first scale in a small force-free GROMACS comparison; it does not
+fix the pressure time level or constraint virial and is not validated for
+production. Omitting `scaling` retains the historical behavior. See
+[the scaling audit](BERENDSEN_SCALING_AUDIT.md).
 
 ### Tier 1 — Small molecule MD with force capping
 
