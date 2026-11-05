@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from audit_sod3_metal_conformers import atom
+from audit_sod3_mcpb_coordination import audit
 from compare_synchronized_constraint_pressure import BOX, MASS, PAIRS, project_velocities
 from prepare_sod3_water_orientations import prepare
 from quick_open_shell_metal_smoke import check_output
@@ -19,6 +20,27 @@ SOURCE = ROOT / "source/derived/sod3-capped-clusters-audited-20261105"
 
 
 class ProductionPreparationTests(unittest.TestCase):
+    @unittest.skipUnless(SOURCE.is_dir(), "local capped cluster inputs are absent")
+    def test_mcpb_default_cutoff_identifies_unassigned_donors(self):
+        states = ROOT / "gates/20261105/sod3-metal/candidate-states.toml"
+        results = audit(SOURCE, states)["models"]
+        self.assertEqual(len(results), 4)
+        for model in results:
+            zn = model["metals"]["ZN"]
+            self.assertFalse(zn["missing_expected_at_cutoff"])
+            self.assertEqual([(a["residue"], a["atom"]) for a in zn["unassigned_selected_at_cutoff"]],
+                             [(127, "OD2")])
+            copper = model["metals"]["CU"]
+            self.assertFalse(copper["missing_expected_at_cutoff"])
+            extras = [(a["residue"], a["atom"]) for a in copper["unassigned_selected_at_cutoff"]]
+            expected = [(2128, "O")] if model["state"] == "oxidized-bridged" and model["water_present"] else []
+            self.assertEqual(extras, expected)
+        wet_oxidized = next(m for m in results if m["state"] == "oxidized-bridged" and m["water_present"])
+        low, high = wet_oxidized["shared_cutoff_interval_A"]
+        self.assertLess(high - low, 0.03)
+        with self.assertRaisesRegex(ValueError, "positive"):
+            audit(SOURCE, states, 0)
+
     def test_velocity_projection_enforces_coupled_constraints_and_conserves_momentum(self):
         path = ROOT / "gates/20261105/dispersion/water-initial-snapshot.json"
         snapshot = json.loads(path.read_text())

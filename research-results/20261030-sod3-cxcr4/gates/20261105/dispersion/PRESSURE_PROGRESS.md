@@ -4,6 +4,14 @@ Status: the angular tensor correction is implemented and tested. The separate
 constraint-virial correction is **not integrated**, so constrained
 pressure-coupled production remains blocked.
 
+The input layer now rejects a Berendsen barostat combined with
+`constraints = "hydrogen-bonds"` unless the input explicitly sets
+`allow_uncorrected_constraint_pressure = true`. This is a diagnostic-only
+override; it does not repair pressure. The Rust barostat API logs a warning
+when this constraint policy is selected. Fixed-volume constrained runs can
+still be used for their intended dynamics, but their reported pressure and
+stress omit constraint forces as well.
+
 ## Bonded angular stress
 
 The atomic virial previously omitted angles, proper and improper torsions, and
@@ -166,4 +174,77 @@ To reproduce with the locally installed GROMACS and a new temporary directory:
 python compare_synchronized_constraint_pressure.py \
   --gmx /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin/gmx_d \
   --output-dir /tmp/NEW-CONSTRAINT-COMPARISON --duration-ps 0.2
+```
+
+## External-force SETTLE check
+
+The prespecified `SETTLE_FORCE_PROTOCOL.md` defines a synthetic, rigid
+three-site water interacting with a fourth particle through an explicit
+Lennard-Jones force. `validate_settle_lj_reference.py` ran it with
+double-precision GROMACS 2024.5 and checked the output log for SETTLE. The
+initial-frame energy, force and pressure differences were 2.64e-13 kJ/mol,
+1.12e-13 kJ/mol/nm and 6.25e-6 bar, respectively; all fell below the
+investigation triggers stated before the run. `settle-lj-reference.json`
+contains the input state, tensor, thresholds and hashes.
+
+`tests/constraint-pressure-reference.rs` builds the same static configuration
+in Gumol. Its LJ energy and forces match the GROMACS reference, and adding the
+independently calculated continuous constraint virial to Gumol's uncorrected
+stress reproduces that initial GROMACS tensor within 2e-5 bar. The test also
+checks that the uncorrected tensor differs materially from the reference. It
+does not implement a pressure correction.
+
+A separate test in the same Rust integration fixture runs one 0.1 fs Gumol
+velocity-Verlet step with water constraints and the LJ force. Against the
+GROMACS SETTLE final frame, the observed maximum coordinate and velocity
+component differences were 8.35e-14 Å and 1.08e-12 Å/fs on this host. Both
+were below the investigation triggers recorded before the comparison in
+`SETTLE_DYNAMICS_PROTOCOL.md`. This is a single synthetic step, not validation
+of long-term drift, 2 fs production, electrostatics or pressure coupling.
+The result, source and test-binary hashes, and Rust version are in
+`settle-gumol-dynamics.json`; `record_settle_gumol_dynamics.py` regenerates
+that record at a new output path.
+
+The separate `SETTLE_TWOFS_PROTOCOL.md` specifies a 100-step, 2 fs comparison
+over 0.2 ps, with 11 sampled frames and investigation limits established before
+the Gumol comparison. The maximum component differences were 3.32e-11 Å for
+positions and 1.33e-12 Å/fs for velocities, below the respective 1e-5 Å and
+1e-6 Å/fs limits. The sparse GROMACS reference, provenance, and Gumol result
+are in `settle-lj-2fs-reference.json` and `settle-gumol-2fs-dynamics.json`;
+`extract_settle_2fs_reference.py` and `record_settle_2fs_gumol.py` reproduce
+the extraction and comparison records. This small fixed-cell trajectory does
+not compare pressure or validate a realistic membrane, electrostatics,
+thermostat, barostat, or long-term stability.
+
+As a separate, unprespecified observation, the raw final-frame velocities
+satisfied the continuous diagnostic's radial constraint check and its maximum
+pressure-tensor difference was approximately 6.24e-6 bar. This is only one
+0.1 fs step; it does not establish finite-step convergence. Unlike the earlier
+LINCS trajectory comparison, this probe used GROMACS SETTLE. Neither test
+establishes the time convention for Gumol's barostat, and the new case lacks
+electrostatics, a thermostat, cell scaling and a realistic water environment.
+The pressure correction is still not integrated or validated for production.
+
+As a further exploratory check, `explore_settle_lj_timesteps.py` compared
+unprojected GROMACS SETTLE states and pressures throughout the same 0.2 ps
+duration at 0.1, 1 and 2 fs. All 2,001, 201 and 101 saved frames respectively
+met the continuous solver's radial-velocity input check. The largest
+pressure-component differences were 9.20e-6, 9.22e-5 and 1.85e-4 bar; the
+independent analytic LJ force agreed with the exported force within 1e-12
+kJ/mol/nm in these runs. The observed difference grows approximately with
+timestep in this small example. These are **post hoc observations without a
+production pass threshold**; they do not determine the barostat time level or
+establish accuracy for many-water systems. The topology omits electrostatics,
+temperature control and cell scaling. The summary and executable/input hashes
+are in `settle-lj-timesteps.json`.
+
+Reproduce using a new temporary output directory:
+
+```bash
+python validate_settle_lj_reference.py \
+  --gmx /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin/gmx_d \
+  --output-dir /tmp/NEW-SETTLE-LJ-CHECK
+python explore_settle_lj_timesteps.py \
+  --gmx /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin/gmx_d \
+  --output-dir /tmp/NEW-SETTLE-TIMESTEPS --duration-ps 0.2
 ```

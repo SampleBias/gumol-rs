@@ -613,12 +613,18 @@ impl System {
     }
 
     /// Get the virial of the system as a tensor
+    ///
+    /// Constraint forces applied by the molecular-dynamics integrators are
+    /// not included.
     pub fn virial(&self) -> Matrix3 {
         Virial.compute(self)
     }
 
     /// Get the pressure of the system from the virial equation, at the system
     /// instantaneous temperature.
+    ///
+    /// Constraint forces applied by the molecular-dynamics integrators are
+    /// not included, including in fixed-volume simulations.
     pub fn pressure(&self) -> f64 {
         match self.external_temperature {
             Some(temperature) => PressureAtTemperature {
@@ -630,6 +636,9 @@ impl System {
     }
 
     /// Get the stress tensor of the system from the virial equation.
+    ///
+    /// Constraint forces applied by the molecular-dynamics integrators are
+    /// not included, including in fixed-volume simulations.
     pub fn stress(&self) -> Matrix3 {
         match self.external_temperature {
             Some(temperature) => StressAtTemperature {

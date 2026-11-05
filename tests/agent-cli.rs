@@ -126,6 +126,54 @@ fn validate_emits_one_json_status_object() {
 }
 
 #[test]
+fn constrained_barostat_validation_requires_diagnostic_override() {
+    let dir = tempfile::tempdir().unwrap();
+    let destination = dir.path().join("keep.dat");
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let input = dir.path().join("input.toml");
+    for (extra, allowed) in [
+        ("", false),
+        (", allow_uncorrected_constraint_pressure = true", true),
+    ] {
+        fs::write(&destination, "preserve output").unwrap();
+        let config = format!(
+            r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+[[simulations]]
+nsteps = 1
+outputs = [{{type = "Energy", file = "{}", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "2 fs"
+integrator = {{type = "AnisoBerendsenBarostat", pressure = "1 bar", timestep = 500, constraints = "hydrogen-bonds"{extra}}}
+"#,
+            destination.display()
+        );
+        fs::write(&input, config).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8(result.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1, "{stdout}");
+        if allowed {
+            assert!(result.status.success(), "{stdout}");
+            assert!(stdout.contains("\"status\":\"ok\""), "{stdout}");
+            let stderr = String::from_utf8_lossy(&result.stderr);
+            assert!(stderr.contains("uncorrected constrained pressure"), "{stderr}");
+        } else {
+            assert_eq!(result.status.code(), Some(3), "{stdout}");
+            assert!(stdout.contains("omits the constraint virial"), "{stdout}");
+        }
+        assert_eq!(fs::read_to_string(&destination).unwrap(), "preserve output");
+    }
+}
+
+#[test]
 fn invalid_input_has_json_error_and_stable_exit_code() {
     let missing = format!("{}/does-not-exist.toml", env!("CARGO_MANIFEST_DIR"));
     let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
@@ -1244,7 +1292,9 @@ print(json.dumps(result))
             .lines()
             .map(|line| serde_json::from_str(line).unwrap())
             .collect();
-        if calls.len() == 4 { break calls; }
+        if calls.len() == 4 {
+            break calls;
+        }
         assert!(started.elapsed() < std::time::Duration::from_secs(3));
         std::thread::sleep(std::time::Duration::from_millis(10));
     };

@@ -1,0 +1,583 @@
+{
+  "scope": "Geometry-only MCPB cutoff audit; not a metal force field or bond assignment",
+  "states_sha256": "e28c29e5e750931e3e0e30dead206d48a84c667676a19b69a772ed55e3b9d8aa",
+  "cluster_manifest_sha256": "055a6d0e4f5fe16b66ec80bc19f3dc3c169b0ac5752f2879bbc312ad258de86c",
+  "cutoff_A": 2.8,
+  "binding_elements": [
+    "BR",
+    "CL",
+    "F",
+    "I",
+    "N",
+    "O",
+    "S"
+  ],
+  "note": "Intervals are geometric only; a shared cutoff must satisfy both metal intervals. Water and Asp127 OD2 are unassigned in the recorded hypotheses, not proven non-donors.",
+  "models": [
+    {
+      "file": "oxidized-bridged-water-absent.pdb",
+      "sha256": "5bbbe41dece6153b5df588b0f02f1f0a6d4eb2d67a440d633706b0a7b7429417",
+      "state": "oxidized-bridged",
+      "water_present": false,
+      "shared_cutoff_interval_A": [
+        2.36443439325349,
+        2.7451316908301497
+      ],
+      "metals": {
+        "CU": {
+          "ion_atom_serial": 234,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.36443439325349,
+          "closest_unassigned_binding_atom_A": 4.128673031374607,
+          "single_cutoff_interval_A": [
+            2.36443439325349,
+            4.128673031374607
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 85,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIN",
+              "atom": "NE2",
+              "distance_A": 2.2501906585887332,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 226,
+              "chain": "D",
+              "residue": 163,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.265066224197429,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 17,
+              "chain": "A",
+              "residue": 96,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.2960842754568063,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 56,
+              "chain": "A",
+              "residue": 98,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.36443439325349,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": []
+        },
+        "ZN": {
+          "ion_atom_serial": 235,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.1435274665839943,
+          "closest_unassigned_binding_atom_A": 2.7451316908301497,
+          "single_cutoff_interval_A": [
+            2.1435274665839943,
+            2.7451316908301497
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 157,
+              "chain": "C",
+              "residue": 124,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 1.9926888869063342,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 80,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIN",
+              "atom": "ND1",
+              "distance_A": 2.0058688890353733,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 195,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD1",
+              "distance_A": 2.0566783900260153,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 109,
+              "chain": "C",
+              "residue": 121,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1435274665839943,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": [
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "oxidized-bridged-water-present.pdb",
+      "sha256": "2de78ee4e7deab8f6007df9e1437b55773cc33d26d155f90143c0b09a0c962e0",
+      "state": "oxidized-bridged",
+      "water_present": true,
+      "shared_cutoff_interval_A": [
+        2.36443439325349,
+        2.3922763218324072
+      ],
+      "metals": {
+        "CU": {
+          "ion_atom_serial": 234,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.36443439325349,
+          "closest_unassigned_binding_atom_A": 2.3922763218324072,
+          "single_cutoff_interval_A": [
+            2.36443439325349,
+            2.3922763218324072
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 85,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIN",
+              "atom": "NE2",
+              "distance_A": 2.2501906585887332,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 226,
+              "chain": "D",
+              "residue": 163,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.265066224197429,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 17,
+              "chain": "A",
+              "residue": 96,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.2960842754568063,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 56,
+              "chain": "A",
+              "residue": 98,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.36443439325349,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 237,
+              "chain": "F",
+              "residue": 2128,
+              "residue_name": "HOH",
+              "atom": "O",
+              "distance_A": 2.3922763218324072,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": [
+            {
+              "atom_serial": 237,
+              "chain": "F",
+              "residue": 2128,
+              "residue_name": "HOH",
+              "atom": "O",
+              "distance_A": 2.3922763218324072,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ]
+        },
+        "ZN": {
+          "ion_atom_serial": 235,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.1435274665839943,
+          "closest_unassigned_binding_atom_A": 2.7451316908301497,
+          "single_cutoff_interval_A": [
+            2.1435274665839943,
+            2.7451316908301497
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 157,
+              "chain": "C",
+              "residue": 124,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 1.9926888869063342,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 80,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIN",
+              "atom": "ND1",
+              "distance_A": 2.0058688890353733,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 195,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD1",
+              "distance_A": 2.0566783900260153,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 109,
+              "chain": "C",
+              "residue": 121,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1435274665839943,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": [
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "reduced-unbridged-water-absent.pdb",
+      "sha256": "098815e33030776508c3668c998964b58d7a6ef4e6fa8ca990fdd2f8ec814e23",
+      "state": "reduced-unbridged",
+      "water_present": false,
+      "shared_cutoff_interval_A": [
+        2.1652313964100927,
+        2.7451316908301497
+      ],
+      "metals": {
+        "CU": {
+          "ion_atom_serial": 235,
+          "expected_donors": 3,
+          "farthest_expected_donor_A": 2.1652313964100927,
+          "closest_unassigned_binding_atom_A": 3.1518575475424004,
+          "single_cutoff_interval_A": [
+            2.1652313964100927,
+            3.1518575475424004
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 56,
+              "chain": "A",
+              "residue": 98,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.0287843650817106,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 227,
+              "chain": "D",
+              "residue": 163,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.0772840441307006,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 17,
+              "chain": "A",
+              "residue": 96,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1652313964100927,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": []
+        },
+        "ZN": {
+          "ion_atom_serial": 236,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.1435274665839943,
+          "closest_unassigned_binding_atom_A": 2.7451316908301497,
+          "single_cutoff_interval_A": [
+            2.1435274665839943,
+            2.7451316908301497
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 158,
+              "chain": "C",
+              "residue": 124,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 1.9926888869063342,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 80,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.0058688890353733,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD1",
+              "distance_A": 2.0566783900260153,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 110,
+              "chain": "C",
+              "residue": 121,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1435274665839943,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 197,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": [
+            {
+              "atom_serial": 197,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "file": "reduced-unbridged-water-present.pdb",
+      "sha256": "5e81f57b4a0c19c6c7ebbe344b7e0c6d263ec53e9001c3fc479f169cc235b357",
+      "state": "reduced-unbridged",
+      "water_present": true,
+      "shared_cutoff_interval_A": [
+        2.1652313964100927,
+        2.7451316908301497
+      ],
+      "metals": {
+        "CU": {
+          "ion_atom_serial": 235,
+          "expected_donors": 3,
+          "farthest_expected_donor_A": 2.1652313964100927,
+          "closest_unassigned_binding_atom_A": 3.1518575475424004,
+          "single_cutoff_interval_A": [
+            2.1652313964100927,
+            3.1518575475424004
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 56,
+              "chain": "A",
+              "residue": 98,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.0287843650817106,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 227,
+              "chain": "D",
+              "residue": 163,
+              "residue_name": "HIS",
+              "atom": "NE2",
+              "distance_A": 2.0772840441307006,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 17,
+              "chain": "A",
+              "residue": 96,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1652313964100927,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": []
+        },
+        "ZN": {
+          "ion_atom_serial": 236,
+          "expected_donors": 4,
+          "farthest_expected_donor_A": 2.1435274665839943,
+          "closest_unassigned_binding_atom_A": 2.7451316908301497,
+          "single_cutoff_interval_A": [
+            2.1435274665839943,
+            2.7451316908301497
+          ],
+          "cutoff_selected": [
+            {
+              "atom_serial": 158,
+              "chain": "C",
+              "residue": 124,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 1.9926888869063342,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 80,
+              "chain": "B",
+              "residue": 113,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.0058688890353733,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 196,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD1",
+              "distance_A": 2.0566783900260153,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 110,
+              "chain": "C",
+              "residue": 121,
+              "residue_name": "HIS",
+              "atom": "ND1",
+              "distance_A": 2.1435274665839943,
+              "proposed_donor": true,
+              "selected_by_cutoff": true
+            },
+            {
+              "atom_serial": 197,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ],
+          "missing_expected_at_cutoff": [],
+          "unassigned_selected_at_cutoff": [
+            {
+              "atom_serial": 197,
+              "chain": "C",
+              "residue": 127,
+              "residue_name": "ASP",
+              "atom": "OD2",
+              "distance_A": 2.7451316908301497,
+              "proposed_donor": false,
+              "selected_by_cutoff": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

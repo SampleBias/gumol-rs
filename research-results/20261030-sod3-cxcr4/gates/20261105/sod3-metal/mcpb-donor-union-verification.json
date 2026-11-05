@@ -1,0 +1,71 @@
+{
+  "scope": "MCPB selected donor-id union check; not a parameterization",
+  "mcpb_source_sha256": "881b6c0a78c7f5b214e683720219c714cabf8df4c60300408c4a987e162f26f5",
+  "states_sha256": "e28c29e5e750931e3e0e30dead206d48a84c667676a19b69a772ed55e3b9d8aa",
+  "cutoff_A": 2.8,
+  "models": [
+    {
+      "file": "oxidized-bridged-water-absent.pdb",
+      "cluster_sha256": "5bbbe41dece6153b5df588b0f02f1f0a6d4eb2d67a440d633706b0a7b7429417",
+      "selected_atom_serials": [
+        17,
+        56,
+        80,
+        85,
+        109,
+        157,
+        195,
+        196,
+        226
+      ],
+      "union_matches_audit": true
+    },
+    {
+      "file": "oxidized-bridged-water-present.pdb",
+      "cluster_sha256": "2de78ee4e7deab8f6007df9e1437b55773cc33d26d155f90143c0b09a0c962e0",
+      "selected_atom_serials": [
+        17,
+        56,
+        80,
+        85,
+        109,
+        157,
+        195,
+        196,
+        226,
+        237
+      ],
+      "union_matches_audit": true
+    },
+    {
+      "file": "reduced-unbridged-water-absent.pdb",
+      "cluster_sha256": "098815e33030776508c3668c998964b58d7a6ef4e6fa8ca990fdd2f8ec814e23",
+      "selected_atom_serials": [
+        17,
+        56,
+        80,
+        110,
+        158,
+        196,
+        197,
+        227
+      ],
+      "union_matches_audit": true
+    },
+    {
+      "file": "reduced-unbridged-water-present.pdb",
+      "cluster_sha256": "5e81f57b4a0c19c6c7ebbe344b7e0c6d263ec53e9001c3fc479f169cc235b357",
+      "selected_atom_serials": [
+        17,
+        56,
+        80,
+        110,
+        158,
+        196,
+        197,
+        227
+      ],
+      "union_matches_audit": true
+    }
+  ]
+}

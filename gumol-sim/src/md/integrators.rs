@@ -324,6 +324,8 @@ impl BerendsenBarostat {
     /// Constrain bonds selected by `policy` after the position scaling.
     ///
     /// [`BerendsenBarostat::new`] is unconstrained.
+    /// The pressure currently omits constraint virial, so constrained
+    /// pressure coupling is suitable only for diagnostics.
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> BerendsenBarostat {
         self.constraints = StepConstraints::new(policy);
         self
@@ -338,6 +340,9 @@ impl Integrator for BerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        if self.constraints.requested() {
+            log::warn!("Berendsen barostat pressure omits the constraint virial; constrained pressure coupling is diagnostic only");
+        }
         self.constraints.prepare(system);
         system.forces_into(&mut self.forces);
         self.accelerations = vec![Vector3D::zero(); system.size()];
@@ -477,6 +482,8 @@ impl AnisoBerendsenBarostat {
     /// Constrain bonds selected by `policy` after the position scaling.
     ///
     /// [`AnisoBerendsenBarostat::new`] is unconstrained.
+    /// The stress currently omits constraint virial, so constrained pressure
+    /// coupling is suitable only for diagnostics.
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> AnisoBerendsenBarostat {
         self.constraints = StepConstraints::new(policy);
         self
@@ -551,6 +558,9 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        if self.constraints.requested() {
+            log::warn!("anisotropic Berendsen barostat stress omits the constraint virial; constrained pressure coupling is diagnostic only");
+        }
         if self.coupling == BarostatCoupling::SemiIsotropic
             && system.cell.shape() != gumol_core::CellShape::Orthorhombic
         {

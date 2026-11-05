@@ -190,3 +190,81 @@ explicitly evaluated rather than assumed identical. C195S and the inactive
 control scaffolds remain truncated; R213G is outside the resolved crystal
 coordinates. Tetramerization, missing termini, glycans and the full sequence
 remain separate model-preparation gates.
+
+## MCPB cutoff audit
+
+`audit_sod3_mcpb_coordination.py` compares the recorded donor hypotheses with
+the N/O/S/F/Cl/Br/I distance selection used by the installed MCPB.py step 1.
+At its default 2.8 Å cutoff, all four starting clusters select Asp127 OD2 for
+zinc in addition to the proposed Asp127 OD1; the oxidized water-present model
+also selects water A2128 oxygen for copper. Both are **unassigned** in the
+current hypotheses, not proven non-donors. The water-free models do not
+select that water because it is absent.
+
+In the oxidized water-present coordinates, a single geometric cutoff would
+have to be at least 2.3644 Å to include all proposed donors and below 2.3923 Å
+to exclude the unassigned water oxygen: a window of only about 0.028 Å. This
+is a measurement on one rounded coordinate set, not a chemically justified
+parameter choice or proof that the water does not coordinate. Do not choose
+that narrow cutoff automatically. Review the coordination graph and the
+water/OD2 hypotheses explicitly, and verify the generated MCPB fingerprint
+and metal–ligand bonds against the selected state before proceeding. The
+custom oxidized His113 imidazolate also requires a compatible residue/charge
+model; standard histidine templates do not supply it. Full donor distances,
+atom serials and input hashes are in `mcpb-coordination-audit.json`.
+`verify_mcpb_donor_selection.py` additionally called the installed MCPB.py
+selection routine on all four inputs: the union of selected donor atom ids
+matched the independent audit in every case. This checks the selection code's
+union only, not its generated per-metal bonds or the chemical assignments.
+The verification and MCPB source checksum are recorded in
+`mcpb-donor-union-verification.json`.
+
+## Reduced-state MCPB model-generation probe
+
+Running MCPB step 1 directly on the previously capped fragments failed because
+MCPB attempted to cap an existing NME residue a second time. Instead,
+`prepare_sod3_reduced_mcpb_probe.py` uses the uncapped, truncated 2JLP-derived
+monomer, retains the two deposited disulfides, adds the missing terminal OXT
+and places hydrogens with explicit ligand histidine choices. Metals are absent
+during hydrogen placement. The metal-ion MOL2 types are placeholders, not
+validated SOD3 force-field parameters.
+
+For the **reduced, water-absent hypothesis only**, MCPB step 1 completed using
+the alternate-A copper coordinates and a 2.4 Å diagnostic cutoff. The generated
+standard fingerprint contains exactly the seven proposed Cu/Zn donor links.
+MCPB's 102-atom small model and 199-atom large model each have a provisional
++2 charge and singlet multiplicity; independent atom/electron counts give 408
+and 858 electrons, respectively. Those parity checks do not validate the
+electronic state, charge assignment, cutoff, model chemistry or a force field.
+The nearest copper-to-hydrogen separation in the hydrogenated protein is about
+2.33 Å, to His113 HE2, and needs chemical review in the chosen state.
+
+The ignored local output is `source/derived/sod3-reduced-mcpb-step1-verified-20261105/`;
+the input and output hashes, selected tautomers, donor links and caveats are
+recorded in `reduced-mcpb-step1.json`. The scaffold's ordered atom identities
+and coordinates have a separate checksum that ignores generated PDB headers;
+a newly regenerated scaffold reproduced that checksum. The generated Gaussian and GAMESS files
+were renamed `.UNREVIEWED` to prevent mistaking them for approved jobs. No QM
+calculation, optimization, Hessian, ESP, RESP charge fitting or parameter
+validation was performed. The **oxidized bridged model remains unresolved**:
+it needs a suitable His113 imidazolate representation and validated charge
+handling. A successful reduced-state model-generation probe does not address
+that requirement or the water/OD2 alternatives.
+
+`audit_sod3_mcpb_geometry.py` separately checked the probe's stored artifact
+hashes and compared every atom's element, order and coordinates between the
+102-atom small PDB and its unreviewed Gaussian optimization input, and between
+the 199-atom large PDB and its unreviewed Gaussian charge-fitting input. The
+maximum difference was 0.000 Å at printed precision. The small-model force
+constant input reads its geometry from the future optimization checkpoint; it
+does not contain coordinates that can be compared now. Results are in
+`reduced-mcpb-geometry-audit.json`. These mapping checks do not validate the
+bond orders, protonation, quantum method, final geometry or force field.
+
+To reproduce in a new output directory, use the pinned reference scaffold,
+the OpenMM study Python environment and the temporary AmberTools environment:
+
+```bash
+python prepare_sod3_reduced_mcpb_probe.py source/derived/sod3-reference-scaffold.pdb \
+  source/derived/NEW-REDUCED-PROBE --amberhome /tmp/gumol-sod3-ambertools --threads 2
+```

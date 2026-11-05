@@ -34,7 +34,9 @@
 //! `HydrogenBonds` constrains bonds to hydrogen with SHAKE and RATTLE, and uses
 //! SETTLE for a symmetric three-site water. Velocity Verlet and both Berendsen
 //! barostats apply it. The CSVR thermostat then uses the reduced degrees of
-//! freedom.
+//! freedom. The system virial does not include constraint forces; pressure and
+//! stress are therefore incomplete when constraints are active. Constrained
+//! Berendsen pressure coupling is for diagnostic use only.
 //!
 //! # Themostats
 //!

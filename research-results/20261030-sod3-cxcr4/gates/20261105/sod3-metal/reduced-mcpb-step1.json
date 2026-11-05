@@ -1,0 +1,135 @@
+{
+  "scope": "Reduced-state truncated monomer MCPB step-1 probe; not a force field or QM result",
+  "source_scaffold_sha256": "3f43fa0651589145d7168d8c0deae36b28b2b0dce2ade5dc63a276ecaa46d55e",
+  "source_scaffold_atoms_sha256": "a81729fe085e175ee99229bbfaa3d06143f2c1a06ad297663e7a3a032dd429ac",
+  "mcpb_py_sha256": "2aaccab0b6cc2b2d2a218efb4ddc56a7ab7539a1ac6c8e217d5c032189c501d0",
+  "openmm_version": "8.6.1.dev-b399af4",
+  "pdbfixer_version": "1.12.0",
+  "hydrogen_placement_platform": "CPU",
+  "hydrogen_placement_threads": 2,
+  "random_seed": 20261105,
+  "protein_residue_range_mature": [
+    38,
+    205
+  ],
+  "added_terminal_atoms": {
+    "205": [
+      "OXT"
+    ]
+  },
+  "reference_disulfides": [
+    [
+      45,
+      190
+    ],
+    [
+      107,
+      189
+    ]
+  ],
+  "histidine_variants": {
+    "42": "HID",
+    "96": "HIE",
+    "98": "HID",
+    "113": "HIE",
+    "121": "HIE",
+    "124": "HIE",
+    "153": "HID",
+    "163": "HID"
+  },
+  "max_source_heavy_coordinate_deviation_A": 7.944109290391274e-15,
+  "nearest_metal_hydrogens": {
+    "CU": {
+      "residue": 113,
+      "atom": "HE2",
+      "distance_A": 2.32972852495736
+    },
+    "ZN": {
+      "residue": 124,
+      "atom": "HE1",
+      "distance_A": 2.945564971274612
+    }
+  },
+  "copper_alternate": "A, tentative reduced hypothesis",
+  "water": "absent",
+  "diagnostic_cutoff_A": 2.4,
+  "metal_links": [
+    [
+      2434,
+      870
+    ],
+    [
+      2434,
+      909
+    ],
+    [
+      2434,
+      1852
+    ],
+    [
+      2435,
+      1101
+    ],
+    [
+      2435,
+      1226
+    ],
+    [
+      2435,
+      1274
+    ],
+    [
+      2435,
+      1312
+    ]
+  ],
+  "small_model": {
+    "atoms": 102,
+    "charge_hypothesis": 2,
+    "multiplicity_hypothesis": 1,
+    "electrons": 408
+  },
+  "large_model": {
+    "atoms": 199,
+    "charge_hypothesis": 2,
+    "multiplicity_hypothesis": 1,
+    "electrons": 858
+  },
+  "qm_files_renamed_unreviewed": [
+    "REDUCED_PROBE_large_mk.com.UNREVIEWED",
+    "REDUCED_PROBE_large_mk.inp.UNREVIEWED",
+    "REDUCED_PROBE_small_fc.com.UNREVIEWED",
+    "REDUCED_PROBE_small_fc.inp.UNREVIEWED",
+    "REDUCED_PROBE_small_opt.com.UNREVIEWED",
+    "REDUCED_PROBE_small_opt.inp.UNREVIEWED"
+  ],
+  "artifact_sha256": {
+    "CU.mol2": "3daf46e192e3d7337d2d3d8663ca439fc39c0de5e0e010b18fa31c3018239f5b",
+    "NOT_FOR_PRODUCTION.txt": "8832ab131ba87c027f51b20c323b25943726c8f983623b4d738bb593e889710f",
+    "REDUCED_PROBE_large.fingerprint": "490598ba9bc3a55718c8082aa9f5ecc98c28993496ec16aa8fd811bd8f456c5f",
+    "REDUCED_PROBE_large.pdb": "916410ccd2ab069dd76a5f9d034653e141e76d3cf9fb1eed5e14ff454fdc71af",
+    "REDUCED_PROBE_large_mk.com.UNREVIEWED": "c4b0a77cb42da823a1041495705d7d118039c691d78563fb0b2eafe765f4013f",
+    "REDUCED_PROBE_large_mk.inp.UNREVIEWED": "e81c7bc1fd28b5634a3b3a2f9aa1b846a24097eb19b72e5408a56165f60785ff",
+    "REDUCED_PROBE_small.pdb": "344628c6688b2c8a56c720d30431aad157f798a75394964f4eafeae8507dcc26",
+    "REDUCED_PROBE_small.res": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "REDUCED_PROBE_small_fc.com.UNREVIEWED": "3bad3f62c32aaaf14b8fa2bf1815f16f0adb67f7d046cc414f44a6e8e8975103",
+    "REDUCED_PROBE_small_fc.inp.UNREVIEWED": "c665855ec2158cc2cbfd3ccbd6242185dc9e9b349f29eb3d98903fc27ec66175",
+    "REDUCED_PROBE_small_opt.com.UNREVIEWED": "bcc4658411d58062668368a3aa7babda77e3721fab91121f6390a0fb337d7576",
+    "REDUCED_PROBE_small_opt.inp.UNREVIEWED": "476027c5194553242093b74c22d8493edf4194428033ee72d70b324ba004f775",
+    "REDUCED_PROBE_standard.fingerprint": "5f5baed208229c5ed628c2058e557343c04bd3b3e959ef50edf55f9e01731ce9",
+    "REDUCED_PROBE_standard.pdb": "dbbd47f785652235a74d1d215990662d8b735134ccf94463a8011c1db5b60560",
+    "ZN.mol2": "7fb05d2f385784f07eee1d9d45f83590a63eb10ffc5864b1f18be0538607c212",
+    "mcpb-probe.in": "d7fd2636f0ae3ddba2132b605996b55acd728280f1befd7de647ea9277bd1a76",
+    "mcpb.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mcpb.stdout": "e55d164b1354a5b037ca0450e98408d0d098f6fd8f5d84920ef428390c59e370",
+    "protein-hydrogenated-probe.pdb": "f1cd83e562afe9de55f91d71c62c9ad1094b10b91439c920b95c71c60d4c0796"
+  },
+  "limitations": [
+    "placeholder ion types, no validated parameters",
+    "monomer is truncated and unglycosylated",
+    "hydrogen placement excluded metals and surrounding tetramer",
+    "protonation, oxidation, charge and spin remain hypotheses",
+    "no geometry optimization, Hessian, ESP, charge fit or QM validation"
+  ],
+  "full_outputs": "source/derived/sod3-reduced-mcpb-step1-verified-20261105/"
+}

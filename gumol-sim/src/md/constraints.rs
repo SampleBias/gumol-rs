@@ -229,6 +229,10 @@ impl StepConstraints {
             || self.model.as_ref().is_none_or(ConstraintModel::is_empty)
     }
 
+    pub(crate) fn requested(&self) -> bool {
+        self.policy == ConstraintPolicy::HydrogenBonds
+    }
+
     pub(crate) fn prepare(&mut self, system: &mut System) {
         self.ensure(system);
         if self.idle() {

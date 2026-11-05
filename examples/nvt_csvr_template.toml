@@ -7,8 +7,9 @@
 # published TIP3P parameters.
 #
 # The CSVR `timestep` value is the coupling time in units of the MD step.
-# 500 × 2 fs = 1 ps. Density equilibration is a separate Berendsen barostat
-# run with the same `constraints = "hydrogen-bonds"` key; production stays NVT.
+# 500 × 2 fs = 1 ps. Constrained pressure-coupled density equilibration is
+# currently blocked because the constraint virial is missing; this NVT smoke
+# is not evidence that a scientifically equilibrated starting density exists.
 #
 # Run from the repo root:
 #   cargo run --release --bin gumol -- examples/nvt_csvr_template.toml

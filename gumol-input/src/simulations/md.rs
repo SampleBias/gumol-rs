@@ -109,6 +109,30 @@ fn ensure_unconstrained(config: &Table, context: &str) -> Result<(), Error> {
     Ok(())
 }
 
+fn barostat_constraint_policy(config: &Table, context: &str) -> Result<ConstraintPolicy, Error> {
+    let policy = constraint_policy(config, context)?;
+    let allow = match config.get("allow_uncorrected_constraint_pressure") {
+        None => false,
+        Some(value) => value.as_bool().ok_or_else(|| {
+            Error::from(format!(
+                "'allow_uncorrected_constraint_pressure' must be a boolean in {context}"
+            ))
+        })?,
+    };
+    if policy == ConstraintPolicy::HydrogenBonds {
+        if !allow {
+            return Err(Error::from(format!(
+                "{context} with hydrogen-bond constraints omits the constraint virial; \
+                 for diagnostic use only, set allow_uncorrected_constraint_pressure = true"
+            )));
+        }
+        log::warn!(
+            "{context} uses uncorrected constrained pressure; this override is for diagnostics only"
+        );
+    }
+    Ok(policy)
+}
+
 impl FromTomlWithData for Verlet {
     type Data = f64;
     fn from_toml(config: &Table, timestep: f64) -> Result<Verlet, Error> {
@@ -166,7 +190,7 @@ impl FromTomlWithData for BerendsenBarostat {
         } else {
             BerendsenBarostat::new(timestep, pressure, tau)
         };
-        let policy = constraint_policy(config, "Berendsen barostat")?;
+        let policy = barostat_constraint_policy(config, "Berendsen barostat")?;
         Ok(barostat.with_constraint_policy(policy))
     }
 }
@@ -212,7 +236,7 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
                 )))
             }
         };
-        let policy = constraint_policy(config, "anisotropic Berendsen barostat")?;
+        let policy = barostat_constraint_policy(config, "anisotropic Berendsen barostat")?;
         Ok(barostat.with_constraint_policy(policy))
     }
 }
@@ -364,6 +388,43 @@ mod tests {
             panic!("Verlet accepted hydrogen-bond constraints");
         };
         assert!(error.to_string().contains("VelocityVerlet"), "{error}");
+    }
+
+    #[test]
+    fn constrained_barostats_require_diagnostic_override() {
+        for kind in ["BerendsenBarostat", "AnisoBerendsenBarostat"] {
+            for override_field in ["", ", allow_uncorrected_constraint_pressure = false"] {
+                let text = format!(
+                    "timestep = '2 fs'\nintegrator = {{type = '{kind}', pressure = '1 bar', \
+                     timestep = 500, constraints = 'hydrogen-bonds'{override_field}}}"
+                );
+                let Err(error) = propagator(&text) else {
+                    panic!("{kind} accepted unacknowledged constrained pressure");
+                };
+                assert!(error.to_string().contains("omits the constraint virial"), "{error}");
+            }
+            let text = format!(
+                "timestep = '2 fs'\nintegrator = {{type = '{kind}', pressure = '1 bar', \
+                 timestep = 500, constraints = 'hydrogen-bonds', \
+                 allow_uncorrected_constraint_pressure = true}}"
+            );
+            let md = propagator(&text).expect("explicit diagnostic override");
+            assert_eq!(md.degrees_of_freedom(&water()), DegreesOfFreedom::Frozen(3));
+
+            let bad_type = text.replace(
+                "allow_uncorrected_constraint_pressure = true",
+                "allow_uncorrected_constraint_pressure = 'true'",
+            );
+            let Err(error) = propagator(&bad_type) else {
+                panic!("{kind} accepted a non-boolean override");
+            };
+            assert!(error.to_string().contains("must be a boolean"), "{error}");
+
+            let unconstrained = format!(
+                "timestep = '2 fs'\nintegrator = {{type = '{kind}', pressure = '1 bar', timestep = 500}}"
+            );
+            assert!(propagator(&unconstrained).is_ok(), "unconstrained {kind}");
+        }
     }
 
     #[test]

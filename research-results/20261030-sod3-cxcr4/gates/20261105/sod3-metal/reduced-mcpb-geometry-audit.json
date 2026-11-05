@@ -1,0 +1,51 @@
+{
+  "scope": "MCPB probe checksum and geometry mapping only; not QM or force-field validation",
+  "source_summary_sha256": "100e7119448cd7350cf53e3f87ca0d9b33f705e3c30d75920aab8a332a3a0355",
+  "models": [
+    {
+      "model": "small",
+      "pdb": "REDUCED_PROBE_small.pdb",
+      "atoms": 102,
+      "qm_input_checks": [
+        {
+          "file": "REDUCED_PROBE_small_opt.com.UNREVIEWED",
+          "max_PDB_QM_coordinate_difference_A": 0.0
+        }
+      ],
+      "force_constant_input": {
+        "file": "REDUCED_PROBE_small_fc.com.UNREVIEWED",
+        "checkpoint": "REDUCED_PROBE_small_opt.chk",
+        "scope": "reads geometry from future optimization checkpoint; no coordinates to compare"
+      },
+      "closest_distinct_residue_pair": {
+        "distance_A": 1.9926888869063342,
+        "atoms": [
+          {
+            "serial": 1274,
+            "residue": 124,
+            "residue_name": "HIE",
+            "atom": "ND1"
+          },
+          {
+            "serial": 2435,
+            "residue": 226,
+            "residue_name": "ZN",
+            "atom": "ZN"
+          }
+        ]
+      }
+    },
+    {
+      "model": "large",
+      "pdb": "REDUCED_PROBE_large.pdb",
+      "atoms": 199,
+      "qm_input_checks": [
+        {
+          "file": "REDUCED_PROBE_large_mk.com.UNREVIEWED",
+          "max_PDB_QM_coordinate_difference_A": 0.0
+        }
+      ]
+    }
+  ],
+  "limitations": "No assessment of bond orders, chemical state, full sterics, QM method or parameters."
+}

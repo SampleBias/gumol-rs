@@ -68,6 +68,16 @@ use constrained pressure-coupled dynamics for the SOD3/CXCR4 study until that
 gate is resolved. The diagnostics are in
 `research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/README.md`.
 
+Inputs that combine a Berendsen barostat with `constraints = "hydrogen-bonds"`
+are rejected because their pressure omits the constraint virial. To reproduce
+the known defect in a diagnostic only, set
+`allow_uncorrected_constraint_pressure = true` in the integrator table. This
+explicit override does not correct the pressure and must not be used for
+production equilibration. The Rust barostat API logs a warning when this
+constraint policy is selected. Reported pressure and stress also omit the
+constraint contribution in constrained fixed-volume runs, even though those
+runs do not use pressure for cell scaling.
+
 ### Tier 1 — Small molecule MD with force capping
 
 **Goal:** Short MD on flexible water with Wolf electrostatics and TOML force capping.

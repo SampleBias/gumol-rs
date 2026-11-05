@@ -1,0 +1,49 @@
+{
+  "scope": "Exploratory synthetic forced-SETTLE timestep study; not production validation",
+  "inputs_sha256": {
+    "settle-lj.top": "94dda5931e798473bcf4a012846935fab3c5ae9b46b69b02880b511cc45e1d50",
+    "settle-lj.gro": "b59dd3ece6e81d10a02b3c4632f901e85004680ab20c323562c887d131e37416",
+    "settle-lj.mdp": "4bc5fefedba3c53a3e87f85ad5eb19084e68ed61900560e13aadaa936e9d3837"
+  },
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_version_output": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin.AVX2_256/gmx_d\nData prefix:  /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env\nWorking dir:  /tmp/gumol-settle-lj-timesteps-20261105\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "results": [
+    {
+      "dt_fs": 0.1,
+      "duration_ps": 0.2,
+      "frames": 2001,
+      "continuous_diagnostic_accepted_frames": 2001,
+      "continuous_diagnostic_rejections": {},
+      "max_pressure_component_difference_bar": 9.19170244226622e-06,
+      "initial_pressure_component_difference_bar": 6.240229948772935e-06,
+      "max_radial_velocity_nm2_ps": 6.364700433358905e-15,
+      "max_physical_force_component_difference_kj_mol_nm": 9.179323967600794e-13,
+      "max_lj_energy_difference_kj_mol": 5.321298957028375e-13
+    },
+    {
+      "dt_fs": 1.0,
+      "duration_ps": 0.2,
+      "frames": 201,
+      "continuous_diagnostic_accepted_frames": 201,
+      "continuous_diagnostic_rejections": {},
+      "max_pressure_component_difference_bar": 9.216185139880075e-05,
+      "initial_pressure_component_difference_bar": 6.266451394876249e-05,
+      "max_radial_velocity_nm2_ps": 5.482593545824699e-15,
+      "max_physical_force_component_difference_kj_mol_nm": 3.5216274341109965e-13,
+      "max_lj_energy_difference_kj_mol": 5.002387393204799e-13
+    },
+    {
+      "dt_fs": 2.0,
+      "duration_ps": 0.2,
+      "frames": 101,
+      "continuous_diagnostic_accepted_frames": 101,
+      "continuous_diagnostic_rejections": {},
+      "max_pressure_component_difference_bar": 0.00018489305819221688,
+      "initial_pressure_component_difference_bar": 0.00012593730394883096,
+      "max_radial_velocity_nm2_ps": 5.738465258531278e-15,
+      "max_physical_force_component_difference_kj_mol_nm": 3.459454944731988e-13,
+      "max_lj_energy_difference_kj_mol": 4.944933351680447e-13
+    }
+  ],
+  "limitations": "No prespecified pass threshold; synthetic nonbonded force, fixed box, no thermostat, barostat or electrostatics."
+}

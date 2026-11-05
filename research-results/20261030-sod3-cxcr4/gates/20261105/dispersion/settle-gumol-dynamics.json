@@ -1,0 +1,30 @@
+{
+  "scope": "One synthetic forced-water integration step; not production validation",
+  "command": [
+    "cargo",
+    "test",
+    "-p",
+    "gumol",
+    "--test",
+    "constraint-pressure-reference",
+    "forced_settle_one_step_matches_gromacs_positions_and_velocities",
+    "--",
+    "--nocapture"
+  ],
+  "position_max_difference_A": 8.348877145181e-14,
+  "velocity_max_difference_A_fs": 1.06416221321e-12,
+  "prespecified_position_limit_A": 1e-06,
+  "prespecified_velocity_limit_A_fs": 1e-07,
+  "test_binary_sha256": "f1def23a284af1c94baf4a66504fed1cb2076f255d8534bee70878a95de528cc",
+  "source_sha256": {
+    "tests/constraint-pressure-reference.rs": "4682767903e188516cf66ff49bc40e52aa82542f3f99d1813a237053986b10f6",
+    "gumol-sim/src/md/constraints.rs": "0a7f4587615da47b31d678b32057806db27e7089a27912f61eac7df4112bd116",
+    "gumol-sim/src/md/integrators.rs": "32ba23bc3817cbece657a160ab9406bb2b52603c32dba6a037143c8307ab6e7a",
+    "gumol-core/src/sys/system.rs": "0cd95ea50924f165b17a5bcc4729950ebd82cf8e080a46836052d20cdd282d9c",
+    "Cargo.lock": "f2cccb72dc439cd99d02e5e41202b878e9e89f0a69937e8dc9509c40784a9400",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj-reference.json": "2110e77602d5f8f8cae33127d48162cb325ba3a8fd7c8e408991083dcdc71cdc",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/SETTLE_DYNAMICS_PROTOCOL.md": "14d9bd37b8a413377d42a1cb8671c27e4e1eecc9229a1c7ae65eae2d8194d632"
+  },
+  "rustc_version": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "limitations": "single 0.1 fs step, fixed cell, no thermostat, no long-range electrostatics or barostat"
+}
