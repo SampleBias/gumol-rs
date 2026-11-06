@@ -8,6 +8,193 @@ fn fixture() -> String {
     format!("{}/tests/data/md-helium/nve-verlet.toml", env!("CARGO_MANIFEST_DIR"))
 }
 
+fn isolated_input(
+    structure: &str,
+    output: &str,
+    velocity_seed: u64,
+    thermostat_seed: u64,
+) -> String {
+    format!(
+        r#"[input]
+version = 1
+[[systems]]
+file = "{structure}"
+cell = 30
+velocities = {{init = "300 K", seed = {velocity_seed}}}
+[[simulations]]
+nsteps = 2
+outputs = [{{type = "Trajectory", file = "{output}", frequency = 1}}]
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+thermostat = {{type = "CSVR", temperature = "300 K", timestep = 100, seed = {thermostat_seed}}}
+"#
+    )
+}
+
+#[test]
+fn isolated_run_snapshots_inputs_and_records_completion() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let input = dir.path().join("input.toml");
+    let attempt = dir.path().join("attempt");
+    fs::write(&input, isolated_input(&structure, "trajectory.xyz", 11, 17)).unwrap();
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "isolated-run",
+                "--run-id",
+                "smoke",
+                "--attempt-id",
+                "1",
+                "--attempt",
+            ])
+            .arg(&attempt)
+            .arg(&input)
+            .output()
+            .unwrap()
+    };
+    let result = run();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let reply: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(attempt.join("record.json")).unwrap()).unwrap();
+    assert_eq!(reply["record"], record);
+    assert_eq!(record["schema_version"], 1);
+    assert_eq!(record["state"], "completed");
+    assert_eq!(record["completed_steps"], 2);
+    assert_eq!(record["physical_time_fs"], 2.0);
+    assert_eq!(record["velocity_seed"], 11);
+    assert_eq!(record["thermostat_seed"], 17);
+    assert_eq!(record["outputs"].as_array().unwrap().len(), 1);
+    assert!(attempt.join("outputs/trajectory.xyz").is_file());
+    let output_hash = format!(
+        "{:x}",
+        Sha256::digest(fs::read(attempt.join("outputs/trajectory.xyz")).unwrap())
+    );
+    assert_eq!(record["outputs"][0]["sha256"], output_hash);
+    let snapshot_hash =
+        format!("{:x}", Sha256::digest(fs::read(attempt.join("inputs/file.xyz")).unwrap()));
+    assert_eq!(record["inputs"][1]["sha256"], snapshot_hash);
+    let before = fs::read(attempt.join("record.json")).unwrap();
+    assert!(!run().status.success());
+    assert_eq!(before, fs::read(attempt.join("record.json")).unwrap());
+}
+
+#[test]
+fn isolated_run_rejects_escape_and_records_validation_failure() {
+    let dir = tempfile::tempdir().unwrap();
+    let structure = format!("{}/tests/data/md-helium/helium.xyz", env!("CARGO_MANIFEST_DIR"));
+    let input = dir.path().join("input.toml");
+    let attempt = dir.path().join("attempt");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "isolated-run",
+                "--run-id",
+                "smoke",
+                "--attempt-id",
+                "1",
+                "--attempt",
+            ])
+            .arg(&attempt)
+            .arg(&input)
+            .output()
+            .unwrap()
+    };
+    fs::write(&input, isolated_input(&structure, "../escape.xyz", 11, 17)).unwrap();
+    assert!(!run().status.success());
+    assert!(!attempt.exists());
+    fs::write(&input, isolated_input(&structure, "trajectory.xyz", 11, 11)).unwrap();
+    assert!(!run().status.success());
+    assert!(!attempt.exists());
+    fs::write(
+        &input,
+        isolated_input(&structure, "trajectory.xyz", 11, 17).replace("1 fs", "-1 fs"),
+    )
+    .unwrap();
+    assert!(!run().status.success());
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(attempt.join("record.json")).unwrap()).unwrap();
+    assert_eq!(record["state"], "failed");
+    assert_eq!(record["validation"]["exit_code"], 3);
+    assert!(!attempt.join("outputs/trajectory.xyz").exists());
+}
+
+#[test]
+fn isolated_run_records_analysis_inputs_and_finalized_reports() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("input.toml");
+    let attempt = dir.path().join("attempt");
+    fs::write(dir.path().join("atoms.xyz"), "2\ntest\nAr 0 0 0\nAr 3 0 0\n").unwrap();
+    let selection = "timestep = '1 fs'\nblock = '2 fs'\n[[observable]]\nname = 'pair'\nkind = 'distance'\nfirst = 0\nsecond = 1\n";
+    fs::write(dir.path().join("selected.toml"), selection).unwrap();
+    let config = isolated_input("atoms.xyz", "trajectory.xyz", 11, 17).replace(
+        "outputs = [{type = \"Trajectory\", file = \"trajectory.xyz\", frequency = 1}]",
+        "outputs = [{type = \"Trajectory\", file = \"trajectory.xyz\", frequency = 1}, {type = \"Analysis\", file = \"analysis.txt\", selections = \"selected.toml\", frequency = 1}]",
+    );
+    fs::write(&input, config).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--run-id",
+            "smoke",
+            "--attempt-id",
+            "analysis",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(attempt.join("record.json")).unwrap()).unwrap();
+    assert_eq!(record["state"], "completed");
+    assert_eq!(
+        record["inputs"][2]["sha256"],
+        format!("{:x}", Sha256::digest(selection.as_bytes()))
+    );
+    assert_eq!(fs::read_to_string(attempt.join("inputs/analysis-1.toml")).unwrap(), selection);
+    let output = fs::read(attempt.join("outputs/analysis.txt")).unwrap();
+    assert!(output.ends_with(b"# gumol analysis end\n"));
+    assert_eq!(record["outputs"][1]["type"], "Analysis");
+    assert_eq!(record["outputs"][1]["sha256"], format!("{:x}", Sha256::digest(output)));
+}
+
+#[test]
+fn isolated_run_missing_analysis_selections_fails_without_outputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("input.toml");
+    let attempt = dir.path().join("attempt");
+    fs::write(dir.path().join("atoms.xyz"), "2\ntest\nAr 0 0 0\nAr 3 0 0\n").unwrap();
+    let config = isolated_input("atoms.xyz", "analysis.txt", 11, 17).replace(
+        "type = \"Trajectory\", file = \"analysis.txt\"",
+        "type = \"Analysis\", file = \"analysis.txt\", selections = \"missing.toml\"",
+    );
+    fs::write(&input, config).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--run-id",
+            "smoke",
+            "--attempt-id",
+            "missing",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(attempt.join("record.json")).unwrap()).unwrap();
+    assert_eq!(record["state"], "failed");
+    assert!(!attempt.join("outputs/analysis.txt").exists());
+}
+
 #[test]
 fn gro_trajectory_records_physical_time_for_each_step() {
     let dir = tempfile::tempdir().unwrap();

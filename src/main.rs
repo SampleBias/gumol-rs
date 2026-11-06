@@ -26,6 +26,7 @@ mod cmap_cmd;
 mod dose_cmd;
 mod ionize_cmd;
 mod pdb_cmd;
+mod run_record;
 mod viz_handoff;
 
 fn parse_args() -> Result<ArgMatches, clap::Error> {
@@ -145,6 +146,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
         .subcommand(cmap_cmd::command())
         .subcommand(dose_cmd::command())
         .subcommand(ionize_cmd::command())
+        .subcommand(run_record::command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -216,6 +218,9 @@ fn main() -> ExitCode {
             gumol_input::setup_agent_logger(quiet);
         }
         return ionize_cmd::run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("isolated-run") {
+        return run_record::run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");

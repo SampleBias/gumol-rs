@@ -75,6 +75,7 @@ pub use self::integrators::BarostatCoupling;
 pub use self::integrators::BerendsenBarostat;
 pub use self::integrators::LeapFrog;
 pub use self::integrators::VelocityVerlet;
+pub use self::integrators::VelocityVerletState;
 pub use self::integrators::Verlet;
 
 mod adaptive_timestep;

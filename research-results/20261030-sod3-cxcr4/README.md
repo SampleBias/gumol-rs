@@ -180,6 +180,22 @@ uncertainty or perform the manuscript's comparative statistical tests. Verify
 selections, units, source identity and independent numerical references before
 use in the study.
 
+For reports from the isolated smoke runner, `summarize_record.py` first checks
+the version 1 record, completed step count, input snapshots, generated input and
+the selected analysis report against their recorded sizes and hashes. It then
+includes the run-record hash and attempt identity in the summary:
+
+```sh
+python3 summarize_record.py /path/to/attempt/record.json observables.txt --start-ps 1000 --terminal-start-ps 8000 --end-ps 10000
+```
+
+These windows are examples only. The command supports completed smoke records;
+it does not accept an incomplete attempt as production data. Hash checks detect
+changes relative to the record; they do not authenticate the record, prove how
+files were produced, or validate the observables. As above, periodic molecule
+reconstruction, independent metric validation and the scientific protocol are
+still required before these summaries can support candidate comparisons.
+
 On 2026-11-05, a six-frame force-free toy run was read by the tool, and a
 four-sample synthetic series agreed with NumPy/SciPy for the four scalar
 statistics. These checks exercise the interface and arithmetic only; they do

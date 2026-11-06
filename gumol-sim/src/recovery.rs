@@ -7,6 +7,47 @@
 use gumol_core::{CellShape, System, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PhaseSpaceEnvelope {
+    version: u8,
+    component: String,
+    sha256: String,
+    payload: String,
+}
+
+struct TemporaryFile(Option<PathBuf>);
+
+impl Drop for TemporaryFile {
+    fn drop(&mut self) {
+        if let Some(path) = &self.0 {
+            let _ = fs::remove_file(path);
+        }
+    }
+}
+
+fn create_temporary(parent: &Path, destination: &Path) -> Result<(TemporaryFile, File), String> {
+    for _ in 0..100 {
+        let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        let path = parent.join(format!(".gumol-phase-{}-{sequence}.tmp", std::process::id()));
+        if path.file_name() == destination.file_name() {
+            continue;
+        }
+        match OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(file) => return Ok((TemporaryFile(Some(path)), file)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(format!("cannot create phase-space temporary file: {error}")),
+        }
+    }
+    Err("cannot allocate a unique phase-space temporary file".into())
+}
 
 /// Fixed-cell positions, velocities, step and physical time for an existing system.
 ///
@@ -143,6 +184,70 @@ impl FixedCellPhaseSpace {
         Ok(state)
     }
 
+    /// Atomically replace a phase-space component file after syncing its data.
+    ///
+    /// The envelope detects accidental corruption, not malicious changes. This
+    /// stores phase space only, not integrator, thermostat, topology or output
+    /// state, and is not a simulation checkpoint. The caller owns the destination
+    /// and must prevent concurrent writers. The parent directory must exist and
+    /// support file and directory synchronization and atomic same-directory rename.
+    /// If syncing the directory fails after rename, replacement may have occurred
+    /// even though this method returns an error. Filesystems differ in their
+    /// durability and replacement guarantees.
+    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        self.validate()?;
+        let destination = path.as_ref();
+        let parent = destination
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        if destination.file_name().is_none() {
+            return Err("phase-space destination must have a file name".into());
+        }
+        let payload = self.to_json()?;
+        let envelope = PhaseSpaceEnvelope {
+            version: 1,
+            component: "fixed-cell-phase-space".into(),
+            sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
+            payload,
+        };
+        let (mut temporary, mut file) = create_temporary(parent, destination)?;
+        serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
+        file.write_all(b"\n").map_err(|e| e.to_string())?;
+        file.sync_all().map_err(|e| e.to_string())?;
+        drop(file);
+        fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
+            .map_err(|e| e.to_string())?;
+        temporary.0 = None;
+        File::open(parent)
+            .and_then(|directory| directory.sync_all())
+            .map_err(|e| e.to_string())?;
+        Ok(())
+    }
+
+    /// Read and verify a phase-space component file before using [`Self::restore`].
+    ///
+    /// A successful read verifies the envelope and internal phase-space fields;
+    /// it does not verify topology or the remainder of the simulation state.
+    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        let mut file = File::open(path).map_err(|e| e.to_string())?;
+        let mut text = String::new();
+        let _ = file.read_to_string(&mut text).map_err(|e| e.to_string())?;
+        let envelope: PhaseSpaceEnvelope =
+            serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        if envelope.version != 1
+            || envelope.component != "fixed-cell-phase-space"
+            || !valid_digest(&envelope.sha256)
+        {
+            return Err("invalid phase-space file version, component or digest".into());
+        }
+        let digest = format!("{:x}", Sha256::digest(envelope.payload.as_bytes()));
+        if digest != envelope.sha256 {
+            return Err("phase-space file digest mismatch".into());
+        }
+        Self::from_json(&envelope.payload)
+    }
+
     /// Apply to a matching fixed-cell system after validating all fields.
     ///
     /// The caller must independently verify that the input digest identifies
@@ -234,13 +339,17 @@ mod tests {
         simulation(17).run(&mut uninterrupted, 30);
         let mut first = simulation(17);
         first.run(&mut partial, 10);
-        let phase = FixedCellPhaseSpace::capture(&partial, INPUT_HASH).unwrap().to_json().unwrap();
+        let phase = FixedCellPhaseSpace::capture(&partial, INPUT_HASH).unwrap();
+        #[cfg(unix)]
+        let phase = {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("phase.json");
+            phase.write_file_atomic(&path).unwrap();
+            FixedCellPhaseSpace::read_file(&path).unwrap()
+        };
         let rng = first.csvr_random_state().unwrap().to_json();
         let mut recovered = initial;
-        FixedCellPhaseSpace::from_json(&phase)
-            .unwrap()
-            .restore(&mut recovered, INPUT_HASH)
-            .unwrap();
+        phase.restore(&mut recovered, INPUT_HASH).unwrap();
         let mut resumed = simulation(99);
         resumed
             .restore_csvr_random_state(&CSVRRandomState::from_json(&rng).unwrap())
@@ -362,5 +471,112 @@ mod tests {
         value["position_bits"][0][0] = serde_json::json!("0000000000000000");
         value["unknown"] = serde_json::json!(1);
         assert!(FixedCellPhaseSpace::from_json(&value.to_string()).is_err());
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn phase_space_file_round_trip_and_atomic_replacement() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("phase.json");
+        let mut source = system();
+        source.set_simulation_time_fs(Some(5.0));
+        source.step = 3;
+        let first = FixedCellPhaseSpace::capture(&source, INPUT_HASH).unwrap();
+        first.write_file_atomic(&path).unwrap();
+        let mut target = system();
+        FixedCellPhaseSpace::read_file(&path)
+            .unwrap()
+            .restore(&mut target, INPUT_HASH)
+            .unwrap();
+        assert_eq!(target.particles().position, source.particles().position);
+        assert_eq!(target.particles().velocity, source.particles().velocity);
+        assert_eq!(target.step, 3);
+        assert_eq!(target.simulation_time_fs(), Some(5.0));
+
+        source.step = 4;
+        source.set_simulation_time_fs(Some(6.0));
+        FixedCellPhaseSpace::capture(&source, INPUT_HASH)
+            .unwrap()
+            .write_file_atomic(&path)
+            .unwrap();
+        FixedCellPhaseSpace::read_file(&path)
+            .unwrap()
+            .restore(&mut target, INPUT_HASH)
+            .unwrap();
+        assert_eq!(target.step, 4);
+        assert_eq!(target.simulation_time_fs(), Some(6.0));
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn phase_space_file_rejects_corruption_and_unrecognized_schema() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("phase.json");
+        let mut source = system();
+        source.set_simulation_time_fs(Some(5.0));
+        FixedCellPhaseSpace::capture(&source, INPUT_HASH)
+            .unwrap()
+            .write_file_atomic(&path)
+            .unwrap();
+        let original = fs::read(&path).unwrap();
+        let mut envelope: serde_json::Value = serde_json::from_slice(&original).unwrap();
+        envelope["payload"] = serde_json::json!("modified");
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).err().unwrap().contains("digest mismatch"));
+        envelope = serde_json::from_slice(&original).unwrap();
+        envelope["version"] = serde_json::json!(2);
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).is_err());
+        envelope = serde_json::from_slice(&original).unwrap();
+        envelope["unknown"] = serde_json::json!(true);
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).is_err());
+        fs::write(&path, &original[..original.len() / 2]).unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).is_err());
+
+        // Even a matching envelope digest cannot bypass payload validation.
+        envelope = serde_json::from_slice(&original).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_str(envelope["payload"].as_str().unwrap()).unwrap();
+        payload["position_bits"][0][0] = serde_json::json!("7ff8000000000000");
+        let payload = payload.to_string();
+        envelope["sha256"] = serde_json::json!(format!("{:x}", Sha256::digest(payload.as_bytes())));
+        envelope["payload"] = serde_json::json!(payload);
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).is_err());
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn phase_space_failed_replacement_cleans_temporary_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let destination = dir.path().join("existing-directory");
+        fs::create_dir(&destination).unwrap();
+        fs::write(destination.join("keep"), b"original").unwrap();
+        let mut source = system();
+        source.set_simulation_time_fs(Some(5.0));
+        let state = FixedCellPhaseSpace::capture(&source, INPUT_HASH).unwrap();
+        assert!(state.write_file_atomic(&destination).is_err());
+        assert_eq!(fs::read(destination.join("keep")).unwrap(), b"original");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn phase_space_invalid_save_preserves_previous_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let destination = dir.path().join("phase.json");
+        let mut source = system();
+        source.set_simulation_time_fs(Some(5.0));
+        let state = FixedCellPhaseSpace::capture(&source, INPUT_HASH).unwrap();
+        state.write_file_atomic(&destination).unwrap();
+        let original = fs::read(&destination).unwrap();
+        let mut invalid = state.clone();
+        invalid.position_bits[0][0] = "7ff8000000000000".into();
+        assert!(invalid.write_file_atomic(&destination).is_err());
+        assert_eq!(fs::read(&destination).unwrap(), original);
+        assert!(FixedCellPhaseSpace::read_file(&destination).is_ok());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
     }
 }

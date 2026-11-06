@@ -1,5 +1,45 @@
 # Agent CLI contract
 
+## Isolated seeded MD smoke attempt
+
+`gumol isolated-run --run-id ID --attempt-id ID --attempt NEW_DIRECTORY INPUT.toml`
+validates and executes one CPU MD smoke attempt, returning one JSON object on
+stdout. `NEW_DIRECTORY` must not exist; its parent must exist. The command
+copies supported inputs into the attempt, rewrites output files into its
+`outputs` directory, and writes a version 1 `record.json`. It records input,
+executable and completed-output hashes, the two seeds, requested and completed
+steps, the duration reported by the simulation, child status and diagnostics.
+The supplied IDs are labels and need not be unique across different directories.
+
+This first implementation accepts one system, one MolecularDynamics simulation,
+explicit velocity initialization and a seeded CSVR thermostat with a different
+seed. Output names must be distinct plain filenames. Input sections are limited
+to `input`, `systems`, `simulations` and `force_capping`; external trajectory
+topology and inline potential tables are unsupported. Configured structure,
+Amber topology/coordinates, external potential files and analysis selection
+files are copied. Each analysis report must have a unique finalization marker
+at the end before the run can be marked completed; this marker does not verify
+the scientific correctness of its contents.
+The caller must manage seed uniqueness across attempts. A distinct seed alone
+does not establish statistical independence. The reported physical time is the
+duration of the invocation, not a restored absolute clock.
+
+The record transitions from `prepared` to `running` and then `completed` or
+`failed`. An interruption can leave `prepared` or `running`; inspect it as an
+incomplete attempt. Record replacement uses file and directory synchronization,
+but behavior on the target filesystem and concurrent modification of an attempt
+by other processes have not been validated. This workflow neither schedules a
+study matrix nor implements checkpoints, resume, production readiness, study
+protocol enforcement, automatic seed allocation, GPU execution or validated
+scientific analysis.
+It does not establish scientific validity. No attempt directory is reused.
+
+Errors detected before creating an attempt return exit 3; failures after
+preparation normally produce a failed record and exit 4. If the record itself
+cannot be written, the command reports an error and the last durable record may
+be incomplete. Standard CLI arguments that fail to parse use the general
+argument error contract. Existing simulation commands retain their schema.
+
 ## Send a completed trajectory to gumol-viz
 
 Install `gumol-viz` from the separate `gumol-viz-engine` project and place its

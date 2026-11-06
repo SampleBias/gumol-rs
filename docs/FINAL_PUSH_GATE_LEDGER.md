@@ -35,6 +35,109 @@ links the probe and its limited geometry result.
 
 Update this ledger with dated commands, exact revisions, artifacts, criteria and failures as work proceeds. Historical observations and small fixture passes do not close prospective scientific gates.
 
+**2026-11-06 baseline on the current checkout:** revision
+`2151c1422148479b6bef97ca0acc030cebae90aa`, initially clean, on Linux
+7.2.8-9-omarchy x86_64, Intel i7-10750H (12 logical CPUs), 15 GiB RAM and
+651 GiB available on the workspace filesystem at inspection. Rust and Cargo
+were 1.99.1; Python was 3.14.8. `python3 fetch_inputs.py` in the study
+directory verified all seven existing pinned inputs against the SHA-256 values
+in that script. `cargo fmt --check`,
+`cargo check -p gumol --bin gumol --features pme`,
+`cargo test -p gumol-input -p gumol-sim -p gumol-core --lib --features pme`,
+and `cargo clippy --workspace --exclude gumol-gpu --lib --bins` passed. The
+library test run included one ignored simulation test; formatting, compilation
+and Clippy emitted warnings, including unsupported rustfmt options and existing
+deprecation and unused-result warnings. `cargo test -p gumol --tests --release
+--features pme` passed, including 38 agent CLI tests; both GPU fixture binaries
+ran zero tests in this CPU build. This is CPU evidence only, and the host
+and capacity differ from the earlier host observations. The proposed
+[run and recovery design](RUN_RECOVERY_DESIGN.md) is a draft, not an implemented
+runner or checkpoint. Scientific, restart and production gates remain open.
+
+**2026-11-06 isolated smoke runner**, based on
+`2151c1422148479b6bef97ca0acc030cebae90aa` plus working-tree changes: the
+`isolated-run` command creates an exclusive attempt directory, snapshots a
+restricted set of MD inputs, requires explicit distinct velocity and CSVR
+seeds, runs validation and a CPU simulation, and records state and hashes in
+version 1 JSON. The CLI contract describes the supported subset and filesystem
+limits. The attempt labels are caller supplied; cross-attempt seed uniqueness,
+study-cell metadata, production gates, GPU, interruption reconciliation,
+checkpoint/resume, and scientific validation remain open. The record reports
+per-invocation duration, not a restored clock. The focused CLI tests exercised
+completion, hashes, directory reuse, output path traversal, equal seeds and
+validation failure. `cargo test -p gumol --test agent-cli` passed 40 tests and
+workspace CPU Clippy and `cargo fmt --check` passed with warnings. The PME
+release integration suite (`cargo test -p gumol --tests --release --features
+pme`) also passed; GPU fixtures ran zero tests. These checks do not establish
+recovery fidelity or readiness for the study matrix.
+
+**2026-11-06 analysis provenance continuation**, on the same revision plus
+working-tree changes: the isolated smoke runner snapshots analysis selections,
+records their hashes and output types, and requires a unique terminal analysis
+marker before marking the run complete. `summarize_record.py` accepts completed
+version 1 smoke records, checks requested versus completed steps and verifies
+snapshot, generated-input and selected-report hashes before computing the
+existing per-trajectory scalar summaries. It records the run-record digest and
+identity; hashes do not authenticate a record or prove scientific validity.
+`cargo test -p gumol --test agent-cli isolated_run` passed four tests, including
+analysis output and missing selection cases. `python3 -m unittest
+test_summarize_trajectory.py test_summarize_record.py` passed seven tests,
+including changed files and incomplete or ambiguous records. A four-step,
+two-atom seeded MD smoke run produced an analysis report and verified summary
+with four samples and two terminal samples. The full agent CLI suite passed 42
+tests; `cargo fmt --check` and workspace CPU Clippy passed with warnings. This
+synthetic end-to-end check is not a protein result. Molecule reconstruction,
+independent observable validation, the complete study runner and checkpoint
+recovery remain open.
+
+**2026-11-06 phase-space component storage**, on
+`2151c1422148479b6bef97ca0acc030cebae90aa` plus working-tree changes:
+`FixedCellPhaseSpace` now supports a versioned, checksummed JSON envelope,
+same-directory temporary write, file sync, rename and parent-directory sync.
+Reading verifies the component, version, digest and underlying values before
+returning state. Tests on this Unix host cover round-trip and replacement,
+invalid-save preservation, failed rename cleanup, corruption, truncation,
+unknown fields and versions, and a small interacting split run using the stored
+component and separately serialized thermostat RNG. `cargo test -p gumol-sim
+--lib` passed 213 tests with one ignored; `cargo test -p gumol-input -p
+gumol-sim -p gumol-core --lib --features pme` passed with the same ignored test.
+`cargo clippy -p gumol-sim --lib` and `cargo fmt --check` passed; these commands
+emitted warnings. Directory sync
+and rename semantics vary by filesystem; a sync error after rename can leave
+the replacement in place. The checksum is not authentication. This is not a
+complete checkpoint: topology identity, integrator and constraint state,
+thermostat and output state, interruption handling and representative restart
+equivalence remain open. The constrained-water diagnostic remains exploratory.
+
+**2026-11-06 velocity-Verlet state component**, on revision
+`2151c1422148479b6bef97ca0acc030cebae90aa` plus working-tree changes:
+an unconstrained concrete `VelocityVerlet` can serialize and restore its
+cached accelerations with a version, integrator identity, timestep and digest
+of the separately captured phase-space component. The API rejects constraints,
+uninitialized caches, incompatible timesteps, mismatched phase values and
+malformed state. A deterministic two-atom Lennard-Jones diagnostic restored
+phase space, accelerations and a separately serialized CSVR stream; positions,
+velocities, step and clock matched at each of 20 following steps. These are
+component tests using manual integrator stepping, not a complete restart:
+the caller-supplied input hash and particle signature do not verify topology or
+force settings, the caller must ensure the captured cache is current, and
+`Simulation::run` would call setup and replace restored accelerations. Controls,
+constraints, force-provider state, outputs, interruption and representative
+systems remain unvalidated. `cargo test -p gumol-input -p gumol-sim -p
+gumol-core --lib --features pme` passed; the simulation suite had 215 passed
+and one ignored. `cargo clippy -p gumol-sim --lib` and `cargo fmt --check`
+passed; the checks emitted warnings. This does not close the study recovery gate.
+
+**2026-11-06 pre-push checks**, on
+`2151c1422148479b6bef97ca0acc030cebae90aa` plus the working-tree study
+workflow and recovery changes: `cargo fmt --check`, `cargo clippy --workspace
+--exclude gumol-gpu --lib --bins`, and `cargo test -p gumol --tests --release
+--features pme` passed with warnings. The release agent CLI suite ran 42 tests;
+the CPU build's GPU fixtures ran zero tests. `python3 -m unittest
+test_summarize_trajectory.py test_summarize_record.py` in the study directory
+passed seven tests. These checks do not establish GPU execution, full recovery
+or scientific readiness.
+
 **2026-11-06 timing review**, based on `3b28f43757f78312f49b1bec9e099074148f5860` plus the working-tree changes: direct `Output::write` calls previously bypassed the known-clock requirement for GRO/XTC/TRR, and analysis inferred time from the nominal timestep when the system clock was unknown. Both now use the same known-clock checks as timed simulation writes. `cargo test -p gumol-sim --lib output::` passed 24 tests and `cargo test -p gumol --test agent-cli --features pme` passed 38 tests; the latter emitted an existing unused-result warning. This does not validate clock restoration or other trajectory formats.
 
 **2026-11-06 analysis finalization**, based on `3b28f43757f78312f49b1bec9e099074148f5860` plus working-tree changes: analysis outputs now end with `# gumol analysis end`; the summary reader requires exactly one such marker at the end of the file. This detects reports truncated before output finalization, including immediately after `# blocks`. Older reports lack the marker and require separate review. `cargo test -p gumol-sim --lib output::analysis` passed four tests; `python3 -m unittest test_summarize_trajectory.py` in the study directory passed three tests; the PME CLI occupancy test and `cargo fmt --check` passed. The marker does not prove the requested simulation completed, successful durable storage, or scientific validity; a run completion and recovery contract remains open.

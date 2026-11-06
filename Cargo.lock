@@ -639,7 +639,9 @@ dependencies = [
  "rand_xorshift",
  "rayon",
  "serde_json",
+ "sha2",
  "tempfile",
+ "toml",
 ]
 
 [[package]]

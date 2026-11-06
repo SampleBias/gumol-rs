@@ -3,8 +3,81 @@
 use soa_derive::soa_zip;
 
 use gumol_core::{Matrix3, System, Vector3D};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 use super::constraints::{ConstraintPolicy, StepConstraints};
+use crate::recovery::FixedCellPhaseSpace;
+
+/// Cached acceleration state for an unconstrained velocity-Verlet integrator.
+///
+/// This is one component, not a checkpoint. The caller must independently
+/// verify the full topology, force settings and the phase-space input identity,
+/// as well as any thermostat, control, force-provider and output state.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VelocityVerletState {
+    version: u8,
+    algorithm: String,
+    phase_sha256: String,
+    timestep_bits: String,
+    acceleration_bits: Vec<[String; 3]>,
+}
+
+fn saved_float(value: f64) -> String {
+    format!("{:016x}", value.to_bits())
+}
+
+fn read_saved_float(value: &str) -> Result<f64, String> {
+    if value.len() != 16 || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("invalid velocity-Verlet floating-point encoding".into());
+    }
+    let bits = u64::from_str_radix(value, 16).map_err(|e| e.to_string())?;
+    let result = f64::from_bits(bits);
+    if !result.is_finite() {
+        return Err("non-finite velocity-Verlet state".into());
+    }
+    Ok(result)
+}
+
+fn phase_sha256(system: &System, input_sha256: &str) -> Result<String, String> {
+    let phase = FixedCellPhaseSpace::capture(system, input_sha256)?.to_json()?;
+    Ok(format!("{:x}", Sha256::digest(phase.as_bytes())))
+}
+
+impl VelocityVerletState {
+    fn validate(&self) -> Result<(), String> {
+        if self.version != 1
+            || self.algorithm != "velocity-verlet-unconstrained"
+            || self.phase_sha256.len() != 64
+            || !self
+                .phase_sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || read_saved_float(&self.timestep_bits)? <= 0.0
+            || self.acceleration_bits.is_empty()
+        {
+            return Err("invalid velocity-Verlet state header".into());
+        }
+        for value in self.acceleration_bits.iter().flatten() {
+            let _ = read_saved_float(value)?;
+        }
+        Ok(())
+    }
+
+    /// Encode this component as versioned JSON.
+    pub fn to_json(&self) -> Result<String, String> {
+        self.validate()?;
+        serde_json::to_string(self).map_err(|error| error.to_string())
+    }
+
+    /// Decode and validate a component without changing an integrator or system.
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let state: Self = serde_json::from_str(text).map_err(|error| error.to_string())?;
+        state.validate()?;
+        Ok(state)
+    }
+}
 
 /// The `Integrator` trait define integrator interface for molecular dynamics.
 /// An integrator is an algorithm responsible for propagating the equations of
@@ -61,6 +134,76 @@ impl VelocityVerlet {
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> VelocityVerlet {
         self.constraints = StepConstraints::new(policy);
         self
+    }
+
+    /// Capture cached accelerations at a completed step for an unconstrained system.
+    ///
+    /// The caller must ensure no position, interaction, cell or force-provider
+    /// changes have invalidated the cache since the last integration step.
+    /// The caller-supplied input digest is not independently verified.
+    pub fn capture_state(
+        &self,
+        system: &System,
+        input_sha256: &str,
+    ) -> Result<VelocityVerletState, String> {
+        if self.constraints.requested() {
+            return Err("constrained velocity-Verlet state is not supported".into());
+        }
+        if system.size() == 0 || self.accelerations.len() != system.size() {
+            return Err("velocity-Verlet integrator is not initialized for this system".into());
+        }
+        let state = VelocityVerletState {
+            version: 1,
+            algorithm: "velocity-verlet-unconstrained".into(),
+            phase_sha256: phase_sha256(system, input_sha256)?,
+            timestep_bits: saved_float(self.timestep),
+            acceleration_bits: self
+                .accelerations
+                .iter()
+                .map(|vector| std::array::from_fn(|i| saved_float(vector[i])))
+                .collect(),
+        };
+        state.validate()?;
+        Ok(state)
+    }
+
+    /// Restore cached accelerations after verifying timestep and phase-space identity.
+    ///
+    /// This changes only this integrator. The caller must verify the complete
+    /// topology and all other state before integration. Calling `setup` afterward
+    /// overwrites these accelerations. This API does not resume a `Simulation`.
+    pub fn restore_state(
+        &mut self,
+        state: &VelocityVerletState,
+        system: &System,
+        input_sha256: &str,
+    ) -> Result<(), String> {
+        state.validate()?;
+        if self.constraints.requested() {
+            return Err("constrained velocity-Verlet state is not supported".into());
+        }
+        if self.timestep.to_bits() != read_saved_float(&state.timestep_bits)?.to_bits() {
+            return Err("velocity-Verlet timestep differs from saved state".into());
+        }
+        if system.size() != state.acceleration_bits.len()
+            || phase_sha256(system, input_sha256)? != state.phase_sha256
+        {
+            return Err("phase space does not match velocity-Verlet state".into());
+        }
+        let accelerations = state
+            .acceleration_bits
+            .iter()
+            .map(|row| {
+                Ok(Vector3D::new(
+                    read_saved_float(&row[0])?,
+                    read_saved_float(&row[1])?,
+                    read_saved_float(&row[2])?,
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        self.accelerations = accelerations;
+        self.forces.clear();
+        Ok(())
     }
 }
 
@@ -121,6 +264,122 @@ impl Integrator for VelocityVerlet {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
+    }
+}
+
+#[cfg(test)]
+mod recovery_component_tests {
+    use super::*;
+    use crate::md::{CSVRRandomState, CSVRThermostat, Thermostat};
+    use gumol_core::{LennardJones, Molecule, PairInteraction, Particle, UnitCell};
+
+    const INPUT: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+    fn system() -> System {
+        let mut system = System::with_cell(UnitCell::cubic(30.0));
+        for (position, velocity) in [
+            ([1.0, 1.0, 1.0], [0.01, 0.02, 0.03]),
+            ([5.2, 1.0, 1.0], [-0.02, 0.03, 0.01]),
+        ] {
+            let mut particle = Particle::new("Ar");
+            particle.position = position.into();
+            particle.velocity = velocity.into();
+            system.add_molecule(Molecule::new(particle));
+        }
+        system.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    epsilon: 1.0,
+                    sigma: 3.0,
+                }),
+                10.0,
+            ),
+        );
+        system.set_simulation_time_fs(Some(0.0));
+        system
+    }
+
+    fn step(integrator: &mut VelocityVerlet, thermostat: &mut CSVRThermostat, system: &mut System) {
+        integrator.integrate(system);
+        thermostat.apply(system);
+        system.step += 1;
+        system.set_simulation_time_fs(Some(system.simulation_time_fs().unwrap() + 1.0));
+    }
+
+    #[test]
+    fn stored_accelerations_and_rng_reproduce_unconstrained_split_run() {
+        let initial = system();
+        let mut original = initial.clone();
+        let mut integrator = VelocityVerlet::new(1.0);
+        let mut thermostat = CSVRThermostat::with_seed(300.0, 100.0, 17);
+        integrator.setup(&mut original);
+        for _ in 0..10 {
+            step(&mut integrator, &mut thermostat, &mut original);
+        }
+        let phase = FixedCellPhaseSpace::capture(&original, INPUT).unwrap();
+        let saved = integrator.capture_state(&original, INPUT).unwrap().to_json().unwrap();
+        let random = thermostat.random_state().unwrap().to_json();
+
+        let mut restored = initial;
+        phase.restore(&mut restored, INPUT).unwrap();
+        let mut resumed = VelocityVerlet::new(1.0);
+        resumed
+            .restore_state(&VelocityVerletState::from_json(&saved).unwrap(), &restored, INPUT)
+            .unwrap();
+        let mut restored_thermostat = CSVRThermostat::with_seed(300.0, 100.0, 99);
+        restored_thermostat
+            .restore_random_state(&CSVRRandomState::from_json(&random).unwrap())
+            .unwrap();
+        for _ in 0..20 {
+            step(&mut integrator, &mut thermostat, &mut original);
+            step(&mut resumed, &mut restored_thermostat, &mut restored);
+            assert_eq!(original.particles().position, restored.particles().position);
+            assert_eq!(original.particles().velocity, restored.particles().velocity);
+            assert_eq!(original.step, restored.step);
+            assert_eq!(original.simulation_time_fs(), restored.simulation_time_fs());
+        }
+    }
+
+    #[test]
+    fn rejects_unsupported_mismatched_or_corrupt_components_before_mutation() {
+        let mut system = system();
+        let mut integrator = VelocityVerlet::new(1.0);
+        assert!(integrator.capture_state(&system, INPUT).is_err());
+        integrator.setup(&mut system);
+        let state = integrator.capture_state(&system, INPUT).unwrap();
+        let before = state.to_json().unwrap();
+        let mut changed = system.clone();
+        changed.particles_mut().position[0][0] += 0.1;
+        assert!(integrator.restore_state(&state, &changed, INPUT).is_err());
+        assert!(integrator.restore_state(&state, &system, &"b".repeat(64)).is_err());
+        assert_eq!(integrator.capture_state(&system, INPUT).unwrap().to_json().unwrap(), before);
+        let mut different_timestep = VelocityVerlet::new(2.0);
+        assert!(different_timestep.restore_state(&state, &system, INPUT).is_err());
+        let mut constrained =
+            VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+        constrained.setup(&mut changed);
+        assert!(constrained.capture_state(&changed, INPUT).is_err());
+        assert!(constrained.restore_state(&state, &system, INPUT).is_err());
+        for (key, value) in [
+            ("version", serde_json::json!(2)),
+            ("algorithm", serde_json::json!("verlet")),
+            ("phase_sha256", serde_json::json!("bad")),
+            ("extra", serde_json::json!(1)),
+        ] {
+            let mut data: serde_json::Value = serde_json::from_str(&before).unwrap();
+            data[key] = value;
+            assert!(VelocityVerletState::from_json(&data.to_string()).is_err());
+        }
+        let mut data: serde_json::Value = serde_json::from_str(&before).unwrap();
+        data["acceleration_bits"][0][0] = serde_json::json!("7ff8000000000000");
+        assert!(VelocityVerletState::from_json(&data.to_string()).is_err());
+        let mut data: serde_json::Value = serde_json::from_str(&before).unwrap();
+        data["timestep_bits"] = serde_json::json!("0000000000000000");
+        assert!(VelocityVerletState::from_json(&data.to_string()).is_err());
+        data = serde_json::from_str(&before).unwrap();
+        data["acceleration_bits"] = serde_json::json!([]);
+        assert!(VelocityVerletState::from_json(&data.to_string()).is_err());
     }
 }
 
