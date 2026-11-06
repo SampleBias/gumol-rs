@@ -1,5 +1,9 @@
 # Technical handoff — next developer shift
 
+> For the current SOD3/CXCR4 study work, use the
+> [06 Nov 2026 handoff](HANDOFF_2026-11-06.md). The general engineering
+> priorities below are historical and should be checked against current code.
+
 **Audience:** Senior Rust developer (strong systems + numerics; CUDA experience a plus).  
 **Date:** 2026-07-04  
 **Branch:** `main` @ v0.2.0 complete — CI green, docs consolidated.
