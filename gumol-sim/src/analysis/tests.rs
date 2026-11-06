@@ -36,6 +36,19 @@ fn rigid_motion_has_zero_fitted_rmsd_and_a_large_unfitted_distance() {
 }
 
 #[test]
+fn collinear_fit_preserves_distances_under_rotation() {
+    for i in 1..=40 {
+        let t = i as f64;
+        let axis = Vector3D::new((t * 1.2).sin(), (t * 0.7).cos(), (t * 0.9).sin());
+        let reference = vec![-axis, Vector3D::zero(), axis];
+        let rotation = Matrix3::rotation(&Vector3D::new(0.2, 0.7, 0.1), t * 0.23);
+        let mobile: Vec<_> = reference.iter().map(|point| rotation * *point).collect();
+        let fitted = align(&mobile, &reference).unwrap();
+        assert!(fitted.rmsd < 1e-8, "case {i}: fitted {}", fitted.rmsd);
+    }
+}
+
+#[test]
 fn fluctuation_about_the_mean_ignores_a_shared_rigid_motion() {
     let reference = vec![
         Vector3D::new(0.0, 0.0, 0.0),
@@ -74,6 +87,34 @@ fn named_distance_uses_the_minimum_image() {
     system.add_molecule(Molecule::new(Particle::with_position("C", Vector3D::new(9.8, 0.0, 0.0))));
     let distance = pair_distance_of(&system);
     assert!((distance - 0.4).abs() < 1.0e-12, "{distance}");
+}
+
+#[test]
+fn analysis_rejects_nonfinite_coordinates_and_overflowed_scalars() {
+    let mut system = System::new();
+    system.add_molecule(Molecule::new(Particle::with_position("C", [0.0, 0.0, 0.0].into())));
+    system.add_molecule(Molecule::new(Particle::with_position("C", [1.0, 0.0, 0.0].into())));
+    let resolved = ResolvedAnalysis {
+        selections: BTreeMap::new(),
+        scalars: vec![ResolvedScalar::Distance {
+            name: "pair".into(),
+            first: 0,
+            second: 1,
+        }],
+        fluctuations: Vec::new(),
+    };
+    let reference = reference_frame(&system);
+    let fluctuation = ResolvedFluctuation {
+        name: "f".into(),
+        selection: "all".into(),
+        indices: vec![0, 1],
+    };
+    system.particles_mut().position[1][0] = f64::NAN;
+    assert!(scalars(&system, &resolved, &reference).is_err());
+    assert!(fluctuation_frame(&system, &fluctuation, &reference).is_err());
+
+    system.particles_mut().position[1][0] = 1.0e200;
+    assert!(scalars(&system, &resolved, &reference).is_err());
 }
 
 fn pair_distance_of(system: &System) -> f64 {

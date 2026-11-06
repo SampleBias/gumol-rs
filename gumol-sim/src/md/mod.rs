@@ -94,6 +94,7 @@ mod thermostats;
 pub use self::thermostats::Thermostat;
 
 pub use self::thermostats::BerendsenThermostat;
+pub use self::thermostats::CSVRRandomState;
 pub use self::thermostats::CSVRThermostat;
 pub use self::thermostats::RescaleThermostat;
 

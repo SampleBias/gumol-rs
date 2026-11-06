@@ -16,7 +16,7 @@ gumol-core = {path = "../gumol-core"}
 rayon = "1"
 rand = "0.8"
 rand_distr = "0.4"
-rand_xorshift = "0.3"
+rand_xorshift = { version = "=0.3.0", features = ["serde1"] }
 log = "0.4"
 log-once = "0.4"
 toml = "0.8"
@@ -25,6 +25,7 @@ soa_derive = "0.13"
 num-traits = "0.2"
 sha2 = "0.10"
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
 tempfile = "3"

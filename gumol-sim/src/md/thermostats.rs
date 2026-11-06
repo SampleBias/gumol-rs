@@ -4,7 +4,7 @@
 use gumol_core::consts::K_BOLTZMANN;
 use gumol_core::System;
 
-use rand::{self, SeedableRng};
+use rand::{self, RngCore, SeedableRng};
 use rand_distr::{Distribution, Gamma, Normal};
 
 use crate::velocities;
@@ -18,6 +18,16 @@ pub trait Thermostat {
     /// Main thermostating function. THis should update the system velocities
     /// in some way to produce constant temperature
     fn apply(&mut self, system: &mut System);
+
+    /// Capture the CSVR random stream when supported by this thermostat.
+    fn csvr_random_state(&self) -> Result<CSVRRandomState, &'static str> {
+        Err("thermostat does not expose a CSVR random stream")
+    }
+
+    /// Restore a CSVR random stream when supported by this thermostat.
+    fn restore_csvr_random_state(&mut self, _state: &CSVRRandomState) -> Result<(), &'static str> {
+        Err("thermostat does not expose a CSVR random stream")
+    }
 
     /// Function called once at the end of the simulation.
     fn finish(&mut self, _: &System) {}
@@ -122,17 +132,118 @@ impl Thermostat for BerendsenThermostat {
     }
 }
 
+enum ThermostatRng {
+    BuiltIn(rand_xorshift::XorShiftRng),
+    External(Box<dyn RngCore>),
+}
+
+impl RngCore for ThermostatRng {
+    fn next_u32(&mut self) -> u32 {
+        match self {
+            Self::BuiltIn(rng) => rng.next_u32(),
+            Self::External(rng) => rng.next_u32(),
+        }
+    }
+    fn next_u64(&mut self) -> u64 {
+        match self {
+            Self::BuiltIn(rng) => rng.next_u64(),
+            Self::External(rng) => rng.next_u64(),
+        }
+    }
+    fn fill_bytes(&mut self, dest: &mut [u8]) {
+        match self {
+            Self::BuiltIn(rng) => rng.fill_bytes(dest),
+            Self::External(rng) => rng.fill_bytes(dest),
+        }
+    }
+    fn try_fill_bytes(&mut self, dest: &mut [u8]) -> Result<(), rand::Error> {
+        match self {
+            Self::BuiltIn(rng) => rng.try_fill_bytes(dest),
+            Self::External(rng) => rng.try_fill_bytes(dest),
+        }
+    }
+}
+
+/// Random stream state only; this is not a complete simulation checkpoint.
+#[derive(Clone)]
+pub struct CSVRRandomState {
+    rng: rand_xorshift::XorShiftRng,
+    target_kinetic_per_dof: f64,
+    tau: f64,
+}
+
+impl CSVRRandomState {
+    /// Encode a versioned representation of the built-in random stream.
+    pub fn to_json(&self) -> serde_json::Value {
+        serde_json::json!({"version": 1, "algorithm": "rand_xorshift-0.3.0", "state": self.rng,
+            "target_kinetic_per_dof_bits": format!("{:016x}", self.target_kinetic_per_dof.to_bits()),
+            "tau_bits": format!("{:016x}", self.tau.to_bits())})
+    }
+
+    /// Decode a saved state, rejecting unknown formats and the all-zero state.
+    pub fn from_json(value: &serde_json::Value) -> Result<Self, String> {
+        let root = value.as_object().ok_or("CSVR random state must be an object")?;
+        if root.len() != 5
+            || root.get("version").and_then(serde_json::Value::as_u64) != Some(1)
+            || root.get("algorithm").and_then(serde_json::Value::as_str)
+                != Some("rand_xorshift-0.3.0")
+        {
+            return Err("unsupported CSVR random state format".into());
+        }
+        let state = root
+            .get("state")
+            .and_then(serde_json::Value::as_object)
+            .ok_or("CSVR generator state must be an object")?;
+        if state.len() != 4 {
+            return Err("invalid CSVR generator state".into());
+        }
+        let words: Option<Vec<u64>> = ["x", "y", "z", "w"]
+            .iter()
+            .map(|key| state.get(*key).and_then(serde_json::Value::as_u64))
+            .collect();
+        let words = words.ok_or("invalid CSVR generator words")?;
+        if words.iter().any(|&word| word > u64::from(u32::MAX))
+            || words.iter().all(|&word| word == 0)
+        {
+            return Err("invalid CSVR generator words".into());
+        }
+        let read_float = |key: &str| -> Result<f64, String> {
+            let text = root
+                .get(key)
+                .and_then(serde_json::Value::as_str)
+                .ok_or_else(|| format!("missing CSVR setting {key}"))?;
+            if text.len() != 16 {
+                return Err(format!("invalid CSVR setting {key}"));
+            }
+            let bits =
+                u64::from_str_radix(text, 16).map_err(|_| format!("invalid CSVR setting {key}"))?;
+            Ok(f64::from_bits(bits))
+        };
+        let target_kinetic_per_dof = read_float("target_kinetic_per_dof_bits")?;
+        let tau = read_float("tau_bits")?;
+        if !target_kinetic_per_dof.is_finite()
+            || target_kinetic_per_dof < 0.0
+            || !tau.is_finite()
+            || tau < 1.0
+        {
+            return Err("invalid CSVR thermostat settings".into());
+        }
+        let rng = serde_json::from_value(root["state"].clone()).map_err(|err| err.to_string())?;
+        Ok(Self {
+            rng,
+            target_kinetic_per_dof,
+            tau,
+        })
+    }
+}
+
 /// A thermostat using the Canonical Sampling Through Velocities Rescaling
 /// algorithm.
 ///
-/// This algorithm works by combining a Berendsen-type thermostat that ensure a
-/// fast relaxation to the equilibrium temperature, and a stochastic thermostat
-/// that ensure that the NVT distribution of kinetic enegies is actually
-/// sampled.
+/// This algorithm combines relaxation toward the target temperature with
+/// stochastic sampling of the NVT kinetic-energy distribution.
 ///
-/// For a more in-depth description of the algorithm, see [1].
-///
-/// [1] Bussi et al. J. Chem. Phys. 126, 014101 (2007) doi: 10.1063/1.2408420
+/// Bussi et al. J. Chem. Phys. 126, 014101 (2007), doi: 10.1063/1.2408420.
 pub struct CSVRThermostat {
     /// Target kinetic energy for the system, per degree of freedom
     target_kinetic_per_dof: f64,
@@ -140,7 +251,7 @@ pub struct CSVRThermostat {
     /// integrator timestep.
     tau: f64,
     /// Random number generator for the stochatsic propagation of kinetic energy
-    rng: Box<dyn rand::RngCore>,
+    rng: ThermostatRng,
     /// normal (i.e. gaussian) distribution
     normal: Normal<f64>,
     /// Cached gamma distribution, keyed by its integer shape parameter. The
@@ -154,24 +265,28 @@ impl CSVRThermostat {
     /// Create a new `CSVRThermostat` enforcing the given `temperature`, with a
     /// timestep of `tau` times the integrator timestep.
     pub fn new(temperature: f64, tau: f64) -> CSVRThermostat {
-        let rng = Box::new(rand_xorshift::XorShiftRng::from_seed([
+        let rng = rand_xorshift::XorShiftRng::from_seed([
             0xeb, 0xa8, 0xe4, 0x29, 0xca, 0x60, 0x44, 0xb0, 0xd3, 0x77, 0xc6, 0xa0, 0x21, 0x71,
             0x37, 0xf7,
-        ]));
-        return CSVRThermostat::from_rng(temperature, tau, rng);
+        ]);
+        return CSVRThermostat::with_rng(temperature, tau, ThermostatRng::BuiltIn(rng));
     }
 
     /// Create a thermostat with an explicitly seeded random stream.
     /// Use a distinct seed for each independently seeded replica.
     pub fn with_seed(temperature: f64, tau: f64, seed: u64) -> CSVRThermostat {
-        let rng = Box::new(rand_xorshift::XorShiftRng::seed_from_u64(seed));
-        CSVRThermostat::from_rng(temperature, tau, rng)
+        let rng = rand_xorshift::XorShiftRng::seed_from_u64(seed);
+        CSVRThermostat::with_rng(temperature, tau, ThermostatRng::BuiltIn(rng))
     }
 
     /// Create a new `CSVRThermostat` enforcing the given `temperature`, with a
     /// timestep of `tau` times the integrator timestep, using the given `rng`
     /// when generating random noise.
-    pub fn from_rng(temperature: f64, tau: f64, rng: Box<dyn rand::RngCore>) -> CSVRThermostat {
+    pub fn from_rng(temperature: f64, tau: f64, rng: Box<dyn RngCore>) -> CSVRThermostat {
+        Self::with_rng(temperature, tau, ThermostatRng::External(rng))
+    }
+
+    fn with_rng(temperature: f64, tau: f64, rng: ThermostatRng) -> CSVRThermostat {
         assert!(temperature >= 0.0, "The temperature must be positive in thermostats.");
         assert!(tau >= 1.0, "The timestep must be larger than 1 in CSVR thermostat.");
         CSVRThermostat {
@@ -180,6 +295,42 @@ impl CSVRThermostat {
             rng: rng,
             normal: Normal::new(0.0, 1.0).expect("bad normal distribution"),
             gamma: None,
+        }
+    }
+
+    /// Capture only the built-in random stream. External generators cannot be captured.
+    pub fn random_state(&self) -> Result<CSVRRandomState, &'static str> {
+        if !self.target_kinetic_per_dof.is_finite() || !self.tau.is_finite() {
+            return Err("non-finite CSVR settings cannot be checkpointed");
+        }
+        match &self.rng {
+            ThermostatRng::BuiltIn(rng) => Ok(CSVRRandomState {
+                rng: rng.clone(),
+                target_kinetic_per_dof: self.target_kinetic_per_dof,
+                tau: self.tau,
+            }),
+            ThermostatRng::External(_) => {
+                Err("external CSVR random generator is not checkpointable")
+            }
+        }
+    }
+
+    /// Restore only the random stream after checking the saved thermostat settings.
+    /// Simulation, integrator and output state must be restored separately.
+    pub fn restore_random_state(&mut self, state: &CSVRRandomState) -> Result<(), &'static str> {
+        if self.target_kinetic_per_dof.to_bits() != state.target_kinetic_per_dof.to_bits()
+            || self.tau.to_bits() != state.tau.to_bits()
+        {
+            return Err("CSVR thermostat settings do not match saved state");
+        }
+        match &mut self.rng {
+            ThermostatRng::BuiltIn(rng) => {
+                *rng = state.rng.clone();
+                Ok(())
+            }
+            ThermostatRng::External(_) => {
+                Err("external CSVR random generator is not checkpointable")
+            }
         }
     }
 
@@ -224,6 +375,14 @@ impl CSVRThermostat {
 }
 
 impl Thermostat for CSVRThermostat {
+    fn csvr_random_state(&self) -> Result<CSVRRandomState, &'static str> {
+        self.random_state()
+    }
+
+    fn restore_csvr_random_state(&mut self, state: &CSVRRandomState) -> Result<(), &'static str> {
+        self.restore_random_state(state)
+    }
+
     fn apply(&mut self, system: &mut System) {
         let kinetic = system.kinetic_energy();
         // Avoid SIGFPE (division by zero) when kinetic energy is near zero
@@ -256,6 +415,84 @@ mod tests {
     use super::*;
 
     // The actual thermostat code is tested in gumol-sim/tests/thermostats.rs
+
+    #[test]
+    fn csvr_random_state_roundtrip_preserves_draws_and_rejects_bad_input() {
+        let mut first = CSVRThermostat::with_seed(300.0, 100.0, 41);
+        for n in [0, 1, 2, 9, 100] {
+            let _ = first.sum_noises(n);
+        }
+        let json = first.random_state().unwrap().to_json();
+        let persisted = serde_json::to_string(&json).unwrap();
+        let restored =
+            CSVRRandomState::from_json(&serde_json::from_str(&persisted).unwrap()).unwrap();
+        let mut resumed = CSVRThermostat::with_seed(300.0, 100.0, 999);
+        resumed.restore_random_state(&restored).unwrap();
+        let mut wrong_temperature = CSVRThermostat::with_seed(310.0, 100.0, 999);
+        assert!(wrong_temperature.restore_random_state(&restored).is_err());
+        let mut wrong_tau = CSVRThermostat::with_seed(300.0, 200.0, 999);
+        assert!(wrong_tau.restore_random_state(&restored).is_err());
+        for n in [0, 1, 2, 9, 100, 5, 1] {
+            assert_eq!(first.sum_noises(n), resumed.sum_noises(n));
+        }
+        let mut invalid = json.clone();
+        invalid["version"] = serde_json::json!(2);
+        assert!(CSVRRandomState::from_json(&invalid).is_err());
+        let mut invalid = json.clone();
+        invalid["state"] = serde_json::json!({"x": 0, "y": 0, "z": 0, "w": 0});
+        assert!(CSVRRandomState::from_json(&invalid).is_err());
+        let mut invalid = json.clone();
+        invalid["tau_bits"] = serde_json::json!("7ff0000000000000");
+        assert!(CSVRRandomState::from_json(&invalid).is_err());
+        let mut invalid = json;
+        invalid["state"]["x"] = serde_json::json!(u64::from(u32::MAX) + 1);
+        assert!(CSVRRandomState::from_json(&invalid).is_err());
+    }
+
+    #[test]
+    fn csvr_legacy_stream_is_unchanged_and_external_rng_cannot_be_snapshotted() {
+        let seed = [
+            0xeb, 0xa8, 0xe4, 0x29, 0xca, 0x60, 0x44, 0xb0, 0xd3, 0x77, 0xc6, 0xa0, 0x21, 0x71,
+            0x37, 0xf7,
+        ];
+        let mut builtin = CSVRThermostat::new(300.0, 100.0);
+        let mut external = CSVRThermostat::from_rng(
+            300.0,
+            100.0,
+            Box::new(rand_xorshift::XorShiftRng::from_seed(seed)),
+        );
+        for n in [0, 1, 2, 9, 100] {
+            assert_eq!(builtin.sum_noises(n), external.sum_noises(n));
+        }
+        assert!(external.random_state().is_err());
+        assert!(external.restore_random_state(&builtin.random_state().unwrap()).is_err());
+    }
+
+    #[test]
+    fn csvr_random_state_resumes_identical_velocity_scaling() {
+        use gumol_core::{Molecule, Particle};
+        let mut system = System::new();
+        for velocity in [[0.01, 0.02, 0.03], [-0.02, 0.03, 0.01]] {
+            let mut particle = Particle::new("Ar");
+            particle.velocity = velocity.into();
+            system.add_molecule(Molecule::new(particle));
+        }
+        let mut original = CSVRThermostat::with_seed(300.0, 100.0, 17);
+        for _ in 0..10 {
+            original.apply(&mut system);
+        }
+        let encoded = original.random_state().unwrap().to_json();
+        let mut restored = CSVRThermostat::with_seed(300.0, 100.0, 99);
+        restored
+            .restore_random_state(&CSVRRandomState::from_json(&encoded).unwrap())
+            .unwrap();
+        let mut restored_system = system.clone();
+        for _ in 0..50 {
+            original.apply(&mut system);
+            restored.apply(&mut restored_system);
+            assert_eq!(system.particles().velocity, restored_system.particles().velocity);
+        }
+    }
 
     #[test]
     fn csvr_seed_selects_reproducible_distinct_streams() {

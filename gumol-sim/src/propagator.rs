@@ -22,6 +22,17 @@ pub enum TemperatureStrategy {
 /// which update the system. The main function here is `propagate`, which
 /// should propagate the simulation for one step.
 pub trait Propagator {
+    /// Capture the CSVR random stream when the propagator supports it.
+    fn csvr_random_state(&self) -> Result<crate::md::CSVRRandomState, &'static str> {
+        Err("propagator does not expose a CSVR random stream")
+    }
+    /// Restore the CSVR random stream when the propagator supports it.
+    fn restore_csvr_random_state(
+        &mut self,
+        _state: &crate::md::CSVRRandomState,
+    ) -> Result<(), &'static str> {
+        Err("propagator does not expose a CSVR random stream")
+    }
     /// Whether the requested workflow has completed before its step budget.
     fn is_complete(&self) -> bool {
         false

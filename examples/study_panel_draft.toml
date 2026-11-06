@@ -1,0 +1,150 @@
+# DRAFT MATRIX ONLY. This file describes the approved working panel; it is not
+# a production protocol, executable simulation input, or evidence of readiness.
+# All topology and coordinate paths intentionally name absent draft files.
+# The selection file contains placeholders and is not validated for these
+# constructs. Velocities and CSVR need separately recorded independent seeds.
+# The 100 ns lead accounting and selection criteria are not yet decided.
+
+[study]
+name = "DRAFT-sod3-cxcr4-panel"
+role = "manuscript"
+
+[production]
+ensemble = "NVT"
+timestep = "2 fs"
+constraints = "hydrogen-bonds"
+thermostat = "CSVR"
+barostat = "none"
+salt = "0.15 mol/L"
+seeds = [1, 2, 3, 4, 5]
+manuscript_minimum_seeds = 3
+screen = "20 ns"
+lead = "100 ns"
+
+[[protein]]
+name = "SOD3_reference"
+family = "SOD3"
+construct_role = "reference"
+construct = "Canonical SOD3; mature sequence and tetramer preparation not yet reviewed"
+topology = "draft-unprepared/sod3-reference.prmtop"
+coordinates = "draft-unprepared/sod3-reference.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "SOD3_C195S"
+family = "SOD3"
+construct_role = "candidate"
+construct = "SOD3 C195S; mature numbering; model not prepared"
+topology = "draft-unprepared/sod3-c195s.prmtop"
+coordinates = "draft-unprepared/sod3-c195s.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "SOD3_R213G"
+family = "SOD3"
+construct_role = "candidate"
+construct = "SOD3 R213G; mature numbering; model not prepared"
+topology = "draft-unprepared/sod3-r213g.prmtop"
+coordinates = "draft-unprepared/sod3-r213g.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "SOD3_N180A_R186A"
+family = "SOD3"
+construct_role = "control"
+construct = "SOD3 N180A/R186A; mature numbering; inactive control; metal state not resolved"
+topology = "draft-unprepared/sod3-control.prmtop"
+coordinates = "draft-unprepared/sod3-control.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_reference"
+family = "CXCR4"
+construct_role = "reference"
+construct = "Canonical CXCR4; state and complex partners not yet reviewed"
+topology = "draft-unprepared/cxcr4-reference.prmtop"
+coordinates = "draft-unprepared/cxcr4-reference.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_R334X"
+family = "CXCR4"
+construct_role = "candidate"
+construct = "CXCR4 R334X; terminates before residue 334; model not prepared"
+topology = "draft-unprepared/cxcr4-r334x.prmtop"
+coordinates = "draft-unprepared/cxcr4-r334x.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_E343K"
+family = "CXCR4"
+construct_role = "candidate"
+construct = "CXCR4 E343K; model not prepared"
+topology = "draft-unprepared/cxcr4-e343k.prmtop"
+coordinates = "draft-unprepared/cxcr4-e343k.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_E343D"
+family = "CXCR4"
+construct_role = "comparator"
+construct = "CXCR4 E343D; comparator; model not prepared"
+topology = "draft-unprepared/cxcr4-e343d.prmtop"
+coordinates = "draft-unprepared/cxcr4-e343d.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"

@@ -41,6 +41,19 @@ pub enum StudyRole {
     Smoke,
 }
 
+/// Role of one construct within a protein comparison.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConstructRole {
+    /// Canonical comparison background.
+    Reference,
+    /// Candidate included in the proposed ranking.
+    Candidate,
+    /// Experimental or computational control, excluded from candidate ranking.
+    Control,
+    /// Comparator reported separately from candidate ranking.
+    Comparator,
+}
+
 /// Production condition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ConditionKind {
@@ -77,6 +90,10 @@ impl ConditionKind {
 pub struct StudyCell {
     /// Protein name from the manifest.
     pub protein: String,
+    /// Comparison family, when explicitly recorded in the manifest.
+    pub family: Option<String>,
+    /// Construct role, when explicitly recorded in the manifest.
+    pub construct_role: Option<ConstructRole>,
     /// Construct description from the manifest.
     pub construct: String,
     /// Condition name.
@@ -120,6 +137,8 @@ struct ConditionSpec {
 #[derive(Clone, Debug)]
 struct ProteinSpec {
     name: String,
+    family: Option<String>,
+    construct_role: Option<ConstructRole>,
     construct: String,
     selections: String,
     bilayer: Option<String>,
@@ -160,6 +179,8 @@ impl Study {
                 for &seed in &self.seeds {
                     cells.push(StudyCell {
                         protein: protein.name.clone(),
+                        family: protein.family.clone(),
+                        construct_role: protein.construct_role,
                         construct: protein.construct.clone(),
                         condition: condition.kind,
                         seed,
@@ -321,6 +342,27 @@ fn proteins(values: &[Value], directory: &Path) -> Result<Vec<ProteinSpec>, Erro
 fn protein(table: &Table, directory: &Path) -> Result<ProteinSpec, Error> {
     let name = required_str(table, "name", "protein")?.to_string();
     let context = format!("protein {name}");
+    let family = optional_str(table, "family")?;
+    let role = optional_str(table, "construct_role")?;
+    let construct_role = match (family.as_deref(), role.as_deref()) {
+        (None, None) => None,
+        (Some(family), Some(role)) if !family.trim().is_empty() => Some(match role {
+            "reference" => ConstructRole::Reference,
+            "candidate" => ConstructRole::Candidate,
+            "control" => ConstructRole::Control,
+            "comparator" => ConstructRole::Comparator,
+            _ => {
+                return Err(Error::from(format!(
+                    "{context} has an unknown construct_role '{role}'"
+                )))
+            }
+        }),
+        _ => {
+            return Err(Error::from(format!(
+                "{context} must give a nonempty family and construct_role together"
+            )))
+        }
+    };
     let construct = required_str(table, "construct", &context)?;
     if construct.trim().is_empty() {
         return Err(Error::from(format!("{context} construct is empty")));
@@ -341,6 +383,8 @@ fn protein(table: &Table, directory: &Path) -> Result<ProteinSpec, Error> {
     let conditions = conditions(array(table, "condition")?, &name, &topology, &coordinates)?;
     Ok(ProteinSpec {
         name,
+        family,
+        construct_role,
         construct: construct.to_string(),
         selections: selections.to_string(),
         bilayer,
@@ -708,6 +752,7 @@ temperature = "330.00 K"
         assert_eq!(study.seeds(), &[1, 2, 3, 4, 5]);
         let cells = study.cells();
         assert_eq!(cells.len(), 20);
+        assert!(cells.iter().all(|cell| cell.family.is_none() && cell.construct_role.is_none()));
         assert!(cells.iter().all(|cell| cell.role == StudyRole::Manuscript));
         assert!(cells.iter().all(|cell| near(cell.screen_fs, SCREEN_FS)));
         assert!(cells.iter().all(|cell| near(cell.lead_fs, LEAD_FS)));
@@ -747,6 +792,95 @@ temperature = "330.00 K"
         let missing = study.missing_files();
         assert!(missing.iter().any(|path| path.ends_with("sod3.prmtop")));
         assert!(missing.iter().any(|path| path.ends_with("cxcr4_popc.prmtop")));
+    }
+
+    #[test]
+    fn draft_panel_expands_roles_and_conditions_without_running() {
+        let study = read_study(examples_dir().join("study_panel_draft.toml")).unwrap();
+        let cells = study.cells();
+        assert_eq!(cells.len(), 80);
+        for (name, role) in [
+            ("SOD3_reference", ConstructRole::Reference),
+            ("SOD3_C195S", ConstructRole::Candidate),
+            ("SOD3_R213G", ConstructRole::Candidate),
+            ("SOD3_N180A_R186A", ConstructRole::Control),
+            ("CXCR4_reference", ConstructRole::Reference),
+            ("CXCR4_R334X", ConstructRole::Candidate),
+            ("CXCR4_E343K", ConstructRole::Candidate),
+            ("CXCR4_E343D", ConstructRole::Comparator),
+        ] {
+            assert_eq!(
+                cells
+                    .iter()
+                    .filter(|cell| cell.protein == name && cell.construct_role == Some(role))
+                    .count(),
+                10
+            );
+        }
+        for family in ["SOD3", "CXCR4"] {
+            let family_cells: Vec<_> =
+                cells.iter().filter(|cell| cell.family.as_deref() == Some(family)).collect();
+            assert_eq!(family_cells.len(), 40);
+            assert_eq!(
+                family_cells
+                    .iter()
+                    .filter(|cell| cell.construct_role == Some(ConstructRole::Reference))
+                    .count(),
+                10
+            );
+            assert_eq!(
+                family_cells
+                    .iter()
+                    .filter(|cell| cell.condition == ConditionKind::Physiologic)
+                    .count(),
+                20
+            );
+            assert_eq!(
+                family_cells
+                    .iter()
+                    .filter(|cell| cell.condition == ConditionKind::Thermal)
+                    .count(),
+                20
+            );
+        }
+        assert_eq!(
+            cells
+                .iter()
+                .filter(|cell| cell.construct_role == Some(ConstructRole::Control))
+                .count(),
+            10
+        );
+        assert_eq!(
+            cells
+                .iter()
+                .filter(|cell| cell.construct_role == Some(ConstructRole::Comparator))
+                .count(),
+            10
+        );
+        assert!(cells.iter().all(|cell| cell.topology.starts_with("draft-unprepared/")));
+    }
+
+    #[test]
+    fn construct_family_and_role_must_be_explicit_and_valid_together() {
+        for invalid in [
+            "family = 'SOD3'",
+            "construct_role = 'candidate'",
+            "family = ''\nconstruct_role = 'candidate'",
+            "family = 'SOD3'\nconstruct_role = 'winner'",
+        ] {
+            assert!(
+                parse(&format!("{}{}", base(invalid), physiologic_and_thermal())).is_err(),
+                "{invalid}"
+            );
+        }
+        let study = parse(&format!(
+            "{}{}",
+            base("family = 'SOD3'\nconstruct_role = 'control'"),
+            physiologic_and_thermal()
+        ))
+        .unwrap();
+        assert!(study.cells().iter().all(|cell| cell.family.as_deref() == Some("SOD3")
+            && cell.construct_role == Some(ConstructRole::Control)));
     }
 
     #[test]

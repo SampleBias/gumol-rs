@@ -4,7 +4,8 @@
 //! Write selection-driven analysis during a simulation.
 //!
 //! The series is written as each frame is analyzed. RMSF and block means are
-//! written when the simulation finishes, because both need the whole series.
+//! written when the simulation finishes. Fitted RMSF coordinates are accumulated
+//! online; scalar summaries retain one aggregate per time block.
 //! The Kabsch reference is the first frame this output sees.
 
 use std::fs::File;
@@ -13,9 +14,8 @@ use std::path::{Path, PathBuf};
 
 use super::Output;
 use crate::analysis::{
-    fluctuation_frame, means, reference_frame, resolve, rmsf, scalars, AnalysisPlan,
-    ResolvedAnalysis, ResolvedFluctuation, ResolvedScalar, HBOND_MAX_DISTANCE, HBOND_MIN_ANGLE,
-    PROBE_RADIUS,
+    fluctuation_frame, reference_frame, resolve, scalars, AnalysisPlan, ResolvedAnalysis,
+    ResolvedFluctuation, ResolvedScalar, HBOND_MAX_DISTANCE, HBOND_MIN_ANGLE, PROBE_RADIUS,
 };
 use gumol_core::System;
 use gumol_core::Vector3D;
@@ -27,9 +27,49 @@ pub struct AnalysisOutput {
     plan: AnalysisPlan,
     resolved: Option<ResolvedAnalysis>,
     reference: Option<Vec<Vector3D>>,
-    times_fs: Vec<f64>,
-    rows: Vec<Vec<f64>>,
-    fitted: Vec<Vec<Vec<Vector3D>>>,
+    blocks: Vec<ScalarBlock>,
+    samples: usize,
+    present: Vec<usize>,
+    fitted: Vec<FluctuationAccumulator>,
+}
+
+#[derive(Clone)]
+struct ScalarBlock {
+    bucket: usize,
+    samples: usize,
+    sums: Vec<f64>,
+}
+
+/// Online population variance of each fitted atom's three coordinates.
+#[derive(Clone, Default)]
+struct FluctuationAccumulator {
+    count: usize,
+    mean: Vec<Vector3D>,
+    squared_deviation: Vec<f64>,
+}
+
+impl FluctuationAccumulator {
+    fn add(&mut self, frame: &[Vector3D]) {
+        if self.count == 0 {
+            self.mean = vec![Vector3D::zero(); frame.len()];
+            self.squared_deviation = vec![0.0; frame.len()];
+        }
+        assert_eq!(frame.len(), self.mean.len(), "RMSF frames have different atom counts");
+        self.count += 1;
+        let n = self.count as f64;
+        for (index, position) in frame.iter().enumerate() {
+            let delta = *position - self.mean[index];
+            self.mean[index] += delta / n;
+            self.squared_deviation[index] += delta.norm2() * ((n - 1.0) / n);
+        }
+    }
+
+    fn values(&self) -> Vec<f64> {
+        self.squared_deviation
+            .iter()
+            .map(|sum| (sum / self.count as f64).sqrt())
+            .collect()
+    }
 }
 
 impl AnalysisOutput {
@@ -45,8 +85,9 @@ impl AnalysisOutput {
             plan,
             resolved: None,
             reference: None,
-            times_fs: Vec::new(),
-            rows: Vec::new(),
+            blocks: Vec::new(),
+            samples: 0,
+            present: Vec::new(),
             fitted: Vec::new(),
         })
     }
@@ -58,7 +99,8 @@ impl AnalysisOutput {
         let resolved = resolve(&self.plan, system).unwrap_or_else(|err| {
             panic!("analysis selections do not match this system: {err}");
         });
-        self.fitted = vec![Vec::new(); resolved.fluctuations.len()];
+        self.fitted = vec![FluctuationAccumulator::default(); resolved.fluctuations.len()];
+        self.present = vec![0; resolved.scalars.len()];
         self.resolved = Some(resolved);
         self.write_header();
     }
@@ -130,6 +172,14 @@ impl Output for AnalysisOutput {
 
 impl AnalysisOutput {
     fn write_at_time(&mut self, system: &System, time_fs: f64) {
+        assert!(
+            time_fs.is_finite() && time_fs >= 0.0,
+            "analysis time must be finite and non-negative"
+        );
+        assert!(
+            self.plan.block_fs.is_finite() && self.plan.block_fs > 0.0,
+            "analysis block length must be positive"
+        );
         self.ensure(system);
         let Some(resolved) = self.resolved.clone() else {
             return;
@@ -145,10 +195,27 @@ impl AnalysisOutput {
             let fitted = fluctuation_frame(system, fluctuation, &reference).unwrap_or_else(|err| {
                 panic!("RMSF fit failed at step {}: {err}", system.step);
             });
-            self.fitted[index].push(fitted);
+            self.fitted[index].add(&fitted);
         }
-        self.times_fs.push(time_fs);
-        self.rows.push(values.clone());
+        self.samples += 1;
+        if !values.is_empty() {
+            let bucket = (time_fs / self.plan.block_fs).floor() as usize;
+            if self.blocks.last().is_none_or(|block| block.bucket != bucket) {
+                self.blocks.push(ScalarBlock {
+                    bucket,
+                    samples: 0,
+                    sums: vec![0.0; values.len()],
+                });
+            }
+            let block = self.blocks.last_mut().expect("block was just initialized");
+            block.samples += 1;
+            for (index, value) in values.iter().enumerate() {
+                block.sums[index] += value;
+                if *value == 1.0 {
+                    self.present[index] += 1;
+                }
+            }
+        }
         let mut line = format!("{} {:.8}", system.step, time_fs / 1000.0);
         for value in &values {
             push_number(&mut line, *value);
@@ -160,7 +227,7 @@ impl AnalysisOutput {
         let Some(resolved) = self.resolved.clone() else {
             return;
         };
-        let fitted = std::mem::take(&mut self.fitted);
+        let fitted = self.fitted.clone();
         for (fluctuation, samples) in resolved.fluctuations.iter().zip(fitted) {
             self.write_rmsf(system, fluctuation, &samples);
         }
@@ -172,8 +239,8 @@ impl AnalysisOutput {
                 acceptor,
             } = scalar
             {
-                let total = self.rows.len();
-                let present = self.rows.iter().filter(|row| row[column] == 1.0).count();
+                let total = self.samples;
+                let present = self.present[column];
                 let fraction = if total == 0 {
                     "NA".to_string()
                 } else {
@@ -197,9 +264,10 @@ impl AnalysisOutput {
             flush_output!(self);
             return;
         }
-        let blocks = means(&self.times_fs, &self.rows, self.plan.block_fs).unwrap_or_else(|err| {
-            panic!("analysis block means failed: {err}");
-        });
+        assert!(
+            self.plan.block_fs.is_finite() && self.plan.block_fs > 0.0,
+            "analysis block length must be positive"
+        );
         write_output!(self, "# blocks");
         let mut header = String::from("# block start_ps end_ps samples");
         for column in &resolved.scalars {
@@ -207,15 +275,16 @@ impl AnalysisOutput {
             header.push_str(scalar_name(column));
         }
         write_output!(self, "{header}");
+        let blocks = self.blocks.clone();
         for (index, block) in blocks.iter().enumerate() {
             let mut line = format!(
                 "{index} {:.8} {:.8} {}",
-                block.start_fs / 1000.0,
-                block.end_fs / 1000.0,
+                block.bucket as f64 * self.plan.block_fs / 1000.0,
+                (block.bucket as f64 + 1.0) * self.plan.block_fs / 1000.0,
                 block.samples
             );
-            for value in &block.means {
-                push_number(&mut line, *value);
+            for sum in &block.sums {
+                push_number(&mut line, *sum / block.samples as f64);
             }
             write_output!(self, "{line}");
         }
@@ -229,12 +298,12 @@ impl AnalysisOutput {
         &mut self,
         system: &System,
         fluctuation: &ResolvedFluctuation,
-        samples: &[Vec<Vector3D>],
+        samples: &FluctuationAccumulator,
     ) {
-        if samples.is_empty() {
+        if samples.count == 0 {
             return;
         }
-        let values = rmsf(samples).unwrap_or_else(|err| panic!("RMSF failed: {err}"));
+        let values = samples.values();
         write_output!(self, "# rmsf {} selection {}", fluctuation.name, fluctuation.selection);
         write_output!(self, "# index atom residue residue_number rmsf_A");
         for (offset, &index) in fluctuation.indices.iter().enumerate() {
@@ -265,6 +334,74 @@ mod tests {
     use crate::analysis::{Observable, ObservableKind, SelectionQuery};
     use gumol_core::{Molecule, Particle, Vector3D};
     use std::io::Read;
+
+    #[test]
+    fn online_rmsf_matches_batch_calculation_without_retaining_frames() {
+        let mut accumulator = FluctuationAccumulator::default();
+        let mut frames = Vec::new();
+        for step in 0..1000 {
+            let t = step as f64 * 0.013;
+            let frame = vec![
+                Vector3D::new(10_000.0 + t.sin(), -20_000.0 + t.cos(), 3.0 + t / 10.0),
+                Vector3D::new(t.cos(), 2.0 * t.sin(), -t.cos()),
+            ];
+            accumulator.add(&frame);
+            frames.push(frame);
+        }
+        let reference = crate::analysis::rmsf(&frames).unwrap();
+        for (actual, expected) in accumulator.values().iter().zip(reference) {
+            assert!((actual - expected).abs() < 1e-9, "{actual} vs {expected}");
+        }
+        assert_eq!(accumulator.count, frames.len());
+        assert_eq!(accumulator.mean.len(), 2);
+        assert_eq!(accumulator.squared_deviation.len(), 2);
+    }
+
+    #[test]
+    fn streamed_blocks_match_batch_means_with_skipped_blocks() {
+        let mut system = System::new();
+        system.add_molecule(Molecule::new(Particle::with_position("C", [0.0, 0.0, 0.0].into())));
+        system.add_molecule(Molecule::new(Particle::with_position("C", [1.0, 0.0, 0.0].into())));
+        let plan = AnalysisPlan {
+            timestep_fs: 1.0,
+            block_fs: 2.0,
+            selections: vec![],
+            observables: vec![Observable {
+                name: "distance".into(),
+                kind: ObservableKind::Distance {
+                    first: 0,
+                    second: 1,
+                },
+            }],
+        };
+        let times = [0.5, 1.0, 2.0, 2.5, 6.0];
+        let distances = [1.0, 2.0, 3.0, 5.0, 9.0];
+        let rows: Vec<_> = distances.iter().map(|&value| vec![value]).collect();
+        let expected = crate::analysis::means(&times, &rows, 2.0).unwrap();
+        let file = tempfile::NamedTempFile::new().unwrap();
+        {
+            let mut output = AnalysisOutput::new(file.path(), plan).unwrap();
+            output.setup(&system);
+            for (step, (&time, &distance)) in times.iter().zip(&distances).enumerate() {
+                system.step = step as u64;
+                system.particles_mut().position[1] = [distance, 0.0, 0.0].into();
+                output.write_with_time(&system, Some(time));
+            }
+            assert_eq!(output.blocks.len(), expected.len());
+            output.finish(&system);
+        }
+        let report = std::fs::read_to_string(file.path()).unwrap();
+        for (index, block) in expected.iter().enumerate() {
+            let line = format!(
+                "{index} {:.8} {:.8} {} {:.8}",
+                block.start_fs / 1000.0,
+                block.end_fs / 1000.0,
+                block.samples,
+                block.means[0]
+            );
+            assert!(report.lines().any(|actual| actual == line), "{line}\n{report}");
+        }
+    }
 
     #[test]
     fn analysis_uses_supplied_physical_times_instead_of_nominal_timestep() {
@@ -304,6 +441,38 @@ mod tests {
         let report = std::fs::read_to_string(file.path()).unwrap();
         assert!(report.contains("1 0.00150000 2.00000000"), "{report}");
         assert!(report.contains("2 0.00200000 2.00000000"), "{report}");
+    }
+
+    #[test]
+    fn nonfinite_frame_does_not_produce_a_finalized_report() {
+        let mut system = System::new();
+        system.add_molecule(Molecule::new(Particle::with_position("C", [0.0, 0.0, 0.0].into())));
+        system.add_molecule(Molecule::new(Particle::with_position("C", [2.0, 0.0, 0.0].into())));
+        let plan = AnalysisPlan {
+            timestep_fs: 1.0,
+            block_fs: 2.0,
+            selections: vec![],
+            observables: vec![Observable {
+                name: "pair".into(),
+                kind: ObservableKind::Distance {
+                    first: 0,
+                    second: 1,
+                },
+            }],
+        };
+        let file = tempfile::NamedTempFile::new().unwrap();
+        {
+            let mut output = AnalysisOutput::new(file.path(), plan).unwrap();
+            output.write_with_time(&system, Some(0.0));
+            system.particles_mut().position[1][0] = f64::NAN;
+            let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                output.write_with_time(&system, Some(1.0));
+            }));
+            assert!(failed.is_err());
+        }
+        let report = std::fs::read_to_string(file.path()).unwrap();
+        assert!(report.contains("0 0.00000000 2.00000000"), "{report}");
+        assert!(!report.contains("# gumol analysis end"), "{report}");
     }
 
     #[test]

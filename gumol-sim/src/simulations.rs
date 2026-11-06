@@ -171,6 +171,17 @@ impl Simulation {
     pub fn physical_time_fs(&self) -> Option<f64> {
         self.physical_time_fs
     }
+    /// Capture the CSVR random stream, not the other state needed to resume a run.
+    pub fn csvr_random_state(&self) -> Result<crate::md::CSVRRandomState, &'static str> {
+        self.propagator.csvr_random_state()
+    }
+    /// Restore the CSVR stream after independently validating and restoring other state.
+    pub fn restore_csvr_random_state(
+        &mut self,
+        state: &crate::md::CSVRRandomState,
+    ) -> Result<(), &'static str> {
+        self.propagator.restore_csvr_random_state(state)
+    }
     /// Cascade report, including bounded runs.
     pub fn cascade_report(&self) -> Option<&crate::radiation::CascadeReport> {
         self.propagator.cascade_report()
@@ -284,6 +295,32 @@ mod time_tests {
         let mut system = System::new();
         system.add_molecule(Molecule::new(Particle::new("Ar")));
         system
+    }
+
+    #[test]
+    fn simulation_exposes_csvr_stream_for_split_force_free_run() {
+        use crate::md::{CSVRRandomState, CSVRThermostat, MolecularDynamics};
+        fn simulation(seed: u64) -> Simulation {
+            let mut md = MolecularDynamics::new(1.0);
+            md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, seed)));
+            Simulation::new(Box::new(md))
+        }
+        let mut initial = system();
+        initial.particles_mut().velocity[0] = [0.01, 0.02, 0.03].into();
+        let mut uninterrupted = initial.clone();
+        let mut split = initial;
+        simulation(17).run(&mut uninterrupted, 30);
+        let mut first = simulation(17);
+        first.run(&mut split, 10);
+        let state =
+            CSVRRandomState::from_json(&first.csvr_random_state().unwrap().to_json()).unwrap();
+        let mut resumed = simulation(99);
+        resumed.restore_csvr_random_state(&state).unwrap();
+        resumed.run(&mut split, 20);
+        assert_eq!(uninterrupted.step, split.step);
+        assert_eq!(uninterrupted.simulation_time_fs(), split.simulation_time_fs());
+        assert_eq!(uninterrupted.particles().position, split.particles().position);
+        assert_eq!(uninterrupted.particles().velocity, split.particles().velocity);
     }
 
     #[test]

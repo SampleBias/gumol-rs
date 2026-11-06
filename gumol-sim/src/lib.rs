@@ -59,6 +59,7 @@ pub mod min;
 pub mod output;
 pub mod pdb;
 pub mod radiation;
+pub mod recovery;
 
 mod simulations;
 pub use self::mc::MonteCarlo;

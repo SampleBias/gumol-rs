@@ -121,9 +121,8 @@ pub struct Observable {
 /// A complete analysis request. Times are in fs.
 #[derive(Clone, Debug)]
 pub struct AnalysisPlan {
-    /// Nominal propagator timestep in fs. Simulations supply their actual
-    /// accumulated physical time; direct output calls without a clock use
-    /// `step * timestep_fs` for compatibility.
+    /// Nominal propagator timestep in fs, recorded as metadata. Analysis
+    /// output requires the actual accumulated physical simulation time.
     pub timestep_fs: f64,
     /// Block length in fs; the parser's project default is 1 ns.
     pub block_fs: f64,
@@ -318,10 +317,10 @@ pub fn scalars(
     resolved: &ResolvedAnalysis,
     reference: &[Vector3D],
 ) -> Result<Vec<f64>, AnalysisError> {
-    let current = positions(system);
+    let current = checked_positions(system)?;
     let mut values = Vec::with_capacity(resolved.scalars.len());
     for column in &resolved.scalars {
-        values.push(match column {
+        let value = match column {
             ResolvedScalar::Rmsd { indices, .. } => fitted_rmsd(&current, reference, indices)?,
             ResolvedScalar::Rg { indices, .. } => radius_of_gyration(system, indices)?,
             ResolvedScalar::Sasa { indices, .. } => {
@@ -345,7 +344,11 @@ pub fn scalars(
                 system.particles().position[*first],
                 system.particles().position[*second],
             ),
-        });
+        };
+        if !value.is_finite() {
+            return Err(AnalysisError::new("analysis produced a non-finite scalar"));
+        }
+        values.push(value);
     }
     Ok(values)
 }
@@ -356,13 +359,25 @@ pub fn fluctuation_frame(
     fluctuation: &ResolvedFluctuation,
     reference: &[Vector3D],
 ) -> Result<Vec<Vector3D>, AnalysisError> {
-    fitted_coordinates(&positions(system), reference, &fluctuation.indices)
+    let fitted = fitted_coordinates(&checked_positions(system)?, reference, &fluctuation.indices)?;
+    if fitted.iter().any(|point| point.iter().any(|value| !value.is_finite())) {
+        return Err(AnalysisError::new("analysis produced non-finite fitted coordinates"));
+    }
+    Ok(fitted)
 }
 
 pub use self::geometry::{block_means as blocks, fluctuation as rmsf};
 
 fn positions(system: &System) -> Vec<Vector3D> {
     system.particles().position.to_vec()
+}
+
+fn checked_positions(system: &System) -> Result<Vec<Vector3D>, AnalysisError> {
+    let positions = positions(system);
+    if positions.iter().any(|point| point.iter().any(|value| !value.is_finite())) {
+        return Err(AnalysisError::new("analysis positions must be finite"));
+    }
+    Ok(positions)
 }
 
 /// Copy of the current coordinates, used as the Kabsch reference.
