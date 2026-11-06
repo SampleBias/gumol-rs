@@ -457,6 +457,12 @@ predeclared sampling schedule and analysis window; these values are not an
 uncertainty estimate. Independent comparison and chemical validation remain
 required before using the metric for the study.
 
+Completed analysis output finalization writes `# gumol analysis end` as the
+last line. This marker does not establish that the requested simulation length
+was reached or that the output was durably stored. Check the run status and
+provenance separately. Analysis reports written before this marker was added
+do not contain it.
+
 ## Physical time in trajectory outputs
 
 For molecular dynamics and cascade runs, GRO, XTC and TRR trajectory frames

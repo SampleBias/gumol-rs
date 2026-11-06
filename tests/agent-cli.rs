@@ -156,6 +156,7 @@ integrator = {{type = "VelocityVerlet"}}
     assert_eq!(String::from_utf8(result.stdout).unwrap().lines().count(), 1);
     let report = fs::read_to_string(report).unwrap();
     assert!(report.contains("# hbond_occupancy target 0 1 2 2 2 1.00000000"), "{report}");
+    assert!(report.ends_with("# gumol analysis end\n"), "{report}");
 }
 
 #[test]

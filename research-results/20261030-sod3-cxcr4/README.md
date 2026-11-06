@@ -166,9 +166,13 @@ The windows are inclusive, and must be selected before examining outcomes. The
 tool computes equal-sample arithmetic means, an ordinary least-squares slope
 per ps, and within-trajectory sample variance with `n - 1` denominator. It
 records the source SHA-256, requested windows and sample counts. It rejects
-irregular sampling, invalid values, insufficient coverage and a missing final
-block section. A block section alone cannot prove that a run finished or that
-its data are scientifically valid: check the run record and provenance as well.
+irregular sampling, invalid values, insufficient coverage, a missing final
+block section, and reports without the final `# gumol analysis end` marker.
+Reports created before this marker was added are not accepted by this tool;
+retain them and their run records for separate review. The marker means the
+analysis output reached finalization, not that the requested simulation length
+was completed or that the data are scientifically valid. Check the run record
+and provenance as well.
 The requested boundaries must be covered by the recorded samples; the first
 analysis sample may occur after time zero.
 The result describes one trajectory and does not estimate independent-replica
@@ -180,6 +184,16 @@ On 2026-11-05, a six-frame force-free toy run was read by the tool, and a
 four-sample synthetic series agreed with NumPy/SciPy for the four scalar
 statistics. These checks exercise the interface and arithmetic only; they do
 not validate prepared proteins, production trajectories or scientific choices.
+
+On 2026-11-06, `python3 validate_scalar_summary.py` independently compared
+the summary CLI with NumPy means, sample variance and least-squares regression
+on four deterministic synthetic series. The inclusive analysis and terminal
+boundaries fell between sample times. With NumPy 2.5.4, 71 analysis samples and
+19 terminal samples passed a tolerance of `1e-10 * max(1, abs(reference))`;
+the largest absolute difference was approximately `1.14e-13`. The generated
+report SHA-256 was `6d284a0ed7a02f40e7c3db7ed9e28b7495e415cf879ec2f6188766b87977ae7e`.
+This is an arithmetic and window-selection check, not an independent validation
+of observables, time correlation, real trajectories or study protocol choices.
 
 The separate `compare_hbond_geometry.py --gumol PATH --gmx PATH` probe compares
 six force-free, collinear frames using GROMACS 2024.5 `angle` and `distance`,

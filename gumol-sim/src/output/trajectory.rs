@@ -62,12 +62,7 @@ impl TrajectoryOutput {
 
 impl Output for TrajectoryOutput {
     fn write(&mut self, system: &System) {
-        match self.file.write(system) {
-            Ok(()) => (),
-            Err(err) => {
-                panic!("Error in while writing trajectory: {}", err);
-            }
-        }
+        self.write_with_time(system, system.simulation_time_fs());
     }
 
     fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
@@ -83,6 +78,24 @@ impl Output for TrajectoryOutput {
 mod tests {
     use super::super::tests::test_output;
     use super::*;
+    use gumol_core::{Molecule, Particle, UnitCell};
+
+    #[test]
+    fn direct_timed_trajectory_write_requires_a_clock() {
+        let dir = tempfile::tempdir().unwrap();
+        for extension in ["gro", "xtc", "trr"] {
+            let path = dir.path().join(format!("trajectory.{extension}"));
+            let mut output = TrajectoryOutput::new(path).unwrap();
+            let mut system = System::with_cell(UnitCell::cubic(10.0));
+            system.add_molecule(Molecule::new(Particle::new("Ar")));
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+                || output.write(&system)
+            ))
+            .is_err());
+            system.set_simulation_time_fs(Some(2.0));
+            output.write(&system);
+        }
+    }
 
     #[test]
     fn cell() {

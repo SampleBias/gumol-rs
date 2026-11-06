@@ -115,12 +115,7 @@ impl Output for AnalysisOutput {
     }
 
     fn write(&mut self, system: &System) {
-        self.write_at_time(
-            system,
-            system
-                .simulation_time_fs()
-                .unwrap_or(system.step as f64 * self.plan.timestep_fs),
-        );
+        self.write_with_time(system, system.simulation_time_fs());
     }
 
     fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
@@ -198,6 +193,7 @@ impl AnalysisOutput {
             }
         }
         if resolved.scalars.is_empty() {
+            write_output!(self, "# gumol analysis end");
             flush_output!(self);
             return;
         }
@@ -223,6 +219,7 @@ impl AnalysisOutput {
             }
             write_output!(self, "{line}");
         }
+        write_output!(self, "# gumol analysis end");
         flush_output!(self);
     }
 }
@@ -290,6 +287,10 @@ mod tests {
         {
             let mut output = AnalysisOutput::new(file.path(), plan).unwrap();
             output.setup(&system);
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+                || output.write(&system)
+            ))
+            .is_err());
             system.step = 1;
             output.write_with_time(&system, Some(1.5));
             system.step = 2;
@@ -329,11 +330,14 @@ mod tests {
         {
             let mut output = AnalysisOutput::new(file.path(), plan.clone()).unwrap();
             output.setup(&system);
+            system.set_simulation_time_fs(Some(0.0));
             output.write(&system);
             system.step = 1;
+            system.set_simulation_time_fs(Some(1.0));
             system.particles_mut().position[2] = [4.0, 0.0, 0.0].into();
             output.write(&system);
             system.step = 2;
+            system.set_simulation_time_fs(Some(2.0));
             system.particles_mut().position[2] = [3.0, 0.0, 0.0].into();
             output.write(&system);
             output.finish(&system);
@@ -382,6 +386,7 @@ mod tests {
             system.add_molecule(Molecule::new(Particle::with_position("C", point.into())));
         }
         output.setup(&system);
+        system.set_simulation_time_fs(Some(0.0));
         output.write(&system);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             output.finish(&system);
@@ -436,8 +441,10 @@ mod tests {
         {
             let mut output = AnalysisOutput::new(file.path(), plan).unwrap();
             output.setup(&system);
+            system.set_simulation_time_fs(Some(0.0));
             output.write(&system);
             system.step = 2;
+            system.set_simulation_time_fs(Some(4.0));
             output.write(&system);
             output.finish(&system);
         }
@@ -449,6 +456,7 @@ mod tests {
         assert!(text.contains("0 0.00000000 0.00000000"), "{text}");
         assert!(text.contains("# rmsf rmsf selection backbone"), "{text}");
         assert!(text.contains("# blocks"), "{text}");
+        assert!(text.ends_with("# gumol analysis end\n"), "{text}");
     }
 }
 

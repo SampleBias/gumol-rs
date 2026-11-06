@@ -18,6 +18,7 @@ REPORT = """# gumol analysis
 # blocks
 # block start_ps end_ps samples distance bond
 0 0 4 4 4 0.75
+# gumol analysis end
 """
 
 
@@ -46,6 +47,10 @@ class TrajectorySummaryTest(unittest.TestCase):
         for report in [
             REPORT.replace("10 1.00000000 3.00000000 0.00000000\n", ""),
             REPORT.replace("# blocks", "# incomplete"),
+            REPORT.split("# blocks")[0] + "# blocks\n",
+            REPORT.replace("# gumol analysis end\n", ""),
+            REPORT + "unexpected trailing content\n",
+            REPORT.replace("# gumol analysis end\n", "# gumol analysis end\n# gumol analysis end\n"),
             REPORT.replace("3.00000000 0.00000000", "nan 0.00000000"),
             REPORT.replace("# step time_ps distance bond", "# step time_ps bond bond"),
         ]:

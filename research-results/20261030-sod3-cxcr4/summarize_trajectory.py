@@ -14,6 +14,8 @@ def load_report(path):
     """Read scalar rows only; reject missing markers, malformed rows and gaps."""
     raw = path.read_bytes()
     lines = raw.decode("utf-8").splitlines()
+    if not raw.endswith(b"# gumol analysis end\n") or lines.count("# gumol analysis end") != 1:
+        raise ValueError("report lacks a final analysis end marker")
     names = None
     rows = []
     reading = False
