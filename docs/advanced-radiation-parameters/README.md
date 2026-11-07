@@ -1,8 +1,9 @@
 # Advanced radiation parameters
 
-Phased plan for the next radiation module in gumol-rs. The documents in this
-directory are the spec. Phases 1 through 5 are implemented. The markdown itself
-does not change runtime behavior.
+Phases 1 through 5 of the advanced radiation work are implemented. Their
+original phase specifications are retained in the development archive. The
+CLI contract and code describe current behavior; the archived plans do not
+change runtime behavior.
 
 The module stays inside this repository. The viewer stays the separate
 [gumol-viz-engine](https://github.com/SampleBias/gumol-viz-engine) repository
@@ -17,11 +18,11 @@ schematic dose rate. Five capabilities sit outside that layer:
 
 | Phase | Capability | After this phase, an agent can |
 |-------|------------|--------------------------------|
-| 1 | [Native PDB builder](./phase-01-native-pdb-builder.md) | Shipped as `gumol pdb`. Read and write residue-faithful PDB, and build an extended peptide |
-| 2 | [CMAP](./phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
-| 3 | [GPU Coulomb](./phase-03-gpu-coulomb.md) | Shipped: Wolf and Ewald/PME real space on the GPU, reported in simulation JSON |
-| 4 | [Certified dosimetry](./phase-04-certified-dosimetry.md) | Shipped as `gumol dose`. Reference-checked absorbed dose from a pinned table |
-| 5 | [Direct ionization](./phase-05-direct-ionization.md) | Shipped as `gumol ionize`. Assign direct ionizations on a protein and write a view file plus a JSON report |
+| 1 | [Native PDB builder](../../dev_archive/docs/advanced-radiation-parameters/phase-01-native-pdb-builder.md) | Shipped as `gumol pdb`. Read and write residue-faithful PDB, and build an extended peptide |
+| 2 | [CMAP](../../dev_archive/docs/advanced-radiation-parameters/phase-02-cmap.md) | Add a backbone (φ, ψ) correction and check its energy and forces |
+| 3 | [GPU Coulomb](../../dev_archive/docs/advanced-radiation-parameters/phase-03-gpu-coulomb.md) | Shipped: Wolf and Ewald/PME real space on the GPU, reported in simulation JSON |
+| 4 | [Certified dosimetry](../../dev_archive/docs/advanced-radiation-parameters/phase-04-certified-dosimetry.md) | Shipped as `gumol dose`. Reference-checked absorbed dose from a pinned table |
+| 5 | [Direct ionization](../../dev_archive/docs/advanced-radiation-parameters/phase-05-direct-ionization.md) | Shipped as `gumol ionize`. Assign direct ionizations on a protein and write a view file plus a JSON report |
 
 Intended order is 1 → 2 → 3 → 4 → 5. Phase 1 lands the CLI dispatcher the
 later commands plug into. After that dispatcher exists, phase 3 (files under

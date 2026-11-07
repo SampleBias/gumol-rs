@@ -4,8 +4,17 @@ Status: **approved direction; protocol not frozen; production blocked**.
 Version 0.1, 2026-11-06. This record translates the user's approved staged
 plan into reviewable decisions. It does not assert scientific review, select
 numerical acceptance thresholds, or authorize production before the gates in
-[FINAL_PUSH_PLAN.md](FINAL_PUSH_PLAN.md) pass. Record changes and their reason
+[FINAL_PUSH_PLAN.md](../dev_archive/docs/FINAL_PUSH_PLAN.md) pass. Record changes and their reason
 before examining candidate outcomes.
+
+The later [Phase 1 working protocol](study-readiness/phase-01-working-protocol-v0.2.md)
+records provisional choices made under the user's delegated authority,
+including lead-extension accounting. Scientific review and protocol freeze
+remain open; this earlier decision record is retained for context.
+The user's later [build and validation policy](study-readiness/BUILD_VALIDATION_POLICY.md)
+defers reviewer selection throughout development and schedules independent
+application validation after completion, superseding earlier reviewer-timing
+language in this historical record.
 
 ## Study question and matrix
 

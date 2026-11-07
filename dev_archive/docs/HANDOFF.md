@@ -22,9 +22,9 @@ cargo test --workspace --lib --tests --release   # must pass before you push
 
 | Doc | Why |
 |-----|-----|
-| [GUIDE.md](./GUIDE.md#contributor-guide) | Crate map, build/test |
-| [doc/VALIDATION.md](../doc/VALIDATION.md) | What CI actually regression-tests |
-| [ROADMAP.md](./ROADMAP.md) | Full backlog (this handoff picks the technical slice) |
+| [GUIDE.md](../../docs/GUIDE.md#contributor-guide) | Crate map, build/test |
+| [doc/VALIDATION.md](../../doc/VALIDATION.md) | What CI actually regression-tests |
+| [ROADMAP.md](ROADMAP.md) | Full backlog (this handoff picks the technical slice) |
 | [tasks/PRD.md](../tasks/PRD.md) | v0.2.0 acceptance record |
 
 **Source of truth:** code + tests beat markdown. If a doc disagrees with `main`, trust CI.
@@ -207,7 +207,7 @@ cargo bench --bench water
 cargo bench --features gpu --bench gpu_lj
 ```
 
-Update [GUIDE.md](./GUIDE.md#performance-benchmarks) if you move scaling numbers >10% on documented hardware.
+Update [GUIDE.md](../../docs/GUIDE.md#performance-benchmarks) if you move scaling numbers >10% on documented hardware.
 
 ---
 

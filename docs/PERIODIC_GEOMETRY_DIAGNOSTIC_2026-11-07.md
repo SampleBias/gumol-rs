@@ -2,7 +2,7 @@
 
 This record concerns synthetic diagnostics and an opt-in, bounded offline
 analysis mode. It does not change the shared simulation minimum-image operation
-or establish study readiness. See the [approved build plan](BUILD_PLAN_2026-11-07.md)
+or establish study readiness. See the [approved build plan](../dev_archive/docs/BUILD_PLAN_2026-11-07.md)
 and [gate ledger](FINAL_PUSH_GATE_LEDGER.md) for scope and evidence.
 
 ## Existing triclinic behavior

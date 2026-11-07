@@ -23,7 +23,7 @@ on 06 Nov. The plan does not claim that the remote or host will remain unchanged
   and `cargo test -p gumol-core --lib vector_image` passed one test. They
   emitted existing compilation warnings and do not independently validate
   study trajectories or general triclinic minimum-image geometry. The broader
-  06 Nov evidence is in the [gate ledger](FINAL_PUSH_GATE_LEDGER.md).
+  06 Nov evidence is in the [gate ledger](../../docs/FINAL_PUSH_GATE_LEDGER.md).
 - The current offline path uses stored coordinates. RMSD, RMSF and Rg do not
   reconstruct split molecules; SASA does not use periodic occluders. The
   stored-coordinate acknowledgement is explicit and does not make these
@@ -38,7 +38,7 @@ on 06 Nov. The plan does not claim that the remote or host will remain unchanged
 
 ## Review finding: skewed periodic cells
 
-[`UnitCell::vector_image`](../gumol-core/src/sys/config/cells.rs) rounds each
+[`UnitCell::vector_image`](../../gumol-core/src/sys/config/cells.rs) rounds each
 fractional component separately. For a skewed triclinic cell, that operation
 does not always select the shortest Cartesian lattice image. For example, take
 two cell vectors `a = (10, 0)` Å and `b = (9, 4)` Å and fractional displacement

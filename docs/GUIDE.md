@@ -244,7 +244,7 @@ Full PR checklist: [Contributing.md](../Contributing.md).
 dev/NN-short-description
 ```
 
-Examples: `dev/03-ewald-neighbor-list`, `dev/07-cascade-toml`. See [tasks/PRD.md](../tasks/PRD.md) for v0.2.0 history.
+Examples: `dev/03-ewald-neighbor-list`, `dev/07-cascade-toml`. See [tasks/PRD.md](../dev_archive/tasks/PRD.md) for v0.2.0 history.
 
 ### Thermostat status
 
@@ -267,8 +267,8 @@ This seed initializes a run; it does not provide checkpoint or restart state.
 
 | Document | Purpose |
 |----------|---------|
-| [ROADMAP.md](./ROADMAP.md) | Open electrostatics / GPU / radiation work |
-| [tasks/PRD.md](../tasks/PRD.md) | v0.2.0 goals and acceptance |
+| [Archived roadmap](../dev_archive/docs/ROADMAP.md) | Historical electrostatics / GPU / radiation backlog |
+| [Archived PRD](../dev_archive/tasks/PRD.md) | v0.2.0 goals and acceptance |
 | [doc/VALIDATION.md](../doc/VALIDATION.md) | CI regression scope |
 | [gumol-gpu/README.md](../gumol-gpu/README.md) | GPU scope and profiles |
 

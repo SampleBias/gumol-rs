@@ -220,7 +220,7 @@ Dose is not a structure. gumol-viz does not draw this report. Agents read
 `.dose.json`. A picture of the spectrum is out of scope for both
 repositories in this phase. Track geometry for a single particle remains a
 phase 5 `.track.json` overlay request. See
-[viz-contract.md](./viz-contract.md).
+[viz-contract.md](../../../docs/advanced-radiation-parameters/viz-contract.md).
 
 ## Tests
 

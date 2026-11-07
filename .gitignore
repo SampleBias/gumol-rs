@@ -10,3 +10,10 @@ energy_*.dat
 *_prp.dat
 forces.xyz
 radiation.pdb
+/trajectory_cpu.xyz
+/trajectory_simple.xyz
+/trajectory_small.xyz
+/trajectory_test.xyz
+
+# Locally retained generated outputs are not project source or fixtures.
+/dev_archive/generated/

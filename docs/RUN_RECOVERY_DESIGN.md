@@ -4,7 +4,7 @@ This is a proposed contract, not a production-readiness claim. A restricted
 CPU smoke runner and its version 1 attempt record are described in the
 [CLI contract](AGENT_CLI.md#isolated-seeded-md-smoke-attempt); they implement
 only part of this design. The study protocol and scientific gates in
-[the handoff](HANDOFF_2026-11-06.md) remain open. The study reader expands
+[the handoff](../dev_archive/docs/HANDOFF_2026-11-06.md) remain open. The study reader expands
 cells but does not execute them; `FixedCellPhaseSpace` and the CSVR random state
 are components, not a complete checkpoint.
 

@@ -191,7 +191,7 @@ find it. Potentials and velocities still run through the existing
 ## CLI
 
 Global `--output-format` and `--quiet` apply. See the
-[module README](./README.md) for the JSON family and exit codes.
+[module README](../../../docs/advanced-radiation-parameters/README.md) for the JSON family and exit codes.
 
 ### `gumol pdb validate FILE`
 
@@ -257,7 +257,7 @@ gumol-viz --validate --output-format json peptide.pdb
 ```
 
 The file uses real residue names and a Cα per residue so cartoon mode has a
-backbone. Details are in [viz-contract.md](./viz-contract.md). The optional
+backbone. Details are in [viz-contract.md](../../../docs/advanced-radiation-parameters/viz-contract.md). The optional
 `.pdb-topology.json` sidecar lists chains, gaps, `alt_loc_dropped`, and
 `bond_source`. gumol-viz does not read that sidecar.
 

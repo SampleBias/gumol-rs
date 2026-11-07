@@ -22,6 +22,33 @@ the BSD-3-Clause license.
 
 ---
 
+## Project status
+
+Gumol is a research and development project, currently at version **0.1.0**.
+The simulation engine and analysis tools are usable for configured test and
+exploratory workflows. The planned SOD3/CXCR4 study is **not ready for
+production simulations or candidate ranking**.
+
+- **Working foundation:** CPU molecular dynamics, optional GPU acceleration,
+  radiation models, and a non-interactive CLI for simulations and automation.
+- **Recent progress:** small controlled Amber runs can record trajectories,
+  check their file integrity and analyze selected atoms. RMSD, RMSF and radius
+  of gyration have been checked against NumPy and compared with GROMACS on
+  limited synthetic cases, with documented differences. This diagnostic
+  workflow is limited to systems of at most 128 atoms; it is not a production
+  study runner.
+- **Next for the study:** prepare and validate the SOD3 and CXCR4 models and
+  force fields, resolve membrane and constrained-pressure validation, complete
+  run recovery and study execution, and agree on analysis methods and pilot
+  criteria. No study production results or candidate rankings are available.
+
+Radiation models are exploratory and need application-specific validation.
+See the [study readiness plan](docs/study-readiness/README.md),
+[validation guide](doc/VALIDATION.md), [study decisions](docs/STUDY_DECISION_RECORD.md)
+and [open research gates](docs/FINAL_PUSH_GATE_LEDGER.md) for details.
+
+---
+
 ## Purpose & scope
 
 | **Core engine** | Classical MD (NVE/NVT/NPT, MC, minimization), GPU-accelerated non-bonded forces, neighbor lists, robust numerics. |
@@ -284,30 +311,6 @@ Run the damage-analysis scaling benchmark with `cargo bench --bench radiation`.
 
 ---
 
-## Project status
-
-**Version**: 0.1.0 — **Radiation-environment MD engine**; v0.2.0 focuses on integration, validation, and user workflows ([tasks/PRD.md](tasks/PRD.md)).
-
-**Numerics**: SIGFPE hardening merged; CI integration tests pass — see [doc/VALIDATION.md](doc/VALIDATION.md).
-
-### Roadmap
-
-**Shipped (v0.1.0 foundation)**
-
-- [x] Project setup and package renaming (Lumol → Gumol)
-- [x] SIGFPE / division-by-zero hardening
-- [x] Neighbor lists (cell-linked)
-- [x] GPU infrastructure (cudarc / NVRTC) and `--gpu` CLI flag
-- [x] Wolf electrostatics cell-list path + agreement tests
-- [x] Force capping (System API + ForceCap component)
-- [x] PDB trajectory output module (`PDBOutput`)
-- [x] Radiation cascade simulation (PKA, stopping, adaptive timestep, damage analysis)
-- [x] Radiation tracks, space environments, water radiolysis, radical kinetics
-- [x] Performance optimization and benchmarking — see [docs/GUIDE.md](docs/GUIDE.md#performance-benchmarks)
-- [x] Documentation & examples: **generic protein + radiation** workflows (PDB in, metrics out) — [docs/GUIDE.md](docs/GUIDE.md#end-to-end-workflows)
-
----
-
 ## Contributing
 
 Contributions welcome. Start with [docs/GUIDE.md](docs/GUIDE.md#contributor-guide) (crate map, build/test, branch naming). High-value directions:
@@ -326,11 +329,10 @@ Open an issue before large architectural changes.
 - Site: https://samplebias.github.io/gumol-rs  
 - User manual, input reference, API docs
 - [docs/README.md](docs/README.md) — documentation index
-- [docs/HANDOFF.md](docs/HANDOFF.md) — **technical handoff for the next senior developer**
 - [docs/GUIDE.md](docs/GUIDE.md) — workflows, contributor guide, benchmarks
-- [docs/ROADMAP.md](docs/ROADMAP.md) — post-v0.2.0 work
+- [docs/AGENT_CLI.md](docs/AGENT_CLI.md) — command-line and automation contract
 - [tests/cases/README.md](tests/cases/README.md) — runnable study cases and coverage map
-- Product requirements: [tasks/PRD.md](tasks/PRD.md)
+- [dev_archive](dev_archive/README.md) — historical plans, handoffs and requirements
 
 ---
 

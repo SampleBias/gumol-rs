@@ -1,6 +1,6 @@
 # Constraint-virial implementation and validation plan
 
-Status: **not implemented**. The rotating-dimer example in `README.md` gives
+Status: **not implemented**. The rotating-dimer example in the [dispersion record](../../../../../../research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/README.md) gives
 a reproducible failing pressure case and an independent GROMACS comparison.
 Do not use this sketch as a production formula without the timing and
 finite-step checks below.

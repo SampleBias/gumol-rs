@@ -196,10 +196,10 @@ flowchart LR
 
 | Document | Purpose |
 |----------|---------|
-| [doc/VALIDATION.md](../doc/VALIDATION.md) | Regression vs exploratory split |
-| [docs/GUIDE.md](../docs/GUIDE.md) | Workflows, contributor guide, benchmarks |
+| [doc/VALIDATION.md](../../doc/VALIDATION.md) | Regression vs exploratory split |
+| [docs/GUIDE.md](../../docs/GUIDE.md) | Workflows, contributor guide, benchmarks |
 | [docs/ROADMAP.md](../docs/ROADMAP.md) | Post-v0.2.0 electrostatics & radiation work |
-| [Contributing.md](../Contributing.md) | Build & test commands |
+| [Contributing.md](../../Contributing.md) | Build & test commands |
 
 ---
 

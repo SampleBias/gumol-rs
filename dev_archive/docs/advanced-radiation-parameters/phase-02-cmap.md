@@ -2,7 +2,7 @@
 
 **Status:** implemented. `gumol cmap check` and `[[cmap]]` evaluate the correction. Simulation schema 2 is unchanged.
 
-**Depends on:** [phase 1](./phase-01-native-pdb-builder.md) for residue
+**Depends on:** [phase 1](phase-01-native-pdb-builder.md) for residue
 identity and backbone atom names. The force evaluation itself uses dihedral
 derivatives that already exist.
 
@@ -208,7 +208,7 @@ panel. Agents that want a picture write a view PDB whose B-factor is the
 CMAP energy in kJ/mol and open it in the viz UI with B-factor coloring. That
 view file is produced only when `--view FILE` is passed to `cmap check`. The
 structure PDB from phase 1 stays free of that encoding. See
-[viz-contract.md](./viz-contract.md).
+[viz-contract.md](../../../docs/advanced-radiation-parameters/viz-contract.md).
 
 ## Tests
 

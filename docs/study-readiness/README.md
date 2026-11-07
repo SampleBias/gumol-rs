@@ -1,0 +1,79 @@
+# SOD3/CXCR4 study readiness plan
+
+**Status: plan approved; Phase 1 planning complete.** This plan covers
+the work needed to become ready to begin the study's production runs. Approval
+does not authorize production or claim that a scientific gate has passed; the
+final production launch still requires the explicit go decision in Phase 8.
+The [build and independent-validation policy](BUILD_VALIDATION_POLICY.md)
+defers reviewer selection throughout the build and schedules independent
+application validation for after the application is complete. It supersedes
+earlier reviewer-timing requirements in historical planning drafts.
+
+## Where we are
+
+The engine, CLI and small controlled-run and offline-analysis diagnostics exist.
+Synthetic reference checks have been performed, but the current controlled
+Amber capture is limited to 128 atoms and 10,000 steps and has no restart.
+The actual study models, production-scale workflow, scientific validation,
+reviewed endpoint protocol and pilots remain open. No study production results
+or candidate rankings are claimed.
+
+The [study decision record](../STUDY_DECISION_RECORD.md) contains the approved
+working direction; the [gate ledger](../FINAL_PUSH_GATE_LEDGER.md) records
+existing evidence and open issues. The [draft panel](../../examples/study_panel_draft.toml)
+is not runnable production input. Its working scope is eight constructs, two
+temperatures, five seeds and 20 ns per screen: 80 trajectories and 1,600 ns,
+excluding preparation and extensions. These are working choices to review and
+freeze, not proof of adequate sampling. The [Phase 1 working protocol](phase-01-working-protocol-v0.2.md)
+proposes that a 100 ns lead run includes its 20 ns screen; the [v0.3 criteria](phase-01-criteria-proposal-v0.3.md)
+and its [user approval](phase-01-approval-v0.3.md) set a provisional selection
+rule. Scientific review and production validation remain open.
+
+## Phases and progress
+
+Prior work is evidence to review; it does not automatically complete a gate.
+Follow the links for tasks, acceptance criteria and evidence fields.
+
+| Phase | Work | Status | Dependency for acceptance |
+| --- | --- | --- | --- |
+| [1](phase-01-protocol-and-decisions.md) | Define the study protocol, decisions and review criteria | Planning complete; scientific review deferred | None |
+| [2](phase-02-engine-and-reference-validation.md) | Validate engine, force-field import and membrane physics | Not started | Phase 1 criteria for affected tests |
+| [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | Not started | Phase 1; relevant Phase 2 checks |
+| [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Not started | Phase 1; relevant Phase 2 checks |
+| [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Not started | Phase 1; chosen backend from Phase 2 |
+| [6](phase-06-analysis-and-statistics.md) | Freeze and validate analysis, statistics and ranking | Not started | Phase 1; topology mappings from Phases 3–4 |
+| [7](phase-07-pilots-and-capacity.md) | Run reviewed pilots and establish compute and storage capacity | Not started | Phases 1–6 accepted for pilot scope |
+| [8](phase-08-production-readiness.md) | Freeze inputs, review every gate and record the go/no-go | Not started | Phases 1–7 accepted |
+
+After Phase 1 establishes the decisions and test criteria, engine validation,
+model preparation, execution and analysis development can proceed in parallel
+where their inputs are available. Phase acceptance still depends on the
+prerequisites above. Pilot use is limited to its approved purpose and is not
+candidate production or ranking. A material change to a frozen choice can
+reopen dependent work.
+
+## How to track work
+
+- Each unchecked task is open. Check it only when the work is complete and
+  its evidence, revision, date and responsible author are recorded in that phase file or
+  a linked durable record. Do not mark a phase accepted because a task was
+  attempted, skipped or passed only on a toy example.
+- Record blockers and failed results as well as passes. Set numerical
+  tolerances, reference datasets, pilot stop rules and statistical decisions
+  prospectively and document their basis and approval.
+- The phase owner updates the status and evidence links. Reviewer selection is
+  deferred throughout the build, and independent application validation will
+  occur after the application is complete. Record those results separately;
+  do not treat development completion as proof of scientific validity.
+- If Gumol cannot satisfy a required gate, document the limitation and a
+  candidate route, with independent validation and explicit scientific and
+  user approval before substituting another backend or changing study scope.
+  Do not mark the original capability as validated by an alternative.
+- Record files and hashes in the agreed durable store, not only `/tmp` or
+  locally ignored inputs. Hashes check file consistency; they do not by
+  themselves authenticate the producer or prove scientific validity.
+
+**Ready to begin production** means every applicable task and acceptance gate
+in Phases 1–8 has evidence and the required decisions, the production inputs and
+protocol are frozen, and the final go/no-go has been recorded. A plan approval
+alone does not satisfy those conditions.

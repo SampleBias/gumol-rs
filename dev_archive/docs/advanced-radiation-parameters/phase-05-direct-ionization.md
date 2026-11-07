@@ -2,7 +2,7 @@
 
 **Status:** implemented. `gumol ionize` assigns direct hits with λ = E / W, writes the view PDB and the ionization report, and leaves indirect yields on the existing G-value model. Bond scission is not part of this phase.
 
-**Depends on:** [phase 1](./phase-01-native-pdb-builder.md) for residue
+**Depends on:** [phase 1](phase-01-native-pdb-builder.md) for residue
 identity, and the existing track generator in
 `gumol-sim/src/radiation/track.rs`. Phase 4 supplies an optional fluence
 scale. CMAP and GPU Coulomb are for a later MD relaxation of the damaged
@@ -239,7 +239,7 @@ Cartoon mode shows the backbone because phase 1 wrote real Cα residues.
 B-factor coloring of the 0–3 codes is a UI step until the viz CLI grows
 `--color`. The track polyline and per-residue highlight are follow-ups in
 the viz repository, fed by `.track.json` and `.ionization.json`. See
-[viz-contract.md](./viz-contract.md).
+[viz-contract.md](../../../docs/advanced-radiation-parameters/viz-contract.md).
 
 ## Acceptance
 

@@ -15,7 +15,7 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
 - 3D Highland Gaussian angular straggling, Box-Muller energy straggling, bounded exponential photon attenuation, reconciled SOD3 kinetics ($k_{\text{cat}}/K_m = 2 \times 10^9\text{ M}^{-1}\text{s}^{-1}$), and radiolysis yield reporting in `[radiation]`
 - Compact $O(m \cdot N)$ scratch buffer in `EnergyCache::move_molecule_cost`
 - Cascade + force capping + GPU profile from TOML/CLI
-- Criterion baselines documented in [GUIDE.md](./GUIDE.md#performance-benchmarks)
+- Criterion baselines documented in [GUIDE.md](../../docs/GUIDE.md#performance-benchmarks)
 
 ---
 
@@ -27,8 +27,8 @@ Post-v0.2.0 work for electrostatics, GPU parity, radiation physics, and tech deb
   charged energy deposition; reciprocal-cell transpose and CSVR noise fixes.
 - Validation: trajectory-wide energy convergence, PME grid convergence and
   energy derivatives, multi-seed thermostat distribution checks in CI, and
-  serial CPU/runtime/memory/output benchmarks. See [validation](../doc/VALIDATION.md)
-  and [measurements](BENCHMARKS.md).
+  serial CPU/runtime/memory/output benchmarks. See [validation](../../doc/VALIDATION.md)
+  and [measurements](../../docs/BENCHMARKS.md).
 - CPU performance: sparse finite-cutoff MC energy storage/local trial queries;
   cell searches for tilted and thin boxes; reusable PME mesh/FFT/stencil/influence
   storage with shared reciprocal energy/force/virial evaluation.
@@ -40,7 +40,7 @@ ensembles, or supply calibrated radiation transport tables.
 
 Native PDB building, CMAP, GPU Coulomb, reference-checked dosimetry, and direct
 protein ionization are specified as their own module plan in
-[advanced-radiation-parameters](./advanced-radiation-parameters/README.md).
+[advanced-radiation-parameters](../../docs/advanced-radiation-parameters/README.md).
 That plan is the source of truth for those five items. The open-work tables
 below stay the post-v0.2.0 list and do not schedule this module.
 
