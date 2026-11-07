@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "purpose": "synthetic orthorhombic reconstruction and observable comparison",
+  "status": "passed",
+  "fixture_sha256": "33fb00f416a7f305e5ba2b04a59c424f63d0501ca1831042bf57066b934dd483",
+  "rust_example_sha256": "cc238618828e140ba57960ebb142c8157cde645be91df4d1a4319e0c51f54c98",
+  "reconstruction_source_sha256": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+  "analysis_module_sha256": "9ecefd224d4b2019f04ed9d17d1dbceeee31f4b66c03a4ab3404ebfcaabee471",
+  "alignment_source_sha256": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+  "geometry_source_sha256": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+  "cell_source_sha256": "bda8181f6c1749fe7d54f7f635a86e9515a95b9ed53c56d4dfda36ab5cd25ae8",
+  "trajectory_source_sha256": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+  "reference_script_sha256": "3e3734125df7e22fe1cd5506208c4c586e401d6a2182fe4b389b54240c518692",
+  "numpy_version": "2.5.4",
+  "python_version": "3.14.8",
+  "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Arch Linux rust 1:1.99.1-1)",
+  "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27) (Arch Linux rust 1:1.99.1-1)",
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--example",
+    "whole_molecule_reference",
+    "--",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fixtures/whole_molecule_reference.json"
+  ],
+  "limits": {
+    "coordinates_angstrom": 1e-09,
+    "bond_vectors_angstrom": 1e-09,
+    "rmsd_angstrom": 1e-08,
+    "rg_angstrom": 1e-08,
+    "rmsf_angstrom": 1e-08,
+    "trr_coordinates_angstrom": 0.0001
+  },
+  "maximum_absolute_differences": {
+    "coordinates_angstrom": 0.0,
+    "bond_vectors_angstrom": 0.0,
+    "rmsd_angstrom": 2.0816681711721685e-16,
+    "rg_angstrom": 0.0,
+    "rmsf_angstrom": 1.942890293094024e-16,
+    "trr_coordinates_angstrom": 1.9073486257070726e-07
+  },
+  "limitations": "Two synthetic frames; no force-field, study-system, triclinic or independent MD-engine validation."
+}

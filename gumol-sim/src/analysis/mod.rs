@@ -16,15 +16,22 @@
 //! from that first frame. Scalar block means are arithmetic means of the
 //! samples whose times fall in the block, and a short final block is kept.
 
+mod assembly;
 mod element;
 mod geometry;
 mod hbond;
 mod kabsch;
+mod reconstruct;
 mod sasa;
 mod selection;
 
+#[cfg(test)]
+mod lattice_diagnostic;
+
+pub use self::assembly::{AnchoredAssembly, AssemblyLink};
 pub use self::geometry::BlockMean;
 pub use self::hbond::{MAX_DISTANCE as HBOND_MAX_DISTANCE, MIN_ANGLE_DEGREES as HBOND_MIN_ANGLE};
+pub use self::reconstruct::WholeMolecule;
 pub use self::sasa::PROBE_RADIUS;
 pub use self::selection::SelectionQuery;
 

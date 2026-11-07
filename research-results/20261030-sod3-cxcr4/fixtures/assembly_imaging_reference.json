@@ -1,0 +1,17 @@
+{
+  "description": "Synthetic two-atom bonded components and explicitly bounded intercomponent links; angstroms",
+  "cell": [20.0, 20.0, 20.0],
+  "bond_offset": [0.4, 0.2, 0.0],
+  "max_bond": 1.0,
+  "cases": [
+    {"id":"pair_and_spectator", "expected":"accept", "anchors":[[19.6,1,2],[0.3,1,2],[10,7,3]], "root":1, "members":[0,2], "links":[[0,2,2.0]]},
+    {"id":"three_axes_cycle", "expected":"accept", "anchors":[[19.5,19.6,19.5],[0.2,0.3,0.4],[0.7,19.9,0.8]], "root":0, "members":[0,2,4], "links":[[0,2,2.0],[2,4,2.0],[0,4,2.0]]},
+    {"id":"four_component_cycle", "expected":"accept", "anchors":[[19.2,1,2],[0.1,1,2],[1.2,1,2],[18.5,1,2],[10,7,3]], "root":2, "members":[6,0,4,2], "links":[[0,2,4.0],[2,4,4.0],[0,6,4.0],[4,6,4.0]]},
+    {"id":"four_translated", "expected":"accept", "anchors":[[0.2,1,2],[1.1,1,2],[2.2,1,2],[19.5,1,2],[10,7,3]], "root":0, "members":[0,2,4,6], "links":[[0,2,4.0],[2,4,4.0],[0,6,4.0],[4,6,4.0]]},
+    {"id":"winding_cycle", "expected":"reject", "anchors":[[0,1,2],[8,1,2],[16,1,2]], "root":0, "members":[0,2,4], "links":[[0,2,9.0],[2,4,9.0],[0,4,9.0]]},
+    {"id":"half_cell_tie", "expected":"reject", "anchors":[[0,1,2],[10,1,2]], "root":0, "members":[0,2], "links":[[0,2,9.0]]},
+    {"id":"bound_equality", "expected":"reject", "anchors":[[0,1,2],[9,1,2]], "root":0, "members":[0,2], "links":[[0,2,9.0]]},
+    {"id":"conflicting_links", "expected":"reject", "anchors":[[0,1,2],[9.9,1,2]], "root":0, "members":[0,2], "links":[[0,2,9.99],[0,3,9.99]]},
+    {"id":"disconnected_graph", "expected":"reject", "anchors":[[1,1,2],[2,1,2],[3,1,2]], "root":0, "members":[0,2,4], "links":[[0,2,3.0]]}
+  ]
+}

@@ -1,0 +1,1327 @@
+{
+  "schema_version": 1,
+  "status": "matched",
+  "purpose": "Follow-up diagnostic of fitted RMSF cancellation; not a study validation",
+  "upstream_source": {
+    "url": "https://zenodo.org/records/14732103",
+    "archive_sha256": "fecf06b186cddb942cfb42ee8da5f3eb2b9993e6acc0a2f18d14ac0b014424f3",
+    "archive_published_md5": "a7918759f46605ff10d726ab7f3f9b0b",
+    "source_member": "gromacs-2024.5/src/gromacs/gmxana/gmx_rmsf.cpp",
+    "source_sha256": "feb72d50ab737575fa6fb7250f19ba417664a0ddd9717c8c882134547d955974"
+  },
+  "source_and_build_caveat": "The official release archive is not proof of the exact conda build source or compiler flags.",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "input_sha256": {
+    "gates/20261107/assembly-imaging/RMSF_SOURCE_PROTOCOL.md": "34c383be39e92d05f3ddda9c4525f4787659f8ed63b4dbf0f80e0dfd1d08306e",
+    "rmsf_fit_trace.cpp": "3d905fad2260d1b4ef35a297cc50333aea9ab48f9910d6c6d44ca37e071549f7",
+    "reproduce_gromacs_rmsf_moments.py": "046c4f1097878e4de491bce27ed8179c403d457f729066b85920384118cafdbc",
+    "diagnose_gromacs_rmsf_precision.py": "a661197e4a9c4a5435863c3bdde4d2ea3ee5ddeeed308168df7ed7b3d82b5b3f",
+    "validate_assembly_gromacs.py": "a3fdd21cf4abc5283d47a9d14593b9d651c0b1ac20da9564097c892c1cefe199",
+    "validate_whole_molecule_gromacs.py": "c60c03c1443d9f16e445ff9d9b439c5150447f247381448c25d277e239badbd8",
+    "fixtures/assembly_gromacs_reference.json": "29c55d7854e953b4f069a8617a381a9097745904e0adc6a93c018fd790cfdae7",
+    "gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97"
+  },
+  "artifacts_sha256": {
+    "fit-trace.so": "ec407b8c1858157b6a90815afba2b3d345940f89b417bd8421274e3936137cb6",
+    "fixture.tpr": "c835e31cc072403f5654fbe6195f91f14731d85ab48f55d82f104cfbda75afb8",
+    "wrapped.gro": "5bb99fd0be9da7a643a91ad5e41b1d2ae36cf6dda2a66488a7551fb5ba2e3bd3",
+    "reference.gro": "3c7b4dc9465559f3422cdcb7089ebd974952cd6d1a472ff673712a156e4e80fd",
+    "fixture.top": "6197cea042f6f2ef0013d9a98193d0e8d09a2a25a2308bd2089a1ad2c739d885",
+    "fixture.mdp": "1d03ea42da731a3b5fc2b6c2d8ed748042508b055357efcc92f492251d79ff95",
+    "whole.gro": "0a83b9c6bff16b13cf8622b221b8842d6596e8025061b2985c6772214d73b24d",
+    "cluster.gro": "2565b6ecba6980a981e5c6eef958021de2180bb7270746b73d0254b582a6349f"
+  },
+  "command_log_sha256": {
+    "command-001.log": "90255ccb6d2d9a0276979ff73a91ba7d84fca44a40cdeba943ef16cfe2ba1ab4",
+    "command-002.log": "c5de303ce92aa2b708cbba044d44f2b45419ba7213e66faa7a27a3fdbfb463a1",
+    "command-003.log": "8f43d7c541073204e22a748aa8fb433064d4b11ba154d1181906640e8e43f161",
+    "command-004.log": "ab0f42470dc7450bb0666b123d9daf35501e90bbb844debff8677f7b5298dfb3",
+    "command-005.log": "dfc309abc069862a403b8e88cd93ca5ff42ccd642e276c17907e57976ce28f4d",
+    "command-006.log": "5ea8a2c9a97ce8d83b60216580441f8cd43b0e7e0bc4d263af976a5764965faa",
+    "command-007.log": "895656a2d19a5f6b85844e68be13ca91d388b41bb50e569984a5c7e09e9dc56b",
+    "command-008.log": "16112c7f5bc1322100f844fc8aab01ad6878c0f43f78e6e7fd8757fe67af9d9b",
+    "command-009.log": "d611f6195eb0291eddf76b7d1c5ee6a90514ebce9ed0ab4479ed67a61e8f6803",
+    "command-010.log": "60eb65facce13265ba04ba3757d2c0a5c6dd19fccd420fafd9bd1473eb1649a4",
+    "command-011.log": "5bf1e86d418ed192970d7524218ccf4df14545cea3a36ca8cd51436ce67705a3",
+    "command-012.log": "4390fbaab8742f4e499259425d780ecc8901032bed67a702c4b504dc26bc378e",
+    "command-013.log": "bf06d5136b2a9e0098b17822e4a368cd1d7c1515cb40d00356307c17abfc8b2c",
+    "command-014.log": "4c94b100722204358d6a488b2cc4d6e47e6ece39fd1e52f3f0aee3646f54036b",
+    "command-015.log": "967052cf7ca66fbae4dd866442a031d57e0d4884aef870b3664acfe9e90a63ba",
+    "command-016.log": "19aa5e380924ce55da9e3d46e8e530b93231c82a5ef43659075a070347f2e243",
+    "command-017.log": "daa8180afb69ba416cae2763d547d39c5828777e0e2e2460c2c7c2da3707560c"
+  },
+  "compiler": "g++ (GCC) 16.2.1 20260810",
+  "compile_command": [
+    "g++",
+    "-shared",
+    "-fPIC",
+    "-O2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rmsf_fit_trace.cpp",
+    "-o",
+    "/tmp/gumol-rmsf-moments-final4/fit-trace.so",
+    "-ldl"
+  ],
+  "commands": [
+    [
+      "gmx_d",
+      "grompp",
+      "-f",
+      "fixture.mdp",
+      "-c",
+      "reference.gro",
+      "-p",
+      "fixture.top",
+      "-o",
+      "fixture.tpr",
+      "-po",
+      "mdout.mdp"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "wrapped.gro",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "whole.gro",
+      "-pbc",
+      "whole"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "whole.gro",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "cluster.gro",
+      "-pbc",
+      "cluster"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n1.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n1-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n1.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n1-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n2.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n2.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n3.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n3-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n3.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n3-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n5.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n5.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n10.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n10-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n10.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n10-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n20.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n20.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n100.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n100-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "n100.gro",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "n100-traced.xvg"
+    ]
+  ],
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "environment": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-rmsf-moments-final4",
+  "dynamic_library_resolved": "/tmp/gumol-07-gromacs-reference/lib.AVX2_256/libgromacs_d.so.9.0.0",
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/reproduce_gromacs_rmsf_moments.py",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D",
+    "--source-archive",
+    "PATH_TO_GROMACS_2024_5_TAR_GZ"
+  ],
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "runs": [
+    {
+      "frames": 1,
+      "trajectory_sha256": "9adbe5e6b2c701910ec1238c20f691fcfe115470ee8fadddf60c25423dd2050e",
+      "output_sha256": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+      "trace_sha256": "eaecc6f4708f41a7e464a85919a0acdae7b958a787d107d5f06c425792fd7e2e",
+      "sqrt_trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_output_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "observed_nonfinite_atoms_zero_based": [],
+      "predicted_nonfinite_atoms_zero_based": [],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516835,
+            -0.03453225168685786,
+            -0.04993121672886899
+          ],
+          "sum_squares_nm2": [
+            0.2521588416338546,
+            0.0011924764065644976,
+            0.0024931264040252868
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585754,
+            -0.03621216860187653,
+            -0.014232625881854049
+          ],
+          "sum_squares_nm2": [
+            0.3162305556501009,
+            0.0013113211548507326,
+            0.00020256763949282175
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        },
+        {
+          "mean_nm": [
+            0.6960559520184545,
+            0.026990187375854426,
+            0.017946751503909328
+          ],
+          "sum_squares_nm2": [
+            0.48449388834031704,
+            0.0007284702145837317,
+            0.0003220858895430717
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        },
+        {
+          "mean_nm": [
+            0.6357273508040273,
+            0.030762968715687025,
+            0.04526388891748944
+          ],
+          "sum_squares_nm2": [
+            0.4041492645603068,
+            0.0009463602442023386,
+            0.0020488196399348233
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        },
+        {
+          "mean_nm": [
+            -0.1032261186004446,
+            -0.0010398936455124337,
+            -0.022826844671806422
+          ],
+          "sum_squares_nm2": [
+            0.010655631561313056,
+            1.081378793977139e-06,
+            0.0005210648376707773
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177935,
+            0.014031157842705276,
+            0.023780046861130666
+          ],
+          "sum_squares_nm2": [
+            0.02691541375865336,
+            0.0001968733904069098,
+            0.0005654906287175704
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment_trace_nm2": 0.0,
+          "centered_variance_nm2": 0.0
+        }
+      ]
+    },
+    {
+      "frames": 2,
+      "trajectory_sha256": "2fae35747c992751514845e086fe436ed5c41b09b7c033078f40abb52d6ee6b5",
+      "output_sha256": "b18923ace29b0f7b2e2fc8a4c05b1830560c5f04e4fff6cf616b48024de54b24",
+      "trace_sha256": "5813c5a012da76eb023883562e9de2bfcd3d6eb919d91771543417523c57be15",
+      "sqrt_trace_sha256": "4b6c95c8bcddc75509c74263c8fa5766e59370afd85d3439dc0a7a4c7096a750",
+      "raw_output_rows": [
+        "    1     -nan",
+        "    2     -nan",
+        "    3     -nan",
+        "    4     -nan",
+        "    5     -nan",
+        "    6   0.0000"
+      ],
+      "observed_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "predicted_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [
+        -2.168404344971009e-19,
+        -1.8973538018496328e-19,
+        -5.421010862427522e-20,
+        -1.0842021724855044e-19,
+        -1.0863197548536402e-19
+      ],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516835,
+            -0.03453225168685786,
+            -0.049931216728869
+          ],
+          "sum_squares_nm2": [
+            0.5043176832677092,
+            0.0023849528131289948,
+            0.004986252808050575
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            -2.168404344971009e-19,
+            0.0
+          ],
+          "moment_trace_nm2": -2.168404344971009e-19,
+          "centered_variance_nm2": 6.018531076210112e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585754,
+            -0.03621216860187654,
+            -0.014232625881854047
+          ],
+          "sum_squares_nm2": [
+            0.6324611113002018,
+            0.0026226423097014655,
+            0.00040513527898564344
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            -2.168404344971009e-19,
+            2.710505431213761e-20
+          ],
+          "moment_trace_nm2": -1.8973538018496328e-19,
+          "centered_variance_nm2": 1.2789378536946488e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854444,
+            0.017946751503909314
+          ],
+          "sum_squares_nm2": [
+            0.9689877766806344,
+            0.0014569404291674651,
+            0.0006441717790861423
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            -5.421010862427522e-20
+          ],
+          "moment_trace_nm2": -5.421010862427522e-20,
+          "centered_variance_nm2": 1.2870628706475325e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040274,
+            0.030762968715687032,
+            0.04526388891748944
+          ],
+          "sum_squares_nm2": [
+            0.808298529120614,
+            0.0018927204884046779,
+            0.004097639279869647
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            -1.0842021724855044e-19,
+            0.0
+          ],
+          "moment_trace_nm2": -1.0842021724855044e-19,
+          "centered_variance_nm2": 1.2353035033921255e-32
+        },
+        {
+          "mean_nm": [
+            -0.10322611860044449,
+            -0.0010398936455124242,
+            -0.02282684467180643
+          ],
+          "sum_squares_nm2": [
+            0.021311263122626066,
+            2.1627575879542384e-06,
+            0.001042129675341555
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            -2.117582368135751e-22,
+            -1.0842021724855044e-19
+          ],
+          "moment_trace_nm2": -1.0863197548536402e-19,
+          "centered_variance_nm2": 1.2444065316448933e-32
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177924,
+            0.014031157842705285,
+            0.02378004686113066
+          ],
+          "sum_squares_nm2": [
+            0.053830827517306654,
+            0.00039374678081382006,
+            0.0011309812574351403
+          ],
+          "moment_diagonal_nm2": [
+            0.0,
+            0.0,
+            1.0842021724855044e-19
+          ],
+          "moment_trace_nm2": 1.0842021724855044e-19,
+          "centered_variance_nm2": 1.242826667237388e-32
+        }
+      ]
+    },
+    {
+      "frames": 3,
+      "trajectory_sha256": "00ad4f17dd2da7d8bf763456bfe8ad2bb6c50428326040e3bde6c0db7c99a866",
+      "output_sha256": "ad5aa5bc5bed39a27e1c584bbfbc10998fa6fa8d59792bf1cfc1407b0b51aca9",
+      "trace_sha256": "08e4c32ddad3ccb54a040b6e3f546570bc8c8a167a2e01b5d34ed0cda9deb9aa",
+      "sqrt_trace_sha256": "a7cdc80f725ffc0e1387376f6fb642be81af64b00934d976b1f462fdbf1ab1d9",
+      "raw_output_rows": [
+        "    1     -nan",
+        "    2   0.0000",
+        "    3     -nan",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "observed_nonfinite_atoms_zero_based": [
+        0,
+        2
+      ],
+      "predicted_nonfinite_atoms_zero_based": [
+        0,
+        2
+      ],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [
+        -1.4419060081729794e-17,
+        -8.241007220768614e-17
+      ],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516835,
+            -0.03453225168685786,
+            -0.049931216728869
+          ],
+          "sum_squares_nm2": [
+            0.7564765249015638,
+            0.0035774292196934926,
+            0.0074793792120758625
+          ],
+          "moment_diagonal_nm2": [
+            -1.3997627592235695e-17,
+            -1.3847588297687568e-19,
+            -2.8295660651722366e-19
+          ],
+          "moment_trace_nm2": -1.4419060081729794e-17,
+          "centered_variance_nm2": 5.349805401075656e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585754,
+            -0.03621216860187654,
+            -0.014232625881854047
+          ],
+          "sum_squares_nm2": [
+            0.9486916669503027,
+            0.003933963464552198,
+            0.0006077029184784652
+          ],
+          "moment_diagonal_nm2": [
+            9.493948784484967e-19,
+            -2.896333814367676e-19,
+            1.586029144169267e-20
+          ],
+          "moment_trace_nm2": 6.756217884534217e-19,
+          "centered_variance_nm2": 1.136833647728577e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854437,
+            0.017946751503909317
+          ],
+          "sum_squares_nm2": [
+            1.4534816650209514,
+            0.002185410643751197,
+            0.000966257668629214
+          ],
+          "moment_diagonal_nm2": [
+            -8.240596473753732e-17,
+            3.184192458314256e-20,
+            -3.594939473197138e-20
+          ],
+          "moment_trace_nm2": -8.241007220768614e-17,
+          "centered_variance_nm2": 1.1440558850200289e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040273,
+            0.03076296871568703,
+            0.045263888917489434
+          ],
+          "sum_squares_nm2": [
+            1.2124477936809208,
+            0.0028390807326070166,
+            0.00614645891980447
+          ],
+          "moment_diagonal_nm2": [
+            1.0709122859459277e-16,
+            -1.639347421898264e-20,
+            3.199485321162086e-19
+          ],
+          "moment_trace_nm2": 1.0739478365249e-16,
+          "centered_variance_nm2": 1.0980475585707783e-32
+        },
+        {
+          "mean_nm": [
+            -0.10322611860044452,
+            -0.0010398936455124274,
+            -0.02282684467180643
+          ],
+          "sum_squares_nm2": [
+            0.03196689468393912,
+            3.2441363819313777e-06,
+            0.0015631945130123322
+          ],
+          "moment_diagonal_nm2": [
+            2.2996994182300663e-18,
+            -3.423728975221729e-22,
+            -2.0962527108615074e-19
+          ],
+          "moment_trace_nm2": 2.0897317742463934e-18,
+          "centered_variance_nm2": 1.1061391392399052e-32
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177927,
+            0.014031157842705283,
+            0.02378004686113066
+          ],
+          "sum_squares_nm2": [
+            0.08074624127596002,
+            0.0005906201712207298,
+            0.0016964718861527108
+          ],
+          "moment_diagonal_nm2": [
+            3.1318236656630025e-18,
+            -5.610375906851779e-20,
+            1.8544939868650077e-19
+          ],
+          "moment_trace_nm2": 3.2611693052809853e-18,
+          "centered_variance_nm2": 1.1047348153221228e-32
+        }
+      ]
+    },
+    {
+      "frames": 5,
+      "trajectory_sha256": "065d5858bcb6be4573f4e745c3348f0554fd13fb933cf8164dea5b4667e84974",
+      "output_sha256": "b30f8d7fb4ea91fd93678eb8ac2aa3a1c68904f9c8cd9702779babad45e1e9f1",
+      "trace_sha256": "7ac21fb0a25151dc7041d6c7267b3347b7c217156acc99dfca80e53a3f62155f",
+      "sqrt_trace_sha256": "5b3a7b910e1d69472eddc364c4c241a91b14911a87b2632704f0b3dd235aec72",
+      "raw_output_rows": [
+        "    1     -nan",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4     -nan",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "observed_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        3
+      ],
+      "predicted_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        3
+      ],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [
+        -1.196750646112774e-16,
+        -1.0465422413705491e-16,
+        -7.526579668157776e-19
+      ],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516836,
+            -0.03453225168685786,
+            -0.04993121672886901
+          ],
+          "sum_squares_nm2": [
+            1.260794208169273,
+            0.005962382032822487,
+            0.012465632020126438
+          ],
+          "moment_diagonal_nm2": [
+            -1.192291353627831e-16,
+            -6.390852255375182e-20,
+            -3.820207259405524e-19
+          ],
+          "moment_trace_nm2": -1.196750646112774e-16,
+          "centered_variance_nm2": 5.777789833161707e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585755,
+            -0.03621216860187654,
+            -0.014232625881854047
+          ],
+          "sum_squares_nm2": [
+            1.5811527782505044,
+            0.006556605774253664,
+            0.0010128381974641087
+          ],
+          "moment_diagonal_nm2": [
+            -1.0457021051012978e-16,
+            -1.440474875574342e-19,
+            6.003386063229264e-20
+          ],
+          "moment_trace_nm2": -1.0465422413705491e-16,
+          "centered_variance_nm2": 1.227780339546863e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854444,
+            0.017946751503909317
+          ],
+          "sum_squares_nm2": [
+            2.422469441701586,
+            0.003642351072918662,
+            0.0016104294477153564
+          ],
+          "moment_diagonal_nm2": [
+            1.5792583260027925e-17,
+            -1.547181707981664e-19,
+            -7.969883699981577e-20
+          ],
+          "moment_trace_nm2": 1.5558166252229944e-17,
+          "centered_variance_nm2": 1.2355803558216312e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040274,
+            0.030762968715687036,
+            0.04526388891748945
+          ],
+          "sum_squares_nm2": [
+            2.0207463228015348,
+            0.004731801221011694,
+            0.010244098199674118
+          ],
+          "moment_diagonal_nm2": [
+            2.303304525056978e-19,
+            -4.0283136580874574e-19,
+            -5.801570535127296e-19
+          ],
+          "moment_trace_nm2": -7.526579668157776e-19,
+          "centered_variance_nm2": 1.1858913632564407e-32
+        },
+        {
+          "mean_nm": [
+            -0.1032261186004445,
+            -0.0010398936455124261,
+            -0.02282684467180643
+          ],
+          "sum_squares_nm2": [
+            0.05327815780656519,
+            5.406893969885616e-06,
+            0.002605324188353887
+          ],
+          "moment_diagonal_nm2": [
+            3.714008631822865e-18,
+            -2.3643294976826584e-22,
+            -1.2286339514273728e-19
+          ],
+          "moment_trace_nm2": 3.590908803730359e-18,
+          "centered_variance_nm2": 1.1946302703790979e-32
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177927,
+            0.014031157842705283,
+            0.023780046861130662
+          ],
+          "sum_squares_nm2": [
+            0.13457706879326667,
+            0.0009843669520345497,
+            0.002827453143587851
+          ],
+          "moment_diagonal_nm2": [
+            1.4941056036084829e-18,
+            -2.7018407488704214e-20,
+            -5.534513798824025e-20
+          ],
+          "moment_trace_nm2": 1.4117420581315384e-18,
+          "centered_variance_nm2": 1.1931136005478928e-32
+        }
+      ]
+    },
+    {
+      "frames": 10,
+      "trajectory_sha256": "dd2983011eee479a45daf22df0a4ed7c8393c604a2be3f74fde0d1fd000fb91a",
+      "output_sha256": "df77175fdc056bd820f48a7b971a0e76b2f6fe5bc289894a4c4dac249b6274d8",
+      "trace_sha256": "828ed9774c63e8d4140af3bac70f691b6136a0101b5fb1dc73af9a2a0a8c8d67",
+      "sqrt_trace_sha256": "5f906bea9c07af1c3a5f77b610548d16ac6cda4de891047976b86415d50420d5",
+      "raw_output_rows": [
+        "    1     -nan",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4     -nan",
+        "    5     -nan",
+        "    6     -nan"
+      ],
+      "observed_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "predicted_nonfinite_atoms_zero_based": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [
+        -1.2071589869686348e-16,
+        -6.032661831498506e-17,
+        -2.2610173764123542e-17,
+        -1.386196146776882e-19,
+        -2.8166464145619294e-18
+      ],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516836,
+            -0.03453225168685786,
+            -0.049931216728869014
+          ],
+          "sum_squares_nm2": [
+            2.521588416338546,
+            0.011924764065644973,
+            0.024931264040252876
+          ],
+          "moment_diagonal_nm2": [
+            -1.192291353627831e-16,
+            -2.3738087015143254e-19,
+            -1.2493824639289558e-18
+          ],
+          "moment_trace_nm2": -1.2071589869686348e-16,
+          "centered_variance_nm2": 6.018531076210112e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585755,
+            -0.03621216860187654,
+            -0.01423262588185405
+          ],
+          "sum_squares_nm2": [
+            3.162305556501009,
+            0.013113211548507328,
+            0.0020256763949282174
+          ],
+          "moment_diagonal_nm2": [
+            -6.016128952512351e-17,
+            -1.440474875574342e-19,
+            -2.128130230412019e-20
+          ],
+          "moment_trace_nm2": -6.032661831498506e-17,
+          "centered_variance_nm2": 1.2789378536946488e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854447,
+            0.017946751503909314
+          ],
+          "sum_squares_nm2": [
+            4.844938883403172,
+            0.007284702145837327,
+            0.0032208588954307114
+          ],
+          "moment_diagonal_nm2": [
+            1.5792583260027925e-17,
+            -2.4613910099905838e-20,
+            -4.717277182525064e-20
+          ],
+          "moment_trace_nm2": 1.572079657810277e-17,
+          "centered_variance_nm2": 1.2870628706475325e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040275,
+            0.030762968715687036,
+            0.04526388891748945
+          ],
+          "sum_squares_nm2": [
+            4.04149264560307,
+            0.009463602442023388,
+            0.02048819639934824
+          ],
+          "moment_diagonal_nm2": [
+            -2.1974130039997428e-17,
+            -4.0283136580874574e-19,
+            -2.332123583173682e-19
+          ],
+          "moment_trace_nm2": -2.2610173764123542e-17,
+          "centered_variance_nm2": 1.2353035033921255e-32
+        },
+        {
+          "mean_nm": [
+            -0.10322611860044449,
+            -0.0010398936455124242,
+            -0.02282684467180643
+          ],
+          "sum_squares_nm2": [
+            0.10655631561313032,
+            1.0813787939771192e-05,
+            0.005210648376707775
+          ],
+          "moment_diagonal_nm2": [
+            -1.0238301532611114e-19,
+            -1.09378007680121e-22,
+            -3.6127221343896925e-20
+          ],
+          "moment_trace_nm2": -1.386196146776882e-19,
+          "centered_variance_nm2": 1.2444065316448933e-32
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177924,
+            0.014031157842705283,
+            0.023780046861130666
+          ],
+          "sum_squares_nm2": [
+            0.2691541375865332,
+            0.0019687339040691,
+            0.005654906287175702
+          ],
+          "moment_diagonal_nm2": [
+            -2.6692307387358548e-18,
+            1.6349679410715966e-20,
+            -1.637653552367907e-19
+          ],
+          "moment_trace_nm2": -2.8166464145619294e-18,
+          "centered_variance_nm2": 1.242826667237388e-32
+        }
+      ]
+    },
+    {
+      "frames": 20,
+      "trajectory_sha256": "4bb5c1b3581ba245cc75f7a72647f35ccea8b609f7786648ebc082de91b625f0",
+      "output_sha256": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+      "trace_sha256": "bf05faced3e0b25d6ab84651f7d82903ca8e7e47668bb285371edbea2eb22406",
+      "sqrt_trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "raw_output_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "observed_nonfinite_atoms_zero_based": [],
+      "predicted_nonfinite_atoms_zero_based": [],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.5021542010516835,
+            -0.034532251686857855,
+            -0.04993121672886902
+          ],
+          "sum_squares_nm2": [
+            5.0431768326770925,
+            0.023849528131289953,
+            0.04986252808050575
+          ],
+          "moment_diagonal_nm2": [
+            3.620208808473883e-17,
+            5.432446940381307e-19,
+            -2.1167442019173594e-18
+          ],
+          "moment_trace_nm2": 3.46285885768596e-17,
+          "centered_variance_nm2": 6.018531076210112e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585754,
+            -0.03621216860187653,
+            -0.014232625881854054
+          ],
+          "sum_squares_nm2": [
+            6.324611113002019,
+            0.026226423097014662,
+            0.004051352789856436
+          ],
+          "moment_diagonal_nm2": [
+            9.526993392239841e-17,
+            6.36578076632129e-19,
+            -8.633343265325045e-20
+          ],
+          "moment_trace_nm2": 9.582017856637728e-17,
+          "centered_variance_nm2": 1.2789378536946488e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854444,
+            0.017946751503909314
+          ],
+          "sum_squares_nm2": [
+            9.689877766806346,
+            0.014569404291674647,
+            0.006441717790861424
+          ],
+          "moment_diagonal_nm2": [
+            1.0461042523004045e-16,
+            -1.547181707981664e-19,
+            -3.80468492583046e-21
+          ],
+          "moment_trace_nm2": 1.0445190237431645e-16,
+          "centered_variance_nm2": 1.2870628706475325e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040273,
+            0.030762968715687036,
+            0.04526388891748945
+          ],
+          "sum_squares_nm2": [
+            8.082985291206139,
+            0.01892720488404678,
+            0.040976392798696464
+          ],
+          "moment_diagonal_nm2": [
+            1.6676378414627918e-16,
+            -2.2935901821106503e-19,
+            -9.27101748708091e-19
+          ],
+          "moment_trace_nm2": 1.6560732337936005e-16,
+          "centered_variance_nm2": 1.2353035033921255e-32
+        },
+        {
+          "mean_nm": [
+            -0.10322611860044449,
+            -0.0010398936455124244,
+            -0.02282684467180643
+          ],
+          "sum_squares_nm2": [
+            0.21311263122626067,
+            2.162757587954239e-05,
+            0.01042129675341555
+          ],
+          "moment_diagonal_nm2": [
+            1.2853957654553346e-18,
+            -1.9408130240555102e-22,
+            -3.6127221343896925e-20
+          ],
+          "moment_trace_nm2": 1.2490744628090321e-18,
+          "centered_variance_nm2": 1.2444065316448933e-32
+        },
+        {
+          "mean_nm": [
+            -0.16405917761177924,
+            0.014031157842705283,
+            0.023780046861130666
+          ],
+          "sum_squares_nm2": [
+            0.5383082751730666,
+            0.003937467808138199,
+            0.011309812574351404
+          ],
+          "moment_diagonal_nm2": [
+            2.8818843843899282e-18,
+            -2.7018407488704214e-20,
+            -1.637653552367907e-19
+          ],
+          "moment_trace_nm2": 2.6911006216644335e-18,
+          "centered_variance_nm2": 1.242826667237388e-32
+        }
+      ]
+    },
+    {
+      "frames": 100,
+      "trajectory_sha256": "48429badbf8b430a5590c9f92d97309b79793fe1f03012eb803592b08b70347e",
+      "output_sha256": "670dd1fd167a4438603fc2697870f0cfc372979b558b41a8e8b70f60306746f9",
+      "trace_sha256": "58197b4ca76f995e324b1174613439d7caadaed2eced0ca059eb3e7df49216de",
+      "sqrt_trace_sha256": "0be8a83ab8e9f477add672c37759513e4173a29a53695e61cece5773e51586ce",
+      "raw_output_rows": [
+        "    1   0.0000",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6     -nan"
+      ],
+      "observed_nonfinite_atoms_zero_based": [
+        1,
+        5
+      ],
+      "predicted_nonfinite_atoms_zero_based": [
+        1,
+        5
+      ],
+      "nonfinite_pattern_matches": true,
+      "negative_sqrt_arguments_nm2_in_output_order": [
+        -6.359315273448314e-16,
+        -3.057405312719326e-17
+      ],
+      "negative_sqrt_arguments_match_reconstruction_exactly": true,
+      "atoms": [
+        {
+          "mean_nm": [
+            -0.502154201051683,
+            -0.03453225168685791,
+            -0.04993121672886893
+          ],
+          "sum_squares_nm2": [
+            25.21588416338541,
+            0.11924764065644992,
+            0.24931264040252915
+          ],
+          "moment_diagonal_nm2": [
+            6.742159972609714e-17,
+            -1.8053098653513405e-18,
+            1.0859225874155192e-17
+          ],
+          "moment_trace_nm2": 7.647551573490099e-17,
+          "centered_variance_nm2": 6.018531076210112e-35
+        },
+        {
+          "mean_nm": [
+            -0.5623438055585761,
+            -0.036212168601876475,
+            -0.014232625881854071
+          ],
+          "sum_squares_nm2": [
+            31.6230555650101,
+            0.13113211548507328,
+            0.02025676394928216
+          ],
+          "moment_diagonal_nm2": [
+            -6.39566929507352e-16,
+            4.398800514563929e-18,
+            -7.633983520433203e-19
+          ],
+          "moment_trace_nm2": -6.359315273448314e-16,
+          "centered_variance_nm2": 1.2789378536946488e-35
+        },
+        {
+          "mean_nm": [
+            0.6960559520184546,
+            0.026990187375854454,
+            0.017946751503909335
+          ],
+          "sum_squares_nm2": [
+            48.44938883403173,
+            0.07284702145837338,
+            0.032208588954307095
+          ],
+          "moment_diagonal_nm2": [
+            1.0556473518261827e-16,
+            7.003801056042979e-19,
+            -1.0081084739999773e-18
+          ],
+          "moment_trace_nm2": 1.052570068142226e-16,
+          "centered_variance_nm2": 1.2870628706475325e-32
+        },
+        {
+          "mean_nm": [
+            0.6357273508040265,
+            0.030762968715686987,
+            0.04526388891748932
+          ],
+          "sum_squares_nm2": [
+            40.41492645603073,
+            0.09463602442023392,
+            0.20488196399348266
+          ],
+          "moment_diagonal_nm2": [
+            1.4716869930603346e-15,
+            2.9470459456990493e-18,
+            1.3677576147506951e-17
+          ],
+          "moment_trace_nm2": 1.4883116151535406e-15,
+          "centered_variance_nm2": 1.2353035033921255e-32
+        },
+        {
+          "mean_nm": [
+            -0.10322611860044441,
+            -0.0010398936455124261,
+            -0.022826844671806467
+          ],
+          "sum_squares_nm2": [
+            1.0655631561313044,
+            0.00010813787939771201,
+            0.05210648376707765
+          ],
+          "moment_diagonal_nm2": [
+            2.825494626243443e-17,
+            -3.2893881056002872e-21,
+            -2.777721146755755e-18
+          ],
+          "moment_trace_nm2": 2.547393572757308e-17,
+          "centered_variance_nm2": 1.2444065316448933e-32
+        },
+        {
+          "mean_nm": [
+            -0.1640591776117794,
+            0.014031157842705267,
+            0.02378004686113063
+          ],
+          "sum_squares_nm2": [
+            2.691541375865335,
+            0.019687339040691008,
+            0.05654906287175712
+          ],
+          "moment_diagonal_nm2": [
+            -3.3579068405870385e-17,
+            5.386099217409618e-19,
+            2.466405356936157e-18
+          ],
+          "moment_trace_nm2": -3.057405312719326e-17,
+          "centered_variance_nm2": 1.242826667237388e-32
+        }
+      ]
+    }
+  ],
+  "limitations": "Negative square-root arguments are observed directly at the pinned binary's non-residue RMSF output call site; other internal values are reconstructed. This AVX2/FMA result applies only to the pinned binary and synthetic rigid translations."
+}

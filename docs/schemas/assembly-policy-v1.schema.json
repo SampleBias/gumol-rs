@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gumol:assembly-policy:1",
+  "title": "Offline assembly policy version 1 — structural checks",
+  "description": "Structural checks only; topology, binary64 values, duplicate keys, graph connectivity and geometric checks remain required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policy_schema_version", "root_atom", "member_representative_atoms", "max_bond_angstrom_bits", "links"],
+  "properties": {
+    "policy_schema_version": {"type": "integer", "const": 1},
+    "root_atom": {"$ref": "#/$defs/atom_index"},
+    "member_representative_atoms": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/atom_index"}
+    },
+    "max_bond_angstrom_bits": {"$ref": "#/$defs/binary64_bits"},
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["first_atom", "second_atom", "max_distance_angstrom_bits"],
+        "properties": {
+          "first_atom": {"$ref": "#/$defs/atom_index"},
+          "second_atom": {"$ref": "#/$defs/atom_index"},
+          "max_distance_angstrom_bits": {"$ref": "#/$defs/binary64_bits"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "atom_index": {"type": "integer", "minimum": 0, "maximum": 127},
+    "binary64_bits": {"type": "string", "minLength": 16, "maxLength": 16, "pattern": "^[0-9a-f]{16}$"}
+  }
+}

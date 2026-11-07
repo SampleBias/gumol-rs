@@ -15,7 +15,8 @@ use std::path::{Path, PathBuf};
 use super::Output;
 use crate::analysis::{
     fluctuation_frame, reference_frame, resolve, scalars, AnalysisPlan, ResolvedAnalysis,
-    ResolvedFluctuation, ResolvedScalar, HBOND_MAX_DISTANCE, HBOND_MIN_ANGLE, PROBE_RADIUS,
+    ResolvedFluctuation, ResolvedScalar, WholeMolecule, HBOND_MAX_DISTANCE, HBOND_MIN_ANGLE,
+    PROBE_RADIUS,
 };
 use gumol_core::System;
 use gumol_core::Vector3D;
@@ -90,6 +91,35 @@ impl AnalysisOutput {
             present: Vec::new(),
             fitted: Vec::new(),
         })
+    }
+
+    /// Record the coordinate policy before setup. The caller must apply the
+    /// same policy to every sampled frame; this annotation does not do so.
+    pub fn note_whole_molecule(&mut self, policy: &WholeMolecule) {
+        assert!(self.resolved.is_none(), "coordinate policy must be recorded before setup");
+        write_output!(self, "{}", Self::whole_molecule_annotation(policy));
+    }
+
+    /// Format the report annotation corresponding to a reconstruction policy.
+    pub fn whole_molecule_annotation(policy: &WholeMolecule) -> String {
+        format!(
+            "# coordinate_policy whole-molecule-orthorhombic-v1 molecule {} max_bond_A {} atoms {}",
+            policy.molecule_id(),
+            policy.max_bond(),
+            policy.atom_indices().len()
+        )
+    }
+
+    /// Record an assembly policy before setup. The caller must apply the
+    /// identified policy to every sampled frame and verify the supplied hash.
+    pub fn note_assembly(&mut self, root_atom: usize, components: usize, policy_sha256: &str) {
+        assert!(self.resolved.is_none(), "coordinate policy must be recorded before setup");
+        write_output!(self, "{}", Self::assembly_annotation(root_atom, components, policy_sha256));
+    }
+
+    /// Format a detached report annotation for a snapshotted assembly policy.
+    pub fn assembly_annotation(root_atom: usize, components: usize, policy_sha256: &str) -> String {
+        format!("# coordinate_policy anchored-assembly-orthorhombic-v1 root_atom {root_atom} components {components} policy_sha256 {policy_sha256}")
     }
 
     fn ensure(&mut self, system: &System) {

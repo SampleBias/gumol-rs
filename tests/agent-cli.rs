@@ -99,6 +99,63 @@ thermostat = {type = "CSVR", temperature = "300 K", timestep = 100, seed = 17}
     attempt
 }
 
+fn amber_assembly_fixture(dir: &std::path::Path) -> std::path::PathBuf {
+    let floats = |values: &[f64]| {
+        format!("{}\n", values.iter().map(|value| format!("{value:16.8E}")).collect::<String>())
+    };
+    let ints = |values: &[i64]| {
+        format!("{}\n", values.iter().map(|value| format!("{value:8}")).collect::<String>())
+    };
+    let topology = format!(
+        "%FLAG TITLE\n%FORMAT(20a4)\ntest\n\
+         %FLAG CHARGE\n%FORMAT(5E16.8)\n{}\
+         %FLAG MASS\n%FORMAT(5E16.8)\n{}\
+         %FLAG ATOM_TYPE_INDEX\n%FORMAT(10I8)\n{}\
+         %FLAG NONBONDED_PARM_INDEX\n%FORMAT(10I8)\n{}\
+         %FLAG BOND_FORCE_CONSTANT\n%FORMAT(5E16.8)\n{}\
+         %FLAG BOND_EQUIL_VALUE\n%FORMAT(5E16.8)\n{}\
+         %FLAG BONDS_WITHOUT_HYDROGEN\n%FORMAT(10I8)\n{}\
+         %FLAG LENNARD_JONES_ACOEF\n%FORMAT(5E16.8)\n{}\
+         %FLAG LENNARD_JONES_BCOEF\n%FORMAT(5E16.8)\n{}\
+         %FLAG AMBER_ATOM_TYPE\n%FORMAT(20a4)\nCT  CT  CT  CT  \n",
+        floats(&[0.0; 4]),
+        floats(&[12.0; 4]),
+        ints(&[1; 4]),
+        ints(&[1]),
+        floats(&[100.0]),
+        floats(&[1.0]),
+        ints(&[0, 3, 1, 6, 9, 1]),
+        floats(&[0.0]),
+        floats(&[0.0]),
+    );
+    fs::write(dir.join("system.prmtop"), topology).unwrap();
+    fs::write(dir.join("system.inpcrd"), "assembly\n       4\n  14.6000000 0.0 0.0  -14.6000000 0.0 0.0  -14.2000000 0.5 0.0  -13.4000000 0.5 0.0\n  0.0 0.0 0.0  0.0 0.0 0.0  0.0 0.0 0.0  0.0 0.0 0.0\n  30.0 30.0 30.0 90.0 90.0 90.0\n").unwrap();
+    let input = dir.join("assembly.toml");
+    fs::write(&input, "[input]\nversion = 1\n[[systems]]\namber_prmtop = 'system.prmtop'\namber_inpcrd = 'system.inpcrd'\nvelocities = {init = '300 K', seed = 11}\n[[simulations]]\nnsteps = 2\noutputs = [{type = 'Trajectory', file = 'assembly.trr', frequency = 1}]\n[simulations.propagator]\ntype = 'MolecularDynamics'\ntimestep = '0.1 fs'\nthermostat = {type = 'CSVR', temperature = '300 K', timestep = 100, seed = 17}\n").unwrap();
+    let attempt = dir.join("assembly-attempt");
+    let run = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--run-id",
+            "assembly",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    attempt
+}
+
 #[test]
 fn diagnostic_capture_verifies_recorded_bytes_and_detects_tampering() {
     use sha2::{Digest, Sha256};
@@ -202,6 +259,698 @@ fn diagnostic_capture_verifies_recorded_bytes_and_detects_tampering() {
 }
 
 #[test]
+fn offline_whole_molecule_mode_reconstructs_wrapped_bonded_coordinates() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let _ = amber_diagnostic_fixture(dir.path());
+    let coord = dir.path().join("system.inpcrd");
+    fs::write(&coord, "bond\n       2\n  14.6000000 0.0 0.0  -14.2000000 0.0 0.0\n   0.0 0.0 0.0 0.0 0.0 0.0\n   30.0 30.0 30.0 90.0 90.0 90.0\n").unwrap();
+    let input = dir.path().join("amber.toml");
+    let text = fs::read_to_string(&input).unwrap();
+    fs::write(
+        &input,
+        text.replace("1 fs", "0.1 fs").replace(
+            "nsteps = 2",
+            "nsteps = 2\noutputs = [{type = 'Trajectory', file = 'wrapped.trr', frequency = 1}]",
+        ),
+    )
+    .unwrap();
+    let attempt = dir.path().join("wrapped-attempt");
+    let run = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--run-id",
+            "wrapped",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let selections = dir.path().join("whole.toml");
+    let text = "timestep = '0.1 fs'\nblock = '1 fs'\n[[selection]]\nname = 'bonded'\nindex = [0, 1]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'bonded'\n[[observable]]\nname = 'rmsd'\nkind = 'rmsd'\nselection = 'bonded'\n[[observable]]\nname = 'rmsf'\nkind = 'rmsf'\nselection = 'bonded'\n";
+    fs::write(&selections, text).unwrap();
+    let output = dir.path().join("whole-analysis");
+    let analyze = |output: &std::path::Path, bound: &str| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selections)
+            .arg("--output")
+            .arg(output)
+            .args(["--whole-molecule-max-bond", bound])
+            .output()
+            .unwrap()
+    };
+    let result = analyze(&output, "2.0");
+    assert!(
+        result.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let record_path = output.join("record.json");
+    let record_bytes = fs::read(&record_path).unwrap();
+    let record: serde_json::Value = serde_json::from_slice(&record_bytes).unwrap();
+    assert_eq!(record["schema_version"], 2);
+    assert_eq!(record["coordinate_policy"], "whole-molecule-orthorhombic-v1");
+    assert_eq!(record["reconstruction"]["atom_indices"], serde_json::json!([0, 1]));
+    let report = fs::read_to_string(output.join("analysis.txt")).unwrap();
+    assert!(report.contains(
+        "# coordinate_policy whole-molecule-orthorhombic-v1 molecule 0 max_bond_A 2 atoms 2"
+    ));
+    let rows: Vec<Vec<f64>> = report
+        .lines()
+        .skip_while(|line| !line.starts_with("# step "))
+        .skip(1)
+        .take_while(|line| !line.starts_with('#'))
+        .map(|line| line.split_whitespace().map(|value| value.parse().unwrap()).collect())
+        .collect();
+    assert_eq!(rows.len(), 2);
+    // The frame is after one integration step, so compare with that decoded
+    // frame rather than the pre-step 1.2 Å input bond.
+    let trajectory_path = attempt.join("outputs/wrapped.trr");
+    let original_trajectory = fs::read(&trajectory_path).unwrap();
+    let mut trajectory = chemfiles::Trajectory::open(&trajectory_path, 'r').unwrap();
+    let mut frame = chemfiles::Frame::new();
+    trajectory.read(&mut frame).unwrap();
+    let a = frame.positions()[0];
+    let b = frame.positions()[1];
+    assert!((b[0] - a[0]).abs() > 20.0);
+    let mut distance2 = 0.0;
+    for axis in 0..3 {
+        let mut delta = b[axis] - a[axis];
+        delta -= (delta / 30.0).round() * 30.0;
+        distance2 += delta * delta;
+    }
+    assert!((rows[0][2] - distance2.sqrt() / 2.0).abs() < 1e-4, "{report}");
+    assert!(rows[0][3].abs() < 1e-8);
+    let check = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stdout));
+    // Even if the report checksum is updated, its annotation must agree with
+    // the reconstruction policy recorded separately in the analysis record.
+    let altered_report = report.replace("max_bond_A 2 atoms", "max_bond_A 3 atoms");
+    assert_ne!(altered_report, report);
+    fs::write(output.join("analysis.txt"), &altered_report).unwrap();
+    let mut altered = record.clone();
+    altered["report"]["size"] = serde_json::json!(altered_report.len());
+    altered["report"]["sha256"] =
+        serde_json::json!(format!("{:x}", Sha256::digest(altered_report.as_bytes())));
+    fs::write(&record_path, serde_json::to_vec(&altered).unwrap()).unwrap();
+    let check = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(!check.status.success());
+    fs::write(output.join("analysis.txt"), &report).unwrap();
+    fs::write(&record_path, &record_bytes).unwrap();
+    let mut altered = record.clone();
+    altered["reconstruction"]["atom_indices"] = serde_json::json!([0]);
+    fs::write(&record_path, serde_json::to_vec(&altered).unwrap()).unwrap();
+    let check = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(!check.status.success());
+    fs::write(&record_path, &record_bytes).unwrap();
+    let mut unknown = record.clone();
+    unknown["schema_version"] = serde_json::json!(3);
+    fs::write(&record_path, serde_json::to_vec(&unknown).unwrap()).unwrap();
+    let check = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(!check.status.success());
+    fs::write(&record_path, &record_bytes).unwrap();
+    let invalid = dir.path().join("invalid-bound");
+    assert!(!analyze(&invalid, "15").status.success());
+    assert!(!invalid.exists());
+    let failed = dir.path().join("failed-bound");
+    assert!(!analyze(&failed, "0.4").status.success());
+    let failed_record: serde_json::Value =
+        serde_json::from_slice(&fs::read(failed.join("record.json")).unwrap()).unwrap();
+    assert_eq!(failed_record["state"], "failed");
+    assert!(!failed.join("analysis.txt").exists());
+    fs::write(
+        &selections,
+        format!(
+            "{text}\n[[observable]]\nname = 'distance'\nkind = 'distance'\nfirst = 0\nsecond = 1\n"
+        ),
+    )
+    .unwrap();
+    let mixed = dir.path().join("mixed");
+    assert!(!analyze(&mixed, "2.0").status.success());
+    assert!(!mixed.exists());
+    assert_eq!(fs::read(trajectory_path).unwrap(), original_trajectory);
+}
+
+#[test]
+fn offline_assembly_records_verifies_and_rejects_tampering() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let attempt = amber_assembly_fixture(dir.path());
+    let selection = dir.path().join("selection.toml");
+    let selection_text = "timestep = '0.1 fs'\nblock = '1 fs'\n[[selection]]\nname = 'assembly'\nindex = [0, 1, 2, 3]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'assembly'\n[[observable]]\nname = 'rmsd'\nkind = 'rmsd'\nselection = 'assembly'\n[[observable]]\nname = 'rmsf'\nkind = 'rmsf'\nselection = 'assembly'\n";
+    fs::write(&selection, selection_text).unwrap();
+    let policy = dir.path().join("policy.json");
+    let policy_text = r#"{"policy_schema_version":1,"root_atom":1,"member_representative_atoms":[3,0],"max_bond_angstrom_bits":"4000000000000000","links":[{"first_atom":2,"second_atom":0,"max_distance_angstrom_bits":"4008000000000000"}]}"#;
+    fs::write(&policy, policy_text).unwrap();
+    let digest = format!("{:x}", Sha256::digest(policy_text.as_bytes()));
+    let analyze = |destination: &std::path::Path, pin: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command
+            .args(["--output-format", "json", "offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selection)
+            .arg("--assembly-policy")
+            .arg(&policy)
+            .arg("--output")
+            .arg(destination);
+        if let Some(pin) = pin {
+            command.arg("--assembly-policy-sha256").arg(pin);
+        }
+        command.output().unwrap()
+    };
+    let output = dir.path().join("assembly-analysis");
+    let result = analyze(&output, Some(&digest));
+    assert!(
+        result.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let response: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(response["detail"]["assembly_policy_digest_matched"], true);
+    assert_eq!(response["detail"]["assembly_policy_sha256"], digest);
+    let record_path = output.join("record.json");
+    let record_bytes = fs::read(&record_path).unwrap();
+    let record: serde_json::Value = serde_json::from_slice(&record_bytes).unwrap();
+    assert_eq!(record["schema_version"], 3);
+    assert_eq!(record["coordinate_policy"], "anchored-assembly-orthorhombic-v1");
+    assert_eq!(record["assembly_policy"]["sha256"], digest);
+    assert_eq!(fs::read(output.join("assembly-policy.json")).unwrap(), policy_text.as_bytes());
+    assert_eq!(record["reconstruction"]["root_atom"], 1);
+    assert_eq!(
+        record["reconstruction"]["members"][0]["atom_indices"],
+        serde_json::json!([0, 1])
+    );
+    assert_eq!(
+        record["reconstruction"]["members"][1]["bond_pairs"],
+        serde_json::json!([[2, 3]])
+    );
+    assert_eq!(record["reconstruction"]["links"][0]["first_atom"], 0);
+    assert_eq!(record["reconstruction"]["links"][0]["second_atom"], 2);
+    let report_path = output.join("analysis.txt");
+    let report = fs::read_to_string(&report_path).unwrap();
+    assert!(report.contains(&format!("# coordinate_policy anchored-assembly-orthorhombic-v1 root_atom 1 components 2 policy_sha256 {digest}")));
+    let row = report.lines().skip_while(|line| !line.starts_with("# step ")).nth(1).unwrap();
+    let columns: Vec<f64> = row.split_whitespace().map(|value| value.parse().unwrap()).collect();
+    let trajectory_path = attempt.join("outputs/assembly.trr");
+    let trajectory_bytes = fs::read(&trajectory_path).unwrap();
+    let mut trajectory = chemfiles::Trajectory::open(&trajectory_path, 'r').unwrap();
+    let mut frame = chemfiles::Frame::new();
+    trajectory.read(&mut frame).unwrap();
+    let points = frame.positions();
+    assert!((points[0][0] - points[2][0]).abs() > 20.0);
+    let mut whole = [[0.0; 3]; 4];
+    for atom in 0..4 {
+        for axis in 0..3 {
+            let delta = points[atom][axis] - points[0][axis];
+            whole[atom][axis] = points[0][axis] + delta - (delta / 30.0).round() * 30.0;
+        }
+    }
+    let mut center = [0.0; 3];
+    for point in &whole {
+        for axis in 0..3 {
+            center[axis] += point[axis] / 4.0;
+        }
+    }
+    let rg = (whole
+        .iter()
+        .map(|point| (0..3).map(|axis| (point[axis] - center[axis]).powi(2)).sum::<f64>())
+        .sum::<f64>()
+        / 4.0)
+        .sqrt();
+    assert!((columns[2] - rg).abs() < 1e-4, "{report}");
+    assert!(columns[3].abs() < 1e-8);
+    let verify = |pin: &str| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "--output-format",
+                "json",
+                "verify-offline-analysis",
+                "--analysis",
+            ])
+            .arg(&output)
+            .arg("--assembly-policy-sha256")
+            .arg(pin)
+            .output()
+            .unwrap()
+    };
+    let verified = verify(&digest);
+    assert!(verified.status.success(), "{}", String::from_utf8_lossy(&verified.stdout));
+    let response: serde_json::Value = serde_json::from_slice(&verified.stdout).unwrap();
+    assert_eq!(response["detail"]["assembly_policy_digest_matched"], true);
+    assert!(!verify(&"0".repeat(64)).status.success());
+    let mut altered = record.clone();
+    altered["reconstruction"]["members"][1]["bond_pairs"] = serde_json::json!([]);
+    fs::write(&record_path, serde_json::to_vec(&altered).unwrap()).unwrap();
+    assert!(!verify(&digest).status.success());
+    fs::write(&record_path, &record_bytes).unwrap();
+    let mut unknown = record.clone();
+    unknown["schema_version"] = serde_json::json!(4);
+    fs::write(&record_path, serde_json::to_vec(&unknown).unwrap()).unwrap();
+    assert!(!verify(&digest).status.success());
+    fs::write(&record_path, &record_bytes).unwrap();
+    let changed_report = report.replace("root_atom 1 components", "root_atom 0 components");
+    assert_ne!(report, changed_report);
+    fs::write(&report_path, &changed_report).unwrap();
+    let mut altered = record.clone();
+    altered["report"]["size"] = serde_json::json!(changed_report.len());
+    altered["report"]["sha256"] =
+        serde_json::json!(format!("{:x}", Sha256::digest(changed_report.as_bytes())));
+    fs::write(&record_path, serde_json::to_vec(&altered).unwrap()).unwrap();
+    assert!(!verify(&digest).status.success());
+    fs::write(&report_path, &report).unwrap();
+    fs::write(&record_path, &record_bytes).unwrap();
+    // A self-consistent rewrite cannot be authenticated without an external pin.
+    let rewritten_policy = policy_text.replace("4008000000000000", "4010000000000000");
+    let rewritten_hash = format!("{:x}", Sha256::digest(rewritten_policy.as_bytes()));
+    let rewritten_report = report.replace(&digest, &rewritten_hash);
+    let mut rewritten_record = record.clone();
+    rewritten_record["assembly_policy"]["sha256"] = serde_json::json!(rewritten_hash);
+    rewritten_record["assembly_policy"]["snapshot"]["sha256"] = serde_json::json!(rewritten_hash);
+    rewritten_record["reconstruction"]["links"][0]["max_distance_angstrom_bits"] =
+        serde_json::json!("4010000000000000");
+    rewritten_record["report"]["sha256"] =
+        serde_json::json!(format!("{:x}", Sha256::digest(rewritten_report.as_bytes())));
+    fs::write(output.join("assembly-policy.json"), &rewritten_policy).unwrap();
+    fs::write(&report_path, &rewritten_report).unwrap();
+    fs::write(&record_path, serde_json::to_vec(&rewritten_record).unwrap()).unwrap();
+    let unpinned = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(unpinned.status.success(), "{}", String::from_utf8_lossy(&unpinned.stdout));
+    assert!(!verify(&digest).status.success());
+    fs::write(output.join("assembly-policy.json"), policy_text).unwrap();
+    fs::write(&report_path, &report).unwrap();
+    fs::write(&record_path, &record_bytes).unwrap();
+    fs::write(output.join("assembly-policy.json"), format!("{policy_text} ")).unwrap();
+    assert!(!verify(&digest).status.success());
+    fs::write(output.join("assembly-policy.json"), policy_text).unwrap();
+    let mut changed_trajectory = trajectory_bytes.clone();
+    changed_trajectory[0] ^= 1;
+    fs::write(&trajectory_path, &changed_trajectory).unwrap();
+    assert!(!verify(&digest).status.success());
+    fs::write(&trajectory_path, &trajectory_bytes).unwrap();
+    assert!(verify(&digest).status.success());
+    fs::write(&policy, "{}\n").unwrap();
+    assert!(
+        verify(&digest).status.success(),
+        "verification uses the recorded policy snapshot"
+    );
+    fs::write(&policy, policy_text).unwrap();
+    let wrong_pin = dir.path().join("bad-pin");
+    assert!(!analyze(&wrong_pin, Some(&"0".repeat(64))).status.success());
+    assert!(!wrong_pin.exists());
+    for (name, invalid) in [
+        ("duplicate-key", policy_text.replace("\"root_atom\":1", "\"root_atom\":1,\"root_atom\":1")),
+        ("unknown-version", policy_text.replace("\"policy_schema_version\":1", "\"policy_schema_version\":2")),
+        ("disconnected", policy_text.replace("[{\"first_atom\":2,\"second_atom\":0,\"max_distance_angstrom_bits\":\"4008000000000000\"}]", "[]")),
+        ("invalid-bits", policy_text.replace("4000000000000000", "7ff0000000000000")),
+    ] {
+        fs::write(&policy, invalid).unwrap();
+        let destination = dir.path().join(name);
+        assert!(!analyze(&destination, None).status.success(), "{name}");
+        assert!(!destination.exists());
+    }
+    fs::write(&policy, vec![b' '; 1024 * 1024 + 1]).unwrap();
+    let oversized = dir.path().join("oversized-policy");
+    assert!(!analyze(&oversized, None).status.success());
+    assert!(!oversized.exists());
+    fs::write(&policy, policy_text).unwrap();
+    fs::write(&selection, selection_text.replace("index = [0, 1, 2, 3]", "index = [1, 3]"))
+        .unwrap();
+    let subset = dir.path().join("subset");
+    let subset_result = analyze(&subset, None);
+    assert!(
+        subset_result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&subset_result.stdout)
+    );
+    let subset_response: serde_json::Value = serde_json::from_slice(&subset_result.stdout).unwrap();
+    assert_eq!(subset_response["detail"]["assembly_policy_digest_matched"], false);
+    fs::write(&selection, selection_text.replace("index = [0, 1, 2, 3]", "index = [0, 1]"))
+        .unwrap();
+    let missing = dir.path().join("missing-member");
+    assert!(!analyze(&missing, None).status.success());
+    assert!(!missing.exists());
+    fs::write(&selection, format!("{selection_text}\n[[observable]]\nname = 'distance'\nkind = 'distance'\nfirst = 0\nsecond = 2\n")).unwrap();
+    let mixed = dir.path().join("mixed-assembly");
+    assert!(!analyze(&mixed, None).status.success());
+    assert!(!mixed.exists());
+    for (name, flag) in [
+        ("stored-conflict", "--accept-stored-coordinates"),
+        ("whole-conflict", "--whole-molecule-max-bond"),
+    ] {
+        let destination = dir.path().join(name);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command
+            .args(["offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selection)
+            .arg("--assembly-policy")
+            .arg(&policy)
+            .arg("--output")
+            .arg(&destination)
+            .arg(flag);
+        if flag == "--whole-molecule-max-bond" {
+            command.arg("2.0");
+        }
+        assert_eq!(command.output().unwrap().status.code(), Some(2));
+        assert!(!destination.exists());
+    }
+    assert_eq!(fs::read(&trajectory_path).unwrap(), trajectory_bytes);
+    assert_eq!(fs::read(&policy).unwrap(), policy_text.as_bytes());
+}
+
+#[test]
+fn wrapped_assembly_failure_paths_reject_invalid_geometry_and_pins() {
+    use sha2::{Digest, Sha256};
+
+    let dir = tempfile::tempdir().unwrap();
+    let _ = amber_assembly_fixture(dir.path());
+    let attempt = dir.path().join("wrapped-failure-attempt");
+    let captured = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--wrap-trajectory",
+            "--run-id",
+            "wrapped",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(dir.path().join("assembly.toml"))
+        .output()
+        .unwrap();
+    assert!(captured.status.success(), "{}", String::from_utf8_lossy(&captured.stdout));
+    let source_bytes = fs::read(attempt.join("record.json")).unwrap();
+    let source_hash = format!("{:x}", Sha256::digest(&source_bytes));
+    let selections = dir.path().join("wrapped-failure-selections.toml");
+    fs::write(&selections, "timestep = '0.1 fs'\n[[selection]]\nname = 'all'\nindex = [0, 1, 2, 3]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n").unwrap();
+    let selections_hash = format!("{:x}", Sha256::digest(fs::read(&selections).unwrap()));
+    let policy = dir.path().join("wrapped-failure-policy.json");
+    let valid_policy = serde_json::json!({"policy_schema_version":1,"root_atom":0,
+        "member_representative_atoms":[0,2],"max_bond_angstrom_bits":"4000000000000000",
+        "links":[{"first_atom":0,"second_atom":2,"max_distance_angstrom_bits":"4008000000000000"}]});
+    fs::write(&policy, serde_json::to_vec(&valid_policy).unwrap()).unwrap();
+    let policy_hash = format!("{:x}", Sha256::digest(fs::read(&policy).unwrap()));
+    let analyze = |output: &std::path::Path, policy_pin: &str| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selections)
+            .arg("--assembly-policy")
+            .arg(&policy)
+            .arg("--output")
+            .arg(output)
+            .arg("--record-sha256")
+            .arg(&source_hash)
+            .arg("--selections-sha256")
+            .arg(&selections_hash)
+            .arg("--assembly-policy-sha256")
+            .arg(policy_pin)
+            .output()
+            .unwrap()
+    };
+    let good = dir.path().join("wrapped-good-analysis");
+    let result = analyze(&good, &policy_hash);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let analysis_hash =
+        format!("{:x}", Sha256::digest(fs::read(good.join("record.json")).unwrap()));
+    let verify = || {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["verify-offline-analysis", "--analysis"])
+            .arg(&good)
+            .arg("--record-sha256")
+            .arg(&source_hash)
+            .arg("--selections-sha256")
+            .arg(&selections_hash)
+            .arg("--assembly-policy-sha256")
+            .arg(&policy_hash)
+            .arg("--analysis-record-sha256")
+            .arg(&analysis_hash)
+            .output()
+            .unwrap()
+    };
+    assert!(verify().status.success());
+    for (label, field, expected) in [
+        ("bond", "bond", "bond is degenerate or exceeds the declared maximum"),
+        ("link", "link", "assembly link is degenerate or exceeds its declared maximum"),
+    ] {
+        let mut altered = valid_policy.clone();
+        if field == "bond" {
+            altered["max_bond_angstrom_bits"] = serde_json::json!("3fe0000000000000");
+        } else {
+            altered["links"][0]["max_distance_angstrom_bits"] =
+                serde_json::json!("3fe0000000000000");
+        }
+        let bytes = serde_json::to_vec(&altered).unwrap();
+        let digest = format!("{:x}", Sha256::digest(&bytes));
+        fs::write(&policy, bytes).unwrap();
+        let output = dir.path().join(format!("wrapped-bad-{label}"));
+        let rejected = analyze(&output, &digest);
+        assert!(!rejected.status.success());
+        let response: serde_json::Value = serde_json::from_slice(&rejected.stdout).unwrap();
+        assert!(response["message"].as_str().unwrap().contains(expected));
+        let failed: serde_json::Value =
+            serde_json::from_slice(&fs::read(output.join("record.json")).unwrap()).unwrap();
+        assert_eq!(failed["state"], "failed");
+        assert!(!output.join("analysis.txt").exists());
+    }
+    fs::write(&policy, serde_json::to_vec(&valid_policy).unwrap()).unwrap();
+    let bad_pin_output = dir.path().join("wrapped-bad-policy-pin");
+    assert!(!analyze(&bad_pin_output, &"0".repeat(64)).status.success());
+    assert!(!bad_pin_output.exists());
+    let source_trajectory = attempt.join("outputs/assembly.trr");
+    let original = fs::read(&source_trajectory).unwrap();
+    let mut corrupt = original.clone();
+    let position = corrupt.len() / 2;
+    corrupt[position] ^= 1;
+    fs::write(&source_trajectory, corrupt).unwrap();
+    let corrupted_output = dir.path().join("wrapped-corrupt-source");
+    assert!(!analyze(&corrupted_output, &policy_hash).status.success());
+    assert!(!corrupted_output.exists());
+    fs::write(&source_trajectory, original).unwrap();
+    let snapshot = good.join("assembly-policy.json");
+    let original = fs::read(&snapshot).unwrap();
+    fs::write(&snapshot, [original.as_slice(), b" "].concat()).unwrap();
+    assert!(!verify().status.success());
+    fs::write(&snapshot, original).unwrap();
+    assert!(verify().status.success());
+}
+
+#[test]
+fn wrapped_offline_retry_requires_new_directory_and_completed_record() {
+    let dir = tempfile::tempdir().unwrap();
+    let _ = amber_assembly_fixture(dir.path());
+    let attempt = dir.path().join("retry-wrapped-source");
+    let captured = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--wrap-trajectory",
+            "--run-id",
+            "retry",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(dir.path().join("assembly.toml"))
+        .output()
+        .unwrap();
+    assert!(captured.status.success(), "{}", String::from_utf8_lossy(&captured.stdout));
+    let selections = dir.path().join("retry-selections.toml");
+    fs::write(&selections, "timestep = '0.1 fs'\n[[selection]]\nname = 'all'\nindex = [0, 1, 2, 3]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n").unwrap();
+    let policy = dir.path().join("retry-policy.json");
+    fs::write(&policy, r#"{"policy_schema_version":1,"root_atom":0,"member_representative_atoms":[0,2],"max_bond_angstrom_bits":"4000000000000000","links":[{"first_atom":0,"second_atom":2,"max_distance_angstrom_bits":"4008000000000000"}]}"#).unwrap();
+    let analyze = |output: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selections)
+            .arg("--assembly-policy")
+            .arg(&policy)
+            .arg("--output")
+            .arg(output)
+            .output()
+            .unwrap()
+    };
+    let baseline = dir.path().join("retry-baseline");
+    let result = analyze(&baseline);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let completed = fs::read(baseline.join("record.json")).unwrap();
+    let report = fs::read(baseline.join("analysis.txt")).unwrap();
+    let interrupted = dir.path().join("retry-interrupted");
+    fs::create_dir(&interrupted).unwrap();
+    let mut prepared: serde_json::Value = serde_json::from_slice(&completed).unwrap();
+    prepared["state"] = serde_json::json!("prepared");
+    prepared["report"] = serde_json::Value::Null;
+    let prepared_bytes = serde_json::to_vec(&prepared).unwrap();
+    fs::write(interrupted.join("record.json"), &prepared_bytes).unwrap();
+    fs::write(interrupted.join("record.json.tmp"), &completed).unwrap();
+    fs::write(interrupted.join("analysis.txt"), &report).unwrap();
+    let rejected = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&interrupted)
+        .output()
+        .unwrap();
+    assert!(!rejected.status.success());
+    let response: serde_json::Value = serde_json::from_slice(&rejected.stdout).unwrap();
+    assert!(response["message"]
+        .as_str()
+        .unwrap()
+        .contains("expected a completed supported offline analysis record"));
+    assert!(!analyze(&interrupted).status.success());
+    assert_eq!(fs::read(interrupted.join("record.json")).unwrap(), prepared_bytes);
+    assert_eq!(fs::read(interrupted.join("record.json.tmp")).unwrap(), completed);
+    assert_eq!(fs::read(interrupted.join("analysis.txt")).unwrap(), report);
+    let retry = dir.path().join("retry-fresh");
+    let result = analyze(&retry);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let verified = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&retry)
+        .output()
+        .unwrap();
+    assert!(verified.status.success(), "{}", String::from_utf8_lossy(&verified.stdout));
+    assert_eq!(fs::read(retry.join("analysis.txt")).unwrap(), report);
+}
+
+#[test]
+fn offline_assembly_rejects_later_frame_and_verifier_replays_policy() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let attempt = amber_assembly_fixture(dir.path());
+    let selection = dir.path().join("selection.toml");
+    fs::write(&selection, "timestep = '0.1 fs'\n[[selection]]\nname = 'all'\nindex = [0,1,2,3]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n").unwrap();
+    let trajectory_path = attempt.join("outputs/assembly.trr");
+    let mut trajectory = chemfiles::Trajectory::open(&trajectory_path, 'r').unwrap();
+    let mut first = chemfiles::Frame::new();
+    let mut second = chemfiles::Frame::new();
+    trajectory.read(&mut first).unwrap();
+    trajectory.read(&mut second).unwrap();
+    let distance = |frame: &chemfiles::Frame, a: usize, b: usize| {
+        (0..3)
+            .map(|axis| {
+                let delta = frame.positions()[b][axis] - frame.positions()[a][axis];
+                (delta - (delta / 30.0).round() * 30.0).powi(2)
+            })
+            .sum::<f64>()
+            .sqrt()
+    };
+    let (a, b, first_distance, second_distance) = [(0, 2), (0, 3), (1, 2), (1, 3)]
+        .into_iter()
+        .map(|(a, b)| (a, b, distance(&first, a, b), distance(&second, a, b)))
+        .find(|(_, _, d1, d2)| d2 - d1 > 1e-7)
+        .expect("fixture needs an increasing link");
+    let threshold = (first_distance + second_distance) / 2.0;
+    let bits = format!("{:016x}", threshold.to_bits());
+    let policy_path = dir.path().join("policy.json");
+    let make_policy = |link_bits: &str| {
+        serde_json::json!({
+            "policy_schema_version":1,"root_atom":0,"member_representative_atoms":[0,2],
+            "max_bond_angstrom_bits":"4000000000000000",
+            "links":[{"first_atom":a,"second_atom":b,"max_distance_angstrom_bits":link_bits}]
+        })
+    };
+    let good_policy = serde_json::to_vec(&make_policy("4008000000000000")).unwrap();
+    let bad_policy = serde_json::to_vec(&make_policy(&bits)).unwrap();
+    let good_hash = format!("{:x}", Sha256::digest(&good_policy));
+    let bad_hash = format!("{:x}", Sha256::digest(&bad_policy));
+    fs::write(&policy_path, &good_policy).unwrap();
+    let analyze = |destination: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["offline-analysis", "--attempt"])
+            .arg(&attempt)
+            .arg("--selections")
+            .arg(&selection)
+            .arg("--assembly-policy")
+            .arg(&policy_path)
+            .arg("--output")
+            .arg(destination)
+            .output()
+            .unwrap()
+    };
+    let output = dir.path().join("verified-analysis");
+    let result = analyze(&output);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    fs::write(&policy_path, &bad_policy).unwrap();
+    let failed = dir.path().join("later-frame-failure");
+    let result = analyze(&failed);
+    assert!(!result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let failed_record: serde_json::Value =
+        serde_json::from_slice(&fs::read(failed.join("record.json")).unwrap()).unwrap();
+    assert_eq!(failed_record["state"], "failed");
+    assert!(failed_record["failure"].as_str().unwrap().contains("assembly link"));
+    assert!(!failed.join("analysis.txt").exists());
+    let record_path = output.join("record.json");
+    let mut record: serde_json::Value =
+        serde_json::from_slice(&fs::read(&record_path).unwrap()).unwrap();
+    let report_path = output.join("analysis.txt");
+    let report = fs::read_to_string(&report_path).unwrap().replace(&good_hash, &bad_hash);
+    fs::write(output.join("assembly-policy.json"), &bad_policy).unwrap();
+    fs::write(&report_path, &report).unwrap();
+    record["assembly_policy"]["size"] = serde_json::json!(bad_policy.len());
+    record["assembly_policy"]["sha256"] = serde_json::json!(bad_hash);
+    record["assembly_policy"]["snapshot"]["size"] = serde_json::json!(bad_policy.len());
+    record["assembly_policy"]["snapshot"]["sha256"] = serde_json::json!(bad_hash);
+    record["reconstruction"]["links"][0]["max_distance_angstrom_bits"] = serde_json::json!(bits);
+    record["report"]["size"] = serde_json::json!(report.len());
+    record["report"]["sha256"] =
+        serde_json::json!(format!("{:x}", Sha256::digest(report.as_bytes())));
+    fs::write(&record_path, serde_json::to_vec(&record).unwrap()).unwrap();
+    let verify = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(!verify.status.success());
+    assert!(
+        String::from_utf8_lossy(&verify.stdout).contains("assembly link"),
+        "{}",
+        String::from_utf8_lossy(&verify.stdout)
+    );
+}
+
+#[test]
 fn offline_hbond_uses_bonds_and_elements_from_recorded_amber_topology() {
     let dir = tempfile::tempdir().unwrap();
     let floats = |values: &[f64]| {
@@ -280,6 +1029,20 @@ fn offline_hbond_uses_bonds_and_elements_from_recorded_amber_topology() {
     );
     let report = fs::read_to_string(output.join("analysis.txt")).unwrap();
     assert!(report.contains("# hbond_occupancy hbond 0 1 2 2 2 1.00000000"), "{report}");
+    fs::write(&selections, "timestep = '0.01 fs'\n[[selection]]\nname = 'both'\nindex = [0, 2]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'both'\n").unwrap();
+    let invalid = dir.path().join("disconnected-analysis");
+    let result = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["offline-analysis", "--attempt"])
+        .arg(&attempt)
+        .arg("--selections")
+        .arg(&selections)
+        .arg("--output")
+        .arg(&invalid)
+        .args(["--whole-molecule-max-bond", "2.0"])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(!invalid.exists());
 }
 
 #[test]
@@ -687,6 +1450,189 @@ fn controlled_capture_records_and_verifies_trajectory_segment() {
 }
 
 #[test]
+fn controlled_wrapped_trajectory_is_versioned_and_preserves_capture_state() {
+    let dir = tempfile::tempdir().unwrap();
+    let _ = amber_diagnostic_fixture(dir.path());
+    let input = dir.path().join("amber.toml");
+    let configured = fs::read_to_string(&input).unwrap().replace("1 fs", "0.1 fs").replace(
+        "nsteps = 2",
+        "nsteps = 4\noutputs = [{type = 'Trajectory', file = 'segment.trr', frequency = 1}]",
+    );
+    fs::write(&input, configured).unwrap();
+    fs::write(
+        dir.path().join("system.inpcrd"),
+        "bond\n       2\n 15.2 0.0 0.0  16.4 0.0 0.0\n 0 0 0 0 0 0\n 30 30 30 90 90 90\n",
+    )
+    .unwrap();
+    let run = |name: &str, wrapped: bool| {
+        let attempt = dir.path().join(name);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command
+            .args([
+                "isolated-run",
+                "--capture-final",
+                "--run-id",
+                "amber",
+                "--attempt-id",
+                "1",
+                "--attempt",
+            ])
+            .arg(&attempt);
+        if wrapped {
+            command.arg("--wrap-trajectory");
+        }
+        let output = command.arg(&input).output().unwrap();
+        assert!(
+            output.status.success(),
+            "{} {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        attempt
+    };
+    let unwrapped = run("unwrapped", false);
+    let wrapped = run("wrapped", true);
+    let read = |attempt: &std::path::Path, name: &str| -> serde_json::Value {
+        serde_json::from_slice(&fs::read(attempt.join(name)).unwrap()).unwrap()
+    };
+    let original_record = read(&unwrapped, "record.json");
+    let record = read(&wrapped, "record.json");
+    assert_eq!(original_record["schema_version"], 1);
+    assert!(original_record.get("trajectory_representation").is_none());
+    assert_eq!(original_record["outputs"][0]["segment"]["version"], 1);
+    assert_eq!(record["schema_version"], 2);
+    assert_eq!(record["trajectory_representation"], "centered-orthorhombic-atom-v1");
+    assert_eq!(record["capture"]["version"], 4);
+    assert_eq!(record["outputs"][0]["segment"]["version"], 2);
+    assert!(record["outputs"][0]["segment"].get("final_frame_matches_capture").is_none());
+    assert_eq!(record["outputs"][0]["segment"]["final_frame_matches_wrapped_capture"], true);
+    let payload = |attempt: &std::path::Path| -> serde_json::Value {
+        let envelope = read(attempt, "capture.json");
+        serde_json::from_str(envelope["payload"].as_str().unwrap()).unwrap()
+    };
+    let plain_payload = payload(&unwrapped);
+    let wrapped_payload = payload(&wrapped);
+    let plain_bundle: serde_json::Value =
+        serde_json::from_str(plain_payload["bundle"].as_str().unwrap()).unwrap();
+    let wrapped_bundle: serde_json::Value =
+        serde_json::from_str(wrapped_payload["bundle"].as_str().unwrap()).unwrap();
+    assert_eq!(plain_bundle["phase"], wrapped_bundle["phase"]);
+    let mut plain_trr =
+        chemfiles::Trajectory::open(unwrapped.join("outputs/segment.trr"), 'r').unwrap();
+    let mut wrapped_trr =
+        chemfiles::Trajectory::open(wrapped.join("outputs/segment.trr"), 'r').unwrap();
+    for _ in 0..4 {
+        let mut plain = chemfiles::Frame::new();
+        let mut image = chemfiles::Frame::new();
+        plain_trr.read(&mut plain).unwrap();
+        wrapped_trr.read(&mut image).unwrap();
+        for atom in 0..2 {
+            assert!(
+                (image.positions()[atom][0] - (plain.positions()[atom][0] - 30.0)).abs() < 1e-4
+            );
+            assert!((-15.0001..=15.0001).contains(&image.positions()[atom][0]));
+            assert_eq!(plain.velocities().unwrap()[atom], image.velocities().unwrap()[atom]);
+        }
+    }
+    let verify = || {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .arg("verify-diagnostic")
+            .arg("--attempt")
+            .arg(&wrapped)
+            .arg("--capture")
+            .arg(wrapped.join("capture.json"))
+            .output()
+            .unwrap()
+    };
+    let result = verify();
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let selections = dir.path().join("wrapped-selections.toml");
+    fs::write(&selections, "timestep = '0.1 fs'\n[[selection]]\nname = 'all'\nindex = [0, 1]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n").unwrap();
+    let analysis = dir.path().join("wrapped-analysis");
+    let analyzed = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["offline-analysis", "--attempt"])
+        .arg(&wrapped)
+        .arg("--selections")
+        .arg(&selections)
+        .arg("--output")
+        .arg(&analysis)
+        .args(["--whole-molecule-max-bond", "2.0"])
+        .output()
+        .unwrap();
+    assert!(analyzed.status.success(), "{}", String::from_utf8_lossy(&analyzed.stdout));
+    let verified_analysis = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["verify-offline-analysis", "--analysis"])
+        .arg(&analysis)
+        .output()
+        .unwrap();
+    assert!(
+        verified_analysis.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verified_analysis.stdout)
+    );
+    let record_path = wrapped.join("record.json");
+    let bytes = fs::read(&record_path).unwrap();
+    let mut tampered = record.clone();
+    tampered["trajectory_representation"] = serde_json::json!("unknown");
+    fs::write(&record_path, serde_json::to_vec(&tampered).unwrap()).unwrap();
+    assert!(!verify().status.success());
+    let mut downgraded = record.clone();
+    downgraded["schema_version"] = serde_json::json!(1);
+    downgraded.as_object_mut().unwrap().remove("trajectory_representation");
+    fs::write(&record_path, serde_json::to_vec(&downgraded).unwrap()).unwrap();
+    assert!(!verify().status.success());
+    let mut changed_segment = record.clone();
+    changed_segment["outputs"][0]["segment"]["coordinate_representation"] =
+        serde_json::json!("unknown");
+    fs::write(&record_path, serde_json::to_vec(&changed_segment).unwrap()).unwrap();
+    assert!(!verify().status.success());
+    fs::write(&record_path, &bytes).unwrap();
+    assert!(verify().status.success());
+    let invalid = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--wrap-trajectory",
+            "--run-id",
+            "x",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(dir.path().join("invalid"))
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!invalid.status.success());
+    assert!(!dir.path().join("invalid").exists());
+    let no_trajectory = dir.path().join("no-trajectory.toml");
+    fs::write(
+        &no_trajectory,
+        fs::read_to_string(&input).unwrap().replace(
+            "\noutputs = [{type = 'Trajectory', file = 'segment.trr', frequency = 1}]",
+            "",
+        ),
+    )
+    .unwrap();
+    let invalid = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--wrap-trajectory",
+            "--run-id",
+            "x",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(dir.path().join("no-trajectory"))
+        .arg(no_trajectory)
+        .output()
+        .unwrap();
+    assert!(!invalid.status.success());
+    assert!(!dir.path().join("no-trajectory").exists());
+}
+
+#[test]
 fn controlled_segment_round_trips_a_triclinic_cell() {
     let dir = tempfile::tempdir().unwrap();
     let _ = amber_diagnostic_fixture(dir.path());
@@ -736,6 +1682,39 @@ fn controlled_segment_round_trips_a_triclinic_cell() {
         .output()
         .unwrap();
     assert!(verify.status.success(), "{}", String::from_utf8_lossy(&verify.stdout));
+    let wrapped_attempt = dir.path().join("triclinic-wrapped");
+    let wrapped = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--wrap-trajectory",
+            "--run-id",
+            "amber",
+            "--attempt-id",
+            "wrapped",
+            "--attempt",
+        ])
+        .arg(&wrapped_attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!wrapped.status.success());
+    assert!(!wrapped_attempt.join("capture.json").exists());
+    let selection = dir.path().join("whole-triclinic.toml");
+    fs::write(&selection, "timestep = '1 fs'\n[[selection]]\nname = 'all'\nindex = [0, 1]\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n").unwrap();
+    let unsupported = dir.path().join("unsupported-triclinic");
+    let analyzed = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["offline-analysis", "--attempt"])
+        .arg(&attempt)
+        .arg("--selections")
+        .arg(selection)
+        .arg("--output")
+        .arg(&unsupported)
+        .args(["--whole-molecule-max-bond", "2.0"])
+        .output()
+        .unwrap();
+    assert!(!analyzed.status.success());
+    assert!(!unsupported.exists());
 }
 
 #[test]

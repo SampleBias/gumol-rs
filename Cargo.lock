@@ -639,6 +639,7 @@ dependencies = [
  "rand",
  "rand_xorshift",
  "rayon",
+ "serde",
  "serde_json",
  "sha2",
  "tempfile",

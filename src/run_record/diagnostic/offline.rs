@@ -10,17 +10,36 @@ use std::process::ExitCode;
 
 use clap::{Arg, ArgMatches};
 use gumol_core::System;
-use gumol_sim::analysis::{resolve, AnalysisPlan, ObservableKind, ResolvedAnalysis};
+use gumol_sim::analysis::{
+    resolve, AnalysisPlan, ObservableKind, ResolvedAnalysis, ResolvedScalar, WholeMolecule,
+};
 use gumol_sim::output::{AnalysisOutput, Output};
 use serde_json::{json, Value as Json};
 
 use super::super::{require_analysis_finalized, write_record};
 use super::{err, hash, result, verify_data, walk_segment, FileIdentity, Source, TrajectorySpec};
 
+#[path = "offline_assembly.rs"]
+mod assembly;
+
 const MAX_SELECTION_BYTES: u64 = 1024 * 1024;
+const MAX_POLICY_BYTES: u64 = 1024 * 1024;
 const MAX_TRAJECTORY_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_REPORT_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_RECORD_BYTES: u64 = 4 * 1024 * 1024;
+
+// AnalysisOutput currently reports write failures with panics. Preserve the
+// useful text in the structured error without assuming every panic has text.
+fn analysis_panic(context: &str, payload: Box<dyn std::any::Any + Send>) -> String {
+    let detail = payload
+        .downcast_ref::<String>()
+        .map(String::as_str)
+        .or_else(|| payload.downcast_ref::<&str>().copied());
+    match detail {
+        Some(detail) if !detail.is_empty() => format!("{context}: {detail}"),
+        _ => context.to_owned(),
+    }
+}
 
 pub fn analysis_command() -> clap::Command {
     clap::Command::new("offline-analysis")
@@ -30,6 +49,15 @@ pub fn analysis_command() -> clap::Command {
         .arg(Arg::new("output").long("output").required(true).value_name("NEW_DIRECTORY"))
         .arg(Arg::new("record-sha256").long("record-sha256").value_name("SHA256"))
         .arg(Arg::new("selections-sha256").long("selections-sha256").value_name("SHA256"))
+        .arg(Arg::new("whole-molecule-max-bond").long("whole-molecule-max-bond")
+            .value_name("ANGSTROM").value_parser(clap::value_parser!(f64))
+            .conflicts_with("accept-stored-coordinates")
+            .help("Reconstruct one bonded molecule with an explicit maximum bond length in angstrom"))
+        .arg(Arg::new("assembly-policy").long("assembly-policy").value_name("FILE")
+            .conflicts_with_all(["whole-molecule-max-bond", "accept-stored-coordinates"])
+            .help("Reconstruct an explicitly linked assembly from a versioned JSON policy"))
+        .arg(Arg::new("assembly-policy-sha256").long("assembly-policy-sha256")
+            .value_name("SHA256").requires("assembly-policy"))
         .arg(
             Arg::new("accept-stored-coordinates")
                 .long("accept-stored-coordinates")
@@ -51,6 +79,36 @@ pub fn verify_analysis_command() -> clap::Command {
                 .value_name("SHA256"),
         )
         .arg(Arg::new("selections-sha256").long("selections-sha256").value_name("SHA256"))
+        .arg(
+            Arg::new("assembly-policy-sha256")
+                .long("assembly-policy-sha256")
+                .value_name("SHA256"),
+        )
+}
+
+enum Reconstruction {
+    Whole(WholeMolecule),
+    Assembly(assembly::PreparedAssembly),
+}
+
+impl Reconstruction {
+    fn coordinates(&self, system: &System) -> Result<Vec<gumol_core::Vector3D>, String> {
+        match self {
+            Self::Whole(policy) => policy.coordinates(system).map_err(err),
+            Self::Assembly(policy) => policy.policy.coordinates(system).map_err(err),
+        }
+    }
+
+    fn annotation(&self, policy_hash: Option<&str>) -> Result<String, String> {
+        match self {
+            Self::Whole(policy) => Ok(AnalysisOutput::whole_molecule_annotation(policy)),
+            Self::Assembly(policy) => Ok(AnalysisOutput::assembly_annotation(
+                policy.root_atom,
+                policy.component_count,
+                policy_hash.ok_or("missing assembly policy hash")?,
+            )),
+        }
+    }
 }
 
 fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>, String> {
@@ -117,6 +175,7 @@ fn check_report(
     plan: &AnalysisPlan,
     source: &Source,
     spec: &TrajectorySpec,
+    annotation: Option<&str>,
 ) -> Result<(), String> {
     require_analysis_finalized(path)?;
     let names: Vec<_> = plan
@@ -131,12 +190,21 @@ fn check_report(
         expected_header.push_str(name);
     }
     let mut started = false;
+    let mut policy_seen = false;
     let mut samples_finished = false;
     let mut samples = 0u64;
     let mut time_fs = 0.0;
     let reader = BufReader::new(File::open(path).map_err(err)?);
     for line in reader.lines() {
         let line = line.map_err(err)?;
+        if line.starts_with("# coordinate_policy ") {
+            if started || policy_seen || annotation.is_none_or(|expected| line != expected) {
+                return Err(
+                    "analysis report coordinate policy annotation differs from its record".into()
+                );
+            }
+            policy_seen = true;
+        }
         if line.starts_with("# step time_ps") {
             if started || line != expected_header {
                 return Err("analysis report header mismatch".into());
@@ -172,6 +240,9 @@ fn check_report(
             }
         }
     }
+    if policy_seen != annotation.is_some() {
+        return Err("analysis report coordinate policy annotation is missing".into());
+    }
     if !started || !samples_finished || samples != source.requested_steps / spec.frequency {
         return Err("analysis report sample count differs from the segment".into());
     }
@@ -183,7 +254,14 @@ fn prepare_analysis(
     source: &Source,
     spec: &TrajectorySpec,
     accept_stored: bool,
-) -> Result<(AnalysisPlan, System, ResolvedAnalysis), String> {
+    whole_max_bond: Option<f64>,
+    assembly_bytes: Option<&[u8]>,
+) -> Result<(AnalysisPlan, System, ResolvedAnalysis, Option<Reconstruction>), String> {
+    if (whole_max_bond.is_some() && assembly_bytes.is_some())
+        || (accept_stored && (whole_max_bond.is_some() || assembly_bytes.is_some()))
+    {
+        return Err("coordinate policies cannot be combined".into());
+    }
     let plan =
         gumol_input::parse_analysis_strict(std::str::from_utf8(selection_bytes).map_err(err)?)
             .map_err(err)?;
@@ -218,8 +296,24 @@ fn prepare_analysis(
                 | ObservableKind::Sasa { .. }
         )
     });
-    if requires_stored_coordinates && !accept_stored {
+    if requires_stored_coordinates
+        && !accept_stored
+        && whole_max_bond.is_none()
+        && assembly_bytes.is_none()
+    {
         return Err("RMSD, RMSF, Rg and SASA require --accept-stored-coordinates; this path does not unwrap molecules or apply periodic SASA occlusion".into());
+    }
+    if (whole_max_bond.is_some() || assembly_bytes.is_some())
+        && plan.observables.iter().any(|observable| {
+            !matches!(
+                observable.kind,
+                ObservableKind::Rmsd { .. }
+                    | ObservableKind::Rmsf { .. }
+                    | ObservableKind::Rg { .. }
+            )
+        })
+    {
+        return Err("reconstruction modes support RMSD, RMSF and Rg only; analyze other observables separately".into());
     }
     // The existing text format writes time_ps to eight decimal places. Reject
     // intervals that would be ambiguous after that required rounding.
@@ -228,7 +322,34 @@ fn prepare_analysis(
         source.recipe.reconstruct(&source.topology, &source.coordinates).map_err(err)?;
     let system = reconstructed.system().clone();
     let resolved = resolve(&plan, &system).map_err(err)?;
-    Ok((plan, system, resolved))
+    let whole = if let Some(max_bond) = whole_max_bond {
+        let mut selected = Vec::new();
+        for scalar in &resolved.scalars {
+            match scalar {
+                ResolvedScalar::Rmsd { indices, .. } | ResolvedScalar::Rg { indices, .. } => {
+                    selected.extend_from_slice(indices)
+                }
+                _ => return Err("unsupported scalar in whole-molecule mode".into()),
+            }
+        }
+        for fluctuation in &resolved.fluctuations {
+            selected.extend_from_slice(&fluctuation.indices);
+        }
+        Some(Reconstruction::Whole(
+            WholeMolecule::new(&system, &selected, max_bond).map_err(err)?,
+        ))
+    } else if let Some(bytes) = assembly_bytes {
+        Some(Reconstruction::Assembly(assembly::prepare(bytes, &system, &resolved)?))
+    } else {
+        None
+    };
+    Ok((plan, system, resolved, whole))
+}
+
+fn whole_metadata(whole: &WholeMolecule) -> Json {
+    json!({"version":1,"cell":"fixed-orthorhombic","method":"bonded-component-per-frame",
+        "max_bond_angstrom_bits":format!("{:016x}", whole.max_bond().to_bits()),
+        "molecule_id":whole.molecule_id(),"atom_indices":whole.atom_indices()})
 }
 
 fn analysis(args: &ArgMatches) -> Result<Json, String> {
@@ -236,7 +357,7 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     let capture_path = attempt.join("capture.json");
     let expected_record = args.get_one::<String>("record-sha256").map(String::as_str);
     let verified = verify_data(&attempt, &capture_path, expected_record)?;
-    if !verified.integrated || verified.payload["version"] != 3 {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
         return Err("offline analysis requires a completed controlled run with one recorded trajectory segment".into());
     }
     let source = &verified.source;
@@ -248,12 +369,33 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     let selection_hash = hash(&selection_bytes);
     let selection_pinned =
         check_pin(args.get_one::<String>("selections-sha256"), &selection_hash, "selections")?;
-    let (plan, mut system, resolved) = prepare_analysis(
+    let assembly_source = args
+        .get_one::<String>("assembly-policy")
+        .map(|path| {
+            let path = fs::canonicalize(path).map_err(err)?;
+            let bytes = read_bounded(&path, MAX_POLICY_BYTES)?;
+            let digest = hash(&bytes);
+            let pinned = check_pin(
+                args.get_one::<String>("assembly-policy-sha256"),
+                &digest,
+                "assembly policy",
+            )?;
+            Ok::<_, String>((path, bytes, digest, pinned))
+        })
+        .transpose()?;
+    let (plan, mut system, resolved, reconstruction) = prepare_analysis(
         &selection_bytes,
         source,
         spec,
         args.get_flag("accept-stored-coordinates"),
+        args.get_one::<f64>("whole-molecule-max-bond").copied(),
+        assembly_source.as_ref().map(|(_, bytes, _, _)| bytes.as_slice()),
     )?;
+    let policy_hash = assembly_source.as_ref().map(|(_, _, digest, _)| digest.as_str());
+    let annotation = reconstruction
+        .as_ref()
+        .map(|policy| policy.annotation(policy_hash))
+        .transpose()?;
     let requested = PathBuf::from(args.get_one::<String>("output").unwrap());
     let parent = requested
         .parent()
@@ -267,7 +409,7 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     fs::create_dir(&destination).map_err(err)?;
     File::open(&parent).and_then(|file| file.sync_all()).map_err(err)?;
     let mut record = json!({
-        "schema_version":1, "kind":"offline-analysis", "state":"prepared", "failure":null,
+        "schema_version":match &reconstruction {Some(Reconstruction::Assembly(_)) => 3, Some(Reconstruction::Whole(_)) => 2, None => 1}, "kind":"offline-analysis", "state":"prepared", "failure":null,
         "source":{"attempt":attempt,"record_sha256":source.record_sha256,"record_digest_matched":verified.pinned,
             "capture_sha256":verified.capture_sha256,"input_bundle_sha256":source.bundle_sha256,
             "recipe_sha256":source.recipe.sha256().map_err(err)?,"topology_sha256":hash(&source.topology),
@@ -281,10 +423,32 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
         "time_source":"verified fixed-step schedule, with TRR timestamps checked to format tolerance",
         "reference":"first-trajectory-frame", "trajectory_snapshot":null,"report":null,
     });
+    match &reconstruction {
+        Some(Reconstruction::Whole(policy)) => {
+            record["coordinate_policy"] = json!("whole-molecule-orthorhombic-v1");
+            record["reconstruction"] = whole_metadata(policy);
+        }
+        Some(Reconstruction::Assembly(policy)) => {
+            let (path, bytes, digest, pinned) =
+                assembly_source.as_ref().ok_or("missing assembly policy")?;
+            record["coordinate_policy"] = json!("anchored-assembly-orthorhombic-v1");
+            record["reconstruction"] = policy.metadata.clone();
+            record["assembly_policy"] =
+                json!({"source":path,"size":bytes.len(),"sha256":digest,"digest_matched":pinned});
+        }
+        None => {}
+    }
     write_record(&destination, &record)?;
     let work = (|| -> Result<(), String> {
         let selection_identity = write_new(&destination.join("selections.toml"), &selection_bytes)?;
         record["selections"]["snapshot"] = file_record(&selection_identity);
+        let policy_identity = if let Some((_, bytes, _, _)) = &assembly_source {
+            let identity = write_new(&destination.join("assembly-policy.json"), bytes)?;
+            record["assembly_policy"]["snapshot"] = file_record(&identity);
+            Some(identity)
+        } else {
+            None
+        };
         let source_path = attempt.join("outputs").join(&spec.name);
         let trajectory_bytes = read_bounded(&source_path, MAX_TRAJECTORY_BYTES)?;
         let trajectory_identity =
@@ -299,8 +463,19 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
                 .map_err(err)?,
         );
         let mut output = AnalysisOutput::new(&report_path, plan.clone()).map_err(err)?;
+        if let Some(policy) = &reconstruction {
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match policy {
+                Reconstruction::Whole(policy) => output.note_whole_molecule(policy),
+                Reconstruction::Assembly(policy) => output.note_assembly(
+                    policy.root_atom,
+                    policy.component_count,
+                    policy_hash.expect("assembly policy hash"),
+                ),
+            }))
+            .map_err(|payload| analysis_panic("analysis policy annotation failed", payload))?;
+        }
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| output.setup(&system)))
-            .map_err(|_| "analysis setup failed".to_owned())?;
+            .map_err(|payload| analysis_panic("analysis setup failed", payload))?;
         let mut frames = 0u64;
         walk_segment(
             &trajectory_identity.path,
@@ -323,10 +498,18 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
                 }
                 system.step = frame.step() as u64;
                 system.set_simulation_time_fs(Some(time));
+                if let Some(policy) = &reconstruction {
+                    let coordinates = policy.coordinates(&system)?;
+                    for (index, &position) in coordinates.iter().enumerate() {
+                        system.particles_mut().position[index] = position;
+                    }
+                }
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     output.write_with_time(&system, Some(time))
                 }))
-                .map_err(|_| format!("analysis failed at step {}", system.step))?;
+                .map_err(|payload| {
+                    analysis_panic(&format!("analysis failed at step {}", system.step), payload)
+                })?;
                 frames += 1;
                 if fs::metadata(&report_path).map_err(err)?.len() > MAX_REPORT_BYTES {
                     return Err("analysis report exceeds the 128 MiB limit".into());
@@ -335,16 +518,19 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
             },
         )?;
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| output.finish(&system)))
-            .map_err(|_| "analysis report finalization failed".to_owned())?;
+            .map_err(|payload| analysis_panic("analysis report finalization failed", payload))?;
         drop(output);
         File::open(&report_path).and_then(|file| file.sync_all()).map_err(err)?;
-        check_report(&report_path, &plan, source, spec)?;
+        check_report(&report_path, &plan, source, spec, annotation.as_deref())?;
         let report_identity = FileIdentity::capture(&report_path)?;
         if report_identity.size > MAX_REPORT_BYTES {
             return Err("analysis report exceeds the 128 MiB limit".into());
         }
         trajectory_identity.verify()?;
         selection_identity.verify()?;
+        if let Some(identity) = &policy_identity {
+            identity.verify()?;
+        }
         let rechecked = verify_data(&attempt, &capture_path, Some(&source.record_sha256))?;
         if rechecked.capture_sha256 != verified.capture_sha256 {
             return Err("source capture changed during analysis".into());
@@ -371,11 +557,14 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     work.map_err(|message| {
         format!("{message}; analysis record: {}", destination.join("record.json").display())
     })?;
-    Ok(
-        json!({"record":destination.join("record.json"),"report":destination.join("analysis.txt"),
+    let mut response = json!({"record":destination.join("record.json"),"report":destination.join("analysis.txt"),
         "frames_analyzed":record["frames_analyzed"],"record_sha256":source.record_sha256,
-        "selections_sha256":selection_hash,"record_digest_matched":verified.pinned,"selections_digest_matched":selection_pinned}),
-    )
+        "selections_sha256":selection_hash,"record_digest_matched":verified.pinned,"selections_digest_matched":selection_pinned});
+    if let Some((_, _, digest, pinned)) = &assembly_source {
+        response["assembly_policy_sha256"] = json!(digest);
+        response["assembly_policy_digest_matched"] = json!(pinned);
+    }
+    Ok(response)
 }
 
 pub fn analysis_run(args: &ArgMatches) -> ExitCode {
@@ -424,12 +613,14 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
         "analysis record",
     )?;
     let record: Json = serde_json::from_slice(&record_bytes).map_err(err)?;
-    if record["schema_version"] != 1
+    if (record["schema_version"] != 1
+        && record["schema_version"] != 2
+        && record["schema_version"] != 3)
         || record["kind"] != "offline-analysis"
         || record["state"] != "completed"
         || !record["failure"].is_null()
     {
-        return Err("expected a completed version 1 offline analysis record".into());
+        return Err("expected a completed supported offline analysis record".into());
     }
     let source_record = record["source"]["record_sha256"]
         .as_str()
@@ -443,7 +634,7 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
         return Err("analysis directory is inside the source attempt".into());
     }
     let verified = verify_data(&attempt, &attempt.join("capture.json"), Some(source_record))?;
-    if !verified.integrated || verified.payload["version"] != 3 {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
         return Err("source has no integrated trajectory segment".into());
     }
     let source = &verified.source;
@@ -479,14 +670,87 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
     let accept_stored = record["stored_coordinate_policy_accepted"]
         .as_bool()
         .ok_or("missing coordinate policy acknowledgement")?;
-    if record["coordinate_policy"] != "stored-coordinates-no-unwrapping; sasa-occlusion-nonperiodic"
-        || record["reference"] != "first-trajectory-frame"
+    if record["reference"] != "first-trajectory-frame"
         || record["time_source"]
             != "verified fixed-step schedule, with TRR timestamps checked to format tolerance"
     {
         return Err("unsupported offline analysis policy".into());
     }
-    let (plan, _, resolved) = prepare_analysis(&selection_bytes, source, spec, accept_stored)?;
+    let mut policy_snapshot = None;
+    let mut policy_pinned = false;
+    let whole_max_bond = if record["schema_version"] == 2 {
+        if record.get("assembly_policy").is_some()
+            || args.get_one::<String>("assembly-policy-sha256").is_some()
+        {
+            return Err("assembly policy is incompatible with version 2".into());
+        }
+        if accept_stored || record["coordinate_policy"] != "whole-molecule-orthorhombic-v1" {
+            return Err("invalid whole-molecule coordinate policy".into());
+        }
+        let encoded = record["reconstruction"]["max_bond_angstrom_bits"]
+            .as_str()
+            .ok_or("missing bond bound")?;
+        if encoded.len() != 16
+            || !encoded.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err("invalid bond bound encoding".into());
+        }
+        Some(f64::from_bits(u64::from_str_radix(encoded, 16).map_err(err)?))
+    } else if record["schema_version"] == 3 {
+        if accept_stored || record["coordinate_policy"] != "anchored-assembly-orthorhombic-v1" {
+            return Err("invalid assembly coordinate policy".into());
+        }
+        if record["assembly_policy"]["digest_matched"].as_bool().is_none()
+            || record["assembly_policy"]["source"].as_str().is_none()
+        {
+            return Err("missing assembly policy metadata".into());
+        }
+        let (identity, bytes) = check_recorded_file(
+            &directory,
+            &record["assembly_policy"]["snapshot"],
+            "assembly-policy.json",
+            MAX_POLICY_BYTES,
+        )?;
+        if record["assembly_policy"]["size"].as_u64() != Some(identity.size)
+            || record["assembly_policy"]["sha256"] != identity.sha256
+        {
+            return Err("assembly policy metadata differs from its snapshot".into());
+        }
+        policy_pinned = check_pin(
+            args.get_one::<String>("assembly-policy-sha256"),
+            &identity.sha256,
+            "assembly policy",
+        )?;
+        policy_snapshot = Some((identity, bytes));
+        None
+    } else {
+        if record["coordinate_policy"]
+            != "stored-coordinates-no-unwrapping; sasa-occlusion-nonperiodic"
+            || record.get("reconstruction").is_some()
+            || record.get("assembly_policy").is_some()
+            || args.get_one::<String>("assembly-policy-sha256").is_some()
+        {
+            return Err("unsupported stored-coordinate policy".into());
+        }
+        None
+    };
+    let (plan, mut system, resolved, reconstruction) = prepare_analysis(
+        &selection_bytes,
+        source,
+        spec,
+        accept_stored,
+        whole_max_bond,
+        policy_snapshot.as_ref().map(|(_, bytes)| bytes.as_slice()),
+    )?;
+    if let Some(policy) = &reconstruction {
+        let metadata = match policy {
+            Reconstruction::Whole(policy) => whole_metadata(policy),
+            Reconstruction::Assembly(policy) => policy.metadata.clone(),
+        };
+        if record["reconstruction"] != metadata {
+            return Err("reconstruction policy differs from the verified topology".into());
+        }
+    }
     if record["resolved_selections"] != json!(resolved.selections) {
         return Err("recorded selections differ from the reconstructed Amber topology".into());
     }
@@ -502,26 +766,45 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
         source,
         segment,
         &verified.bundle,
-        |_, _| Ok(()),
+        |frame, _| {
+            if let Some(policy) = &reconstruction {
+                for (index, position) in frame.positions().iter().enumerate() {
+                    system.particles_mut().position[index] = (*position).into();
+                }
+                let _ = policy.coordinates(&system)?;
+            }
+            Ok(())
+        },
     )?;
     let (report_identity, _) =
         check_recorded_file(&directory, &record["report"], "analysis.txt", MAX_REPORT_BYTES)?;
-    check_report(&report_identity.path, &plan, source, spec)?;
+    let policy_hash = policy_snapshot.as_ref().map(|(identity, _)| identity.sha256.as_str());
+    let annotation = reconstruction
+        .as_ref()
+        .map(|policy| policy.annotation(policy_hash))
+        .transpose()?;
+    check_report(&report_identity.path, &plan, source, spec, annotation.as_deref())?;
     if record["frames_analyzed"].as_u64() != Some(source.requested_steps / spec.frequency) {
         return Err("recorded analysis frame count differs from the segment".into());
     }
     selection_identity.verify()?;
+    if let Some((identity, _)) = &policy_snapshot {
+        identity.verify()?;
+    }
     trajectory_identity.verify()?;
     report_identity.verify()?;
     if hash(&read_bounded(&record_path, MAX_RECORD_BYTES)?) != record_hash {
         return Err("analysis record changed during verification".into());
     }
-    Ok(
-        json!({"analysis_record_sha256":record_hash,"analysis_record_digest_matched":analysis_pinned,
+    let mut response = json!({"analysis_record_sha256":record_hash,"analysis_record_digest_matched":analysis_pinned,
         "source_record_sha256":source_record,"source_record_digest_matched":source_pinned,
         "selections_sha256":selection_identity.sha256,"selections_digest_matched":selection_pinned,
-        "frames_analyzed":record["frames_analyzed"],"verification":"file-integrity-and-component-consistency-only"}),
-    )
+        "frames_analyzed":record["frames_analyzed"],"verification":"file-integrity-and-component-consistency-only"});
+    if let Some((identity, _)) = &policy_snapshot {
+        response["assembly_policy_sha256"] = json!(identity.sha256);
+        response["assembly_policy_digest_matched"] = json!(policy_pinned);
+    }
+    Ok(response)
 }
 
 pub fn verify_analysis_run(args: &ArgMatches) -> ExitCode {
@@ -530,11 +813,24 @@ pub fn verify_analysis_run(args: &ArgMatches) -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::check_report_times;
+    use super::{analysis_panic, check_report_times};
 
     #[test]
     fn rejects_times_that_collapse_in_the_text_report() {
         assert!(check_report_times(1.0, 4, 2).is_ok());
         assert!(check_report_times(1e-7, 4, 1).is_err());
+    }
+
+    #[test]
+    fn retains_textual_panic_detail_and_handles_other_payloads() {
+        assert_eq!(
+            analysis_panic("analysis failed", Box::new("No space left")),
+            "analysis failed: No space left"
+        );
+        assert_eq!(
+            analysis_panic("analysis failed", Box::new(String::from("disk error"))),
+            "analysis failed: disk error"
+        );
+        assert_eq!(analysis_panic("analysis failed", Box::new(42_u32)), "analysis failed");
     }
 }

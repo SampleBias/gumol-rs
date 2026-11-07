@@ -512,11 +512,39 @@ impl AmberDiagnosticSession {
     /// A write failure invalidates the session and prevents further capture.
     /// The caller owns scheduling, closing, syncing and verifying the file.
     pub fn write_trajectory_frame(&mut self, trajectory: &mut Trajectory) -> Result<(), Error> {
+        self.write_frame(trajectory, false)
+    }
+
+    /// Write centered, atom-wise wrapped coordinates without changing the MD state.
+    ///
+    /// Only finite orthorhombic cells are supported. Whole molecules may be
+    /// split across images. A failure invalidates the diagnostic session.
+    pub fn write_centered_wrapped_trajectory_frame(
+        &mut self,
+        trajectory: &mut Trajectory,
+    ) -> Result<(), Error> {
+        self.write_frame(trajectory, true)
+    }
+
+    fn write_frame(&mut self, trajectory: &mut Trajectory, wrapped: bool) -> Result<(), Error> {
         if self.failed {
             return Err(Error::from("diagnostic session is invalid"));
         }
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            trajectory.write_with_time(&self.system, self.system.simulation_time_fs())
+            if wrapped {
+                let mut snapshot = self.system.clone();
+                let cell = snapshot.cell;
+                for position in snapshot.particles_mut().position {
+                    cell.wrap_centered_orthorhombic(position).map_err(str::to_owned)?;
+                }
+                trajectory
+                    .write_with_time(&snapshot, snapshot.simulation_time_fs())
+                    .map_err(|error| error.to_string())
+            } else {
+                trajectory
+                    .write_with_time(&self.system, self.system.simulation_time_fs())
+                    .map_err(|error| error.to_string())
+            }
         }));
         match outcome {
             Ok(Ok(())) => Ok(()),

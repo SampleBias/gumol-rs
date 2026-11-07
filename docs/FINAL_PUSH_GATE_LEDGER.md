@@ -22,6 +22,259 @@ Baseline revision: `a8a272f9daee81d449f717d5c9f637a634fc0ddd`. The [Final Push P
 | Manuscript analysis and ranking | Open | Scalar metrics and block means are implemented for selected atoms. Explicit donor–hydrogen–acceptor triplets now support sampled geometric occupancy, with basic topology validation; chemically suitable assignments, prepared-system mappings and independent reference comparisons remain necessary. An initial trajectory summary computes means, terminal means, slopes and variance for explicitly specified windows; independent validation, run-provenance integration, residue/domain aggregation, periodic reconstruction, inferential statistics, multiple-testing adjustment and composite ranking remain open. The [plan](FINAL_PUSH_PLAN.md#manuscript-requirements-and-current-coverage) maps each manuscript deliverable to remaining work. |
 | Pilot, production and analysis | Not started | Requires preceding gates, frozen analysis, actual host throughput, resources and a reviewed run protocol. No candidate ranking or efficacy claim exists. |
 
+**2026-11-07 GROMACS RMSF precision and expanded assembly checks:** the
+[RMSF protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/RMSF_DIAGNOSTIC_PROTOCOL.md)
+recreated the rigid star probe for 1, 2, 3, 5, 10, 20 and 100 frames. The
+[diagnostic record](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/rmsf-precision-diagnostic.json)
+contains 35 conditions: original GRO, higher-precision G96 and GROMACS-written
+double-precision TRR, plus matched-coordinate G96 and TRR controls specified
+after the first result. The TRR position-header sizes confirmed eight-byte
+reals, and G96 round trips agreed with intended coordinates within `3.56e-15`
+Å. All GROMACS commands returned zero. Fitted RMSF was non-finite in 25 of 35
+conditions: every representation at frame counts 2, 3, 5, 10 and 100. Counts
+1 and 20 were finite in every representation and agreed with the NumPy fitted
+reference within the prospective `0.002` Å limit; every no-fit control was
+finite. At matched coordinates, all three formats produced the same non-finite
+atom indexes for each count. This is a nonmonotonic observation on repeated
+rigid frames, not proof of the internal numerical cause; the diagnostic remains
+`partial` and exits 1. Initial setup used `gmx dump` on GRO, which printed an
+unsupported-type message despite exit 0; the final harness uses `gmx check`
+and explicit coordinate round trips instead. No thresholds were changed.
+
+The separate [expanded fixture protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/REPRESENTATIVE_PROTOCOL.md)
+and [cross-engine record](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/representative-gromacs-reference.json)
+cover five static frames each of synthetic 12-atom trimer and 16-atom tetramer
+assemblies, with four bonded atoms per component. Both passed the prospective
+`0.021` Å vector and `0.02` Å observable limits. Across both, maximum
+differences were `7.11e-15` Å for root-relative coordinates, `4.91e-6` Å for
+Rg, `3.68e-7` Å for fitted RMSD and `4.73e-4` Å for fitted RMSF. The GRO
+and GROMACS RMSF text precisions were 0.01 Å and 0.001 Å respectively.
+
+The Rust example check, Clippy and formatting passed with existing warnings;
+42 Python diagnostic, reference, schema and summary tests passed. Generated
+artifacts are temporarily retained at `/tmp/gumol-rmsf-precision-matched` and
+`/tmp/gumol-expanded-assembly-final` and may disappear. The source tree was
+dirty. These are small synthetic coordinate-processing checks, not independent
+GROMACS dynamics, protein-model or force-field validation. Study readiness and
+the RMSF root cause remain open.
+
+**2026-11-07 direct GROMACS multicomponent comparison — partial:** the
+[protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/GROMACS_ASSEMBLY_PROTOCOL.md)
+and [evidence](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/gromacs-assembly-reference.json)
+compare Gumol's explicit graph with pinned double-precision GROMACS 2024.5
+`trjconv -pbc whole` then `-pbc cluster` on matched static frames. In the
+prospective compact case, root-relative and bond differences were at most
+`2.89e-15` Å, link-vector difference was zero, Rg differed by `4.81e-6` Å,
+fitted RMSD by `4.28e-7` Å and fitted RMSF by `4.64e-4` Å, within the
+prospective `0.021` Å coordinate/vector and `0.02` Å observable limits. GRO
+coordinates use 0.001 nm precision; the RMSF text has four decimals in nm.
+
+In the prospective three-component star probe, GROMACS chose an image one
+20 Å box vector away from Gumol's image: the 9 Å link measured 12.02 Å in
+the GROMACS cluster and 8.03 Å under Gumol's explicit graph. The two-frame
+GROMACS fitted RMSF output also contained five non-finite values despite exit
+code 0, so the overall comparison is marked `partial` and the harness exits 1.
+The frames' selected coordinates were nondegenerate under the recorded SVD
+check. An exploratory `-nofit` GROMACS run produced finite values but includes
+global translation; a non-rigid follow-up specified after the observation
+also produced finite fitted RMSF and retained the image difference. Neither
+establishes the cause of the original non-finite values. The follow-up is not
+a prospectively fixed validation. The source tree was dirty; retained inputs,
+outputs and logs are temporary at `/tmp/gumol-gmx-assembly-reference-audit`.
+
+The independent Rust example check, Clippy and formatting passed with existing
+warnings; 34 Python reference, schema and summary tests passed. These are
+synthetic static GRO comparisons, not GROMACS dynamics, recorded-TRR
+revalidation, study-model or force-field validation, or proof that a particular
+image corresponds to a physical complex. At that point the multicomponent
+reference remained partial; the later precision diagnostic and expanded
+synthetic comparisons are documented above.
+
+**2026-11-07 independent version 3 TRR observable comparison:** the
+[prospective protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/TRR_REFERENCE_PROTOCOL.md)
+specifies a synthetic four-atom, two-component Amber system, 20 recorded
+frames, seeded velocities and thermostat, and `2e-4` Å limits for each RMSD,
+Rg and RMSF comparison. A separate NumPy implementation enumerated images,
+performed unweighted SVD fits and calculated mass-weighted Rg using masses and
+bonds parsed from the recorded topology. Pinned GROMACS 2024.5 decoded the
+actual TRR snapshot; its diagnostic text carried six significant digits in nm.
+The record, source, trajectory, policy, selection and report identities were
+checked and rechecked. The pins were computed by the same local harness, so
+they exercise integrity checks but do not independently authenticate execution.
+A separate verifier invocation against the retained artifacts matched all four
+recorded digests.
+
+All 20 frames and four RMSF values met the limits. Maximum absolute
+differences were `1.98e-5` Å for RMSD, `2.64e-5` Å for Rg and `8.67e-6` Å for
+RMSF; frame times differed by at most `1.01e-10` ps against the predeclared
+`1e-8` ps limit. The [evidence record](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/trr-numpy-reference.json)
+contains per-frame comparisons, nondegenerate fit singular values, commands,
+hashes and versions. The source tree was dirty. An initial preparation run
+stopped at an intentionally unfinished dump parser; after it was implemented,
+the first complete comparison passed with inherited thread settings. The
+recorded rerun fixed Rayon and OpenMP to one thread and produced the same
+maxima; the fixture and tolerances were not changed after seeing results. Its
+generated run, report and diagnostic dump are temporarily retained at
+`/tmp/gumol-v3-trr-reference-audit` and may disappear; the tracked script can
+recreate them in a fresh directory.
+
+The release binary build, formatting check and 28 Python reference, schema and
+summary tests passed, with existing Rust warnings. This is a short synthetic
+observable comparison, not a GROMACS simulation or independent GROMACS
+multicomponent imaging, force-field validation, study-model validation or
+production sampling. No trajectories or binaries from it are stored here.
+
+**2026-11-07 version 3 recorded assembly analysis:** on
+`0f3d6fc236ecd442e1776153163a83b40af89c84` plus working-tree changes,
+`offline-analysis --assembly-policy` snapshots the exact bounded policy bytes,
+records its root, members, topology-derived atoms and bonds, and normalized
+links, and applies the policy to every checked frame of an isolated TRR
+segment. Optional policy digest pinning is available at creation and
+verification. The verifier reconstructs and compares metadata against the
+snapshot and verified Amber topology, replays frame-level checks, and checks
+the policy annotation and report integrity; it does not recompute observables.
+Versions 1 and 2 remain supported. See the [CLI contract](AGENT_CLI.md) and
+[provenance design](ASSEMBLY_OFFLINE_PROVENANCE_DESIGN.md).
+
+The synthetic two-molecule recorded-TRR fixture checks the first-frame Rg
+against decoded coordinates, subset selections, exact policy snapshot and pin,
+malformed inputs, incompatible modes, source and metadata tampering, and a
+changed report annotation with a recomputed report hash. A separate test uses
+a bound chosen between the observed first- and second-frame distances to
+exercise a later-frame failure; it is a software regression condition, not a
+prospective scientific threshold. It also confirms that verification rejects
+that violation after policy, record and report hashes are rewritten
+consistently. Another test shows a self-consistent valid rewrite can pass
+without an independent pin, and that the original pin rejects it.
+
+`cargo test -p gumol --tests --release` passed, including 51 CLI and nine
+run-record tests. Core, input and simulation library checks passed (262 core,
+50 input unit, 22 input integration, two input doctests and 234 simulation;
+one simulation test ignored). CPU workspace Clippy, formatting and 22 Python
+reference/summary tests passed with existing warnings. The separately written
+[NumPy assembly reference rerun](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/numpy-assembly-reference.json)
+still passed; that earlier check tested static synthetic fixtures, not the
+recorded-TRR pipeline or an independent MD engine. The later recorded-TRR
+comparison is documented above. Link chemistry,
+multicomponent MD-engine comparison, study models, restart and production
+readiness remain open; no GPU execution is established by these checks.
+
+**2026-11-07 independent assembly comparison and provenance design:** a
+separately written NumPy reference enumerated bounded Cartesian images and
+complete assembly placements under the
+[prospective protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/REFERENCE_PROTOCOL.md).
+It agreed with the Rust algorithm for all nine synthetic cases: four unique
+placements and five rejections, including a disconnected graph with 27 valid
+placements within the search domain. Maximum absolute differences were zero
+for coordinates and link vectors and `2.23e-16` Å for assembly Rg, within the
+declared `1e-9`, `1e-9` and `1e-8` Å limits. The [reference evidence](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/numpy-enumeration-reference.json)
+records the cases, software and source hashes; the source tree was dirty.
+This is bounded static synthetic enumeration, not an independent MD engine,
+study-assembly validation or evidence that the links reflect real interfaces.
+
+The [proposed versioned provenance contract](ASSEMBLY_OFFLINE_PROVENANCE_DESIGN.md)
+and [structural policy schema](schemas/assembly-policy-v1.schema.json)
+specify snapshot identities, exact bounds, root, member topology, link graph,
+verification and trust limits. At that point these were design artifacts; the
+later version 3 implementation is documented separately. Structural JSON
+Schema validation does not replace semantic graph or geometry checks. An
+independent multicomponent MD-engine comparison and real-model review remain open. The
+assembly-reference, schema, earlier reference and summary Python suites passed
+22 tests with `jsonschema` installed; Rust example check and Clippy and
+`cargo fmt --check` passed with existing warnings.
+
+**2026-11-07 assembly imaging building block:** on
+`0f3d6fc236ecd442e1776153163a83b40af89c84` plus working-tree changes,
+[`AnchoredAssembly`](../gumol-sim/src/analysis/assembly.rs) reconstructs
+explicitly listed bonded components, then images them using a caller-specified
+root and connected graph of bounded atom-pair links in an orthorhombic cell.
+It rejects ambiguous, degenerate, over-bound, disconnected and inconsistent
+cases without mutating the source. The [contract and prospective fixture
+tolerances](ASSEMBLY_IMAGING_DIAGNOSTIC_2026-11-07.md) and seven synthetic tests
+cover 2–4 components, all axes, a 27-image Cartesian oracle, a spectator,
+lattice shifts, root changes, Rg invariance, bad links and winding cycles.
+These link bounds and topology are assumptions, not evidence of a physical
+assembly. At that stage the library API was not yet wired into offline records
+or the CLI; the later version 3 work is documented above.
+
+`cargo test -p gumol-sim --lib` passed 234 tests with one ignored; the release
+agent CLI and run-record suites passed 49 and six tests. CPU workspace Clippy
+and formatting passed with warnings. Before a final equivalent Clippy-suggested
+expression cleanup, the full release test suite and PME-enabled library suites
+passed (273 core, 51 input and 234 simulation tests, one simulation test
+ignored). The prior single-molecule
+[NumPy](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/single-molecule-numpy.json)
+and [GROMACS](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/single-molecule-gromacs.json)
+comparisons were rerun and passed; neither compares the new assembly algorithm.
+An independent multicomponent MD-engine reference, review of real topology and
+link choices, provenance integration and study-scale performance remain open. No
+SOD3 tetramer, receptor assembly, periodic SASA or production result is
+validated by these fixtures.
+
+**2026-11-07 independent GROMACS analysis reference:** the previously recorded
+conda-forge packages were downloaded and checked against all 18 recorded
+SHA-256 hashes before installation into `/tmp/gumol-07-gromacs-reference`.
+GROMACS 2024.5 reported double precision; its selected AVX2 executable hash
+matched the previous environment record. The temporary prefix can disappear;
+[`restore_gromacs_reference.py`](../research-results/20261030-sod3-cxcr4/restore_gromacs_reference.py)
+recreates it in a new `/tmp` directory using a separately supplied micromamba.
+The micromamba binary used here had SHA-256
+`701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd`, matching
+the earlier environment record. The installer reported its normal warning that
+local explicit package records have no registry checksums; the restoration
+script independently verified each archive against the pinned SHA-256 first.
+
+Under the [predeclared protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/whole-molecule/GROMACS_PROTOCOL.md),
+GROMACS `trjconv -pbc whole`, `gyrate` and unweighted fitted `rms` were
+compared to Gumol on the same two-frame synthetic ring. Maximum differences
+were `1.78e-15` Å for bond-vector components, `4.08e-6` Å for mass-weighted
+Rg and `3.82e-7` Å for RMSD, within the prospective `0.011`, `0.02` and
+`0.02` Å limits respectively. GRO coordinates use 0.001 nm precision; the
+observed XVG output has six decimal places in nm for Rg and seven for RMSD.
+The [result record](../research-results/20261030-sod3-cxcr4/gates/20261107/whole-molecule/gromacs-reference.json)
+includes commands, raw XVG rows, hashes, versions and limitations. These are
+static synthetic coordinate and observable checks through GRO, not a GROMACS
+dynamics simulation or a cross-engine TRR comparison. Fitted RMSF still has
+the separate NumPy comparison only. Thirteen Python reference and summary
+tests passed, including rejection of altered package hashes, malformed frames,
+non-finite data and wrong frame times; existing Rust compilation warnings
+remain. This does not close the study-system or production scientific gates.
+
+**2026-11-07 whole-molecule offline analysis:** on
+`0f3d6fc236ecd442e1776153163a83b40af89c84` plus working-tree changes, the
+[approved plan](BUILD_PLAN_2026-11-07.md) adds opt-in, frame-by-frame
+reconstruction of one bonded component in a fixed orthorhombic cell, using a
+caller-reviewed bond bound. RMSD, RMSF and Rg can use it; mixed observable
+requests, unsupported cells, ambiguous bonds and inconsistent cycles fail.
+Version 2 records and reports identify the coordinate policy; verification
+checks that annotation, the recorded topology and each trajectory frame, but
+does not recompute the reported observables. Existing version 1 records remain
+supported. The [geometry diagnostic](PERIODIC_GEOMETRY_DIAGNOSTIC_2026-11-07.md)
+documents a skewed-cell counterexample and a bounded test-only candidate; the
+shared minimum-image operation and forces were not changed.
+
+The [independent NumPy comparison](../research-results/20261030-sod3-cxcr4/gates/20261107/whole-molecule/numpy-reference.json)
+passed on two synthetic frames with prospective tolerances of `1e-9` Å for
+coordinates and bond vectors, `1e-8` Å for RMSD, RMSF and Rg, and `1e-4` Å
+for the TRR coordinate round trip. The largest differences were approximately
+`2.1e-16` Å for RMSD, `1.9e-16` Å for RMSF and `1.9e-7` Å for the TRR;
+the other comparisons were zero at the recorded precision. The evidence records
+source hashes and a dirty working tree. One initial CLI fixture compared an
+after-step frame to the initial bond length and failed; it was corrected to
+compare the actual decoded frame without widening its `1e-4` Å tolerance.
+Previously recorded GROMACS locations and the executable names on PATH were
+absent during the initial check; the later restoration and initial synthetic
+comparison are documented above.
+These small fixtures do not validate study models, triclinic or multi-molecule
+imaging, periodic SASA, force fields or production analysis.
+
+The CPU `gumol-sim` library suite passed 227 tests with one ignored. Earlier
+in this build, core and input suites passed, as did PME-enabled library checks
+(273 core, 51 input, 227 simulation, one simulation ignored) and nine Python
+summary tests. CPU workspace Clippy and `cargo fmt --check` passed with
+existing warnings. The release integration suite passed, including 49 CLI and
+six run-record tests. No GPU execution is established by these checks.
+
 **Trajectory timing: partial.** The former zero-timestamp bug is fixed for
 GRO, XTC and TRR in the tested fixed-step toy: GROMACS reads six successive
 times and the expected spacing. The engine accumulates actual step durations;

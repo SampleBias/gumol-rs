@@ -1,0 +1,1022 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "controlled SIGKILL interruption and fresh retry of wrapped offline analysis",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/INTERRUPTED_WRAPPED_PROTOCOL.md": "f6343c5eb206f938dac3770721b3aecf40ba74599fe242440fd0510d38531f05",
+    "research-results/20261030-sod3-cxcr4/offline_interrupt_probe.c": "86c748196ca6082068a66c64764ffe5a72c0edfc748c1e28e91e1239919a5be7",
+    "research-results/20261030-sod3-cxcr4/validate_interrupted_wrapped_analysis.py": "0ee82f4d29872d5eba1355bf830d741e1e5ae674e24c4df6fa608f8648980f0d",
+    "research-results/20261030-sod3-cxcr4/validate_simultaneous_components.py": "c2ffbaa2d2385b07cae1699a9181cc4dc0dedf0296bbcf7696af673a4ecd5137",
+    "research-results/20261030-sod3-cxcr4/fixtures/simultaneous_component_probe.json": "de6a5d75b565f1092df88e1bc54f1d785b078f8a68a569ae4034f3793c6ad7f5",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/SIMULTANEOUS_COMPONENT_PROTOCOL.md": "49f59ce985de864d3d2e31aa113f27febd1d26f20abed1f4e43f5def797add28",
+    "research-results/20261030-sod3-cxcr4/validate_multiaxis_wrapped_jumps.py": "0782efd90ec5a8551e5e0daec529b1de1e38b9a71a2b909953b20cda0578ff42",
+    "research-results/20261030-sod3-cxcr4/validate_multiselection_offline_trr.py": "7d9c455f29bd808300d12f622c838bb61ae24a48d7e91e7017609868119ac5c1",
+    "research-results/20261030-sod3-cxcr4/diagnose_gromacs_rmsf_precision.py": "a661197e4a9c4a5435863c3bdde4d2ea3ee5ddeeed308168df7ed7b3d82b5b3f",
+    "research-results/20261030-sod3-cxcr4/reproduce_gromacs_rmsf_moments.py": "046c4f1097878e4de491bce27ed8179c403d457f729066b85920384118cafdbc",
+    "research-results/20261030-sod3-cxcr4/validate_offline_assembly_trr.py": "c74560381fa325df88177f9c27824ade429a956e0a7db25dda8a9958aff73ecc",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "src/run_record.rs": "9436d46e543320b3a8c9b388b0ae5494bb6c67b7d339a73e221cb9be07490add",
+    "src/run_record/diagnostic.rs": "58d06a1770228dc3bd755001a3e4e4f0d9ee54aae395fe727c39cc21a1d2faca",
+    "src/run_record/diagnostic/offline.rs": "abec57efb7b8d8354b036e89ce37eded0b1dfbea2ae77c4cb2786143f25bb26e",
+    "src/run_record/diagnostic/offline_assembly.rs": "3597f0cfa233f8602fdcc4f46786f8671ca56394be60a15f071e65bd6798cfe3",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d"
+  },
+  "gumol_executable_sha256": "c4a2b8b1451b7a22d56819ead20ba1a3c912458662d0908211e08783ab780e86",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "execution_environment": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-interrupted-wrapped-final",
+  "result": {
+    "positive_control_status": "passed",
+    "positive_control_json_sha256": "702256aeb27de8354af4a24b997df1f0afc3dfb916532d9755acbc3c70463cc3",
+    "positive_component_crossings": {
+      "status": "passed",
+      "components": [
+        {
+          "component": 0,
+          "representative": 0,
+          "axis": 0,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 0,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 0,
+                  "axis": 0,
+                  "wrapped_before_angstrom": -14.99989748,
+                  "wrapped_after_angstrom": 14.999923710000001,
+                  "jump_angstrom": 29.99982119,
+                  "unwrapped_displacement_angstrom": -0.00017880999999952962
+                }
+              ]
+            },
+            {
+              "atom": 1,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 1,
+                  "axis": 0,
+                  "wrapped_before_angstrom": 14.99989867,
+                  "wrapped_after_angstrom": -14.9999094,
+                  "jump_angstrom": -29.99980807,
+                  "unwrapped_displacement_angstrom": 0.00019192999999972926
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 14.999992754615388,
+          "center_after_angstrom": 15.000013573846154,
+          "center_boundary_margin_angstrom": 7.2453846122755294e-06,
+          "center_crossed": true
+        },
+        {
+          "component": 1,
+          "representative": 2,
+          "axis": 1,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 2,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 2,
+                  "axis": 1,
+                  "wrapped_before_angstrom": -14.99991179,
+                  "wrapped_after_angstrom": 14.99991536,
+                  "jump_angstrom": 29.99982715,
+                  "unwrapped_displacement_angstrom": -0.0001728500000002242
+                }
+              ]
+            },
+            {
+              "atom": 3,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 3,
+                  "axis": 1,
+                  "wrapped_before_angstrom": -14.99995232,
+                  "wrapped_after_angstrom": 14.9999547,
+                  "jump_angstrom": 29.999907020000002,
+                  "unwrapped_displacement_angstrom": -9.297999999979822e-05
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 15.000072621538463,
+          "center_after_angstrom": 14.99993049076923,
+          "center_boundary_margin_angstrom": 6.950923076942672e-05,
+          "center_crossed": true
+        },
+        {
+          "component": 2,
+          "representative": 4,
+          "axis": 2,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 4,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 4,
+                  "axis": 2,
+                  "wrapped_before_angstrom": -14.999755619999998,
+                  "wrapped_after_angstrom": 14.99984145,
+                  "jump_angstrom": 29.99959707,
+                  "unwrapped_displacement_angstrom": -0.0004029300000016889
+                }
+              ]
+            },
+            {
+              "atom": 5,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 5,
+                  "axis": 2,
+                  "wrapped_before_angstrom": 14.99937177,
+                  "wrapped_after_angstrom": -14.999500509999999,
+                  "jump_angstrom": -29.99887228,
+                  "unwrapped_displacement_angstrom": 0.0011277200000012755
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 14.999875198846155,
+          "center_after_angstrom": 15.000119851538463,
+          "center_boundary_margin_angstrom": 0.00011985153846261198,
+          "center_crossed": true
+        }
+      ],
+      "detected_image_jumps": [
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 0,
+          "axis": 0,
+          "wrapped_before_angstrom": -14.99989748,
+          "wrapped_after_angstrom": 14.999923710000001,
+          "jump_angstrom": 29.99982119,
+          "unwrapped_displacement_angstrom": -0.00017880999999952962
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 1,
+          "axis": 0,
+          "wrapped_before_angstrom": 14.99989867,
+          "wrapped_after_angstrom": -14.9999094,
+          "jump_angstrom": -29.99980807,
+          "unwrapped_displacement_angstrom": 0.00019192999999972926
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 2,
+          "axis": 1,
+          "wrapped_before_angstrom": -14.99991179,
+          "wrapped_after_angstrom": 14.99991536,
+          "jump_angstrom": 29.99982715,
+          "unwrapped_displacement_angstrom": -0.0001728500000002242
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 3,
+          "axis": 1,
+          "wrapped_before_angstrom": -14.99995232,
+          "wrapped_after_angstrom": 14.9999547,
+          "jump_angstrom": 29.999907020000002,
+          "unwrapped_displacement_angstrom": -9.297999999979822e-05
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 4,
+          "axis": 2,
+          "wrapped_before_angstrom": -14.999755619999998,
+          "wrapped_after_angstrom": 14.99984145,
+          "jump_angstrom": 29.99959707,
+          "unwrapped_displacement_angstrom": -0.0004029300000016889
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 5,
+          "axis": 2,
+          "wrapped_before_angstrom": 14.99937177,
+          "wrapped_after_angstrom": -14.999500509999999,
+          "jump_angstrom": -29.99887228,
+          "unwrapped_displacement_angstrom": 0.0011277200000012755
+        }
+      ],
+      "maximum_wrapped_coordinate_error_angstrom": 3.552713678800501e-15,
+      "maximum_reconstructed_root_relative_error_angstrom": 3.552713678800501e-15
+    },
+    "source_artifact_sha256": {
+      "positive/validation/wrapped/record.json": "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+      "positive/validation/wrapped/capture.json": "88ee1770a3ca98be93c0b7e16b86e130eb54e6354e108babfdc67bddab89cfde",
+      "positive/validation/wrapped/outputs/segment.trr": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4",
+      "positive/validation/selections.toml": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+      "positive/validation/policy.json": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+    },
+    "baseline_record_sha256": "7ded770a2bea7b0deb54a5c8173bed6b43cbdfd3a240108433fde76c92214875",
+    "baseline_report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+    "baseline_report_size": 3290,
+    "interposer_sha256": "c21b771ea4710ee6a70c7de1274c55e3d5624e88d72d1d2d4ee3fb2696aa366c",
+    "interposer_compile_command": [
+      "gcc",
+      "-shared",
+      "-fPIC",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/offline_interrupt_probe.c",
+      "-o",
+      "/tmp/gumol-interrupted-wrapped-final/interrupt-probe.so",
+      "-ldl"
+    ],
+    "gcc_version": "gcc (GCC) 16.2.1 20260810",
+    "stages": [
+      {
+        "stage": "after-prepared-rename",
+        "marker": "P",
+        "signal": "SIGKILL",
+        "returncode": -9,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d",
+        "report_exists": false,
+        "temporary_report_exists": false,
+        "temporary_record_exists": false,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "46546d87cfc8a2dd1b3353d1b265871725ac109b39021a2d95e0cb07ba735079",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "interrupted_files": {
+          "record.json": {
+            "kind": "file",
+            "size": 4048,
+            "sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d"
+          }
+        }
+      },
+      {
+        "stage": "during-report-write",
+        "marker": "W",
+        "signal": "SIGKILL",
+        "returncode": -9,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": false,
+        "temporary_report_prefix_bytes": 128,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "851dd0b64d236c5244960d3c70be7d4510273a8b7c02a61e59c0428d4b804c3e",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "interrupted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 128,
+            "sha256": "7b34032e4de8b5faf5a2a238d3be80dafc73d4adf687760ab2e342f8fc2f4245"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4048,
+            "sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "after-report-link",
+        "marker": "L",
+        "signal": "SIGKILL",
+        "returncode": -9,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d",
+        "report_exists": true,
+        "temporary_report_exists": true,
+        "temporary_record_exists": false,
+        "report_and_temporary_are_hard_links": true,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "28d77767d57acf4657fbf0c7727cd158b782774184582edc8fbf1cc4e6396f2e",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "interrupted_files": {
+          "analysis.txt": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4048,
+            "sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "before-completed-rename",
+        "marker": "B",
+        "signal": "SIGKILL",
+        "returncode": -9,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d",
+        "report_exists": true,
+        "temporary_report_exists": false,
+        "temporary_record_exists": true,
+        "temporary_record_state": "completed",
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "238a2f307cc585bbf78ac592ae1cd076e8ff9a621fa52f01a7d4bbb562a854c4",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "interrupted_files": {
+          "analysis.txt": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4048,
+            "sha256": "78f705a9e2851a49c43444b670f6045c71a580c448c42b9591fa09561171fd4d"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 4949,
+            "sha256": "7bdbc4c258104a207fad2f3e2ff4e6e8689c9b1cc986f26b8fd7b124d5cd94af"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "after-completed-rename",
+        "marker": "C",
+        "signal": "SIGKILL",
+        "returncode": -9,
+        "stdout_bytes": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "authoritative_record_state": "completed",
+        "record_sha256": "549f533f4a2f6c825b7fe7f52749d1e3595e30f68961fb12fecb38805bb02c1b",
+        "report_exists": true,
+        "temporary_report_exists": false,
+        "temporary_record_exists": false,
+        "verification_record_sha256": "549f533f4a2f6c825b7fe7f52749d1e3595e30f68961fb12fecb38805bb02c1b",
+        "verification": "passed",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "1bf5c5a446a421a8c98c363c2edd11af97ab75d97552db62e87bd10c23a7677e",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "interrupted_files": {
+          "analysis.txt": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4945,
+            "sha256": "549f533f4a2f6c825b7fe7f52749d1e3595e30f68961fb12fecb38805bb02c1b"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      }
+    ],
+    "commands": [
+      [
+        "/usr/bin/python3",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_simultaneous_components.py",
+        "--gumol",
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "--gmx",
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "--work-dir",
+        "/tmp/gumol-interrupted-wrapped-final/positive"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/baseline",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/baseline",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "7ded770a2bea7b0deb54a5c8173bed6b43cbdfd3a240108433fde76c92214875"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-prepared-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-prepared-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-prepared-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-prepared-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-prepared-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "46546d87cfc8a2dd1b3353d1b265871725ac109b39021a2d95e0cb07ba735079"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-during-report-write",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-during-report-write",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-during-report-write",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/retry-during-report-write",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/retry-during-report-write",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "851dd0b64d236c5244960d3c70be7d4510273a8b7c02a61e59c0428d4b804c3e"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-report-link",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-report-link",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-report-link",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-report-link",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-report-link",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "28d77767d57acf4657fbf0c7727cd158b782774184582edc8fbf1cc4e6396f2e"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-before-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-before-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-before-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/retry-before-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/retry-before-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "238a2f307cc585bbf78ac592ae1cd076e8ff9a621fa52f01a7d4bbb562a854c4"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "549f533f4a2f6c825b7fe7f52749d1e3595e30f68961fb12fecb38805bb02c1b"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/interrupted-after-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-interrupted-wrapped-final/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-interrupted-wrapped-final/retry-after-completed-rename",
+        "--record-sha256",
+        "c7c26c9d614c9c5fa16fe8331cf5e009a72a96cbede72ffe354e5a3fa8872fbe",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "1bf5c5a446a421a8c98c363c2edd11af97ab75d97552db62e87bd10c23a7677e"
+      ]
+    ],
+    "command_log_sha256": {
+      "command-01.log": "ab5ef6862b64e3be184f11ad7a55d451c1677c9aaf36996dd01af7d0e78f3e0d",
+      "command-02.log": "7a0230690c9450f97c383a9e2d5a71a2bc2762ccdd68b8cf597388be87013c48",
+      "command-03.log": "14dffd5845df5a134a6b8d9c478e9ad17f1f602d6cdcca24d2252ec15f4ca51f",
+      "command-05.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-06.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-07.log": "ec98fb0c7aab03dad0740652b997e91f30176415771d6ca6a99dca871718efd8",
+      "command-08.log": "2291ae79fad44be9e959348c30b23f9018c076bc14a3d3c00a73e1de48bd04c2",
+      "command-10.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-11.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-12.log": "8d2035c9e0c861b27634244e91ee19cdc9f1f2cdec52d7e2ff8cbee3220bb116",
+      "command-13.log": "a1cf1d1920189b527ce15866f143f31ff39f58dd38626858ccb2e853cadb5b24",
+      "command-15.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-16.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-17.log": "25aba69536d986b099677ba64996eecb7a097ec88f9f6f021951a407d161d3d2",
+      "command-18.log": "53263efc745377d8c48d782cf9aea0f5eee5016555e306de63070019bb451bfc",
+      "command-20.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-21.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-22.log": "578d804894aed8d3b7300f1e9e3b5bdcacd10e8b3097debb48ed3d8a7f9da048",
+      "command-23.log": "f17e30e7785ca78f0f7a798c7fcc2bf92496b22352c203588ef8c1a0c41b0f25",
+      "command-25.log": "ae6cc240618109fc28ac34d707cfc5680d351d89074f8f612e5e7b8413f6d5ed",
+      "command-26.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-27.log": "9da2a55e7e9458108f19ad8069a4d5b563ea36c5d64093a1b55aff16ee14b99b",
+      "command-28.log": "9dd7e84e9b3b63e91352378c0468b7b5761e4f7b5a5043e0398670152d59a736"
+    },
+    "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /tmp/gumol-interrupted-wrapped-final\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n"
+  },
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/validate_interrupted_wrapped_analysis.py",
+    "--gumol",
+    "target/release/gumol",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D"
+  ],
+  "limitations": "Controlled Linux SIGKILL with test-only interposition and a forced short write on this filesystem. Not power-loss, filesystem durability, concurrency, authentication, resume or study validation."
+}

@@ -1,0 +1,4300 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "purpose": "synthetic fitted RMSF amplitude and frame-count diagnostic",
+  "status_meaning": "Diagnostic execution and Gumol tolerance; GROMACS discrepancies are findings, not a cross-engine pass.",
+  "summary": {
+    "conditions": 27,
+    "gromacs_conditions_with_nonfinite": 8,
+    "gromacs_conditions_with_relative_error_above_one_percent": 9,
+    "gromacs_conditions_with_either_discrepancy": 12,
+    "maximum_gumol_absolute_error_angstrom": 2.38330956148758e-15
+  },
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/fixtures/rmsf_amplitude_probe.json": "d4789e6f895f84924986aead4051e1358e7cedf7da7312a92d17a334e10db72f",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/RMSF_AMPLITUDE_PROTOCOL.md": "8f1c18caf65770fdd83bb4f9b80fe11e6f03eb66587cd63c0a2c8859ad1adcd1",
+    "research-results/20261030-sod3-cxcr4/rmsf_amplitude_trace.cpp": "1b04efb6897f4315f88975e3cad4837a106ed955a7b411572d63d5205ff52702",
+    "examples/rmsf_amplitude_probe.rs": "44c7b98d15d1edc940db32356c5c8084f45586510138abe6e9d0473bb6b81340",
+    "research-results/20261030-sod3-cxcr4/compare_rmsf_amplitudes.py": "e26892c1d459db52a5b63291ec2e87253a7b675001b5868116a8c3815f6f8c75",
+    "research-results/20261030-sod3-cxcr4/diagnose_gromacs_rmsf_precision.py": "a661197e4a9c4a5435863c3bdde4d2ea3ee5ddeeed308168df7ed7b3d82b5b3f",
+    "research-results/20261030-sod3-cxcr4/reproduce_gromacs_rmsf_moments.py": "046c4f1097878e4de491bce27ed8179c403d457f729066b85920384118cafdbc",
+    "research-results/20261030-sod3-cxcr4/validate_assembly_gromacs.py": "a3fdd21cf4abc5283d47a9d14593b9d651c0b1ac20da9564097c892c1cefe199",
+    "research-results/20261030-sod3-cxcr4/validate_whole_molecule_gromacs.py": "c60c03c1443d9f16e445ff9d9b439c5150447f247381448c25d277e239badbd8",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "artifact_sha256": {
+    "trace.so": "c9d3e88e4a4f0c31a1505607b760b1ae1a9c5a5f7e5aba6ac690244d1e0c27b4",
+    "fixture.tpr": "6e753dae4f3f19131847e052508915ace1662518ac1cb38518fc69ef4ca06e18",
+    "fixture.mdp": "1d03ea42da731a3b5fc2b6c2d8ed748042508b055357efcc92f492251d79ff95",
+    "fixture.top": "6197cea042f6f2ef0013d9a98193d0e8d09a2a25a2308bd2089a1ad2c739d885",
+    "reference.gro": "cf5f7f9f999711a56467ea5820fb68b9cdea195614143ef99032c924483f5f81"
+  },
+  "gromacs_executable_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gumol_example_sha256": "d8206c862dc1ee8eb96bedb99577bd7e1d8de4517e73ed5aa5d31f99025b4cbc",
+  "compiler": "g++ (GCC) 16.2.1 20260810",
+  "gumol_build_command": [
+    "cargo",
+    "build",
+    "--quiet",
+    "--example",
+    "rmsf_amplitude_probe"
+  ],
+  "execution_environment": {
+    "OMP_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Arch Linux rust 1:1.99.1-1)",
+  "python": "3.14.8",
+  "numpy": "2.5.4",
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "gumol_absolute_tolerance_angstrom": 1e-08,
+  "relative_error_floor_angstrom": 1e-12,
+  "relative_error_limit": 0.01,
+  "commands": [
+    [
+      "gmx_d",
+      "grompp",
+      "-f",
+      "fixture.mdp",
+      "-c",
+      "reference.gro",
+      "-p",
+      "fixture.top",
+      "-o",
+      "fixture.tpr",
+      "-po",
+      "mdout.mdp"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a0e+00-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a0e+00-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a0e+00-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a0e+00-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-08-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-08-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-08-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-08-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-07-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-07-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-07-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-07-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-06-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-06-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-06-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-06-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-05-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-05-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-05-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-05-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-04-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-04-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-04-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-04-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-03-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-03-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-03-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-03-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-02-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-02-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-02-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-02-n20-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n2.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n2.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n2-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n2-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n2.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n2-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n5.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n5.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n5-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n5-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n5.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n5-traced.xvg"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n20.g96",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n20.trr",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "trjconv",
+      "-f",
+      "a1e-01-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-o",
+      "a1e-01-n20-roundtrip.g96",
+      "-pbc",
+      "none",
+      "-novel"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n20-baseline.xvg"
+    ],
+    [
+      "gmx_d",
+      "rmsf",
+      "-f",
+      "a1e-01-n20.trr",
+      "-s",
+      "fixture.tpr",
+      "-xvg",
+      "none",
+      "-fit",
+      "-o",
+      "a1e-01-n20-traced.xvg"
+    ]
+  ],
+  "compile_trace_command": [
+    "g++",
+    "-shared",
+    "-fPIC",
+    "-O2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rmsf_amplitude_trace.cpp",
+    "-o",
+    "/tmp/gumol-rmsf-amplitude-final/trace.so",
+    "-ldl"
+  ],
+  "command_log_sha256": {
+    "command-001.log": "de3f45be3097581257329b5b58a4429858cccf681822550b3cc2957fafe551b8",
+    "command-002.log": "0664315c3837a78d6d58aff977b2e141216648f035ee2a6e5cd8e771fe83a1dc",
+    "command-003.log": "b7d9a20fe12c37bc87f98a8fa54c41d73926e3109b9d1bf8a288539d59e5a745",
+    "command-004.log": "66be19d09f7eec5492d8cbf308d88ab2e0336384abedb5e8d89dec65ce670ee6",
+    "command-005.log": "304932c8da592ef6aa9ccac1ba032d7c45d110873c3ad7cf9f182ffcc3f49ea0",
+    "command-006.log": "3f652bb45d76f3cfc04fd1026c49aa8a0524c63959305fd647065e0a6f60d47c",
+    "command-007.log": "dfc0af4dc96b1b1f728721dc5de1149d205f4905e518df8c24743aa9b9c45800",
+    "command-008.log": "67857930b2611fd54c9cdf492c52e630dc8df3e45dd2fd029c0852d1a6bce06f",
+    "command-009.log": "f6952823f0bb1f3e286c82d1ff049d2484710fd2e48d3959ed663081cfd2b767",
+    "command-010.log": "b77cf6b60c3ab702bb5e8bd0b1c7e5114997b9935a97ced13dd35fc713a52b23",
+    "command-011.log": "f4dddcfc47b041f7da45a94a19d1994834326f5564eef80ade1d3dbb2061e3be",
+    "command-012.log": "9cd7e9946e5a5f3d5d7631a797d052d522f1433ee04b786f24a655239e8843ea",
+    "command-013.log": "7f734221091bc4d5f7113238d6db5f2d1194093a970dc04c70761bd47ce1688d",
+    "command-014.log": "f17d96c5d4211e732b11680631fafaa6514f8348b5babe5bbae1e6d18e676912",
+    "command-015.log": "ae2bfd4f84e3a9d9439ad6823188dd04ece72933c48aa758be106a62505a9a38",
+    "command-016.log": "2e002c763f57e9d0599cd3d87381bddb33ba85513d9f6662dacc7249a658e83d",
+    "command-017.log": "0a2e5ab006637561c9a39a1843f0296b36505a78b32e33a6886fd3eedc65fda7",
+    "command-018.log": "d939276041deed15595ed1cd5c7b846cc6fec3ffa83d45d9a01efa9b1a7d5f0d",
+    "command-019.log": "12c6c14dc5688d1a082b5e2384d262186ee39a8bd1fc3afe3a56d548ad04042a",
+    "command-020.log": "546a369fb82e97135d02dea030f6fa471e2539f9c58ff3b8883ffdf67166e6f6",
+    "command-021.log": "121da7712903b37d9eb9625265b25493432cde9de873f9558109f30ceb730a7e",
+    "command-022.log": "a31bdb5095538e4485234fd32dbab669779304416a4b57327e2b9d6325d1e4d7",
+    "command-023.log": "d1d5fb00f6029c8dfcf978d1edb3f7c736f27e234c88d8670c91a3f04c234b06",
+    "command-024.log": "eabebe20cdc450246d1aa6b0a058de632e7a94b48b4e25b2ef1c81c16d2bbafb",
+    "command-025.log": "5d7b392a406812e9e9901385ededba0dfb84fe76dd013bfef0a19f70451c4aad",
+    "command-026.log": "fdfe38e8f8fc88e593e65d75f98b906d4a7b3561dddd962edfdcb35033534d12",
+    "command-027.log": "d0697510290b67d737ff034a0910514f550b58f0d94f0a64b067c23427ad4195",
+    "command-028.log": "82d258fd9672e8ab2d62de55a7001455403d82d48a22fba913b18e1b65ce6c7f",
+    "command-029.log": "6da28ae371af584dd372b3f626419d25a74aa67908e35a14228196a9215b39cc",
+    "command-030.log": "96ac6552f3c61ac85ceb31e70b30dbe09d42fac89fb7424daf959366323a72c7",
+    "command-031.log": "a756435413c377694b8e71d701e621ae21ccc312a7c3b48f281afdddfb71b4e4",
+    "command-032.log": "6a0faf868134921af8b9bf3094277aced95c6f7f872b8ae6b1a79f7216698a94",
+    "command-033.log": "157f8ff165bb0bd2a6e1e994046e8d56f8e2d71f50b87ae427d978127d86bcf8",
+    "command-034.log": "ddd583b2dae0fc003839873febd03e2bd17671fabfd5cf8bbf48eddd9fa73aa7",
+    "command-035.log": "76b4affd89e04100e84c131889ac0611a4a4fd1be75be11676d3e1e97d905c18",
+    "command-036.log": "26135a7bc2a1618db48ff1a13d3fc11d76045b13733f52ea5ec9cd431d236b40",
+    "command-037.log": "cbc86ec6a7265ecbd5aab78eceac79d510447abddcc23fbec047fa883f90684c",
+    "command-038.log": "ed5a829b227ca2f054445d636f9ba9141b511a601c540a24d3198f0c82d4f18e",
+    "command-039.log": "651f1f33b7e53f3117504ab6c40d50665b5c70da326d729969eb7945807ece8f",
+    "command-040.log": "bce2b343323e8c6f8eff7f06e8da8eb6cd518c3b52e756744c7a4a3360293170",
+    "command-041.log": "2642db943c6cd325bab94009233ee649c07d1a6d8a9f7ccd352086b226321202",
+    "command-042.log": "5a71e406957b67b47f83c56cf8ca9028dd2f4132eb5a5cf4819a642becfb5004",
+    "command-043.log": "594cba577990b3bebe2d36bf8cf24698abb3dd975035d1ec7e66992be27b2ef7",
+    "command-044.log": "8c2a71bd54f816d878abe65b8c950caf84358b82ff8ced8f04a3994d5d99aaf4",
+    "command-045.log": "c6fc07b362989eaadd6ff24b3cc476305628c304542ec0dcec0b63a45113fbe1",
+    "command-046.log": "ae3b6fd33a32a3606cef7b803322f9a44bd6734dcccd0613f20a8cdd11ef6b70",
+    "command-047.log": "9df3af956227d1a5150d47607f29af3aadb166ea61a00bf2cf40a27d671242fe",
+    "command-048.log": "838424a34283106ea9710fc7e8b376c2f4f9e5d9aef4a71ecca3b45c511b8f12",
+    "command-049.log": "68a291f9949113cc42b7ecaad5686a9285eeaa0563ace6926d80d09fad41d461",
+    "command-050.log": "b6965ad2297c8d5435d18316cb9579841ce3ab82ce405024ba84d744198c8093",
+    "command-051.log": "eabe1d6c8fe8eb10175c407fb804c0269648f3b893f388f068d32ebec570391d",
+    "command-052.log": "797249d4aaf1911006037a41199d0631ebe2a896f43bf39d1f32cad24f3adfb9",
+    "command-053.log": "49e92b714d0be3783542aa841bbe365d6c1d60b9f7863f65a124a7848bc1c538",
+    "command-054.log": "798229b51acad9857d0b9aca46f2e6f16621cc11a78f1229541da2fd620fcc14",
+    "command-055.log": "c825bae53189b7f9e294f02fc560db4c95328e5fc1856955eab3f81da86f4b82",
+    "command-056.log": "3d829494d62d95db7d1d711e5bf50cdc4aca08c38e7c2c9082f25d37ddd9313a",
+    "command-057.log": "8d9f9c834697e2dd636c1306131f39fc14a092c05705d383fce971c57626f57c",
+    "command-058.log": "d4cac57c1328d2806c80dca4abc4501225f007dafbe58ef666eafcfb82f7a101",
+    "command-059.log": "45e20edc97e88334d009dc5ff5a1b3717ec17b238ff011388b2829f9bba8dd33",
+    "command-060.log": "a5896993ae6ed3529364e9b35a654185fe20ccae8e719969e290ceafb9090298",
+    "command-061.log": "6602c5d5ab62cfb24f0928295f4c8421c3cf363081afd3875979717c328c3391",
+    "command-062.log": "4cc61718dad28dd4213a1137b32e7f6f157af4939ea837f472ff29c987c28f36",
+    "command-063.log": "e0394f9147b55569fb2238030cb7569eb7767ec40065b10089a3903bcb0b7651",
+    "command-064.log": "593e2687840fb1725b5afbb2685bffa2d03b1533310756a66b6ad5d044f41e8d",
+    "command-065.log": "4921a868ffb1f59990e03f3dc37713c1d562e6364ca4718240c54c098bd8c38e",
+    "command-066.log": "e5284ae2fc12578330502ff7f6dcbb3612f892689f36725cddac25b9ac69da09",
+    "command-067.log": "baea2a3d9b03fc8989dec55367d4bf7b71be6d68cba1072e04cb3052484d7793",
+    "command-068.log": "2d924a94c6309df22e6ad60f046b365bf406ea2f0d3e3f7018cdc6455871f21f",
+    "command-069.log": "b889d7a5d8796cc7284cd880df3bf1af6e36892c7decc5253a7aad49d9f29052",
+    "command-070.log": "8d43474b0a413104531a88bc9f1f9c961179d2458441871b63dacb3af0ae1b20",
+    "command-071.log": "d2fc3d9eb37ebd113691029ec84ef2105af87bdad2029f78ddb9704d780edf45",
+    "command-072.log": "41598dedfd65fe3523a7fd52606c2318fe89e8454b736e05ac8e9428c20abf5c",
+    "command-073.log": "5a5ad7ff8026479b2164aa82fecbfcb67886f5e9ebe0ac727f60a86b52823631",
+    "command-074.log": "bdd4da3f6d80d9bde500e209cc68c9964dd11c1a01aae3d88105ee7eb9f94eb5",
+    "command-075.log": "2519126e1e28e0c2544069d4a8011d676fce5e8291c794a808e5b95b6854a1e1",
+    "command-076.log": "29640b64f6c0ff60341809e50730c153a79b3f263a77ea0905980b62350d6422",
+    "command-077.log": "05151aa14e5a63efec688a2da892a383776c9d2397901fdcba1a6d7e253d3665",
+    "command-078.log": "e456b3ea9d7063ce9f0a8e28f71c6c74df67bdcb2a85d2b4ae96b7f09dd047a1",
+    "command-079.log": "648caf3dc1452d04f5e7b18cfd7d40b7ac334cdd6e22fdc0be3bcad185d8ccfd",
+    "command-080.log": "78ef0a631423ea7a3624a7934bc7c54cc418507ecacc24e0ecc0c88aef5f33a3",
+    "command-081.log": "28a3ce5cac840b16c33b80ecd754989f94be843132864c3d27ee1e0a52aff6d1",
+    "command-082.log": "835e10990c02552600e17047d1cd47107eacffc97e8c4b1056e3ddfa81972533",
+    "command-083.log": "5e11c0807bd5d782fcb330386e791db4aeea4dacf5298e5e05a7bd36459070d2",
+    "command-084.log": "f20463189b004dbdd5f56ef82dc48a22354f6f7c804097e93d8abd2bf53617c9",
+    "command-085.log": "5bc3f36b49fec42aae18ae8c6f8210e4994b669dc190913ea1923c34f836286e",
+    "command-086.log": "cb896de86a78e43ddb5dfffba6a0b918137c983cdaedcd29e5424b803a267e3f",
+    "command-087.log": "f583554df0458117a0857c59323c641134cca830c124d18bde3a32434e0d5703",
+    "command-088.log": "c105a60150c924b8b7b7c0f7a298463b29f77b978a346794aac345e02b2ae1ab",
+    "command-089.log": "c8e0ef954e6b51bb855e21cef3ceae6aedc782180635ba3643c181ab3f440bd8",
+    "command-090.log": "51496dac968b218b8be09f74ff967d2a4c62145501d18b976d6ba2e857ec56aa",
+    "command-091.log": "dc7bb21ef8560ab3ea5ee7c921846afcbfd74c8315fc17e85d83ca73d13365b9",
+    "command-092.log": "551f7ed99c48f2e1430d171503b8a1fbcb39d5718ec4baa5118f9b562c685adf",
+    "command-093.log": "1157b746a8387a958326491f3796b0f161082eb4d0a773a797d0f647b811d684",
+    "command-094.log": "ca5af36777a2a3911e76549908cc8d399e05d5314e1929d46e92bd167a148824",
+    "command-095.log": "e28537aa881e274cd59bd263ef4fca7844f4aa9c1179648766ce91d80b497077",
+    "command-096.log": "8989d0e227a8aa03127ce8de9f1a825478c6c30b7b23bcb20c54f5837e02bfe8",
+    "command-097.log": "e2b9342dd44dbd25fca10d7d139ce621d0680d282737e2bb0da8aa53f7612d77",
+    "command-098.log": "611ab11353175bac8ad7ee5a3c81c0a139059c4a04c8861e03fe42abe939f12a",
+    "command-099.log": "3bd3fe7269dc46e8ae707d14c850983a19f2e78b60f59e49cc33ea7031c2b7c2",
+    "command-100.log": "8ac872e0fe77201aa96b257e5c9d9cedc38e67003f620b57628cd5035c2c59c9",
+    "command-101.log": "186b732321a6966b143c6d6f3789b1fefe5e2073a117dc3fe0dc61777865abec",
+    "command-102.log": "c749ad0e21b62274868c82b0a52308c63ac25af33d76f05a481941838c5075c0",
+    "command-103.log": "a2cd0845521547720272cfa1315da12b40ea7249d13ea8153c2c5d995efb4ffe",
+    "command-104.log": "402f47e91010940ccc4c5e41cef3519e1ad98e8f351de1b2ada7cb5ac154abac",
+    "command-105.log": "c020eec9402aa369c30e2c6bd63fff0a8e548db4b638362b261854bc2df24740",
+    "command-106.log": "b74821c7cf6eff84c03015e606782755b32b1ecb52c2590b5295f2cd5b37f534",
+    "command-107.log": "f2e789f84c477f528b451364362e56255d25194e5ff962c83dcbd82a91db2fef",
+    "command-108.log": "e16e9dcb55802304aea59e3c747e5115c104f9a032fd9388e68896aa232e320b",
+    "command-109.log": "cea3bf692b5bf378e6a294525df9c41a86afbaf2aff9bd240308484eb8bc6243"
+  },
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/compare_rmsf_amplitudes.py",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D"
+  ],
+  "temporary_artifact_directory": "/tmp/gumol-rmsf-amplitude-final",
+  "cases": [
+    {
+      "amplitude_angstrom": 0.0,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 0.0,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        1.148423626505646e-15,
+        5.112227434820833e-16,
+        1.01433718483563e-15,
+        1.2457633749028695e-15,
+        8.363598243587769e-16,
+        6.286500016609089e-16
+      ],
+      "gumol": {
+        "values_angstrom": [
+          1.8038988979531736e-15,
+          1.0877919644084146e-15,
+          6.280369834735101e-16,
+          1.2560739669470201e-15,
+          1.88411095042053e-15,
+          2.082963028648268e-15
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          6.554752714475276e-16,
+          5.765692209263313e-16,
+          3.8630020136211986e-16,
+          1.0310592044150667e-17,
+          1.047751126061753e-15,
+          1.4543130269873591e-15
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.4543130269873591e-15
+      },
+      "gromacs": {
+        "values_angstrom": [
+          2.08250058582033e-08,
+          null,
+          9.313225746154785e-09,
+          3.2927225399135964e-09,
+          3.4924596548080444e-09,
+          null
+        ],
+        "nonfinite_atoms_zero_based": [
+          1,
+          5
+        ],
+        "absolute_errors_angstrom": [
+          2.0825004709779676e-08,
+          null,
+          9.3132247318176e-09,
+          3.2927212941502215e-09,
+          3.49245881844822e-09,
+          null
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.0825004709779676e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6     -nan"
+      ],
+      "input_sha256": {
+        "a0e+00-n2.g96": "255798b90095c41cf48307339ecda4f5a71927e33839de6d5585d1bb4c79e969",
+        "a0e+00-n2.trr": "fcdc2928234be4a75e6904cc609c19909595017e0a45e0e6a3d22fadb1b1b217",
+        "a0e+00-n2-roundtrip.g96": "1b414beb586b595b2808bb7ebd0da67ae2bcb1150f9170e288a2db76732397e3"
+      },
+      "output_sha256": {
+        "a0e+00-n2-baseline.xvg": "670dd1fd167a4438603fc2697870f0cfc372979b558b41a8e8b70f60306746f9",
+        "a0e+00-n2-traced.xvg": "670dd1fd167a4438603fc2697870f0cfc372979b558b41a8e8b70f60306746f9",
+        "a0e+00-n2-unrounded.txt": "6b8967611ee53cc7750ade35c51124e72d9cbec773624e468c2bfae53c6dcd70"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.0,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 0.0,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        1.1252207573981756e-15,
+        5.008939465747355e-16,
+        9.938434119913762e-16,
+        1.2205938435038135e-15,
+        8.194619244171057e-16,
+        6.159486923476097e-16
+      ],
+      "gumol": {
+        "values_angstrom": [
+          1.841765971140294e-15,
+          1.1234667099445444e-15,
+          5.617333549722722e-16,
+          1.2560739669470201e-15,
+          1.9049304879749955e-15,
+          1.9860273225978185e-15
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          7.165452137421183e-16,
+          6.225727633698089e-16,
+          4.32110057019104e-16,
+          3.5480123443206584e-17,
+          1.0854685635578898e-15,
+          1.3700786302502088e-15
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.3700786302502088e-15
+      },
+      "gromacs": {
+        "values_angstrom": [
+          2.5146935917731008e-08,
+          null,
+          1.0523201016121104e-08,
+          null,
+          4.858325043554162e-09,
+          null
+        ],
+        "nonfinite_atoms_zero_based": [
+          1,
+          3,
+          5
+        ],
+        "absolute_errors_angstrom": [
+          2.514693479251025e-08,
+          null,
+          1.0523200022277691e-08,
+          null,
+          4.858324224092237e-09,
+          null
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.514693479251025e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4     -nan",
+        "    5   0.0000",
+        "    6     -nan"
+      ],
+      "input_sha256": {
+        "a0e+00-n5.g96": "4861c29ee3c7c71541b75940e51f6123fe69d91d536d81abdab0b0e6f1ede6ed",
+        "a0e+00-n5.trr": "0b69a57088e2ed883d0b1eac63099212bb89a6a39667f5d1a176d404e7bba497",
+        "a0e+00-n5-roundtrip.g96": "a5952548b80ba3aa2d3266538f0d74c65783e314618071f465809a801d9e2e1c"
+      },
+      "output_sha256": {
+        "a0e+00-n5-baseline.xvg": "58cc60f6cd69a851959e4dd8ca10621f95cfd28a8a5f7aa858e983e97854321b",
+        "a0e+00-n5-traced.xvg": "58cc60f6cd69a851959e4dd8ca10621f95cfd28a8a5f7aa858e983e97854321b",
+        "a0e+00-n5-unrounded.txt": "987eea0ffe7eb673865602eb41dfc961a82723dfb79ff1d883a1dd9f53396735"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.0,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 0.0,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        1.148423626505646e-15,
+        5.112227434820833e-16,
+        1.01433718483563e-15,
+        1.2457633749028695e-15,
+        8.363598243587769e-16,
+        6.286500016609089e-16
+      ],
+      "gumol": {
+        "values_angstrom": [
+          1.8038988979531736e-15,
+          1.4043333874306805e-15,
+          6.280369834735101e-16,
+          2.3498992183808826e-15,
+          2.589462819655575e-15,
+          3.011959563148489e-15
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          6.554752714475276e-16,
+          8.931106439485972e-16,
+          3.8630020136211986e-16,
+          1.1041358434780132e-15,
+          1.7531029952967981e-15,
+          2.38330956148758e-15
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.38330956148758e-15
+      },
+      "gromacs": {
+        "values_angstrom": [
+          2.152284477346643e-08,
+          null,
+          7.336017009945062e-09,
+          null,
+          1.1395399735525075e-08,
+          2.274864347346611e-08
+        ],
+        "nonfinite_atoms_zero_based": [
+          1,
+          3
+        ],
+        "absolute_errors_angstrom": [
+          2.1522843625042804e-08,
+          null,
+          7.3360159956078765e-09,
+          null,
+          1.1395398899165251e-08,
+          2.2748642844816106e-08
+        ],
+        "relative_errors": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.2748642844816106e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4     -nan",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a0e+00-n20.g96": "379ede6d24349282dea048a322b6177f3f2acfecfbf983cb4643ac7470851e99",
+        "a0e+00-n20.trr": "c4dfe8178862aaac7858d3dc2a527b6fbb4a484dfe1e2de4d4660bccd19d2f0d",
+        "a0e+00-n20-roundtrip.g96": "4fa074bd505cfb41a9af6376f9f2b810dd7c6ad1931cc44cf140d90a8b19bb41"
+      },
+      "output_sha256": {
+        "a0e+00-n20-baseline.xvg": "5778d11de485258d9b04a4ed7aa8690b7dde003d6994f3d181217cd080756dd7",
+        "a0e+00-n20-traced.xvg": "5778d11de485258d9b04a4ed7aa8690b7dde003d6994f3d181217cd080756dd7",
+        "a0e+00-n20-unrounded.txt": "4aac30e29b98597d8dadb560962489319ed937a2ca65d83424a6c8d1441c9c90"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-08,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 1.000000082740371e-08,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.79188809672331e-10,
+        2.2537903534787447e-10,
+        2.1805018489697017e-10,
+        4.0728617844910396e-10,
+        2.20577997923861e-09,
+        2.2862762527100754e-09
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.791888874084817e-10,
+          2.253790408099861e-10,
+          2.1805032934970768e-10,
+          4.072855338766461e-10,
+          2.205779932097738e-09,
+          2.2862758288750992e-09
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          7.773615074244774e-17,
+          5.462111631758298e-18,
+          1.44452737513223e-16,
+          6.445724578749583e-16,
+          4.7140872148935256e-17,
+          4.2383497621329126e-16
+        ],
+        "relative_errors": [
+          1.1445440448282842e-07,
+          2.42352249991996e-08,
+          6.624747306748566e-07,
+          1.5826033191929359e-06,
+          2.1371520547215825e-08,
+          1.8538222391580697e-07
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 6.445724578749583e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          6.585445079827193e-09,
+          9.313225746154785e-09,
+          null,
+          1.8630998410842408e-08,
+          6.887223319033645e-09,
+          0.0
+        ],
+        "nonfinite_atoms_zero_based": [
+          2
+        ],
+        "absolute_errors_angstrom": [
+          5.906256270154862e-09,
+          9.08784671080691e-09,
+          null,
+          1.8223712232393305e-08,
+          4.681443339795035e-09,
+          2.2862762527100754e-09
+        ],
+        "relative_errors": [
+          8.696044731662004,
+          40.32250247579479,
+          null,
+          44.74424421124964,
+          2.122352811186079,
+          1.0
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "maximum_finite_absolute_error_angstrom": 1.8223712232393305e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3     -nan",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-08-n2.g96": "cee35f4c06be6d909bb44d88dcf4c0140b880245dc27b89636dcabffece86dda",
+        "a1e-08-n2.trr": "2eb8448e9665cd8fa3538c7671501aa29f3945c9bd6f4f9e2ec16d75becad9a5",
+        "a1e-08-n2-roundtrip.g96": "7fb098f8080c294c64b080891631922e4874e5cf9cf21846930b63780bef548d"
+      },
+      "output_sha256": {
+        "a1e-08-n2-baseline.xvg": "c19f883c8fc2d7eeba4bc7d6e2b5f728c266314b6110cbfb28badbefe5406c62",
+        "a1e-08-n2-traced.xvg": "c19f883c8fc2d7eeba4bc7d6e2b5f728c266314b6110cbfb28badbefe5406c62",
+        "a1e-08-n2-unrounded.txt": "733e9ed14a827b18a35f1efe853d5b7ae09a0aecf52db360af52338db8f38b11"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-08,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 1.000000082740371e-08,
+      "maximum_g96_serialization_error_angstrom": 4.999999525523435e-09,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190033023785,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        1.2149699651128164e-09,
+        4.031709148727494e-10,
+        3.9006028791944895e-10,
+        7.285755125806214e-10,
+        3.9458190058839165e-09,
+        4.089814967933224e-09
+      ],
+      "gumol": {
+        "values_angstrom": [
+          1.2149698777164419e-09,
+          4.0317074180013904e-10,
+          3.9006034718363903e-10,
+          7.285752796049453e-10,
+          3.9458189675646695e-09,
+          4.089814867496053e-09
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          8.73963745630646e-17,
+          1.7307261034361656e-16,
+          5.926419007688883e-17,
+          2.329756760549477e-16,
+          3.83192469284568e-17,
+          1.0043717077587569e-16
+        ],
+        "relative_errors": [
+          7.193295066759069e-08,
+          4.292785118148776e-07,
+          1.5193597480276545e-07,
+          3.197687432971027e-07,
+          9.711354441578797e-09,
+          2.455787647200854e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.329756760549477e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          null,
+          1.1108968980794504e-08,
+          null,
+          2.1410746687097772e-08,
+          8.298720559827e-09,
+          null
+        ],
+        "nonfinite_atoms_zero_based": [
+          0,
+          2,
+          5
+        ],
+        "absolute_errors_angstrom": [
+          null,
+          1.0705798065921755e-08,
+          null,
+          2.068217117451715e-08,
+          4.352901553943083e-09,
+          null
+        ],
+        "relative_errors": [
+          null,
+          26.553994028316172,
+          null,
+          28.387134644781987,
+          1.1031680742203671,
+          null
+        ],
+        "atoms_over_one_percent_zero_based": [
+          1,
+          3,
+          4
+        ],
+        "maximum_finite_absolute_error_angstrom": 2.068217117451715e-08
+      },
+      "gromacs_printed_rows": [
+        "    1     -nan",
+        "    2   0.0000",
+        "    3     -nan",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6     -nan"
+      ],
+      "input_sha256": {
+        "a1e-08-n5.g96": "0918d19adc03ddc1f9ab1a72cb2caaba5f8bc75a593fde14f81ccbcdebf53a64",
+        "a1e-08-n5.trr": "834fa3b6855868c900cb023ea1ba77065c868a1afc7b03e55af5cc05e95186bb",
+        "a1e-08-n5-roundtrip.g96": "d347712d95ce2870b6942218a526c9e50f171dd5bd1364aca0a923c16d0aa0d7"
+      },
+      "output_sha256": {
+        "a1e-08-n5-baseline.xvg": "c1aaff8972c9da54404384bbc98fbd735eec543100091cc5aa345a007469bfe6",
+        "a1e-08-n5-traced.xvg": "c1aaff8972c9da54404384bbc98fbd735eec543100091cc5aa345a007469bfe6",
+        "a1e-08-n5-unrounded.txt": "c1848338081698fe464676ba2cab0e0423e765ddf16071cfae902715b8d259fb"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-08,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 1.000000082740371e-08,
+      "maximum_g96_serialization_error_angstrom": 4.999999525523435e-09,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881900330237808,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        1.2149699523448562e-09,
+        4.031711221384222e-10,
+        3.900607212261517e-10,
+        7.285757778121469e-10,
+        3.945818890115815e-09,
+        4.089815076934703e-09
+      ],
+      "gumol": {
+        "values_angstrom": [
+          1.2149699958109406e-09,
+          4.031708918425802e-10,
+          3.9006081878882253e-10,
+          7.285757579340405e-10,
+          3.945819001559247e-09,
+          4.0898151707834005e-09
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          4.3466084434155407e-17,
+          2.302958420155583e-16,
+          9.756267084286264e-17,
+          1.9878106340437366e-17,
+          1.1144343169289498e-16,
+          9.384869787640614e-17
+        ],
+        "relative_errors": [
+          3.5775439837229837e-08,
+          5.712111541969268e-07,
+          2.501217516497827e-07,
+          2.728351249904256e-08,
+          2.824342292345404e-08,
+          2.2946929411474836e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.302958420155583e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          null,
+          9.006958814678782e-09,
+          null,
+          2.2490443246575173e-08,
+          null,
+          1.1655969078887208e-08
+        ],
+        "nonfinite_atoms_zero_based": [
+          0,
+          2,
+          4
+        ],
+        "absolute_errors_angstrom": [
+          null,
+          8.60378769254036e-09,
+          null,
+          2.1761867468763025e-08,
+          null,
+          7.566154001952506e-09
+        ],
+        "relative_errors": [
+          null,
+          21.340287585345436,
+          null,
+          29.869051554406767,
+          null,
+          1.8499990487646456
+        ],
+        "atoms_over_one_percent_zero_based": [
+          1,
+          3,
+          5
+        ],
+        "maximum_finite_absolute_error_angstrom": 2.1761867468763025e-08
+      },
+      "gromacs_printed_rows": [
+        "    1     -nan",
+        "    2   0.0000",
+        "    3     -nan",
+        "    4   0.0000",
+        "    5     -nan",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-08-n20.g96": "68a7d4c1ec0ac9d75025388498a80cd34aba18d10a1907a98bdab58a4cebe0b0",
+        "a1e-08-n20.trr": "73e26f782d99e00cb69c8c4673fe62e509013e6aa830767d471ad1481af9e96d",
+        "a1e-08-n20-roundtrip.g96": "79ade56a60cded4d5005a4a6f3c39727d3bff22bb785c47038f92953fc323949"
+      },
+      "output_sha256": {
+        "a1e-08-n20-baseline.xvg": "b51d48713da70c021ccab4716016f4ada815993c987f078574c6aa686bbcef9c",
+        "a1e-08-n20-traced.xvg": "b51d48713da70c021ccab4716016f4ada815993c987f078574c6aa686bbcef9c",
+        "a1e-08-n20-unrounded.txt": "cecbdcfed9f1648efde84b49dac34a0118020dcc3857e9a6e85d24488004ad3b"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-07,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 1.0000000116860974e-07,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.79188913689044e-09,
+        2.2537943077245497e-09,
+        2.1805059259261692e-09,
+        4.072862234882519e-09,
+        2.205779806423893e-08,
+        2.2862762241637497e-08
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.79188917409126e-09,
+          2.253794251513239e-09,
+          2.1805060070652643e-09,
+          4.0728620474796115e-09,
+          2.20577975541513e-08,
+          2.2862761658860327e-08
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.72008193309463e-17,
+          5.621131081612782e-17,
+          8.113909506148908e-17,
+          1.8740290787421482e-16,
+          5.100876282025086e-16,
+          5.827771700869002e-16
+        ],
+        "relative_errors": [
+          5.477241836720868e-09,
+          2.4940745756377055e-08,
+          3.7211132561827495e-08,
+          4.601258207782724e-08,
+          2.3125047510045216e-08,
+          2.5490234466312678e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 5.827771700869002e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          1.9199706733309015e-08,
+          5.206251464550825e-09,
+          null,
+          3.318347226301959e-09,
+          2.10837115024622e-08,
+          2.529188173636844e-08
+        ],
+        "nonfinite_atoms_zero_based": [
+          2
+        ],
+        "absolute_errors_angstrom": [
+          1.2407817596418575e-08,
+          2.9524571568262756e-09,
+          null,
+          7.545150085805604e-10,
+          9.740865617767288e-10,
+          2.4291194947309437e-09
+        ],
+        "relative_errors": [
+          1.826858087100535,
+          1.3099940605525364,
+          null,
+          0.18525424261062054,
+          0.04416064372970939,
+          0.10624785706370374
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          1,
+          3,
+          4,
+          5
+        ],
+        "maximum_finite_absolute_error_angstrom": 1.2407817596418575e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3     -nan",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-07-n2.g96": "f124413879f2d5238ab64b7ad736feeebaba3966aaea7713f397aa7afc3055a3",
+        "a1e-07-n2.trr": "6dff974e3646f692204e31dace9c73ec2f30f081e63e72c40047fe9683cef7ff",
+        "a1e-07-n2-roundtrip.g96": "24da2f59e7d117d118298271a0ab433471665c1b7a77d9abf55ff14f3a72e056"
+      },
+      "output_sha256": {
+        "a1e-07-n2-baseline.xvg": "c19f883c8fc2d7eeba4bc7d6e2b5f728c266314b6110cbfb28badbefe5406c62",
+        "a1e-07-n2-traced.xvg": "c19f883c8fc2d7eeba4bc7d6e2b5f728c266314b6110cbfb28badbefe5406c62",
+        "a1e-07-n2-unrounded.txt": "02aa038a597ff61ae7bc5aee841088b6def17ff117c101cd6a28cd429e034701"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-07,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 1.0000000116860974e-07,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881893011923867,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182102104596e-09,
+        3.187346239401275e-09,
+        3.0837010982139127e-09,
+        5.7598965939089986e-09,
+        3.1194436983958346e-08,
+        3.2332827448163257e-08
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182191980165e-09,
+          3.18734615345991e-09,
+          3.0837011298226164e-09,
+          5.759896607407667e-09,
+          3.119443671970859e-08,
+          3.233282760577319e-08
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          8.987556906894041e-17,
+          8.594136489955959e-17,
+          3.160870367727035e-17,
+          1.3498668599204865e-17,
+          2.6424975529254073e-16,
+          1.5760993512466983e-16
+        ],
+        "relative_errors": [
+          9.356987521272265e-09,
+          2.696329750347524e-08,
+          1.0250248863477134e-08,
+          2.343560926680437e-09,
+          8.471053842979453e-09,
+          4.874610343848021e-09
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.6424975529254073e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          2.71376453401742e-08,
+          4.51774118671395e-09,
+          9.174682904591166e-09,
+          1.7894641042084538e-08,
+          3.0972080929182266e-08,
+          3.2317534493070904e-08
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.75324632380696e-08,
+          1.3303949473126746e-09,
+          6.090981806377254e-09,
+          1.2134744448175539e-08,
+          2.223560547760801e-10,
+          1.529295509235253e-11
+        ],
+        "relative_errors": [
+          1.8253129458345254,
+          0.41739894174866354,
+          1.975217964511919,
+          2.106764288270009,
+          0.007128067574690516,
+          0.00047298539284479693
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "maximum_finite_absolute_error_angstrom": 1.75324632380696e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-07-n5.g96": "962008adffa79c2c2173e3541d3da7be18be7c62689a9bc27756dfd375c0a890",
+        "a1e-07-n5.trr": "e0a0b5c851e22a6b32ae2e649ecb59aea3022ac5f54c8eff562767f6051cfcdb",
+        "a1e-07-n5-roundtrip.g96": "2036aad0ceb1f903ec30186d6ab3f8f49fdc869e6d90b248a65d1ea9825a50b6"
+      },
+      "output_sha256": {
+        "a1e-07-n5-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-07-n5-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-07-n5-unrounded.txt": "94f9ad4fe7c944415e457a59c8fde41b30e4c46caf1f83ecadff0d1dc400cf21"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-07,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 1.0000000116860974e-07,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881893011923867,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.6051821867127e-09,
+        3.1873464717181926e-09,
+        3.083701489808471e-09,
+        5.759896778104593e-09,
+        3.1194436865416574e-08,
+        3.233282756027973e-08
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182102338187e-09,
+          3.187346305520278e-09,
+          3.083701678838372e-09,
+          5.759896882217878e-09,
+          3.11944366428958e-08,
+          3.233282780106666e-08
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          8.437451193863613e-17,
+          1.6619791449573625e-16,
+          1.8902990100157395e-16,
+          1.0411328466797262e-16,
+          2.2252077640773113e-16,
+          2.407869360361517e-16
+        ],
+        "relative_errors": [
+          8.784269813783998e-09,
+          5.214303370230864e-08,
+          6.129967560942956e-08,
+          1.8075546954894067e-08,
+          7.1333480827931454e-09,
+          7.447135131848288e-09
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.407869360361517e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          3.730026684610075e-08,
+          null,
+          1.940717244803483e-08,
+          null,
+          2.9980419042564245e-08,
+          3.2317534493070904e-08
+        ],
+        "nonfinite_atoms_zero_based": [
+          1,
+          3
+        ],
+        "absolute_errors_angstrom": [
+          2.769508465938805e-08,
+          null,
+          1.6323470958226358e-08,
+          null,
+          1.2140178228523294e-09,
+          1.5293067208823038e-11
+        ],
+        "relative_errors": [
+          2.8833481886163455,
+          null,
+          5.293466638121386,
+          null,
+          0.03891776691113277,
+          0.0004729888587786329
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          2,
+          4
+        ],
+        "maximum_finite_absolute_error_angstrom": 2.769508465938805e-08
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2     -nan",
+        "    3   0.0000",
+        "    4     -nan",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-07-n20.g96": "734a1598b1b3573f6997cb40bc22137cc236e75381fdd9a6a9ebc89f52049054",
+        "a1e-07-n20.trr": "9104bb3f8eda04e0d89077bc28663e4ab0f4d53e90f54afb6ef6e52eb3783ec7",
+        "a1e-07-n20-roundtrip.g96": "d987c21462d718c59873f89a7e4a60e8f597dc02c9b98cf18203eeab82ba9f46"
+      },
+      "output_sha256": {
+        "a1e-07-n20-baseline.xvg": "5778d11de485258d9b04a4ed7aa8690b7dde003d6994f3d181217cd080756dd7",
+        "a1e-07-n20-traced.xvg": "5778d11de485258d9b04a4ed7aa8690b7dde003d6994f3d181217cd080756dd7",
+        "a1e-07-n20-unrounded.txt": "50b0c707637120e41c77de8faefd41683d55629b09891d50cc3463f8cf303615"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-06,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 1.000000000139778e-06,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.791887933243483e-08,
+        2.2537955650534272e-08,
+        2.180507733626691e-08,
+        4.0728624768273865e-08,
+        2.205779568948438e-07,
+        2.2862767293227265e-07
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.791887941151946e-08,
+          2.2537955638849433e-08,
+          2.1805077341426782e-08,
+          4.0728624549981344e-08,
+          2.2057795671543897e-07,
+          2.286276720617114e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          7.908462078382684e-17,
+          1.1684839359707774e-17,
+          5.1598732517669815e-18,
+          2.1829252028393567e-16,
+          1.7940483401135182e-16,
+          8.705612461279791e-16
+        ],
+        "relative_errors": [
+          1.1643981991625674e-09,
+          5.184516085171541e-10,
+          2.3663631970637013e-10,
+          5.359683061382856e-09,
+          8.133398120868422e-10,
+          3.807768477728718e-09
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 8.705612461279791e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          6.601888164299459e-08,
+          2.20882542908777e-08,
+          1.951476397719259e-08,
+          3.9514814120384995e-08,
+          2.2060933858329454e-07,
+          2.2864870163036359e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.8999976894402435e-09,
+          4.497013596565733e-10,
+          2.2903133590743193e-09,
+          1.2138106478888698e-09,
+          3.1381688450738514e-11,
+          2.102869809093154e-11
+        ],
+        "relative_errors": [
+          0.027974514716895434,
+          0.019953067910394657,
+          0.10503578243517606,
+          0.02980239708055119,
+          0.00014227028345220876,
+          9.197792122548945e-05
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "maximum_finite_absolute_error_angstrom": 2.2903133590743193e-09
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-06-n2.g96": "c740c724ba13eb0f422719ba47743f56f13f0fd44b0c47089dccf367e76b677a",
+        "a1e-06-n2.trr": "16ffad6beae07cb56202d3c48c98cdacf07fed6c9242c57e94f1869a502a0efe",
+        "a1e-06-n2-roundtrip.g96": "9926798fe1723f3c45d978b0adc07561150cc50a64e5dc314d6f3a3da91b3357"
+      },
+      "output_sha256": {
+        "a1e-06-n2-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n2-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n2-unrounded.txt": "4106682ba2a7d64672c47cdd65bc52e8f00654c140accb491ac004b9a736cd58"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-06,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 1.000000000139778e-06,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881819828776238,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182035324494e-08,
+        3.18734640896074e-08,
+        3.0837014626904144e-08,
+        5.759896807599341e-08,
+        3.1194436811811937e-07,
+        3.233282751684496e-07
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182028615567e-08,
+          3.187346403984444e-08,
+          3.08370146477132e-08,
+          5.759896807654005e-08,
+          3.119443682867347e-07,
+          3.233282750179263e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          6.708927105705646e-17,
+          4.976296065806353e-17,
+          2.0809058415196396e-17,
+          5.466406534444432e-19,
+          1.6861535479900614e-16,
+          1.5052331338080553e-16
+        ],
+        "relative_errors": [
+          6.984695429022129e-10,
+          1.5612661528775952e-09,
+          6.748078134983038e-10,
+          9.490459147171368e-12,
+          5.405302099737189e-10,
+          4.655433036358634e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.6861535479900614e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.287145310381232e-08,
+          3.21917290782749e-08,
+          3.172205469541214e-08,
+          6.357256550225443e-08,
+          3.118405910558955e-07,
+          3.234139337285909e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.1803672494326217e-09,
+          3.1826498866749826e-10,
+          8.850400685079955e-10,
+          5.9735974262610175e-09,
+          1.0377706222388455e-10,
+          8.565856014126848e-11
+        ],
+        "relative_errors": [
+          0.033110952376918475,
+          0.009985265102429551,
+          0.028700575565308813,
+          0.10371014665366453,
+          0.00033267810811890927,
+          0.0002649275263558114
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          2,
+          3
+        ],
+        "maximum_finite_absolute_error_angstrom": 5.9735974262610175e-09
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-06-n5.g96": "0e3e6aaf2e426913ee0dbe207349cf0b7bcd8ff145c9779e1473031a526cd4dc",
+        "a1e-06-n5.trr": "04fad705250ce50f93be731460b6981d4f4946cc8b6276c2cafe0ae8d50af371",
+        "a1e-06-n5-roundtrip.g96": "b128284b4e28041647cc9d6d2a1707101d4d2aea5c82a9d832c150079ddd6ffe"
+      },
+      "output_sha256": {
+        "a1e-06-n5-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n5-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n5-unrounded.txt": "af3fac76475187d539b566ac4c495897c0594173f98e3df6c335c67b4222894f"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-06,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 1.000000000139778e-06,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881819828776238,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.60518203776449e-08,
+        3.1873464365301255e-08,
+        3.083701496352195e-08,
+        5.759896822062346e-08,
+        3.119443680250774e-07,
+        3.233282752854496e-07
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182028425019e-08,
+          3.187346425067604e-08,
+          3.0837015081983076e-08,
+          5.75989682653861e-08,
+          3.1194436815516356e-07,
+          3.233282754868897e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          9.339471303209621e-17,
+          1.1462521666066592e-16,
+          1.1846112447631523e-16,
+          4.476264062029068e-17,
+          1.3008615536901297e-16,
+          2.0144010496659683e-16
+        ],
+        "relative_errors": [
+          9.723367309947714e-10,
+          3.5962584847052767e-09,
+          3.841523721295544e-09,
+          7.771430982727795e-10,
+          4.170171630043831e-10,
+          6.230203801036451e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.0144010496659683e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.490387750944903e-08,
+          2.9667866593524e-08,
+          3.249864695695888e-08,
+          4.815331343837871e-08,
+          3.1175365935537305e-07,
+          3.235748073295571e-07
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.147942868195873e-09,
+          2.2055977717772535e-09,
+          1.661631993436931e-09,
+          9.445654782244747e-09,
+          1.907086697043542e-10,
+          2.4653204410753197e-10
+        ],
+        "relative_errors": [
+          0.011951286958253685,
+          0.06919855797596815,
+          0.05388433333779311,
+          0.16398999971778497,
+          0.0006113547454366063,
+          0.0007624821673572525
+        ],
+        "atoms_over_one_percent_zero_based": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "maximum_finite_absolute_error_angstrom": 9.445654782244747e-09
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-06-n20.g96": "4de6ec9115916e193bc2df672f33a917534e66e51e523bf4a4527d6cec02c101",
+        "a1e-06-n20.trr": "32c668c07cae7db4b486bec753b6fe96e1b6dd870b00b2293df024196c1af89f",
+        "a1e-06-n20-roundtrip.g96": "d3a2b437021ddd14e66f32e17c41b876516da7f6113e669dd29bf62715341967"
+      },
+      "output_sha256": {
+        "a1e-06-n20-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n20-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-06-n20-unrounded.txt": "d9c3f003cc5ec93654975dd1a8245dbdd63b04b4bfdc699b8842592be0b9f450"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-05,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 1.0000000000509601e-05,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.791875392087421e-07,
+        2.253807319241778e-07,
+        2.1805217115339056e-07,
+        4.072865736705849e-07,
+        2.2057776350081357e-06,
+        2.2862818772984316e-06
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.791875397798026e-07,
+          2.2538073202398687e-07,
+          2.1805217108782155e-07,
+          4.072865736703007e-07,
+          2.2057776346045203e-06,
+          2.2862818765622977e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          5.710605074346663e-16,
+          9.980906854852641e-17,
+          6.55690057354126e-17,
+          2.8423249336302116e-19,
+          4.036154345314104e-16,
+          7.361338880856102e-16
+        ],
+        "relative_errors": [
+          8.407994470863755e-10,
+          4.428465011024279e-10,
+          3.0070329219188354e-10,
+          6.978685567791626e-13,
+          1.829810168194591e-10,
+          3.2197862188168045e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 7.361338880856102e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          6.789399057751261e-07,
+          2.2530500597139717e-07,
+          2.1807917896047907e-07,
+          4.080467050163805e-07,
+          2.2057603979290566e-06,
+          2.286285481710123e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.476334336159738e-10,
+          7.57259527806318e-11,
+          2.7007807088517657e-11,
+          7.601313457956026e-10,
+          1.7237079079160264e-11,
+          3.6044116914146437e-12
+        ],
+        "relative_errors": [
+          0.00036460243941528785,
+          0.0003359912452769361,
+          0.00012385938165925802,
+          0.0018663304781816844,
+          7.814513487483379e-06,
+          1.5765386268441103e-06
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 7.601313457956026e-10
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-05-n2.g96": "b0679dcfb6bd863c9af411d11b50d7f872edf2ee1c8b0d941a044766543220ec",
+        "a1e-05-n2.trr": "8448c6cd6d624fb41c686947139c17c1d61320ff64a86a7924063fa32b855471",
+        "a1e-05-n2-roundtrip.g96": "64785f7f3470c0dfaf8e99ca9c38383420e639b07b2e76e43883b171e89ca354"
+      },
+      "output_sha256": {
+        "a1e-05-n2-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n2-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n2-unrounded.txt": "c7d59a9d0877e4b8ff58e527ff238f9df109ba20d8229362f4ced7889bf98e3b"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-05,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 1.0000000000509601e-05,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881087996336117,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182034409294e-07,
+        3.187346431825976e-07,
+        3.0837015008116176e-07,
+        5.759896825842004e-07,
+        3.1194436814777487e-06,
+        3.2332827527632937e-06
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182036704876e-07,
+          3.187346429711251e-07,
+          3.0837015026849855e-07,
+          5.759896827764778e-07,
+          3.1194436812777032e-06,
+          3.2332827521289935e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.295582106836506e-16,
+          2.1147252201255437e-16,
+          1.873367946365759e-16,
+          1.9227732605967343e-16,
+          2.0004546521894262e-16,
+          6.343001990349092e-16
+        ],
+        "relative_errors": [
+          2.3899412823337306e-10,
+          6.634751713870193e-10,
+          6.075062537254972e-10,
+          3.338207816449309e-10,
+          6.41285708752327e-11,
+          1.9617838820091148e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 6.343001990349092e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.604117334624754e-07,
+          3.185933667389725e-07,
+          3.083184800107351e-07,
+          5.762529671204026e-07,
+          3.119435433112664e-06,
+          3.2332616167973834e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.0646997845399515e-10,
+          1.412764436251116e-10,
+          5.16700704266339e-11,
+          2.6328453620216845e-10,
+          8.248365084602692e-12,
+          2.113596591032623e-11
+        ],
+        "relative_errors": [
+          0.00011084639319960886,
+          0.00044324156989793156,
+          0.00016755859934249328,
+          0.0004570993963310801,
+          2.6441782339520427e-06,
+          6.5369989346779465e-06
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.6328453620216845e-10
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-05-n5.g96": "bad87251006ee5d4d0aac557fa9adc02afa6b47b13bc89c7596fd5a8be8212f4",
+        "a1e-05-n5.trr": "46d576d57f50de9dd1939a4be4e2d377824eea6da7ec3e30be0b07f78ae6bb08",
+        "a1e-05-n5-roundtrip.g96": "61841418cc97610db20f152286b7fb3750196ca2a80f95606ba265ec7077adf7"
+      },
+      "output_sha256": {
+        "a1e-05-n5-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n5-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n5-unrounded.txt": "8faa64f566a549e470bf952c61b1d91576e9638a6aecf85403d933e4b215d334"
+      }
+    },
+    {
+      "amplitude_angstrom": 1e-05,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 1.0000000000509601e-05,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020881087996336117,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182035304997e-07,
+        3.1873464341764617e-07,
+        3.083701504604142e-07,
+        5.759896827752661e-07,
+        3.1194436813538824e-06,
+        3.233282752882785e-06
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182035673736e-07,
+          3.187346432940839e-07,
+          3.0837015057333354e-07,
+          5.759896829713481e-07,
+          3.1194436813658014e-06,
+          3.233282752599917e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.6873885292821457e-17,
+          1.2356225466970115e-16,
+          1.1291933862701007e-16,
+          1.9608198630050293e-16,
+          1.1919024117288887e-17,
+          2.828679232849945e-16
+        ],
+        "relative_errors": [
+          3.838957466634893e-11,
+          3.876649658938842e-10,
+          3.661811574771912e-10,
+          3.404262127677871e-10,
+          3.820881328466832e-12,
+          8.748629331375064e-11
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.828679232849945e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.605923393758624e-07,
+          3.1853891263164985e-07,
+          3.083571590930309e-07,
+          5.75622565323881e-07,
+          3.1194217912119955e-06,
+          3.2332877722519747e-06
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          7.413584536269545e-11,
+          1.957307859963194e-10,
+          1.2991367383291139e-11,
+          3.671174513850952e-10,
+          2.189014188690901e-11,
+          5.019369189575518e-12
+        ],
+        "relative_errors": [
+          7.718317580052129e-05,
+          0.0006140869530139161,
+          4.2129133977119014e-05,
+          0.000637368102873352,
+          7.0173223571096436e-06,
+          1.5524065085555118e-06
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.671174513850952e-10
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-05-n20.g96": "51f995c17e1fe50ac68d2cb705999e9b57f1d2d9589a5dbf31ed03601ee2bc7b",
+        "a1e-05-n20.trr": "24345cb43141cdecb80bc6066b699487f861b7da04fd60f09ddf5dbcf1438c51",
+        "a1e-05-n20-roundtrip.g96": "e92c2cf97075ab20c8a317d30099d57d41f4222df1381939ec0a9996b55204d1"
+      },
+      "output_sha256": {
+        "a1e-05-n20-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n20-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-05-n20-unrounded.txt": "bfb7bde207574330e549f3acbfd6494e6a5bffd6805154fbc3ec239c60f20fc8"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.0001,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 0.00010000000000065512,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.791749789245048e-06,
+        2.2539247343547788e-06,
+        2.18066094456288e-06,
+        4.072898423716771e-06,
+        2.2057583193981587e-05,
+        2.2863333354521238e-05
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.791749789466071e-06,
+          2.253924734491343e-06,
+          2.180660944271132e-06,
+          4.072898423576072e-06,
+          2.2057583193627528e-05,
+          2.2863333353713033e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.2102308319064262e-16,
+          1.3656415747049545e-16,
+          2.9174779318753494e-16,
+          1.4069894880251732e-16,
+          3.5405977195229754e-16,
+          8.082049569521632e-16
+        ],
+        "relative_errors": [
+          3.2542877763347484e-11,
+          6.058949324658309e-11,
+          1.337887001255102e-10,
+          3.454516517849244e-11,
+          1.605161222054929e-11,
+          3.534939303994097e-11
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 8.082049569521632e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          6.791776432281199e-06,
+          2.2539281065523593e-06,
+          2.180690180188296e-06,
+          4.072892106296219e-06,
+          2.205758290483915e-05,
+          2.2863333774227527e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.6643036150710594e-11,
+          3.3721975805492735e-12,
+          2.923562541594699e-11,
+          6.317420551797421e-12,
+          2.891424384263933e-13,
+          4.1970628903743867e-13
+        ],
+        "relative_errors": [
+          3.922853016891272e-06,
+          1.4961447155486396e-06,
+          1.340677260664535e-05,
+          1.5510871852365975e-06,
+          1.3108527615359323e-08,
+          1.8357178392556722e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.923562541594699e-11
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-04-n2.g96": "63af53ffbeec5c7057a3b29af2e55bbe8274b8c31fdab814ed4c30d4e2a33422",
+        "a1e-04-n2.trr": "fda7785acf1e2ec9caddb88b1a02bef05d91fda4f1f340ff8050fdc4b18d32f4",
+        "a1e-04-n2-roundtrip.g96": "5622bb4fe5268f439aa60a01a39ed68841cb1142f8e77a793af76853b3089460"
+      },
+      "output_sha256": {
+        "a1e-04-n2-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n2-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n2-unrounded.txt": "0d42bdf134b4761e01c563a9b808205bf365c693756472ea3948e59f63419915"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.0001,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 0.00010000000000065512,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02087376957559053,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182028557656e-06,
+        3.187346435326255e-06,
+        3.083701511554558e-06,
+        5.759896834216982e-06,
+        3.11944367866056e-05,
+        3.233282751221276e-05
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182028617205e-06,
+          3.187346435406005e-06,
+          3.0837015112971907e-06,
+          5.759896834376352e-06,
+          3.119443678630076e-05,
+          3.2332827512142266e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          5.954811025787182e-17,
+          7.974984604988689e-17,
+          2.573671493749565e-16,
+          1.5937009605884386e-16,
+          3.0484376958503367e-16,
+          7.049347000229189e-17
+        ],
+        "relative_errors": [
+          6.199581650907427e-12,
+          2.502076497427357e-11,
+          8.34604608813816e-11,
+          2.766891502502217e-11,
+          9.772376134578226e-12,
+          2.180244520083036e-12
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.0484376958503367e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.605195455521099e-06,
+          3.1873535179880555e-06,
+          3.083684917076861e-06,
+          5.759903752973178e-06,
+          3.1194435213378567e-05,
+          3.2332826657312943e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.3426963442589356e-11,
+          7.082661800461381e-12,
+          1.6594477696779632e-11,
+          6.918756196182729e-12,
+          1.573227035841021e-12,
+          8.548998165739015e-13
+        ],
+        "relative_errors": [
+          1.3978874531132222e-06,
+          2.2221186005895853e-06,
+          5.381350184056566e-06,
+          1.2011944649913657e-06,
+          5.043293605853913e-08,
+          2.6440614148298308e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.6594477696779632e-11
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-04-n5.g96": "8b79743a1eda32e2c1ecb22fcf8ef8f1a16a52def2928314e52c1b8ada08145a",
+        "a1e-04-n5.trr": "4f25471076558655ed906a6bfd9a58b4fd593bac2d37accb32a90b18c686c656",
+        "a1e-04-n5-roundtrip.g96": "8e872bcc8684058ef3cc0d7a8e537b61055cc97a6fe8edcf05eb5c7e0e2be402"
+      },
+      "output_sha256": {
+        "a1e-04-n5-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n5-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n5-unrounded.txt": "2580b8addfee79f8e0cfb4ae8a9f0e66f5f0f9ec8574390d0b48a39420c611ac"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.0001,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 0.00010000000000065512,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02087376957559053,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605182028623068e-06,
+        3.1873464357513194e-06,
+        3.083701511760467e-06,
+        5.759896834260513e-06,
+        3.11944367864893e-05,
+        3.2332827512393266e-05
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605182028571158e-06,
+          3.18734643569284e-06,
+          3.0837015116561154e-06,
+          5.759896834467039e-06,
+          3.119443678632904e-05,
+          3.2332827512287834e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          5.190956713953254e-17,
+          5.847957819491052e-17,
+          1.0435149448641441e-16,
+          2.0652611429838527e-16,
+          1.6025863362051362e-16,
+          1.0543188501063727e-16
+        ],
+        "relative_errors": [
+          5.4043293489747576e-12,
+          1.8347418259579854e-11,
+          3.383968717090285e-11,
+          3.585587038120974e-11,
+          5.137410709396864e-12,
+          3.2608309610480223e-12
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.0652611429838527e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.605162946994279e-06,
+          3.1873373604663263e-06,
+          3.083732337824305e-06,
+          5.759870712159199e-06,
+          3.119443541757164e-05,
+          3.233282491362022e-05
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.9081628789056307e-11,
+          9.07528499312005e-12,
+          3.082606383813315e-11,
+          2.6122101314135797e-11,
+          1.368917660975709e-12,
+          2.5987730440909032e-12
+        ],
+        "relative_errors": [
+          1.9865973109300582e-06,
+          2.8472854068593984e-06,
+          9.99644865774792e-06,
+          4.535168261826949e-06,
+          4.388339082206492e-08,
+          8.037568143691689e-08
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.082606383813315e-11
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-04-n20.g96": "4ca679eb82a9228f9cb9a9244589e0d58180e5f5514f511429f094fbc08cc30e",
+        "a1e-04-n20.trr": "735eef40297eefc02fd8cf87a46924f3dabd908fcc4e8fae26439108be307f73",
+        "a1e-04-n20-roundtrip.g96": "c07d0e5fb5b9a5749539b86c62f31a6e867a85acc6c5403a9e6dd9b19858c0e3"
+      },
+      "output_sha256": {
+        "a1e-04-n20-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n20-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-04-n20-unrounded.txt": "b0b75a372fa63669723a04fdc154e2d1396521558ab1ab2b25439c030bbdb58a"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.001,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 0.0010000000000012221,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        6.790493264455516e-05,
+        2.255099074726976e-05,
+        2.1820541651760307e-05,
+        4.073227047195229e-05,
+        0.0002205565026686866,
+        0.00022868480286738254
+      ],
+      "gumol": {
+        "values_angstrom": [
+          6.790493264491305e-05,
+          2.2550990747678934e-05,
+          2.1820541651438353e-05,
+          4.0732270471627255e-05,
+          0.0002205565026682105,
+          0.0002286848028664443
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.5788158461030894e-16,
+          4.0917451176424036e-16,
+          3.2195383511957054e-16,
+          3.250370350475762e-16,
+          4.761002789926971e-16,
+          9.382414550146434e-16
+        ],
+        "relative_errors": [
+          5.2703326646919965e-12,
+          1.8144413979407045e-11,
+          1.475462159728734e-11,
+          7.97984083090562e-12,
+          2.1586317938124038e-12,
+          4.102771339636165e-12
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 9.382414550146434e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          6.790492817275922e-05,
+          2.255098984963991e-05,
+          2.1820542196062574e-05,
+          4.0732268861352346e-05,
+          0.0002205565027823052,
+          0.00022868480289400477
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          4.471795939727137e-12,
+          8.976298504948139e-13,
+          5.443022673746502e-13,
+          1.6105999455125197e-12,
+          1.1361858719485807e-13,
+          2.6622231979675504e-14
+        ],
+        "relative_errors": [
+          6.58537718185293e-08,
+          3.9804452964155894e-08,
+          2.4944489282681955e-08,
+          3.9541128615002146e-08,
+          5.15145034583417e-10,
+          1.1641452184784707e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 4.471795939727137e-12
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-03-n2.g96": "f098f243f956c60bc5d516ae90afed7db4d402cf69f9be97761fc5d586b67391",
+        "a1e-03-n2.trr": "bb0fb683e4b501d73ddec80a92144acc3444f0ed5c3a8fee6ac0f1c47bb6b63b",
+        "a1e-03-n2-roundtrip.g96": "e9a4302938abf855056d49653ea0208e69f0bf636f6515fa2190f03b098a3967"
+      },
+      "output_sha256": {
+        "a1e-03-n2-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n2-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n2-unrounded.txt": "048e3e814a7cddad11b39a5d089b2335b56ed787b8780666d1cc245e2762b948"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.001,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 0.0010000000000012221,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020800575744587983,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605181436024172e-05,
+        3.187346643372271e-05,
+        3.0837021377221367e-05,
+        5.7598973699316224e-05,
+        0.00031194433934524736,
+        0.0003233282604032343
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.605181436040114e-05,
+          3.1873466433705114e-05,
+          3.083702137730542e-05,
+          5.7598973699214823e-05,
+          0.000311944339345203,
+          0.00032332826040324595
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.5941837693683736e-16,
+          1.7597956512155344e-17,
+          8.405277342193873e-17,
+          1.014000081817068e-16,
+          4.434386885465713e-17,
+          1.1655173354219173e-17
+        ],
+        "relative_errors": [
+          1.659712291731833e-12,
+          5.52119316822609e-13,
+          2.7257098665186474e-12,
+          1.7604481758832199e-12,
+          1.4215314484543068e-13,
+          3.604749346587764e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.5941837693683736e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.605181432602284e-05,
+          3.1873467324103715e-05,
+          3.0837022885933955e-05,
+          5.75989693000262e-05,
+          0.00031194433925050197,
+          0.00032332826042374236
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.4218884236575375e-14,
+          8.903810035185838e-13,
+          1.5087125884542807e-12,
+          4.3992900210861226e-12,
+          9.474539208742527e-14,
+          2.0508063563323686e-14
+        ],
+        "relative_errors": [
+          3.5625442855496373e-10,
+          2.7934865678009357e-08,
+          4.892536701254596e-08,
+          7.637792374655363e-08,
+          3.037253129397707e-10,
+          6.342799586323616e-11
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 4.3992900210861226e-12
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-03-n5.g96": "d101ce6db7bf883b9636566c3bfafafa52bc24a713cc958c2bb48399bd500025",
+        "a1e-03-n5.trr": "35bd73136e8459168e36d20b986d5447bee9a8149d16322ffb47395126f466c9",
+        "a1e-03-n5-roundtrip.g96": "e18c3c97529120251485795189a66c764e1b999f683991c63d6d857ac566ed9f"
+      },
+      "output_sha256": {
+        "a1e-03-n5-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n5-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n5-unrounded.txt": "556dc07b24472d5ae7c3fd35a97f89e0cf6c2bfa931b478d2c2b2c4a67fd58e1"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.001,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 0.0010000000000012221,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020800575744587983,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        9.605181436023153e-05,
+        3.187346643387542e-05,
+        3.083702137773205e-05,
+        5.759897369961464e-05,
+        0.00031194433934514897,
+        0.0003233282604032737
+      ],
+      "gumol": {
+        "values_angstrom": [
+          9.60518143603945e-05,
+          3.1873466433828584e-05,
+          3.083702137767086e-05,
+          5.759897369945006e-05,
+          0.0003119443393451226,
+          0.0003233282604032444
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.6296913905172739e-16,
+          4.683753385137379e-17,
+          6.118966010965066e-17,
+          1.6458188978329957e-16,
+          2.6346112791397758e-17,
+          2.9327668765732895e-17
+        ],
+        "relative_errors": [
+          1.696679444706062e-12,
+          1.469483526322522e-12,
+          1.984292171416944e-12,
+          2.857375387304873e-12,
+          8.445773642408448e-14,
+          9.070555332575548e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.6458188978329957e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          9.605181464207785e-05,
+          3.187345970455881e-05,
+          3.083702140485656e-05,
+          5.759896252069983e-05,
+          0.0003119443393686733,
+          0.0003233282602292535
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.8184632362357465e-13,
+          6.729316614302507e-12,
+          2.7124508964870148e-14,
+          1.117891481559061e-11,
+          2.352431400717836e-14,
+          1.7402019495543763e-13
+        ],
+        "relative_errors": [
+          2.9343154577647196e-09,
+          2.1112597301781164e-07,
+          8.796085923025375e-10,
+          1.9408184031003667e-07,
+          7.541189577782343e-11,
+          5.382152328360954e-10
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.117891481559061e-11
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0000",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0000",
+        "    6   0.0000"
+      ],
+      "input_sha256": {
+        "a1e-03-n20.g96": "a81fad3ad54b86101959e751cf804fe3c87408332e67e5ca19dae3add591a939",
+        "a1e-03-n20.trr": "0ddc70fc4a7c6006b472184e63be98d62b7820cc167e0fbb399c54d698945aa5",
+        "a1e-03-n20-roundtrip.g96": "78aeb1279f0bd5c1c0630026bfc135241aa25e730521dfe9bf19ef4fbab22b62"
+      },
+      "output_sha256": {
+        "a1e-03-n20-baseline.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n20-traced.xvg": "9536e247f9174840fe2c314af8fc79609e428c95c0de5b405eff60601cd6f812",
+        "a1e-03-n20-unrounded.txt": "d5ba75bf1d25f03a6c634950856eeb1c206dd16d13bd883e5e4d95bc9e895eb2"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.01,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 0.010000000000000675,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.0006777881989074425,
+        0.0002266864262963585,
+        0.00021960771151094052,
+        0.00040766878611866585,
+        0.002203618290486675,
+        0.0022920060385035364
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.0006777881989075248,
+          0.0002266864262968755,
+          0.0002196077115106469,
+          0.0004076687861183133,
+          0.0022036182904864848,
+          0.0022920060385030606
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          8.229094489164979e-17,
+          5.170018059497128e-16,
+          2.9362905336338674e-16,
+          3.5252833638366177e-16,
+          1.9038590148845458e-16,
+          4.757479132866393e-16
+        ],
+        "relative_errors": [
+          1.2141100276502054e-13,
+          2.2806915014567766e-12,
+          1.337061669388411e-12,
+          8.647420366420852e-13,
+          8.639695101024385e-14,
+          2.0756835073491249e-13
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 5.170018059497128e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.0006777881986950854,
+          0.00022668642638936948,
+          0.00021960771143589422,
+          0.0004076687861816083,
+          0.002203618290476982,
+          0.002292006038484525
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.1235715009365608e-13,
+          9.301099387210021e-14,
+          7.504630597510165e-14,
+          6.294243555179935e-14,
+          9.693201102889404e-15,
+          1.9011268254098823e-14
+        ],
+        "relative_errors": [
+          3.1330901074401144e-10,
+          4.103068515911151e-10,
+          3.417289195300546e-10,
+          1.5439601385983426e-10,
+          4.3987659499543515e-12,
+          8.294597804162587e-12
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 2.1235715009365608e-13
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0001",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0000",
+        "    5   0.0002",
+        "    6   0.0002"
+      ],
+      "input_sha256": {
+        "a1e-02-n2.g96": "1f2beb1ff9fb471225b41de75aac1dbf3a6543ffd4fff5475f6890c45e5234ba",
+        "a1e-02-n2.trr": "924381e76b583dad7ee6a0c8ffb4e22cb32a8df5cd1d4ac1909e2269ec58c4a0",
+        "a1e-02-n2-roundtrip.g96": "d081f985ae36ee2a31f9b4b3c443ef7e977100f99c36fea35d2816808e229f18"
+      },
+      "output_sha256": {
+        "a1e-02-n2-baseline.xvg": "7b2f6f2d4fbb3ce4c932c48e40696a1cd92acc4582b9b41559c1551582776a72",
+        "a1e-02-n2-traced.xvg": "7b2f6f2d4fbb3ce4c932c48e40696a1cd92acc4582b9b41559c1551582776a72",
+        "a1e-02-n2-unrounded.txt": "6e64a7a73e76d72ad196a44db8cc569c978805801070e1dd4a67b20f95838a56"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.01,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 0.010000000000000675,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020067686057483897,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.0009605122179008127,
+        0.0003187367415031822,
+        0.0003083764743087356,
+        0.000575995093390381,
+        0.0031194148742445683,
+        0.003233267882950842
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.0009605122179006962,
+          0.0003187367415035347,
+          0.00030837647430852005,
+          0.0005759950933902546,
+          0.003119414874244713,
+          0.0032332678829512496
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.1644331332494318e-16,
+          3.524741262750375e-16,
+          2.1553939189011828e-16,
+          1.2641797331180982e-16,
+          1.448494102440634e-16,
+          4.0766001685454967e-16
+        ],
+        "relative_errors": [
+          1.2123043429830447e-13,
+          1.1058471784983045e-12,
+          6.989488817954637e-13,
+          2.1947751771234269e-13,
+          4.6434801423822063e-14,
+          1.260829698040667e-13
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 4.0766001685454967e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.0009605122177750617,
+          0.00031873674129139276,
+          0.00030837647396515203,
+          0.0005759950934366901,
+          0.003119414874229265,
+          0.0032332678829112864
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.2575097213529673e-13,
+          2.1178946183614267e-13,
+          3.435835600404391e-13,
+          4.6309093712504357e-14,
+          1.5303296824198398e-14,
+          3.955559838009215e-14
+        ],
+        "relative_errors": [
+          1.3092074186221585e-10,
+          6.644651659464499e-10,
+          1.114169168742929e-09,
+          8.03984170072059e-11,
+          4.905822867791644e-12,
+          1.2233937864743744e-11
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.435835600404391e-13
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0001",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0001",
+        "    5   0.0003",
+        "    6   0.0003"
+      ],
+      "input_sha256": {
+        "a1e-02-n5.g96": "4f8255906ec9acb7d40661747fb4e8350e200f1661783bc0159c2cc3fc136a7b",
+        "a1e-02-n5.trr": "4fe4f1d1a859bf9a8ac18394ceeb8b135c51f5172a6b0a443b94e67f6e95ac6c",
+        "a1e-02-n5-roundtrip.g96": "303766c10575bd174a0e201643589771c735af6f88186025952fc6ec7d5d7881"
+      },
+      "output_sha256": {
+        "a1e-02-n5-baseline.xvg": "a231269b80eee35491e029ec53fd2a86ba45428377bd88fef39004884f33ebde",
+        "a1e-02-n5-traced.xvg": "a231269b80eee35491e029ec53fd2a86ba45428377bd88fef39004884f33ebde",
+        "a1e-02-n5-unrounded.txt": "6b572c7240841730bf37d38b1fa1c1f30d34976ab3b8c67e558abc3e375008c9"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.01,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 0.010000000000000675,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.020067686057483897,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.0009605122179007887,
+        0.0003187367415033328,
+        0.0003083764743092148,
+        0.0005759950933906914,
+        0.0031194148742444126,
+        0.003233267882950937
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.0009605122179008183,
+          0.00031873674150381345,
+          0.00030837647430879386,
+          0.00057599509339042,
+          0.003119414874244471,
+          0.0032332678829508897
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.959871930885427e-17,
+          4.806268230628241e-16,
+          4.209414934674971e-16,
+          2.7137580377312176e-16,
+          5.854691731421724e-17,
+          4.7271214720367993e-17
+        ],
+        "relative_errors": [
+          3.081555732163682e-14,
+          1.5079115786775354e-12,
+          1.3650246647719671e-12,
+          4.711425616069448e-13,
+          1.876855746172542e-14,
+          1.4620259264513688e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 4.806268230628241e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.0009605122176305784,
+          0.00031873674136112474,
+          0.0003083764742037897,
+          0.0005759950923597432,
+          0.0031194148742330445,
+          0.0032332678829555496
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          2.7021028643769984e-13,
+          1.422080769114542e-13,
+          1.0542510874705924e-13,
+          1.0309482217571442e-12,
+          1.1368076618945011e-14,
+          4.61262972262233e-15
+        ],
+        "relative_errors": [
+          2.8131894774670096e-10,
+          4.4616154460488275e-10,
+          3.4187143809597983e-10,
+          1.7898559095152966e-09,
+          3.644297753660803e-12,
+          1.4266153902510787e-12
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.0309482217571442e-12
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0001",
+        "    2   0.0000",
+        "    3   0.0000",
+        "    4   0.0001",
+        "    5   0.0003",
+        "    6   0.0003"
+      ],
+      "input_sha256": {
+        "a1e-02-n20.g96": "9dd93cf43c004c5f80f40a47432fa7755256ccfc27aa8e79618982fda1c6e953",
+        "a1e-02-n20.trr": "6a38954ffbaa1bf3a9b00ca38077f8b70dd73a6dd1945dc43e61bc2e66b4f7e0",
+        "a1e-02-n20-roundtrip.g96": "f2280ab508da907762a223ed575968da4b8f8450eac40ea02ad4d5721bf7b497"
+      },
+      "output_sha256": {
+        "a1e-02-n20-baseline.xvg": "a231269b80eee35491e029ec53fd2a86ba45428377bd88fef39004884f33ebde",
+        "a1e-02-n20-traced.xvg": "a231269b80eee35491e029ec53fd2a86ba45428377bd88fef39004884f33ebde",
+        "a1e-02-n20-unrounded.txt": "3f0fb9af1b1ee681ad955d0296417cc0bfa90f413d0bd4f125dcac172f578d5e"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.1,
+      "frames": 2,
+      "decoded_first_displacement_angstrom": 0.10000000000000053,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.02088190114338373,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.006647610561667839,
+        0.0023863857396501644,
+        0.002344346957638161,
+        0.004127935519227881,
+        0.02182843311410427,
+        0.023445266184554787
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.006647610561668032,
+          0.0023863857396500985,
+          0.0023443469576380515,
+          0.004127935519227672,
+          0.021828433114103717,
+          0.023445266184553754
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.93421667571414e-16,
+          6.591949208711867e-17,
+          1.0928757898653885e-16,
+          2.0903417885520525e-16,
+          5.516420653606247e-16,
+          1.033895191682177e-15
+        ],
+        "relative_errors": [
+          2.9096419800332866e-14,
+          2.762315035321248e-14,
+          4.661749346890269e-14,
+          5.063891571986195e-14,
+          2.527172071751616e-14,
+          4.409824923904186e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 1.033895191682177e-15
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.0066476105617003884,
+          0.002386385739635318,
+          0.002344346957640856,
+          0.004127935519283385,
+          0.0218284331141039,
+          0.02344526618455751
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.254948394149082e-14,
+          1.4846630869147504e-14,
+          2.695326600798964e-15,
+          5.550334497561593e-14,
+          3.677613769070831e-16,
+          2.723515857283587e-15
+        ],
+        "relative_errors": [
+          4.896418591242562e-12,
+          6.2213876920518165e-12,
+          1.149713182179485e-12,
+          1.3445787783525668e-11,
+          1.684781381167744e-14,
+          1.161648511833821e-13
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 5.550334497561593e-14
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0007",
+        "    2   0.0002",
+        "    3   0.0002",
+        "    4   0.0004",
+        "    5   0.0022",
+        "    6   0.0023"
+      ],
+      "input_sha256": {
+        "a1e-01-n2.g96": "1c80996ee898caf1ae51d2346569cd7c6c6fc2a0922cf77c7bad406b64dc6935",
+        "a1e-01-n2.trr": "e59bfa268d64367c8343e42c5b89d4555a2c3f8dc505e633555961cf5d6a62d1",
+        "a1e-01-n2-roundtrip.g96": "1ef30f5c8f51cb407f7facb7cc5e0e8521df5266263fbcbab18613cb50838156"
+      },
+      "output_sha256": {
+        "a1e-01-n2-baseline.xvg": "77fd98702aac3ae86bde3a9d12a9c5cbb2b2510375e2d4dd9b166df797cb416f",
+        "a1e-01-n2-traced.xvg": "77fd98702aac3ae86bde3a9d12a9c5cbb2b2510375e2d4dd9b166df797cb416f",
+        "a1e-01-n2-unrounded.txt": "c61e32059982faac6cc8d1a524dbb6a5be892697985a10dda7c8a94de9b20b63"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.1,
+      "frames": 5,
+      "decoded_first_displacement_angstrom": 0.10000000000000053,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.012654988254317918,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.00959919460270743,
+        0.003189441965482965,
+        0.0030900115460794774,
+        0.005765301546138659,
+        0.031165662864318735,
+        0.03231801422310325
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.009599194602707575,
+          0.0031894419654833806,
+          0.0030900115460790684,
+          0.005765301546138723,
+          0.031165662864318128,
+          0.03231801422310294
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.457167719820518e-16,
+          4.154662724964453e-16,
+          4.0896105946153227e-16,
+          6.418476861114186e-17,
+          6.071532165918825e-16,
+          3.122502256758253e-16
+        ],
+        "relative_errors": [
+          1.518010395798755e-14,
+          1.3026299803938675e-13,
+          1.3234936289490922e-13,
+          1.1132942153586043e-14,
+          1.9481479320210652e-14,
+          9.661801109444598e-15
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 6.071532165918825e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.009599194602740542,
+          0.0031894419654743653,
+          0.0030900115460675503,
+          0.005765301546159204,
+          0.031165662864317652,
+          0.032318014223104215
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          3.3112401709445294e-14,
+          8.599891632155021e-15,
+          1.1927091259078537e-14,
+          2.0545197487731315e-14,
+          1.0824674490095276e-15,
+          9.645062526431047e-16
+        ],
+        "relative_errors": [
+          3.449497908929362e-12,
+          2.6963624750741537e-12,
+          3.859885661013567e-12,
+          3.563594605297197e-12,
+          3.473269455946127e-14,
+          2.9844230093617757e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.3112401709445294e-14
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0010",
+        "    2   0.0003",
+        "    3   0.0003",
+        "    4   0.0006",
+        "    5   0.0031",
+        "    6   0.0032"
+      ],
+      "input_sha256": {
+        "a1e-01-n5.g96": "c2312ac78f04bb38f07ced3a9204df46fd9f85d2f2b9aac42d3be3a829be65e2",
+        "a1e-01-n5.trr": "634c28cc4f7a3f0001d7c01605e8c3bfaf542b70b20e10836c69bc93543d2f5d",
+        "a1e-01-n5-roundtrip.g96": "e7683a114cc8661892ce54912bc2e3c62856a5bad8d290dd22f7bbca1d580d43"
+      },
+      "output_sha256": {
+        "a1e-01-n5-baseline.xvg": "a4d01c754a44aadaf6998675776fff1a879fb676e41c2126372eb1b94160ae14",
+        "a1e-01-n5-traced.xvg": "a4d01c754a44aadaf6998675776fff1a879fb676e41c2126372eb1b94160ae14",
+        "a1e-01-n5-unrounded.txt": "992abda1e52e3ce5e6d836e7b7a7b5fcf4af2775c610d7ade9b2f639858547c2"
+      }
+    },
+    {
+      "amplitude_angstrom": 0.1,
+      "frames": 20,
+      "decoded_first_displacement_angstrom": 0.10000000000000053,
+      "maximum_g96_serialization_error_angstrom": 8.881784197001252e-16,
+      "minimum_fit_covariance_singular_value_angstrom2": 0.012654988254317845,
+      "trr_header": {
+        "natoms": 6,
+        "box_bytes": 72,
+        "position_bytes": 144,
+        "real_bytes": 8
+      },
+      "reference_rmsf_angstrom": [
+        0.009599194602707464,
+        0.003189441965483104,
+        0.003090011546079866,
+        0.005765301546139023,
+        0.031165662864318523,
+        0.03231801422310338
+      ],
+      "gumol": {
+        "values_angstrom": [
+          0.009599194602707618,
+          0.0031894419654834687,
+          0.0030900115460795905,
+          0.005765301546138946,
+          0.031165662864318253,
+          0.032318014223103333
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          1.5439038936193583e-16,
+          3.647256108241237e-16,
+          2.7538735181131813e-16,
+          7.719519468096792e-17,
+          2.706168622523819e-16,
+          4.85722573273506e-17
+        ],
+        "relative_errors": [
+          1.6083681574534373e-14,
+          1.143540515147385e-13,
+          8.912178731522459e-14,
+          1.3389619617149935e-14,
+          8.683173639865378e-15,
+          1.5029468392469314e-15
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 3.647256108241237e-16
+      },
+      "gromacs": {
+        "values_angstrom": [
+          0.009599194602767648,
+          0.0031894419654454704,
+          0.0030900115460724626,
+          0.005765301546125228,
+          0.03116566286431678,
+          0.0323180142231022
+        ],
+        "nonfinite_atoms_zero_based": [],
+        "absolute_errors_angstrom": [
+          6.018449627553935e-14,
+          3.763352476870985e-14,
+          7.403366114600018e-15,
+          1.3795388442705558e-14,
+          1.7416623698807143e-15,
+          1.1796119636642288e-15
+        ],
+        "relative_errors": [
+          6.269744365695455e-12,
+          1.1799407286913748e-11,
+          2.3959024114302346e-12,
+          2.3928303371996597e-12,
+          5.5884014964261793e-14,
+          3.6500137524568334e-14
+        ],
+        "atoms_over_one_percent_zero_based": [],
+        "maximum_finite_absolute_error_angstrom": 6.018449627553935e-14
+      },
+      "gromacs_printed_rows": [
+        "    1   0.0010",
+        "    2   0.0003",
+        "    3   0.0003",
+        "    4   0.0006",
+        "    5   0.0031",
+        "    6   0.0032"
+      ],
+      "input_sha256": {
+        "a1e-01-n20.g96": "7a1f4575f55e4d6d1c5033e46d23fce815ab41d02f57f2f937e723b47a8fb096",
+        "a1e-01-n20.trr": "1134b740d78498a4529420f560afaf9030df10193812d06745989aeb12f4695c",
+        "a1e-01-n20-roundtrip.g96": "c12036dba3ed7c0f7d9191456b0ac6d322ddd1eb8339cd7942234a5770ce42bb"
+      },
+      "output_sha256": {
+        "a1e-01-n20-baseline.xvg": "a4d01c754a44aadaf6998675776fff1a879fb676e41c2126372eb1b94160ae14",
+        "a1e-01-n20-traced.xvg": "a4d01c754a44aadaf6998675776fff1a879fb676e41c2126372eb1b94160ae14",
+        "a1e-01-n20-unrounded.txt": "fdd91a147fe459403a67526c3b80e34ab5fd1dc49c6be11ed7d5d6e069101e97"
+      }
+    }
+  ],
+  "limitations": "Static synthetic compact six-atom input, one deformation direction and three frame counts; no universal threshold or study/dynamics validation. GROMACS pre-format capture is specific to the recorded binary and call site."
+}

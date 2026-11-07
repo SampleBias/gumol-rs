@@ -1,0 +1,1070 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "calibrated simultaneous multiaxis recorded image jumps through offline analysis",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/MULTIAXIS_WRAPPED_PROTOCOL.md": "8b64361eb24c18d5b4a7288920518d73c4c92a9675e202ede7d56ffce4ce8647",
+    "research-results/20261030-sod3-cxcr4/fixtures/multiaxis_wrapped_probe.json": "046595b1e358a41e146edf50e213ea59c329dafc99dac78c041bb442b36ec53b",
+    "research-results/20261030-sod3-cxcr4/validate_multiaxis_wrapped_jumps.py": "0782efd90ec5a8551e5e0daec529b1de1e38b9a71a2b909953b20cda0578ff42",
+    "research-results/20261030-sod3-cxcr4/validate_wrapped_image_jump.py": "375b7844c35ff84eef0d7da976fb11047f60e17581a52ef720d1db7f80c75ad1",
+    "research-results/20261030-sod3-cxcr4/validate_multiselection_offline_trr.py": "7d9c455f29bd808300d12f622c838bb61ae24a48d7e91e7017609868119ac5c1",
+    "research-results/20261030-sod3-cxcr4/diagnose_gromacs_rmsf_precision.py": "a661197e4a9c4a5435863c3bdde4d2ea3ee5ddeeed308168df7ed7b3d82b5b3f",
+    "research-results/20261030-sod3-cxcr4/reproduce_gromacs_rmsf_moments.py": "046c4f1097878e4de491bce27ed8179c403d457f729066b85920384118cafdbc",
+    "research-results/20261030-sod3-cxcr4/validate_offline_assembly_trr.py": "c74560381fa325df88177f9c27824ade429a956e0a7db25dda8a9958aff73ecc",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "src/run_record.rs": "9436d46e543320b3a8c9b388b0ae5494bb6c67b7d339a73e221cb9be07490add",
+    "src/run_record/diagnostic.rs": "58d06a1770228dc3bd755001a3e4e4f0d9ee54aae395fe727c39cc21a1d2faca",
+    "src/run_record/diagnostic/offline.rs": "abec57efb7b8d8354b036e89ce37eded0b1dfbea2ae77c4cb2786143f25bb26e",
+    "src/run_record/diagnostic/offline_assembly.rs": "3597f0cfa233f8602fdcc4f46786f8671ca56394be60a15f071e65bd6798cfe3",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d"
+  },
+  "gumol_executable_sha256": "c4a2b8b1451b7a22d56819ead20ba1a3c912458662d0908211e08783ab780e86",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "execution_environment": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "limits": {
+    "observable_absolute_angstrom": 5e-07,
+    "time_absolute_ps": 1e-08,
+    "wrapped_coordinate_absolute_angstrom": 5e-06,
+    "root_relative_absolute_angstrom": 2e-05
+  },
+  "temporary_artifact_directory": "/tmp/gumol-multiaxis-wrapped-try3",
+  "adjusted_input_coordinates_angstrom": [
+    [
+      15.00215292,
+      14.0,
+      14.0
+    ],
+    [
+      15.802152920000001,
+      14.6,
+      14.1
+    ],
+    [
+      16.5,
+      15.001740455,
+      14.0
+    ],
+    [
+      17.3,
+      14.801740455000001,
+      14.5
+    ],
+    [
+      15.4,
+      13.9,
+      15.00474334
+    ],
+    [
+      15.9,
+      13.8,
+      15.604743339999999
+    ]
+  ],
+  "calibration": {
+    "input_sha256": {
+      "fixture.prmtop": "f1f3052a5de8f28ad5bcf7eceabaf99a2f0235c9e4dc0ed2b5ea85ea1a2fd1b7",
+      "fixture.inpcrd": "a9a9b3996dc8f62d9ca45139aec194f208c79ab71994f009608ffff9225155ae",
+      "run.toml": "31afe56d84265eb56a3d932d29e4fe7c2d777c02ec8afb3af120da2d87dfb8b2",
+      "selections.toml": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+      "policy.json": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+    },
+    "source_record_sha256": "91b9c6304110b2cf18cce759433e1d4dd9c51e25d665e079cd0958257a46bd8b",
+    "capture_sha256": "5d50f74285cccd9783d80fb73d3d691ef2208a5f611b30ff581f4008a0f2fe56",
+    "trajectory_sha256": "0960e956588a74804c28502e823044566a16810bfd1bdd9167779abdf4bd692f",
+    "decoded_g96_sha256": "5cff92c0ba64d0ec9060dfb407cfc176dc96645a4b8690173a8bc680f5d39d89",
+    "trr_header": {
+      "natoms": 6,
+      "box_bytes": 36,
+      "position_bytes": 72,
+      "real_bytes": 4
+    },
+    "record_pin_matched": true,
+    "commands": [
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "isolated-run",
+        "--capture-final",
+        "--run-id",
+        "multiaxis-calibration",
+        "--attempt-id",
+        "1",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/run.toml"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-diagnostic",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/attempt",
+        "--capture",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/attempt/capture.json",
+        "--record-sha256",
+        "91b9c6304110b2cf18cce759433e1d4dd9c51e25d665e079cd0958257a46bd8b"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "trjconv",
+        "-f",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/attempt/outputs/segment.trr",
+        "-o",
+        "/tmp/gumol-multiaxis-wrapped-try3/calibration/decoded.g96",
+        "-pbc",
+        "none",
+        "-novel"
+      ]
+    ],
+    "command_log_sha256": {
+      "command-01.log": "661e9e2a6716aae3fdceb1408997df70f02721d1ca9a6f7f4c9c22d3abbbfeca",
+      "command-02.log": "8e641643aa277be76ce631d074e31febacafd1da8717253f39ef09bb0b66e435",
+      "command-03.log": "bc01428a884186af5c42e6e11de857ca60df051a040c5c3e41d66196f581f346"
+    },
+    "calibration_steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "calibration_times_ps": [
+      0.0001,
+      0.0002,
+      0.0003,
+      0.0004,
+      0.0005,
+      0.0006,
+      0.0007,
+      0.0008,
+      0.0009,
+      0.001,
+      0.0011,
+      0.0012,
+      0.0013,
+      0.0014,
+      0.0015,
+      0.0016,
+      0.0017,
+      0.0018,
+      0.0019,
+      0.002
+    ],
+    "shifts": [
+      {
+        "component": 0,
+        "representative": 0,
+        "axis": 0,
+        "calibration_before_angstrom": 14.99794841,
+        "calibration_after_angstrom": 14.99774575,
+        "component_shift_angstrom": 0.0021529200000003357
+      },
+      {
+        "component": 1,
+        "representative": 2,
+        "axis": 1,
+        "calibration_before_angstrom": 14.998341799999999,
+        "calibration_after_angstrom": 14.998177290000001,
+        "component_shift_angstrom": 0.0017404550000001962
+      },
+      {
+        "component": 2,
+        "representative": 4,
+        "axis": 2,
+        "calibration_before_angstrom": 14.995505810000001,
+        "calibration_after_angstrom": 14.99500751,
+        "component_shift_angstrom": 0.004743339999999208
+      }
+    ]
+  },
+  "validation": {
+    "input_sha256": {
+      "fixture.prmtop": "f1f3052a5de8f28ad5bcf7eceabaf99a2f0235c9e4dc0ed2b5ea85ea1a2fd1b7",
+      "fixture.inpcrd": "45cf93f73224065161b14c57d42980f6308f0d9f4e27858af6659a9fd0c2a319",
+      "run.toml": "31afe56d84265eb56a3d932d29e4fe7c2d777c02ec8afb3af120da2d87dfb8b2",
+      "selections.toml": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+      "policy.json": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+    },
+    "checked_file_sha256": {
+      "analysis/record.json": "d6e8cfa92f6236fad60da516d11b0effadff023ba72a8f78f081b0d56341e542",
+      "analysis/trajectory.trr": "6b86c438e9c47eca46c0911fc2c8685a0e618d06f1ba12ee91982f49baac584f",
+      "analysis/analysis.txt": "0227224eac74fe56f7f5dfeb31b5cea5d47a8b9124768a9da1a7be54f6ba71db",
+      "wrapped/inputs/amber_prmtop.prmtop": "f1f3052a5de8f28ad5bcf7eceabaf99a2f0235c9e4dc0ed2b5ea85ea1a2fd1b7",
+      "analysis/assembly-policy.json": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+      "analysis/selections.toml": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+      "default/record.json": "fa80ed79f10ce4b385ee1757273e4f7d86329e81112be56b536a18b9d95ab36b",
+      "default/capture.json": "b327544ab2187df0205c1200b4dca8e00983e20762265ef634de22e1c5f9d9fb",
+      "default/outputs/segment.trr": "33f0e55e441d927da74e594c1279d623a879b592d04980c2affb4380c846aea0",
+      "wrapped/record.json": "19ffe8d02297d65ae58c0a4ceaf08c339b45d445d9fbaa50617377416c07eecf",
+      "wrapped/capture.json": "f3920375a00e74cfd9822f7950692fb05d57e13ddf60278d1789e4ef6801809d",
+      "wrapped/outputs/segment.trr": "6b86c438e9c47eca46c0911fc2c8685a0e618d06f1ba12ee91982f49baac584f"
+    },
+    "commands": [
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "isolated-run",
+        "--capture-final",
+        "--run-id",
+        "multiaxis-validation",
+        "--attempt-id",
+        "1",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/default",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/run.toml"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-diagnostic",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/default",
+        "--capture",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/default/capture.json",
+        "--record-sha256",
+        "fa80ed79f10ce4b385ee1757273e4f7d86329e81112be56b536a18b9d95ab36b"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "trjconv",
+        "-f",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/default/outputs/segment.trr",
+        "-o",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/default.g96",
+        "-pbc",
+        "none",
+        "-novel"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "isolated-run",
+        "--capture-final",
+        "--run-id",
+        "multiaxis-validation",
+        "--attempt-id",
+        "1",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped",
+        "--wrap-trajectory",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/run.toml"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-diagnostic",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped",
+        "--capture",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped/capture.json",
+        "--record-sha256",
+        "19ffe8d02297d65ae58c0a4ceaf08c339b45d445d9fbaa50617377416c07eecf"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "trjconv",
+        "-f",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped/outputs/segment.trr",
+        "-o",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped.g96",
+        "-pbc",
+        "none",
+        "-novel"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/policy.json",
+        "--output",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/analysis",
+        "--record-sha256",
+        "19ffe8d02297d65ae58c0a4ceaf08c339b45d445d9fbaa50617377416c07eecf",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-multiaxis-wrapped-try3/validation/analysis",
+        "--record-sha256",
+        "19ffe8d02297d65ae58c0a4ceaf08c339b45d445d9fbaa50617377416c07eecf",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "d6e8cfa92f6236fad60da516d11b0effadff023ba72a8f78f081b0d56341e542"
+      ]
+    ],
+    "command_log_sha256": {
+      "command-01.log": "9d1cebe0a978df491f6ebedb59a359a941a1714d3489eff63448cd84591f8d2a",
+      "command-02.log": "497b387bcebc1329c8a1c0fb61073f7ed55564e4729e35a4d17d475bf39a1287",
+      "command-03.log": "b77db11794aeebba17d16acdec54273044a13d40ebe5de61bead2983fda33f56",
+      "command-04.log": "4bb556d423df66382065b5cb0c8dc8b5c82aecb471fb9f24d91a4cf8503aa550",
+      "command-05.log": "dcd6ef1a270227d762efae7645fd93e7c1ea31fae4efe9366300249f011660e1",
+      "command-06.log": "94f2fa8c3a8a4bf64bcb4424a7962c93e44469da3f5f5d4b178680d5bbe60f2d",
+      "command-07.log": "3c52b32478a5c7c93794f7d766a74868bd604b08a816d34b99f4661a8684c342",
+      "command-08.log": "b50fff4c8df1fdd6592aef5afd1e9b5d2ec7ff0970edb384673a5d8899307ff7"
+    },
+    "captures": {
+      "default": {
+        "record_sha256": "fa80ed79f10ce4b385ee1757273e4f7d86329e81112be56b536a18b9d95ab36b",
+        "capture_sha256": "b327544ab2187df0205c1200b4dca8e00983e20762265ef634de22e1c5f9d9fb",
+        "trajectory_sha256": "33f0e55e441d927da74e594c1279d623a879b592d04980c2affb4380c846aea0",
+        "decoded_g96_sha256": "fd6bb087ac34fbd229404b1603ee167bef1346f770acd250f581aac527784fd4",
+        "trr_header": {
+          "natoms": 6,
+          "box_bytes": 36,
+          "position_bytes": 72,
+          "real_bytes": 4
+        },
+        "record_pin_matched": true,
+        "record_schema_version": 1,
+        "capture_version": 3,
+        "segment_version": 1
+      },
+      "wrapped": {
+        "record_sha256": "19ffe8d02297d65ae58c0a4ceaf08c339b45d445d9fbaa50617377416c07eecf",
+        "capture_sha256": "f3920375a00e74cfd9822f7950692fb05d57e13ddf60278d1789e4ef6801809d",
+        "trajectory_sha256": "6b86c438e9c47eca46c0911fc2c8685a0e618d06f1ba12ee91982f49baac584f",
+        "decoded_g96_sha256": "f835edf1b78d163a4ad79ffb786a6e006a974c72ea293758aeae1b7ea6d80715",
+        "trr_header": {
+          "natoms": 6,
+          "box_bytes": 36,
+          "position_bytes": 72,
+          "real_bytes": 4
+        },
+        "record_pin_matched": true,
+        "record_schema_version": 2,
+        "capture_version": 4,
+        "segment_version": 2
+      }
+    },
+    "captured_bundles_identical": true,
+    "image_jump": {
+      "status": "passed",
+      "target_events": [
+        {
+          "component": 0,
+          "representative": 0,
+          "axis": 0,
+          "status": "passed",
+          "events": [
+            {
+              "before_step": 10,
+              "after_step": 11,
+              "atom": 0,
+              "axis": 0,
+              "wrapped_before_angstrom": -14.99989867,
+              "wrapped_after_angstrom": 14.99989867,
+              "jump_angstrom": 29.99979734,
+              "unwrapped_displacement_angstrom": -0.00020265999999935502
+            }
+          ]
+        },
+        {
+          "component": 1,
+          "representative": 2,
+          "axis": 1,
+          "status": "passed",
+          "events": [
+            {
+              "before_step": 10,
+              "after_step": 11,
+              "atom": 2,
+              "axis": 1,
+              "wrapped_before_angstrom": -14.99991417,
+              "wrapped_after_angstrom": 14.99992132,
+              "jump_angstrom": 29.999835490000002,
+              "unwrapped_displacement_angstrom": -0.00016450999999939597
+            }
+          ]
+        },
+        {
+          "component": 2,
+          "representative": 4,
+          "axis": 2,
+          "status": "passed",
+          "events": [
+            {
+              "before_step": 10,
+              "after_step": 11,
+              "atom": 4,
+              "axis": 2,
+              "wrapped_before_angstrom": -14.999755619999998,
+              "wrapped_after_angstrom": 14.999744889999999,
+              "jump_angstrom": 29.999500509999997,
+              "unwrapped_displacement_angstrom": -0.0004994900000028224
+            }
+          ]
+        }
+      ],
+      "all_detected_image_jumps": [
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 0,
+          "axis": 0,
+          "wrapped_before_angstrom": -14.99989867,
+          "wrapped_after_angstrom": 14.99989867,
+          "jump_angstrom": 29.99979734,
+          "unwrapped_displacement_angstrom": -0.00020265999999935502
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 2,
+          "axis": 1,
+          "wrapped_before_angstrom": -14.99991417,
+          "wrapped_after_angstrom": 14.99992132,
+          "jump_angstrom": 29.999835490000002,
+          "unwrapped_displacement_angstrom": -0.00016450999999939597
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 4,
+          "axis": 2,
+          "wrapped_before_angstrom": -14.999755619999998,
+          "wrapped_after_angstrom": 14.999744889999999,
+          "jump_angstrom": 29.999500509999997,
+          "unwrapped_displacement_angstrom": -0.0004994900000028224
+        }
+      ],
+      "maximum_wrapped_coordinate_error_angstrom": 5.329070518200751e-15,
+      "maximum_reconstructed_root_relative_error_angstrom": 3.552713678800501e-15,
+      "reconstructed_root_x_jump_angstrom": 29.99979734
+    },
+    "offline_analysis_record_sha256": "d6e8cfa92f6236fad60da516d11b0effadff023ba72a8f78f081b0d56341e542",
+    "offline_report_sha256": "0227224eac74fe56f7f5dfeb31b5cea5d47a8b9124768a9da1a7be54f6ba71db",
+    "offline_verification_all_pins_matched": true,
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "times_ps": [
+      0.0001,
+      0.0002,
+      0.0003,
+      0.0004,
+      0.0005,
+      0.0006,
+      0.0007,
+      0.0008,
+      0.0009,
+      0.001,
+      0.0011,
+      0.0012,
+      0.0013,
+      0.0014,
+      0.0015,
+      0.0016,
+      0.0017,
+      0.0018,
+      0.0019,
+      0.002
+    ],
+    "selections": {
+      "whole": {
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "reference_fit_singular_values_angstrom": [
+          2.084563857379461,
+          1.54380616286082,
+          0.2555223134009192
+        ],
+        "maximum_reference_rmsd_angstrom": 0.014264224390766772,
+        "maximum_reference_rmsf_angstrom": 0.006357910623369198,
+        "maximum_absolute_difference_angstrom": {
+          "rg": 4.509872697511241e-09,
+          "rmsd": 6.892564176526339e-09,
+          "rmsf": 4.161648173642285e-09
+        },
+        "absolute_differences_angstrom": {
+          "rg": [
+            8.620697489192253e-10,
+            4.042176371399364e-09,
+            1.0173197839691284e-09,
+            2.897156736736406e-09,
+            1.8199663998075266e-10,
+            6.513822814468995e-10,
+            3.3651126329914405e-10,
+            1.9296306774663208e-09,
+            4.0357805985991035e-10,
+            4.090499938769199e-09,
+            2.9594449113545807e-09,
+            4.509872697511241e-09,
+            6.669396146463669e-10,
+            2.230339246622748e-09,
+            8.770710824279604e-10,
+            2.1551742612757607e-09,
+            3.3823746026229173e-09,
+            2.6652497986390244e-09,
+            1.0265901462247484e-09,
+            1.3066958626239966e-09
+          ],
+          "rmsd": [
+            2.639213260083486e-16,
+            5.341128430378164e-10,
+            2.3723308677746358e-09,
+            2.222403243639509e-09,
+            5.561929103045649e-10,
+            8.292418674470114e-10,
+            2.130374664871537e-09,
+            2.4805222554810658e-09,
+            8.964291765486965e-10,
+            4.093555387892078e-09,
+            6.892564176526339e-09,
+            3.415760434916093e-10,
+            3.057243092366435e-09,
+            2.6931743588726187e-09,
+            1.5992725910934924e-09,
+            1.2507297211805657e-09,
+            3.8434551288130114e-09,
+            5.395220754531027e-09,
+            3.0662223003685707e-09,
+            4.390766772735533e-09
+          ],
+          "rmsf": [
+            2.034487937927626e-09,
+            7.131181374575579e-10,
+            4.161648173642285e-09,
+            2.592557662040723e-09,
+            1.0602662584707767e-09,
+            6.233691982743261e-10
+          ]
+        },
+        "observed_angstrom": {
+          "rg": [
+            1.03007014,
+            1.03030623,
+            1.03054922,
+            1.03078502,
+            1.03102122,
+            1.03125942,
+            1.03150387,
+            1.03175239,
+            1.03201005,
+            1.03226948,
+            1.03252679,
+            1.03278354,
+            1.03305495,
+            1.03333055,
+            1.0335979,
+            1.03387069,
+            1.03414874,
+            1.03442322,
+            1.03470363,
+            1.03499442
+          ],
+          "rmsd": [
+            0.0,
+            0.00070189,
+            0.00142096,
+            0.00211681,
+            0.00281221,
+            0.00351091,
+            0.00422605,
+            0.00495177,
+            0.0057006,
+            0.00645393,
+            0.00719868,
+            0.00793937,
+            0.00872112,
+            0.00951468,
+            0.01028077,
+            0.01106333,
+            0.01185742,
+            0.01263905,
+            0.01343789,
+            0.01426422
+          ],
+          "rmsf": [
+            0.00384553,
+            0.00215144,
+            0.00415594,
+            0.0038887,
+            0.00448887,
+            0.00635791
+          ]
+        },
+        "reference_angstrom": {
+          "rg": [
+            1.0300701408620698,
+            1.0303062340421765,
+            1.0305492189826801,
+            1.0307850228971567,
+            1.0310212198180033,
+            1.0312594193486178,
+            1.0315038696634888,
+            1.0317523919296308,
+            1.032010049596422,
+            1.0322694840905,
+            1.0325267929594448,
+            1.0327835445098728,
+            1.0330549506669395,
+            1.0333305477696608,
+            1.033597900877071,
+            1.0338706878448258,
+            1.0341487366176254,
+            1.0344232173347503,
+            1.03470362897341,
+            1.034994421306696
+          ],
+          "rmsd": [
+            2.639213260083486e-16,
+            0.000701889465887157,
+            0.0014209576276691322,
+            0.002116807777596756,
+            0.00281221055619291,
+            0.0035109091707581325,
+            0.004226047869625335,
+            0.004951767519477745,
+            0.0057005991035708236,
+            0.006453925906444612,
+            0.007198686892564176,
+            0.007939370341576043,
+            0.008721123057243093,
+            0.00951467730682564,
+            0.010280771599272591,
+            0.011063328749270279,
+            0.01185742384345513,
+            0.012639044604779246,
+            0.0134378930662223,
+            0.014264224390766772
+          ],
+          "rmsf": [
+            0.003845532034487938,
+            0.0021514392868818627,
+            0.004155935838351827,
+            0.003888697407442338,
+            0.004488871060266258,
+            0.006357910623369198
+          ]
+        }
+      },
+      "core": {
+        "indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "reference_fit_singular_values_angstrom": [
+          1.8407203836030515,
+          0.470619948053898,
+          0.09221382071889671
+        ],
+        "maximum_reference_rmsd_angstrom": 0.011375672437534755,
+        "maximum_reference_rmsf_angstrom": 0.004396427204846987,
+        "maximum_absolute_difference_angstrom": {
+          "rg": 5.904402078371618e-09,
+          "rmsd": 6.058298972406485e-09,
+          "rmsf": 4.461607050823546e-09
+        },
+        "absolute_differences_angstrom": {
+          "rg": [
+            4.4930541509558e-09,
+            3.6479000931066707e-09,
+            2.2314458059113917e-09,
+            3.3629539153423593e-09,
+            1.5183998502976692e-09,
+            5.904402078371618e-09,
+            3.782956836673179e-09,
+            2.2919397490994697e-09,
+            1.4637574485831806e-09,
+            3.5609071247222346e-09,
+            2.072757743221132e-09,
+            1.6623179499575258e-09,
+            4.201666237158008e-09,
+            8.580732790974821e-10,
+            3.0137053963485982e-09,
+            2.8862089385128797e-09,
+            2.2077729644465194e-09,
+            2.9601858742012155e-09,
+            2.0563806213402813e-10,
+            3.1902439578956887e-09
+          ],
+          "rmsd": [
+            6.271547200591599e-16,
+            6.058298972406485e-09,
+            2.258344352235736e-09,
+            3.817292911021536e-09,
+            1.4904087204843652e-09,
+            5.258686524428624e-10,
+            9.155931767965142e-10,
+            3.2608135870290655e-09,
+            4.988962793231466e-10,
+            1.0719264642577997e-09,
+            8.094463077243375e-10,
+            1.404352461577274e-09,
+            5.833995612991583e-09,
+            5.424141949830763e-09,
+            4.424830059648888e-09,
+            5.182540079376463e-09,
+            5.496952826949952e-09,
+            2.4064886940816654e-09,
+            3.1061368980372928e-09,
+            2.4375347556365723e-09
+          ],
+          "rmsf": [
+            4.461607050823546e-09,
+            1.432581856961046e-09,
+            2.0665999775175414e-09,
+            2.795153012692675e-09
+          ]
+        },
+        "observed_angstrom": {
+          "rg": [
+            0.89659576,
+            0.8968759,
+            0.89716192,
+            0.89743749,
+            0.89771147,
+            0.89798539,
+            0.89826471,
+            0.89854636,
+            0.89883596,
+            0.89912574,
+            0.89941123,
+            0.8996937,
+            0.89999032,
+            0.90028944,
+            0.90057759,
+            0.90086975,
+            0.90116505,
+            0.90145449,
+            0.90174856,
+            0.90205129
+          ],
+          "rmsd": [
+            0.0,
+            0.0005876,
+            0.00118716,
+            0.00176367,
+            0.00233716,
+            0.00291018,
+            0.00349373,
+            0.00408255,
+            0.00468668,
+            0.0052913,
+            0.00588608,
+            0.00647435,
+            0.00709203,
+            0.00771533,
+            0.008314,
+            0.00892231,
+            0.00953589,
+            0.01013697,
+            0.01074739,
+            0.01137567
+          ],
+          "rmsf": [
+            0.00267672,
+            0.00258941,
+            0.00379757,
+            0.00439643
+          ]
+        },
+        "reference_angstrom": {
+          "rg": [
+            0.8965957555069458,
+            0.8968759036479,
+            0.8971619222314458,
+            0.8974374933629539,
+            0.8977114684816001,
+            0.8979853840955979,
+            0.8982647137829568,
+            0.8985463622919397,
+            0.8988359614637574,
+            0.8991257435609071,
+            0.8994112320727577,
+            0.8996936983376821,
+            0.8999903242016662,
+            0.9002894408580733,
+            0.9005775869862946,
+            0.9008697471137911,
+            0.901165052207773,
+            0.9014544870398141,
+            0.901748559794362,
+            0.9020512931902439
+          ],
+          "rmsd": [
+            6.271547200591599e-16,
+            0.0005876060582989724,
+            0.0011871577416556478,
+            0.001763673817292911,
+            0.0023371585095912795,
+            0.0029101794741313476,
+            0.003493730915593177,
+            0.004082546739186413,
+            0.004686679501103721,
+            0.005291298928073535,
+            0.005886079190553692,
+            0.006474348595647539,
+            0.007092035833995613,
+            0.00771533542414195,
+            0.00831400442483006,
+            0.008922315182540079,
+            0.009535884503047173,
+            0.010136967593511306,
+            0.010747386893863103,
+            0.011375672437534755
+          ],
+          "rmsf": [
+            0.002676724461607051,
+            0.002589411432581857,
+            0.0037975720665999776,
+            0.004396427204846987
+          ]
+        }
+      },
+      "mixed": {
+        "indices": [
+          0,
+          2,
+          4,
+          5
+        ],
+        "reference_fit_singular_values_angstrom": [
+          1.5965469327310975,
+          1.2313504065975895,
+          0.08281404620417256
+        ],
+        "maximum_reference_rmsd_angstrom": 0.014746703302888709,
+        "maximum_reference_rmsf_angstrom": 0.007183888994261684,
+        "maximum_absolute_difference_angstrom": {
+          "rg": 6.3522052062836565e-09,
+          "rmsd": 7.040777275438281e-09,
+          "rmsf": 2.388753532218263e-09
+        },
+        "absolute_differences_angstrom": {
+          "rg": [
+            6.3522052062836565e-09,
+            2.559587874984004e-09,
+            2.36799890807049e-09,
+            2.9842777138355814e-09,
+            1.5137076037063935e-09,
+            1.0216414381147843e-09,
+            5.9062212898197686e-09,
+            3.6055847196792e-09,
+            1.53048174134085e-09,
+            4.023541055886426e-09,
+            1.3091965289646623e-09,
+            4.069576675647113e-09,
+            5.0060202649859775e-09,
+            3.227035971775649e-09,
+            1.4027725647736133e-09,
+            1.345790812123937e-09,
+            4.158511979213131e-09,
+            3.5964071720684387e-09,
+            9.769722808528059e-10,
+            6.183316081376233e-09
+          ],
+          "rmsd": [
+            5.284741044038262e-15,
+            5.796518850846588e-09,
+            3.931120294738133e-10,
+            3.7016877076599675e-09,
+            6.16079670352071e-10,
+            4.24457465009187e-09,
+            5.870408778876901e-09,
+            3.99630773872256e-09,
+            7.040777275438281e-09,
+            2.456300637714015e-09,
+            5.1478547778704975e-09,
+            3.69436701716519e-09,
+            4.093630658411063e-09,
+            1.42345014074452e-09,
+            2.9242664730672052e-09,
+            4.581224325242439e-09,
+            1.5279747900970309e-09,
+            4.524150068463406e-09,
+            4.867646142062143e-09,
+            3.302888709061369e-09
+          ],
+          "rmsf": [
+            2.388753532218263e-09,
+            7.406092987147228e-10,
+            1.2819319321344391e-09,
+            1.0057383164133182e-09
+          ]
+        },
+        "observed_angstrom": {
+          "rg": [
+            1.01181877,
+            1.01202481,
+            1.01223763,
+            1.012445,
+            1.01265352,
+            1.01286452,
+            1.01308193,
+            1.01330365,
+            1.01353481,
+            1.01376809,
+            1.01400019,
+            1.01423273,
+            1.01447936,
+            1.01473064,
+            1.01497525,
+            1.01522571,
+            1.01548191,
+            1.01573582,
+            1.01599585,
+            1.01626663
+          ],
+          "rmsd": [
+            0.0,
+            0.00070973,
+            0.00143805,
+            0.00214516,
+            0.00285333,
+            0.00356662,
+            0.00429845,
+            0.00504299,
+            0.0058133,
+            0.00659003,
+            0.00735957,
+            0.0081268,
+            0.00893831,
+            0.00976419,
+            0.01056329,
+            0.01138118,
+            0.01221337,
+            0.01303413,
+            0.01387502,
+            0.0147467
+          ],
+          "rmsf": [
+            0.00269565,
+            0.00136548,
+            0.00439814,
+            0.00718389
+          ]
+        },
+        "reference_angstrom": {
+          "rg": [
+            1.0118187763522053,
+            1.0120248125595879,
+            1.012237627632001,
+            1.0124449970157223,
+            1.0126535215137076,
+            1.0128645210216414,
+            1.0130819359062213,
+            1.0133036536055846,
+            1.0135348115304816,
+            1.0137680859764588,
+            1.0140001913091965,
+            1.0142327340695767,
+            1.0144793549939797,
+            1.014730636772964,
+            1.0149752485972274,
+            1.0152257086542091,
+            1.015481914158512,
+            1.0157358164035928,
+            1.0159958509769722,
+            1.0162666361833161
+          ],
+          "rmsd": [
+            5.284741044038262e-15,
+            0.0007097242034811491,
+            0.0014380496068879705,
+            0.0021451562983122925,
+            0.00285333061607967,
+            0.00356662424457465,
+            0.0042984558704087785,
+            0.005042986003692261,
+            0.005813292959222725,
+            0.006590032456300638,
+            0.007359575147854778,
+            0.008126796305632983,
+            0.008938314093630658,
+            0.00976418857654986,
+            0.010563287075733526,
+            0.011381184581224325,
+            0.01221336847202521,
+            0.013034125475849931,
+            0.013875015132353858,
+            0.014746703302888709
+          ],
+          "rmsf": [
+            0.002695652388753532,
+            0.0013654792593907014,
+            0.004398141281931932,
+            0.007183888994261684
+          ]
+        }
+      }
+    }
+  },
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/validate_multiaxis_wrapped_jumps.py",
+    "--gumol",
+    "target/release/gumol",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D"
+  ],
+  "limitations": "Targeted calibrated synthetic fixture; local pins are not authentication. GROMACS is a trajectory decoder, not an independent simulation. No continuous no-jump or study-model validation."
+}

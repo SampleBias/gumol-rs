@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "independent exhaustive synthetic multicomponent image comparison",
+  "fixture_sha256": "b49b90f43062a913f0486bc061c0c24eca806080e95935755d76e5e6b2108dd9",
+  "protocol_sha256": "4a715cafcf89ca71f48e64525055ef4558c4168fd5f81c70121638000069d665",
+  "reference_script_sha256": "05270a77dd920f057585477a638f41fa9f598cc5bf3fe1e0dbdd0f8bb385f669",
+  "rust_example_sha256": "9ade5821bc33a3e25c4808f6a861e55e83624e628c1333d0d7e1cfb8b98da359",
+  "assembly_source_sha256": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+  "reconstruction_source_sha256": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+  "analysis_source_sha256": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+  "geometry_source_sha256": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+  "cell_source_sha256": "bda8181f6c1749fe7d54f7f635a86e9515a95b9ed53c56d4dfda36ab5cd25ae8",
+  "source_revision": "0f3d6fc236ecd442e1776153163a83b40af89c84",
+  "source_working_tree_dirty": true,
+  "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Arch Linux rust 1:1.99.1-1)",
+  "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27) (Arch Linux rust 1:1.99.1-1)",
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--example",
+    "assembly_imaging_reference",
+    "--",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fixtures/assembly_imaging_reference.json"
+  ],
+  "limits": {
+    "coordinates_angstrom": 1e-09,
+    "link_vectors_angstrom": 1e-09,
+    "rg_angstrom": 1e-08
+  },
+  "oracle_exclusion_margin_angstrom": 1e-10,
+  "cases": [
+    {
+      "id": "pair_and_spectator",
+      "outcome": "accept",
+      "reference_candidate_count": 1,
+      "differences": {
+        "coordinates_angstrom": 0.0,
+        "link_vectors_angstrom": 0.0,
+        "rg_angstrom": 0.0
+      }
+    },
+    {
+      "id": "three_axes_cycle",
+      "outcome": "accept",
+      "reference_candidate_count": 1,
+      "differences": {
+        "coordinates_angstrom": 0.0,
+        "link_vectors_angstrom": 0.0,
+        "rg_angstrom": 0.0
+      }
+    },
+    {
+      "id": "four_component_cycle",
+      "outcome": "accept",
+      "reference_candidate_count": 1,
+      "differences": {
+        "coordinates_angstrom": 0.0,
+        "link_vectors_angstrom": 0.0,
+        "rg_angstrom": 2.220446049250313e-16
+      }
+    },
+    {
+      "id": "four_translated",
+      "outcome": "accept",
+      "reference_candidate_count": 1,
+      "differences": {
+        "coordinates_angstrom": 0.0,
+        "link_vectors_angstrom": 0.0,
+        "rg_angstrom": 0.0
+      }
+    },
+    {
+      "id": "winding_cycle",
+      "outcome": "reject",
+      "reference_candidate_count": 0,
+      "differences": null
+    },
+    {
+      "id": "half_cell_tie",
+      "outcome": "reject",
+      "reference_candidate_count": 0,
+      "differences": null
+    },
+    {
+      "id": "bound_equality",
+      "outcome": "reject",
+      "reference_candidate_count": 0,
+      "differences": null
+    },
+    {
+      "id": "conflicting_links",
+      "outcome": "reject",
+      "reference_candidate_count": 0,
+      "differences": null
+    },
+    {
+      "id": "disconnected_graph",
+      "outcome": "reject",
+      "reference_candidate_count": 27,
+      "differences": null
+    }
+  ],
+  "maximum_absolute_differences": {
+    "coordinates_angstrom": 0.0,
+    "link_vectors_angstrom": 0.0,
+    "rg_angstrom": 2.220446049250313e-16
+  },
+  "limitations": "Synthetic static fixtures only; bounded image enumeration, no independent MD engine, triclinic, study assembly, dynamics or periodic SASA validation."
+}

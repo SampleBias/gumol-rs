@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Arg, ArgMatches};
-use gumol_core::{units, OpenMode, TrajectoryBuilder};
+use gumol_core::{units, CellShape, OpenMode, TrajectoryBuilder, UnitCell, Vector3D};
 use gumol_input::{AmberCoulomb, AmberOptions, AmberSystemRecipe, DiagnosticMdSettings};
 use gumol_sim::md::{CSVRThermostat, VelocityVerlet};
 use gumol_sim::recovery::UnconstrainedMdBundle;
@@ -102,6 +102,7 @@ struct Source {
 struct TrajectorySpec {
     name: String,
     frequency: u64,
+    wrapped: bool,
 }
 
 fn single_table<'a>(root: &'a Table, key: &str) -> Result<&'a Table, String> {
@@ -145,11 +146,18 @@ fn source_from_record(
     running: bool,
 ) -> Result<Source, String> {
     let expected_state = if running { "running" } else { "completed" };
-    if record["schema_version"] != 1
-        || record["kind"] != "smoke"
-        || record["state"] != expected_state
-    {
-        return Err(format!("expected a {expected_state} version 1 isolated smoke record"));
+    let wrapped = match record["schema_version"].as_u64() {
+        Some(1) if record.get("trajectory_representation").is_none() => false,
+        Some(2)
+            if record["trajectory_representation"] == "centered-orthorhombic-atom-v1"
+                && record["execution_mode"] == "controlled-capture" =>
+        {
+            true
+        }
+        _ => return Err("unsupported isolated record version or trajectory representation".into()),
+    };
+    if record["kind"] != "smoke" || record["state"] != expected_state {
+        return Err(format!("expected a {expected_state} isolated smoke record"));
     }
     let stages: &[&str] = if running {
         &["before_validation", "after_validation", "before_execution"]
@@ -363,6 +371,7 @@ fn source_from_record(
                     Some(TrajectorySpec {
                         name: name.into(),
                         frequency,
+                        wrapped,
                     })
                 } else {
                     None
@@ -372,6 +381,9 @@ fn source_from_record(
     } else {
         None
     };
+    if wrapped && trajectory.is_none() {
+        return Err("wrapped record requires a controlled TRR trajectory".into());
+    }
     let propagator = simulation
         .get("propagator")
         .and_then(Value::as_table)
@@ -465,6 +477,9 @@ fn execution_identity(source: &Source) -> Result<Json, String> {
     data["velocity_initialization"] = json!({
         "algorithm":"seeded-boltzmann", "temperature_bits":format!("{:016x}", source.velocity_temperature.to_bits()), "seed":source.velocity_seed
     });
+    if source.trajectory.as_ref().is_some_and(|spec| spec.wrapped) {
+        data["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
+    }
     Ok(data)
 }
 
@@ -500,7 +515,7 @@ fn segment_metadata(path: &Path, spec: &TrajectorySpec, source: &Source) -> Resu
     for _ in spec.frequency..source.requested_steps {
         last_time += source.settings.timestep_fs;
     }
-    Ok(json!({
+    let mut metadata = json!({
         "version":1, "format":"TRR", "path":format!("outputs/{}", spec.name),
         "size":identity.size, "sha256":identity.sha256, "parent":null,
         "start_step":0, "start_time_fs_bits":format!("{:016x}", 0.0f64.to_bits()),
@@ -510,7 +525,17 @@ fn segment_metadata(path: &Path, spec: &TrajectorySpec, source: &Source) -> Resu
         "end_step":source.requested_steps, "end_time_fs_bits":format!("{:016x}", last_time.to_bits()),
         "initial_frame_included":false, "final_frame_matches_capture":true,
         "frame_match_tolerance":{"rule":"1e-5 * max(1, abs(expected))", "position_units":"angstrom", "velocity_units":"angstrom/ps", "cell_units":"angstrom", "time_ps_rule":"1e-8 + 1e-6 * abs(expected)"},
-    }))
+    });
+    if spec.wrapped {
+        metadata["version"] = json!(2);
+        metadata["coordinate_representation"] = json!("centered-orthorhombic-atom-v1");
+        let _ = metadata
+            .as_object_mut()
+            .ok_or("invalid segment metadata")?
+            .remove("final_frame_matches_capture");
+        metadata["final_frame_matches_wrapped_capture"] = json!(true);
+    }
+    Ok(metadata)
 }
 
 fn walk_segment<F>(
@@ -543,6 +568,28 @@ where
     if velocities.len() != positions.len() {
         return Err("captured trajectory atom count mismatch".into());
     }
+    let wrapped_cell = if spec.wrapped {
+        let mut lengths = [0.0; 3];
+        for i in 0..3 {
+            for j in 0..3 {
+                let value = saved_float(&bundle["phase"]["cell_bits"][i][j])?;
+                if i == j {
+                    if value <= 0.0 {
+                        return Err("wrapped trajectory requires positive cell lengths".into());
+                    }
+                    lengths[i] = value;
+                } else if value != 0.0 {
+                    return Err("wrapped trajectory requires an orthorhombic cell".into());
+                }
+            }
+        }
+        Some(
+            std::panic::catch_unwind(|| UnitCell::ortho(lengths[0], lengths[1], lengths[2]))
+                .map_err(|_| "wrapped trajectory has an invalid cell")?,
+        )
+    } else {
+        None
+    };
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<(), String> {
         let mut reader = chemfiles::Trajectory::open(path, 'r').map_err(err)?;
         if reader.nsteps() != nframes as usize {
@@ -588,16 +635,38 @@ where
                     }
                 }
             }
+            if let Some(cell) = wrapped_cell {
+                let lengths = cell.lengths();
+                for position in frame.positions() {
+                    for axis in 0..3 {
+                        let tolerance = 1e-5 * lengths[axis].max(1.0);
+                        if position[axis] < -0.5 * lengths[axis] - tolerance
+                            || position[axis] > 0.5 * lengths[axis] + tolerance
+                        {
+                            return Err(
+                                "trajectory position is outside the recorded wrapped cell".into()
+                            );
+                        }
+                    }
+                }
+            }
             if frame_index + 1 == nframes {
                 for atom in 0..positions.len() {
+                    let mut expected_position = Vector3D::new(
+                        saved_float(&positions[atom][0])?,
+                        saved_float(&positions[atom][1])?,
+                        saved_float(&positions[atom][2])?,
+                    );
+                    if let Some(cell) = wrapped_cell {
+                        cell.wrap_centered_orthorhombic(&mut expected_position).map_err(err)?;
+                    }
                     for axis in 0..3 {
-                        if !format_close(
-                            frame.positions()[atom][axis],
-                            saved_float(&positions[atom][axis])?,
-                        ) || !format_close(
-                            frame_velocities[atom][axis],
-                            1000.0 * saved_float(&velocities[atom][axis])?,
-                        ) {
+                        if !format_close(frame.positions()[atom][axis], expected_position[axis])
+                            || !format_close(
+                                frame_velocities[atom][axis],
+                                1000.0 * saved_float(&velocities[atom][axis])?,
+                            )
+                        {
                             return Err("final trajectory frame differs from captured state".into());
                         }
                     }
@@ -626,6 +695,11 @@ pub(super) fn controlled_execution(
 ) -> Result<(Json, Json, Option<Json>), String> {
     let source = source_from_record(attempt, record, String::new(), true)?;
     let system = source.recipe.reconstruct(&source.topology, &source.coordinates).map_err(err)?;
+    if source.trajectory.as_ref().is_some_and(|spec| spec.wrapped)
+        && system.system().cell.shape() != CellShape::Orthorhombic
+    {
+        return Err("wrapped trajectory requires an orthorhombic cell".into());
+    }
     let mut session = system
         .into_seeded_diagnostic_session(
             &source.topology,
@@ -647,7 +721,11 @@ pub(super) fn controlled_execution(
         let mut writer = TrajectoryBuilder::new().mode(OpenMode::Write).open(path).map_err(err)?;
         for _ in 0..(source.requested_steps / spec.frequency) {
             session.advance(spec.frequency).map_err(err)?;
-            session.write_trajectory_frame(&mut writer).map_err(err)?;
+            if spec.wrapped {
+                session.write_centered_wrapped_trajectory_frame(&mut writer).map_err(err)?;
+            } else {
+                session.write_trajectory_frame(&mut writer).map_err(err)?;
+            }
         }
         drop(writer);
         File::open(path).and_then(|file| file.sync_all()).map_err(err)?;
@@ -664,7 +742,8 @@ pub(super) fn controlled_execution(
     } else {
         None
     };
-    let mut payload = json!({"version":if segment.is_some() { 3 } else { 2 },"kind":"isolated-amber-capture", "velocity_source":"seeded-boltzmann", "clock_start_fs":0, "source":execution_identity(&source)?, "steps":source.requested_steps, "bundle":bundle});
+    let wrapped = source.trajectory.as_ref().is_some_and(|spec| spec.wrapped);
+    let mut payload = json!({"version":if wrapped { 4 } else if segment.is_some() { 3 } else { 2 },"kind":"isolated-amber-capture", "velocity_source":"seeded-boltzmann", "clock_start_fs":0, "source":execution_identity(&source)?, "steps":source.requested_steps, "bundle":bundle});
     if let Some(metadata) = &segment {
         payload["segment"] = metadata.clone();
     }
@@ -747,8 +826,9 @@ fn verify_data(
         return Err("invalid diagnostic capture envelope or checksum".into());
     }
     let payload: Json = serde_json::from_str(payload).map_err(err)?;
-    let integrated = (payload["version"] == 2 || payload["version"] == 3)
-        && payload["kind"] == "isolated-amber-capture";
+    let integrated =
+        (payload["version"] == 2 || payload["version"] == 3 || payload["version"] == 4)
+            && payload["kind"] == "isolated-amber-capture";
     let expected_identity = if integrated {
         execution_identity(&source)?
     } else {
@@ -823,7 +903,9 @@ fn verify_data(
         let outputs = source.record["outputs"].as_array().ok_or("missing run outputs")?;
         match (&source.trajectory, payload["version"].as_u64()) {
             (None, Some(2)) if outputs.is_empty() && payload.get("segment").is_none() => {}
-            (Some(spec), Some(3)) if outputs.len() == 1 => {
+            (Some(spec), Some(version))
+                if outputs.len() == 1 && version == if spec.wrapped { 4 } else { 3 } =>
+            {
                 let output = &outputs[0];
                 let segment =
                     payload.get("segment").ok_or("missing captured trajectory segment")?;

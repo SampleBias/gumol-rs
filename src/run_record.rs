@@ -36,6 +36,13 @@ pub fn command() -> clap::Command {
                     "Run the bounded Amber diagnostic in this attempt and capture its final state",
                 ),
         )
+        .arg(
+            Arg::new("wrap-trajectory")
+                .long("wrap-trajectory")
+                .action(clap::ArgAction::SetTrue)
+                .requires("capture-final")
+                .help("Write atom-wise centered orthorhombic images to the controlled TRR"),
+        )
 }
 
 fn err(message: impl std::fmt::Display) -> String {
@@ -234,6 +241,7 @@ fn require_analysis_finalized(path: &Path) -> Result<(), String> {
 
 fn execute(args: &ArgMatches) -> Result<Json, String> {
     let capture_final = args.get_flag("capture-final");
+    let wrap_trajectory = args.get_flag("wrap-trajectory");
     let input = fs::canonicalize(args.get_one::<String>("input").unwrap()).map_err(err)?;
     let attempt = PathBuf::from(args.get_one::<String>("attempt").unwrap());
     let parent = attempt.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
@@ -331,6 +339,9 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
             output_names.push((name, kind));
         }
     }
+    if wrap_trajectory && output_names.len() != 1 {
+        return Err("wrapped trajectory mode requires one controlled TRR output".into());
+    }
     if capture_final && steps as u64 > gumol_input::AMBER_DIAGNOSTIC_MAX_STEPS {
         return Err("controlled capture step limit exceeded".into());
     }
@@ -341,6 +352,10 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
     fs::create_dir(attempt.join("inputs")).map_err(err)?;
     fs::create_dir(attempt.join("outputs")).map_err(err)?;
     let mut record = json!({"schema_version":1,"kind":"smoke","run_id":args.get_one::<String>("run-id").unwrap(),"attempt_id":args.get_one::<String>("attempt-id").unwrap(),"state":"prepared","created_at":Utc::now().to_rfc3339(),"requested_steps":steps,"completed_steps":null,"physical_time_fs":null,"physical_time_semantics":"duration of this invocation", "velocity_seed":velocity_seed,"thermostat_seed":thermostat_seed,"seed_assignment":"provided in simulation input; uniqueness across attempts is not checked", "velocity_rng":"rand_xorshift 0.3", "thermostat_rng":"rand_xorshift 0.3", "executable":{"path":exe,"size":executable_identity.size,"sha256":executable_identity.sha256,"version":gumol::VERSION,"features":{"gpu":cfg!(feature="gpu"),"pme":cfg!(feature="pme")},"source_revision":null},"inputs":[],"outputs":[],"input_verification":{"before_validation":null,"after_validation":null,"before_execution":null,"after_execution":null,"before_completion":null},"failure":null});
+    if wrap_trajectory {
+        record["schema_version"] = json!(2);
+        record["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
+    }
     if capture_final {
         record["execution_mode"] = json!("controlled-capture");
         record["capture"] = Json::Null;
@@ -438,7 +453,7 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
             segment = captured_segment;
             verify_stage(&identities, &mut record, "after_execution")?;
             let identity = write_capture(&attempt, &capture)?;
-            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if segment.is_some() {3} else {2}});
+            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if wrap_trajectory {4} else if segment.is_some() {3} else {2}});
             capture_identity = Some(identity);
             serde_json::to_writer(&mut stdout, &report).map_err(err)?;
             stdout.write_all(b"\n").map_err(err)?;

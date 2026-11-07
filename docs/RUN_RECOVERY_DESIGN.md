@@ -39,9 +39,15 @@ and an explicit selections file in a new analysis directory, validates the
 frame sequence and source again, and records resolved selections and report
 identity. The analysis time is the verified fixed-step schedule, with TRR time
 metadata checked at the format tolerance. This is a bounded diagnostic analysis
-path, not a study-readiness gate: it does not unwrap molecules or implement
-periodic SASA occlusion, and affected observables require an explicit
-stored-coordinate acknowledgement. Selection hashes chosen after the run are
+path, not a study-readiness gate: by default it uses stored coordinates and it
+does not implement periodic SASA occlusion. An opt-in version 2 record can reconstruct
+one connected molecule in a fixed orthorhombic cell using an explicit bond
+bound, for RMSD, RMSF and Rg only; the stored-coordinate mode still requires an
+acknowledgement for affected observables. Version 3 optionally images explicitly
+linked bonded components using a separately snapshotted policy and checked
+per-frame bounds. These policies do not implement continuous no-jump tracking;
+triclinic reconstruction remains unsupported. The links are assumptions, not
+evidence of a physical assembly. Selection and policy hashes chosen after the run are
 not part of that run's input bundle; see the CLI contract for digest pinning,
 sampling and output limitations.
 `verify-offline-analysis` later rechecks that record and its source, snapshots,

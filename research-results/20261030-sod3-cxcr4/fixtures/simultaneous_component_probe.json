@@ -1,0 +1,19 @@
+{
+  "description": "Synthetic post-observation component-center crossing fixture; angstroms",
+  "coordinates": [
+    [15.0, 14.0, 14.0],
+    [15.0, 14.6, 14.1],
+    [16.5, 15.0, 14.0],
+    [17.3, 15.0, 14.5],
+    [15.4, 13.9, 15.0],
+    [15.9, 13.8, 15.0]
+  ],
+  "targets": [
+    {"component": 0, "representative": 0, "axis": 0},
+    {"component": 1, "representative": 2, "axis": 1},
+    {"component": 2, "representative": 4, "axis": 2}
+  ],
+  "target_before_step": 10,
+  "target_after_step": 11,
+  "max_calibration_shift_angstrom": 0.02
+}

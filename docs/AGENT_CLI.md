@@ -6,7 +6,7 @@
 validates and executes one CPU MD smoke attempt, returning one JSON object on
 stdout. `NEW_DIRECTORY` must not exist; its parent must exist. The command
 copies supported inputs into the attempt, rewrites output files into its
-`outputs` directory, and writes a version 1 `record.json`. It records input,
+`outputs` directory, and writes a version 1 `record.json` by default. It records input,
 executable and completed-output hashes, the two seeds, requested and completed
 steps, the duration reported by the simulation, child status and diagnostics.
 The supplied IDs are labels and need not be unique across different directories.
@@ -82,13 +82,35 @@ is not written, and the final frame is the captured step. No other outputs are
 accepted in this mode. The attempt owns the output name and never appends to an
 existing segment.
 
+For a controlled capture with a TRR output, `isolated-run --capture-final
+--wrap-trajectory ...` explicitly selects atom-wise centered orthorhombic
+images for the written frames. Each coordinate is mapped to `[-L/2, L/2)`
+independently, so a molecule can be split across the boundary. This mode accepts
+only finite orthorhombic cells and fails for triclinic cells. It writes a copy:
+the integrator, thermostat, captured state and default unwrapped behavior do
+not change. Wrapping does not provide continuous no-jump tracking.
+
+Wrapped attempts use isolated-record schema version 2 with
+`trajectory_representation = "centered-orthorhombic-atom-v1"`, capture payload
+version 4, and segment metadata version 2 with the same representation. The
+segment distinguishes the wrapped final frame from the unwrapped capture; its
+last coordinates are checked against the wrapped capture positions, and its
+velocities against the unchanged capture velocities. The verifier also checks
+all recorded coordinates against the centered cell, allowing for TRR format
+rounding. The completed record, capture payload and segment metadata bind the
+representation under the existing trust model. The input-bundle digest alone
+does not encode this command-line choice. Old default attempts
+retain record version 1, capture version 3 and segment version 1, and remain
+supported. Offline analysis accepts either verified representation; choose a
+reconstruction policy appropriate to the data.
+
 After closing and syncing the file, the runner reads every frame back, checks
 its step, time, atom count, finite positions and velocities, and fixed cell, and
 compares the last positions and velocities with the capture. TRR may store
 single-precision values: positions and cell in Å, and velocities in Å/ps, are
 compared with tolerance `1e-5 * max(1, abs(expected))`; time in ps uses
 `1e-8 + 1e-6 * abs(expected)`. These are file-format consistency bounds, not
-scientific accuracy criteria. The version 3 capture and the corresponding
+scientific accuracy criteria. For the default unwrapped mode, the version 3 capture and the corresponding
 output record include identical version 1 segment metadata: path, size, hash,
 start and end step and time, frame frequency and count, first and last frame,
 and a null parent. Time boundaries use exact hexadecimal f64 bit encodings in
@@ -189,9 +211,58 @@ Other observable definitions are the same as in the existing analysis engine.
 All selections, topology, periodic handling and numerical methods still require
 independent scientific review for the intended study.
 
+For a single connected bonded molecule in a finite fixed orthorhombic cell,
+`--whole-molecule-max-bond ANGSTROM` instead opts into frame-by-frame bonded
+reconstruction before RMSD, RMSF and Rg. The supplied positive bond bound must
+be strictly below half the shortest cell length. All requested selections must
+refer to that one connected molecule; its full bonded component is reconstructed,
+not just the selected atoms. The bound is a caller-supplied physical assumption,
+not evidence that the topology is complete or that the actual bond images are
+correct. Ambiguous, degenerate, over-bound or cycle-inconsistent frames fail the
+analysis. This policy is incompatible with `--accept-stored-coordinates`, and
+mixed requests containing distance, hydrogen-bond or SASA observables are
+rejected; analyze those separately. Triclinic and continuous no-jump
+reconstruction are not supported. The version 2 offline
+record stores the policy, exact bound and molecule atom indexes; the report also
+identifies the policy, bound and component. The verifier checks the annotation
+against the record and checks the policy against each frame and the recorded
+topology. The version 1 stored-coordinate format remains supported.
+
+For an explicitly specified assembly of bonded components, pass
+`--assembly-policy POLICY.json` to select version 3. The policy identifies a
+root atom, one representative atom per molecule, a maximum bond length and a
+connected graph of atom-pair links with explicit maximum separations. Bounds
+are 16 lowercase hexadecimal digits containing the exact IEEE-754 binary64
+bits for the value in Å. The [policy contract and example](ASSEMBLY_OFFLINE_PROVENANCE_DESIGN.md)
+describe the required fields. Each member must contribute at least one atom to
+the requested RMSD, RMSF or Rg observables; no selected atom may be outside the
+members. The policy applies independently to each frame in a fixed orthorhombic
+cell, and rejects invalid bounds, unsupported topologies, ambiguous links and
+inconsistent cycles. Distance, hydrogen-bond and SASA observables cannot be
+mixed with this policy. It cannot be combined with the stored-coordinate or
+single-molecule flags. The caller must review the topology, members, links and
+bounds; passing checks does not prove a biological assembly or association.
+
+```bash
+gumol offline-analysis --attempt ATTEMPT_DIRECTORY \
+  --selections selections.toml --assembly-policy reviewed-policy.json \
+  --output NEW_DIRECTORY
+```
+
+The exact policy bytes are limited to 1 MiB and copied to
+`assembly-policy.json` in the analysis directory. A policy may specify at most
+128 members and 512 links. Optional `--assembly-policy-sha256 SHA256` checks
+an independently supplied digest of the exact bytes; JSON formatting changes
+the digest even if the policy is semantically equivalent. The record stores
+the snapshot identity, root, exact bounds, resolved member atoms and bonds,
+and normalized links. The report annotation identifies the policy snapshot;
+verification replays frame-level reconstruction checks but does not recompute
+the observables. Continuous no-jump imaging and triclinic reconstruction are
+not supported.
+
 `NEW_DIRECTORY` must not exist and must be outside the source attempt. It
 contains `selections.toml` and `trajectory.trr` snapshots, `analysis.txt`, and
-a version 1 `record.json` with the source record, capture, bundle, Amber and
+a version 1, 2 or 3 `record.json` with the source record, capture, bundle, Amber and
 snapshot hashes, frame count, selection indexes, coordinate policy and report
 hash. The selections snapshot is limited to 1 MiB and the trajectory snapshot
 to 128 MiB; at most 128 selections and 128 observables are accepted, and reports
@@ -201,13 +272,16 @@ original run's input bundle. Optional `--record-sha256` and
 digests; a matching digest is only as trustworthy as the channel providing it.
 Without those options, the hashes are consistency checks, not authentication.
 
-The source run and local selection and trajectory snapshots are rechecked
+The source run and local selection, policy (if present) and trajectory snapshots are rechecked
 before completion. The report is
 finalized and synced in a temporary file, then published without replacing an
 existing file; a failed or interrupted analysis must not be treated as
 completed, even if files remain. This relies on hard-link and sync support and
 does not guard against concurrent modification or all filesystem failures.
 The command returns one JSON object; errors return exit 3.
+For a report operation that panics with a textual error, the JSON message
+includes the operation context and available panic detail; diagnostics may
+also appear on stderr. Non-text panic payloads retain the operation context.
 The source run record is not changed. The existing `summarize_record.py` expects
 an analysis output inside a run record and does not consume this separate
 offline record; `summarize_trajectory.py` can read the report directly, without
@@ -217,12 +291,31 @@ checking this record's provenance.
 offline record, the recorded source attempt and capture, local snapshots,
 resolved selections, report identity and finalization marker, and the report's
 sample columns, steps, times and finite numerical values. Optional
-`--record-sha256`, `--selections-sha256` and `--analysis-record-sha256` compare
-the source run record, selections snapshot and offline record against
+`--record-sha256`, `--selections-sha256`, `--assembly-policy-sha256` (version 3)
+and `--analysis-record-sha256` compare the source run record, selections
+snapshot, policy snapshot and offline record against
 independently obtained digests. The response reports which digests matched.
 Verification checks file integrity and component consistency; it does not
 recompute the report or prove that its values were produced by the stated
 analysis. The stored paths must still resolve inside their original directories.
+
+If offline analysis is interrupted before it returns a result, inspect the
+authoritative `record.json` and run `verify-offline-analysis` with any
+independently obtained pins. A missing, `prepared` or `failed` record is not a
+completed analysis, even if `analysis.txt` or `record.json.tmp` exists. If the
+completed record verifies, it can be used even when the original process did
+not return normally; verification without an independent record pin remains a
+consistency check, not authentication. If the command reported a directory-sync
+failure, verification establishes current consistency but does not establish
+that the record was durably published.
+
+For an incomplete attempt, preserve its directory and retry the analysis from
+the verified source using a **new** output directory outside the source
+attempt. The command does not resume or overwrite an existing analysis. Verify
+the new record and report before using them; if the source or supplied pins no
+longer verify, investigate that change before retrying. Process-interruption
+checks on one filesystem do not establish power-loss durability or protection
+against concurrent writers.
 
 ## Send a completed trajectory to gumol-viz
 

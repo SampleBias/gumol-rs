@@ -279,6 +279,41 @@ impl UnitCell {
         }
     }
 
+    /// Wrap a position into the centered orthorhombic cell `[-L/2, L/2)`.
+    ///
+    /// This operates on each coordinate independently. It does not preserve
+    /// whole molecules or reconstruct a continuous trajectory. Invalid cells
+    /// and non-finite coordinates are rejected without changing the input.
+    pub fn wrap_centered_orthorhombic(&self, position: &mut Vector3D) -> Result<(), &'static str> {
+        if self.shape != CellShape::Orthorhombic {
+            return Err("centered wrapping requires an orthorhombic cell");
+        }
+        let lengths = self.lengths();
+        let mut result = *position;
+        for axis in 0..3 {
+            let length = lengths[axis];
+            let half = 0.5 * length;
+            if !length.is_finite() || half <= 0.0 || !position[axis].is_finite() {
+                return Err(
+                    "centered wrapping requires finite coordinates and positive finite lengths",
+                );
+            }
+            let value = position[axis] % length;
+            result[axis] = if value >= half {
+                value - length
+            } else if value < -half {
+                value + length
+            } else {
+                value
+            };
+            if !result[axis].is_finite() {
+                return Err("centered wrapping produced a non-finite coordinate");
+            }
+        }
+        *position = result;
+        Ok(())
+    }
+
     /// Find the image of a vector in the unit cell, obeying the periodic
     /// boundary conditions. For a cubic cell of side length `L`, this produce a
     /// vector with all components in `[-L/2, L/2)`.
@@ -675,6 +710,26 @@ mod tests {
     }
 
     #[test]
+    fn centered_wrapping_has_half_open_boundaries_and_rejects_invalid_input() {
+        let cell = UnitCell::ortho(10.0, 20.0, 30.0);
+        let mut position = Vector3D::new(5.0, -10.0, 46.0);
+        cell.wrap_centered_orthorhombic(&mut position).unwrap();
+        assert_eq!(position, Vector3D::new(-5.0, -10.0, -14.0));
+        let mut tiny = Vector3D::new(-1e-20, 0.0, 0.0);
+        cell.wrap_centered_orthorhombic(&mut tiny).unwrap();
+        assert_eq!(tiny[0], -1e-20);
+        let mut invalid = Vector3D::new(2.0, f64::NAN, 4.0);
+        assert!(cell.wrap_centered_orthorhombic(&mut invalid).is_err());
+        assert_eq!(invalid[0], 2.0);
+        assert!(invalid[1].is_nan());
+        assert_eq!(invalid[2], 4.0);
+        assert!(UnitCell::infinite().wrap_centered_orthorhombic(&mut position).is_err());
+        assert!(UnitCell::triclinic(3.0, 4.0, 5.0, 90.0, 90.0, 80.0)
+            .wrap_centered_orthorhombic(&mut position)
+            .is_err());
+    }
+
+    #[test]
     fn vector_image() {
         // Cubic unit cell
         let cell = UnitCell::cubic(10.0);
@@ -702,6 +757,21 @@ mod tests {
         assert_ulps_eq!(v[0], res[0], max_ulps = 5);
         assert_ulps_eq!(v[1], res[1], max_ulps = 5);
         assert_ulps_eq!(v[2], res[2], max_ulps = 5);
+    }
+
+    #[test]
+    fn triclinic_fractional_rounding_is_not_always_the_shortest_image() {
+        // This documents existing behavior; changing it affects shared physics.
+        let b = 97.0_f64.sqrt();
+        let gamma = (4.0_f64.atan2(9.0)).to_degrees();
+        let cell = UnitCell::triclinic(10.0, b, 10.0, 90.0, 90.0, gamma);
+        let displacement = cell.cartesian(&Vector3D::new(0.49, 0.49, 0.0));
+        let mut rounded = displacement;
+        cell.vector_image(&mut rounded);
+        let alternative = displacement - cell.cartesian(&Vector3D::new(0.0, 1.0, 0.0));
+        assert!((rounded.norm() - 9.514079041084324).abs() < 1e-10);
+        assert!((alternative.norm() - 2.0634194920083506).abs() < 1e-10);
+        assert!(alternative.norm() < rounded.norm());
     }
 
     #[test]
