@@ -147,6 +147,10 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
         .subcommand(dose_cmd::command())
         .subcommand(ionize_cmd::command())
         .subcommand(run_record::command())
+        .subcommand(run_record::capture_command())
+        .subcommand(run_record::verify_command())
+        .subcommand(run_record::analysis_command())
+        .subcommand(run_record::verify_analysis_command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -220,7 +224,26 @@ fn main() -> ExitCode {
         return ionize_cmd::run(matches);
     }
     if let Some(matches) = args.subcommand_matches("isolated-run") {
+        if matches.get_flag("capture-final") {
+            gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        }
         return run_record::run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("diagnostic-capture") {
+        gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        return run_record::capture_run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("verify-diagnostic") {
+        gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        return run_record::verify_run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("offline-analysis") {
+        gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        return run_record::analysis_run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("verify-offline-analysis") {
+        gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        return run_record::verify_analysis_run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");

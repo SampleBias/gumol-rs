@@ -20,6 +20,25 @@ Amber topology/coordinates, external potential files and analysis selection
 files are copied. Each analysis report must have a unique finalization marker
 at the end before the run can be marked completed; this marker does not verify
 the scientific correctness of its contents.
+The runner rechecks the snapshotted inputs, generated configuration and
+executable hashes before and after validation, before and after execution, and
+before recording completion. A mismatch or missing file fails the attempt. The
+`input_verification` fields record which checks completed; `null` means a check
+was not reached. These are point-in-time checks, not filesystem isolation: a
+file changed and restored between checks, a race around opening a file, runtime
+libraries, or a mutation of the in-memory system are not ruled out.
+New records also include `input_bundle`, a versioned digest of the recorded
+executable and every snapshot, including the original and generated TOML. The
+bundle uses logical file roles rather than absolute attempt paths. Its version 1
+encoding is `gumol-run-input-bundle-v1` followed by a NUL byte, the number of
+components as a little-endian u64, then each component sorted by UTF-8 role:
+the role's byte length as a little-endian u64, role bytes, file size as a
+little-endian u64 and the 64 lowercase ASCII characters of its SHA-256. The
+components are also listed in the record. Different seeds or output settings
+can produce different bundle hashes; the roles are `executable` and
+`inputs/<snapshot filename>`. Paths written inside an input file remain part of
+that file's bytes. Matching hashes do not verify runtime
+libraries, in-memory force settings or scientific validity.
 The caller must manage seed uniqueness across attempts. A distinct seed alone
 does not establish statistical independence. The reported physical time is the
 duration of the invocation, not a restored absolute clock.
@@ -34,11 +53,176 @@ protocol enforcement, automatic seed allocation, GPU execution or validated
 scientific analysis.
 It does not establish scientific validity. No attempt directory is reused.
 
+Add `--capture-final` to run a supported Amber attempt in the controlled
+session and write its final components to `capture.json` in the attempt. This
+mode replaces the child simulation with the owned session; it initializes
+velocities with the configured Boltzmann temperature and seed, then advances
+the same owned system, velocity-Verlet integrator and CSVR thermostat through
+capture. It requires positive velocity-initialization temperature, a finite
+fixed cell, classical Ewald, no force capping, controls, constraints, system
+modifiers, at most 128 atoms and 10,000 steps, and the
+snapshot size limits below. Unsupported configurations fail the attempt.
+The normal isolated-run mode remains available without this flag. The record
+sets `execution_mode` to `controlled-capture` and includes the capture file's
+size and SHA-256. The capture payload identifies the inputs, settings, seeded
+initializer, step, clock and diagnostic bundle; it is not a checkpoint.
+For this in-process mode, `stdout.json` contains a controlled-capture report;
+diagnostics go to the command's stderr and `stderr.log` is empty.
+
+A controlled capture may optionally specify one trajectory output, for example:
+
+```toml
+outputs = [{type = "Trajectory", file = "segment.trr", frequency = 2}]
+```
+
+Only a plain `.trr` filename and the `type`, `file` and `frequency` fields are
+supported. Frequency defaults to one and must divide `nsteps`. Frames are
+written after steps at that frequency, as in normal simulation output; step zero
+is not written, and the final frame is the captured step. No other outputs are
+accepted in this mode. The attempt owns the output name and never appends to an
+existing segment.
+
+After closing and syncing the file, the runner reads every frame back, checks
+its step, time, atom count, finite positions and velocities, and fixed cell, and
+compares the last positions and velocities with the capture. TRR may store
+single-precision values: positions and cell in Å, and velocities in Å/ps, are
+compared with tolerance `1e-5 * max(1, abs(expected))`; time in ps uses
+`1e-8 + 1e-6 * abs(expected)`. These are file-format consistency bounds, not
+scientific accuracy criteria. The version 3 capture and the corresponding
+output record include identical version 1 segment metadata: path, size, hash,
+start and end step and time, frame frequency and count, first and last frame,
+and a null parent. Time boundaries use exact hexadecimal f64 bit encodings in
+femtoseconds. TRR does not contain the full Amber topology; downstream analysis
+must use an appropriate topology and check compatibility. `verify-diagnostic`
+rechecks the file, metadata and readback and requires the recorded capture and
+trajectory paths to resolve within the attempt. Moving an attempt without
+reconciling its recorded paths prevents this verification. A
+null parent records an initial segment; continuation, appending and restart
+are not implemented.
+
+The capture is written and synced through a new temporary file, published by a
+hard link without replacing an existing file, and followed by directory sync.
+The record is completed only after the capture and inputs are rechecked. A
+failure can leave a temporary or capture file in a failed or incomplete
+attempt; it is not a successful capture. This requires filesystem support for
+hard links and synchronization, and has not been validated for concurrent
+writers or all filesystems.
+
 Errors detected before creating an attempt return exit 3; failures after
 preparation normally produce a failed record and exit 4. If the record itself
 cannot be written, the command reports an error and the last durable record may
 be incomplete. Standard CLI arguments that fail to parse use the general
 argument error contract. Existing simulation commands retain their schema.
+
+## Amber diagnostic capture linked to a smoke record
+
+`gumol diagnostic-capture --attempt ATTEMPT_DIRECTORY --output NEW_DIRECTORY
+--steps N` verifies a completed isolated smoke record against the current
+executable and the actual bytes of every recorded input snapshot. It recomputes
+the version 1 input-bundle digest and reconstructs a fresh Amber system from the
+verified topology and coordinate bytes. The Amber import options, MD timestep
+and CSVR settings come from the verified generated TOML. It then runs a bounded
+controlled diagnostic and writes `NEW_DIRECTORY/record.json`, a version 1
+checksummed envelope containing the source-record digest, bundle identity,
+recipe, settings, step count and diagnostic components. The new directory must
+not exist. No existing capture is overwritten.
+
+This is a new diagnostic invocation, not a capture of the earlier smoke run.
+It uses the Amber coordinate file's velocities rather than the smoke runner's
+seeded velocity initialization. It accepts only fixed-cell Amber systems,
+classical Ewald, unconstrained velocity Verlet and CSVR, without controls,
+force capping or additional system modifiers. It runs at most 10,000 steps
+and 128 atoms. Each snapshot is limited to 32 MiB and all snapshots together
+to 128 MiB. It does not write trajectories or implement resume.
+
+`gumol verify-diagnostic --attempt ATTEMPT_DIRECTORY --capture
+NEW_DIRECTORY/record.json` checks the envelope checksum, the current recorded
+files and executable, source identity and diagnostic component compatibility.
+For an integrated capture, use the same command with `--capture
+ATTEMPT_DIRECTORY/capture.json`; it additionally checks the completed record's
+capture digest, step, clock and seeded initialization. The response includes
+the SHA-256 of the exact completed `record.json`. Supply an independently
+obtained digest with `--record-sha256 SHA256` to require a match. A trusted
+external digest can bind the completed record and its integrated capture, but
+the verifier cannot establish that the producer or runtime was honest. A
+separate fresh diagnostic is not referenced by the original run record, so a
+record digest does not authenticate that fresh diagnostic capture.
+Both commands write one JSON result to stdout; errors return exit 3. Verification
+establishes integrity and consistency only: the record, checksums and source
+metadata are not authenticated and can be recomputed by someone who changes
+them. The verifier does not reconstruct the in-memory session's source guarantee
+or prove the saved state resulted from the claimed execution. Current file
+checks are point-in-time checks, and runtime libraries are not identified.
+Capture writes use a new directory, synced file, rename and directory sync;
+filesystem and concurrent-writer behavior have not been independently validated.
+
+## Offline analysis of a controlled trajectory
+
+```bash
+gumol offline-analysis --attempt ATTEMPT_DIRECTORY \
+  --selections selections.toml --output NEW_DIRECTORY
+```
+
+This command requires a completed `--capture-final` attempt with one recorded
+TRR segment. It verifies the source record, snapshots, current executable,
+capture and trajectory, reconstructs the Amber system from the recorded bytes,
+and applies each checked TRR frame in recorded atom order to that system. Thus
+selection resolution and topology-dependent observables use the reconstructed
+Amber labels, masses and bonds, rather than the incomplete TRR topology. The
+recorded fixed cell is used. TRR frame timestamps are checked within the
+documented format tolerance; report times come from the verified fixed-step
+schedule. The selections file's `timestep` is the MD timestep, not the frame
+interval; it must match the recorded timestep to relative tolerance `1e-9`.
+If the report's eight-decimal picosecond format cannot distinguish
+successive sampled times, the command rejects the analysis.
+
+The selections file uses the existing analysis format and defaults, including a
+1 ns block if omitted. This command rejects unknown or misplaced fields and
+requires selection and observable names to contain only ASCII letters, digits,
+underscore, hyphen or period. It records the resolved atom indexes. RMSD and
+RMSF use the first trajectory frame as their reference. Coordinates are used as
+stored; molecules are not unwrapped. SASA does not account for periodic
+occluders. To run RMSD, RMSF, Rg or SASA with those limitations, explicitly pass
+`--accept-stored-coordinates`. This flag is an acknowledgement, not a check
+that the coordinates are whole or that the SASA environment is appropriate.
+Other observable definitions are the same as in the existing analysis engine.
+All selections, topology, periodic handling and numerical methods still require
+independent scientific review for the intended study.
+
+`NEW_DIRECTORY` must not exist and must be outside the source attempt. It
+contains `selections.toml` and `trajectory.trr` snapshots, `analysis.txt`, and
+a version 1 `record.json` with the source record, capture, bundle, Amber and
+snapshot hashes, frame count, selection indexes, coordinate policy and report
+hash. The selections snapshot is limited to 1 MiB and the trajectory snapshot
+to 128 MiB; at most 128 selections and 128 observables are accepted, and reports
+over 128 MiB are rejected. The selections are chosen for this analysis and are not part of the
+original run's input bundle. Optional `--record-sha256` and
+`--selections-sha256` compare against independently supplied lowercase SHA-256
+digests; a matching digest is only as trustworthy as the channel providing it.
+Without those options, the hashes are consistency checks, not authentication.
+
+The source run and local selection and trajectory snapshots are rechecked
+before completion. The report is
+finalized and synced in a temporary file, then published without replacing an
+existing file; a failed or interrupted analysis must not be treated as
+completed, even if files remain. This relies on hard-link and sync support and
+does not guard against concurrent modification or all filesystem failures.
+The command returns one JSON object; errors return exit 3.
+The source run record is not changed. The existing `summarize_record.py` expects
+an analysis output inside a run record and does not consume this separate
+offline record; `summarize_trajectory.py` can read the report directly, without
+checking this record's provenance.
+
+`gumol verify-offline-analysis --analysis NEW_DIRECTORY` rechecks a completed
+offline record, the recorded source attempt and capture, local snapshots,
+resolved selections, report identity and finalization marker, and the report's
+sample columns, steps, times and finite numerical values. Optional
+`--record-sha256`, `--selections-sha256` and `--analysis-record-sha256` compare
+the source run record, selections snapshot and offline record against
+independently obtained digests. The response reports which digests matched.
+Verification checks file integrity and component consistency; it does not
+recompute the report or prove that its values were produced by the stated
+analysis. The stored paths must still resolve inside their original directories.
 
 ## Send a completed trajectory to gumol-viz
 

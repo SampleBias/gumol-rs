@@ -13,6 +13,76 @@ use crate::Error;
 /// Default block length, 1 ns, in fs. The manuscript does not specify a size.
 const DEFAULT_BLOCK_FS: f64 = 1.0e6;
 
+/// Parse an analysis file while rejecting unrecognized fields.
+///
+/// This is useful for recorded workflows where silently ignored selection
+/// criteria or observable options would make the report misleading.
+pub fn parse_analysis_strict(text: &str) -> Result<AnalysisPlan, Error> {
+    let table: Table =
+        toml::from_str(text).map_err(|err| Error::from(format!("analysis file: {err}")))?;
+    reject_unknown(&table, &["timestep", "block", "selection", "observable"], "analysis")?;
+    for (key, allowed) in [
+        (
+            "selection",
+            &[
+                "name",
+                "all",
+                "index",
+                "atom",
+                "particle",
+                "residue",
+                "residue_number",
+                "element",
+            ][..],
+        ),
+        (
+            "observable",
+            &[
+                "name",
+                "kind",
+                "selection",
+                "first",
+                "second",
+                "donor",
+                "hydrogen",
+                "acceptor",
+            ][..],
+        ),
+    ] {
+        if let Some(rows) = table.get(key) {
+            for row in rows
+                .as_array()
+                .ok_or_else(|| Error::from(format!("analysis {key} must be an array")))?
+            {
+                let row = row
+                    .as_table()
+                    .ok_or_else(|| Error::from(format!("analysis {key} entry must be a table")))?;
+                reject_unknown(row, allowed, key)?;
+                if key == "observable" {
+                    let kind = required_str(row, "kind")?;
+                    let options: &[&str] = match kind {
+                        "rmsd" | "rmsf" | "rg" | "sasa" | "hbonds" => {
+                            &["name", "kind", "selection"]
+                        }
+                        "distance" => &["name", "kind", "first", "second"],
+                        "hbond_occupancy" => &["name", "kind", "donor", "hydrogen", "acceptor"],
+                        _ => continue,
+                    };
+                    reject_unknown(row, options, kind)?;
+                }
+            }
+        }
+    }
+    parse_analysis(text)
+}
+
+fn reject_unknown(table: &Table, allowed: &[&str], context: &str) -> Result<(), Error> {
+    if let Some(key) = table.keys().find(|key| !allowed.contains(&key.as_str())) {
+        return Err(Error::from(format!("unrecognized {context} field '{key}'")));
+    }
+    Ok(())
+}
+
 /// Parse a selection file. `timestep` must be the propagator timestep.
 /// `block` defaults to 1 ns.
 pub fn parse_analysis(text: &str) -> Result<AnalysisPlan, Error> {
@@ -179,6 +249,19 @@ fn usize_value(value: &Value, key: &str) -> Result<usize, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strict_analysis_rejects_ignored_or_misplaced_fields() {
+        let valid = "timestep = '1 fs'\n[[selection]]\nname = 'all'\nall = true\n[[observable]]\nname = 'rg'\nkind = 'rg'\nselection = 'all'\n";
+        assert!(parse_analysis_strict(valid).is_ok());
+        for modified in [
+            valid.replace("all = true", "all = true\nresidues = ['ALA']"),
+            valid.replace("selection = 'all'", "selection = 'all'\nfirst = 0"),
+            valid.replace("timestep = '1 fs'", "timestep = '1 fs'\nblockz = '2 fs'"),
+        ] {
+            assert!(parse_analysis_strict(&modified).is_err());
+        }
+    }
 
     #[test]
     fn parses_the_manuscript_definitions_and_defaults_the_block_to_one_nanosecond() {

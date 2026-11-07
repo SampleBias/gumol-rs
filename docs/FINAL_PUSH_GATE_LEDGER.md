@@ -128,6 +128,192 @@ gumol-core --lib --features pme` passed; the simulation suite had 215 passed
 and one ignored. `cargo clippy -p gumol-sim --lib` and `cargo fmt --check`
 passed; the checks emitted warnings. This does not close the study recovery gate.
 
+**2026-11-06 structural guard for the velocity-Verlet component**, based on
+`ad3e49a` plus working-tree changes: version 2 binds the saved acceleration
+state to a deterministic SHA-256 fingerprint of ordered particle names, kind
+IDs, masses and charges, chemical labels, molecule boundaries and sorted bonds,
+in addition to its existing phase-space and timestep checks. Version 1 remains
+readable but its restoration is refused because it lacks this fingerprint.
+Tests check bond changes with otherwise identical phase space, bond insertion
+order, grouping, labels, particle type and charge, invalid mass or charge,
+legacy rejection and failure before integrator mutation. Kind assignment order
+may cause conservative mismatches. This is not a full topology or force-field
+identity: parameters, indexed interactions, exclusions, force providers and
+input provenance still need independent verification. A saved component is not
+a complete checkpoint or a simulation resume workflow. `cargo test -p
+gumol-input -p gumol-sim -p gumol-core --lib --features pme` passed; the
+simulation suite reported 217 passed and one ignored. `cargo clippy -p
+gumol-sim --lib` and `cargo fmt --check` passed with warnings. No production
+recovery or scientific gate was closed by these checks.
+
+**2026-11-06 smoke-run input identity checks**, on `ad3e49a` plus working-tree
+changes: the isolated smoke runner checks the size and SHA-256 of its input
+snapshots, generated simulation configuration and executable before and after
+validation and execution, and once before completion. A failed check fails
+the attempt; the record identifies which checks completed. The summary tool
+requires all phases when the verification section is present, carries the
+verification results into its provenance, and continues to accept older
+version 1 records without that section. The Rust CLI and file-identity suites
+passed 42 and three tests, respectively; eight Python summary tests passed.
+An end-to-end four-step, two-atom smoke run produced a summary carrying all
+five verified phases. CPU workspace Clippy and formatting passed with warnings.
+These are point-in-time file checks, not full in-memory force-field identity or
+proof against changes reverted between checks. Runtime libraries, custom force
+providers, complete checkpoints and study production remain unvalidated.
+
+**2026-11-06 canonical smoke input bundle**, on `ad3e49a` plus working-tree
+changes: the smoke record now includes a version 1 SHA-256 bundle over the
+executable and all snapshotted files, including original and generated input.
+The canonical encoding uses sorted logical roles, sizes and content digests;
+absolute attempt directories are not included. The summary tool independently
+reconstructs and verifies the bundle when present and carries it into its
+provenance. Older version 1 records without a bundle remain readable. Rust
+tests cover ordering, same-size content changes and duplicate roles; Python
+tests check a fixed digest, altered metadata, duplicate roles and unknown
+versions. An end-to-end two-atom, four-step smoke run produced a record whose
+bundle was verified by the Python summary. `cargo test -p gumol --test
+run-record --test agent-cli` passed four and 42 tests, respectively;
+`python3 -m unittest test_summarize_trajectory.py test_summarize_record.py`
+passed nine tests. CPU workspace Clippy and `cargo fmt --check` passed with
+warnings. The digest identifies recorded bytes, not the in-memory force field,
+runtime libraries, a complete checkpoint or scientific validity. Repeated
+hashing cost has not been benchmarked for production-size inputs.
+
+**2026-11-06 unconstrained diagnostic recovery bundle**, based on `ad3e49a`
+plus working-tree changes: `UnconstrainedMdBundle` binds a caller-supplied
+input-bundle digest, fixed-cell phase space, version 2 unconstrained
+velocity-Verlet state and built-in CSVR stream. It validates phase/integrator
+agreement and an internal component digest, supports a checksummed atomic file
+envelope, and checks selected target properties without mutation. Tests exercise
+mixed steps, substituted RNG and input digests, invalid or truncated files,
+wrong topology/timestep/thermostat, constrained integrators, external RNGs and
+preservation of target state. A separate test explicitly confirms that the
+component check does not detect a changed Lennard-Jones parameter. The PME
+library suite passed with 220 simulation tests passed and one ignored; after
+adding that explicit force-field limitation check, all 12 focused recovery
+tests passed. `cargo clippy -p gumol-sim --lib` and `cargo fmt --check` passed
+with warnings. The two digests are caller supplied; the bundle does not prove
+the components came from one step or that the live force field matches files.
+Hashes are not authentication. The bundle does not restore a simulation,
+handle output continuity or support constraints, and it is not a production
+checkpoint. Filesystem rename and sync limitations remain as documented above.
+
+**2026-11-06 Amber reconstruction boundary**, on `ad3e49a` plus working-tree
+changes: `AmberSystemRecipe` records SHA-256 identities for exact topology and
+coordinate bytes and exact import options, and `VerifiedAmberSystem`
+reconstructs from matching in-memory bytes behind a read-only interface. The
+restricted path rejects non-finite Amber numeric input and can check selected
+diagnostic bundle components against the target recipe digest. Tests cover
+changed source bytes and options, malformed recipes, non-finite data, bundle
+compatibility and a small charged PME reconstruction. `cargo test -p
+gumol-input` and `cargo test -p gumol-input -p gumol-sim -p gumol-core --lib
+--features pme` passed; the latter had one ignored simulation test. `cargo
+clippy -p gumol-input --lib` and `cargo fmt --check` passed with warnings.
+The fixtures are synthetic and do not validate Amber import or study force
+fields against an independent engine. This boundary does not prove a previous
+simulation used the recipe: a test demonstrates that a caller can label a
+modified source with its digest and still pass target component checks. No
+simulation restore or production authorization is implemented; source-owned
+execution and capture, run-record linkage, force-field and restart validation
+remain open.
+
+**2026-11-06 controlled Amber diagnostic session**, on `ad3e49a` plus
+working-tree changes: the input crate can reverify the Amber source bytes,
+reconstruct a fresh system and own it together with an unconstrained
+velocity-Verlet integrator and CSVR thermostat through capture. The bounded
+CPU session exposes no mutable force-field access and produces an in-memory
+capture type that safe public callers cannot construct from an arbitrary
+bundle. Tests check that modified Amber force parameters produce a different
+recipe and are rejected by the target capture check, that an exposed or changed
+earlier system is not reused, and that failures invalidate the session. A
+two-atom synthetic run matches the existing MD path, which is not an independent
+scientific validation. `cargo test -p gumol-input` passed, including two
+compile-fail API checks; the PME-enabled core, input and simulation library
+suites passed, with one simulation test ignored. CPU workspace Clippy,
+`cargo fmt --check`, and `cargo test -p gumol --tests --release` passed with
+warnings. The release run does not establish GPU execution. The session
+excludes PME, constraints, outputs and resume, and is limited to 128 atoms and
+10,000 steps. Its capture
+provenance exists only in memory; serialized raw bundles can still be
+mislabelled, and the input-bundle digest remains caller supplied and unchecked
+against a run record. No production restart or scientific readiness is claimed.
+
+**2026-11-06 record-linked diagnostic capture**, on `ad3e49a` plus
+working-tree changes: `diagnostic-capture` requires a completed isolated smoke
+record, recomputes its bundle from the actual snapshot bytes and current
+executable, and derives a fresh bounded Amber diagnostic session from the
+generated input. It writes a checksummed version 1 capture record in a new
+directory. `verify-diagnostic` rechecks the source files, envelope, step and
+clock metadata and component compatibility. The end-to-end synthetic two-atom
+test checks altered snapshots, executable and bundle identities, incomplete
+verification stages, corrupt or inconsistent capture data and preservation of
+an existing capture. The diagnostic uses the Amber input velocities, not the
+earlier smoke run's initialized velocities. `cargo test -p gumol --tests
+--release` passed, including 43 agent CLI tests and four run-record tests;
+CPU workspace Clippy and `cargo fmt --check` passed with warnings. The CPU
+release run does not establish GPU execution. The record and hashes are not
+authenticated; verification does not prove a stored capture came from the
+claimed in-memory session. Runtime libraries, filesystem race resistance,
+resume and production scientific validation remain outside this check.
+
+**2026-11-06 capture during isolated execution**, on `ad3e49a` plus
+working-tree changes: the opt-in `isolated-run --capture-final` executes a
+bounded Amber simulation in the owned diagnostic session using the configured
+seeded Boltzmann velocity initializer, then publishes `capture.json` and records
+its hash before completing the attempt. A synthetic two-atom test compares
+final positions, velocities, clock and CSVR state with the normal input reader
+and MD propagator, including a fractional timestep. Tests cover unsupported
+outputs and constraints, capture corruption, record and external digest
+mismatches, and refusal to replace an existing capture. The release integration
+suite passed, including 44 CLI tests and five run-record tests; `cargo test -p
+gumol-input` and the PME-enabled core, input and simulation library suites
+passed, with one simulation test ignored. CPU workspace Clippy and formatting
+passed with warnings. An independently trusted final-record digest can bind the
+integrated capture, but local checksums alone do not authenticate execution or
+the runtime. The synthetic match is not independent scientific validation;
+the capture does not implement resume, output continuity, PME or constraints.
+The CPU checks do not establish GPU execution or filesystem behavior under
+concurrent mutation and failure.
+
+**2026-11-06 controlled trajectory segment**, on `ad3e49a` plus working-tree
+changes: the controlled Amber capture can write one isolated TRR trajectory.
+The frequency must divide the requested steps, so its final frame is the
+captured step. Version 1 segment metadata and the trajectory hash are bound to
+the version 3 capture and completed run record. Before completion and again
+during diagnostic verification, the file is read back for frame count, steps,
+times, finite positions and velocities, fixed cell and final-frame agreement
+within documented format tolerances. Tests cover fractional timing, orthorhombic
+and triclinic cells, a failed write, altered data with recomputed checksums,
+an outside output path and a frequency that omits the final step. The release
+integration suite passed, including 46 CLI and five run-record tests; the input
+suite, PME-enabled library suites, nine Python summary tests, CPU workspace
+Clippy and formatting passed, with warnings and one ignored simulation test.
+These are synthetic format and consistency checks, not independent scientific
+validation. TRR does not contain the complete Amber topology. Segments are
+initial only; continuation, resume, full output continuity, concurrent-writer
+behavior and GPU execution are not established.
+
+**2026-11-06 verified offline diagnostic analysis**, on `ad3e49a` plus
+working-tree changes: `offline-analysis` verifies a completed controlled TRR
+segment, reconstructs its recorded Amber topology, and analyzes checked
+frames with an explicit selections file in a separate directory. It snapshots
+and hashes inputs, records resolved indexes and policies, checks report rows
+and time precision, and rechecks the source before publishing. The companion
+`verify-offline-analysis` checks the saved identities and report structure;
+it does not recompute values. Synthetic tests compare distances and Rg to the
+decoded frames, resolve atom/residue labels, exercise a topology-dependent
+hydrogen bond and RMSF, and pass the report to the existing scalar summary.
+They also reject mismatched digests, selections, trajectories and report rows;
+a test explicitly demonstrates that unpinned, self-consistent changed values
+cannot be authenticated by checksums alone. The release integration suite
+passed, followed by 48 CLI and six run-record tests after the final changes;
+the input suite, PME-enabled library suites, nine Python summary tests, CPU
+workspace Clippy and formatting passed, with warnings and one ignored simulation
+test. These are synthetic diagnostics, not independent validation of study
+observables. The path does not unwrap molecules or use periodic SASA
+occlusion; affected observables require an explicit acknowledgement. Study
+models, force fields, selections and scientific readiness remain open.
+
 **2026-11-06 pre-push checks**, on
 `2151c1422148479b6bef97ca0acc030cebae90aa` plus the working-tree study
 workflow and recovery changes: `cargo fmt --check`, `cargo clippy --workspace

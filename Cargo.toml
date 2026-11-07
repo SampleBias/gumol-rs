@@ -47,6 +47,7 @@ gumol-gpu = {path = "gumol-gpu", optional = true}
 log = "0.4"
 clap = "4"
 chrono = "0.4"
+chemfiles = { version = "0.10", features = ["build-from-sources"] }
 backtrace = "0.3"
 serde_json = "1"
 sha2 = "0.10"

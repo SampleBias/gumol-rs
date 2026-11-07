@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use super::constraints::{ConstraintPolicy, StepConstraints};
-use crate::recovery::FixedCellPhaseSpace;
+use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace};
 
 /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
 ///
@@ -20,6 +20,8 @@ pub struct VelocityVerletState {
     version: u8,
     algorithm: String,
     phase_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    structure_sha256: Option<String>,
     timestep_bits: String,
     acceleration_bits: Vec<[String; 3]>,
 }
@@ -47,13 +49,18 @@ fn phase_sha256(system: &System, input_sha256: &str) -> Result<String, String> {
 
 impl VelocityVerletState {
     fn validate(&self) -> Result<(), String> {
-        if self.version != 1
+        let valid_hash = |text: &str| {
+            text.len() == 64
+                && text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        };
+        let valid_version = match self.version {
+            1 => self.structure_sha256.is_none(),
+            2 => self.structure_sha256.as_deref().is_some_and(valid_hash),
+            _ => false,
+        };
+        if !valid_version
             || self.algorithm != "velocity-verlet-unconstrained"
-            || self.phase_sha256.len() != 64
-            || !self
-                .phase_sha256
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            || !valid_hash(&self.phase_sha256)
             || read_saved_float(&self.timestep_bits)? <= 0.0
             || self.acceleration_bits.is_empty()
         {
@@ -72,10 +79,25 @@ impl VelocityVerletState {
     }
 
     /// Decode and validate a component without changing an integrator or system.
+    /// Version 1 components remain readable but cannot be restored because they
+    /// do not record the molecular structure.
     pub fn from_json(text: &str) -> Result<Self, String> {
         let state: Self = serde_json::from_str(text).map_err(|error| error.to_string())?;
         state.validate()?;
         Ok(state)
+    }
+
+    pub(crate) fn verify_phase(&self, phase: &FixedCellPhaseSpace) -> Result<(), String> {
+        self.validate()?;
+        if self.structure_sha256.is_none() {
+            return Err("version 1 velocity-Verlet state lacks a structural fingerprint".into());
+        }
+        if self.acceleration_bits.len() != phase.particle_count()
+            || self.phase_sha256 != phase.binding_sha256()?
+        {
+            return Err("phase space does not match velocity-Verlet state".into());
+        }
+        Ok(())
     }
 }
 
@@ -153,9 +175,10 @@ impl VelocityVerlet {
             return Err("velocity-Verlet integrator is not initialized for this system".into());
         }
         let state = VelocityVerletState {
-            version: 1,
+            version: 2,
             algorithm: "velocity-verlet-unconstrained".into(),
             phase_sha256: phase_sha256(system, input_sha256)?,
+            structure_sha256: Some(structural_fingerprint(system)?),
             timestep_bits: saved_float(self.timestep),
             acceleration_bits: self
                 .accelerations
@@ -167,7 +190,32 @@ impl VelocityVerlet {
         Ok(state)
     }
 
-    /// Restore cached accelerations after verifying timestep and phase-space identity.
+    // Inspect a saved phase without changing the target system or integrator.
+    pub(crate) fn verify_state_for_phase(
+        &self,
+        state: &VelocityVerletState,
+        phase: &FixedCellPhaseSpace,
+        system: &System,
+    ) -> Result<(), String> {
+        state.verify_phase(phase)?;
+        let saved_structure = state
+            .structure_sha256
+            .as_deref()
+            .ok_or("version 1 velocity-Verlet state lacks a structural fingerprint")?;
+        if self.constraints.requested() {
+            return Err("constrained velocity-Verlet state is not supported".into());
+        }
+        if self.timestep.to_bits() != read_saved_float(&state.timestep_bits)?.to_bits() {
+            return Err("velocity-Verlet timestep differs from saved state".into());
+        }
+        if structural_fingerprint(system)? != saved_structure {
+            return Err("molecular structure does not match velocity-Verlet state".into());
+        }
+        Ok(())
+    }
+
+    /// Restore cached accelerations after verifying timestep, phase space and
+    /// the ordered particle, label, molecule and bond structure.
     ///
     /// This changes only this integrator. The caller must verify the complete
     /// topology and all other state before integration. Calling `setup` afterward
@@ -178,18 +226,8 @@ impl VelocityVerlet {
         system: &System,
         input_sha256: &str,
     ) -> Result<(), String> {
-        state.validate()?;
-        if self.constraints.requested() {
-            return Err("constrained velocity-Verlet state is not supported".into());
-        }
-        if self.timestep.to_bits() != read_saved_float(&state.timestep_bits)?.to_bits() {
-            return Err("velocity-Verlet timestep differs from saved state".into());
-        }
-        if system.size() != state.acceleration_bits.len()
-            || phase_sha256(system, input_sha256)? != state.phase_sha256
-        {
-            return Err("phase space does not match velocity-Verlet state".into());
-        }
+        let phase = FixedCellPhaseSpace::capture(system, input_sha256)?;
+        self.verify_state_for_phase(state, &phase, system)?;
         let accelerations = state
             .acceleration_bits
             .iter()
@@ -362,9 +400,10 @@ mod recovery_component_tests {
         assert!(constrained.capture_state(&changed, INPUT).is_err());
         assert!(constrained.restore_state(&state, &system, INPUT).is_err());
         for (key, value) in [
-            ("version", serde_json::json!(2)),
+            ("version", serde_json::json!(3)),
             ("algorithm", serde_json::json!("verlet")),
             ("phase_sha256", serde_json::json!("bad")),
+            ("structure_sha256", serde_json::json!("bad")),
             ("extra", serde_json::json!(1)),
         ] {
             let mut data: serde_json::Value = serde_json::from_str(&before).unwrap();
@@ -380,6 +419,49 @@ mod recovery_component_tests {
         data = serde_json::from_str(&before).unwrap();
         data["acceleration_bits"] = serde_json::json!([]);
         assert!(VelocityVerletState::from_json(&data.to_string()).is_err());
+
+        let mut legacy: serde_json::Value = serde_json::from_str(&before).unwrap();
+        legacy["version"] = serde_json::json!(1);
+        let _ = legacy.as_object_mut().unwrap().remove("structure_sha256");
+        let legacy = VelocityVerletState::from_json(&legacy.to_string()).unwrap();
+        assert!(integrator.restore_state(&legacy, &system, INPUT).is_err());
+        assert_eq!(integrator.capture_state(&system, INPUT).unwrap().to_json().unwrap(), before);
+    }
+
+    #[test]
+    fn refuses_changed_bonds_even_when_phase_space_matches() {
+        fn bonded(edges: &[(usize, usize)]) -> System {
+            let mut molecule = Molecule::new(Particle::with_position("Ar", [0.0, 0.0, 0.0].into()));
+            molecule.push_unbonded(Particle::with_position("Ar", [4.0, 0.0, 0.0].into()));
+            molecule.push_unbonded(Particle::with_position("Ar", [8.0, 0.0, 0.0].into()));
+            for &(a, b) in edges {
+                molecule.add_bond(a, b);
+            }
+            let mut system = System::with_cell(UnitCell::cubic(30.0));
+            system.add_molecule(molecule);
+            system.set_simulation_time_fs(Some(0.0));
+            system
+        }
+        let mut source = bonded(&[(0, 1), (1, 2)]);
+        let equivalent = bonded(&[(1, 2), (0, 1)]);
+        let different = bonded(&[(0, 2), (1, 2)]);
+        assert_eq!(phase_sha256(&source, INPUT).unwrap(), phase_sha256(&different, INPUT).unwrap());
+        assert_eq!(
+            structural_fingerprint(&source).unwrap(),
+            structural_fingerprint(&equivalent).unwrap()
+        );
+        assert_ne!(
+            structural_fingerprint(&source).unwrap(),
+            structural_fingerprint(&different).unwrap()
+        );
+        let mut integrator = VelocityVerlet::new(1.0);
+        integrator.setup(&mut source);
+        let state = integrator.capture_state(&source, INPUT).unwrap();
+        let before = state.to_json().unwrap();
+        let error = integrator.restore_state(&state, &different, INPUT).unwrap_err();
+        assert!(error.contains("molecular structure"));
+        assert_eq!(integrator.capture_state(&source, INPUT).unwrap().to_json().unwrap(), before);
+        integrator.restore_state(&state, &equivalent, INPUT).unwrap();
     }
 }
 

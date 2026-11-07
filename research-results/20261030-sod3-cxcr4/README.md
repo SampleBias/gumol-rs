@@ -192,7 +192,14 @@ python3 summarize_record.py /path/to/attempt/record.json observables.txt --start
 These windows are examples only. The command supports completed smoke records;
 it does not accept an incomplete attempt as production data. Hash checks detect
 changes relative to the record; they do not authenticate the record, prove how
-files were produced, or validate the observables. As above, periodic molecule
+files were produced, or validate the observables. When `input_verification` is
+present, the summary requires all recorded phases to have passed; older
+version 1 records lack that section and are still accepted without those checks.
+When an input bundle is present, the summary independently reconstructs its
+digest from the file metadata and carries it into the provenance. This checks
+the recorded executable's digest value, not the executable file at summary time.
+Older records without a bundle yield a null bundle in the summary.
+As above, periodic molecule
 reconstruction, independent metric validation and the scientific protocol are
 still required before these summaries can support candidate comparisons.
 

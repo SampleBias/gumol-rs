@@ -109,6 +109,30 @@ pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<
     read_amber_with_dispersion(prmtop, inpcrd, options, false)
 }
 
+/// Reject non-finite numeric input in the restricted recovery reconstruction path.
+pub(crate) fn validate_recovery_amber_finite(prmtop: &str, inpcrd: &str) -> Result<(), Error> {
+    let flags = parse_flags(prmtop)?;
+    for (name, flag) in &flags {
+        if flag.format.as_ref().is_some_and(|format| format.kind == FieldKind::Float)
+            && flag_floats(&flags, name)?.iter().any(|value| !value.is_finite())
+        {
+            return Err(Error::from(format!("Amber {name} contains non-finite values")));
+        }
+    }
+    let coordinates = read_inpcrd(inpcrd)?;
+    if coordinates
+        .coordinates
+        .iter()
+        .flatten()
+        .chain(coordinates.velocities.iter().flatten())
+        .chain(coordinates.cell.iter().flatten())
+        .any(|value| !value.is_finite())
+    {
+        return Err(Error::from("Amber coordinates, velocities and cell must be finite"));
+    }
+    Ok(())
+}
+
 pub(crate) fn read_amber_with_dispersion(
     prmtop: &str,
     inpcrd: &str,

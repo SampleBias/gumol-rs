@@ -21,6 +21,9 @@ gumol-sim = {path = "../gumol-sim"}
 toml = "0.8"
 log = "0.4"
 anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
 
 [dependencies.log4rs]
 version = "1"

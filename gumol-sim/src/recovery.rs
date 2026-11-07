@@ -4,6 +4,7 @@
 //! Components for recovery. A phase-space snapshot alone is not a checkpoint:
 //! integrator, thermostat, output and run provenance must also be restored.
 
+use crate::md::{CSVRRandomState, CSVRThermostat, VelocityVerlet, VelocityVerletState};
 use gumol_core::{CellShape, System, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -16,11 +17,54 @@ static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct PhaseSpaceEnvelope {
+struct RecoveryEnvelope {
     version: u8,
     component: String,
     sha256: String,
     payload: String,
+}
+
+fn write_envelope(destination: &Path, component: &str, payload: String) -> Result<(), String> {
+    let parent = destination
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if destination.file_name().is_none() {
+        return Err("recovery destination must have a file name".into());
+    }
+    let envelope = RecoveryEnvelope {
+        version: 1,
+        component: component.into(),
+        sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
+        payload,
+    };
+    let (mut temporary, mut file) = create_temporary(parent, destination)?;
+    serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
+    file.write_all(b"\n").map_err(|e| e.to_string())?;
+    file.sync_all().map_err(|e| e.to_string())?;
+    drop(file);
+    fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
+        .map_err(|e| e.to_string())?;
+    temporary.0 = None;
+    File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn read_envelope(path: &Path, component: &str) -> Result<String, String> {
+    let mut file = File::open(path).map_err(|e| e.to_string())?;
+    let mut text = String::new();
+    let _ = file.read_to_string(&mut text).map_err(|e| e.to_string())?;
+    let envelope: RecoveryEnvelope = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    if envelope.version != 1 || envelope.component != component || !valid_digest(&envelope.sha256) {
+        return Err("invalid recovery file version, component or digest".into());
+    }
+    let digest = format!("{:x}", Sha256::digest(envelope.payload.as_bytes()));
+    if digest != envelope.sha256 {
+        return Err("recovery file digest mismatch".into());
+    }
+    Ok(envelope.payload)
 }
 
 struct TemporaryFile(Option<PathBuf>);
@@ -90,6 +134,53 @@ fn particle_signature(system: &System) -> String {
         hash.update(particles.charge[index].to_bits().to_le_bytes());
     }
     format!("{:x}", hash.finalize())
+}
+
+/// Fingerprint ordered particles, chemical labels, molecule boundaries and bonds.
+/// This is not an identity for potentials, parameters, exclusions, force
+/// providers, integrators or the simulation input files.
+pub(crate) fn structural_fingerprint(system: &System) -> Result<String, String> {
+    let particles = system.particles();
+    let mut hash = Sha256::new();
+    hash.update(b"gumol-structural-fingerprint-v1\0");
+    hash.update((system.size() as u64).to_le_bytes());
+    for index in 0..system.size() {
+        let name = particles.name[index].as_bytes();
+        let mass = particles.mass[index];
+        let charge = particles.charge[index];
+        if !mass.is_finite() || mass < 0.0 || !charge.is_finite() {
+            return Err("structural fingerprint requires finite mass and charge".into());
+        }
+        hash.update((name.len() as u64).to_le_bytes());
+        hash.update(name);
+        hash.update(particles.kind[index].0.to_le_bytes());
+        hash.update(mass.to_bits().to_le_bytes());
+        hash.update(charge.to_bits().to_le_bytes());
+    }
+    let labels = system.atom_labels();
+    hash.update((labels.len() as u64).to_le_bytes());
+    for label in labels {
+        for value in [&label.atom, &label.residue] {
+            hash.update((value.len() as u64).to_le_bytes());
+            hash.update(value.as_bytes());
+        }
+        hash.update((label.residue_number as u64).to_le_bytes());
+        hash.update([label.atomic_number]);
+    }
+    hash.update((system.molecules().count() as u64).to_le_bytes());
+    for molecule in system.molecules() {
+        let indices = molecule.indexes();
+        hash.update((indices.start as u64).to_le_bytes());
+        hash.update((indices.end as u64).to_le_bytes());
+        let mut bonds: Vec<_> = molecule.bonds().iter().map(|bond| (bond.i(), bond.j())).collect();
+        bonds.sort_unstable();
+        hash.update((bonds.len() as u64).to_le_bytes());
+        for (first, second) in bonds {
+            hash.update((first as u64).to_le_bytes());
+            hash.update((second as u64).to_le_bytes());
+        }
+    }
+    Ok(format!("{:x}", hash.finalize()))
 }
 
 fn number(encoded: &str) -> Result<f64, String> {
@@ -184,6 +275,15 @@ impl FixedCellPhaseSpace {
         Ok(state)
     }
 
+    pub(crate) fn binding_sha256(&self) -> Result<String, String> {
+        self.validate()?;
+        Ok(format!("{:x}", Sha256::digest(self.to_json()?.as_bytes())))
+    }
+
+    pub(crate) fn particle_count(&self) -> usize {
+        self.position_bits.len()
+    }
+
     /// Atomically replace a phase-space component file after syncing its data.
     ///
     /// The envelope detects accidental corruption, not malicious changes. This
@@ -196,33 +296,7 @@ impl FixedCellPhaseSpace {
     /// durability and replacement guarantees.
     pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
         self.validate()?;
-        let destination = path.as_ref();
-        let parent = destination
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        if destination.file_name().is_none() {
-            return Err("phase-space destination must have a file name".into());
-        }
-        let payload = self.to_json()?;
-        let envelope = PhaseSpaceEnvelope {
-            version: 1,
-            component: "fixed-cell-phase-space".into(),
-            sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
-            payload,
-        };
-        let (mut temporary, mut file) = create_temporary(parent, destination)?;
-        serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
-        file.write_all(b"\n").map_err(|e| e.to_string())?;
-        file.sync_all().map_err(|e| e.to_string())?;
-        drop(file);
-        fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
-            .map_err(|e| e.to_string())?;
-        temporary.0 = None;
-        File::open(parent)
-            .and_then(|directory| directory.sync_all())
-            .map_err(|e| e.to_string())?;
-        Ok(())
+        write_envelope(path.as_ref(), "fixed-cell-phase-space", self.to_json()?)
     }
 
     /// Read and verify a phase-space component file before using [`Self::restore`].
@@ -230,29 +304,10 @@ impl FixedCellPhaseSpace {
     /// A successful read verifies the envelope and internal phase-space fields;
     /// it does not verify topology or the remainder of the simulation state.
     pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
-        let mut file = File::open(path).map_err(|e| e.to_string())?;
-        let mut text = String::new();
-        let _ = file.read_to_string(&mut text).map_err(|e| e.to_string())?;
-        let envelope: PhaseSpaceEnvelope =
-            serde_json::from_str(&text).map_err(|e| e.to_string())?;
-        if envelope.version != 1
-            || envelope.component != "fixed-cell-phase-space"
-            || !valid_digest(&envelope.sha256)
-        {
-            return Err("invalid phase-space file version, component or digest".into());
-        }
-        let digest = format!("{:x}", Sha256::digest(envelope.payload.as_bytes()));
-        if digest != envelope.sha256 {
-            return Err("phase-space file digest mismatch".into());
-        }
-        Self::from_json(&envelope.payload)
+        Self::from_json(&read_envelope(path.as_ref(), "fixed-cell-phase-space")?)
     }
 
-    /// Apply to a matching fixed-cell system after validating all fields.
-    ///
-    /// The caller must independently verify that the input digest identifies
-    /// this system and restore all other simulation state before continuing.
-    pub fn restore(&self, system: &mut System, input_sha256: &str) -> Result<(), String> {
+    fn verify_system(&self, system: &System, input_sha256: &str) -> Result<(), String> {
         self.validate()?;
         if !valid_digest(input_sha256) || input_sha256 != self.input_sha256 {
             return Err("input digest does not match saved state".into());
@@ -271,6 +326,15 @@ impl FixedCellPhaseSpace {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// Apply to a matching fixed-cell system after validating all fields.
+    ///
+    /// The caller must independently verify that the input digest identifies
+    /// this system and restore all other simulation state before continuing.
+    pub fn restore(&self, system: &mut System, input_sha256: &str) -> Result<(), String> {
+        self.verify_system(system, input_sha256)?;
         let decode = |rows: &[[String; 3]]| -> Result<Vec<Vector3D>, String> {
             rows.iter()
                 .map(|r| Ok(Vector3D::new(number(&r[0])?, number(&r[1])?, number(&r[2])?)))
@@ -292,14 +356,166 @@ impl FixedCellPhaseSpace {
     }
 }
 
+/// A diagnostic bundle of fixed-cell phase space, unconstrained velocity-Verlet
+/// accelerations and a built-in CSVR random stream.
+///
+/// This is not a complete checkpoint or a resume API. It does not capture or
+/// independently verify force-field parameters, force-provider state, controls,
+/// output continuity, environment or the origin of its input digests. The caller
+/// must supply components from the same completed step and verify those missing
+/// properties separately. Constraints and external CSVR generators are rejected.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnconstrainedMdBundle {
+    version: u8,
+    input_bundle_sha256: String,
+    phase: FixedCellPhaseSpace,
+    integrator: VelocityVerletState,
+    csvr_random_state: serde_json::Value,
+    binding_sha256: String,
+}
+
+impl UnconstrainedMdBundle {
+    /// Capture the three components and a caller-supplied run input-bundle digest.
+    ///
+    /// The caller is responsible for verifying both input digests against the
+    /// actual prepared system and ensuring the integrator cache and thermostat
+    /// correspond to this same system and step.
+    pub fn capture(
+        system: &System,
+        integrator: &VelocityVerlet,
+        thermostat: &CSVRThermostat,
+        input_sha256: &str,
+        input_bundle_sha256: &str,
+    ) -> Result<Self, String> {
+        let mut bundle = Self {
+            version: 1,
+            input_bundle_sha256: input_bundle_sha256.into(),
+            phase: FixedCellPhaseSpace::capture(system, input_sha256)?,
+            integrator: integrator.capture_state(system, input_sha256)?,
+            csvr_random_state: thermostat.random_state().map_err(str::to_owned)?.to_json(),
+            binding_sha256: String::new(),
+        };
+        bundle.binding_sha256 = bundle.calculate_binding()?;
+        bundle.validate()?;
+        Ok(bundle)
+    }
+
+    fn calculate_binding(&self) -> Result<String, String> {
+        let phase = self.phase.to_json()?;
+        let integrator = self.integrator.to_json()?;
+        let normalized = CSVRRandomState::from_json(&self.csvr_random_state)?.to_json();
+        let state = &normalized["state"];
+        // Encode the validated fields in an explicit order, independent of
+        // serde_json map ordering or its preserve_order feature.
+        let random = format!(
+            "{}:{}:{}:{}:{}:{}:{}",
+            normalized["algorithm"].as_str().ok_or("missing CSVR algorithm")?,
+            state["x"].as_u64().ok_or("missing CSVR x")?,
+            state["y"].as_u64().ok_or("missing CSVR y")?,
+            state["z"].as_u64().ok_or("missing CSVR z")?,
+            state["w"].as_u64().ok_or("missing CSVR w")?,
+            normalized["target_kinetic_per_dof_bits"]
+                .as_str()
+                .ok_or("missing CSVR target")?,
+            normalized["tau_bits"].as_str().ok_or("missing CSVR tau")?,
+        );
+        let mut hash = Sha256::new();
+        hash.update(b"gumol-unconstrained-md-bundle-v1\0");
+        for item in [&self.input_bundle_sha256, &phase, &integrator, &random] {
+            hash.update((item.len() as u64).to_le_bytes());
+            hash.update(item.as_bytes());
+        }
+        Ok(format!("{:x}", hash.finalize()))
+    }
+
+    fn validate(&self) -> Result<(), String> {
+        if self.version != 1
+            || !valid_digest(&self.input_bundle_sha256)
+            || !valid_digest(&self.binding_sha256)
+        {
+            return Err("invalid diagnostic bundle version or input-bundle digest".into());
+        }
+        self.phase.validate()?;
+        self.integrator.verify_phase(&self.phase)?;
+        let _ = CSVRRandomState::from_json(&self.csvr_random_state)?;
+        if self.binding_sha256 != self.calculate_binding()? {
+            return Err("diagnostic bundle component binding mismatch".into());
+        }
+        Ok(())
+    }
+
+    /// Serialize the diagnostic bundle, including its unauthenticated binding digest.
+    pub fn to_json(&self) -> Result<String, String> {
+        self.validate()?;
+        serde_json::to_string(self).map_err(|e| e.to_string())
+    }
+
+    /// Parse and cross-check all components without mutating simulation state.
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let bundle: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        bundle.validate()?;
+        Ok(bundle)
+    }
+
+    /// Store the bundle in a checksummed file via same-directory atomic rename.
+    ///
+    /// The file is not authenticated. The caller must prevent concurrent writes
+    /// and use a filesystem supporting file and directory sync and atomic rename.
+    /// A directory-sync failure after rename can leave the replacement in place
+    /// even though this method returns an error.
+    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        write_envelope(path.as_ref(), "unconstrained-md-diagnostic-bundle", self.to_json()?)
+    }
+
+    /// Verify a checksummed file and decode all bundled components.
+    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        Self::from_json(&read_envelope(path.as_ref(), "unconstrained-md-diagnostic-bundle")?)
+    }
+
+    /// Check a target system and algorithms without changing any of them.
+    ///
+    /// This checks the supplied digests, particle and cell data, molecular
+    /// structure, integrator timestep and constraint policy, and CSVR settings.
+    /// Digest origins, force-field identity and all other state remain the
+    /// caller's responsibility. Success is not permission to resume a run.
+    pub fn verify_component_compatibility(
+        &self,
+        system: &System,
+        integrator: &VelocityVerlet,
+        thermostat: &CSVRThermostat,
+        input_sha256: &str,
+        input_bundle_sha256: &str,
+    ) -> Result<(), String> {
+        self.validate()?;
+        if !valid_digest(input_bundle_sha256) || input_bundle_sha256 != self.input_bundle_sha256 {
+            return Err("input-bundle digest does not match diagnostic bundle".into());
+        }
+        self.phase.verify_system(system, input_sha256)?;
+        integrator.verify_state_for_phase(&self.integrator, &self.phase, system)?;
+        let saved = CSVRRandomState::from_json(&self.csvr_random_state)?.to_json();
+        let current = thermostat.random_state().map_err(str::to_owned)?.to_json();
+        for key in ["target_kinetic_per_dof_bits", "tau_bits"] {
+            if saved[key] != current[key] {
+                return Err("CSVR thermostat settings do not match diagnostic bundle".into());
+            }
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::md::{CSVRRandomState, CSVRThermostat, MolecularDynamics};
+    use crate::md::{
+        CSVRRandomState, CSVRThermostat, ConstraintPolicy, Integrator, MolecularDynamics,
+        Thermostat, VelocityVerlet,
+    };
     use crate::Simulation;
     use gumol_core::{LennardJones, Molecule, PairInteraction, Particle, UnitCell};
 
     const INPUT_HASH: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const BUNDLE_HASH: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
     fn system() -> System {
         let mut system = System::with_cell(UnitCell::cubic(30.0));
@@ -329,6 +545,352 @@ mod tests {
         let mut md = MolecularDynamics::new(1.0);
         md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, seed)));
         Simulation::new(Box::new(md))
+    }
+
+    fn diagnostic_bundle() -> (System, VelocityVerlet, CSVRThermostat, UnconstrainedMdBundle) {
+        let mut system = system();
+        system.set_simulation_time_fs(Some(0.0));
+        let mut integrator = VelocityVerlet::new(1.0);
+        integrator.setup(&mut system);
+        let mut thermostat = CSVRThermostat::with_seed(300.0, 100.0, 17);
+        for step in 1..=3 {
+            integrator.integrate(&mut system);
+            thermostat.apply(&mut system);
+            system.step = step;
+            system.set_simulation_time_fs(Some(step as f64));
+        }
+        let bundle = UnconstrainedMdBundle::capture(
+            &system,
+            &integrator,
+            &thermostat,
+            INPUT_HASH,
+            BUNDLE_HASH,
+        )
+        .unwrap();
+        (system, integrator, thermostat, bundle)
+    }
+
+    #[test]
+    fn diagnostic_bundle_checks_compatibility_without_mutation() {
+        let (system, integrator, thermostat, bundle) = diagnostic_bundle();
+        let encoded = bundle.to_json().unwrap();
+        let decoded = UnconstrainedMdBundle::from_json(&encoded).unwrap();
+        let mut target = system.clone();
+        target.particles_mut().position[0][0] += 0.5;
+        target.particles_mut().velocity[0][1] += 0.1;
+        let before = FixedCellPhaseSpace::capture(&target, INPUT_HASH).unwrap().to_json().unwrap();
+        decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH,
+            )
+            .unwrap();
+        assert_eq!(
+            FixedCellPhaseSpace::capture(&target, INPUT_HASH).unwrap().to_json().unwrap(),
+            before
+        );
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &thermostat,
+                INPUT_HASH,
+                &"c".repeat(64)
+            )
+            .is_err());
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &thermostat,
+                &"c".repeat(64),
+                BUNDLE_HASH
+            )
+            .is_err());
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &VelocityVerlet::new(2.0),
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        let constrained =
+            VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &constrained,
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        let other_thermostat = CSVRThermostat::with_seed(310.0, 100.0, 17);
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &other_thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        use rand::SeedableRng;
+        let external =
+            CSVRThermostat::from_rng(300.0, 100.0, Box::new(rand::rngs::StdRng::seed_from_u64(17)));
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &external,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        assert!(UnconstrainedMdBundle::capture(
+            &target,
+            &integrator,
+            &external,
+            INPUT_HASH,
+            BUNDLE_HASH
+        )
+        .is_err());
+        let mut changed_bonds = system.clone();
+        let _ = changed_bonds.add_bond(0, 1);
+        let bonds_before = FixedCellPhaseSpace::capture(&changed_bonds, INPUT_HASH)
+            .unwrap()
+            .to_json()
+            .unwrap();
+        assert!(decoded
+            .verify_component_compatibility(
+                &changed_bonds,
+                &integrator,
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        assert_eq!(
+            FixedCellPhaseSpace::capture(&changed_bonds, INPUT_HASH)
+                .unwrap()
+                .to_json()
+                .unwrap(),
+            bonds_before
+        );
+        assert_eq!(
+            FixedCellPhaseSpace::capture(&target, INPUT_HASH).unwrap().to_json().unwrap(),
+            before
+        );
+        target.particles_mut().charge[0] = 1.0;
+        let changed = FixedCellPhaseSpace::capture(&target, INPUT_HASH).unwrap().to_json().unwrap();
+        assert!(decoded
+            .verify_component_compatibility(
+                &target,
+                &integrator,
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_err());
+        assert_eq!(
+            FixedCellPhaseSpace::capture(&target, INPUT_HASH).unwrap().to_json().unwrap(),
+            changed
+        );
+        assert_eq!(
+            integrator.capture_state(&system, INPUT_HASH).unwrap().to_json().unwrap(),
+            bundle.integrator.to_json().unwrap()
+        );
+        assert_eq!(thermostat.random_state().unwrap().to_json(), bundle.csvr_random_state);
+    }
+
+    #[test]
+    fn diagnostic_bundle_rejects_mixed_or_invalid_components() {
+        let (mut system, mut integrator, mut thermostat, bundle) = diagnostic_bundle();
+        let original = bundle.to_json().unwrap();
+        integrator.integrate(&mut system);
+        thermostat.apply(&mut system);
+        system.step += 1;
+        system.set_simulation_time_fs(Some(4.0));
+        let later = UnconstrainedMdBundle::capture(
+            &system,
+            &integrator,
+            &thermostat,
+            INPUT_HASH,
+            BUNDLE_HASH,
+        )
+        .unwrap();
+        let mut mixed: serde_json::Value = serde_json::from_str(&original).unwrap();
+        mixed["integrator"] =
+            serde_json::from_str::<serde_json::Value>(&later.integrator.to_json().unwrap())
+                .unwrap();
+        assert!(UnconstrainedMdBundle::from_json(&mixed.to_string()).is_err());
+        mixed = serde_json::from_str(&original).unwrap();
+        mixed["input_bundle_sha256"] = serde_json::json!("c".repeat(64));
+        assert!(UnconstrainedMdBundle::from_json(&mixed.to_string())
+            .err()
+            .unwrap()
+            .contains("binding mismatch"));
+        mixed = serde_json::from_str(&original).unwrap();
+        mixed["csvr_random_state"] =
+            CSVRThermostat::with_seed(300.0, 100.0, 18).random_state().unwrap().to_json();
+        assert!(UnconstrainedMdBundle::from_json(&mixed.to_string())
+            .err()
+            .unwrap()
+            .contains("binding mismatch"));
+        for (key, value) in [
+            ("version", serde_json::json!(2)),
+            ("input_bundle_sha256", serde_json::json!("bad")),
+            ("extra", serde_json::json!(true)),
+        ] {
+            let mut invalid: serde_json::Value = serde_json::from_str(&original).unwrap();
+            invalid[key] = value;
+            assert!(UnconstrainedMdBundle::from_json(&invalid.to_string()).is_err());
+        }
+        let mut invalid: serde_json::Value = serde_json::from_str(&original).unwrap();
+        invalid["csvr_random_state"]["state"]["x"] = serde_json::json!(0);
+        invalid["csvr_random_state"]["state"]["y"] = serde_json::json!(0);
+        invalid["csvr_random_state"]["state"]["z"] = serde_json::json!(0);
+        invalid["csvr_random_state"]["state"]["w"] = serde_json::json!(0);
+        assert!(UnconstrainedMdBundle::from_json(&invalid.to_string()).is_err());
+        let constrained =
+            VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+        assert!(UnconstrainedMdBundle::capture(
+            &system,
+            &constrained,
+            &thermostat,
+            INPUT_HASH,
+            BUNDLE_HASH
+        )
+        .is_err());
+        assert!(UnconstrainedMdBundle::capture(
+            &system,
+            &integrator,
+            &thermostat,
+            INPUT_HASH,
+            "bad"
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn diagnostic_bundle_check_does_not_verify_force_field_parameters() {
+        let (system, integrator, thermostat, bundle) = diagnostic_bundle();
+        let mut changed = system.clone();
+        changed.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    epsilon: 2.0,
+                    sigma: 3.0,
+                }),
+                10.0,
+            ),
+        );
+        // This success documents a known gap, not restart equivalence.
+        assert!(bundle
+            .verify_component_compatibility(
+                &changed,
+                &integrator,
+                &thermostat,
+                INPUT_HASH,
+                BUNDLE_HASH
+            )
+            .is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn diagnostic_bundle_file_checks_envelope_and_preserves_old_data_on_invalid_save() {
+        let (system, integrator, thermostat, bundle) = diagnostic_bundle();
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bundle.json");
+        bundle.write_file_atomic(&path).unwrap();
+        let original = fs::read(&path).unwrap();
+        let read = UnconstrainedMdBundle::read_file(&path).unwrap();
+        read.verify_component_compatibility(
+            &system,
+            &integrator,
+            &thermostat,
+            INPUT_HASH,
+            BUNDLE_HASH,
+        )
+        .unwrap();
+        assert!(FixedCellPhaseSpace::read_file(&path).is_err());
+        let mut invalid = bundle.clone();
+        invalid.input_bundle_sha256 = "invalid".into();
+        assert!(invalid.write_file_atomic(&path).is_err());
+        assert_eq!(fs::read(&path).unwrap(), original);
+        let mut envelope: serde_json::Value = serde_json::from_slice(&original).unwrap();
+        envelope["payload"] = serde_json::json!("corrupted");
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(UnconstrainedMdBundle::read_file(&path).is_err());
+        let mut envelope: serde_json::Value = serde_json::from_slice(&original).unwrap();
+        let mut payload: serde_json::Value =
+            serde_json::from_str(envelope["payload"].as_str().unwrap()).unwrap();
+        payload["csvr_random_state"] =
+            CSVRThermostat::with_seed(300.0, 100.0, 18).random_state().unwrap().to_json();
+        let payload = payload.to_string();
+        envelope["sha256"] = serde_json::json!(format!("{:x}", Sha256::digest(payload.as_bytes())));
+        envelope["payload"] = serde_json::json!(payload);
+        fs::write(&path, envelope.to_string()).unwrap();
+        assert!(UnconstrainedMdBundle::read_file(&path)
+            .err()
+            .unwrap()
+            .contains("binding mismatch"));
+        fs::write(&path, &original[..original.len() / 2]).unwrap();
+        assert!(UnconstrainedMdBundle::read_file(&path).is_err());
+    }
+
+    #[test]
+    fn structural_fingerprint_covers_grouping_labels_and_particle_parameters() {
+        use gumol_core::AtomLabel;
+        let base = system();
+        let original = structural_fingerprint(&base).unwrap();
+        let mut moved = base.clone();
+        moved.particles_mut().position[0][0] += 1.0;
+        moved.particles_mut().velocity[0][1] += 1.0;
+        assert_eq!(structural_fingerprint(&moved).unwrap(), original);
+        moved.particles_mut().kind[0].0 += 1;
+        assert_ne!(structural_fingerprint(&moved).unwrap(), original);
+        moved.particles_mut().kind[0].0 -= 1;
+        moved.particles_mut().charge[0] = 0.5;
+        assert_ne!(structural_fingerprint(&moved).unwrap(), original);
+        moved.particles_mut().charge[0] = f64::NAN;
+        assert!(structural_fingerprint(&moved).is_err());
+        moved.particles_mut().charge[0] = 0.0;
+        moved.particles_mut().mass[0] = -1.0;
+        assert!(structural_fingerprint(&moved).is_err());
+
+        let mut labeled = base.clone();
+        let mut labels = vec![AtomLabel::unknown(); base.size()];
+        labels[0].residue = "ARG".into();
+        labeled.set_atom_labels(labels);
+        assert_ne!(structural_fingerprint(&labeled).unwrap(), original);
+
+        // Force-field parameters need separate identity checks.
+        let mut changed_potential = base.clone();
+        changed_potential.set_pair_potential(
+            ("Ar", "Ar"),
+            PairInteraction::new(
+                Box::new(LennardJones {
+                    epsilon: 2.0,
+                    sigma: 3.0,
+                }),
+                10.0,
+            ),
+        );
+        assert_eq!(structural_fingerprint(&changed_potential).unwrap(), original);
+
+        let mut combined = System::with_cell(UnitCell::cubic(30.0));
+        let mut molecule = Molecule::new(Particle::new("Ar"));
+        molecule.push_unbonded(Particle::new("Ar"));
+        combined.add_molecule(molecule);
+        assert_ne!(structural_fingerprint(&combined).unwrap(), original);
     }
 
     #[test]

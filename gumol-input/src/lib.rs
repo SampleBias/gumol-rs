@@ -60,14 +60,20 @@ mod interactions;
 mod metal;
 mod simulations;
 mod study;
+mod verified_amber;
 
 pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
+pub use self::analysis::parse_analysis_strict;
 
 pub use self::error::Error;
 pub use self::interactions::InteractionsInput;
 pub use self::simulations::{setup_agent_logger, setup_default_logger};
 pub use self::simulations::{Config, Input};
 pub use self::study::{read_study, ConditionKind, ConstructRole, Study, StudyCell, StudyRole};
+pub use self::verified_amber::{
+    AmberDiagnosticCapture, AmberDiagnosticSession, AmberSystemRecipe, DiagnosticMdSettings,
+    VerifiedAmberSystem, AMBER_DIAGNOSTIC_MAX_ATOMS, AMBER_DIAGNOSTIC_MAX_STEPS,
+};
 
 /// Convert a TOML table to a Rust type.
 pub trait FromToml: Sized {

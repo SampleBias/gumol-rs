@@ -626,6 +626,7 @@ version = "0.1.0"
 dependencies = [
  "approx",
  "backtrace",
+ "chemfiles",
  "chrono",
  "clap",
  "criterion",
@@ -685,6 +686,9 @@ dependencies = [
  "gumol-sim",
  "log",
  "log4rs",
+ "serde",
+ "serde_json",
+ "sha2",
  "tempfile",
  "toml",
  "walkdir",

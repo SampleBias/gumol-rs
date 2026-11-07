@@ -50,6 +50,8 @@ class RunSummaryTest(unittest.TestCase):
         self.assertEqual(result["metrics"]["distance"]["mean"], 4.0)
         self.assertEqual(result["run_provenance"]["record_sha256"], hashlib.sha256(self.record_path.read_bytes()).hexdigest())
         self.assertEqual(result["source_sha256"], self.record["outputs"][0]["sha256"])
+        self.assertIsNone(result["run_provenance"]["input_verification"])
+        self.assertIsNone(result["run_provenance"]["input_bundle"])
         cli = subprocess.run([sys.executable, str(Path(__file__).with_name("summarize_record.py")),
                               str(self.record_path), "analysis.txt", "--start-ps", "0",
                               "--terminal-start-ps", "2", "--end-ps", "3"],
@@ -76,6 +78,51 @@ class RunSummaryTest(unittest.TestCase):
         self.record["outputs"][0]["type"] = "Trajectory"
         self.save()
         with self.assertRaises(ValueError):
+            self.summarize()
+
+    def test_requires_all_recorded_verification_phases_when_present(self):
+        phases = ("before_validation", "after_validation", "before_execution", "after_execution", "before_completion")
+        self.record["input_verification"] = {phase: "verified" for phase in phases}
+        self.save()
+        result = self.summarize()
+        self.assertEqual(result["samples"], 4)
+        self.assertEqual(result["run_provenance"]["input_verification"], self.record["input_verification"])
+        for phase in phases:
+            self.record["input_verification"][phase] = None
+            self.save()
+            with self.assertRaisesRegex(ValueError, "input verification"):
+                self.summarize()
+            self.record["input_verification"][phase] = "verified"
+
+    def test_checks_canonical_input_bundle_and_its_metadata(self):
+        executable = self.attempt / "gumol"
+        executable.write_bytes(b"exe")
+        self.record["executable"] = descriptor(executable)
+        components = [
+            {"role": "executable", "size": 3, "sha256": hashlib.sha256(b"exe").hexdigest()},
+            {"role": "inputs/original.toml", "size": 5, "sha256": hashlib.sha256(b"input").hexdigest()},
+            {"role": "inputs/simulation.toml", "size": 9, "sha256": hashlib.sha256(b"generated").hexdigest()},
+        ]
+        self.record["input_bundle"] = {
+            "version": 1, "algorithm": "sha256",
+            "sha256": "834c5a6996b74055ca56f6fb72d1732647e0b2d397fccef4a06cc11e6a89f098",
+            "components": components,
+        }
+        self.save()
+        self.assertEqual(self.summarize()["run_provenance"]["input_bundle"], self.record["input_bundle"])
+        self.record["executable"]["sha256"] = "0" * 64
+        self.save()
+        with self.assertRaisesRegex(ValueError, "input bundle"):
+            self.summarize()
+        self.record["executable"] = descriptor(executable)
+        self.record["input_bundle"]["version"] = 2
+        self.save()
+        with self.assertRaisesRegex(ValueError, "input bundle"):
+            self.summarize()
+        self.record["input_bundle"]["version"] = 1
+        self.record["inputs"].append(dict(self.record["inputs"][0]))
+        self.save()
+        with self.assertRaisesRegex(ValueError, "duplicate input bundle"):
             self.summarize()
 
     def test_refuses_ambiguous_or_outside_outputs_and_duplicate_keys(self):
