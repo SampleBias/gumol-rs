@@ -1,0 +1,1274 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "persistent and compound filesystem errors and fresh retries of wrapped offline analysis",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/COMPOUND_IO_FAILURE_PROTOCOL.md": "83ac7ee3bbdb044572ae36873019b4538578149b6fbb0ae37b5cb9870cfd69ec",
+    "research-results/20261030-sod3-cxcr4/offline_compound_io_probe.c": "c142e120fef6eefbcb7d02929667b11869cec6ddd1cfccd448e1d2571a661d8b",
+    "research-results/20261030-sod3-cxcr4/validate_wrapped_compound_io_failures.py": "612c53a920c74c76e976f3de0fed5f4405233948aec9c7f5df82879954208fbe",
+    "research-results/20261030-sod3-cxcr4/validate_interrupted_wrapped_analysis.py": "0ee82f4d29872d5eba1355bf830d741e1e5ae674e24c4df6fa608f8648980f0d",
+    "research-results/20261030-sod3-cxcr4/validate_simultaneous_components.py": "c2ffbaa2d2385b07cae1699a9181cc4dc0dedf0296bbcf7696af673a4ecd5137",
+    "research-results/20261030-sod3-cxcr4/fixtures/simultaneous_component_probe.json": "de6a5d75b565f1092df88e1bc54f1d785b078f8a68a569ae4034f3793c6ad7f5",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/SIMULTANEOUS_COMPONENT_PROTOCOL.md": "49f59ce985de864d3d2e31aa113f27febd1d26f20abed1f4e43f5def797add28",
+    "research-results/20261030-sod3-cxcr4/validate_multiaxis_wrapped_jumps.py": "0782efd90ec5a8551e5e0daec529b1de1e38b9a71a2b909953b20cda0578ff42",
+    "research-results/20261030-sod3-cxcr4/validate_multiselection_offline_trr.py": "7d9c455f29bd808300d12f622c838bb61ae24a48d7e91e7017609868119ac5c1",
+    "research-results/20261030-sod3-cxcr4/diagnose_gromacs_rmsf_precision.py": "a661197e4a9c4a5435863c3bdde4d2ea3ee5ddeeed308168df7ed7b3d82b5b3f",
+    "research-results/20261030-sod3-cxcr4/reproduce_gromacs_rmsf_moments.py": "046c4f1097878e4de491bce27ed8179c403d457f729066b85920384118cafdbc",
+    "research-results/20261030-sod3-cxcr4/validate_offline_assembly_trr.py": "c74560381fa325df88177f9c27824ade429a956e0a7db25dda8a9958aff73ecc",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "src/run_record.rs": "9436d46e543320b3a8c9b388b0ae5494bb6c67b7d339a73e221cb9be07490add",
+    "src/run_record/diagnostic.rs": "58d06a1770228dc3bd755001a3e4e4f0d9ee54aae395fe727c39cc21a1d2faca",
+    "src/run_record/diagnostic/offline.rs": "5c8fbac8fa9d7783644464db6867e3f81bbe724387036c1dedc5c8d7cf982d26",
+    "src/run_record/diagnostic/offline_assembly.rs": "3597f0cfa233f8602fdcc4f46786f8671ca56394be60a15f071e65bd6798cfe3",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d"
+  },
+  "gumol_executable_sha256": "7b813b1577e1b9667505619a0f1a3ebe79cd643ba07a39a6e3eb435d2f8404ef",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "source_revision": "d2a8562d0640521fe9f9eec6086438ecf241e82e",
+  "source_working_tree_dirty": true,
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "execution_environment": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": null,
+  "allow_missing_primary": false,
+  "result": {
+    "positive_control_status": "passed",
+    "positive_control_json_sha256": "204f1e6ad32892b4c57f6eb296de265f461397ece72d3796615395e41cc076eb",
+    "positive_component_crossings": {
+      "status": "passed",
+      "components": [
+        {
+          "component": 0,
+          "representative": 0,
+          "axis": 0,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 0,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 0,
+                  "axis": 0,
+                  "wrapped_before_angstrom": -14.99989748,
+                  "wrapped_after_angstrom": 14.999923710000001,
+                  "jump_angstrom": 29.99982119,
+                  "unwrapped_displacement_angstrom": -0.00017880999999952962
+                }
+              ]
+            },
+            {
+              "atom": 1,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 1,
+                  "axis": 0,
+                  "wrapped_before_angstrom": 14.99989867,
+                  "wrapped_after_angstrom": -14.9999094,
+                  "jump_angstrom": -29.99980807,
+                  "unwrapped_displacement_angstrom": 0.00019192999999972926
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 14.999992754615388,
+          "center_after_angstrom": 15.000013573846154,
+          "center_boundary_margin_angstrom": 7.2453846122755294e-06,
+          "center_crossed": true
+        },
+        {
+          "component": 1,
+          "representative": 2,
+          "axis": 1,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 2,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 2,
+                  "axis": 1,
+                  "wrapped_before_angstrom": -14.99991179,
+                  "wrapped_after_angstrom": 14.99991536,
+                  "jump_angstrom": 29.99982715,
+                  "unwrapped_displacement_angstrom": -0.0001728500000002242
+                }
+              ]
+            },
+            {
+              "atom": 3,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 3,
+                  "axis": 1,
+                  "wrapped_before_angstrom": -14.99995232,
+                  "wrapped_after_angstrom": 14.9999547,
+                  "jump_angstrom": 29.999907020000002,
+                  "unwrapped_displacement_angstrom": -9.297999999979822e-05
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 15.000072621538463,
+          "center_after_angstrom": 14.99993049076923,
+          "center_boundary_margin_angstrom": 6.950923076942672e-05,
+          "center_crossed": true
+        },
+        {
+          "component": 2,
+          "representative": 4,
+          "axis": 2,
+          "status": "passed",
+          "atoms": [
+            {
+              "atom": 4,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 4,
+                  "axis": 2,
+                  "wrapped_before_angstrom": -14.999755619999998,
+                  "wrapped_after_angstrom": 14.99984145,
+                  "jump_angstrom": 29.99959707,
+                  "unwrapped_displacement_angstrom": -0.0004029300000016889
+                }
+              ]
+            },
+            {
+              "atom": 5,
+              "status": "passed",
+              "events": [
+                {
+                  "before_step": 10,
+                  "after_step": 11,
+                  "atom": 5,
+                  "axis": 2,
+                  "wrapped_before_angstrom": 14.99937177,
+                  "wrapped_after_angstrom": -14.999500509999999,
+                  "jump_angstrom": -29.99887228,
+                  "unwrapped_displacement_angstrom": 0.0011277200000012755
+                }
+              ]
+            }
+          ],
+          "center_before_angstrom": 14.999875198846155,
+          "center_after_angstrom": 15.000119851538463,
+          "center_boundary_margin_angstrom": 0.00011985153846261198,
+          "center_crossed": true
+        }
+      ],
+      "detected_image_jumps": [
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 0,
+          "axis": 0,
+          "wrapped_before_angstrom": -14.99989748,
+          "wrapped_after_angstrom": 14.999923710000001,
+          "jump_angstrom": 29.99982119,
+          "unwrapped_displacement_angstrom": -0.00017880999999952962
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 1,
+          "axis": 0,
+          "wrapped_before_angstrom": 14.99989867,
+          "wrapped_after_angstrom": -14.9999094,
+          "jump_angstrom": -29.99980807,
+          "unwrapped_displacement_angstrom": 0.00019192999999972926
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 2,
+          "axis": 1,
+          "wrapped_before_angstrom": -14.99991179,
+          "wrapped_after_angstrom": 14.99991536,
+          "jump_angstrom": 29.99982715,
+          "unwrapped_displacement_angstrom": -0.0001728500000002242
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 3,
+          "axis": 1,
+          "wrapped_before_angstrom": -14.99995232,
+          "wrapped_after_angstrom": 14.9999547,
+          "jump_angstrom": 29.999907020000002,
+          "unwrapped_displacement_angstrom": -9.297999999979822e-05
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 4,
+          "axis": 2,
+          "wrapped_before_angstrom": -14.999755619999998,
+          "wrapped_after_angstrom": 14.99984145,
+          "jump_angstrom": 29.99959707,
+          "unwrapped_displacement_angstrom": -0.0004029300000016889
+        },
+        {
+          "before_step": 10,
+          "after_step": 11,
+          "atom": 5,
+          "axis": 2,
+          "wrapped_before_angstrom": 14.99937177,
+          "wrapped_after_angstrom": -14.999500509999999,
+          "jump_angstrom": -29.99887228,
+          "unwrapped_displacement_angstrom": 0.0011277200000012755
+        }
+      ],
+      "maximum_wrapped_coordinate_error_angstrom": 3.552713678800501e-15,
+      "maximum_reconstructed_root_relative_error_angstrom": 3.552713678800501e-15
+    },
+    "source_artifact_sha256": {
+      "positive/validation/wrapped/record.json": "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+      "positive/validation/wrapped/capture.json": "2ac5a14770b6598d84428140fe98189c1b1675fa1427ae99b6542f4b00118612",
+      "positive/validation/wrapped/outputs/segment.trr": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4",
+      "positive/validation/selections.toml": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+      "positive/validation/policy.json": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+    },
+    "baseline_record_sha256": "ff5ec71e5800f88b8062c7acfc07f3dfa7b5499d9d2c543a99bb9301eb92a9c3",
+    "baseline_report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+    "baseline_report_size": 3290,
+    "interposer_sha256": "3abbc06f6ee0d96aaf67e5ff25fe1a1b254b6b301d2f5506c3c44643f6cd2eee",
+    "interposer_compile_command": [
+      "gcc",
+      "-shared",
+      "-fPIC",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/offline_compound_io_probe.c",
+      "-o",
+      "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/io-failure-probe.so",
+      "-ldl"
+    ],
+    "gcc_version": "gcc (GCC) 16.2.1 20260810",
+    "stages": [
+      {
+        "stage": "link-failed-write",
+        "primary_errno": "EACCES",
+        "secondary_errno": "ENOSPC",
+        "markers": "PQ",
+        "primary_injections": 1,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "Permission denied (os error 13); failed to persist analysis record: No space left on device (os error 28); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-write/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": true,
+        "temporary_report_size": 3290,
+        "temporary_report_has_finalization_marker": true,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "81ec08548210599d6d8a6f0810bbb3392e5bcec5ec349b20a00f7f59950fc9fc",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4078,
+            "sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "link-failed-sync",
+        "primary_errno": "EACCES",
+        "secondary_errno": "EIO",
+        "markers": "PQ",
+        "primary_injections": 1,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "Permission denied (os error 13); failed to persist analysis record: Input/output error (os error 5); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-sync/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": true,
+        "temporary_report_size": 3290,
+        "temporary_report_has_finalization_marker": true,
+        "temporary_record_state": "failed",
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "b2e28bb59cbb5d4f69e059532689e97b5cade8c9bceba7101a4ce184c3517b8a",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4078,
+            "sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 4770,
+            "sha256": "4e9e69b39d888e1868db35b40cc39db392e057b43a1cb8557928f76b3b750e64"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "link-failed-rename",
+        "primary_errno": "EACCES",
+        "secondary_errno": "EIO",
+        "markers": "PQ",
+        "primary_injections": 1,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "Permission denied (os error 13); failed to persist analysis record: Input/output error (os error 5); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-rename/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": true,
+        "temporary_report_size": 3290,
+        "temporary_report_has_finalization_marker": true,
+        "temporary_record_state": "failed",
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "999fda3be835dc9fbda274bd7c1814b4df08d2af825cd549a8dad75511adbb11",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4078,
+            "sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 4776,
+            "sha256": "0a3461457673b1afc5d6cdebcceacdf0909528b995ddbe357768e1d5eef8c54e"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "link-failed-dir-sync",
+        "primary_errno": "EACCES",
+        "secondary_errno": "EIO",
+        "markers": "PQ",
+        "primary_injections": 1,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "Permission denied (os error 13); failed to persist analysis record: Input/output error (os error 5); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-dir-sync/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "",
+        "authoritative_record_state": "failed",
+        "record_sha256": "793f3fcabbc378a1371e4f721368cd788c4a4628d395e1005c598da410c01b34",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": false,
+        "temporary_report_size": 3290,
+        "temporary_report_has_finalization_marker": true,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "ef11a9b1cfde940515fcc53a9b01e94c82a3cb4e0f9d000aaa3bf8da444bed8d",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 3290,
+            "sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4782,
+            "sha256": "793f3fcabbc378a1371e4f721368cd788c4a4628d395e1005c598da410c01b34"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "persistent-report-failed-write",
+        "primary_errno": "ENOSPC",
+        "secondary_errno": "EIO",
+        "markers": "PPQ",
+        "primary_injections": 2,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "analysis report finalization failed: could not flush file '/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write/analysis.txt.tmp': No space left on device (os error 28); failed to persist analysis record: Input/output error (os error 5); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "c1a95808a7b90897c90bd89b6414c59b7369076474d7529d4c69da7d475d149d",
+        "stderr": "\nthread 'main' (77) panicked at gumol-sim/src/output/analysis.rs:322:9:\ncould not flush file '/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write/analysis.txt.tmp': No space left on device (os error 28)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": true,
+        "temporary_report_size": 0,
+        "temporary_report_has_finalization_marker": false,
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "3064a756bad4e6023b8d668f99e4f7ae7d23607ca646a1b050bc350b8515173b",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4078,
+            "sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      },
+      {
+        "stage": "persistent-report-failed-sync",
+        "primary_errno": "ENOSPC",
+        "secondary_errno": "EIO",
+        "markers": "PPQ",
+        "primary_injections": 2,
+        "exit_code": 3,
+        "response": {
+          "exit_code": 3,
+          "message": "analysis report finalization failed: could not flush file '/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync/analysis.txt.tmp': No space left on device (os error 28); failed to persist analysis record: Input/output error (os error 5); analysis record: /tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync/record.json",
+          "operation": "offline-analysis",
+          "schema_version": 1,
+          "status": "error"
+        },
+        "primary_visible_in_json": true,
+        "secondary_visible_in_json": true,
+        "stderr_sha256": "4c33ea1a5e738b711b94a41281a9f4ceadad77e2d5837f7cbf1952af1dd647db",
+        "stderr": "\nthread 'main' (82) panicked at gumol-sim/src/output/analysis.rs:322:9:\ncould not flush file '/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync/analysis.txt.tmp': No space left on device (os error 28)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "authoritative_record_state": "prepared",
+        "record_sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604",
+        "report_exists": false,
+        "temporary_report_exists": true,
+        "temporary_record_exists": true,
+        "temporary_report_size": 0,
+        "temporary_report_has_finalization_marker": false,
+        "temporary_record_state": "failed",
+        "verification": "rejected",
+        "verification_exit_code": 3,
+        "verification_message": "expected a completed supported offline analysis record",
+        "same_directory_retry": {
+          "rejected": true,
+          "exit_code": 3,
+          "message": "File exists (os error 17)"
+        },
+        "fresh_retry": {
+          "verification": "passed",
+          "record_sha256": "7e62b9c312f7d79f6851f1505a9e7ccecc375c08cdaabf6f7170050b5d0f3c12",
+          "report_sha256": "8d77029fd241cb2e59c5d2f3ae2ce5860c5de6f18fd419b577fe3947605c8b6c",
+          "matches_baseline": true
+        },
+        "faulted_files": {
+          "analysis.txt.tmp": {
+            "kind": "file",
+            "size": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "assembly-policy.json": {
+            "kind": "file",
+            "size": 318,
+            "sha256": "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+          },
+          "record.json": {
+            "kind": "file",
+            "size": 4078,
+            "sha256": "37e1d5a1598030faeaf2b4a035ad30df0de4b5a156b0e718646f4547fdc1b604"
+          },
+          "record.json.tmp": {
+            "kind": "file",
+            "size": 4976,
+            "sha256": "3a84ccd260990de9d6af1967b1afbc54cfaffb8faf80bc5e31321c8ba1fb9e26"
+          },
+          "selections.toml": {
+            "kind": "file",
+            "size": 793,
+            "sha256": "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3"
+          },
+          "trajectory.trr": {
+            "kind": "file",
+            "size": 5280,
+            "sha256": "ee6a196b3dadd38e99ae155c24d036cb30bf8309d73bde82b6bb8922cf039bc4"
+          }
+        }
+      }
+    ],
+    "commands": [
+      [
+        "/usr/bin/python3",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_simultaneous_components.py",
+        "--gumol",
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "--gmx",
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "--work-dir",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/baseline",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/baseline",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "ff5ec71e5800f88b8062c7acfc07f3dfa7b5499d9d2c543a99bb9301eb92a9c3"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "81ec08548210599d6d8a6f0810bbb3392e5bcec5ec349b20a00f7f59950fc9fc"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "b2e28bb59cbb5d4f69e059532689e97b5cade8c9bceba7101a4ce184c3517b8a"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-rename",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-rename",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-rename",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-rename",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-rename",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "999fda3be835dc9fbda274bd7c1814b4df08d2af825cd549a8dad75511adbb11"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-dir-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-dir-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-link-failed-dir-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-dir-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-link-failed-dir-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "ef11a9b1cfde940515fcc53a9b01e94c82a3cb4e0f9d000aaa3bf8da444bed8d"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-persistent-report-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-persistent-report-failed-write",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "3064a756bad4e6023b8d668f99e4f7ae7d23607ca646a1b050bc350b8515173b"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/fault-persistent-report-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "offline-analysis",
+        "--attempt",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/wrapped",
+        "--selections",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/selections.toml",
+        "--assembly-policy",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/positive/validation/policy.json",
+        "--output",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-persistent-report-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/gumol",
+        "verify-offline-analysis",
+        "--analysis",
+        "/tmp/gumol-wrapped-io-failure-erpij0xt/fixture/retry-persistent-report-failed-sync",
+        "--record-sha256",
+        "d94827f7876941c167d7930153bcb88c9cafa580038387f56368eac4b7904782",
+        "--selections-sha256",
+        "97429dbea975d6fbd8d346f1fe95a00b55f8cb0531d7c5dbd876d4b05ac4e5d3",
+        "--assembly-policy-sha256",
+        "0f3efde83f254641bbfbf38fb824bf362c3fc3f71d856fdc323aff102bb0e91c",
+        "--analysis-record-sha256",
+        "7e62b9c312f7d79f6851f1505a9e7ccecc375c08cdaabf6f7170050b5d0f3c12"
+      ]
+    ],
+    "command_log_sha256": {
+      "command-01.log": "6e25358896fb6a08e10833d0be9d1a516c008196ead98ceba047886f2567fbfd",
+      "command-02.log": "c151510a90b78200aa433441bec1ad35303d739901eff065ddb64367e822f164",
+      "command-03.log": "0cb3d0c0769503bfe1ad6ec3309333d932fd5246c4206b65253ff56d8ccd48ba",
+      "command-05.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-06.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-07.log": "911eac87223867ebc12da75b073caedb81e03392e3a57fc48479db8fb0ec7829",
+      "command-08.log": "d2a27b8c30da429570c7115877ac4089b7f089f4dfa188c3cc9413a67b6e0618",
+      "command-10.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-11.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-12.log": "f2db86e0ca352effc53450d8ff15a75eb9bbf652e4caf70cbf5dfba4acf85932",
+      "command-13.log": "d8a0a1a395c7629a551d73cee91efa446530617c6f3146aa9174147b660ace60",
+      "command-15.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-16.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-17.log": "e298bfbc492f2e90bb0c508c936ea5f35bedbf3b1705855f90ecf8aa2cec7dfc",
+      "command-18.log": "7a0a5bb3ec56a21aa02508270f6c959f8a116b6d77fa6dffef205576510f5d1f",
+      "command-20.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-21.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-22.log": "c354a8b4654421a6c7671a2aaddd62b83d8a672c598d9ff6023dd036ca4cbb67",
+      "command-23.log": "fa45141d197abf01a5dfd7162373321e0ea426981e5d71145c4a24bcb19b7fa6",
+      "command-25.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-26.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-27.log": "9064f6d5fa9dd472df7160e77d0089319b2b90c912b97a07ada914892183cc49",
+      "command-28.log": "a6242f1b2ded47c9e1b4d65360944b3fd8a249861f80b31bb47ed7e98bf1684e",
+      "command-30.log": "bfea197c4959134245ff746a767a4c3c62e105a78a6489cfe89f0b7c05d42391",
+      "command-31.log": "28f7d519370e6b8ea2ae8daab9a618ac74e94d9032f6f76df75574fd366caf86",
+      "command-32.log": "a8592a45f841f1821f06ce33a5fefc3aa8aeaa17b6b763b94e58bdb108096cb3",
+      "command-33.log": "3eb40d220a20fb2d299d93fce3daec34aa07fb0311b343b7876db09ec59a5e45"
+    },
+    "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /tmp/gumol-wrapped-io-failure-erpij0xt/fixture\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n"
+  },
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/validate_wrapped_compound_io_failures.py",
+    "--gumol",
+    "target/release/gumol",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D"
+  ],
+  "limitations": "Ordered Linux syscall failures on one filesystem; not a real full disk, power loss, concurrent-writer test, authenticated provenance or study validation."
+}

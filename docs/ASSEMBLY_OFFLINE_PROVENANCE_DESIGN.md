@@ -342,3 +342,76 @@ visible in JSON. The archived initial record refers to the pre-correction
 source hashes; it is historical evidence, not a current-tree reproduction.
 These tests do not simulate an actual full disk, power loss, concurrency, or
 other filesystems.
+
+## Persistent and compound I/O failures
+
+The [compound-error evidence](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/compound-io-failure-reference.json)
+covers four failures while publishing a failed record after report linking
+fails, plus two failures while recording a persistently failing report write.
+Injected call markers establish the order and repeated report failures. All
+six JSON errors include both operating-system errors. Five cases left a
+`prepared` authoritative record; the failed-record directory-sync case left a
+visible `failed` record. All six failed verification. Same-directory retries
+left the files unchanged, and fresh-directory retries verified and matched the
+baseline. A fully written temporary failed record did not replace the prepared
+record when its own sync or rename failed.
+
+The [initial observation](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/compound-io-failure-initial.json)
+found that the second error hid the first in all six responses. Offline
+analysis now reports both. The initial record is historical evidence with
+pre-correction source hashes. The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/COMPOUND_IO_FAILURE_PROTOCOL.md)
+describes the injected faults and limits; these tests do not prove real
+full-disk, power-loss, concurrent-writer or other-filesystem behavior.
+
+## Original concurrent modification boundaries
+
+The historical [controlled mutation results](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/concurrent-modification-reference.json)
+describe the implementation before the additional checks below. They change
+one file in place at each of three paused CLI boundaries. During report
+writing, changes to the source record, capture, source trajectory or any of
+the three local snapshots were detected by analysis. At the later boundary
+immediately before report publication, changes to the source record, capture
+or local snapshots escaped analysis's preceding checks: the command returned
+success, but an independent verification while the mutation remained rejected
+the output. A changed temporary report was detected by the published-report
+identity check.
+
+During verification, a change made just before opening the report was detected
+for the selection, policy, trajectory or report snapshot, and for the analysis
+record. Changes to the source record, capture or source trajectory at the same
+boundary escaped that invocation because its source check had already run. A
+second verification while the changes remained rejected all three. Shared
+source bytes were restored, and the baseline and verification-phase outputs
+verified again.
+
+These observations are scoped to the tested points and in-place changes.
+They do not cover atomic replacement, symlinks, transient changes restored
+between checks, other schedules or filesystems. The workflow has no concurrent
+writer isolation; successful verification describes checks performed during
+the invocation, not an atomic snapshot or protection after it returns. The
+[protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/CONCURRENT_MODIFICATION_PROTOCOL.md)
+records the boundaries and limits.
+
+## Narrowed windows and remaining races
+
+Analysis now repeats source validation and local snapshot checks after the
+report is published and before writing the completed record. Verification
+repeats source validation near the end, followed by its existing local
+identity and analysis-record checks. This adds I/O and source trajectory
+validation; it does not lock any file or establish an atomic view.
+
+The [follow-up mutation results](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/recheck-isolation-reference.json)
+show that all 21 modifications at the original test boundaries, including an
+additional source-trajectory case, were rejected by the running command. The
+same experiment changed six source or local files just before the completed
+record rename and six just before verification wrote its response. Those 12
+commands returned success, while a separate verification rejected each
+persistent change. The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-offline-v3/RECHECK_ISOLATION_PROTOCOL.md)
+defines the tested boundaries and limitations.
+
+Preventing arbitrary writers from changing these files during and after the
+checks requires isolation enforced outside these sequential rechecks, such as
+access control and a trusted snapshot or storage mechanism. Cooperative locks
+help only when all writers honor them. A second verification can detect a
+persistent change; it cannot prove that files did not change and revert
+between reads or remain unchanged after verification returns.

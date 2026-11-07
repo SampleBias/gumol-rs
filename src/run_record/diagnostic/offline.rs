@@ -41,6 +41,19 @@ fn analysis_panic(context: &str, payload: Box<dyn std::any::Any + Send>) -> Stri
     }
 }
 
+fn recheck_source(
+    attempt: &Path,
+    capture: &Path,
+    record_sha256: &str,
+    capture_sha256: &str,
+) -> Result<(), String> {
+    let rechecked = verify_data(attempt, capture, Some(record_sha256))?;
+    if rechecked.capture_sha256 != capture_sha256 {
+        return Err("source capture changed during offline analysis or verification".into());
+    }
+    Ok(())
+}
+
 pub fn analysis_command() -> clap::Command {
     clap::Command::new("offline-analysis")
         .about("Analyze a verified controlled Amber trajectory in a new directory")
@@ -531,10 +544,7 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
         if let Some(identity) = &policy_identity {
             identity.verify()?;
         }
-        let rechecked = verify_data(&attempt, &capture_path, Some(&source.record_sha256))?;
-        if rechecked.capture_sha256 != verified.capture_sha256 {
-            return Err("source capture changed during analysis".into());
-        }
+        recheck_source(&attempt, &capture_path, &source.record_sha256, &verified.capture_sha256)?;
         report_identity.verify()?;
         let final_report = destination.join("analysis.txt");
         fs::hard_link(&report_path, &final_report).map_err(err)?;
@@ -544,6 +554,15 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
         if published.size != report_identity.size || published.sha256 != report_identity.sha256 {
             return Err("published analysis report differs from finalized bytes".into());
         }
+        // Narrow the window between the pre-publication checks and the
+        // completed record. These checks are sequential, not a file lock.
+        recheck_source(&attempt, &capture_path, &source.record_sha256, &verified.capture_sha256)?;
+        trajectory_identity.verify()?;
+        selection_identity.verify()?;
+        if let Some(identity) = &policy_identity {
+            identity.verify()?;
+        }
+        published.verify()?;
         record["report"] = file_record(&published);
         record["frames_analyzed"] = json!(frames);
         record["state"] = json!("completed");
@@ -553,7 +572,15 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
         record["state"] = json!("failed");
         record["failure"] = json!(message);
     }
-    write_record(&destination, &record)?;
+    if let Err(record_error) = write_record(&destination, &record) {
+        return match &work {
+            Err(message) => Err(format!(
+                "{message}; failed to persist analysis record: {record_error}; analysis record: {}",
+                destination.join("record.json").display()
+            )),
+            Ok(()) => Err(record_error),
+        };
+    }
     work.map_err(|message| {
         format!("{message}; analysis record: {}", destination.join("record.json").display())
     })?;
@@ -787,6 +814,12 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
     if record["frames_analyzed"].as_u64() != Some(source.requested_steps / spec.frequency) {
         return Err("recorded analysis frame count differs from the segment".into());
     }
+    recheck_source(
+        &attempt,
+        &attempt.join("capture.json"),
+        source_record,
+        &verified.capture_sha256,
+    )?;
     selection_identity.verify()?;
     if let Some((identity, _)) = &policy_snapshot {
         identity.verify()?;

@@ -282,6 +282,10 @@ The command returns one JSON object; errors return exit 3.
 For a report operation that panics with a textual error, the JSON message
 includes the operation context and available panic detail; diagnostics may
 also appear on stderr. Non-text panic payloads retain the operation context.
+If the analysis fails and persisting its failed record also fails, the JSON
+message includes both errors. The record path in that message may be missing or
+may still contain a `prepared` record; a visible `failed` record after a sync
+error is not proof of durable publication.
 The source run record is not changed. The existing `summarize_record.py` expects
 an analysis output inside a run record and does not consume this separate
 offline record; `summarize_trajectory.py` can read the report directly, without
@@ -298,8 +302,18 @@ independently obtained digests. The response reports which digests matched.
 Verification checks file integrity and component consistency; it does not
 recompute the report or prove that its values were produced by the stated
 analysis. The stored paths must still resolve inside their original directories.
+Analysis rechecks its source and local snapshots after publishing the report;
+verification rechecks the source near the end and then rechecks the local
+files. This requires additional source verification and trajectory I/O.
+Neither command locks its source or output files. Changes after a file's last
+check can still escape the running command; controlled tests demonstrate this
+before completed-record publication and before verification returns. A later
+verification rejected those persistent changes. Keep the source and analysis
+files stable throughout execution and use, and verify again if they may have
+changed. Rechecking cannot eliminate concurrent modification or
+change-and-restore races, and does not produce an atomic snapshot.
 
-If offline analysis is interrupted before it returns a result, inspect the
+If offline analysis fails or is interrupted before it returns a result, inspect the
 authoritative `record.json` and run `verify-offline-analysis` with any
 independently obtained pins. A missing, `prepared` or `failed` record is not a
 completed analysis, even if `analysis.txt` or `record.json.tmp` exists. If the
