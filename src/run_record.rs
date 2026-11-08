@@ -18,8 +18,10 @@ use toml::{value::Table, Value};
 mod diagnostic;
 pub use self::diagnostic::{
     analysis_command, analysis_run, capture_command, capture_run, verified_cell_series_command,
-    verified_cell_series_run, verify_analysis_command, verify_analysis_run, verify_command,
-    verify_run,
+    verified_cell_series_run, verified_large_variable_cell_series_command,
+    verified_large_variable_cell_series_run, verified_variable_cell_series_command,
+    verified_variable_cell_series_run, verify_analysis_command, verify_analysis_run,
+    verify_command, verify_run,
 };
 
 pub fn command() -> clap::Command {
@@ -51,6 +53,15 @@ pub fn command() -> clap::Command {
                 .requires("capture-final")
                 .conflicts_with("wrap-trajectory")
                 .help("Use the bounded experimental constrained Amber pressure-coupling profile"),
+        )
+        .arg(
+            Arg::new("experimental-variable-cell-large-smoke")
+                .long("experimental-variable-cell-large-smoke")
+                .action(clap::ArgAction::SetTrue)
+                .requires("capture-final")
+                .conflicts_with("wrap-trajectory")
+                .conflicts_with("experimental-variable-cell")
+                .help("Use the separately bounded larger Amber variable-cell engineering smoke profile"),
         )
 }
 
@@ -251,7 +262,8 @@ fn require_analysis_finalized(path: &Path) -> Result<(), String> {
 fn execute(args: &ArgMatches) -> Result<Json, String> {
     let capture_final = args.get_flag("capture-final");
     let wrap_trajectory = args.get_flag("wrap-trajectory");
-    let variable_cell = args.get_flag("experimental-variable-cell");
+    let larger_smoke = args.get_flag("experimental-variable-cell-large-smoke");
+    let variable_cell = args.get_flag("experimental-variable-cell") || larger_smoke;
     let input = fs::canonicalize(args.get_one::<String>("input").unwrap()).map_err(err)?;
     let attempt = PathBuf::from(args.get_one::<String>("attempt").unwrap());
     let parent = attempt.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
@@ -355,7 +367,10 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
     if variable_cell && output_names.len() != 1 {
         return Err("experimental variable-cell capture requires one controlled TRR output".into());
     }
-    if capture_final && steps as u64 > gumol_input::AMBER_DIAGNOSTIC_MAX_STEPS {
+    if larger_smoke && steps as u64 > gumol_input::AMBER_VARIABLE_SMOKE_MAX_STEPS {
+        return Err("larger variable-cell smoke step limit exceeded".into());
+    }
+    if capture_final && !larger_smoke && steps as u64 > gumol_input::AMBER_DIAGNOSTIC_MAX_STEPS {
         return Err("controlled capture step limit exceeded".into());
     }
     let exe = std::env::current_exe().and_then(fs::canonicalize).map_err(err)?;
@@ -369,7 +384,10 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
         record["schema_version"] = json!(2);
         record["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
     }
-    if variable_cell {
+    if larger_smoke {
+        record["schema_version"] = json!(4);
+        record["experimental_variable_cell"] = diagnostic::larger_variable_smoke_profile();
+    } else if variable_cell {
         record["schema_version"] = json!(3);
         record["experimental_variable_cell"] = diagnostic::variable_profile();
     }
@@ -431,6 +449,21 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
         record["generated_input"] = json!({"path":generated,"size":generated_identity.size,"sha256":generated_identity.sha256});
         identities.push(generated_identity);
         record["input_bundle"] = input_bundle(&identities, &attempt.join("inputs"))?;
+        if larger_smoke {
+            let system = one_table(&mut root, "systems")?;
+            let name = system
+                .get("amber_inpcrd")
+                .and_then(Value::as_str)
+                .filter(|name| safe_filename(name) && name.starts_with("amber_inpcrd."))
+                .ok_or("larger variable-cell smoke requires an Amber coordinate snapshot")?;
+            let path = attempt.join("inputs").join(name);
+            if fs::metadata(&path).map_err(err)?.len() > 128 * 1024 * 1024 {
+                return Err("Amber coordinate snapshot exceeds the preflight size limit".into());
+            }
+            let coordinates = fs::read(path).map_err(err)?;
+            gumol_input::validate_amber_variable_smoke_budget(&coordinates, steps as u64)
+                .map_err(err)?;
+        }
         File::open(attempt.join("inputs")).and_then(|f| f.sync_all()).map_err(err)?;
         write_record(&attempt, &record)?;
         verify_stage(&identities, &mut record, "before_validation")?;
@@ -470,7 +503,7 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
             segment = captured_segment;
             verify_stage(&identities, &mut record, "after_execution")?;
             let identity = write_capture(&attempt, &capture)?;
-            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if variable_cell {5} else if wrap_trajectory {4} else if segment.is_some() {3} else {2}});
+            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if larger_smoke {6} else if variable_cell {5} else if wrap_trajectory {4} else if segment.is_some() {3} else {2}});
             capture_identity = Some(identity);
             serde_json::to_writer(&mut stdout, &report).map_err(err)?;
             stdout.write_all(b"\n").map_err(err)?;

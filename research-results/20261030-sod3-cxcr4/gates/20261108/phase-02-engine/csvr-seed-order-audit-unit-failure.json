@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "status": "incomplete",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/audit_phase02_csvr_seed_order.py": "a40c316ef6ef7261619ff9de7f1cc245c41bc6d70e4b2d7a7ac097484ac258d0",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_output_phase.py": "5cb58d6676ce202a112495e1471e8dc0ae820f781b28ba858cd0a88c94394db7",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_targeted.py": "37340d66dc5d7ba5573c2bc90a5abcd6a4af25ee8533f4608eacc6bbd6cad857",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_replication.py": "da8544d597fcca158f4f8989c7eb8e5a8263ec48482645661a9b7027eaa1a81d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/csvr-multiseed-targeted-reference.json": "3bd60f19f4e95a1143cd0115dd51137bc41e2adc4e03fd7f5b6683e6eb7e9b5f",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/csvr-multiseed-replication-reference.json": "bfa704569322975b8dd912986a6a10e62bd683faf28dcfd1c2361ffa7901d7b9"
+  },
+  "failure": {
+    "type": "ValueError",
+    "message": "sample velocity/kinetic energy mismatch",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_phase02_csvr_seed_order.py\", line 46, in main\n    if not np.isfinite(err) or err>1e-8:raise ValueError('sample velocity/kinetic energy mismatch')\n                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: sample velocity/kinetic energy mismatch\n"
+  },
+  "studies": {},
+  "limitations": "Post-hoc descriptive seed-order analysis; lag correlations do not prove independence or explain a discrepancy."
+}

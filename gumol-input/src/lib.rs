@@ -71,11 +71,12 @@ pub use self::simulations::{setup_agent_logger, setup_default_logger};
 pub use self::simulations::{Config, Input};
 pub use self::study::{read_study, ConditionKind, ConstructRole, Study, StudyCell, StudyRole};
 pub use self::verified_amber::{
-    AmberDiagnosticCapture, AmberDiagnosticSession, AmberSystemRecipe, DiagnosticMdSettings,
-    ExperimentalAmberVariableSession, VerifiedAmberSystem, AMBER_DIAGNOSTIC_MAX_ATOMS,
-    AMBER_DIAGNOSTIC_MAX_STEPS, EXPERIMENTAL_VARIABLE_COMPRESSIBILITY_PER_BAR,
-    EXPERIMENTAL_VARIABLE_LATERAL_BAR, EXPERIMENTAL_VARIABLE_NORMAL_BAR,
-    EXPERIMENTAL_VARIABLE_TAU_FS,
+    validate_amber_variable_smoke_budget, AmberDiagnosticCapture, AmberDiagnosticSession,
+    AmberSystemRecipe, DiagnosticMdSettings, ExperimentalAmberVariableSession, VerifiedAmberSystem,
+    AMBER_DIAGNOSTIC_MAX_ATOMS, AMBER_DIAGNOSTIC_MAX_STEPS, AMBER_VARIABLE_SMOKE_MAX_ATOMS,
+    AMBER_VARIABLE_SMOKE_MAX_PARTICLE_STEPS, AMBER_VARIABLE_SMOKE_MAX_STEPS,
+    EXPERIMENTAL_VARIABLE_COMPRESSIBILITY_PER_BAR, EXPERIMENTAL_VARIABLE_LATERAL_BAR,
+    EXPERIMENTAL_VARIABLE_NORMAL_BAR, EXPERIMENTAL_VARIABLE_TAU_FS,
 };
 
 /// Convert a TOML table to a Rust type.

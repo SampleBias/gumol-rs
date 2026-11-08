@@ -1,0 +1,13 @@
+--- a/gumol-sim/src/md/integrators.rs
++++ b/gumol-sim/src/md/integrators.rs
+@@ -1127,6 +1127,10 @@
+         let dt = self.timestep;
+         self.last_diagnostic = None;
+         let previous_cell = system.cell;
++        // Experimental timing candidate: evaluate the existing uncorrected
++        // stress at the saved state and apply its scale in this same step.
++        let factor = self.compressibility / (3.0 * self.tau);
++        self.eta = berendsen_scaling(self.stress, system.stress(), factor, self.coupling);
+         let applied_scale = self.eta;
+         self.constraints.save_positions(system);
+ 

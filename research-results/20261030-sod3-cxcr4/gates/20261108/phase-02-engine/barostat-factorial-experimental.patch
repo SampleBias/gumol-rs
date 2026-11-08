@@ -1,0 +1,116 @@
+--- a/gumol-sim/src/md/synchronized_experimental.rs
++++ b/gumol-sim/src/md/synchronized_experimental.rs
+@@ -20,6 +20,8 @@
+     pub pressure: Matrix3,
+     /// Position projection virial before applying the cell scale.
+     pub position_virial: Matrix3,
++    /// Position impulse for the actual drift (can differ from provisional).
++    pub actual_position_virial: Matrix3,
+     /// Diagonal cell and coordinate scale applied after position projection.
+     pub applied_scale: Matrix3,
+ }
+@@ -173,7 +175,17 @@
+     /// supplied to this call. Errors invalidate the prototype until setup and
+     /// can leave the system partially advanced; no rollback is performed.
+     pub fn step(&mut self, system: &mut System) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, None)
++        self.advance(system, None, true, false)
++    }
++
++    /// Isolated factorial diagnostic; never use this research variant in production.
++    pub fn step_factorial(
++        &mut self,
++        system: &mut System,
++        include_virial: bool,
++        early_scale: bool,
++    ) -> Result<ExperimentalSynchronizedStep, String> {
++        self.advance(system, None, include_virial, early_scale)
+     }
+ 
+     /// Advance with one experimental Berendsen thermostat application after
+@@ -185,7 +197,7 @@
+         system: &mut System,
+         thermostat: &mut BerendsenThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, false)))
++        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, false)), true, false)
+     }
+ 
+     /// Advance with the explicit reference-bounded Berendsen variant. Only
+@@ -195,7 +207,7 @@
+         system: &mut System,
+         thermostat: &mut BerendsenThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, true)))
++        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, true)), true, false)
+     }
+ 
+     /// Advance with experimental CSVR coupling. This order is not validated
+@@ -205,13 +217,15 @@
+         system: &mut System,
+         thermostat: &mut CSVRThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Csvr(thermostat)))
++        self.advance(system, Some(ExperimentalThermostat::Csvr(thermostat)), true, false)
+     }
+ 
+     fn advance(
+         &mut self,
+         system: &mut System,
+         thermostat: Option<ExperimentalThermostat<'_>>,
++        include_virial: bool,
++        early_scale: bool,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+         let expected = self.expected.take().ok_or("prototype is not set up or was invalidated")?;
+         if system.simulated_temperature_override().is_some() {
+@@ -220,6 +234,7 @@
+         if !expected.matches(system)? {
+             return Err("prototype state changed between steps".into());
+         }
++        let saved_for_early = early_scale.then(|| system.clone());
+         let volume = system.volume();
+         if !volume.is_finite() || volume <= 0.0 {
+             return Err("invalid experimental cell volume".into());
+@@ -253,7 +268,7 @@
+         self.constraints.constrain_positions(system);
+         self.constraints.correct_half_step_velocity(system, self.timestep);
+         let position_virial = self.constraints.position_impulse_virial(self.timestep)?;
+-        let pressure = (kinetic + physical_virial + 2.0 * position_virial) / volume;
++        let pressure = (kinetic + physical_virial + if include_virial { 2.0 * position_virial } else { Matrix3::zero() }) / volume;
+         if (0..3).any(|i| (0..3).any(|j| !pressure[i][j].is_finite())) {
+             return Err("non-finite experimental pressure".into());
+         }
+@@ -286,10 +301,25 @@
+                 return Err("experimental cell scale violates the force cutoff".into());
+             }
+         }
++        if let Some(saved) = saved_for_early {
++            *system = saved;
++            self.constraints.save_positions(system);
++        }
+         for position in system.particles_mut().position.iter_mut() {
+             *position = scale * (*position);
+         }
+         system.cell.scale_mut(scale);
++        let actual_position_virial = if early_scale {
++            self.half_kick(system)?;
++            for (position, velocity) in soa_zip!(system.particles_mut(), [mut position, velocity]) {
++                *position += self.timestep * (*velocity);
++            }
++            self.constraints.constrain_positions(system);
++            self.constraints.correct_half_step_velocity(system, self.timestep);
++            self.constraints.position_impulse_virial(self.timestep)?
++        } else {
++            position_virial
++        };
+         system.update_neighbor_list();
+         system.forces_into(&mut self.forces);
+         self.half_kick(system)?;
+@@ -298,6 +328,7 @@
+         Ok(ExperimentalSynchronizedStep {
+             pressure,
+             position_virial,
++            actual_position_virial,
+             applied_scale: scale,
+         })
+     }

@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "kind": "popc-patch-engineering-smoke-evidence",
+  "status": "capture_and_integrity_checks_completed_physical_issues_open",
+  "scientific_gate": "not evaluated",
+  "archive_path": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108",
+  "trust": "Self-derived local hashes are not independent authentication; retained data and same recorded executable are needed to reverify.",
+  "source_gromacs_sha256": {
+    "topology": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "coordinates": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702"
+  },
+  "fixture": {
+    "atoms": 8273,
+    "lipids": 34,
+    "waters": 1239,
+    "leaflet_counts_by_source_phosphorus_z_median": [
+      19,
+      15
+    ],
+    "cell_angstrom": [
+      31.018,
+      31.17145,
+      79.4475
+    ],
+    "initial_minimum_inter_molecular_heavy_atom_distance_angstrom": 0.32641078413557173,
+    "relaxed_minimum_inter_molecular_heavy_atom_distance_angstrom": 2.532350385623727,
+    "minimization": {
+      "engine": "OpenMM",
+      "version": "8.6.1.dev-b399af4",
+      "platform": "CPU",
+      "threads": 1,
+      "method": "PME fixed cell, hydrogen bond constraints and rigid water",
+      "cutoff_nm": 1.0,
+      "max_iterations": 1000,
+      "tolerance_kj_mol_nm": 10.0,
+      "duration_seconds": 124.9179481339961,
+      "initial_energy_kj_mol": 2.208145483878786e+17,
+      "final_energy_kj_mol": -99854.12468978614,
+      "maximum_force_kj_mol_nm": 1729.6796217983378
+    },
+    "retained_nonbonded_exceptions": 29047,
+    "exception_max_parameter_difference": 0.0,
+    "source_topology_sha256": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "source_coordinates_sha256": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3"
+  },
+  "fixture_manifest_sha256": "dce08d07384552e1071110f486082e71ceb99fca273cf483a110f49f67210f98",
+  "fixture_audit": {
+    "status": "passed",
+    "scope": "retained masses and harmonic bond, harmonic angle and periodic torsion parameters; covalent-distance sanity",
+    "source_topology_sha256": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "retained_valence_terms": 34113,
+    "max_absolute_parameter_difference_in_openmm_internal_units": 0.0,
+    "net_charge_e": 3.4723387758867075e-07,
+    "neutrality_abs_tolerance_e": 0.001,
+    "minimum_covalent_distance_angstrom": 0.9571999418911282,
+    "maximum_covalent_distance_angstrom": 1.6191838692961493,
+    "limitations": "Parameter and distance checks do not establish equilibrium, membrane correctness or independent application validation."
+  },
+  "preparation_resources": {
+    "wall_seconds": 132.88241499199648,
+    "max_child_rss_kib_linux": 512452
+  },
+  "capture_resources": {
+    "wall_seconds": 7.633088215996395,
+    "max_child_rss_kib_linux": 273488,
+    "rayon_threads": 4,
+    "scope": "maximum RSS of an individual waited-for child or descendant; not concurrent aggregate"
+  },
+  "identities": {
+    "executable_sha256": "66fae0e3e3acd5100b9b19546c1dfb92bdf9ba6b60ea4747ccb5b8f095f87bd6",
+    "record_sha256": "97278b7ff78b0018f8293671a3d0177831f407ad728a6ba2887838389fbc84f7",
+    "capture_sha256": "29ada5ffc244317dd705b91c4f7ad04a631a83d41aad3d2444a2941ecbfb5f33",
+    "trajectory_sha256": "af2d4991987a2ccb8d18672672f44752c2129d897c44defc89ac7238800de34a",
+    "analysis_record_sha256": "cb81b5a2df897cbe2b6988e73ed3c1d67683711c1f210a814736bc17e0bf7fd3",
+    "cell_export_sha256": "22023120cde55e6544be8a0124fb120cf6bcf8b0b31535094d4c28a7d118be2a"
+  },
+  "workspace_file_sha256_at_recording": {
+    "research-results/20261030-sod3-cxcr4/convert_popc_pairs.py": "035c3f96dc1900ef9915afb9590220438df982cbeebf4e300653e563aa92bd02",
+    "research-results/20261030-sod3-cxcr4/prepare_popc_smoke_patch.py": "5bbe5555bc2121c64e9afb5925e5fbb4a7e24131251676417c4ab41324f831e5",
+    "research-results/20261030-sod3-cxcr4/audit_popc_smoke_patch.py": "be72f398e2e0f4c594b59f52af404b2c0612806de1d09eb602e0c01a4ac0b73d",
+    "research-results/20261030-sod3-cxcr4/audit_popc_smoke_constraints.py": "86cba4f226311e50e7b8820e59007f9349dfe3b499212e46f0aa37f1f83c47c3",
+    "research-results/20261030-sod3-cxcr4/compare_popc_smoke_static.py": "18bb2346da942f3ba08fe739262784d403244fec25b08230f4f883ef8b074b8b",
+    "research-results/20261030-sod3-cxcr4/measure_smoke_command.py": "e8a34b92244ba4bb92f76fbebc615a81253d4c5d6c3a0e04ec986f6b16768c88",
+    "research-results/20261030-sod3-cxcr4/record_popc_patch_smoke.py": "ab146029cee69930cc24799be39452b15c8472a58e859bc7bcd25bd51d20c51c",
+    "research-results/20261030-sod3-cxcr4/audit_pairs_nb.py": "0628781b5bf15bbab914170941fba2d3465d61a98ef7bee53f7d5f1429ff3a31",
+    "research-results/20261030-sod3-cxcr4/audit_popc_topology.py": "3834443c7261766793fd6124a35e6ffc2eea15754793d1a9a394a040ff05c6e5",
+    "research-results/20261030-sod3-cxcr4/test_popc_smoke_preparation.py": "21d2799e53e5007f51195025cfd8b389ea6a027bf1b9cb21f9fe6839f08d2d00",
+    "examples/amber_snapshot.rs": "9afda1bfed8c20bdf5007de257a9c4573cf060fd63302cd2a6276823fd233e41",
+    "src/run_record.rs": "b101fa5e5b483f07413820a9bc661c4ebfcac500bf257d84e7f56b419104df9b",
+    "src/run_record/diagnostic.rs": "f0152670b67b88c07058e02d8089fc1c7c502a65017c2de80f54fc1e06c5834c",
+    "src/run_record/diagnostic/offline.rs": "d77d14c9a57dbcaceb9e117b63bf7d3658a1a80102b39fc831dce0bb0fbd231e",
+    "gumol-input/src/verified_amber.rs": "838690a8e67c98f5102cba827cdd834408c5be11dacce6acc6cce83ea4099a63",
+    "gumol-sim/src/md/synchronized_experimental.rs": "3149e14760952c2fc42e45ac5a7e0420cd8477e724e9a369edffb130e69c3d40",
+    "gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "snapshot_example_executable_sha256_at_recording": "57549958bd2a8c348279bad90f94873fd537eff85cf404b13bf94d5e130c0f50",
+  "capture_warnings": {
+    "total": 104,
+    "by_message_kind": {
+      "pair": 16,
+      "bond": 17,
+      "angle": 31,
+      "dihedral angle": 40
+    },
+    "note": "Type-based System.check does not inspect index-addressed Amber bonded potentials; zero-LJ hydrogen pairs also trigger warnings. Do not infer complete force-field validation."
+  },
+  "cell_frames": [
+    {
+      "step": 1,
+      "time_ps": 0.0001,
+      "cell_area_angstrom2": 967.1901063136659,
+      "area_per_supplied_leaflet_lipid_angstrom2": [
+        50.90474243756136,
+        64.47934042091106
+      ]
+    },
+    {
+      "step": 2,
+      "time_ps": 0.0002,
+      "cell_area_angstrom2": 948.6402723837614,
+      "area_per_supplied_leaflet_lipid_angstrom2": [
+        49.92843538861902,
+        63.24268482558409
+      ]
+    }
+  ],
+  "constraint_geometry": {
+    "status": "measured",
+    "capture_sha256": "29ada5ffc244317dd705b91c4f7ad04a631a83d41aad3d2444a2941ecbfb5f33",
+    "hydrogen_bonds": 5266,
+    "initial": {
+      "maximum_relative_error": 2.904453814476249e-07,
+      "worst_atoms_zero_based": [
+        7211,
+        7213
+      ],
+      "worst_distance_angstrom": 0.9572002780143193,
+      "target_angstrom": 0.9572000000000002,
+      "rms_relative_error": 8.621988044009601e-08
+    },
+    "final": {
+      "maximum_relative_error": 0.009635953633521932,
+      "worst_atoms_zero_based": [
+        7007,
+        7009
+      ],
+      "worst_distance_angstrom": 0.947976465181993,
+      "target_angstrom": 0.9572000000000002,
+      "rms_relative_error": 0.00858132440081259
+    },
+    "last_cell_scale": [
+      0.9903640453264377,
+      0.9903640453264377,
+      0.9943184977140677
+    ],
+    "reconstructed_before_final_affine_scale": {
+      "maximum_relative_error": 4.1449683078855985e-12,
+      "worst_atoms_zero_based": [
+        3551,
+        3552
+      ],
+      "worst_distance_angstrom": 1.0910000000045221,
+      "target_angstrom": 1.091,
+      "rms_relative_error": 5.204123901650247e-13
+    },
+    "scope": "bond lengths at initial and final phases and algebraically reconstructed pre-scale coordinates; excludes water H-H",
+    "verification": "requires separate verify-diagnostic against a trusted record pin; this script checks the capture hash only"
+  },
+  "exploratory_static_comparisons": [
+    {
+      "kind": "exploratory-popc-static-comparison",
+      "atoms": 8273,
+      "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+      "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+      "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+      "gumol_snapshot_sha256": "75bfb5c7fd0c8301aabb99b46813bc080e63d13b784c8160a08a0373bdb792bf",
+      "openmm_version": "8.6.1.dev-b399af4",
+      "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+      "openmm_ewald_tolerance": 1e-05,
+      "openmm_energy_components_kj_mol": {
+        "HarmonicBondForce": 232.76760102031213,
+        "HarmonicAngleForce": 2631.723249322791,
+        "PeriodicTorsionForce": 5419.472932987036,
+        "NonbondedForce": -107305.17372258479,
+        "CMMotionRemover": 0.0
+      },
+      "openmm_energy_kj_mol": -99021.20993925465,
+      "gumol_energy_kj_mol": -99061.31772967849,
+      "energy_difference_kj_mol": -40.10779042383365,
+      "force_component_rms_difference_kj_mol_nm": 3.3398426989732437,
+      "max_atom_force_difference_kj_mol_nm": 35.56624167199043
+    },
+    {
+      "kind": "exploratory-popc-static-comparison",
+      "atoms": 8273,
+      "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+      "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+      "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+      "gumol_snapshot_sha256": "6acd5190ecd4b8e92775dee85ab9a9b44ebac13f384c5185a51a68b34fdd3a69",
+      "openmm_version": "8.6.1.dev-b399af4",
+      "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+      "openmm_ewald_tolerance": 1e-07,
+      "openmm_energy_components_kj_mol": {
+        "HarmonicBondForce": 232.76760102031213,
+        "HarmonicAngleForce": 2631.723249322791,
+        "PeriodicTorsionForce": 5419.472932987036,
+        "NonbondedForce": -107305.17418509134,
+        "CMMotionRemover": 0.0
+      },
+      "openmm_energy_kj_mol": -99021.2104017612,
+      "gumol_energy_kj_mol": -99081.97814781673,
+      "energy_difference_kj_mol": -60.76774605552782,
+      "force_component_rms_difference_kj_mol_nm": 2.719669857182701,
+      "max_atom_force_difference_kj_mol_nm": 38.69035552964959
+    }
+  ],
+  "limitations": "Artificial cropped seam, asymmetric leaflets, diagnostic pressure settings and 0.2 fs duration; not an equilibrated or production membrane. Static comparisons share the Amber import and have no prospectively specified acceptance limits."
+}

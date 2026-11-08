@@ -123,6 +123,18 @@ pub fn verified_cell_series_command() -> clap::Command {
         )
 }
 
+pub fn verified_variable_cell_series_command() -> clap::Command {
+    verified_cell_series_command()
+        .name("verified-variable-cell-series")
+        .about("Export cells from a verified experimental variable-cell trajectory")
+}
+
+pub fn verified_large_variable_cell_series_command() -> clap::Command {
+    verified_cell_series_command()
+        .name("verified-large-variable-cell-series")
+        .about("Export cells from a verified larger variable-cell engineering smoke capture")
+}
+
 enum Reconstruction {
     Whole(WholeMolecule),
     Assembly(assembly::PreparedAssembly),
@@ -394,7 +406,7 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     let capture_path = attempt.join("capture.json");
     let expected_record = args.get_one::<String>("record-sha256").map(String::as_str);
     let verified = verify_data(&attempt, &capture_path, expected_record)?;
-    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=5)) {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=6)) {
         return Err("offline analysis requires a completed controlled run with one recorded trajectory segment".into());
     }
     let source = &verified.source;
@@ -703,7 +715,7 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
         return Err("analysis directory is inside the source attempt".into());
     }
     let verified = verify_data(&attempt, &attempt.join("capture.json"), Some(source_record))?;
-    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=5)) {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=6)) {
         return Err("source has no integrated trajectory segment".into());
     }
     let source = &verified.source;
@@ -895,7 +907,11 @@ pub fn verify_analysis_run(args: &ArgMatches) -> ExitCode {
     result("verify-offline-analysis", verify_analysis(args))
 }
 
-fn verified_cell_series(args: &ArgMatches) -> Result<Json, String> {
+fn verified_cell_series(
+    args: &ArgMatches,
+    variable: bool,
+    larger_smoke: bool,
+) -> Result<Json, String> {
     let before = verify_analysis(args)?;
     if before["source_record_digest_matched"] != true
         || before["analysis_record_digest_matched"] != true
@@ -920,7 +936,18 @@ fn verified_cell_series(args: &ArgMatches) -> Result<Json, String> {
         fs::canonicalize(record["source"]["attempt"].as_str().ok_or("missing source attempt")?)
             .map_err(err)?;
     let verified = verify_data(&attempt, &attempt.join("capture.json"), Some(source_hash))?;
-    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
+    if !verified.integrated
+        || if variable {
+            verified.payload["version"] != if larger_smoke { 6 } else { 5 }
+                || !verified.source.variable_cell
+                || verified.source.larger_smoke != larger_smoke
+                || record["schema_version"] != 4
+                || record["cell_policy"] != "variable-positive-orthorhombic-per-frame-v1"
+        } else {
+            !matches!(verified.payload["version"].as_u64(), Some(3 | 4))
+                || verified.source.variable_cell
+        }
+    {
         return Err("source has no integrated trajectory segment".into());
     }
     let source = &verified.source;
@@ -957,18 +984,63 @@ fn verified_cell_series(args: &ArgMatches) -> Result<Json, String> {
     if before != after {
         return Err("analysis verification changed during cell export".into());
     }
-    Ok(json!({"kind":"verified-fixed-cell-series","version":1,
+    let mut detail = json!({"kind":if larger_smoke {"verified-large-variable-cell-series"} else if variable {"verified-variable-cell-series"} else {"verified-fixed-cell-series"},"version":if larger_smoke {3} else if variable {2} else {1},
         "verification":"file-integrity-and-component-consistency-only",
         "source":{"run_id":source.run_id,"attempt_id":source.attempt_id,
             "record_sha256":source_hash,"record_digest_matched":true,
             "analysis_record_sha256":analysis_hash,"analysis_record_digest_matched":true,
             "capture_sha256":verified.capture_sha256,"trajectory_sha256":identity.sha256},
         "time_source":"verified-fixed-step-schedule","cell_units":"angstrom",
-        "cell_mode":"fixed-orthorhombic","frame_count":frames.len(),"frames":frames}))
+        "cell_mode":if variable {"variable-orthorhombic"} else {"fixed-orthorhombic"},"frame_count":frames.len(),"frames":frames});
+    if variable {
+        detail["source"]["execution_profile"] = source.record["experimental_variable_cell"].clone();
+        detail["source"]["cell_trace_policy"] = json!("capture-per-frame-binary64-v1");
+    }
+    Ok(detail)
 }
 
 pub fn verified_cell_series_run(args: &ArgMatches) -> ExitCode {
-    result("verified-cell-series", verified_cell_series(args))
+    result("verified-cell-series", verified_cell_series(args, false, false))
+}
+
+pub fn verified_variable_cell_series_run(args: &ArgMatches) -> ExitCode {
+    let operation = "verified-variable-cell-series";
+    match verified_cell_series(args, true, false) {
+        Ok(detail) => {
+            println!(
+                "{}",
+                json!({"schema_version":2,"operation":operation,"status":"ok","detail":detail})
+            );
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            println!(
+                "{}",
+                json!({"schema_version":2,"operation":operation,"status":"error","message":message,"exit_code":3})
+            );
+            ExitCode::from(3)
+        }
+    }
+}
+
+pub fn verified_large_variable_cell_series_run(args: &ArgMatches) -> ExitCode {
+    let operation = "verified-large-variable-cell-series";
+    match verified_cell_series(args, true, true) {
+        Ok(detail) => {
+            println!(
+                "{}",
+                json!({"schema_version":3,"operation":operation,"status":"ok","detail":detail})
+            );
+            ExitCode::SUCCESS
+        }
+        Err(message) => {
+            println!(
+                "{}",
+                json!({"schema_version":3,"operation":operation,"status":"error","message":message,"exit_code":3})
+            );
+            ExitCode::from(3)
+        }
+    }
 }
 
 #[cfg(test)]

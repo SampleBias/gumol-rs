@@ -1,0 +1,1695 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/validate_phase02_factorial_multicell.py": "3ec84d1675a06871694c5215050e68396a709a3cf9502d377bc5552fefb10cbe",
+    "research-results/20261030-sod3-cxcr4/generate_phase02_factorial_multicell.py": "9389a2e1d50e0beeac7d1977a02dd8a458ded753fe1d98ec05716d1eff0a89d5",
+    "research-results/20261030-sod3-cxcr4/prepare_phase02_barostat_factorial.py": "44f8218650f5789220b506cadd69113172b222bb14b02f322ee95294f58544a3",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_factorial.py": "3a1c00c19f3ed5c6cb9a55fd3655ff5e31e9db7ef9b62f87912e5e5fb97bbb61",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_output_phase.py": "5cb58d6676ce202a112495e1471e8dc0ae820f781b28ba858cd0a88c94394db7",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_legacy_start_scale.py": "a8816ff0cf6fba84e6c402ee8003945cfe2bbdb4bfb05a6debfa0c1082324be9",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_sync_multi_crossing.py": "1569ec7fce62b068ea1e6894c42a2624eca1882663742690b75a161709c12f33",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/BAROSTAT_FACTORIAL_MULTICELL_PROTOCOL.md": "e83c0409a3eb1358d03f6583d73bbaaa0c10d531c1ba60e52111f05152d91c07",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/barostat-factorial-multicell-example.rs.txt": "23f5477bc1c5095eb0e885f6317e2ef629af28ecbb68d00073bbcad41d5bbecd",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/barostat-factorial-experimental.patch": "331cae4a2e8de5125147f0a4110fd17682f347ecba54af39f9e1e248b838fe55",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.top": "afbeec081a292f7ebb876ac902d272a6d35e5f7cafa34aad21d90a665251e043",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro": "92adf0037ffec1322c1bff5859d7e7d32e049a372ba70b97f14b253ea3b615f4",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro": "d2f76927d2019c6f5f20a2054b10c94bdecb0fed44f9a23a9154059770b382b2",
+    "gumol-core/Cargo.toml": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+    "gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "gumol-core/src/sys/system.rs": "3a6271dcaa56f7bfd10b0b8917483698ac4f5e4f517f0aa3dd1e772322480550",
+    "gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "gumol-sim/Cargo.toml": "d6e371aab1c42961bc857dbfdd84f0e5cb8c87e700943e48c902094c7f8cc91b",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/assembly_tests.rs": "00526355fd0f78b4d1d0bb168a06352606ddce67955efa2af08c4bf7c6e7e8e1",
+    "gumol-sim/src/analysis/element.rs": "2965adc886ed44dec1d18b113eed0705771aac6e09d8314b3841d0b3e0cab097",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/analysis/hbond.rs": "ae30ed17fd2d1ac4df515d915dca9e6069cb7ed23793b5d3bc14c8339d822870",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/lattice_diagnostic.rs": "e8a2f2b96459f1b1e4243180a7f88be0e9b2081c3741a80f6a8ff81e5d2103af",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/sasa.rs": "83d1bef0f04516be2fcc6c707628d1497f7fe536fa3d74d7eaee5179bcee5f69",
+    "gumol-sim/src/analysis/selection.rs": "f07d4c43162a1df8ab3367688c958734a03266f73199c4f3c646b4641ba8a86b",
+    "gumol-sim/src/analysis/tests.rs": "5225f90db0c422e3577678452554a4c7eb859d9222159f750f2eabdf63b8f58f",
+    "gumol-sim/src/cascade_propagator.rs": "6baae83aa2c539903b7be52b5d7505beb28b5f781a3d3c660d14e22b17763d4f",
+    "gumol-sim/src/lib.rs": "b1346e33bd3712a7fd4a59dacfe683025658f86002299219b81de524ed1f04f9",
+    "gumol-sim/src/mc/mod.rs": "3e6e0477c2ab5b00b90f2dfd01e499a63eb7f28d018c4f0dd2760194951129c2",
+    "gumol-sim/src/mc/monte_carlo.rs": "7b9eec0b9fb72922922ba916f92a14443044e973ec0dbb630b7e4755f37d621d",
+    "gumol-sim/src/mc/moves/mod.rs": "38135624bbb5611e61b2b18c61d09cc73244450a5cd5d543509c31b856d9d49c",
+    "gumol-sim/src/mc/moves/resize.rs": "3a9359672f889d5fcc1fa13d03a7676f4b7d9391359d63a1de57a37dd0168f52",
+    "gumol-sim/src/mc/moves/rotate.rs": "666357f38d085a91fadd4a561289e3c631bb937dccacd8b8f67872e8463a8e99",
+    "gumol-sim/src/mc/moves/translate.rs": "4657d4b2c47997ff1de66c7475286a886bdd7d7f86943dc9902d78562c507bd1",
+    "gumol-sim/src/md/adaptive_timestep.rs": "d16d3753bbc8256d17bedf92cd2864a265cdeef8b521e81799aa9edd4ff6dce7",
+    "gumol-sim/src/md/constraints.rs": "bc70c79e848e3765965937a960b4fb2d40a83f14a58869ee4abbcc641be4e413",
+    "gumol-sim/src/md/controls.rs": "6780c68def40db6e1570a7b04608c0d5829b10a7886e4cab7a5e87f42f0b816a",
+    "gumol-sim/src/md/electronic_stopping.rs": "5187174765238fa6ad745c05bc7890126335718ec9a991bce6e25897f606c55e",
+    "gumol-sim/src/md/integrators.rs": "2303779d75365a3cbfaa44a141c6d36a6258d4385cb1d867ffefd9cb9babdb4c",
+    "gumol-sim/src/md/metal_site.rs": "3e69b90673c1853661af8d0d7637aacd074bcbf0d2f052e8e9a9a700d70ed5de",
+    "gumol-sim/src/md/mod.rs": "14cf1ef2848156cea318af0e9c7b6a87f49aaa46d8ddb32c32acf44a65e951d6",
+    "gumol-sim/src/md/molecular_dynamics.rs": "86003956aa3aa0049216e33ea13692b835008f5ea0772da00d88822ac89397de",
+    "gumol-sim/src/md/synchronized_experimental.rs": "3149e14760952c2fc42e45ac5a7e0420cd8477e724e9a369edffb130e69c3d40",
+    "gumol-sim/src/md/thermostats.rs": "4bee0fbccc55ebdc56f53bf254d4987c45c6d35a938e841d0146f90ccf74dbe3",
+    "gumol-sim/src/min/minimization.rs": "fae628ebf17ce04767e8fdd08b80a7230194ee1e90b0c400c16c05cb9c60367c",
+    "gumol-sim/src/min/mod.rs": "8ad54184f038c48854df1ca24b45d94406d8e3ff73c3e1b9d58561b0d55a7616",
+    "gumol-sim/src/min/steepest_descent.rs": "8fb01e00e84eb26865c822a8829866a8c21b1934a1c39a3dc8b138345c5ad98b",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d",
+    "gumol-sim/src/output/cell.rs": "121881253b575bf3176fab84e0d791b6f6dde1df17352a0cadfd1758653e8418",
+    "gumol-sim/src/output/custom.rs": "4ad7c713bc6d107230fb79ba8b7a08a50316e831cdeab1ea54eb438762d3b97c",
+    "gumol-sim/src/output/energy.rs": "6b8248d5be7fcdf0ea3ff43463331a0c35fe03db557088f2c55f6c664ee2ab48",
+    "gumol-sim/src/output/forces.rs": "1aba1b3fce34e48a1a549eba09197132c046b3e66d7967f8f5d348f36c79e53e",
+    "gumol-sim/src/output/mod.rs": "95f8b9cf345e819c06d157335fbf886b7fcdff2151e44a866f5292ffa58ddb55",
+    "gumol-sim/src/output/pdb.rs": "f96e2ef16c3c8de3a65907c20de2b64fa58b682c91eb71987bf91dd67141cea2",
+    "gumol-sim/src/output/properties.rs": "5f3f44f4171d58c5513c3871ea4091e391f9962198569e8e10fcf345f8a3c58b",
+    "gumol-sim/src/output/simple_xyz.rs": "0a7c17c0ee7d26dadfbdaf562459585c751b5778376a11ce9344cc92232b54be",
+    "gumol-sim/src/output/stress.rs": "3cbd001d9c8614cb82b395264544fab0e1ea3bd83d4e937851ee3cb6c97985b7",
+    "gumol-sim/src/output/tests.rs": "70c71eeeef29ae1bad1320d9fff9c56c5e72762dffd4cf7ee4935487b6fe5937",
+    "gumol-sim/src/output/trajectory.rs": "d63ff47da3c8dee3e4ecd39be6e455167eb32c25fb92356bf509068b4bf77791",
+    "gumol-sim/src/pdb/builder.rs": "08ba4140d16e103c833b2dda965166251ecb6bf7ac976fd51153543135ea9d41",
+    "gumol-sim/src/pdb/library.rs": "c6fd43042139eda02b9a79d84a8e2377cda132544d6f0cf35a959b2c47916290",
+    "gumol-sim/src/pdb/mod.rs": "0e1d6af15982481b1e28dba8a6bfde8adc805a8172c11225218fd4f9376a86ad",
+    "gumol-sim/src/pdb/records.rs": "456bc5a707ac860b39499d15800ab5d12e542cd8a703a6b27d9f6d0d48a320a7",
+    "gumol-sim/src/pdb/topology.rs": "9764465176ae637587411f810e39bf28ff0a4d1d17c1734c7be3f6a3f568507e",
+    "gumol-sim/src/pdb/write.rs": "32d04874e94f836227f7b39a780fa4c0627cc0d82faa7c56d9de2072f4dcb4ad",
+    "gumol-sim/src/propagator.rs": "aa27b0348b4998c27303ff78b5e2e382777297cb6496854dc3828f878a7d7de6",
+    "gumol-sim/src/radiation/advanced/cmap.rs": "ef70434a88b670b712352dd4f5b9664fc121d5caae0e226258c2b4bd438de7cb",
+    "gumol-sim/src/radiation/advanced/dosimetry.rs": "baec8422755a1d2414ada8a5b489f0d63430c7e2c3ec5461259f4a000cc455c1",
+    "gumol-sim/src/radiation/advanced/ionization.rs": "b4f3408f98b6f4016a73fabda860d385b88eaae2837c5ae02b7776f572438fa2",
+    "gumol-sim/src/radiation/advanced/mod.rs": "7d546b3e313cc6e2ac25da4b4b3dfb2684f5b4d4af6fdb1c4af1f84ade7392c4",
+    "gumol-sim/src/radiation/cascade.rs": "2f4349ca4bf4e1940f64d1d84573db10f0b91a2d17ad4b482b2d223f469c7163",
+    "gumol-sim/src/radiation/damage.rs": "3b6dddb22e07f76350a6fb8cbe4656f42fb7a10a438f63e69147bc74b062db53",
+    "gumol-sim/src/radiation/environment.rs": "5ca79a8de2b884cf6101f266d865a565ca2c3bcd23f00d20820adba998958239",
+    "gumol-sim/src/radiation/mod.rs": "678a0689b4d571bec47667308b8c378663ce4acfde2e75d29d30ccf369d9bd9c",
+    "gumol-sim/src/radiation/pka.rs": "7a3f79e15804010a4bc27c09b443629fc173174dbe2623e75d8aca8249a33322",
+    "gumol-sim/src/radiation/radicals.rs": "9930311c7ae39f4ccec2b9b739ab6aa814755bffee3c66391dd2e7d967daea4c",
+    "gumol-sim/src/radiation/report.rs": "8552dbe5b31a1847efa17f98f1fc177a1da48cc09a8d06ebe6ec663878e0acb1",
+    "gumol-sim/src/radiation/site_index.rs": "9fc5f2207dccc62dc9b4c03f36bad9cc42d7f968c96f38f8b4d809dda92680b8",
+    "gumol-sim/src/radiation/track.rs": "eb0c1992a793873eb3092470eea2f6911e60d82457fa897cf80f2f3a68be7f67",
+    "gumol-sim/src/recovery.rs": "df19a7802ffcd52296b7ac4e90aee5bb235685724568af251b7ada243718c5de",
+    "gumol-sim/src/simulations.rs": "47a5c4d25b5dd284d170963d452ded7273b4a78b8ca6f7619f3884d569c5ea66",
+    "gumol-sim/src/velocities.rs": "d219eb2916536010a4a112a87ee82c6faf1b1c0a5267433a7c89794b2f2af803",
+    "gumol-input/Cargo.toml": "e6f364ce2355d6588972db07b917cd8fb5ea540aa17f965772ab47a0890b0b9b",
+    "gumol-input/src/alternator.rs": "1e7c41ba01199b98387f69fc6fc9b1f59b5071aa359f95becacfba0782efe4b8",
+    "gumol-input/src/amber.rs": "73e0d8c9b6901472bee7cfe6f5c4873dde2af2f16bc6a65ba3253d62457358e7",
+    "gumol-input/src/analysis.rs": "b333775638d143e49b4545a9ef546f478d9cd876f7117addd0a29ceeaad827a8",
+    "gumol-input/src/error.rs": "3e0ce409d459781202037b6d7a236bc58d3c247d2178bb5005a26eb20607de91",
+    "gumol-input/src/extract.rs": "9342e6e92f0789c394fb14f422cb208ecee7c6bae2a0303852142e4722969b19",
+    "gumol-input/src/interactions/angles.rs": "13062ca5408e981fb0887b1f61b1595337f185e3cdd04eb3891bc827caa17dbf",
+    "gumol-input/src/interactions/coulomb.rs": "d48f7ea9c232dfe992b206193d9eb06b49032d707e35edb7b0a09484b5793816",
+    "gumol-input/src/interactions/mod.rs": "cefe80b21db1e633772274369067c670addcd3647aaf44c6bd328971e2285227",
+    "gumol-input/src/interactions/pairs.rs": "50e1d8e739a8c8b103e476f2dbfcf14c675f46b1df8e6c82827cb6be79996ca2",
+    "gumol-input/src/interactions/potentials.rs": "11e61520daab1db59ce384ebd2b1248b292497eca05fa5688e493b4ca0869763",
+    "gumol-input/src/lib.rs": "fdaa24a93598fe6ecd15ff6ffab0b67dd24e56de023bd6a02d3e520c1bb023d6",
+    "gumol-input/src/metal.rs": "8a867318c94fdf575f406ae6df9a37c4a55cceded0726c6d4821015ae7da0912",
+    "gumol-input/src/simulations/cascade.rs": "cb1c4977b696b25e29b80293b925d6872d0243199bac30d101b007bdf03f0e1d",
+    "gumol-input/src/simulations/cmap.rs": "e67eb66b227d7bdd629ed042d41dd92c696c4f74a292d13b6b071799fd789a00",
+    "gumol-input/src/simulations/dosimetry.rs": "1ddc41f42407a72b7ab408c681d3d79a3520d3a2daf2c23e7ea756ad8bc3872a",
+    "gumol-input/src/simulations/force_capping.rs": "63b2966d0cafe5cd74c0ad004da3c97a023f8be5f52bafe9f515814080674584",
+    "gumol-input/src/simulations/gpu.rs": "d6e447bdccfd229da93955182a89f9d15e9a71014907aa2c233635ec16065574",
+    "gumol-input/src/simulations/ionization.rs": "1bcfe75810f952f3559c796154ccce4cd9c33c6e733b491e0c05ad32697d14cc",
+    "gumol-input/src/simulations/logging.rs": "9084447882b1332b6df708de9ff72ccc963ed7731db68e1da2b6936784fea2ef",
+    "gumol-input/src/simulations/mc.rs": "0875e24731bf1bd509cffb1acc5ec4b38e83ec367444303e475be041cd47c29b",
+    "gumol-input/src/simulations/md.rs": "7b25394d8b7b46463bf2ea10588a4a72bb0315ab90d0d4c7a1792c7cf0da0618",
+    "gumol-input/src/simulations/min.rs": "b3f3b1f0cf971454e40f8f1b52de50e56fc715a85c1a753ebb5265dc5720cda1",
+    "gumol-input/src/simulations/mod.rs": "2eaefd5bd7424102b619f2c8a7bbc9ac59b79f01dbf9271fd264497812f75c1c",
+    "gumol-input/src/simulations/outputs.rs": "476a4558d0365fb502c7c68eef9e6a50cb9b0f80b8d1e8012267af6e764fe76f",
+    "gumol-input/src/simulations/propagator.rs": "fe55ae7ac5ea748cf1d1737700fea13bf8216d988dc35c49a2fb8d61871c8c29",
+    "gumol-input/src/simulations/radiation.rs": "d9842adcec88edf0bb039f42d013a10dfffb3e696edfd053ec459434ffeb9627",
+    "gumol-input/src/simulations/safety.rs": "890477a5ef1f0b212c9637d7bf376bb38ef9ba0fe1a963464e58a9daac31c19b",
+    "gumol-input/src/simulations/simulations.rs": "eaecdafc1927ea28a38d0384b6614e0c7c861bc2e62f724f4f3988be3ff65261",
+    "gumol-input/src/simulations/system.rs": "7ab111f698ebcd0f4495fde43234e5c7eb1901ba26a257d66cfeea9a02561689",
+    "gumol-input/src/study.rs": "da0a74454bf764c39ecfbac634083f0eca05c00de34c2fddcd10de940a621291",
+    "gumol-input/src/verified_amber.rs": "c716115df9b861bc65085d024c219460300153a3ae14b43821f36cf6b47e1cfd"
+  },
+  "patched_source_sha256": "49926ef9251bb0d3265c7709db1e98883e2f3cafe65f5fadf10d66da66fa82f7",
+  "executables_sha256": {
+    "/tmp/gumol-factorial-multicell-bin": "e29ed7ad500d9750e45fdc0eb1816b607e603acb4935b2d3294a565c7885284e",
+    "/tmp/gumol-07-gromacs-reference/bin/gmx_d": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+    "/tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/tmp/gumol-07-gromacs-reference/lib.AVX2_256/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "numpy_version": "2.5.4",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "artifact_directory": "/tmp/gumol-factorial-multicell-reference-01",
+  "commands": [
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "1.0",
+      "off",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "1.0",
+      "off",
+      "late"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "1.0",
+      "on",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "1.0",
+      "on",
+      "late"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "compact-1fs.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.top",
+      "-o",
+      "compact-1fs.tpr",
+      "-po",
+      "compact-1fs-processed.mdp",
+      "-maxwarn",
+      "2"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "compact-1fs.tpr",
+      "-deffnm",
+      "compact-1fs",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "traj",
+      "-s",
+      "compact-1fs.tpr",
+      "-f",
+      "compact-1fs.trr",
+      "-ox",
+      "compact-1fs-position.xvg",
+      "-ov",
+      "compact-1fs-velocity.xvg",
+      "-of",
+      "compact-1fs-force.xvg",
+      "-ob",
+      "compact-1fs-box.xvg",
+      "-xvg",
+      "none",
+      "-fp"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "compact-1fs.edr",
+      "-o",
+      "compact-1fs-pressure.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "2.0",
+      "off",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "2.0",
+      "off",
+      "late"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "2.0",
+      "on",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "2.0",
+      "on",
+      "late"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "compact-2fs.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-compact.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.top",
+      "-o",
+      "compact-2fs.tpr",
+      "-po",
+      "compact-2fs-processed.mdp",
+      "-maxwarn",
+      "2"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "compact-2fs.tpr",
+      "-deffnm",
+      "compact-2fs",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "traj",
+      "-s",
+      "compact-2fs.tpr",
+      "-f",
+      "compact-2fs.trr",
+      "-ox",
+      "compact-2fs-position.xvg",
+      "-ov",
+      "compact-2fs-velocity.xvg",
+      "-of",
+      "compact-2fs-force.xvg",
+      "-ob",
+      "compact-2fs-box.xvg",
+      "-xvg",
+      "none",
+      "-fp"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "compact-2fs.edr",
+      "-o",
+      "compact-2fs-pressure.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "1.0",
+      "off",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "1.0",
+      "off",
+      "late"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "1.0",
+      "on",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "1.0",
+      "on",
+      "late"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "extended-1fs.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.top",
+      "-o",
+      "extended-1fs.tpr",
+      "-po",
+      "extended-1fs-processed.mdp",
+      "-maxwarn",
+      "2"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "extended-1fs.tpr",
+      "-deffnm",
+      "extended-1fs",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "traj",
+      "-s",
+      "extended-1fs.tpr",
+      "-f",
+      "extended-1fs.trr",
+      "-ox",
+      "extended-1fs-position.xvg",
+      "-ov",
+      "extended-1fs-velocity.xvg",
+      "-of",
+      "extended-1fs-force.xvg",
+      "-ob",
+      "extended-1fs-box.xvg",
+      "-xvg",
+      "none",
+      "-fp"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "extended-1fs.edr",
+      "-o",
+      "extended-1fs-pressure.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "2.0",
+      "off",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "2.0",
+      "off",
+      "late"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "2.0",
+      "on",
+      "early"
+    ],
+    [
+      "/tmp/gumol-factorial-multicell-bin",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "2.0",
+      "on",
+      "late"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "extended-2fs.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/factorial-multicell-extended.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.top",
+      "-o",
+      "extended-2fs.tpr",
+      "-po",
+      "extended-2fs-processed.mdp",
+      "-maxwarn",
+      "2"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "extended-2fs.tpr",
+      "-deffnm",
+      "extended-2fs",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "traj",
+      "-s",
+      "extended-2fs.tpr",
+      "-f",
+      "extended-2fs.trr",
+      "-ox",
+      "extended-2fs-position.xvg",
+      "-ov",
+      "extended-2fs-velocity.xvg",
+      "-of",
+      "extended-2fs-force.xvg",
+      "-ob",
+      "extended-2fs-box.xvg",
+      "-xvg",
+      "none",
+      "-fp"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "extended-2fs.edr",
+      "-o",
+      "extended-2fs-pressure.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ]
+  ],
+  "cases": [
+    {
+      "box": "compact",
+      "dt_fs": 1.0,
+      "errors": [],
+      "comparison": {
+        "off_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 7.117638097176027e-05,
+            "velocities_nm_ps": 4.090535025924602e-06,
+            "forces_kj_mol_nm": 0.00013753410019834433,
+            "box_nm": 7.14065151070642e-05
+          },
+          "failed_checks": {
+            "positions_nm": 306,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 174,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 3,
+              "error": 4.6989392216562065e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 1.2276715724013343e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.641734848067955e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.448112740000457e-05,
+            "max_provisional_impulse_kj_mol": 0.004218065275223453,
+            "max_actual_impulse_kj_mol": 0.81208274501871
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "off_late": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 7.153036822460379e-05,
+            "velocities_nm_ps": 9.092839396707131e-07,
+            "forces_kj_mol_nm": 0.0001486253992288855,
+            "box_nm": 7.14066182174733e-05
+          },
+          "failed_checks": {
+            "positions_nm": 222,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 188,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6404953657733756e-06,
+              "limit": 1e-06
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6417377435296032e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 4,
+              "index": 0,
+              "error": 1.1425950258381334e-05,
+              "limit": 1e-05
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.4481127959668e-05,
+            "max_provisional_impulse_kj_mol": 0.8120154656833678,
+            "max_actual_impulse_kj_mol": 0.8120154656833678
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "on_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 7.086352430141218e-05,
+            "velocities_nm_ps": 4.086452946472363e-06,
+            "forces_kj_mol_nm": 0.00013688424691737922,
+            "box_nm": 7.10941808539367e-05
+          },
+          "failed_checks": {
+            "positions_nm": 306,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 174,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 3,
+              "error": 4.6989427489110835e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 1.2292916944378618e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6277612604476133e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.447896438545932e-05,
+            "max_provisional_impulse_kj_mol": 0.00421806270756927,
+            "max_actual_impulse_kj_mol": 0.8120620593343688
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "on_late": {
+          "status": "passed",
+          "max_error": {
+            "positions_nm": 5.987047302369319e-09,
+            "velocities_nm_ps": 7.81758269230437e-11,
+            "forces_kj_mol_nm": 1.2442799457446085e-08,
+            "box_nm": 5.976553918429772e-09,
+            "pressure_bar": 5.780214298833908e-05
+          },
+          "failed_checks": {
+            "positions_nm": 0,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 0,
+            "box_nm": 0,
+            "pressure_bar": 0
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123,
+            "pressure_bar": 369
+          },
+          "first_failure": {},
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.447584337256675e-05,
+            "max_provisional_impulse_kj_mol": 0.8071162914876661,
+            "max_actual_impulse_kj_mol": 0.8071162914876661
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        }
+      },
+      "reference_crossings": {
+        "C1_x": 11,
+        "C2_y": 14
+      },
+      "paired": {
+        "factor_checks": {
+          "initial_max_feedback_difference_bar": 0.0034181951634574548,
+          "first_step_order_position_difference_nm": {
+            "off": 6.2417650905643995e-06,
+            "on": 6.241603750734015e-06
+          }
+        },
+        "volume_nm3": 39.168000000000006,
+        "initial_virial_kj_mol": [
+          [
+            0.002664507449256511,
+            0.00234313844873736,
+            0.0
+          ],
+          [
+            0.002343138430973768,
+            0.004031338187335233,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_difference_bar": [
+          [
+            0.0022592514080455317,
+            0.0019867607579902857,
+            0.0
+          ],
+          [
+            0.0019867607429284173,
+            0.0034181951634574548,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_volume_bar_nm3": [
+          [
+            0.0884903591503274,
+            0.07781744536896353,
+            0.0
+          ],
+          [
+            0.07781744477902026,
+            0.1338838681623016,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "formula_error_bar": 3.349703327215625e-13
+      }
+    },
+    {
+      "box": "compact",
+      "dt_fs": 2.0,
+      "errors": [],
+      "comparison": {
+        "off_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 7.008917169537554e-05,
+            "velocities_nm_ps": 7.644228424225075e-06,
+            "forces_kj_mol_nm": 0.00014646459905720555,
+            "box_nm": 7.202585087107138e-05
+          },
+          "failed_checks": {
+            "positions_nm": 305,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 172,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 1,
+              "error": 1.0507729246711506e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 2.4454386334138434e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6559153279693817e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016896867075932853,
+            "max_provisional_impulse_kj_mol": 0.0043665074875756825,
+            "max_actual_impulse_kj_mol": 0.423463294483216
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "off_late": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 7.225095584528773e-05,
+            "velocities_nm_ps": 1.1172337116005515e-06,
+            "forces_kj_mol_nm": 0.0001504398569651677,
+            "box_nm": 7.20261623374796e-05
+          },
+          "failed_checks": {
+            "positions_nm": 222,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 188,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6549719239478122e-06,
+              "limit": 1e-06
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6559267854709958e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 4,
+              "index": 0,
+              "error": 1.1529109340990829e-05,
+              "limit": 1e-05
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016896867157167872,
+            "max_provisional_impulse_kj_mol": 0.42339504149648033,
+            "max_actual_impulse_kj_mol": 0.42339504149648033
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "on_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 6.947059012407664e-05,
+            "velocities_nm_ps": 7.634392851896266e-06,
+            "forces_kj_mol_nm": 0.00014523640493191436,
+            "box_nm": 7.140909544078866e-05
+          },
+          "failed_checks": {
+            "positions_nm": 305,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 172,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 1,
+              "error": 1.036262420317513e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 2.4486764813813622e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.6280018653169748e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016896445968850315,
+            "max_provisional_impulse_kj_mol": 0.004366502305545728,
+            "max_actual_impulse_kj_mol": 0.423452846205194
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "on_late": {
+          "status": "passed",
+          "max_error": {
+            "positions_nm": 1.2151820882877473e-08,
+            "velocities_nm_ps": 1.9125923067520034e-10,
+            "forces_kj_mol_nm": 2.5312075768724185e-08,
+            "box_nm": 1.2113778424804877e-08,
+            "pressure_bar": 6.134417763647981e-05
+          },
+          "failed_checks": {
+            "positions_nm": 0,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 0,
+            "box_nm": 0,
+            "pressure_bar": 0
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123,
+            "pressure_bar": 369
+          },
+          "first_failure": {},
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486356,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016895164232733073,
+            "max_provisional_impulse_kj_mol": 0.4221035101465669,
+            "max_actual_impulse_kj_mol": 0.4221035101465669
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        }
+      },
+      "reference_crossings": {
+        "C1_x": 6,
+        "C2_y": 7
+      },
+      "paired": {
+        "factor_checks": {
+          "initial_max_feedback_difference_bar": 0.003415595500217833,
+          "first_step_order_position_difference_nm": {
+            "off": 1.2490336210646547e-05,
+            "on": 1.2490013701516034e-05
+          }
+        },
+        "volume_nm3": 39.168000000000006,
+        "initial_virial_kj_mol": [
+          [
+            0.002660338525941759,
+            0.0023450291736460058,
+            0.0
+          ],
+          [
+            0.002345029170759403,
+            0.004028272206257249,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_difference_bar": [
+          [
+            0.0022557165536500334,
+            0.0019883639146687226,
+            0.0
+          ],
+          [
+            0.0019883639122211527,
+            0.003415595500217833,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_volume_bar_nm3": [
+          [
+            0.08835190597336452,
+            0.07788023780974454,
+            0.0
+          ],
+          [
+            0.07788023771387813,
+            0.1337820445525321,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "formula_error_bar": 3.346949453697512e-13
+      }
+    },
+    {
+      "box": "extended",
+      "dt_fs": 1.0,
+      "errors": [],
+      "comparison": {
+        "off_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.408008173413137e-05,
+            "velocities_nm_ps": 3.807806532085678e-06,
+            "forces_kj_mol_nm": 9.105889408500545e-05,
+            "box_nm": 5.453285812784259e-05
+          },
+          "failed_checks": {
+            "positions_nm": 301,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 144,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 3,
+              "error": 4.70137979764057e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 1.2288193283582771e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4079257004695478e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.452332287078868e-05,
+            "max_provisional_impulse_kj_mol": 0.004218115124053365,
+            "max_actual_impulse_kj_mol": 0.8124862763643865
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "off_late": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.4632043729352375e-05,
+            "velocities_nm_ps": 6.249696630211687e-07,
+            "forces_kj_mol_nm": 0.00010215581300854204,
+            "box_nm": 5.453293672763593e-05
+          },
+          "failed_checks": {
+            "positions_nm": 217,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 168,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4070758203033051e-06,
+              "limit": 1e-06
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4079281829282309e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 5,
+              "index": 0,
+              "error": 1.0444352862348794e-05,
+              "limit": 1e-05
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.452332325481482e-05,
+            "max_provisional_impulse_kj_mol": 0.8124191669163211,
+            "max_actual_impulse_kj_mol": 0.8124191669163211
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "on_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.384169843702935e-05,
+            "velocities_nm_ps": 3.805006892482199e-06,
+            "forces_kj_mol_nm": 9.061327549786391e-05,
+            "box_nm": 5.429488812591643e-05
+          },
+          "failed_checks": {
+            "positions_nm": 301,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 144,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 3,
+              "error": 4.701382216490413e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 1.2299302702301063e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.395948338256403e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.452183964247073e-05,
+            "max_provisional_impulse_kj_mol": 0.004218113377881585,
+            "max_actual_impulse_kj_mol": 0.812472091692877
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        },
+        "on_late": {
+          "status": "passed",
+          "max_error": {
+            "positions_nm": 4.591741653570125e-09,
+            "velocities_nm_ps": 5.4396459558958554e-11,
+            "forces_kj_mol_nm": 8.58951754167947e-09,
+            "box_nm": 4.583457169360372e-09,
+            "pressure_bar": 3.9902946590397725e-05
+          },
+          "failed_checks": {
+            "positions_nm": 0,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 0,
+            "box_nm": 0,
+            "pressure_bar": 0
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123,
+            "pressure_bar": 369
+          },
+          "first_failure": {},
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2800559753656634,
+            "max_scale_change": 8.451969919165414e-05,
+            "max_provisional_impulse_kj_mol": 0.8090516309752616,
+            "max_actual_impulse_kj_mol": 0.8090516309752616
+          },
+          "crossings": {
+            "C1_x": 11,
+            "C2_y": 14
+          }
+        }
+      },
+      "reference_crossings": {
+        "C1_x": 11,
+        "C2_y": 14
+      },
+      "paired": {
+        "factor_checks": {
+          "initial_max_feedback_difference_bar": 0.0023439052879922068,
+          "first_step_order_position_difference_nm": {
+            "off": 6.244954725787011e-06,
+            "on": 6.244844092506696e-06
+          }
+        },
+        "volume_nm3": 57.12,
+        "initial_virial_kj_mol": [
+          [
+            0.0026645074679082703,
+            0.0023431384736063315,
+            0.0
+          ],
+          [
+            0.002343138473606349,
+            0.00403133824417862,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_difference_bar": [
+          [
+            0.0015492009763614922,
+            0.0013623502485098082,
+            0.0
+          ],
+          [
+            0.0013623502485098221,
+            0.0023439052879922068,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_volume_bar_nm3": [
+          [
+            0.08849035976976843,
+            0.07781744619488025,
+            0.0
+          ],
+          [
+            0.07781744619488104,
+            0.13388387005011484,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "formula_error_bar": 2.2969863858191e-13
+      }
+    },
+    {
+      "box": "extended",
+      "dt_fs": 2.0,
+      "errors": [],
+      "comparison": {
+        "off_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.2121083184086814e-05,
+            "velocities_nm_ps": 7.297352333290874e-06,
+            "forces_kj_mol_nm": 0.00010156308856035245,
+            "box_nm": 5.495503424368664e-05
+          },
+          "failed_checks": {
+            "positions_nm": 299,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 146,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 1,
+              "error": 1.0461522084170838e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 2.4477292248858973e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4200806810471533e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.0001690510459947392,
+            "max_provisional_impulse_kj_mol": 0.004366608787256473,
+            "max_actual_impulse_kj_mol": 0.4236676797836519
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "off_late": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.5131709426170517e-05,
+            "velocities_nm_ps": 7.671945784215595e-07,
+            "forces_kj_mol_nm": 0.000103307661876606,
+            "box_nm": 5.495527167287406e-05
+          },
+          "failed_checks": {
+            "positions_nm": 218,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 168,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4194353985530483e-06,
+              "limit": 1e-06
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.4200905065209213e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 5,
+              "index": 0,
+              "error": 1.0533315236038732e-05,
+              "limit": 1e-05
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016905104655207115,
+            "max_provisional_impulse_kj_mol": 0.42359961605341034,
+            "max_actual_impulse_kj_mol": 0.42359961605341034
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "on_early": {
+          "status": "failed",
+          "max_error": {
+            "positions_nm": 5.1649761659167126e-05,
+            "velocities_nm_ps": 7.290607241472458e-06,
+            "forces_kj_mol_nm": 0.00010072088009893676,
+            "box_nm": 5.448512129335725e-05
+          },
+          "failed_checks": {
+            "positions_nm": 298,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 144,
+            "box_nm": 78
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123
+          },
+          "first_failure": {
+            "positions_nm": {
+              "step": 1,
+              "index": 1,
+              "error": 1.0368004401684061e-06,
+              "limit": 1e-06
+            },
+            "forces_kj_mol_nm": {
+              "step": 1,
+              "index": 0,
+              "error": 2.4499494642116204e-05,
+              "limit": 1e-05
+            },
+            "box_nm": {
+              "step": 2,
+              "index": 0,
+              "error": 1.3961548503971244e-06,
+              "limit": 1e-06
+            }
+          },
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.0001690481583332959,
+            "max_provisional_impulse_kj_mol": 0.004366605231011522,
+            "max_actual_impulse_kj_mol": 0.42366051506326086
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        },
+        "on_late": {
+          "status": "passed",
+          "max_error": {
+            "positions_nm": 9.29407972805052e-09,
+            "velocities_nm_ps": 1.3418305355727966e-10,
+            "forces_kj_mol_nm": 1.742998678722074e-08,
+            "box_nm": 9.264580658197019e-09,
+            "pressure_bar": 4.222805402803731e-05
+          },
+          "failed_checks": {
+            "positions_nm": 0,
+            "velocities_nm_ps": 0,
+            "forces_kj_mol_nm": 0,
+            "box_nm": 0,
+            "pressure_bar": 0
+          },
+          "check_counts": {
+            "positions_nm": 492,
+            "velocities_nm_ps": 492,
+            "forces_kj_mol_nm": 492,
+            "box_nm": 123,
+            "pressure_bar": 369
+          },
+          "first_failure": {},
+          "sensitivity": {
+            "initial_max_force_kj_mol_nm": 1.426739035486369,
+            "initial_max_velocity_nm_ps": 0.2801119507313268,
+            "max_scale_change": 0.00016903936792556085,
+            "max_provisional_impulse_kj_mol": 0.4227127035283235,
+            "max_actual_impulse_kj_mol": 0.4227127035283235
+          },
+          "crossings": {
+            "C1_x": 6,
+            "C2_y": 7
+          }
+        }
+      },
+      "reference_crossings": {
+        "C1_x": 6,
+        "C2_y": 7
+      },
+      "paired": {
+        "factor_checks": {
+          "initial_max_feedback_difference_bar": 0.002342122628720786,
+          "first_step_order_position_difference_nm": {
+            "off": 1.2496720102728176e-05,
+            "on": 1.2496498954295276e-05
+          }
+        },
+        "volume_nm3": 57.12,
+        "initial_virial_kj_mol": [
+          [
+            0.002660338527107505,
+            0.0023450291752002933,
+            0.0
+          ],
+          [
+            0.0023450291707594194,
+            0.004028272206257217,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_difference_bar": [
+          [
+            0.001546777066037841,
+            0.0013634495423908294,
+            0.0
+          ],
+          [
+            0.0013634495398087976,
+            0.002342122628720786,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "pressure_volume_bar_nm3": [
+          [
+            0.08835190601208148,
+            0.07788023786136417,
+            0.0
+          ],
+          [
+            0.07788023771387852,
+            0.1337820445525313,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "formula_error_bar": 2.295091200421595e-13
+      }
+    }
+  ],
+  "volume_checks": {
+    "1.0": {
+      "virial_difference_kj_mol": 5.684338676842371e-11,
+      "pressure_volume_difference_bar_nm3": 1.8878132390653946e-09,
+      "volume_ratio": 1.458333333333333
+    },
+    "2.0": {
+      "virial_difference_kj_mol": 1.5542875146656865e-12,
+      "pressure_volume_difference_bar_nm3": 5.1619625240917344e-11,
+      "volume_ratio": 1.458333333333333
+    }
+  },
+  "limitations": "Four-arm exploratory synchronized prototype; synthetic two-dimer orthorhombic cases, no thermostat or production validation.",
+  "artifact_sha256": {
+    "command-001.log": "71ba87799ba4f2ba40d9a168b7edb9abfd5abb5d4078dc2d3ca987096c8edc3c",
+    "command-002.log": "7d43f1614965b57244b2263adab9c77d8f6aada15e2c0aa77dab2f61aa70a58f",
+    "command-003.log": "ae694547f9752d21581387661d947b7da90b9aa984c48ce0a8f91e4d12fcdd86",
+    "command-004.log": "2fb0567e01059162eef719d64541907c5c9925dbf3ee9c5a1d54c972915415ea",
+    "command-005.log": "e9bc8d3f6b08558629684137433b855fc0752ab87cf0ffd15ca04ec6224314ab",
+    "command-006.log": "e5197a21e38c3cfe80a9c7bdd3d04e1a4a9eb4b8ca69062530f6a1b925ac90ba",
+    "command-007.log": "56dd7d91fda43130c763715ad21517ee8ddf798da36855dbbb56c01a1195c9d7",
+    "command-008.log": "36286680b40cc1bd17c8f6084e9f905a94a9b64b3e7fec8dd92b7bde39f8547b",
+    "command-009.log": "04ef8c36cb224bc7b5d2395a7ad358920ab5aa6ad9408b1289b6fc198d7e6fd6",
+    "command-010.log": "eba74757e9db404c2958cf38bacb8352bdbbaccd43a32c2be46755b29bc33ef3",
+    "command-011.log": "b7c5f27b673d927cde8521621daee91518c9e34b4eb447b879fb07b9cc34442e",
+    "command-012.log": "9a7c15939dd45de4e8fa69e40f089ffb2bda21cf33ccf9f404f643fea3e9301d",
+    "command-013.log": "6311ad682ac303f682c6dfe67f6828de65975edc0bf9b81230b52b4e41ff0aa4",
+    "command-014.log": "28e9218794506ca5f08b37aea7bb116a29c02f5b860b0f406d3db5b6a15dbdf7",
+    "command-015.log": "faab17ce9654b00fd2bb3c86df6498d079bf1eb7d3f31cefdb2405df0ff2b136",
+    "command-016.log": "040a7e81e8ca294e93c54cd39c536649943a33d8371539d134af23b0e19a94d6",
+    "command-017.log": "d09e34db59a79d6861f9120ad4446d285d8719cd1094928ac02855b508286104",
+    "command-018.log": "3623ac7938e788132a1b0af166ef643896025644bb648e5ece4bfe3a6e5ea39d",
+    "command-019.log": "14091e3c86867fd0ee8f8992c8aefd1dd0aed6f9bd61fc96fc249bb2aba9058f",
+    "command-020.log": "1aac45f48c9c946664c6c4256be0ec20e5c224e9947a45ad358875e34a5aa8ef",
+    "command-021.log": "6de60155563e6e286e6229006eaa463b0354a8c34d44ad64e03ada211509fae5",
+    "command-022.log": "a84e7b586c61f93aab4401f7c78bd3f67ea5e3037276df078cbb52c62abeeebc",
+    "command-023.log": "5e39d4c0a2652af7a3ff105fda04f3617e39eb3ee4aad56a8a8a0dd3f36f0b9b",
+    "command-024.log": "ca0fea26e2872c3783b4e05fdbc100156cc26b79d9d624fbe59eabd9725f1154",
+    "command-025.log": "87063327420dffce5ec7942a2a2705eacd3fc98688bd3da6c598f0a3f56b833e",
+    "command-026.log": "d52e937219a493fde94fbb48363095417b768cb89406af29f6cc798be85a9643",
+    "command-027.log": "6c80e55c6a4efc612e849052f3eda8d3b57d72cf5e76b5fcc3182246ea83122b",
+    "command-028.log": "ea346fd5c6e32ab413964275deb0d7b337dfa892c6aa39509c9d9d3868eb6972",
+    "command-029.log": "435ecb26d154a86567907ae297c640590a89cec59721e97e1fb31e290bebe19d",
+    "command-030.log": "901c7e6e8d257561668d249f17cf5be37e9c6e61e20461fab3ef602492336ee5",
+    "command-031.log": "8af0d103dbcc416206567dc419d3fc77b89fb9cf59297566294b92e8b7d07b44",
+    "command-032.log": "b65419ae161ca032d0b8addbfbf92709a0f6959397873f6702b6cab4f59d5ee3",
+    "compact-1fs-box.xvg": "461dd0b1670f8aba80d96e1d0b0032ba5aefea7bf0c0d880c8f9f47decd3e2a1",
+    "compact-1fs-force.xvg": "f07ef2d14a5a4478b47d71baa1530ee7766c45a1d782ea182a0f4deab04180a6",
+    "compact-1fs-position.xvg": "166439a1e93276ea00f3bce425df4d554c247855599a1585708cb093402845ee",
+    "compact-1fs-pressure.xvg": "164f23a0787a92733c17172f1833c40556b0f5003adf32ad1a3815ef2eb80ff2",
+    "compact-1fs-processed.mdp": "9c8f9ec5151e5cb821b9b2f7f4812a13df77ad2fcbc3d5cc95f99b8280d3680e",
+    "compact-1fs-velocity.xvg": "eff8e9ee1264c22363a1b17331b3f45ec28834f50be0e371f2d07a3acbdf9e0c",
+    "compact-1fs.cpt": "fb0f38264fced13197f30c4a9ef5b341dae4ab57a91d39f529f8800637b65228",
+    "compact-1fs.edr": "9199a0bd241bc27262c113ef349692ff84578e1baef44342d092ec458548bc70",
+    "compact-1fs.gro": "063883c8233b6eff71179c5b91e647bbdcfe6975965bee4947b07672d1ef43ba",
+    "compact-1fs.log": "966dee7b29e4d2bb0275af8a9e64ac8846f65ebc0c07061c4d7e54cb83cc2685",
+    "compact-1fs.mdp": "c7c1425b14dc7aca869284635dcf88f78b8ac5ab2f5829c9cbda4c0e2bcc718c",
+    "compact-1fs.tpr": "f69765fd4eb08dd1052133fdf4dfe4433f964e3e29c1cf1a3005c63288845810",
+    "compact-1fs.trr": "5f11459b37a5d5fcf52b0b466cd69f4fe2c3389b66e642b45d071b5b959e1d36",
+    "compact-2fs-box.xvg": "4c826b40159f4d6607f1f20d1f77a11280f52f6e6b45dff1e866faa5545c61c9",
+    "compact-2fs-force.xvg": "2f7db220c27eebd52e0357285498da4d1d6c181ddeb3d230036bda00f5909f54",
+    "compact-2fs-position.xvg": "7a6ac202344fac387d576f71fa0b795d3f60f8dc03a9e42482360b6ad136a15f",
+    "compact-2fs-pressure.xvg": "9aaf9c0122d2fc6773f13d96fc3b88da97d88027d534a6ac100c9b558ca051fb",
+    "compact-2fs-processed.mdp": "5ad918e9e6f5632e99b040a174aced1db5649acf53a95f23d18d2228cc56fb3a",
+    "compact-2fs-velocity.xvg": "929df853a52951616867b0c0ef01e7c8c34606f9de0c1820e2a8072f415247d4",
+    "compact-2fs.cpt": "d60bc42b5857fad881d6aeb6c0959f4b07fd77a699e4e01c819ad167d09780f2",
+    "compact-2fs.edr": "ea67214379e5024bc7cdb58ff398feffb3ab653f24f090f79e5a3775a76f5ff3",
+    "compact-2fs.gro": "f34121d1b30cc6ec9fc9de5d768185a10525ebcd7cf8ac3e75596f7fd42b4606",
+    "compact-2fs.log": "f200a9e2b2eeab3d3057100ab579f0feecef9598780516a5a645eeddece64274",
+    "compact-2fs.mdp": "bad44e0961dc1c65120b3f90679c8563670d92350cb7ebfae8d760ede92cd794",
+    "compact-2fs.tpr": "2672a48b235395f9452ba11fb9fea12c124ea188dabff67904100b95080f6536",
+    "compact-2fs.trr": "aba1bf06902570b0792ec4253671a0ceaedcd23f1c3ad3c48ddaef987dd8f476",
+    "extended-1fs-box.xvg": "c416db6f2d69a331dd90586a722a441b6ba9646098e03b0fc3d674bac011939f",
+    "extended-1fs-force.xvg": "73a3d0d67037d89abb779de0a63979c555d5f400ed5afdb4687cdc6af7b1af52",
+    "extended-1fs-position.xvg": "bf6f8ade3e30b3d86a2d9e9b6ea523cacc1bbd5904d3aa5698f5eb0056c9874b",
+    "extended-1fs-pressure.xvg": "7b154ba409a49c4e7ad9eda9f24a425be3972945a01b6325bea9f60f093990c7",
+    "extended-1fs-processed.mdp": "c51da6de19a61ed03da0fab547b6b7245fdf1ecf09f54229d11bc0d2eaf346d0",
+    "extended-1fs-velocity.xvg": "bff193779433607506639aaf1a78780593165c58a5cf741082a0ce9fbecd703e",
+    "extended-1fs.cpt": "92438687b7f2c219e6e5311a4e93f4fd04c1498de3f6e62227f3aeb5c091613d",
+    "extended-1fs.edr": "3c62c2a661040121dfc57b4f7f4153e53e081330e37611f406c87f55f2b4c22a",
+    "extended-1fs.gro": "06d3d13772d818e4ce8e74aca71a8ba269c3fe46d19d7df7b5101dd0e5e2c60a",
+    "extended-1fs.log": "4312b4bfe9f3548c04cf01684eea9414f429827a4077b123b3a7ea31530437de",
+    "extended-1fs.mdp": "c7c1425b14dc7aca869284635dcf88f78b8ac5ab2f5829c9cbda4c0e2bcc718c",
+    "extended-1fs.tpr": "8f9757202b1dd7d5c71d8aac5dbcd894e270b15124941e8073fc625139e164bc",
+    "extended-1fs.trr": "84a0bd6f3d1c97e6e4c0a8df09b25929ee399f8e3ef935cbfa7f14c1c1c65b29",
+    "extended-2fs-box.xvg": "25fa6b2a28f52129af29204a92a5f807890c577b40dda00f265577c201206677",
+    "extended-2fs-force.xvg": "9040b8bb0f6253ab42be1672f825d961bd5d239214e4aecdbf9043c532ccdb5b",
+    "extended-2fs-position.xvg": "e86080b63d10118e6f0a0de384bb981f31ac09e4ec912c9930e08eb30e40accc",
+    "extended-2fs-pressure.xvg": "48d71703c6197342e68c1e1875d274965dc15ce0d156a865fb9fa55fefc82a1c",
+    "extended-2fs-processed.mdp": "9d4301d33df70878e997a75513511e0f54b5f9979c7a6adbcba9ef30060f8ef6",
+    "extended-2fs-velocity.xvg": "28989a5e8392509fe9eaaa487499fcc3193ebbbe7ee63bebf60bc83d2e2f95bf",
+    "extended-2fs.cpt": "357f209fc20b5f5936d394ad98187a9e6406305b571655af0b607133d2cceecc",
+    "extended-2fs.edr": "490b7d055c8a316f9fb94e28b3eb4f92449b97ff503f634624d3dad910b36296",
+    "extended-2fs.gro": "d08ec135bb742040f25a3483343c29f13083727cd807b62c7991871950a77aba",
+    "extended-2fs.log": "b8ad660eccfdd57bb7fcb106a72831dab02ec7ac7988797907bb5d3d94516066",
+    "extended-2fs.mdp": "bad44e0961dc1c65120b3f90679c8563670d92350cb7ebfae8d760ede92cd794",
+    "extended-2fs.tpr": "1ed1845b4357a6d1cfd1cd0bf60ef98526b8ece4e4207851e1302d9e66b9f537",
+    "extended-2fs.trr": "fec8faa7843ff820f3ea8e2e7a0a1fb483e61a94dcac801807d1bb903bbe8aa5"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "kind": "posthoc-legacy-offset-audit",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/audit_phase02_legacy_alignment.py": "3aabadef2d239a9064b1c4776a21d138da3dd3a0a2945d30c9b5ea972735a299",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-time-sync-reference.json": "3f6fdbfaa65147ebd217d80f1872735fb5ba6567e9216f2034b30ce0882b400d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/LEGACY_BAROSTAT_ALIGNMENT_AUDIT.md": "6cffe6a59dc4b0475881373a68e9e2e86fb9f8ce993e9ae4c6318f0be80d4837"
+  },
+  "original_status": "failed",
+  "result": {
+    "status": "completed",
+    "cases": [
+      {
+        "dt_fs": 1.0,
+        "mode": "isotropic",
+        "first_applied_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "first_pending_scale": [
+          0.999666555493786,
+          0.999666555493786,
+          0.999666555493786
+        ],
+        "reference_first_scale": [
+          0.99966666666675,
+          0.99966666666675,
+          0.99966666666675
+        ],
+        "pending_scale_max_error": 1.1117296394580478e-07,
+        "mismatched_time_diagnostic": [
+          {
+            "gumol_step": 2,
+            "reference_step": 1,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 4.446918559608548e-06,
+            "max_position_error_angstrom": 0.000245035275941774,
+            "scalar_pressure_error_bar": 0.532756638876
+          },
+          {
+            "gumol_step": 3,
+            "reference_step": 2,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 7.988955668736253e-05,
+            "max_position_error_angstrom": 0.00022474714949183294,
+            "scalar_pressure_error_bar": 0.530445787407
+          }
+        ],
+        "maxima": {
+          "max_cell_error_angstrom": 7.988955668736253e-05,
+          "max_position_error_angstrom": 0.000245035275941774,
+          "scalar_pressure_error_bar": 0.532756638876
+        },
+        "exceeds_original_limits": {
+          "max_cell_error_angstrom": true,
+          "max_position_error_angstrom": true,
+          "scalar_pressure_error_bar": true
+        }
+      },
+      {
+        "dt_fs": 1.0,
+        "mode": "semi_isotropic",
+        "first_applied_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "first_pending_scale": [
+          0.9996666666666667,
+          0.9996666666666667,
+          0.9996666666666667
+        ],
+        "reference_first_scale": [
+          0.99966666666675,
+          0.99966666666675,
+          0.99966666666675
+        ],
+        "pending_scale_max_error": 8.326672684688674e-14,
+        "mismatched_time_diagnostic": [
+          {
+            "gumol_step": 2,
+            "reference_step": 1,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 3.33244543071487e-12,
+            "max_position_error_angstrom": 0.00024615384615600533,
+            "scalar_pressure_error_bar": 0.532756638876
+          },
+          {
+            "gumol_step": 3,
+            "reference_step": 2,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 0.00010649805959417336,
+            "max_position_error_angstrom": 0.0002173983869955265,
+            "scalar_pressure_error_bar": 0.529025226696
+          }
+        ],
+        "maxima": {
+          "max_cell_error_angstrom": 0.00010649805959417336,
+          "max_position_error_angstrom": 0.00024615384615600533,
+          "scalar_pressure_error_bar": 0.532756638876
+        },
+        "exceeds_original_limits": {
+          "max_cell_error_angstrom": true,
+          "max_position_error_angstrom": true,
+          "scalar_pressure_error_bar": true
+        }
+      },
+      {
+        "dt_fs": 2.0,
+        "mode": "isotropic",
+        "first_applied_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "first_pending_scale": [
+          0.9993328883944024,
+          0.9993328883944024,
+          0.9993328883944024
+        ],
+        "reference_first_scale": [
+          0.9993333333332501,
+          0.9993333333332501,
+          0.9993333333332501
+        ],
+        "pending_scale_max_error": 4.449388477656413e-07,
+        "mismatched_time_diagnostic": [
+          {
+            "gumol_step": 2,
+            "reference_step": 1,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 1.7797553908849295e-05,
+            "max_position_error_angstrom": 0.0004878309221609811,
+            "scalar_pressure_error_bar": 0.266644964384
+          },
+          {
+            "gumol_step": 3,
+            "reference_step": 2,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 0.0001066055427472179,
+            "max_position_error_angstrom": 0.00046417958325051245,
+            "scalar_pressure_error_bar": 0.266465124916
+          }
+        ],
+        "maxima": {
+          "max_cell_error_angstrom": 0.0001066055427472179,
+          "max_position_error_angstrom": 0.0004878309221609811,
+          "scalar_pressure_error_bar": 0.266644964384
+        },
+        "exceeds_original_limits": {
+          "max_cell_error_angstrom": true,
+          "max_position_error_angstrom": true,
+          "scalar_pressure_error_bar": true
+        }
+      },
+      {
+        "dt_fs": 2.0,
+        "mode": "semi_isotropic",
+        "first_applied_scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "first_pending_scale": [
+          0.9993333333333333,
+          0.9993333333333333,
+          0.9993333333333333
+        ],
+        "reference_first_scale": [
+          0.9993333333332501,
+          0.9993333333332501,
+          0.9993333333332501
+        ],
+        "pending_scale_max_error": 8.315570454442422e-14,
+        "mismatched_time_diagnostic": [
+          {
+            "gumol_step": 2,
+            "reference_step": 1,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 3.325340003357269e-12,
+            "max_position_error_angstrom": 0.0004923076923244452,
+            "scalar_pressure_error_bar": 0.266644964384
+          },
+          {
+            "gumol_step": 3,
+            "reference_step": 2,
+            "same_physical_time": false,
+            "max_cell_error_angstrom": 0.00010655134659742771,
+            "max_position_error_angstrom": 0.00046353685880262674,
+            "scalar_pressure_error_bar": 0.266108917188
+          }
+        ],
+        "maxima": {
+          "max_cell_error_angstrom": 0.00010655134659742771,
+          "max_position_error_angstrom": 0.0004923076923244452,
+          "scalar_pressure_error_bar": 0.266644964384
+        },
+        "exceeds_original_limits": {
+          "max_cell_error_angstrom": true,
+          "max_position_error_angstrom": true,
+          "scalar_pressure_error_bar": true
+        }
+      }
+    ],
+    "interpretation": "Offset frames are at different physical times and cannot validate a repair."
+  },
+  "limitations": "Reused failed synthetic dataset; mismatched physical times; no repair or production validation."
+}

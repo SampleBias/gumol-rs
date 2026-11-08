@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/audit_phase02_factorial_positive_control.py": "dcf6474fe431bd3858b0d1c2739c8cf3dd919521ffeba3a296c07ad962904b9d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/barostat-factorial-reference.json": "2295614053156f91a562d1d63b031819401f8c87e74705635349075482c6c714",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-barostat-fixture.gro": "a43b9d42eb2700095d59931bf5113ac00ff91fb3a57a6f34d1734cb9ff4e75c8",
+    "examples/phase2_synchronized_long_water.rs": "5cb9e715a06031a7cf5bd70e34ce54eb67e18ec14ec6dbd8885dc579af32f421",
+    "gumol-sim/src/md/synchronized_experimental.rs": "3149e14760952c2fc42e45ac5a7e0420cd8477e724e9a369edffb130e69c3d40"
+  },
+  "binary_sha256": "0e1a43affc6711053dcda2c70585dfffbf12bd2e1e46a6718bd503df40632ace",
+  "commands": [
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_synchronized_long_water",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-barostat-fixture.gro",
+      "1.0"
+    ],
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_synchronized_long_water",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-barostat-fixture.gro",
+      "2.0"
+    ]
+  ],
+  "cases": [
+    {
+      "dt_fs": 1.0,
+      "result": {
+        "max_error": {
+          "positions_nm": 4.884981308350689e-15,
+          "velocities_nm_ps": 3.777554657968807e-11,
+          "forces_kj_mol_nm": 1.0347278589506459e-13,
+          "box_nm": 9.325873406851315e-15,
+          "pressure_bar": 3.953522176303181e-09,
+          "position_virial_kj_mol": 3.217381305820055e-09,
+          "applied_scale": 2.9976021664879227e-15
+        },
+        "limits": {
+          "positions_nm": 1e-10,
+          "velocities_nm_ps": 1e-09,
+          "forces_kj_mol_nm": 1e-09,
+          "box_nm": 1e-10,
+          "pressure_bar": 1e-08,
+          "position_virial_kj_mol": 1e-08,
+          "applied_scale": 1e-12
+        },
+        "status": "passed"
+      }
+    },
+    {
+      "dt_fs": 2.0,
+      "result": {
+        "max_error": {
+          "positions_nm": 0.0,
+          "velocities_nm_ps": 0.0,
+          "forces_kj_mol_nm": 0.0,
+          "box_nm": 0.0,
+          "pressure_bar": 0.0,
+          "position_virial_kj_mol": 0.0,
+          "applied_scale": 0.0
+        },
+        "limits": {
+          "positions_nm": 1e-10,
+          "velocities_nm_ps": 1e-09,
+          "forces_kj_mol_nm": 1e-09,
+          "box_nm": 1e-10,
+          "pressure_bar": 1e-08,
+          "position_virial_kj_mol": 1e-08,
+          "applied_scale": 1e-12
+        },
+        "status": "passed"
+      }
+    }
+  ],
+  "limitations": "Post-hoc positive-arm cross-check of the same reused synthetic fixture; no independent validation."
+}

@@ -17,9 +17,10 @@ The offline path verifies the recorded source and trajectory, checks every
 finite positive orthorhombic cell against the captured trace, matches the final cell and particle state
 to the capture, and applies each decoded frame's cell while analyzing it.
 This version requires explicit acceptance of stored coordinates and rejects
-whole-molecule or assembly reconstruction. The existing verified cell-series
-export remains fixed-cell only. Existing fixed-cell record versions and their
-fixed-cell checks are retained.
+whole-molecule or assembly reconstruction. The existing version-1 verified
+cell-series export remains fixed-cell only; a separate version-2 variable-cell
+export is described in the [later result](../../20261108/phase-02-engine/VARIABLE_CELL_EXPORT_V2_RESULT.md).
+Existing fixed-cell record versions and their fixed-cell checks are retained.
 
 The CLI regression exercises a 100-frame Amber trajectory with a bond crossing
 the periodic boundary, verifies the changing cell and checks an offline
@@ -52,8 +53,9 @@ saved state resulted from the claimed calculation, prevent concurrent-writer
 races, guarantee restart, or establish that this barostat/CSVR sequence
 samples a physical ensemble. CSVR's variable-cell ordering has not been
 independently validated. This path is bounded to 128 atoms and 10,000 steps;
-it cannot provide the 50 ns pressure-coupled replicas or membrane observables
-needed for POPC. No GPU execution or study model is validated.
+at the intended 2 fs step that is 20 ps, not the 50 ns replicas required for
+POPC. It cannot establish the needed membrane observables. No GPU execution or
+study model is validated.
 
 The experimental barostat gained the CSVR branch and its existing thermostat
 selection was refactored. Earlier evidence remains tied to its original source

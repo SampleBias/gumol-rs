@@ -3,7 +3,7 @@
 
 //! A limited, read-only Amber reconstruction boundary for recovery diagnostics.
 
-use gumol_core::{units, CellShape, DegreesOfFreedom, System, Trajectory};
+use gumol_core::{units, CellShape, DegreesOfFreedom, Matrix3, System, Trajectory};
 use gumol_sim::md::{
     CSVRThermostat, ExperimentalSynchronizedBarostat, Integrator, Thermostat, VelocityVerlet,
 };
@@ -51,6 +51,12 @@ pub struct VerifiedAmberSystem {
 pub const AMBER_DIAGNOSTIC_MAX_ATOMS: usize = 128;
 /// Maximum total integration steps for the bounded diagnostic session.
 pub const AMBER_DIAGNOSTIC_MAX_STEPS: u64 = 10_000;
+/// Maximum atoms in the separately opted-in larger variable-cell smoke profile.
+pub const AMBER_VARIABLE_SMOKE_MAX_ATOMS: usize = 40_000;
+/// Maximum steps in the larger variable-cell smoke profile.
+pub const AMBER_VARIABLE_SMOKE_MAX_STEPS: u64 = 4;
+/// Maximum atom-count multiplied by completed steps in the larger smoke profile.
+pub const AMBER_VARIABLE_SMOKE_MAX_PARTICLE_STEPS: u64 = 80_000;
 /// Experimental pressure relaxation time in femtoseconds, not a production setting.
 pub const EXPERIMENTAL_VARIABLE_TAU_FS: f64 = 1300.0;
 /// Experimental compressibility in inverse bar, not a production setting.
@@ -113,7 +119,40 @@ pub struct ExperimentalAmberVariableSession {
     settings: DiagnosticMdSettings,
     recipe_sha256: String,
     input_bundle_sha256: String,
+    larger_smoke: bool,
     failed: bool,
+}
+
+/// Check the Amber coordinate header and the larger smoke profile's work budget.
+///
+/// The complete Amber files still require normal parsing and validation. This
+/// inexpensive preflight is not a wall-time or memory guarantee.
+pub fn validate_amber_variable_smoke_budget(
+    coordinates: &[u8],
+    steps: u64,
+) -> Result<usize, Error> {
+    let text = std::str::from_utf8(coordinates)
+        .map_err(|_| Error::from("Amber coordinates are not UTF-8"))?;
+    let atoms = text
+        .lines()
+        .nth(1)
+        .and_then(|line| line.split_whitespace().next())
+        .and_then(|value| value.parse::<usize>().ok())
+        .ok_or_else(|| Error::from("invalid Amber coordinate atom count"))?;
+    if atoms == 0 || atoms > AMBER_VARIABLE_SMOKE_MAX_ATOMS {
+        return Err(Error::from("larger variable-cell smoke atom limit exceeded"));
+    }
+    if steps == 0 || steps > AMBER_VARIABLE_SMOKE_MAX_STEPS {
+        return Err(Error::from("larger variable-cell smoke step limit exceeded"));
+    }
+    let work = u64::try_from(atoms)
+        .ok()
+        .and_then(|n| n.checked_mul(steps))
+        .ok_or_else(|| Error::from("larger variable-cell smoke work budget overflow"))?;
+    if work > AMBER_VARIABLE_SMOKE_MAX_PARTICLE_STEPS {
+        return Err(Error::from("larger variable-cell smoke particle-step budget exceeded"));
+    }
+    Ok(atoms)
 }
 
 /// In-memory evidence that a diagnostic bundle came from a controlled session.
@@ -394,6 +433,50 @@ impl VerifiedAmberSystem {
         velocity_temperature_kelvin: f64,
         velocity_seed: u64,
     ) -> Result<ExperimentalAmberVariableSession, Error> {
+        self.into_variable_session(
+            topology,
+            coordinates,
+            settings,
+            input_bundle_sha256,
+            velocity_temperature_kelvin,
+            velocity_seed,
+            false,
+        )
+    }
+
+    /// Start the separately bounded, larger variable-cell engineering smoke profile.
+    /// Its pressure settings remain experimental and are not membrane validation.
+    pub fn into_experimental_variable_smoke_session(
+        self,
+        topology: &[u8],
+        coordinates: &[u8],
+        settings: DiagnosticMdSettings,
+        input_bundle_sha256: &str,
+        velocity_temperature_kelvin: f64,
+        velocity_seed: u64,
+    ) -> Result<ExperimentalAmberVariableSession, Error> {
+        self.into_variable_session(
+            topology,
+            coordinates,
+            settings,
+            input_bundle_sha256,
+            velocity_temperature_kelvin,
+            velocity_seed,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn into_variable_session(
+        self,
+        topology: &[u8],
+        coordinates: &[u8],
+        settings: DiagnosticMdSettings,
+        input_bundle_sha256: &str,
+        velocity_temperature_kelvin: f64,
+        velocity_seed: u64,
+        larger_smoke: bool,
+    ) -> Result<ExperimentalAmberVariableSession, Error> {
         if !is_digest(input_bundle_sha256)
             || !settings.timestep_fs.is_finite()
             || settings.timestep_fs <= 0.0
@@ -406,9 +489,19 @@ impl VerifiedAmberSystem {
         {
             return Err(Error::from("invalid experimental Amber diagnostic settings"));
         }
-        let fresh = self.recipe.reconstruct(topology, coordinates)?;
+        if larger_smoke {
+            let _ = validate_amber_variable_smoke_budget(coordinates, 1)?;
+        }
+        let recipe = self.recipe.clone();
+        drop(self);
+        let fresh = recipe.reconstruct(topology, coordinates)?;
         if fresh.system.size() == 0
-            || fresh.system.size() > AMBER_DIAGNOSTIC_MAX_ATOMS
+            || fresh.system.size()
+                > if larger_smoke {
+                    AMBER_VARIABLE_SMOKE_MAX_ATOMS
+                } else {
+                    AMBER_DIAGNOSTIC_MAX_ATOMS
+                }
             || fresh.system.cell.shape() != CellShape::Orthorhombic
             || fresh.coulomb != "ewald"
         {
@@ -457,6 +550,7 @@ impl VerifiedAmberSystem {
             settings,
             recipe_sha256: fresh.recipe_sha256,
             input_bundle_sha256: input_bundle_sha256.into(),
+            larger_smoke,
             failed: false,
         };
         let _ = session.capture_json()?;
@@ -742,7 +836,16 @@ impl ExperimentalAmberVariableSession {
             .step
             .checked_add(steps)
             .ok_or_else(|| Error::from("step overflow"))?;
-        if end > AMBER_DIAGNOSTIC_MAX_STEPS {
+        let valid = if self.larger_smoke {
+            end <= AMBER_VARIABLE_SMOKE_MAX_STEPS
+                && u64::try_from(self.system.size())
+                    .ok()
+                    .and_then(|n| n.checked_mul(end))
+                    .is_some_and(|work| work <= AMBER_VARIABLE_SMOKE_MAX_PARTICLE_STEPS)
+        } else {
+            end <= AMBER_DIAGNOSTIC_MAX_STEPS
+        };
+        if !valid {
             return Err(Error::from("experimental Amber step limit exceeded"));
         }
         for _ in 0..steps {
@@ -772,7 +875,7 @@ impl ExperimentalAmberVariableSession {
                     return Err(Error::from("experimental Amber step panicked"));
                 }
             }
-            if let Err(error) = self.capture_json() {
+            if let Err(error) = self.validate_phase() {
                 self.failed = true;
                 return Err(Error::from(format!("experimental Amber state is invalid: {error}")));
             }
@@ -795,8 +898,7 @@ impl ExperimentalAmberVariableSession {
         Ok(())
     }
 
-    /// Return finite final diagnostic state; this is not a restart bundle.
-    pub fn capture_json(&self) -> Result<serde_json::Value, Error> {
+    fn validate_phase(&self) -> Result<(f64, Matrix3), Error> {
         if self.failed || self.system.cell.shape() != CellShape::Orthorhombic {
             return Err(Error::from("invalid experimental Amber state"));
         }
@@ -816,6 +918,19 @@ impl ExperimentalAmberVariableSession {
         {
             return Err(Error::from("non-finite experimental Amber state"));
         }
+        let _ = self.thermostat.random_state().map_err(Error::from)?;
+        Ok((time, cell))
+    }
+
+    /// Return the current finite cell as binary64 bit strings without copying particle state.
+    pub fn cell_bits(&self) -> Result<[[String; 3]; 3], Error> {
+        let (_, cell) = self.validate_phase()?;
+        Ok(std::array::from_fn(|i| std::array::from_fn(|j| encode(cell[i][j]))))
+    }
+
+    /// Return finite final diagnostic state; this is not a restart bundle.
+    pub fn capture_json(&self) -> Result<serde_json::Value, Error> {
+        let (time, cell) = self.validate_phase()?;
         let positions: Vec<[String; 3]> = self
             .system
             .particles()
@@ -848,6 +963,19 @@ mod tests {
     use gumol_sim::md::Integrator;
 
     const BUNDLE: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+    #[test]
+    fn larger_variable_smoke_budget_checks_atom_steps_and_malformed_headers() {
+        let header = |atoms: usize| format!("fixture\n{atoms}\n").into_bytes();
+        assert_eq!(validate_amber_variable_smoke_budget(&header(40_000), 2).unwrap(), 40_000);
+        assert!(validate_amber_variable_smoke_budget(&header(40_000), 3).is_err());
+        assert!(validate_amber_variable_smoke_budget(&header(40_001), 1).is_err());
+        assert!(validate_amber_variable_smoke_budget(&header(1), 5).is_err());
+        assert!(validate_amber_variable_smoke_budget(&header(0), 1).is_err());
+        assert!(validate_amber_variable_smoke_budget(&header(1), 0).is_err());
+        assert!(validate_amber_variable_smoke_budget(b"fixture\nnot-an-integer\n", 1).is_err());
+        assert!(validate_amber_variable_smoke_budget(b"\xff", 1).is_err());
+    }
 
     fn floats(values: &[f64]) -> String {
         format!("{}\n", values.iter().map(|value| format!("{value:16.8E}")).collect::<String>())

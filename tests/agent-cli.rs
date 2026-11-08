@@ -298,6 +298,56 @@ fn experimental_variable_amber_capture_feeds_verified_offline_analysis() {
         .collect();
     assert_eq!(rows.len(), 100);
     assert!((rows[99][2] - expected_distance).abs() < 1e-6, "{report}");
+    let export_variable = |source_pin: &str, analysis_pin: &str| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args([
+                "--output-format",
+                "json",
+                "verified-variable-cell-series",
+                "--analysis",
+            ])
+            .arg(&output)
+            .args([
+                "--record-sha256",
+                source_pin,
+                "--analysis-record-sha256",
+                analysis_pin,
+            ])
+            .output()
+            .unwrap()
+    };
+    let exported = export_variable(&source_hash, &analysis_hash);
+    assert!(exported.status.success(), "{}", String::from_utf8_lossy(&exported.stdout));
+    let series: serde_json::Value = serde_json::from_slice(&exported.stdout).unwrap();
+    assert_eq!(series["schema_version"], 2);
+    assert_eq!(series["operation"], "verified-variable-cell-series");
+    assert_eq!(series["detail"]["version"], 2);
+    assert_eq!(series["detail"]["cell_mode"], "variable-orthorhombic");
+    assert_eq!(series["detail"]["source"]["cell_trace_policy"], "capture-per-frame-binary64-v1");
+    assert_eq!(
+        series["detail"]["source"]["execution_profile"],
+        record["experimental_variable_cell"]
+    );
+    assert_eq!(series["detail"]["frame_count"], 100);
+    assert_eq!(series["detail"]["frames"][0]["step"], 1);
+    assert_eq!(series["detail"]["frames"][99]["step"], 100);
+    assert!(
+        (series["detail"]["frames"][0]["a_angstrom"][0].as_f64().unwrap() - initial_cell).abs()
+            < 1e-10
+    );
+    assert!(
+        (series["detail"]["frames"][99]["a_angstrom"][0].as_f64().unwrap() - last_cell).abs()
+            < 1e-10
+    );
+    for bad in [
+        export_variable(&"0".repeat(64), &analysis_hash),
+        export_variable(&source_hash, &"0".repeat(64)),
+    ] {
+        assert!(!bad.status.success());
+        let error: serde_json::Value = serde_json::from_slice(&bad.stdout).unwrap();
+        assert_eq!(error["schema_version"], 2);
+        assert_eq!(error["status"], "error");
+    }
     // Even when an attacker recomputes the envelope and run-record digests,
     // the final cell and thermostat settings must match independently checked
     // trajectory and configuration data.
@@ -358,6 +408,7 @@ fn experimental_variable_amber_capture_feeds_verified_offline_analysis() {
     changed[0] ^= 1;
     fs::write(&snapshot, changed).unwrap();
     assert!(!verify_analysis(&source_hash, &analysis_hash).status.success());
+    assert!(!export_variable(&source_hash, &analysis_hash).status.success());
     fs::write(&snapshot, original).unwrap();
     assert!(verify_analysis(&source_hash, &analysis_hash).status.success());
     for file in [
@@ -370,6 +421,7 @@ fn experimental_variable_amber_capture_feeds_verified_offline_analysis() {
         changed.push(b' ');
         fs::write(&file, changed).unwrap();
         assert!(!verify_analysis(&source_hash, &analysis_hash).status.success());
+        assert!(!export_variable(&source_hash, &analysis_hash).status.success());
         fs::write(&file, saved).unwrap();
     }
     let cell_export = Command::new(env!("CARGO_BIN_EXE_gumol"))
@@ -692,10 +744,30 @@ fn offline_whole_molecule_mode_reconstructs_wrapped_bonded_coordinates() {
     let exported = export(&source_hash, &analysis_hash);
     assert!(exported.status.success(), "{}", String::from_utf8_lossy(&exported.stdout));
     let data: serde_json::Value = serde_json::from_slice(&exported.stdout).unwrap();
+    assert_eq!(data["schema_version"], 1);
     assert_eq!(data["operation"], "verified-cell-series");
     assert_eq!(data["status"], "ok");
     assert_eq!(data["detail"]["cell_mode"], "fixed-orthorhombic");
     assert_eq!(data["detail"]["frame_count"], 2);
+    let wrong_mode = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "--output-format",
+            "json",
+            "verified-variable-cell-series",
+            "--analysis",
+        ])
+        .arg(&output)
+        .args([
+            "--record-sha256",
+            &source_hash,
+            "--analysis-record-sha256",
+            &analysis_hash,
+        ])
+        .output()
+        .unwrap();
+    assert!(!wrong_mode.status.success());
+    let wrong_mode_json: serde_json::Value = serde_json::from_slice(&wrong_mode.stdout).unwrap();
+    assert_eq!(wrong_mode_json["schema_version"], 2);
     assert_eq!(data["detail"]["source"]["record_sha256"], source_hash);
     assert_eq!(data["detail"]["source"]["analysis_record_sha256"], analysis_hash);
     assert_eq!(data["detail"]["frames"][0]["step"], 1);
@@ -4279,4 +4351,300 @@ timestep = "1 fs"
         .unwrap();
     assert_eq!(timed.status.code(), Some(4));
     assert!(String::from_utf8_lossy(&timed.stdout).contains("timed out"));
+}
+
+fn larger_variable_smoke_input(dir: &std::path::Path, steps: u64) -> std::path::PathBuf {
+    let atoms = 130usize;
+    let float_lines = |values: &[f64]| {
+        values
+            .chunks(5)
+            .map(|chunk| {
+                chunk.iter().map(|value| format!("{value:16.8E}")).collect::<String>() + "\n"
+            })
+            .collect::<String>()
+    };
+    let integer_lines = |values: &[i64]| {
+        values
+            .chunks(10)
+            .map(|chunk| chunk.iter().map(|value| format!("{value:8}")).collect::<String>() + "\n")
+            .collect::<String>()
+    };
+    let masses: Vec<f64> = (0..atoms).map(|i| if i % 2 == 0 { 12.0 } else { 1.0 }).collect();
+    let mut bonds = Vec::new();
+    for i in (0..atoms).step_by(2) {
+        bonds.extend([3 * i as i64, 3 * (i as i64 + 1), 1]);
+    }
+    let labels = (0..atoms)
+        .collect::<Vec<_>>()
+        .chunks(20)
+        .map(|chunk| "CT  ".repeat(chunk.len()) + "\n")
+        .collect::<String>();
+    let topology = format!(
+        "%FLAG TITLE\n%FORMAT(20a4)\nsmok\n\
+         %FLAG CHARGE\n%FORMAT(5E16.8)\n{}\
+         %FLAG MASS\n%FORMAT(5E16.8)\n{}\
+         %FLAG ATOM_TYPE_INDEX\n%FORMAT(10I8)\n{}\
+         %FLAG NONBONDED_PARM_INDEX\n%FORMAT(10I8)\n{}\
+         %FLAG BOND_FORCE_CONSTANT\n%FORMAT(5E16.8)\n{}\
+         %FLAG BOND_EQUIL_VALUE\n%FORMAT(5E16.8)\n{}\
+         %FLAG BONDS_WITHOUT_HYDROGEN\n%FORMAT(10I8)\n{}\
+         %FLAG LENNARD_JONES_ACOEF\n%FORMAT(5E16.8)\n{}\
+         %FLAG LENNARD_JONES_BCOEF\n%FORMAT(5E16.8)\n{}\
+         %FLAG AMBER_ATOM_TYPE\n%FORMAT(20a4)\n{}",
+        float_lines(&vec![0.0; atoms]),
+        float_lines(&masses),
+        integer_lines(&vec![1; atoms]),
+        integer_lines(&[1]),
+        float_lines(&[100.0]),
+        float_lines(&[1.0]),
+        integer_lines(&bonds),
+        float_lines(&[0.0]),
+        float_lines(&[0.0]),
+        labels,
+    );
+    fs::write(dir.join("large.prmtop"), topology).unwrap();
+    let mut coordinates = format!("larger synthetic dimer smoke\n{atoms}\n");
+    for i in 0..atoms / 2 {
+        let x = 7.0 + 4.0 * (i % 5) as f64;
+        let y = 7.0 + 4.0 * ((i / 5) % 5) as f64;
+        let z = 7.0 + 4.0 * (i / 25) as f64;
+        coordinates.push_str(&format!("{x} {y} {z} {} {y} {z}\n", x + 1.0));
+    }
+    coordinates.push_str("40 40 40 90 90 90\n");
+    fs::write(dir.join("large.inpcrd"), coordinates).unwrap();
+    let input = dir.join("large.toml");
+    fs::write(
+        &input,
+        format!(
+            r#"[input]
+version = 1
+[[systems]]
+amber_prmtop = 'large.prmtop'
+amber_inpcrd = 'large.inpcrd'
+amber_cutoff = '8 A'
+velocities = {{init = '300 K', seed = 11}}
+[[simulations]]
+nsteps = {steps}
+outputs = [{{type = 'Trajectory', file = 'large.trr', frequency = 1}}]
+[simulations.propagator]
+type = 'MolecularDynamics'
+timestep = '0.1 fs'
+integrator = {{type = 'VelocityVerlet', constraints = 'hydrogen-bonds'}}
+thermostat = {{type = 'CSVR', temperature = '300 K', timestep = 100, seed = 17}}
+"#
+        ),
+    )
+    .unwrap();
+    input
+}
+
+#[test]
+fn larger_variable_smoke_capture_is_versioned_and_exports_verified_cells() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let input = larger_variable_smoke_input(dir.path(), 2);
+    let attempt = dir.path().join("large-attempt");
+    let run = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("RAYON_NUM_THREADS", "1")
+        .args([
+            "--output-format",
+            "json",
+            "isolated-run",
+            "--capture-final",
+            "--experimental-variable-cell-large-smoke",
+            "--run-id",
+            "large",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let record_bytes = fs::read(attempt.join("record.json")).unwrap();
+    let record: serde_json::Value = serde_json::from_slice(&record_bytes).unwrap();
+    assert_eq!(record["schema_version"], 4);
+    assert_eq!(record["experimental_variable_cell"]["version"], 2);
+    assert_eq!(record["experimental_variable_cell"]["max_atoms"], 40_000);
+    assert_eq!(record["capture"]["version"], 6);
+    assert_eq!(record["outputs"][0]["segment"]["cell_trace"], "capture-per-frame-binary64-v1");
+    let source_hash = format!("{:x}", Sha256::digest(&record_bytes));
+    let verified = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["verify-diagnostic", "--attempt"])
+        .arg(&attempt)
+        .arg("--capture")
+        .arg(attempt.join("capture.json"))
+        .args(["--record-sha256", &source_hash])
+        .output()
+        .unwrap();
+    assert!(verified.status.success(), "{}", String::from_utf8_lossy(&verified.stdout));
+    let selection = dir.path().join("large-selections.toml");
+    fs::write(&selection, "timestep = '0.1 fs'\nblock = '0.1 fs'\n[[observable]]\nname = 'pair'\nkind = 'distance'\nfirst = 0\nsecond = 1\n").unwrap();
+    let analysis = dir.path().join("large-analysis");
+    let analyzed = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["offline-analysis", "--attempt"])
+        .arg(&attempt)
+        .arg("--selections")
+        .arg(&selection)
+        .arg("--output")
+        .arg(&analysis)
+        .args([
+            "--record-sha256",
+            &source_hash,
+            "--accept-stored-coordinates",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        analyzed.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&analyzed.stdout),
+        String::from_utf8_lossy(&analyzed.stderr)
+    );
+    let analysis_hash =
+        format!("{:x}", Sha256::digest(fs::read(analysis.join("record.json")).unwrap()));
+    let export = |operation: &str, src: &str, analysis_pin: &str| {
+        Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .env("RAYON_NUM_THREADS", "1")
+            .args(["--output-format", "json", operation, "--analysis"])
+            .arg(&analysis)
+            .args([
+                "--record-sha256",
+                src,
+                "--analysis-record-sha256",
+                analysis_pin,
+            ])
+            .output()
+            .unwrap()
+    };
+    let result = export("verified-large-variable-cell-series", &source_hash, &analysis_hash);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stdout));
+    let series: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(series["schema_version"], 3);
+    assert_eq!(series["detail"]["version"], 3);
+    assert_eq!(
+        series["detail"]["source"]["execution_profile"],
+        record["experimental_variable_cell"]
+    );
+    assert_eq!(series["detail"]["frame_count"], 2);
+    assert_ne!(
+        series["detail"]["frames"][0]["a_angstrom"],
+        series["detail"]["frames"][1]["a_angstrom"]
+    );
+    assert!(!export("verified-variable-cell-series", &source_hash, &analysis_hash)
+        .status
+        .success());
+    assert!(!export("verified-large-variable-cell-series", &"0".repeat(64), &analysis_hash)
+        .status
+        .success());
+    assert!(!export("verified-large-variable-cell-series", &source_hash, &"0".repeat(64))
+        .status
+        .success());
+    let mut changed_profile = record.clone();
+    changed_profile["experimental_variable_cell"]["max_atoms"] = serde_json::json!(40_001);
+    let changed_profile_bytes = serde_json::to_vec(&changed_profile).unwrap();
+    fs::write(attempt.join("record.json"), &changed_profile_bytes).unwrap();
+    let changed_profile_pin = format!("{:x}", Sha256::digest(&changed_profile_bytes));
+    let bad_profile = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["verify-diagnostic", "--attempt"])
+        .arg(&attempt)
+        .arg("--capture")
+        .arg(attempt.join("capture.json"))
+        .args(["--record-sha256", &changed_profile_pin])
+        .output()
+        .unwrap();
+    assert!(!bad_profile.status.success());
+    fs::write(attempt.join("record.json"), &record_bytes).unwrap();
+    let capture_path = attempt.join("capture.json");
+    let original_capture = fs::read(&capture_path).unwrap();
+    let mut envelope: serde_json::Value = serde_json::from_slice(&original_capture).unwrap();
+    let mut payload: serde_json::Value =
+        serde_json::from_str(envelope["payload"].as_str().unwrap()).unwrap();
+    let mut bundle: serde_json::Value =
+        serde_json::from_str(payload["bundle"].as_str().unwrap()).unwrap();
+    bundle["frame_cells_bits"][0][0][0] = serde_json::json!(format!("{:016x}", 100.0f64.to_bits()));
+    payload["bundle"] = serde_json::json!(serde_json::to_string(&bundle).unwrap());
+    let encoded = serde_json::to_string(&payload).unwrap();
+    envelope["sha256"] = serde_json::json!(format!("{:x}", Sha256::digest(encoded.as_bytes())));
+    envelope["payload"] = serde_json::json!(encoded);
+    let changed_capture = serde_json::to_vec(&envelope).unwrap();
+    fs::write(&capture_path, &changed_capture).unwrap();
+    let mut changed_record = record.clone();
+    changed_record["capture"]["size"] = serde_json::json!(changed_capture.len());
+    changed_record["capture"]["sha256"] =
+        serde_json::json!(format!("{:x}", Sha256::digest(&changed_capture)));
+    let changed_record_bytes = serde_json::to_vec(&changed_record).unwrap();
+    fs::write(attempt.join("record.json"), &changed_record_bytes).unwrap();
+    let changed_pin = format!("{:x}", Sha256::digest(&changed_record_bytes));
+    let checked = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["verify-diagnostic", "--attempt"])
+        .arg(&attempt)
+        .arg("--capture")
+        .arg(&capture_path)
+        .args(["--record-sha256", &changed_pin])
+        .output()
+        .unwrap();
+    assert!(!checked.status.success());
+    assert!(String::from_utf8_lossy(&checked.stdout).contains("captured per-frame cell"));
+    fs::write(&capture_path, &original_capture).unwrap();
+    fs::write(attempt.join("record.json"), &record_bytes).unwrap();
+    let source_snapshot = attempt.join("inputs/amber_prmtop.prmtop");
+    let original_source = fs::read(&source_snapshot).unwrap();
+    let mut changed_source = original_source.clone();
+    changed_source.push(b' ');
+    fs::write(&source_snapshot, changed_source).unwrap();
+    assert!(!export("verified-large-variable-cell-series", &source_hash, &analysis_hash)
+        .status
+        .success());
+    fs::write(&source_snapshot, original_source).unwrap();
+    let trajectory = attempt.join("outputs/large.trr");
+    let mut bytes = fs::read(&trajectory).unwrap();
+    let index = bytes.len() / 2;
+    bytes[index] ^= 1;
+    fs::write(&trajectory, bytes).unwrap();
+    assert!(!export("verified-large-variable-cell-series", &source_hash, &analysis_hash)
+        .status
+        .success());
+}
+
+#[test]
+fn larger_variable_smoke_rejects_over_budget_before_validation() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = larger_variable_smoke_input(dir.path(), 3);
+    fs::write(dir.path().join("large.inpcrd"), "oversized\n40000\n").unwrap();
+    let attempt = dir.path().join("budget-attempt");
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "--output-format",
+            "json",
+            "isolated-run",
+            "--capture-final",
+            "--experimental-variable-cell-large-smoke",
+            "--run-id",
+            "budget",
+            "--attempt-id",
+            "1",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(attempt.join("record.json")).unwrap()).unwrap();
+    assert_eq!(record["state"], "failed");
+    assert!(record["failure"].as_str().unwrap().contains("particle-step budget"));
+    assert!(record.get("validation").is_none());
 }

@@ -25,6 +25,8 @@ use super::{err, input_bundle, safe_filename, write_record, FileIdentity};
 mod offline;
 pub use self::offline::{
     analysis_command, analysis_run, verified_cell_series_command, verified_cell_series_run,
+    verified_large_variable_cell_series_command, verified_large_variable_cell_series_run,
+    verified_variable_cell_series_command, verified_variable_cell_series_run,
     verify_analysis_command, verify_analysis_run,
 };
 
@@ -100,6 +102,7 @@ struct Source {
     requested_steps: u64,
     trajectory: Option<TrajectorySpec>,
     variable_cell: bool,
+    larger_smoke: bool,
 }
 
 pub(super) fn variable_profile() -> Json {
@@ -110,6 +113,16 @@ pub(super) fn variable_profile() -> Json {
         "lateral_pressure_bar":gumol_input::EXPERIMENTAL_VARIABLE_LATERAL_BAR,
         "normal_pressure_bar":gumol_input::EXPERIMENTAL_VARIABLE_NORMAL_BAR,
         "validated_for_production":false})
+}
+
+pub(super) fn larger_variable_smoke_profile() -> Json {
+    let mut profile = variable_profile();
+    profile["version"] = json!(2);
+    profile["scope"] = json!("larger-amber-engineering-smoke");
+    profile["max_atoms"] = json!(gumol_input::AMBER_VARIABLE_SMOKE_MAX_ATOMS);
+    profile["max_steps"] = json!(gumol_input::AMBER_VARIABLE_SMOKE_MAX_STEPS);
+    profile["max_particle_steps"] = json!(gumol_input::AMBER_VARIABLE_SMOKE_MAX_PARTICLE_STEPS);
+    profile
 }
 
 #[derive(Clone)]
@@ -175,9 +188,17 @@ fn source_from_record(
         {
             false
         }
+        Some(4)
+            if record.get("trajectory_representation").is_none()
+                && record["experimental_variable_cell"] == larger_variable_smoke_profile()
+                && record["execution_mode"] == "controlled-capture" =>
+        {
+            false
+        }
         _ => return Err("unsupported isolated record version or trajectory representation".into()),
     };
-    let variable_cell = record["schema_version"] == 3;
+    let larger_smoke = record["schema_version"] == 4;
+    let variable_cell = record["schema_version"] == 3 || larger_smoke;
     if record["kind"] != "smoke" || record["state"] != expected_state {
         return Err(format!("expected a {expected_state} isolated smoke record"));
     }
@@ -351,6 +372,10 @@ fn source_from_record(
         .and_then(|v| u64::try_from(v).ok())
         .filter(|v| *v > 0)
         .ok_or("invalid requested steps")?;
+    if larger_smoke {
+        gumol_input::validate_amber_variable_smoke_budget(&coordinates, requested_steps)
+            .map_err(err)?;
+    }
     if record["requested_steps"].as_u64() != Some(requested_steps) {
         return Err("requested steps differ from record".into());
     }
@@ -494,6 +519,7 @@ fn source_from_record(
         requested_steps,
         trajectory,
         variable_cell,
+        larger_smoke,
     })
 }
 
@@ -516,7 +542,7 @@ fn execution_identity(source: &Source) -> Result<Json, String> {
         data["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
     }
     if source.variable_cell {
-        data["experimental_variable_cell"] = variable_profile();
+        data["experimental_variable_cell"] = source.record["experimental_variable_cell"].clone();
     }
     Ok(data)
 }
@@ -783,8 +809,8 @@ pub(super) fn controlled_execution(
     if source.variable_cell {
         let spec = source.trajectory.as_ref().ok_or("experimental trajectory is required")?;
         let path = attempt.join("outputs").join(&spec.name);
-        let mut session = system
-            .into_experimental_variable_session(
+        let mut session = if source.larger_smoke {
+            system.into_experimental_variable_smoke_session(
                 &source.topology,
                 &source.coordinates,
                 source.settings,
@@ -792,7 +818,17 @@ pub(super) fn controlled_execution(
                 source.velocity_temperature,
                 source.velocity_seed,
             )
-            .map_err(err)?;
+        } else {
+            system.into_experimental_variable_session(
+                &source.topology,
+                &source.coordinates,
+                source.settings,
+                &source.bundle_sha256,
+                source.velocity_temperature,
+                source.velocity_seed,
+            )
+        }
+        .map_err(err)?;
         let reservation =
             OpenOptions::new().write(true).create_new(true).open(&path).map_err(err)?;
         drop(reservation);
@@ -801,7 +837,7 @@ pub(super) fn controlled_execution(
         for _ in 0..(source.requested_steps / spec.frequency) {
             session.advance(spec.frequency).map_err(err)?;
             session.write_trajectory_frame(&mut writer).map_err(err)?;
-            frame_cells.push(session.capture_json().map_err(err)?["phase"]["cell_bits"].clone());
+            frame_cells.push(session.cell_bits().map_err(err)?);
         }
         drop(writer);
         File::open(&path).and_then(|file| file.sync_all()).map_err(err)?;
@@ -809,7 +845,7 @@ pub(super) fn controlled_execution(
         bundle["frame_cells_bits"] = json!(frame_cells);
         let segment = segment_metadata(&path, spec, &source)?;
         verify_segment(&path, spec, &source, &segment, &bundle)?;
-        let payload = json!({"version":5,"kind":"isolated-amber-capture", "velocity_source":"seeded-boltzmann", "clock_start_fs":0,
+        let payload = json!({"version":if source.larger_smoke {6} else {5},"kind":"isolated-amber-capture", "velocity_source":"seeded-boltzmann", "clock_start_fs":0,
             "source":execution_identity(&source)?,"steps":source.requested_steps,
             "bundle":serde_json::to_string(&bundle).map_err(err)?,"segment":segment});
         let payload = serde_json::to_string(&payload).map_err(err)?;
@@ -965,7 +1001,8 @@ fn verify_data(
     let integrated = (payload["version"] == 2
         || payload["version"] == 3
         || payload["version"] == 4
-        || payload["version"] == 5)
+        || payload["version"] == 5
+        || payload["version"] == 6)
         && payload["kind"] == "isolated-amber-capture";
     let expected_identity = if integrated {
         execution_identity(&source)?
@@ -977,7 +1014,8 @@ fn verify_data(
     } else {
         "amber-inpcrd"
     };
-    if source.variable_cell != (payload["version"] == 5)
+    if source.variable_cell != (payload["version"] == 5 || payload["version"] == 6)
+        || (source.variable_cell && payload["version"] != if source.larger_smoke { 6 } else { 5 })
         || (!integrated && (payload["version"] != 1 || payload["kind"] != "fresh-amber-diagnostic"))
         || payload["velocity_source"] != expected_velocity
         || payload["clock_start_fs"] != 0
@@ -1049,7 +1087,9 @@ fn verify_data(
             (Some(spec), Some(version))
                 if outputs.len() == 1
                     && version
-                        == if source.variable_cell {
+                        == if source.larger_smoke {
+                            6
+                        } else if source.variable_cell {
                             5
                         } else if spec.wrapped {
                             4
@@ -1097,7 +1137,12 @@ fn verify_data(
     }
     let system = source.recipe.reconstruct(&source.topology, &source.coordinates).map_err(err)?;
     if system.system().size() == 0
-        || system.system().size() > gumol_input::AMBER_DIAGNOSTIC_MAX_ATOMS
+        || system.system().size()
+            > if source.larger_smoke {
+                gumol_input::AMBER_VARIABLE_SMOKE_MAX_ATOMS
+            } else {
+                gumol_input::AMBER_DIAGNOSTIC_MAX_ATOMS
+            }
         || system.system().cell.is_infinite()
     {
         return Err("system is outside the diagnostic limits".into());

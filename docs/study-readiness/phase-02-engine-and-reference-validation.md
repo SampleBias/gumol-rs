@@ -145,6 +145,55 @@ validation of the prepared proteins, force fields or production settings.
 - [x] Compare constrained CSVR kinetic-energy sampling on interacting dimers
   across five seeds with pinned GROMACS. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_INTERACTING_GROMACS_RESULT.md)
   is a fixed-cell kinetic marginal, not variable-cell or membrane validation.
+- [x] Compare the experimental constrained CSVR and variable-cell sequence
+  with the pinned reference on short synthetic ensembles. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_VARIABLE_CELL_RESULT.md)
+  retains an initial 2 fs velocity failure and a passing larger-seed follow-up;
+  neither establishes production ensemble validity.
+- [x] Check conditional one-step thermostat and pressure timing on a moving
+  constrained water and LJ probe against pinned GROMACS. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_WATER_PHASE_RESULT.md)
+  uses a scale fitted from the same reference step and does not resolve the
+  earlier ensemble failure or validate production sampling.
+- [x] Audit whether a one-step index offset of the previously failed legacy
+  barostat trace removes its discrepancies. The [post-hoc result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/LEGACY_BAROSTAT_ALIGNMENT_RESULT.md)
+  compares different physical times and does not validate a repair; the
+  existing barostat mismatch remains open.
+- [x] Test a start-of-step scaling candidate against fresh matched-time,
+  force-driven constrained-water references. The [candidate failed](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/LEGACY_START_SCALE_RESULT.md)
+  the position, cell and force limits at both timesteps despite improvements;
+  it was tested in a temporary source copy and the legacy mismatch remains open.
+- [x] Separate candidate constraint-impulse feedback and coordinate-scaling
+  order in a four-arm synthetic comparison. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/BAROSTAT_FACTORIAL_RESULT.md)
+  shows that each switch affects agreement in the tested fixture; it does not
+  establish a legacy-barostat repair or validate membrane dynamics.
+- [x] Repeat the four-arm comparison on new interacting constrained dimers
+  crossing periodic boundaries in two orthorhombic cells. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/BAROSTAT_FACTORIAL_MULTICELL_RESULT.md)
+  includes positive-control reference pressure, crossing and initial
+  volume-scaling checks; production and membrane gates remain open.
+- [x] Reconstruct interacting-dimer constraint impulses independently from
+  GROMACS states and compare 1,000-step variable-cell trajectories in two new
+  geometries. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/DIMER_PRESSURE_LONG_RESULT.md)
+  passes the targeted checks but does not validate long-time ensemble
+  sampling, the legacy barostat or membrane behavior.
+- [x] Run a targeted multiseed CSVR/variable-cell comparison and larger
+  replication after the earlier 2 fs velocity failures. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_MULTISEED_TARGETED_RESULT.md)
+  retains a new failed point-estimate comparison and a passing targeted
+  interval replication; the differing outcomes and production gates remain open.
+- [x] Compare new and historical seed batches with an analytical force-free
+  CSVR kinetic-energy distribution. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_SEED_BATCH_ANALYTICAL_RESULT.md)
+  passes the targeted checks and records a post-hoc same-seed association;
+  it does not establish independent streams or validate the production ensemble.
+- [x] Export verified experimental variable-cell vectors in a separate
+  versioned format and connect them to the provisional POPC numeric adapter.
+  The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VARIABLE_CELL_EXPORT_V2_RESULT.md)
+  records real short-capture and synthetic checks, not a membrane gate.
+- [x] Prepare a separately versioned, larger bounded variable-cell capture
+  and verified cell export for engineering smoke tests. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_SCALABLE_SMOKE_RESULT.md)
+  covers synthetic systems only; the later POPC capture is documented below.
+- [x] Prepare and record a short, bounded POPC/water engineering capture.
+  The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_PATCH_SMOKE_RESULT.md)
+  verifies file integrity and documents a severe final constraint-geometry
+  distortion and an unresolved static nonbonded discrepancy. The fixture and
+  trajectory have not passed physical membrane validation.
 
 These are small static fixtures. The Amber LJ check covers a single LJ type,
 exclusions and two 1–4 scales; the direct-Ewald checks cover charge conversion

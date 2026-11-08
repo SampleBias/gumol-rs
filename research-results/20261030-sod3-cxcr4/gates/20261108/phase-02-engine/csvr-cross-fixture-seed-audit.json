@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "failure": null,
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/audit_phase02_csvr_cross_fixture.py": "45d5fb66851593e04cfe1ac1c4828894ecfb5cc558007afc7b84ea050fccb4b8",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_output_phase.py": "5cb58d6676ce202a112495e1471e8dc0ae820f781b28ba858cd0a88c94394db7",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_seed_batches.py": "b17e05036d4398a6261553c21aa127228144edcef87a5456e8b931136b7a310d",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_targeted.py": "37340d66dc5d7ba5573c2bc90a5abcd6a4af25ee8533f4608eacc6bbd6cad857",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_replication.py": "da8544d597fcca158f4f8989c7eb8e5a8263ec48482645661a9b7027eaa1a81d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/csvr-seed-batches-reference.json": "7078f1b05c5427c489d1a92aeb64e3c84497610cb72c69701c882ade188c60c0",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/csvr-multiseed-targeted-reference.json": "3bd60f19f4e95a1143cd0115dd51137bc41e2adc4e03fd7f5b6683e6eb7e9b5f",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/csvr-multiseed-replication-reference.json": "bfa704569322975b8dd912986a6a10e62bd683faf28dcfd1c2361ffa7901d7b9"
+  },
+  "batches": {
+    "historical_512": {
+      "n": 512,
+      "engines": {
+        "gumol": {
+          "control_mean_energy_kbt": 1.8184641404051285,
+          "interacting_mean_energy_kbt": 1.8201111036571311,
+          "control_vs_interacting_energy_correlation": 0.9999983441598402,
+          "control_energy_vs_interacting_velocity_correlation": {
+            "C1_x": 0.9842717037440005,
+            "C2_y": 0.985423512853269,
+            "H2_y": 0.98458617412218
+          }
+        },
+        "gromacs": {
+          "control_mean_energy_kbt": 1.662552497602686,
+          "interacting_mean_energy_kbt": 1.6643253664399111,
+          "control_vs_interacting_energy_correlation": 0.9999984892556011,
+          "control_energy_vs_interacting_velocity_correlation": {
+            "C1_x": 0.9862545101797323,
+            "C2_y": 0.9872200117761553,
+            "H2_y": 0.9865314770100515
+          }
+        }
+      }
+    },
+    "historical_2048": {
+      "n": 2048,
+      "engines": {
+        "gumol": {
+          "control_mean_energy_kbt": 1.7677547238972482,
+          "interacting_mean_energy_kbt": 1.7695168103836092,
+          "control_vs_interacting_energy_correlation": 0.9999980380635759,
+          "control_energy_vs_interacting_velocity_correlation": {
+            "C1_x": 0.9880712174927442,
+            "C2_y": 0.9891831059099216,
+            "H2_y": 0.9885136792027903
+          }
+        },
+        "gromacs": {
+          "control_mean_energy_kbt": 1.8006947558325397,
+          "interacting_mean_energy_kbt": 1.8024573112414521,
+          "control_vs_interacting_energy_correlation": 0.9999984378688339,
+          "control_energy_vs_interacting_velocity_correlation": {
+            "C1_x": 0.9889934527240805,
+            "C2_y": 0.9896471932960799,
+            "H2_y": 0.9891973377757736
+          }
+        }
+      }
+    }
+  },
+  "limitations": "Post-hoc within-engine, same-seed association between two different fixtures; not a causal decomposition or proof of independent streams."
+}

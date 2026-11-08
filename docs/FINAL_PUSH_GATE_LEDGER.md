@@ -175,6 +175,71 @@ and [CSVR result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-0
 do not validate pressure-coupled CSVR, the existing barostat mismatch, the
 POPC or WALP23 gates, or the study systems.
 
+**Phase 2 CSVR/variable-cell reference and export:** an initial stochastic
+comparison passed the declared 1 fs checks but failed three 2 fs velocity
+checks; a larger new-seed follow-up passed the same limits. Both outcomes are
+retained in the [comparison](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_VARIABLE_CELL_RESULT.md),
+which does not establish equivalence or production sampling. A separate v2
+[cell export](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VARIABLE_CELL_EXPORT_V2_RESULT.md)
+feeds the provisional POPC numeric adapter, but real 50 ns membrane replicas,
+WALP23 and study models remain unavailable and unvalidated.
+
+**Phase 2 conditional CSVR timing:** a one-step moving constrained-water and
+LJ-probe comparison passes at 1 and 2 fs when one thermostat scale is fitted
+from the same GROMACS step and the remaining state components are checked.
+The [result](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_WATER_PHASE_RESULT.md)
+is a conditional timing diagnostic; it does not erase the earlier 2 fs
+ensemble failure or validate legacy barostats, membranes or the study systems.
+
+**Phase 2 legacy barostat offset audit:** a retrospective index shift of the
+previously failed dimer outputs still exceeds the original cell, position and
+pressure limits. The [audit](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/LEGACY_BAROSTAT_ALIGNMENT_RESULT.md)
+compares different physical times and does not test an integrator repair; the
+legacy mismatch remains open.
+
+**Phase 2 legacy timing candidate:** a temporary start-of-step scaling patch
+reduced the observed discrepancies in a force-driven constrained-water test,
+but still failed position, cell and force limits at 1 and 2 fs. The
+[record](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/LEGACY_START_SCALE_RESULT.md)
+documents the velocity observation-phase clarification and does not establish
+a repaired legacy barostat.
+
+**Phase 2 feedback/order experiment:** a four-arm controlled synthetic
+comparison found that omitting candidate constraint feedback or moving scaling
+before projected drift each exceeded reference limits, while the existing
+experimental feedback-on/late-scale arm passed. The
+[result](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/BAROSTAT_FACTORIAL_RESULT.md)
+does not establish a unique cause of the legacy mismatch or close membrane gates.
+
+**Phase 2 interacting periodic cells:** the factorial positive control met
+its GROMACS limits at 1 and 2 fs in two cells with interacting constrained
+dimers and x/y crossings; all three perturbation arms exceeded some limits.
+The [record](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/BAROSTAT_FACTORIAL_MULTICELL_RESULT.md)
+also checks the initial candidate pressure contribution across volumes. It
+does not close the legacy barostat, thermostat, membrane or study-system gates.
+
+**Phase 2 independent dimer impulse reconstruction:** an independent scalar
+projection and analytic force calculation from sampled GROMACS states met
+the declared pressure and impulse limits for two interacting periodic-dimer
+geometries over 1,000 steps at 1 and 2 fs. The
+[result](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/DIMER_PRESSURE_LONG_RESULT.md)
+is a short deterministic diagnostic, not a standalone reference trajectory or
+production, membrane or legacy-barostat validation.
+
+**Phase 2 targeted CSVR replication:** a 512-seed-per-engine 2 fs comparison
+failed several original point-estimate checks; a post-result 2,048-seed
+replication passed the three selected velocity intervals and all original
+point bounds. The [result](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_MULTISEED_TARGETED_RESULT.md)
+retains both outcomes and their assumptions. Their differing estimates are
+not a resolution of general stochastic or production validation.
+
+**Phase 2 thermostat seed batches:** force-free kinetic-energy moments and
+CDF checks passed the analytical investigation limits for four new and two
+historical seed batches per engine. The [result](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CSVR_SEED_BATCH_ANALYTICAL_RESULT.md)
+also records a post-hoc same-seed association with the earlier interacting
+runs. The differing ensemble estimates, production thermostat and membrane
+gates remain open.
+
 **Phase 2 constraint impulse development:** an opt-in fixed-cell
 velocity-Verlet diagnostic now records actual position and velocity projection
 impulses. Synthetic comparisons with separate dense references passed, and a

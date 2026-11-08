@@ -120,6 +120,16 @@ validated for physical sampling. Its `verify-diagnostic` response names the
 experimental phase and CSVR settings as its component scope; it does not
 verify or restore an integrator cache.
 
+For larger engineering smoke tests, the distinct opt-in is `isolated-run
+--capture-final --experimental-variable-cell-large-smoke ...`. It uses the
+same diagnostic settings and restrictions, but permits at most 40,000 atoms,
+four steps and 80,000 atom-steps (all inclusive). It accepts a classic Amber
+coordinate file with its atom count on the second line. The budget is checked
+before normal input validation. It uses record schema 4, profile version 2,
+capture version 6 and segment version 3. These bounds do not guarantee a
+particular runtime or memory use: classical Ewald may be expensive. This is
+not a validated membrane protocol, production run, or restart mechanism.
+
 After closing and syncing the file, the default runner reads every frame back, checks
 its step, time, atom count, finite positions and velocities, and fixed cell, and
 compares the last positions and velocities with the capture. TRR may store
@@ -214,19 +224,54 @@ The command does not write an output file and the JSON is not an authenticated
 attestation. The caller must preserve and independently trust the exact export
 bytes and their digest.
 
+For experimental variable-cell analysis, use the separate operation:
+
+```bash
+gumol verified-variable-cell-series --analysis ANALYSIS_DIRECTORY \
+  --record-sha256 SOURCE_RECORD_SHA256 \
+  --analysis-record-sha256 ANALYSIS_RECORD_SHA256
+```
+
+This requires a schema-4 offline analysis of an integrated version-5
+experimental Amber capture. It verifies the captured per-frame cell trace,
+the trajectory snapshot and source record before and after extraction. The
+response uses `schema_version: 2`, operation `verified-variable-cell-series`,
+detail version 2, `cell_mode: variable-orthorhombic`, and includes the exact
+experimental execution profile and cell-trace policy. It returns in-plane
+cell vectors in Å and schedule-derived times in ps. It does not write a file.
+Logical errors use the same version-2 response with exit 3; general CLI
+argument-parsing errors use the normal parser error contract.
+
+For the larger smoke profile, use `verified-large-variable-cell-series` with
+the same arguments. It accepts only the new profile and returns schema and
+detail version 3; the previous operation continues to accept only the older
+profile. The research utility `inspect_popc_smoke.py EXPORT --export-sha256
+SHA256` checks the pinned version-3 export and reports cell areas without
+assigning a membrane gate. Its optional `--leaflet-counts N N` values are
+caller-supplied and do not establish membrane composition or leaflet identity.
+
+These exports establish integrity and component consistency only. They are
+unsigned; the caller must independently trust the exact record and export
+bytes and their digests. Sequential checks do not prevent concurrent writers
+from changing data between checks. The variable profile remains experimental
+and is not evidence of valid pressure-coupled sampling.
+
 The research adapter `research-results/20261030-sod3-cxcr4/screen_popc_verified.py`
-can consume five distinct externally pinned exports for the provisional POPC
-area calculation. IDs, seeds, leaflet counts and equilibration times remain
-caller-supplied claims, and the adapter cannot validate a membrane or production
-readiness. Invoke it with `python3 research-results/20261030-sod3-cxcr4/screen_popc_verified.py
+can consume five distinct externally pinned fixed v1 or variable v2 exports
+for the provisional POPC area calculation. A set cannot mix the two modes.
+The adapter retains its schema-1 result for fixed exports and uses schema 2
+with `cell_mode` for variable exports.
+IDs, seeds, leaflet counts and equilibration times remain caller-supplied
+claims, and the adapter cannot validate a membrane or production readiness.
+Invoke it with `python3 research-results/20261030-sod3-cxcr4/screen_popc_verified.py
 manifest.json`. The JSON manifest contains `schema_version: 1`,
 `temperature_k`, `leaflet_lipid_counts`, and exactly five `replicas`. Each
 replica contains `id`, `seed`, `equilibration_end_ps`, `cell_export` (a path
 relative to the manifest), and the externally pinned `cell_export_sha256`.
 The output reports the numeric screen separately from the study gate.
-The cell-series export remains fixed-cell only. The experimental variable-cell
-capture is limited to 10,000 steps, so neither path provides the required
-variable-cell 50 ns replicas.
+The experimental variable-cell capture is limited to 128 atoms and 10,000
+steps: at the intended 2 fs step this is at most 20 ps. Its size limit and
+unvalidated settings do not support the required POPC production replicas.
 
 ## Offline analysis of a controlled trajectory
 
