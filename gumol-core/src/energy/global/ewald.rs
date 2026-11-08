@@ -1,6 +1,6 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::f64;
 use std::f64::consts::{FRAC_2_SQRT_PI, PI};
 use std::ops::{Deref, Index, IndexMut, Range};
@@ -481,8 +481,7 @@ impl Ewald {
     #[allow(clippy::float_cmp)]
     #[inline]
     pub(crate) fn real_space_energy_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
-        debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
-        if r > self.rc {
+        if r > self.rc && scale == 1.0 {
             return 0.0;
         }
 
@@ -504,8 +503,7 @@ impl Ewald {
     #[allow(clippy::float_cmp)]
     #[inline]
     pub(crate) fn real_space_force_pair(&self, scale: f64, qiqj: f64, r: f64) -> f64 {
-        debug_assert!(!(r > self.rc && scale != 1.0), "scaled or excluded atoms are too far apart");
-        if r > self.rc {
+        if r > self.rc && scale == 1.0 {
             return 0.0;
         }
 
@@ -527,6 +525,84 @@ impl Ewald {
 
     fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
         Self::n_charged(configuration) >= EWALD_CELL_LIST_THRESHOLD
+    }
+
+    /// Candidate exception pairs independent of the spatial neighbor list.
+    /// The actual scale is checked again for each candidate, including map
+    /// overrides and shortest-path restrictions in rings.
+    fn exception_pairs(&self, configuration: &Configuration) -> BTreeSet<(usize, usize)> {
+        let mut pairs = BTreeSet::new();
+        let mut insert = |i: usize, j: usize| {
+            if i != j && i < configuration.size() && j < configuration.size() {
+                let _ = pairs.insert(if i < j { (i, j) } else { (j, i) });
+            }
+        };
+        for &(i, j) in self.coulomb_scales.keys() {
+            insert(i, j);
+        }
+        for molecule in configuration.molecules() {
+            if self.restriction == PairRestriction::InterMolecular {
+                for i in molecule.indexes() {
+                    for j in (i + 1)..molecule.end() {
+                        insert(i, j);
+                    }
+                }
+                continue;
+            }
+            if matches!(
+                self.restriction,
+                PairRestriction::Exclude12
+                    | PairRestriction::Exclude13
+                    | PairRestriction::Exclude14
+                    | PairRestriction::Scale14(_)
+            ) {
+                for bond in molecule.bonds() {
+                    insert(bond.i(), bond.j());
+                }
+            }
+            if matches!(
+                self.restriction,
+                PairRestriction::Exclude13
+                    | PairRestriction::Exclude14
+                    | PairRestriction::Scale14(_)
+            ) {
+                for angle in molecule.angles() {
+                    insert(angle.i(), angle.k());
+                }
+            }
+            if matches!(self.restriction, PairRestriction::Exclude14 | PairRestriction::Scale14(_))
+            {
+                for dihedral in molecule.dihedrals() {
+                    insert(dihedral.i(), dihedral.m());
+                }
+            }
+        }
+        pairs
+    }
+
+    /// Visit only exceptions outside the physical cutoff. Neighbor lists may
+    /// contain a skin beyond that cutoff, so those entries are skipped in the
+    /// ordinary neighbor loop to avoid counting them twice.
+    fn outside_exceptions(
+        &self,
+        configuration: &Configuration,
+        mut apply: impl FnMut(usize, usize, f64, Vector3D),
+    ) {
+        let charges = configuration.particles().charge;
+        for (i, j) in self.exception_pairs(configuration) {
+            let qiqj = charges[i] * charges[j];
+            if qiqj == 0.0 {
+                continue;
+            }
+            let scale = self.coulomb_pair_scale(configuration, i, j);
+            if scale == 1.0 {
+                continue;
+            }
+            let rij = configuration.nearest_image(i, j);
+            if rij.norm() > self.rc {
+                apply(i, j, scale, rij);
+            }
+        }
     }
 
     /// Access the cached neighbor list at the Ewald real-space cutoff,
@@ -589,9 +665,14 @@ impl Ewald {
     }
 
     fn real_space_energy_neighbor_list(&self, configuration: &Configuration) -> f64 {
+        // IntraMolecular excludes arbitrary inter-molecular pairs, so its
+        // exception set can span the whole system.
+        if self.restriction == PairRestriction::IntraMolecular {
+            return self.real_space_energy_all_pairs(configuration);
+        }
         let charges = configuration.particles().charge;
 
-        self.with_neighbor_list(configuration, |neighbor_list| {
+        let local: f64 = self.with_neighbor_list(configuration, |neighbor_list| {
             neighbor_list
                 .pairs_slice()
                 .par_iter()
@@ -605,10 +686,18 @@ impl Ewald {
                     let scale = self.coulomb_pair_scale(configuration, i, j);
 
                     let r = configuration.nearest_image(i, j).norm();
+                    if r > self.rc {
+                        return 0.0;
+                    }
                     self.real_space_energy_pair(scale, qi * qj, r)
                 })
                 .sum()
-        })
+        });
+        let mut outside = 0.0;
+        self.outside_exceptions(configuration, |i, j, scale, rij| {
+            outside += self.real_space_energy_pair(scale, charges[i] * charges[j], rij.norm());
+        });
+        local + outside
     }
 
     /// Direct O(N²) real-space Ewald energy. Exposed for regression tests.
@@ -678,6 +767,10 @@ impl Ewald {
         forces: &mut [Vector3D],
     ) {
         assert_eq!(forces.len(), configuration.size());
+        if self.restriction == PairRestriction::IntraMolecular {
+            self.real_space_forces_all_pairs(configuration, forces);
+            return;
+        }
 
         let charges = configuration.particles().charge;
         let thread_local_forces = ThreadLocalVec::with_size(configuration.size());
@@ -694,6 +787,9 @@ impl Ewald {
                 let scale = self.coulomb_pair_scale(configuration, i, j);
 
                 let rij = configuration.nearest_image(i, j);
+                if rij.norm() > self.rc {
+                    return;
+                }
                 let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                 forces[i] += force;
                 forces[j] -= force;
@@ -701,6 +797,12 @@ impl Ewald {
         });
 
         thread_local_forces.sum_into(forces);
+        self.outside_exceptions(configuration, |i, j, scale, rij| {
+            let force =
+                self.real_space_force_pair(scale, charges[i] * charges[j], rij.norm()) * rij;
+            forces[i] += force;
+            forces[j] -= force;
+        });
     }
 
     /// Direct O(N²) real-space Ewald forces. Exposed for regression tests.
@@ -759,9 +861,12 @@ impl Ewald {
     }
 
     fn real_space_atomic_virial_neighbor_list(&self, configuration: &Configuration) -> Matrix3 {
+        if self.restriction == PairRestriction::IntraMolecular {
+            return self.real_space_atomic_virial_all_pairs(configuration);
+        }
         let charges = configuration.particles().charge;
 
-        self.with_neighbor_list(configuration, |neighbor_list| {
+        let local: Matrix3 = self.with_neighbor_list(configuration, |neighbor_list| {
             neighbor_list
                 .pairs_slice()
                 .par_iter()
@@ -775,11 +880,21 @@ impl Ewald {
                     let scale = self.coulomb_pair_scale(configuration, i, j);
 
                     let rij = configuration.nearest_image(i, j);
+                    if rij.norm() > self.rc {
+                        return Matrix3::zero();
+                    }
                     let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
                     force.tensorial(&rij)
                 })
                 .sum()
-        })
+        });
+        let mut outside = Matrix3::zero();
+        self.outside_exceptions(configuration, |i, j, scale, rij| {
+            let force =
+                self.real_space_force_pair(scale, charges[i] * charges[j], rij.norm()) * rij;
+            outside += force.tensorial(&rij);
+        });
+        local + outside
     }
 
     /// Direct O(N²) real-space Ewald atomic virial. Exposed for regression tests.
@@ -1306,6 +1421,334 @@ mod tests {
             }
         }
         return system;
+    }
+
+    mod outside_exceptions {
+        use super::*;
+        use crate::{GlobalPotential, Molecule, Particle, UnitCell};
+        use approx::assert_abs_diff_eq;
+
+        fn pair(vector: [f64; 3]) -> System {
+            let mut system = System::with_cell(UnitCell::cubic(40.0));
+            let mut first = Particle::new("A");
+            first.charge = 0.6;
+            first.mass = 12.0;
+            first.position = Vector3D::new(vector[0], vector[1], vector[2]);
+            let mut second = Particle::new("B");
+            second.charge = -0.4;
+            second.mass = 12.0;
+            system.add_molecule(Molecule::new(first));
+            system.add_molecule(Molecule::new(second));
+            system
+        }
+
+        fn solver(scale: f64) -> Ewald {
+            let mut solver = Ewald::new(10.0, 12, 0.3);
+            solver.set_coulomb_pair_scales(HashMap::from([((0, 1), scale)]));
+            solver
+        }
+
+        #[test]
+        fn analytic_pair_energy_force_and_atomic_virial() {
+            let cases = [
+                (
+                    [12.0, 2.0, -1.0],
+                    0.0,
+                    0.002731686878882335,
+                    [
+                        0.00022000026416839623,
+                        0.0000366667106947327,
+                        -0.00001833335534736635,
+                    ],
+                ),
+                (
+                    [12.0, 2.0, -1.0],
+                    0.4,
+                    0.0016390118833195645,
+                    [
+                        0.0001319995933848174,
+                        0.0000219999322308029,
+                        -0.00001099996611540145,
+                    ],
+                ),
+                (
+                    [15.0, 1.0, 1.0],
+                    0.0,
+                    0.0022131518812747177,
+                    [
+                        0.00014624351538372374,
+                        0.00000974956769224825,
+                        0.00000974956769224825,
+                    ],
+                ),
+                (
+                    [15.0, 1.0, 1.0],
+                    0.4,
+                    0.0013278911286200602,
+                    [
+                        0.00008774610882064069,
+                        0.000005849740588042712,
+                        0.000005849740588042712,
+                    ],
+                ),
+            ];
+            for (vector, scale, expected_energy, expected_force) in cases {
+                let mut system = pair(vector);
+                let solver = solver(scale);
+                let energy = solver.real_space_energy_direct(&system);
+                assert_abs_diff_eq!(energy, expected_energy, epsilon = 1e-12);
+                assert_abs_diff_eq!(
+                    solver.real_space_energy_with_neighbor_list(&system),
+                    energy,
+                    epsilon = 1e-12
+                );
+                let mut direct = vec![Vector3D::zero(); 2];
+                let mut neighbors = direct.clone();
+                solver.real_space_forces_direct(&system, &mut direct);
+                solver.real_space_forces_with_neighbor_list(&system, &mut neighbors);
+                let virial = solver.real_space_atomic_virial_direct(&system);
+                let neighbor_virial = solver.real_space_atomic_virial_with_neighbor_list(&system);
+                let molecular = solver.real_space_molecular_virial(&system);
+                for axis in 0..3 {
+                    assert_abs_diff_eq!(direct[0][axis], expected_force[axis], epsilon = 1e-12);
+                    assert_abs_diff_eq!(direct[0][axis], -direct[1][axis], epsilon = 1e-12);
+                    assert_abs_diff_eq!(neighbors[0][axis], direct[0][axis], epsilon = 1e-12);
+                    for other in 0..3 {
+                        assert_abs_diff_eq!(
+                            virial[axis][other],
+                            direct[0][axis] * vector[other],
+                            epsilon = 1e-10
+                        );
+                        assert_abs_diff_eq!(
+                            neighbor_virial[axis][other],
+                            virial[axis][other],
+                            epsilon = 1e-12
+                        );
+                        assert_abs_diff_eq!(
+                            molecular[axis][other],
+                            virial[axis][other],
+                            epsilon = 1e-10
+                        );
+                    }
+                    let old = system.particles().position[0][axis];
+                    let h = 1e-5;
+                    system.particles_mut().position[0][axis] = old + h;
+                    let plus = solver.real_space_energy_direct(&system);
+                    system.particles_mut().position[0][axis] = old - h;
+                    let minus = solver.real_space_energy_direct(&system);
+                    system.particles_mut().position[0][axis] = old;
+                    assert_abs_diff_eq!(
+                        -(plus - minus) / (2.0 * h),
+                        direct[0][axis],
+                        epsilon = 1e-8
+                    );
+                    let strain = 1e-5;
+                    system.particles_mut().position[0][axis] = old * (1.0 + strain);
+                    let plus = solver.real_space_energy_direct(&system);
+                    system.particles_mut().position[0][axis] = old * (1.0 - strain);
+                    let minus = solver.real_space_energy_direct(&system);
+                    system.particles_mut().position[0][axis] = old;
+                    assert_abs_diff_eq!(
+                        -(plus - minus) / (2.0 * strain),
+                        virial[axis][axis],
+                        epsilon = 1e-8
+                    );
+                }
+                let mut moved = system.particles().position[0];
+                moved[0] += 0.2;
+                let delta = solver.real_space_move_molecule_cost(&system, 0, &[moved]);
+                system.particles_mut().position[0] = moved;
+                assert_abs_diff_eq!(
+                    delta,
+                    solver.real_space_energy_direct(&system) - energy,
+                    epsilon = 1e-12
+                );
+            }
+        }
+
+        #[test]
+        fn neighbor_candidates_cover_topology_scales_and_changes() {
+            let mut system =
+                system_from_xyz("5\ncell: 40.0\nA 0 0 0\nB 3 1 0\nC 7 1 1\nD 16 2 1\nE -17 1 0\n");
+            for (i, charge) in [0.4, -0.3, 0.2, -0.5, 0.2].iter().enumerate() {
+                system.particles_mut().charge[i] = *charge;
+            }
+            for (i, j) in [(0, 1), (1, 2), (2, 3)] {
+                assert!(system.add_bond(i, j).is_empty());
+            }
+            for ring in [false, true] {
+                if ring {
+                    assert!(system.add_bond(0, 3).is_empty());
+                }
+                for restriction in [
+                    PairRestriction::None,
+                    PairRestriction::Exclude12,
+                    PairRestriction::Exclude13,
+                    PairRestriction::Exclude14,
+                    PairRestriction::Scale14(0.4),
+                    PairRestriction::InterMolecular,
+                    PairRestriction::IntraMolecular,
+                ] {
+                    let mut ewald = Ewald::new(10.0, 12, 0.3);
+                    ewald.set_restriction(restriction);
+                    ewald.set_coulomb_pair_scales(HashMap::from([
+                        ((0, 3), 0.3),
+                        ((0, 4), 0.0),
+                        ((1, 3), 0.0),
+                    ]));
+                    for x in [16.0, 12.0, 8.0, 16.0] {
+                        system.particles_mut().position[3][0] = x;
+                        assert_abs_diff_eq!(
+                            ewald.real_space_energy_direct(&system),
+                            ewald.real_space_energy_with_neighbor_list(&system),
+                            epsilon = 1e-12
+                        );
+                        let mut a = vec![Vector3D::zero(); system.size()];
+                        let mut b = a.clone();
+                        ewald.real_space_forces_direct(&system, &mut a);
+                        ewald.real_space_forces_with_neighbor_list(&system, &mut b);
+                        let va = ewald.real_space_atomic_virial_direct(&system);
+                        let vb = ewald.real_space_atomic_virial_with_neighbor_list(&system);
+                        for i in 0..system.size() {
+                            for axis in 0..3 {
+                                assert_abs_diff_eq!(a[i][axis], b[i][axis], epsilon = 1e-12);
+                            }
+                        }
+                        for i in 0..3 {
+                            for j in 0..3 {
+                                assert_abs_diff_eq!(va[i][j], vb[i][j], epsilon = 1e-12);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn automatic_large_system_neighbor_path_keeps_outside_exceptions() {
+            let mut system = System::with_cell(UnitCell::cubic(100.0));
+            for i in 0..EWALD_CELL_LIST_THRESHOLD {
+                let mut particle = Particle::new("Q");
+                particle.charge = if i == 0 {
+                    0.6
+                } else if i == EWALD_CELL_LIST_THRESHOLD - 1 {
+                    -0.4
+                } else {
+                    1e-100
+                };
+                particle.position = Vector3D::new(
+                    (i % 20) as f64 * 4.0,
+                    ((i / 20) % 10) as f64 * 4.0,
+                    (i / 200) as f64 * 4.0,
+                );
+                system.add_molecule(Molecule::new(particle));
+            }
+            let mut ewald = Ewald::new(10.0, 12, 0.3);
+            ewald.set_coulomb_pair_scales(HashMap::from([(
+                (0, EWALD_CELL_LIST_THRESHOLD - 1),
+                0.4,
+            )]));
+            assert!(ewald.uses_neighbor_list(&system));
+            let energy = ewald.real_space_energy(&system);
+            assert!(ewald.neighbor_list_generation().is_some());
+            assert_abs_diff_eq!(energy, ewald.real_space_energy_direct(&system), epsilon = 1e-12);
+            let mut automatic = vec![Vector3D::zero(); system.size()];
+            let mut direct = automatic.clone();
+            ewald.real_space_forces(&system, &mut automatic);
+            ewald.real_space_forces_direct(&system, &mut direct);
+            let auto_virial = ewald.real_space_atomic_virial(&system);
+            let direct_virial = ewald.real_space_atomic_virial_direct(&system);
+            for i in 0..system.size() {
+                for axis in 0..3 {
+                    assert_abs_diff_eq!(automatic[i][axis], direct[i][axis], epsilon = 1e-12);
+                }
+            }
+            for i in 0..3 {
+                for j in 0..3 {
+                    assert_abs_diff_eq!(auto_virial[i][j], direct_virial[i][j], epsilon = 1e-12);
+                }
+            }
+        }
+
+        fn check_total_correction(
+            system: &mut System,
+            reference: &dyn GlobalPotential,
+            scaled: &dyn GlobalPotential,
+            expected: &Ewald,
+        ) {
+            let expected_energy = expected.real_space_energy_direct(system);
+            assert_abs_diff_eq!(
+                scaled.energy(system) - reference.energy(system),
+                expected_energy,
+                epsilon = 1e-12
+            );
+            let mut a = vec![Vector3D::zero(); 2];
+            let mut b = a.clone();
+            let mut correction = a.clone();
+            reference.forces(system, &mut a);
+            scaled.forces(system, &mut b);
+            expected.real_space_forces_direct(system, &mut correction);
+            let vr = reference.atomic_virial(system);
+            let vs = scaled.atomic_virial(system);
+            let ve = expected.real_space_atomic_virial_direct(system);
+            for axis in 0..3 {
+                assert_abs_diff_eq!(b[0][axis] - a[0][axis], correction[0][axis], epsilon = 1e-12);
+                for other in 0..3 {
+                    assert_abs_diff_eq!(
+                        vs[axis][other] - vr[axis][other],
+                        ve[axis][other],
+                        epsilon = 1e-10
+                    );
+                }
+                let old = system.particles().position[0][axis];
+                let h = 1e-5;
+                system.particles_mut().position[0][axis] = old + h;
+                let plus = scaled.energy(system) - reference.energy(system);
+                system.particles_mut().position[0][axis] = old - h;
+                let minus = scaled.energy(system) - reference.energy(system);
+                system.particles_mut().position[0][axis] = old;
+                assert_abs_diff_eq!(
+                    -(plus - minus) / (2.0 * h),
+                    correction[0][axis],
+                    epsilon = 1e-8
+                );
+            }
+        }
+
+        #[test]
+        fn full_ewald_includes_outside_exception() {
+            let mut system = pair([15.0, 1.0, 1.0]);
+            let normal = SharedEwald::new(Ewald::new(10.0, 12, 0.3));
+            let scaled = SharedEwald::new(solver(0.4));
+            check_total_correction(&mut system, &normal, &scaled, &solver(0.4));
+        }
+
+        #[test]
+        fn scaled_pair_crossing_cutoff_remains_continuous() {
+            let mut system = pair([10.0 - 1e-6, 0.0, 0.0]);
+            let solver = solver(0.4);
+            let inside = solver.real_space_energy_with_neighbor_list(&system);
+            let mut inside_force = vec![Vector3D::zero(); 2];
+            solver.real_space_forces_with_neighbor_list(&system, &mut inside_force);
+            system.particles_mut().position[0][0] = 10.0 + 1e-6;
+            let outside = solver.real_space_energy_with_neighbor_list(&system);
+            let mut outside_force = vec![Vector3D::zero(); 2];
+            solver.real_space_forces_with_neighbor_list(&system, &mut outside_force);
+            assert_abs_diff_eq!(inside, outside, epsilon = 1e-8);
+            assert_abs_diff_eq!(inside_force[0][0], outside_force[0][0], epsilon = 1e-8);
+        }
+
+        #[cfg(feature = "pme")]
+        #[test]
+        fn full_pme_includes_outside_exception() {
+            use crate::{Pme, SharedPme};
+            let mut system = pair([12.0, 2.0, -1.0]);
+            let normal = SharedPme::new(Pme::new(10.0, 0.5, 6, Some(0.3)));
+            let mut configured = Pme::new(10.0, 0.5, 6, Some(0.3));
+            configured.set_coulomb_pair_scales(HashMap::from([((0, 1), 0.4)]));
+            let scaled = SharedPme::new(configured);
+            check_total_correction(&mut system, &normal, &scaled, &solver(0.4));
+        }
     }
 
     #[test]

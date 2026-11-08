@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Arg, ArgMatches};
-use gumol_core::System;
+use gumol_core::{System, UnitCell};
 use gumol_sim::analysis::{
     resolve, AnalysisPlan, ObservableKind, ResolvedAnalysis, ResolvedScalar, WholeMolecule,
 };
@@ -89,6 +89,30 @@ pub fn verify_analysis_command() -> clap::Command {
         .arg(
             Arg::new("analysis-record-sha256")
                 .long("analysis-record-sha256")
+                .value_name("SHA256"),
+        )
+        .arg(Arg::new("selections-sha256").long("selections-sha256").value_name("SHA256"))
+        .arg(
+            Arg::new("assembly-policy-sha256")
+                .long("assembly-policy-sha256")
+                .value_name("SHA256"),
+        )
+}
+
+pub fn verified_cell_series_command() -> clap::Command {
+    clap::Command::new("verified-cell-series")
+        .about("Export cell vectors from a verified fixed-cell offline trajectory")
+        .arg(Arg::new("analysis").long("analysis").required(true).value_name("DIRECTORY"))
+        .arg(
+            Arg::new("record-sha256")
+                .long("record-sha256")
+                .required(true)
+                .value_name("SHA256"),
+        )
+        .arg(
+            Arg::new("analysis-record-sha256")
+                .long("analysis-record-sha256")
+                .required(true)
                 .value_name("SHA256"),
         )
         .arg(Arg::new("selections-sha256").long("selections-sha256").value_name("SHA256"))
@@ -370,10 +394,20 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     let capture_path = attempt.join("capture.json");
     let expected_record = args.get_one::<String>("record-sha256").map(String::as_str);
     let verified = verify_data(&attempt, &capture_path, expected_record)?;
-    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=5)) {
         return Err("offline analysis requires a completed controlled run with one recorded trajectory segment".into());
     }
     let source = &verified.source;
+    if source.variable_cell
+        && (!args.get_flag("accept-stored-coordinates")
+            || args.get_one::<f64>("whole-molecule-max-bond").is_some()
+            || args.get_one::<String>("assembly-policy").is_some())
+    {
+        return Err(
+            "experimental variable-cell analysis requires explicitly accepted stored coordinates"
+                .into(),
+        );
+    }
     let spec = source.trajectory.as_ref().ok_or("missing verified trajectory specification")?;
     let segment = verified.payload.get("segment").ok_or("missing verified segment")?;
     let selections_path =
@@ -422,7 +456,7 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
     fs::create_dir(&destination).map_err(err)?;
     File::open(&parent).and_then(|file| file.sync_all()).map_err(err)?;
     let mut record = json!({
-        "schema_version":match &reconstruction {Some(Reconstruction::Assembly(_)) => 3, Some(Reconstruction::Whole(_)) => 2, None => 1}, "kind":"offline-analysis", "state":"prepared", "failure":null,
+        "schema_version":if source.variable_cell {4} else {match &reconstruction {Some(Reconstruction::Assembly(_)) => 3, Some(Reconstruction::Whole(_)) => 2, None => 1}}, "kind":"offline-analysis", "state":"prepared", "failure":null,
         "source":{"attempt":attempt,"record_sha256":source.record_sha256,"record_digest_matched":verified.pinned,
             "capture_sha256":verified.capture_sha256,"input_bundle_sha256":source.bundle_sha256,
             "recipe_sha256":source.recipe.sha256().map_err(err)?,"topology_sha256":hash(&source.topology),
@@ -436,6 +470,9 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
         "time_source":"verified fixed-step schedule, with TRR timestamps checked to format tolerance",
         "reference":"first-trajectory-frame", "trajectory_snapshot":null,"report":null,
     });
+    if source.variable_cell {
+        record["cell_policy"] = json!("variable-positive-orthorhombic-per-frame-v1");
+    }
     match &reconstruction {
         Some(Reconstruction::Whole(policy)) => {
             record["coordinate_policy"] = json!("whole-molecule-orthorhombic-v1");
@@ -497,6 +534,10 @@ fn analysis(args: &ArgMatches) -> Result<Json, String> {
             segment,
             &verified.bundle,
             |frame, time| {
+                if source.variable_cell {
+                    let cell = frame.cell().matrix();
+                    system.cell = UnitCell::ortho(cell[0][0], cell[1][1], cell[2][2]);
+                }
                 for (index, position) in frame.positions().iter().enumerate() {
                     system.particles_mut().position[index] = (*position).into();
                 }
@@ -642,7 +683,8 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
     let record: Json = serde_json::from_slice(&record_bytes).map_err(err)?;
     if (record["schema_version"] != 1
         && record["schema_version"] != 2
-        && record["schema_version"] != 3)
+        && record["schema_version"] != 3
+        && record["schema_version"] != 4)
         || record["kind"] != "offline-analysis"
         || record["state"] != "completed"
         || !record["failure"].is_null()
@@ -661,10 +703,16 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
         return Err("analysis directory is inside the source attempt".into());
     }
     let verified = verify_data(&attempt, &attempt.join("capture.json"), Some(source_record))?;
-    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3..=5)) {
         return Err("source has no integrated trajectory segment".into());
     }
     let source = &verified.source;
+    if source.variable_cell != (record["schema_version"] == 4)
+        || (source.variable_cell
+            && record["cell_policy"] != "variable-positive-orthorhombic-per-frame-v1")
+    {
+        return Err("offline analysis cell policy differs from source".into());
+    }
     let spec = source.trajectory.as_ref().ok_or("missing trajectory specification")?;
     let segment = verified.payload.get("segment").ok_or("missing source segment")?;
     if record["source"]["capture_sha256"] != verified.capture_sha256
@@ -697,6 +745,9 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
     let accept_stored = record["stored_coordinate_policy_accepted"]
         .as_bool()
         .ok_or("missing coordinate policy acknowledgement")?;
+    if source.variable_cell && !accept_stored {
+        return Err("variable-cell analysis requires stored-coordinate acknowledgement".into());
+    }
     if record["reference"] != "first-trajectory-frame"
         || record["time_source"]
             != "verified fixed-step schedule, with TRR timestamps checked to format tolerance"
@@ -842,6 +893,82 @@ fn verify_analysis(args: &ArgMatches) -> Result<Json, String> {
 
 pub fn verify_analysis_run(args: &ArgMatches) -> ExitCode {
     result("verify-offline-analysis", verify_analysis(args))
+}
+
+fn verified_cell_series(args: &ArgMatches) -> Result<Json, String> {
+    let before = verify_analysis(args)?;
+    if before["source_record_digest_matched"] != true
+        || before["analysis_record_digest_matched"] != true
+    {
+        return Err("independently supplied source and analysis record digests are required".into());
+    }
+    let directory = fs::canonicalize(args.get_one::<String>("analysis").unwrap()).map_err(err)?;
+    let record_path = directory.join("record.json");
+    let bytes = read_bounded(&record_path, MAX_RECORD_BYTES)?;
+    let analysis_hash = hash(&bytes);
+    let _ = check_pin(
+        args.get_one::<String>("analysis-record-sha256"),
+        &analysis_hash,
+        "analysis record",
+    )?;
+    let record: Json = serde_json::from_slice(&bytes).map_err(err)?;
+    let source_hash = record["source"]["record_sha256"]
+        .as_str()
+        .ok_or("missing source record digest")?;
+    let _ = check_pin(args.get_one::<String>("record-sha256"), source_hash, "source record")?;
+    let attempt =
+        fs::canonicalize(record["source"]["attempt"].as_str().ok_or("missing source attempt")?)
+            .map_err(err)?;
+    let verified = verify_data(&attempt, &attempt.join("capture.json"), Some(source_hash))?;
+    if !verified.integrated || !matches!(verified.payload["version"].as_u64(), Some(3 | 4)) {
+        return Err("source has no integrated trajectory segment".into());
+    }
+    let source = &verified.source;
+    let spec = source.trajectory.as_ref().ok_or("missing trajectory specification")?;
+    let segment = verified.payload.get("segment").ok_or("missing source segment")?;
+    let (identity, _) = check_recorded_file(
+        &directory,
+        &record["trajectory_snapshot"],
+        "trajectory.trr",
+        MAX_TRAJECTORY_BYTES,
+    )?;
+    let mut frames = Vec::new();
+    walk_segment(&identity.path, spec, source, segment, &verified.bundle, |frame, time_fs| {
+        let cell = frame.cell().matrix();
+        for (i, row) in cell.iter().enumerate() {
+            for (j, value) in row.iter().enumerate() {
+                if !value.is_finite()
+                    || (i == j && *value <= 0.0)
+                    || (i != j && value.abs() > 1e-10)
+                {
+                    return Err("cell export requires a finite positive orthorhombic cell".into());
+                }
+            }
+        }
+        frames.push(json!({"step":frame.step(),"time_ps":time_fs / 1000.0,
+            "a_angstrom":cell[0],"b_angstrom":cell[1]}));
+        Ok(())
+    })?;
+    identity.verify()?;
+    if hash(&read_bounded(&record_path, MAX_RECORD_BYTES)?) != analysis_hash {
+        return Err("analysis record changed during cell export".into());
+    }
+    let after = verify_analysis(args)?;
+    if before != after {
+        return Err("analysis verification changed during cell export".into());
+    }
+    Ok(json!({"kind":"verified-fixed-cell-series","version":1,
+        "verification":"file-integrity-and-component-consistency-only",
+        "source":{"run_id":source.run_id,"attempt_id":source.attempt_id,
+            "record_sha256":source_hash,"record_digest_matched":true,
+            "analysis_record_sha256":analysis_hash,"analysis_record_digest_matched":true,
+            "capture_sha256":verified.capture_sha256,"trajectory_sha256":identity.sha256},
+        "time_source":"verified-fixed-step-schedule","cell_units":"angstrom",
+        "cell_mode":"fixed-orthorhombic","frame_count":frames.len(),"frames":frames}))
+}
+
+pub fn verified_cell_series_run(args: &ArgMatches) -> ExitCode {
+    result("verified-cell-series", verified_cell_series(args))
 }
 
 #[cfg(test)]

@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "captures": [
+    {
+      "id": "replica-0",
+      "frames": 2,
+      "source_record_sha256": "55378d44ae72cae5c1c3e5a39c2daddcb15e646626a45274c4540deba41ba297",
+      "analysis_record_sha256": "021219b8d7b8215d4c0964f3c6307ff11c05806f113fe1954a9aab5ecbb33e83",
+      "export_sha256": "bcc46f506475ae60833f45bab8487f358dbf392b14d719bca3e9db2db5d08914"
+    },
+    {
+      "id": "replica-1",
+      "frames": 2,
+      "source_record_sha256": "94e06f07f6d248fd5bb513b8615f76081889aa8384f6cedbde3a856f86ff0a7e",
+      "analysis_record_sha256": "7fbfe1bf6ede44be616eeb9806a8b260d39497e52b21ff60af7508456d48b48c",
+      "export_sha256": "9af44e603370b4f7aca50d3c3e5bee4a873a401fafb907f36d7b7871ac6d03f7"
+    },
+    {
+      "id": "replica-2",
+      "frames": 2,
+      "source_record_sha256": "0c8b496dee420b3dbf68fe7106bdc54eef8e846b401a490958aeb6924ec2918f",
+      "analysis_record_sha256": "959d1772f3c09d0bafae6a3a8d4de1805cae5a55829054d7929d1506836799b1",
+      "export_sha256": "500c7f004f476566b6089ec333b3de2e43f5c301e16ba7b1a3ada31de1fde6c2"
+    },
+    {
+      "id": "replica-3",
+      "frames": 2,
+      "source_record_sha256": "d9693a13fa6df0ea727ae1aee8af1f03dd12fa4c5795b6518916987a114524db",
+      "analysis_record_sha256": "332068a4e8b8867ab19239b572418ed054ed2336832ed24acb4a0ddb78efce40",
+      "export_sha256": "bf6720a2e5aed8e399b9ba8739513d8b2c0643740e8a3bebf64e9d48c51f3651"
+    },
+    {
+      "id": "replica-4",
+      "frames": 2,
+      "source_record_sha256": "59e48f5c8b55f6ae7446c8ca04c6d01f486c98f74ebdddac203f874fa4d62fe0",
+      "analysis_record_sha256": "948ac396e4cfd833bccf8e796791387aeb27942d8f5b98a92329be9900999d1d",
+      "export_sha256": "e48458bf2f6ccb01179df46320f044e10e3a0f4d3395d3d5ee1df47b28660421"
+    }
+  ],
+  "short_trajectory_rejection": "analyzed frames must span at least 50 ns after declared equilibration",
+  "binary_sha256": "12a498a33d58abb50ac85e6ab998b4e1b2d0394e3af456e106f024cec9c9175b",
+  "test_script_sha256": "fe4154e7b6eb40e0a98f833c572f26b39a0c4b1880cc15a2b25302fa3c6548d0",
+  "adapter_sha256": "690022b160ca59e942ead3c450e272dd4e1daebff7784422184e9d80f2adb1f7",
+  "numeric_screen_sha256": "092ec89f31cd7ad7e5d1a8507d04655b78e47a101015c88d12d95af1ef6ea9de",
+  "pins": "self-derived for smoke test; not independent authentication",
+  "membrane_gate": "not evaluated"
+}

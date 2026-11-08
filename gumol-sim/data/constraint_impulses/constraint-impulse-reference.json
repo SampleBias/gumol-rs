@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "input_sha256": {
+    "gates/20261107/phase-02-engine/constraint-impulse-fixture.json": "4df6ee455df0ab35f4c735cd3bee37ef09b5cb269dba16025b980b3245833973",
+    "gates/20261107/phase-02-engine/CONSTRAINT_IMPULSE_PROTOCOL.md": "b24bcb71af1b3a1a88046ad115e7b9dac0d16e02a345e02b2f0a73ca3ff3be93",
+    "generate_constraint_impulse_reference.py": "612694bec910a21b9beac10a850371d29aa2e6f61d2d288b24d7e59c181c454d",
+    "constraint_step_impulses.py": "78722087c2517fd8bf3a48eb6d3548a85df0fc16b77913ae7524d8f1ab361ff1",
+    "constraint_virial_prototype.py": "cb62a32883dee8fee7a3a8e9ec50e39b42cad7ea52f758122f758c098d105a41"
+  },
+  "python_version": "3.14.8",
+  "numpy_version": "2.5.4",
+  "results": {
+    "dimer": [
+      {
+        "scope": "Candidate step-averaged SHAKE/RATTLE impulse virial; diagnostic only",
+        "positions_nm": [
+          [
+            0.5000003846250005,
+            0.5,
+            0.5
+          ],
+          [
+            0.5999953844999942,
+            0.501,
+            0.5
+          ]
+        ],
+        "velocities_nm_ps": [
+          [
+            0.0007692307692649309,
+            3.846250004800347e-06,
+            0.0
+          ],
+          [
+            -0.009230769230735082,
+            0.9999538449999424,
+            0.0
+          ]
+        ],
+        "position_projection_virial_kj_mol": [
+          [
+            -0.46155000057356427,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "velocity_projection_virial_kj_mol": [
+          [
+            -0.46150384557598334,
+            -0.004615269224990464,
+            0.0
+          ],
+          [
+            -0.004615269224990464,
+            -4.6155000057604205e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "candidate_step_average_virial_kj_mol": [
+          [
+            -0.9230538461495477,
+            -0.004615269224990464,
+            0.0
+          ],
+          [
+            -0.004615269224990464,
+            -4.6155000057604205e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "position_iterations": 2,
+        "max_squared_distance_residual_nm2": 1.734723475976807e-18,
+        "max_radial_velocity_nm2_ps": 0.0
+      },
+      {
+        "scope": "Candidate step-averaged SHAKE/RATTLE impulse virial; diagnostic only",
+        "positions_nm": [
+          [
+            0.5000015386154154,
+            0.5,
+            0.5
+          ],
+          [
+            0.5999815366150153,
+            0.502,
+            0.5
+          ]
+        ],
+        "velocities_nm_ps": [
+          [
+            0.0015384615384700798,
+            1.5386154153932533e-05,
+            0.0
+          ],
+          [
+            -0.01846153846152994,
+            0.9998153661501528,
+            0.0
+          ]
+        ],
+        "position_projection_virial_kj_mol": [
+          [
+            -0.46158462461690764,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "velocity_projection_virial_kj_mol": [
+          [
+            -0.4613999907681284,
+            -0.009229845969190263,
+            0.0
+          ],
+          [
+            -0.009229845969190261,
+            -0.00018463384984719058,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "candidate_step_average_virial_kj_mol": [
+          [
+            -0.9229846153850361,
+            -0.009229845969190263,
+            0.0
+          ],
+          [
+            -0.009229845969190261,
+            -0.00018463384984719058,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "position_iterations": 2,
+        "max_squared_distance_residual_nm2": 3.469446951953614e-18,
+        "max_radial_velocity_nm2_ps": 0.0
+      }
+    ],
+    "water": [
+      {
+        "scope": "Candidate step-averaged SHAKE/RATTLE impulse virial; diagnostic only",
+        "positions_nm": [
+          [
+            1.0000002777847226,
+            1.0000002777847226,
+            1.0
+          ],
+          [
+            1.0999952776597164,
+            1.0010002777847224,
+            1.0
+          ],
+          [
+            0.9990002777847224,
+            1.0999952776597164,
+            1.0
+          ]
+        ],
+        "velocities_nm_ps": [
+          [
+            0.0005527777083144101,
+            0.0005583334027659233,
+            0.0
+          ],
+          [
+            -0.009447222291685035,
+            1.000508332152759,
+            0.0
+          ],
+          [
+            -0.9993972210416786,
+            -0.009441666597235743,
+            0.0
+          ]
+        ],
+        "position_projection_virial_kj_mol": [
+          [
+            -0.47223402838555084,
+            0.02777847225264212,
+            0.0
+          ],
+          [
+            0.02777847225264212,
+            -0.47223402838484063,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "velocity_projection_virial_kj_mol": [
+          [
+            -0.4727895700334327,
+            0.027772916567687045,
+            0.0
+          ],
+          [
+            0.027772916567687038,
+            -0.47167848670159407,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "candidate_step_average_virial_kj_mol": [
+          [
+            -0.9450235984189835,
+            0.055551388820329166,
+            0.0
+          ],
+          [
+            0.05555138882032916,
+            -0.9439125150864347,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "position_iterations": 2,
+        "max_squared_distance_residual_nm2": 3.8163916471489756e-17,
+        "max_radial_velocity_nm2_ps": 2.4936649967166602e-18
+      },
+      {
+        "scope": "Candidate step-averaged SHAKE/RATTLE impulse virial; diagnostic only",
+        "positions_nm": [
+          [
+            1.0000011112222444,
+            1.0000011112222444,
+            1.0
+          ],
+          [
+            1.0999811092218446,
+            1.0020011112222444,
+            1.0
+          ],
+          [
+            0.9980011112222444,
+            1.0999811092218446,
+            1.0
+          ]
+        ],
+        "velocities_nm_ps": [
+          [
+            0.001099998888666538,
+            0.0011222233335556747,
+            0.0
+          ],
+          [
+            -0.018900001111333414,
+            1.0009222033295535,
+            0.0
+          ],
+          [
+            -0.9986999811073312,
+            -0.018877776666444274,
+            0.0
+          ]
+        ],
+        "position_projection_virial_kj_mol": [
+          [
+            -0.472269453893094,
+            0.02778055611115464,
+            0.0
+          ],
+          [
+            0.02778055611115464,
+            -0.47226945389310226,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "velocity_projection_virial_kj_mol": [
+          [
+            -0.4733804538719387,
+            0.027758331666533683,
+            0.0
+          ],
+          [
+            0.02775833166653368,
+            -0.47115845391638045,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "candidate_step_average_virial_kj_mol": [
+          [
+            -0.9456499077650327,
+            0.055538887777688326,
+            0.0
+          ],
+          [
+            0.05553888777768832,
+            -0.9434279078094827,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "position_iterations": 2,
+        "max_squared_distance_residual_nm2": 5.204170427930421e-17,
+        "max_radial_velocity_nm2_ps": 2.2768245622195593e-17
+      }
+    ]
+  },
+  "scope": "independent dense fixed-cell, force-free step diagnostic"
+}

@@ -65,13 +65,20 @@
 //!   unit cell;
 
 mod constraints;
+pub use self::constraints::ConstraintImpulseDiagnostic;
 pub use self::constraints::ConstraintPolicy;
 
 mod integrators;
 pub use self::integrators::Integrator;
 
+mod synchronized_experimental;
+pub use self::synchronized_experimental::{
+    ExperimentalSynchronizedBarostat, ExperimentalSynchronizedStep,
+};
+
 pub use self::integrators::AnisoBerendsenBarostat;
 pub use self::integrators::BarostatCoupling;
+pub use self::integrators::BarostatStepDiagnostic;
 pub use self::integrators::BerendsenBarostat;
 pub use self::integrators::LeapFrog;
 pub use self::integrators::VelocityVerlet;

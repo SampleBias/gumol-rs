@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "status": "exploratory",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-candidate-initial.json": "452c4a28fdea9474ed0976632318de73cc8af7654eca63a7758fb215f381c714",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-reference.json": "133a9685e414171b71a21bf39620f29b474708c2ad90df7e4913baf80785d233",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_PROJECTED_FRAME_PROTOCOL.md": "300866affd979f74b97be2f73fb71e6030bf8a04c44d9b1832f815c9fa7f4057",
+    "research-results/20261030-sod3-cxcr4/analyze_phase02_projected_barostat_frames.py": "38f3e507ecdcb28d776ec4c9d7c75a7f918860f3187f9ce97f07c3ef58f7541e"
+  },
+  "numpy_version": "2.5.4",
+  "python_version": "3.14.8",
+  "cases": [
+    {
+      "dt_fs": 1.0,
+      "checks": [
+        {
+          "step": 0,
+          "projected_positions_a": [
+            [
+              10.0,
+              10.0,
+              10.0
+            ],
+            [
+              11.0,
+              10.0,
+              10.0
+            ],
+            [
+              10.0,
+              11.0,
+              10.0
+            ]
+          ],
+          "projection_iterations": 0,
+          "constraint_max_error_a": 0.0,
+          "raw_max_error_a": 0.0,
+          "projected_max_error_a": 0.0
+        },
+        {
+          "step": 1,
+          "projected_positions_a": [
+            [
+              9.997988888888889,
+              9.997988888888889,
+              9.999
+            ],
+            [
+              10.997988888888889,
+              9.997988888888889,
+              9.999
+            ],
+            [
+              9.997988888888889,
+              10.997988888888889,
+              9.999
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 0.0,
+          "raw_max_error_a": 0.00018888888888923816,
+          "projected_max_error_a": 1.7763568394002505e-15
+        },
+        {
+          "step": 2,
+          "projected_positions_a": [
+            [
+              9.995991322977641,
+              9.995991322977641,
+              9.998000099999999
+            ],
+            [
+              10.995991322977641,
+              9.995991322977641,
+              9.998000099999999
+            ],
+            [
+              9.995991322977641,
+              10.995991322977641,
+              9.998000099999999
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 0.0,
+          "raw_max_error_a": 0.0001876568455116967,
+          "projected_max_error_a": 2.626871165034572e-09
+        },
+        {
+          "step": 3,
+          "projected_positions_a": [
+            [
+              9.993994069364803,
+              9.993994069364803,
+              9.997000299989999
+            ],
+            [
+              10.993994069364803,
+              9.9939940693648,
+              9.997000299989999
+            ],
+            [
+              9.9939940693648,
+              10.993994069364803,
+              9.997000299989999
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 2.4424906541753444e-15,
+          "raw_max_error_a": 0.00018767259448893014,
+          "projected_max_error_a": 1.0426486340975316e-08
+        }
+      ],
+      "max_raw_error_a": 0.00018888888888923816,
+      "max_projected_error_a": 1.0426486340975316e-08
+    },
+    {
+      "dt_fs": 2.0,
+      "checks": [
+        {
+          "step": 0,
+          "projected_positions_a": [
+            [
+              10.0,
+              10.0,
+              10.0
+            ],
+            [
+              11.0,
+              10.0,
+              10.0
+            ],
+            [
+              10.0,
+              11.0,
+              10.0
+            ]
+          ],
+          "projection_iterations": 0,
+          "constraint_max_error_a": 0.0,
+          "raw_max_error_a": 0.0,
+          "projected_max_error_a": 0.0
+        },
+        {
+          "step": 1,
+          "projected_positions_a": [
+            [
+              9.995977777777778,
+              9.995977777777778,
+              9.998000000000001
+            ],
+            [
+              10.995977777777782,
+              9.995977777777778,
+              9.998000000000001
+            ],
+            [
+              9.995977777777778,
+              10.995977777777782,
+              9.998000000000001
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 4.884981308350689e-15,
+          "raw_max_error_a": 0.0003777777777802527,
+          "projected_max_error_a": 0.0
+        },
+        {
+          "step": 2,
+          "projected_positions_a": [
+            [
+              9.991970308736644,
+              9.991970308736644,
+              9.9960004
+            ],
+            [
+              10.991970308736645,
+              9.991970308736644,
+              9.9960004
+            ],
+            [
+              9.991970308736644,
+              10.991970308736645,
+              9.9960004
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 2.4424906541753444e-15,
+          "raw_max_error_a": 0.00037654799461606103,
+          "projected_max_error_a": 5.257572155414891e-09
+        },
+        {
+          "step": 3,
+          "projected_positions_a": [
+            [
+              9.98796439709068,
+              9.98796439709068,
+              9.99400119992
+            ],
+            [
+              10.987964397090684,
+              9.98796439709068,
+              9.99400119992
+            ],
+            [
+              9.98796439709068,
+              10.987964397090684,
+              9.99400119992
+            ]
+          ],
+          "projection_iterations": 2,
+          "constraint_max_error_a": 4.884981308350689e-15,
+          "raw_max_error_a": 0.0003765674799076635,
+          "projected_max_error_a": 2.0949928014601937e-08
+        }
+      ],
+      "max_raw_error_a": 0.0003777777777802527,
+      "max_projected_error_a": 2.0949928014601937e-08
+    }
+  ],
+  "exploration_limit_a": 1e-05,
+  "limitations": "Post-hoc projected derived coordinates from a withdrawn candidate; original comparison remains failed. No validated force or pressure convention."
+}

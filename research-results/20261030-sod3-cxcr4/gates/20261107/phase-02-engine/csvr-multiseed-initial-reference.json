@@ -1,0 +1,721 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "protocol": "CSVR_MULTISEED_GROMACS_PROTOCOL.md",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/validate_phase02_csvr_multiseed.py": "a08950e34e374b5411535e419548755bfdb1fe24c232537259258f917713b8e6",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_MULTISEED_GROMACS_PROTOCOL.md": "eece23c21e1196c0db59aaf8dd7a567c1172cad1ce5ea2f3cd86a068311e1cc1",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_MULTISEED_GROMACS_SETUP.md": "cb7494616924cd3b18fea6ed1c33ea0d4a5b940d48ee3444d2327e74e9d1b01b",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro": "bdb4bc1c423ea38d1ea5fb722391061fa084bd4a776e5c85fdd406dc24b7cedf",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top": "aa88d26e17b8b554cebe4d19ab5ed0f0636579427e2405c612ad5c7232bf4709",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.mdp.in": "6c543c49effe9ea01ff481a22aa4729f4f5ce44c9540972d1f8d9887e232f246",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "examples/phase2_csvr_multiseed.rs": "292d8c56b6b45e73076f089f5eeca41d26c49c24b6007a2eba57b8fdeecbed87",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "gumol-core/Cargo.toml": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+    "gumol-sim/Cargo.toml": "d6e371aab1c42961bc857dbfdd84f0e5cb8c87e700943e48c902094c7f8cc91b",
+    "gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "gumol-core/src/sys/system.rs": "3a6271dcaa56f7bfd10b0b8917483698ac4f5e4f517f0aa3dd1e772322480550",
+    "gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/assembly_tests.rs": "00526355fd0f78b4d1d0bb168a06352606ddce67955efa2af08c4bf7c6e7e8e1",
+    "gumol-sim/src/analysis/element.rs": "2965adc886ed44dec1d18b113eed0705771aac6e09d8314b3841d0b3e0cab097",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/analysis/hbond.rs": "ae30ed17fd2d1ac4df515d915dca9e6069cb7ed23793b5d3bc14c8339d822870",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/lattice_diagnostic.rs": "e8a2f2b96459f1b1e4243180a7f88be0e9b2081c3741a80f6a8ff81e5d2103af",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/sasa.rs": "83d1bef0f04516be2fcc6c707628d1497f7fe536fa3d74d7eaee5179bcee5f69",
+    "gumol-sim/src/analysis/selection.rs": "f07d4c43162a1df8ab3367688c958734a03266f73199c4f3c646b4641ba8a86b",
+    "gumol-sim/src/analysis/tests.rs": "5225f90db0c422e3577678452554a4c7eb859d9222159f750f2eabdf63b8f58f",
+    "gumol-sim/src/cascade_propagator.rs": "6baae83aa2c539903b7be52b5d7505beb28b5f781a3d3c660d14e22b17763d4f",
+    "gumol-sim/src/lib.rs": "b1346e33bd3712a7fd4a59dacfe683025658f86002299219b81de524ed1f04f9",
+    "gumol-sim/src/mc/mod.rs": "3e6e0477c2ab5b00b90f2dfd01e499a63eb7f28d018c4f0dd2760194951129c2",
+    "gumol-sim/src/mc/monte_carlo.rs": "7b9eec0b9fb72922922ba916f92a14443044e973ec0dbb630b7e4755f37d621d",
+    "gumol-sim/src/mc/moves/mod.rs": "38135624bbb5611e61b2b18c61d09cc73244450a5cd5d543509c31b856d9d49c",
+    "gumol-sim/src/mc/moves/resize.rs": "3a9359672f889d5fcc1fa13d03a7676f4b7d9391359d63a1de57a37dd0168f52",
+    "gumol-sim/src/mc/moves/rotate.rs": "666357f38d085a91fadd4a561289e3c631bb937dccacd8b8f67872e8463a8e99",
+    "gumol-sim/src/mc/moves/translate.rs": "4657d4b2c47997ff1de66c7475286a886bdd7d7f86943dc9902d78562c507bd1",
+    "gumol-sim/src/md/adaptive_timestep.rs": "d16d3753bbc8256d17bedf92cd2864a265cdeef8b521e81799aa9edd4ff6dce7",
+    "gumol-sim/src/md/constraints.rs": "bc70c79e848e3765965937a960b4fb2d40a83f14a58869ee4abbcc641be4e413",
+    "gumol-sim/src/md/controls.rs": "6780c68def40db6e1570a7b04608c0d5829b10a7886e4cab7a5e87f42f0b816a",
+    "gumol-sim/src/md/electronic_stopping.rs": "5187174765238fa6ad745c05bc7890126335718ec9a991bce6e25897f606c55e",
+    "gumol-sim/src/md/integrators.rs": "2303779d75365a3cbfaa44a141c6d36a6258d4385cb1d867ffefd9cb9babdb4c",
+    "gumol-sim/src/md/metal_site.rs": "3e69b90673c1853661af8d0d7637aacd074bcbf0d2f052e8e9a9a700d70ed5de",
+    "gumol-sim/src/md/mod.rs": "14cf1ef2848156cea318af0e9c7b6a87f49aaa46d8ddb32c32acf44a65e951d6",
+    "gumol-sim/src/md/molecular_dynamics.rs": "86003956aa3aa0049216e33ea13692b835008f5ea0772da00d88822ac89397de",
+    "gumol-sim/src/md/synchronized_experimental.rs": "63733988fef3998c41bcf5b4a7e0febc2e6d35ba608adf0685e2100091ad49fb",
+    "gumol-sim/src/md/thermostats.rs": "4bee0fbccc55ebdc56f53bf254d4987c45c6d35a938e841d0146f90ccf74dbe3",
+    "gumol-sim/src/min/minimization.rs": "fae628ebf17ce04767e8fdd08b80a7230194ee1e90b0c400c16c05cb9c60367c",
+    "gumol-sim/src/min/mod.rs": "8ad54184f038c48854df1ca24b45d94406d8e3ff73c3e1b9d58561b0d55a7616",
+    "gumol-sim/src/min/steepest_descent.rs": "8fb01e00e84eb26865c822a8829866a8c21b1934a1c39a3dc8b138345c5ad98b",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d",
+    "gumol-sim/src/output/cell.rs": "121881253b575bf3176fab84e0d791b6f6dde1df17352a0cadfd1758653e8418",
+    "gumol-sim/src/output/custom.rs": "4ad7c713bc6d107230fb79ba8b7a08a50316e831cdeab1ea54eb438762d3b97c",
+    "gumol-sim/src/output/energy.rs": "6b8248d5be7fcdf0ea3ff43463331a0c35fe03db557088f2c55f6c664ee2ab48",
+    "gumol-sim/src/output/forces.rs": "1aba1b3fce34e48a1a549eba09197132c046b3e66d7967f8f5d348f36c79e53e",
+    "gumol-sim/src/output/mod.rs": "95f8b9cf345e819c06d157335fbf886b7fcdff2151e44a866f5292ffa58ddb55",
+    "gumol-sim/src/output/pdb.rs": "f96e2ef16c3c8de3a65907c20de2b64fa58b682c91eb71987bf91dd67141cea2",
+    "gumol-sim/src/output/properties.rs": "5f3f44f4171d58c5513c3871ea4091e391f9962198569e8e10fcf345f8a3c58b",
+    "gumol-sim/src/output/simple_xyz.rs": "0a7c17c0ee7d26dadfbdaf562459585c751b5778376a11ce9344cc92232b54be",
+    "gumol-sim/src/output/stress.rs": "3cbd001d9c8614cb82b395264544fab0e1ea3bd83d4e937851ee3cb6c97985b7",
+    "gumol-sim/src/output/tests.rs": "70c71eeeef29ae1bad1320d9fff9c56c5e72762dffd4cf7ee4935487b6fe5937",
+    "gumol-sim/src/output/trajectory.rs": "d63ff47da3c8dee3e4ecd39be6e455167eb32c25fb92356bf509068b4bf77791",
+    "gumol-sim/src/pdb/builder.rs": "08ba4140d16e103c833b2dda965166251ecb6bf7ac976fd51153543135ea9d41",
+    "gumol-sim/src/pdb/library.rs": "c6fd43042139eda02b9a79d84a8e2377cda132544d6f0cf35a959b2c47916290",
+    "gumol-sim/src/pdb/mod.rs": "0e1d6af15982481b1e28dba8a6bfde8adc805a8172c11225218fd4f9376a86ad",
+    "gumol-sim/src/pdb/records.rs": "456bc5a707ac860b39499d15800ab5d12e542cd8a703a6b27d9f6d0d48a320a7",
+    "gumol-sim/src/pdb/topology.rs": "9764465176ae637587411f810e39bf28ff0a4d1d17c1734c7be3f6a3f568507e",
+    "gumol-sim/src/pdb/write.rs": "32d04874e94f836227f7b39a780fa4c0627cc0d82faa7c56d9de2072f4dcb4ad",
+    "gumol-sim/src/propagator.rs": "aa27b0348b4998c27303ff78b5e2e382777297cb6496854dc3828f878a7d7de6",
+    "gumol-sim/src/radiation/advanced/cmap.rs": "ef70434a88b670b712352dd4f5b9664fc121d5caae0e226258c2b4bd438de7cb",
+    "gumol-sim/src/radiation/advanced/dosimetry.rs": "baec8422755a1d2414ada8a5b489f0d63430c7e2c3ec5461259f4a000cc455c1",
+    "gumol-sim/src/radiation/advanced/ionization.rs": "b4f3408f98b6f4016a73fabda860d385b88eaae2837c5ae02b7776f572438fa2",
+    "gumol-sim/src/radiation/advanced/mod.rs": "7d546b3e313cc6e2ac25da4b4b3dfb2684f5b4d4af6fdb1c4af1f84ade7392c4",
+    "gumol-sim/src/radiation/cascade.rs": "2f4349ca4bf4e1940f64d1d84573db10f0b91a2d17ad4b482b2d223f469c7163",
+    "gumol-sim/src/radiation/damage.rs": "3b6dddb22e07f76350a6fb8cbe4656f42fb7a10a438f63e69147bc74b062db53",
+    "gumol-sim/src/radiation/environment.rs": "5ca79a8de2b884cf6101f266d865a565ca2c3bcd23f00d20820adba998958239",
+    "gumol-sim/src/radiation/mod.rs": "678a0689b4d571bec47667308b8c378663ce4acfde2e75d29d30ccf369d9bd9c",
+    "gumol-sim/src/radiation/pka.rs": "7a3f79e15804010a4bc27c09b443629fc173174dbe2623e75d8aca8249a33322",
+    "gumol-sim/src/radiation/radicals.rs": "9930311c7ae39f4ccec2b9b739ab6aa814755bffee3c66391dd2e7d967daea4c",
+    "gumol-sim/src/radiation/report.rs": "8552dbe5b31a1847efa17f98f1fc177a1da48cc09a8d06ebe6ec663878e0acb1",
+    "gumol-sim/src/radiation/site_index.rs": "9fc5f2207dccc62dc9b4c03f36bad9cc42d7f968c96f38f8b4d809dda92680b8",
+    "gumol-sim/src/radiation/track.rs": "eb0c1992a793873eb3092470eea2f6911e60d82457fa897cf80f2f3a68be7f67",
+    "gumol-sim/src/recovery.rs": "df19a7802ffcd52296b7ac4e90aee5bb235685724568af251b7ada243718c5de",
+    "gumol-sim/src/simulations.rs": "47a5c4d25b5dd284d170963d452ded7273b4a78b8ca6f7619f3884d569c5ea66",
+    "gumol-sim/src/velocities.rs": "d219eb2916536010a4a112a87ee82c6faf1b1c0a5267433a7c89794b2f2af803"
+  },
+  "executable_sha256": {
+    "gumol": "05e930a9ee7aa835f29adc42d5315b5c096d0c94a5cdedd1d91760c333f576d6",
+    "gromacs_launcher": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+    "gromacs_actual": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "gromacs_library": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "seeds": [
+    17,
+    42,
+    1234,
+    2027,
+    76543
+  ],
+  "commands": [
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_csvr_multiseed",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "17"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "seed-17.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top",
+      "-o",
+      "seed-17.tpr",
+      "-po",
+      "seed-17-processed.mdp",
+      "-maxwarn",
+      "1"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "seed-17.tpr",
+      "-deffnm",
+      "seed-17",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "seed-17.edr",
+      "-o",
+      "seed-17-kinetic.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_csvr_multiseed",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "42"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "seed-42.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top",
+      "-o",
+      "seed-42.tpr",
+      "-po",
+      "seed-42-processed.mdp",
+      "-maxwarn",
+      "1"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "seed-42.tpr",
+      "-deffnm",
+      "seed-42",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "seed-42.edr",
+      "-o",
+      "seed-42-kinetic.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_csvr_multiseed",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "1234"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "seed-1234.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top",
+      "-o",
+      "seed-1234.tpr",
+      "-po",
+      "seed-1234-processed.mdp",
+      "-maxwarn",
+      "1"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "seed-1234.tpr",
+      "-deffnm",
+      "seed-1234",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "seed-1234.edr",
+      "-o",
+      "seed-1234-kinetic.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_csvr_multiseed",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "2027"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "seed-2027.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top",
+      "-o",
+      "seed-2027.tpr",
+      "-po",
+      "seed-2027-processed.mdp",
+      "-maxwarn",
+      "1"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "seed-2027.tpr",
+      "-deffnm",
+      "seed-2027",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "seed-2027.edr",
+      "-o",
+      "seed-2027-kinetic.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ],
+    [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_csvr_multiseed",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "76543"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "grompp",
+      "-f",
+      "seed-76543.mdp",
+      "-c",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-multi-crossing.gro",
+      "-p",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/csvr-multiseed.top",
+      "-o",
+      "seed-76543.tpr",
+      "-po",
+      "seed-76543-processed.mdp",
+      "-maxwarn",
+      "1"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "mdrun",
+      "-s",
+      "seed-76543.tpr",
+      "-deffnm",
+      "seed-76543",
+      "-nt",
+      "1",
+      "-nb",
+      "cpu"
+    ],
+    [
+      "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+      "energy",
+      "-f",
+      "seed-76543.edr",
+      "-o",
+      "seed-76543-kinetic.xvg",
+      "-xvg",
+      "xmgrace",
+      "-dp"
+    ]
+  ],
+  "diagnostics": [
+    {
+      "seed": 17,
+      "gumol_max_bond_error_angstrom": 9.998268879485295e-11
+    },
+    {
+      "seed": 42,
+      "gumol_max_bond_error_angstrom": 9.997913608117415e-11
+    },
+    {
+      "seed": 1234,
+      "gumol_max_bond_error_angstrom": 9.996692362790327e-11
+    },
+    {
+      "seed": 2027,
+      "gumol_max_bond_error_angstrom": 9.996492522645894e-11
+    },
+    {
+      "seed": 76543,
+      "gumol_max_bond_error_angstrom": 9.995093641634867e-11
+    }
+  ],
+  "reference_warning": "COM motion removal deliberately disabled; one warning per seed",
+  "artifact_directory": "/tmp/gumol-csvr-multiseed-prospective",
+  "artifact_sha256": {
+    "command-001.log": "02562328b45948f0f296a511ed13653e7f8915882ab413d67b70671db0e89405",
+    "command-002.log": "3ca30f8bf85cc14113a5b3767fe4a0bee4643cca67f7f01374340fc8c68a8e10",
+    "command-003.log": "947d3322dbf6e313f1ca751eb1099a174a6c6595e91a9d723276e9f334865ee3",
+    "command-004.log": "b71c3cf03a108de49cf5fd8645cac3e1332b167c5efaa78fb204a41f27e34cd7",
+    "command-005.log": "80ff906ccdbe41c55ccfdea99cda56c1b5a6e3ccc09315a1e66b4647e99fa18b",
+    "command-006.log": "206d1125e26361b3a4433e36623b2be6f7399ff9349f7331006859a326c009a7",
+    "command-007.log": "881a1e5a72665a71612080e70a1cee48a306d51e3607d42f95f16a86d1a648ff",
+    "command-008.log": "8b1c73a3c552dbe703916a5a0bbe4767c7482c91a854cbfca51bca06ba3bce30",
+    "command-009.log": "e236b8891daa8b6cda94a9504ea08d88922ef544af93fe6fcd46f8d3fc111500",
+    "command-010.log": "5bea4ad30efb36a363483bc6d3ba0a1f085cdb3879eefb1a337e562ab0bfd687",
+    "command-011.log": "6b5d3a786649defa40fcba73ab7351f4f6b714caaaea5c709d57b5db3200fb64",
+    "command-012.log": "dfd652147fae30056966d400ca54cb35dc6e201bb30789a86017b277a98f8595",
+    "command-013.log": "6b8965a8842a617df13418cf9a2da5e6de332d24551588bd932b48e432c0d971",
+    "command-014.log": "1d8b6fe3889a8c2de4aaa0de306f99587140b0cc02c100477a651765ebb2bb5e",
+    "command-015.log": "cfd745b502a078f2b5e19b17f48b7a03219e45381d46a4dc5d2303116bd8f99a",
+    "command-016.log": "60c19103beeeee3403925f84378d190a4559730bcc8cdef27f678be621775bc2",
+    "command-017.log": "1da00bd1dc01865e9670c43369a782a410b8daea830880a5a69a5ece702dce50",
+    "command-018.log": "026af3f71bad3d4619c4075af9ae74448aacaebd7efc843d187ff3b9a38754aa",
+    "command-019.log": "eaeb1392f820b7e8eb9cf33d9228e2d8deb9105a5c0346bf1643711454af5300",
+    "command-020.log": "8fb3c2e82fb956bbc8d5e53eb633ccec11ffe410edc0db6356d174d6cf16d747",
+    "seed-1234-kinetic.xvg": "466b01ea94a241b78a656f95af7e614f0a1ab7c67e4666a23c1c876693597bb8",
+    "seed-1234-processed.mdp": "1113e36f6a9677f7f53326a3ac74abdde865db5789b35ec433959cdf995e089c",
+    "seed-1234.cpt": "e947bf06e6127bf69bbb443bc683f4a81a13df88a46bca9c8149272890ae5063",
+    "seed-1234.edr": "c1c75a936390e346cd74247fb8b28307c8d56e72c78357c4fce5df13f27db5f9",
+    "seed-1234.gro": "a19f9277cfa9e80c15ab1213a7163e9de852a509e4d714fdd6dd4dad3cb292ab",
+    "seed-1234.log": "99623b81dcf3ada3b62a92b29ce6acda3a98ec727370acf3687954ce5b90bd71",
+    "seed-1234.mdp": "60037c54418f3b8db3f1cc9172493a95caadd1052c718c2a073805fee0c6b5c6",
+    "seed-1234.tpr": "4310b446d08d41d6289d78da67cc81fb043d4ad587f6b9ffca14b2cca72a244d",
+    "seed-17-kinetic.xvg": "fd8cd86fcf20cc032b3d55ec9a497c17528ad9c7faf201c230ec2ad85b805ab3",
+    "seed-17-processed.mdp": "a194e8dd0ae7527d1f5896f0bce18db1c9285b1a011cfd4ac2d16fbf81934919",
+    "seed-17.cpt": "a40855ec1db04971c7114eb4b094d7bca49a6164cde2571f96af34a70758a593",
+    "seed-17.edr": "3b0fbbe0d36f0b68446ba211f3edaee441dbef968470fbb5e4bbddafb1dde14c",
+    "seed-17.gro": "66981ca73502f1e9756ac83f954f4266ab771503825a8153bec1b915af1b2fb4",
+    "seed-17.log": "29671220a4b4c248f8afd2d940c57fd7f55c03611223cfb7a715316bdc09614e",
+    "seed-17.mdp": "9d570b9e04c3d8610edc1b0583a4f8505adbd146543091b47d560849a106b265",
+    "seed-17.tpr": "6f3cefe37db3aedff000eb96ed36ca0997ee3deaec3f740fa4ca8c8dc4b458a2",
+    "seed-2027-kinetic.xvg": "c21d3b840d3591aef680581b868c05e5c7cef5334f1aa98d8ee19c7bbdfa8ca5",
+    "seed-2027-processed.mdp": "358d262622566773c96038645034475994cc8cbbc389e6fed8add2964f662961",
+    "seed-2027.cpt": "beefd09324ebfc46cad17191adf39cb0ecf76efa986989411dc2a1d7b54a921e",
+    "seed-2027.edr": "7b3a6faec3bdd38238a788640acaa20409f53bf6c0df4727c46d0874564b2dee",
+    "seed-2027.gro": "4a14188f0a4322830237ba178c9a3298b13125ec928a461133a8224c55055e81",
+    "seed-2027.log": "55da70bf5538dd49778cf04b1cb4e68220f900a0202815b6cf48c07ee8daf8ec",
+    "seed-2027.mdp": "49e91a268f688fcee97c6fedca166769368ba945e53ff92888cfa2dde491644d",
+    "seed-2027.tpr": "634aa9e16fe0efdb021abed53629f554222489c046102e441b2d3b888dd303b7",
+    "seed-42-kinetic.xvg": "d32dc2719663ed76ad1a56c543b9418848affed22cdb6537318f9ccc7bcf7ca1",
+    "seed-42-processed.mdp": "f6c8871d5941def2edab8fc455ba0dc17ff0a037b1acfd918fa9f49d6719937c",
+    "seed-42.cpt": "2dd5f1e871b19593e4a189a84392e6e7f023e1fceac0afd64c5fdd34f46391b6",
+    "seed-42.edr": "c093f3c5fc1fe577541122a220fe74206fa3042f737ed1909a940916060589a1",
+    "seed-42.gro": "900d580af46abac0736d4c1366fe6bc024d501b7ae8055d9ce29f54dd7766136",
+    "seed-42.log": "9633dc77e497b8daf370b85cfbfbe5c93eabb9ab5b5bf9c00d88a0ecbe1c51e0",
+    "seed-42.mdp": "ae7094878b9714c6c42fb2d185ee7cb00c90e1c28b211e94af489c73ab065b5b",
+    "seed-42.tpr": "38c7fe4e00d6bc608c75bfc28113030a056e94f20e25b46f89a3b7364abf3f28",
+    "seed-76543-kinetic.xvg": "c0f7a29826e5e42c825dd75cbb051fcfad95bc3bd0e5e77eef6d824a7beca032",
+    "seed-76543-processed.mdp": "45f7d14b5c62b1f11b9da503305f7c1c5915c378190cc9266536ed8272e4f619",
+    "seed-76543.cpt": "5774141f690c45a9a3553a4df474a1eb6fb8e64482481f8c5f07f6c1fc3584e3",
+    "seed-76543.edr": "0b5e1993f6cdf5b603708bdab4bcadcd9ad9fbaf013c62676828d9c37c4bb723",
+    "seed-76543.gro": "add5006166a36c56b76900c95a675e1d5501a1a45b5d3bb0a3756b491a63bfe3",
+    "seed-76543.log": "0eb200f29b7ed561de4f15d591ef5edcbdf1a8e01ba5940f4f397bac201f59ee",
+    "seed-76543.mdp": "734cab7563203b3f59b2bc898302aa1ee1a6acaf40663c5988067e4a6024c26a",
+    "seed-76543.tpr": "4c3b575f49dd96f59e5248c8fdb251e78f2db30d5613315162b5e97bbe02f3a9"
+  },
+  "result": {
+    "status": "passed",
+    "individual": {
+      "gumol": [
+        {
+          "count": 10000,
+          "mean": 5.080558142086181,
+          "variance": 5.438822247888355,
+          "cdf": [
+            0.104,
+            0.554,
+            0.8544
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 4.87167374890573,
+          "variance": 4.591398645757837,
+          "cdf": [
+            0.1198,
+            0.5789,
+            0.8796
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 4.877868636189468,
+          "variance": 4.80369834551503,
+          "cdf": [
+            0.1173,
+            0.5837,
+            0.8821
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 5.037832976545122,
+          "variance": 4.997764477896699,
+          "cdf": [
+            0.1098,
+            0.552,
+            0.8622
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 4.839027055931433,
+          "variance": 4.721228979647397,
+          "cdf": [
+            0.1228,
+            0.5847,
+            0.8877
+          ]
+        }
+      ],
+      "gromacs": [
+        {
+          "count": 10000,
+          "mean": 4.953379754720639,
+          "variance": 4.689284494678885,
+          "cdf": [
+            0.1097,
+            0.5632,
+            0.8749
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 5.018764700078999,
+          "variance": 4.9234957578802145,
+          "cdf": [
+            0.1069,
+            0.5491,
+            0.8725
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 5.0852593224732985,
+          "variance": 5.0481623705084715,
+          "cdf": [
+            0.0989,
+            0.5414,
+            0.8566
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 4.930309162420181,
+          "variance": 4.710119755480458,
+          "cdf": [
+            0.1085,
+            0.5697,
+            0.8803
+          ]
+        },
+        {
+          "count": 10000,
+          "mean": 5.009788516047019,
+          "variance": 5.251404223711964,
+          "cdf": [
+            0.1164,
+            0.5574,
+            0.862
+          ]
+        }
+      ]
+    },
+    "pooled": {
+      "gumol": {
+        "count": 50000,
+        "mean": 4.941392111931586,
+        "variance": 4.9201910415649985,
+        "cdf": [
+          0.11474,
+          0.57066,
+          0.8732
+        ]
+      },
+      "gromacs": {
+        "count": 50000,
+        "mean": 4.999500291148027,
+        "variance": 4.927442538982372,
+        "cdf": [
+          0.10808,
+          0.55616,
+          0.86926
+        ]
+      }
+    },
+    "canonical": {
+      "mean": 5.0,
+      "variance": 5.0,
+      "cdf": [
+        0.10882198108584862,
+        0.5595067149347877,
+        0.8679381437122794
+      ]
+    },
+    "checks": [
+      {
+        "name": "gumol.mean",
+        "actual": 4.941392111931586,
+        "reference": 5.0,
+        "absolute_error": 0.05860788806841377,
+        "limit": 0.5,
+        "passed": true
+      },
+      {
+        "name": "gumol.variance",
+        "actual": 4.9201910415649985,
+        "reference": 5.0,
+        "absolute_error": 0.07980895843500146,
+        "limit": 1.0,
+        "passed": true
+      },
+      {
+        "name": "gumol.cdf[2.5]",
+        "actual": 0.11474,
+        "reference": 0.10882198108584862,
+        "absolute_error": 0.005918018914151377,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "gumol.cdf[5.0]",
+        "actual": 0.57066,
+        "reference": 0.5595067149347877,
+        "absolute_error": 0.011153285065212293,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "gumol.cdf[7.5]",
+        "actual": 0.8732,
+        "reference": 0.8679381437122794,
+        "absolute_error": 0.005261856287720579,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "gromacs.mean",
+        "actual": 4.999500291148027,
+        "reference": 5.0,
+        "absolute_error": 0.0004997088519731463,
+        "limit": 0.5,
+        "passed": true
+      },
+      {
+        "name": "gromacs.variance",
+        "actual": 4.927442538982372,
+        "reference": 5.0,
+        "absolute_error": 0.07255746101762828,
+        "limit": 1.0,
+        "passed": true
+      },
+      {
+        "name": "gromacs.cdf[2.5]",
+        "actual": 0.10808,
+        "reference": 0.10882198108584862,
+        "absolute_error": 0.0007419810858486225,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "gromacs.cdf[5.0]",
+        "actual": 0.55616,
+        "reference": 0.5595067149347877,
+        "absolute_error": 0.0033467149347876646,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "gromacs.cdf[7.5]",
+        "actual": 0.86926,
+        "reference": 0.8679381437122794,
+        "absolute_error": 0.0013218562877206352,
+        "limit": 0.06,
+        "passed": true
+      },
+      {
+        "name": "between.mean",
+        "actual": 4.941392111931586,
+        "reference": 4.999500291148027,
+        "absolute_error": 0.058108179216440625,
+        "limit": 0.6,
+        "passed": true
+      },
+      {
+        "name": "between.variance",
+        "actual": 4.9201910415649985,
+        "reference": 4.927442538982372,
+        "absolute_error": 0.007251497417373187,
+        "limit": 1.2,
+        "passed": true
+      },
+      {
+        "name": "between.cdf[2.5]",
+        "actual": 0.11474,
+        "reference": 0.10808,
+        "absolute_error": 0.006659999999999999,
+        "limit": 0.08,
+        "passed": true
+      },
+      {
+        "name": "between.cdf[5.0]",
+        "actual": 0.57066,
+        "reference": 0.55616,
+        "absolute_error": 0.014499999999999957,
+        "limit": 0.08,
+        "passed": true
+      },
+      {
+        "name": "between.cdf[7.5]",
+        "actual": 0.8732,
+        "reference": 0.86926,
+        "absolute_error": 0.0039399999999999435,
+        "limit": 0.08,
+        "passed": true
+      }
+    ]
+  },
+  "limitations": "Correlated kinetic-energy samples in a force-free fixed-cell fixture; no membrane, pressure coupling or production validation."
+}

@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Held-out synthetic SETTLE comparison of experimental pressure feedback."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+import validate_phase02_bonded_forces as bonded
+
+ROOT, GATE = bonded.ROOT, bonded.GATE
+PROTOCOL = GATE / "BAROSTAT_EXPERIMENTAL_FEEDBACK_PROTOCOL.md"
+TOP, GRO = GATE / "barostat-feedback-water.top", GATE / "barostat-feedback-water.gro"
+PRESSURE = [f"Pres-{i}{j}" for i in "XYZ" for j in "XYZ"]
+
+
+def rows(path, columns):
+    data = [[float(v) for v in line.split()] for line in path.read_text().splitlines() if line.strip() and not line.lstrip().startswith(("#", "@"))]
+    if len(data) != 4 or any(len(row) != columns or not all(math.isfinite(v) for v in row) for row in data):
+        raise ValueError(f"invalid numeric rows: {path}")
+    return data
+
+
+def legend(path, names, unit):
+    text = path.read_text()
+    labels = re.findall(r'^\s*@\s+s(\d+)\s+legend\s+"([^"]+)"\s*$', text, re.MULTILINE)
+    if labels != [(str(i), name) for i, name in enumerate(names)] or f'@    yaxis  label "({unit})"' not in text:
+        raise ValueError(f"unexpected labels or units: {path} {labels}")
+
+
+def array(value, shape, name):
+    if not isinstance(value, list) or len(value) != shape[0]:
+        raise ValueError(f"invalid {name} shape")
+    if len(shape) == 1:
+        if any(type(v) not in (int, float) or not math.isfinite(v) for v in value):
+            raise ValueError(f"invalid {name} values")
+    else:
+        for row in value:
+            array(row, shape[1:], name)
+
+
+def validate_gumol(data, dt):
+    if not isinstance(data, dict) or set(data) != {"schema_version", "dt_fs", "frames"} or type(data["schema_version"]) is not int or data["schema_version"] != 1 or type(data["dt_fs"]) not in (int, float) or data["dt_fs"] != dt or not isinstance(data["frames"], list) or len(data["frames"]) != 4:
+        raise ValueError("invalid result identity")
+    for step, frame in enumerate(data["frames"]):
+        if not isinstance(frame, dict) or set(frame) != {"step", "time_ps", "cell_a", "positions_a", "velocities_a_fs", "feedback"} or type(frame["step"]) is not int or frame["step"] != step or type(frame["time_ps"]) not in (int, float) or not math.isclose(frame["time_ps"], step * dt / 1000, rel_tol=0, abs_tol=1e-12):
+            raise ValueError("invalid frame identity")
+        for key, shape in (("cell_a", (3,)), ("positions_a", (3, 3)), ("velocities_a_fs", (3, 3))):
+            array(frame[key], shape, key)
+        if any(v <= 0 for v in frame["cell_a"]):
+            raise ValueError("invalid cell")
+        if step == 0:
+            if frame["feedback"] is not None:
+                raise ValueError("initial feedback must be absent")
+            continue
+        f = frame["feedback"]
+        keys = {"feedback_tensor_bar", "applied_scale", "next_scale", "position_virial_kj_mol", "velocity_virial_kj_mol", "feedback_positions_a", "feedback_velocities_a_fs"}
+        if not isinstance(f, dict) or set(f) != keys:
+            raise ValueError("invalid feedback identity")
+        for key in keys:
+            array(f[key], (3, 3), key)
+        previous = data["frames"][step - 1]["cell_a"]
+        for i in range(3):
+            if abs(previous[i] * f["applied_scale"][i][i] - frame["cell_a"][i]) > 1e-10:
+                raise ValueError("applied scale does not reproduce cell")
+            for j in range(3):
+                if i != j and (abs(f["applied_scale"][i][j]) > 1e-12 or abs(f["next_scale"][i][j]) > 1e-12):
+                    raise ValueError("unexpected shear")
+                if abs(f["feedback_positions_a"][i][j] - frame["positions_a"][i][j]) > 1e-10 or abs(f["feedback_velocities_a_fs"][i][j] - frame["velocities_a_fs"][i][j]) > 1e-10:
+                    raise ValueError("feedback does not use completed-step state")
+        lateral = (f["feedback_tensor_bar"][0][0] + f["feedback_tensor_bar"][1][1]) / 2
+        expected_lateral = 1 - (dt / 1000) / (3 * 1.25) * 0.005 * (150.0 - lateral)
+        expected_normal = 1 - (dt / 1000) / (3 * 1.25) * 0.005 * (75.0 - f["feedback_tensor_bar"][2][2])
+        if any(abs(f["next_scale"][i][i] - (expected_lateral if i < 2 else expected_normal)) > 1e-12 for i in range(3)):
+            raise ValueError("next scaling does not match recorded feedback")
+
+
+def mdp(dt):
+    return f"""integrator = md-vv
+dt = {dt / 1000}
+nsteps = 3
+cutoff-scheme = Verlet
+nstlist = 1
+verlet-buffer-tolerance = -1
+rlist = 1.0
+coulombtype = Cut-off
+coulomb-modifier = None
+rcoulomb = 1.0
+vdwtype = Cut-off
+vdw-modifier = None
+rvdw = 1.0
+DispCorr = no
+pbc = xyz
+constraints = none
+comm-mode = none
+tcoupl = no
+pcoupl = Berendsen
+pcoupltype = semiisotropic
+nstpcouple = 1
+tau-p = 1.25
+compressibility = 0.005 0.005
+ref-p = 150 75
+nstenergy = 1
+nstcalcenergy = 1
+nstlog = 1
+nstxout = 1
+nstvout = 1
+nstfout = 1
+gen-vel = no
+continuation = yes
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gumol", type=Path, required=True)
+    parser.add_argument("--gmx", type=Path, required=True)
+    parser.add_argument("--work-dir", type=Path)
+    args = parser.parse_args()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("LD_")}
+    env.update(OMP_NUM_THREADS="1", RAYON_NUM_THREADS="1")
+    gumol, gmx = args.gumol.resolve(strict=True), args.gmx.resolve(strict=True)
+    gh, lh = bonded.sha(gumol), bonded.sha(gmx)
+    version = subprocess.check_output([str(gmx), "--version"], env=env, text=True, stderr=subprocess.STDOUT)
+    actual = Path(next(line.split(":", 1)[1].strip() for line in version.splitlines() if line.startswith("Executable:"))).resolve(strict=True)
+    expected = json.loads(bonded.ENVIRONMENT.read_text())["gromacs_actual_binary_sha256"]
+    library = actual.parent.parent / "lib.AVX2_256/libgromacs_d.so.9.0.0"
+    if bonded.sha(actual) != expected or actual.parent.name != "bin.AVX2_256" or "Precision:           double" not in version or bonded.sha(library) != bonded.LIBRARY_SHA256:
+        raise ValueError("reference binary or library is not pinned")
+    deps = subprocess.check_output(["ldd", str(actual)], env=env, text=True)
+    lines = [line.strip() for line in deps.splitlines() if line.strip().startswith("libgromacs_d.so.9 => ")]
+    if len(lines) != 1 or Path(lines[0].split()[2]).resolve() != library.resolve():
+        raise ValueError("unexpected reference library resolution")
+    sources = [Path(__file__).resolve(), Path(bonded.__file__).resolve(), PROTOCOL, TOP, GRO, bonded.ENVIRONMENT, ROOT / "examples/phase2_barostat_feedback_candidate.rs", ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "gumol-core/Cargo.toml", ROOT / "gumol-sim/Cargo.toml", ROOT / "gumol-input/Cargo.toml"]
+    sources += sorted((ROOT / "gumol-core/src").rglob("*.rs")) + sorted((ROOT / "gumol-sim/src").rglob("*.rs")) + sorted((ROOT / "gumol-input/src").rglob("*.rs"))
+    pins = {str(p.relative_to(ROOT)): bonded.sha(p) for p in sources}
+    def evaluate(base):
+        base.mkdir(parents=True, exist_ok=False)
+        commands, cases = [], []
+        def run(command, data=None):
+            command = [str(x) for x in command]
+            commands.append(command)
+            p = subprocess.run(command, cwd=base, env=env, input=data, text=True, capture_output=True, timeout=120, errors="replace")
+            (base / f"command-{len(commands):03d}.log").write_text(p.stdout + "\n" + p.stderr)
+            if p.returncode:
+                raise RuntimeError(f"command failed: {command}\n{p.stderr[-5000:]}")
+            return p
+        for dt in (1.0, 2.0):
+            prefix = f"{int(dt)}fs"
+            (base / f"{prefix}.mdp").write_text(mdp(dt))
+            actual_data = json.loads(run([gumol, str(dt)]).stdout)
+            validate_gumol(actual_data, dt)
+            pre = run([gmx, "grompp", "-f", f"{prefix}.mdp", "-c", GRO, "-p", TOP, "-o", f"{prefix}.tpr", "-po", f"{prefix}-processed.mdp", "-maxwarn", "1"])
+            if pre.stderr.count("WARNING 1 ") != 1 or "The Berendsen barostat does not generate any strictly correct ensemble" not in pre.stderr:
+                raise ValueError(f"unexpected GROMACS warning: {pre.stderr[-4000:]}")
+            run([gmx, "mdrun", "-s", f"{prefix}.tpr", "-deffnm", prefix, "-nt", "1", "-nb", "cpu"])
+            if not re.search(r"(?im)^\s*settle\s+\d", (base / f"{prefix}.log").read_text()):
+                raise ValueError("GROMACS did not report SETTLE")
+            run([gmx, "traj", "-s", f"{prefix}.tpr", "-f", f"{prefix}.trr", "-ox", f"{prefix}-position.xvg", "-ov", f"{prefix}-velocity.xvg", "-xvg", "none", "-fp"], "0\n")
+            run([gmx, "energy", "-f", f"{prefix}.edr", "-o", f"{prefix}-box.xvg", "-xvg", "xmgrace", "-dp"], "Box-X\nBox-Y\nBox-Z\n0\n")
+            run([gmx, "energy", "-f", f"{prefix}.edr", "-o", f"{prefix}-pressure.xvg", "-xvg", "xmgrace", "-dp"], "\n".join(PRESSURE) + "\n0\n")
+            box_path, pressure_path = base / f"{prefix}-box.xvg", base / f"{prefix}-pressure.xvg"
+            legend(box_path, ["Box-X", "Box-Y", "Box-Z"], "nm")
+            legend(pressure_path, PRESSURE, "bar")
+            pos, vel, box, pressure = (rows(base / f"{prefix}-{kind}.xvg", columns) for kind, columns in (("position", 10), ("velocity", 10), ("box", 4), ("pressure", 10)))
+            checks, reference = [], []
+            for step in range(4):
+                time = step * dt / 1000.0
+                if any(abs(data[step][0] - time) > 1e-8 for data in (pos, vel, box, pressure)):
+                    raise ValueError("mismatched timestamps")
+                ref = {"step": step, "time_ps": time, "cell_a": [v * 10 for v in box[step][1:]], "positions_a": [[pos[step][1+3*i+j]*10 for j in range(3)] for i in range(3)], "velocities_a_fs": [[vel[step][1+3*i+j]*0.01 for j in range(3)] for i in range(3)], "pressure_tensor_bar": [[pressure[step][1+3*i+j] for j in range(3)] for i in range(3)]}
+                reference.append(ref)
+                frame = actual_data["frames"][step]
+                def add(name, index, a, b, limit):
+                    error = abs(a-b)
+                    checks.append({"step": step, "quantity": name, "index": index, "gumol": a, "gromacs": b, "error": error, "limit": limit, "passed": error <= limit})
+                for axis in range(3):
+                    add("cell_a", [axis], frame["cell_a"][axis], ref["cell_a"][axis], 1e-5)
+                    for atom in range(3):
+                        add("position_a", [atom, axis], frame["positions_a"][atom][axis], ref["positions_a"][atom][axis], 1e-5)
+                        add("velocity_a_fs", [atom, axis], frame["velocities_a_fs"][atom][axis], ref["velocities_a_fs"][atom][axis], 1e-6)
+                    if step:
+                        for other in range(3):
+                            add("feedback_pressure_bar", [axis, other], frame["feedback"]["feedback_tensor_bar"][axis][other], ref["pressure_tensor_bar"][axis][other], 0.005)
+            cases.append({"dt_fs": dt, "gumol": actual_data, "gromacs": reference, "checks": checks, "failed": sum(not c["passed"] for c in checks)})
+        return {"status": "passed" if all(case["failed"] == 0 for case in cases) else "failed", "cases": cases, "commands": commands, "artifact_sha256": {p.name: bonded.sha(p) for p in sorted(base.iterdir()) if p.is_file()}}
+    if args.work_dir:
+        retained = str(args.work_dir.resolve())
+        result = evaluate(Path(retained))
+    else:
+        retained = None
+        with tempfile.TemporaryDirectory(prefix="gumol-phase2-feedback-") as d:
+            result = evaluate(Path(d) / "run")
+    if bonded.sha(gumol) != gh or bonded.sha(gmx) != lh or bonded.sha(actual) != expected or bonded.sha(library) != bonded.LIBRARY_SHA256 or any(bonded.sha(ROOT / p) != h for p,h in pins.items()):
+        raise ValueError("sources or executables changed during comparison")
+    report = {"schema_version": 1, "status": result["status"], "purpose": "held-out experimental constrained pressure feedback", "inputs_sha256": pins, "gumol_executable_sha256": gh, "gromacs_launcher_sha256": lh, "gromacs_actual_binary_sha256": expected, "gromacs_library_sha256": bonded.LIBRARY_SHA256, "gromacs_version": version, "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(), "source_working_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()), "environment": {"OMP_NUM_THREADS": "1", "RAYON_NUM_THREADS": "1"}, "temporary_artifact_directory": retained, "result": result,
+              "limitations": "Experimental zero-force, initially stationary three-site system, three steps; no thermostat, realistic force fields, membrane or production validation."}
+    print(json.dumps(report, indent=2, allow_nan=False))
+    if report["status"] != "passed":
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

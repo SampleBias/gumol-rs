@@ -1,0 +1,54 @@
+Setting the LD random seed to 2097135039
+
+Generated 1 of the 1 non-bonded parameter combinations
+
+Generated 1 of the 1 1-4 parameter combinations
+
+Excluding 3 bonded neighbours molecule type 'CHAIN'
+
+Excluding 0 bonded neighbours molecule type 'FREE'
+Analysing residue names:
+There are:     2      Other residues
+Analysing residues not classified as Protein/DNA/RNA/Water and splitting into groups...
+
+The largest distance between excluded atoms is 1.184 nm between atom 1 and 5
+Using a fourier grid of 80x80x80, spacing 0.050 0.050 0.050
+
+This run will generate roughly 0 Mb of data
+
+      :-) GROMACS - gmx grompp, 2024.5-conda_forge (double precision) (-:
+
+Executable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d
+Data prefix:  /tmp/gumol-07-gromacs-reference
+Working dir:  /tmp/gumol-phase2-ewald-outside-first
+Command line:
+  gmx_d grompp -f fixture.mdp -c s0-f0.gro -p s0-f0.top -o s0-f0.tpr -maxwarn 0
+
+
+NOTE 1 [file fixture.mdp]:
+  With Verlet lists the optimal nstlist is >= 10, with GPUs >= 20. Note
+  that with the Verlet scheme, nstlist has no effect on the accuracy of
+  your simulation.
+
+Generating 1-4 interactions: fudge = 0.5
+Number of degrees of freedom in T-Coupling group rest is 18.00
+The integrator does not provide a ensemble temperature, there is no system ensemble temperature
+
+ERROR 1 [file fixture.mdp]:
+  The largest distance between excluded atoms is 1.184 nm between atom 1
+  and 5, which is larger than the cut-off distance. This will lead to
+  missing long-range corrections in the forces and energies.
+
+
+There was 1 NOTE
+
+-------------------------------------------------------
+Program:     gmx grompp, version 2024.5-conda_forge
+Source file: src/gromacs/gmxpreprocess/grompp.cpp (line 2751)
+
+Fatal error:
+There was 1 error in input file(s)
+
+For more information and tips for troubleshooting, please check the GROMACS
+website at https://manual.gromacs.org/current/user-guide/run-time-errors.html
+-------------------------------------------------------

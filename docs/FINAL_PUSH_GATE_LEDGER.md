@@ -22,6 +22,169 @@ Baseline revision: `a8a272f9daee81d449f717d5c9f637a634fc0ddd`. The [Final Push P
 | Manuscript analysis and ranking | Open | Scalar metrics and block means are implemented for selected atoms. Explicit donor–hydrogen–acceptor triplets now support sampled geometric occupancy, with basic topology validation; chemically suitable assignments, prepared-system mappings and independent reference comparisons remain necessary. An initial trajectory summary computes means, terminal means, slopes and variance for explicitly specified windows; independent validation, run-provenance integration, residue/domain aggregation, periodic reconstruction, inferential statistics, multiple-testing adjustment and composite ranking remain open. The [plan](../dev_archive/docs/FINAL_PUSH_PLAN.md#manuscript-requirements-and-current-coverage) maps each manuscript deliverable to remaining work. |
 | Pilot, production and analysis | Not started | Requires preceding gates, frozen analysis, actual host throughput, resources and a reviewed run protocol. No candidate ranking or efficacy claim exists. |
 
+**Phase 2 bonded-force development check:** a predeclared five-atom neutral
+chain was evaluated at four static configurations by Gumol and pinned
+double-precision GROMACS. All 60 per-component forces and nine component
+energy changes met the approved engineering limits. The maximum absolute
+force discrepancy was `5.23e-12` kJ/mol/nm, and the maximum energy-change
+discrepancy was `5.40e-13` kJ/mol. The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BONDED_FORCE_PROTOCOL.md)
+records the initial run and later energy-label check; the [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/bonded-force-reference.json)
+records inputs, executables and values. This tests only bonded energy/forces
+for a synthetic chain and does not close force-field import, nonbonded,
+membrane, constraints, GPU, production or scientific-validation gates.
+
+**Phase 2 Amber Lennard-Jones development check:** four synthetic six-atom
+configurations with two SCNB values passed 144 force-component and six
+energy-change comparisons against pinned double-precision GROMACS. The
+force RMS error was `2.86e-7` kJ/mol/nm, the largest force error `1.53e-6`
+kJ/mol/nm, and the largest energy-change error `1.38e-10` kJ/mol. A wrong
+1–4 scaling factor and a missing 1–5 exclusion were both detected. The
+[protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_LJ_PROTOCOL.md)
+and [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-lj-reference.json)
+pin the synthetic inputs, settings and source files. This neutral, static,
+single-LJ-type test does not validate charged systems, real force fields,
+constraints, pressure, membrane physics or GPU execution.
+
+**Phase 2 Amber direct-Ewald development check:** four static two-particle
+charged configurations passed 24 force-component and three energy-change
+comparisons with pinned double-precision GROMACS. Force-component RMS error
+was `6.71e-4` kJ/mol/nm, maximum force error `1.49e-3` kJ/mol/nm and maximum
+energy-change error `2.29e-5` kJ/mol; deliberately halved charges were detected.
+The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_PROTOCOL.md),
+[setup failure](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_SETUP.md)
+and [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-ewald-reference.json)
+preserve the scope and details. This does not validate electrostatic exclusions,
+1–4 scaling by itself, PME, charged force-field models, constraints or pressure.
+
+**Phase 2 Amber direct-Ewald pair development check:** a predeclared neutral
+six-atom system was evaluated at four configurations with SCEE 1.2 and 2.0.
+All 144 force components and six energy changes passed against pinned
+double-precision GROMACS. The force-component RMS error was `2.15e-3`
+kJ/mol/nm, the maximum force error `6.14e-3` kJ/mol/nm and the maximum energy
+change error `1.41e-4` kJ/mol. Wrong scaling and a missing 1–5 exclusion were
+both detected. The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_PAIRS_PROTOCOL.md)
+and [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-ewald-pairs-reference.json)
+record all values and settings. This is one synthetic neutral charge pattern;
+it does not validate PME, study force fields, water, constraints or pressure.
+
+**Phase 2 out-of-cutoff electrostatic exception failure — repaired in targeted
+synthetic checks:** a
+predeclared stretched charged fixture was rejected by GROMACS before force
+comparison because an excluded pair lay beyond the real-space cutoff. Gumol
+returned forces; a post-hoc analytic pair-difference diagnostic found no change
+when that exclusion was removed, although the expected local interaction was
+nonzero. The shared real-space implementation is also used by PME. See the
+[failure record](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_OUTSIDE_FAILURE.md)
+for the original evidence. The later [repair result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/EWALD_EXCEPTION_REPAIR_RESULT.md)
+records analytic, finite-difference, neighbor-list, Ewald and PME checks and
+two actual GTX 1650 device tests. GROMACS rejected the out-of-cutoff fixture;
+the original failure is not a cross-engine numerical pass. Study-scale PME,
+GPU use, force fields, constraints and pressure remain open.
+
+**Phase 2 constraint-distance guard:** every supported constrained integrator
+now checks its SHAKE bond and three-site water distances after position
+projection against the approved `1e-4` relative bound, rejecting non-finite
+distances and invalid targets. The [protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_MONITOR_PROTOCOL.md)
+and [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_MONITOR_RESULT.md)
+record synthetic checks and the lack of a durable per-step history. This does
+not add constraint virial or validate pressure. The [time-level audit](study-readiness/phase-02-pressure-time-level-audit.md)
+traces the existing barostat order and the remaining reference work.
+
+**Phase 2 variable-cell constraint and pressure development:** periodic-image
+constraint directions now use the saved old cell under scaling; targeted x,
+y and z tests and an independent three-site projection pass. An opt-in trace
+records feedback timing and separate impulse terms without changing feedback.
+A matched-time constrained dimer comparison and a held-out water feedback
+candidate both failed their prospective criteria; the candidate was withdrawn.
+See the [image result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CELL_SCALE_IMAGE_RESULT.md),
+[timing result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_TIME_SYNC_RESULT.md),
+and [feedback result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_FEEDBACK_RESULT.md).
+Constraint-pressure coupling and membrane validation remain open.
+
+**Phase 2 reference coordinate phase:** the pinned reference's modular
+velocity-Verlet sequence and a moving-water pressure-on/off control show the
+first saved coordinates in this setup include cell scaling after position
+projection. Projecting the earlier failed water frames aligns derived
+coordinates with the withdrawn candidate, but is post-hoc and does not prove
+the force or pressure stages match. The [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_OUTPUT_PHASE_RESULT.md)
+preserves the original failure and required next checks.
+
+**Phase 2 rotating-water pressure:** on a reused force-free fixed-cell fixture,
+an independent rigid-body pressure calculation agrees with pinned GROMACS;
+Gumol's opt-in step-average impulse diagnostic agrees with both within the
+predeclared development bounds. Omitting constraint virial is detected. The
+[result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/ROTATING_WATER_PRESSURE_RESULT.md)
+does not validate the still-unresolved variable-cell pressure feedback.
+
+**Phase 2 moving variable-cell pressure:** the existing Gumol diagnostic trace
+matches an independent force-driven three-step calculation. A scaling-impulse
+pressure-difference hypothesis passes paired GROMACS checks, including a
+different prospective three-step fixture, but that held-out comparison does
+not exercise Gumol feedback or absolute pressure. The [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/SCALED_FORCE_PRESSURE_RESULT.md)
+records the limits and leaves the original Gumol/reference failure open.
+
+**Phase 2 synchronized experimental barostat:** a separate Rust-only
+prototype passes the prospective force-driven three-step comparison of
+coordinates, velocities, forces, cell and absolute pressure against pinned
+GROMACS. The [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/SYNC_BAROSTAT_PROTOTYPE_RESULT.md)
+describes its candidate time convention, state guards and limited scope.
+It is not wired into the CLI or production; thermostat, membrane, study-scale
+validation and the original existing-barostat mismatch remain open.
+
+**Phase 2 longer trajectories and thermostat:** force-driven water and dimer
+checks pass at 100 steps. The first uncapped thermostat comparison failed;
+an explicitly bounded experimental path passes a post-hoc repeat and a second
+geometry. The [result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/SYNC_LONG_THERMOSTAT_RESULT.md)
+records both outcomes and the reference warnings. This does not validate a
+production thermostat or membrane. A separate [POPC numeric-screen scaffold](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/POPC_AREA_SCREEN_RESULT.md)
+passes synthetic tests only; no membrane benchmark has been run.
+
+**Phase 2 interacting crossings and verified cell export:** two interacting
+constrained dimers cross different periodic boundaries and agree with the
+pinned reference at every step for two short timesteps. The experimental
+sequence remains separate from production. A fixed-cell export and adapter
+connect verified diagnostic trajectory cells to the POPC numeric screen;
+five real short captures are correctly rejected for insufficient duration.
+The [comparison](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/SYNC_MULTI_CROSSING_RESULT.md)
+and [export result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/VERIFIED_CELL_EXPORT_RESULT.md)
+do not validate a variable-cell membrane, production thermostat or study.
+
+**Phase 2 variable-cell research capture and constrained CSVR:** a separate
+experimental research workflow records and verifies all 100 variable-cell
+frames for the two-dimer fixture. A prospective analytical comparison of
+constrained CSVR conditional kinetic-energy moments also passes. The
+[capture](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/VARIABLE_CELL_RESEARCH_RESULT.md)
+and [CSVR result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_CONSTRAINED_RESULT.md)
+do not connect variable-cell data to isolated offline analysis or validate a
+pressure-coupled thermostat, membrane, WALP23, or study production.
+
+**Phase 2 constrained CSVR and isolated variable-cell research analysis:**
+five-seed, fixed-cell constrained kinetic-energy comparisons pass the
+predeclared limits against pinned GROMACS and analytical moments. A separate
+versioned isolated research analysis verifies snapshots of the synthetic
+variable-cell capture and its per-frame box areas. The [CSVR result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_MULTISEED_GROMACS_RESULT.md)
+and [offline result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/VARIABLE_CELL_OFFLINE_V1_RESULT.md)
+do not establish pressure-coupled sampling or an integrated Amber/POPC path.
+
+**Phase 2 experimental Amber variable-cell path:** an opt-in bounded Amber
+session now records per-frame cell provenance and connects its versioned
+trajectory to stored-coordinate offline analysis. Constrained CSVR also passes
+a five-seed interacting-dimer kinetic-energy comparison with pinned GROMACS.
+The [Amber result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_VARIABLE_CELL_RESULT.md)
+and [CSVR result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CSVR_INTERACTING_GROMACS_RESULT.md)
+do not validate pressure-coupled CSVR, the existing barostat mismatch, the
+POPC or WALP23 gates, or the study systems.
+
+**Phase 2 constraint impulse development:** an opt-in fixed-cell
+velocity-Verlet diagnostic now records actual position and velocity projection
+impulses. Synthetic comparisons with separate dense references passed, and a
+candidate step-average pressure comparison met prespecified investigation
+limits against GROMACS for a reused SETTLE/LJ case at three timesteps. See the
+[impulse result](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_IMPULSE_RESULT.md)
+and [pressure investigation](../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_PRESSURE_SYNC_RESULT.md).
+The diagnostic is not connected to pressure coupling; thermostat, variable-cell
+timing, membrane and full application validation remain open.
+
 **2026-11-07 GROMACS RMSF precision and expanded assembly checks:** the
 [RMSF protocol](../research-results/20261030-sod3-cxcr4/gates/20261107/assembly-imaging/RMSF_DIAGNOSTIC_PROTOCOL.md)
 recreated the rigid star probe for 1, 2, 3, 5, 10, 20 and 100 frames. The

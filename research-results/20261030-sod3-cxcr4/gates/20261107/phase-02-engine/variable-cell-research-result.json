@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "capture_directory": "/tmp/gumol-variable-cell-evidence-nkhn08si/capture",
+  "record_sha256": "7a3001e397bd098fce9b7c71d367d43217b45619cb6c7279cbcad88632a165de",
+  "record": {
+    "schema_version": 1,
+    "kind": "experimental-variable-cell-research",
+    "status": "complete",
+    "limitations": "research fixture only; no authentication, restart, CSVR, isolated run or membrane validation",
+    "static_sha256": {
+      "producer": "a4b4020198b8e9e13bf742d707a4060f8ef3481e9b94b6c0178837f061242392",
+      "decoder": "36714c9e12dcdb7e2470c59cdf001148b52d7bcf5960373a946dbc22acc1a912",
+      "fixture": "bdb4bc1c423ea38d1ea5fb722391061fa084bd4a776e5c85fdd406dc24b7cedf",
+      "protocol": "02df4945319b7063359f60ab065a5e94478498ac8ace9f986e62edeaaaa70b9f",
+      "workflow": "f7a6ce85d7d5d09d765ef36751ebe83e884be726e4a3d2e34df6282926119c2e",
+      "producer_source": "ff7283963ced00e152f6b0ab445c0095bf2a7d90aba2797137ab11026be3b5c5",
+      "decoder_source": "cb63f067e5850602fdd6da7a2f9d977896f64a6d466973ce5f656dd1ac93525e",
+      "cargo_lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+      "cargo_manifest": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+      "core_manifest": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+      "simulation_manifest": "d6e371aab1c42961bc857dbfdd84f0e5cb8c87e700943e48c902094c7f8cc91b",
+      "gumol-core_source_tree": "dcfffe18672742043b833b29c563fc11f9b2c2154e31ce11a497ee662fafaad5",
+      "gumol-sim_source_tree": "0696449457216f377adc3185dac737ca8b460a251eb5bf6475241397d7ceb740"
+    },
+    "files": {
+      "trajectory.trr": {
+        "size": 21600,
+        "sha256": "0882090505fe61e32d484991761e59dc06f401559f1840bd56e063ccf0906d18"
+      },
+      "trace.json": {
+        "size": 104541,
+        "sha256": "c30e2c6a28bc08bb8d4fb0be91a07f8cc64ad44af4b6f92f771ab368e3d229a4"
+      }
+    },
+    "comparison": {
+      "frames": 100,
+      "final_cell_nm": [
+        2.9749507109139377,
+        2.9749507109139377,
+        2.979301783092845
+      ],
+      "cell_changed": true
+    }
+  },
+  "verification": {
+    "frames": 100,
+    "final_cell_nm": [
+      2.9749507109139377,
+      2.9749507109139377,
+      2.979301783092845
+    ],
+    "cell_changed": true
+  },
+  "pin_origin": "derived by this smoke test, not an independent attestation",
+  "limitation": "temporary files may disappear; not a production or membrane result"
+}

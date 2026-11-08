@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "scope": "post-hoc unmatched-time exploration, not a validation",
+  "source_sha256": "3f6fdbfaa65147ebd217d80f1872735fb5ba6567e9216f2034b30ce0882b400d",
+  "script_sha256": "4246598695a5b51964f134734812674b69b5e4c6076e89b08ec661725e02c97a",
+  "rows": [
+    {
+      "dt_fs": 1.0,
+      "mode": "isotropic",
+      "gumol_time_ps": 0.002,
+      "gromacs_time_ps": 0.001,
+      "gromacs_pressure_bar": 0.532756638876,
+      "gumol_completed_pressure_bar": 1.060777599434894e-26,
+      "position_only_twice_plus_gumol_pressure_bar": 0.532934500765469,
+      "step_average_plus_gumol_pressure_bar": 5.914552253913501e-13,
+      "max_cell_length_difference_a": 4.446918559608548e-06
+    },
+    {
+      "dt_fs": 1.0,
+      "mode": "semi_isotropic",
+      "gumol_time_ps": 0.002,
+      "gromacs_time_ps": 0.001,
+      "gromacs_pressure_bar": 0.532756638876,
+      "gumol_completed_pressure_bar": 4.6898475415166364e-27,
+      "position_only_twice_plus_gumol_pressure_bar": 0.5327566386940393,
+      "step_average_plus_gumol_pressure_bar": 4.965700170617409e-13,
+      "max_cell_length_difference_a": 3.33244543071487e-12
+    },
+    {
+      "dt_fs": 2.0,
+      "mode": "isotropic",
+      "gumol_time_ps": 0.004,
+      "gromacs_time_ps": 0.002,
+      "gromacs_pressure_bar": 0.266644964384,
+      "gumol_completed_pressure_bar": 1.4152249281601974e-27,
+      "position_only_twice_plus_gumol_pressure_bar": 0.26682328178612097,
+      "step_average_plus_gumol_pressure_bar": -4.4853860355161094e-14,
+      "max_cell_length_difference_a": 1.7797553908849295e-05
+    },
+    {
+      "dt_fs": 2.0,
+      "mode": "semi_isotropic",
+      "gumol_time_ps": 0.004,
+      "gromacs_time_ps": 0.002,
+      "gromacs_pressure_bar": 0.266644964384,
+      "gumol_completed_pressure_bar": 8.766089080079158e-28,
+      "position_only_twice_plus_gumol_pressure_bar": 0.26664496429986256,
+      "step_average_plus_gumol_pressure_bar": 6.78868331037705e-14,
+      "max_cell_length_difference_a": 3.325340003357269e-12
+    }
+  ],
+  "limitations": "Pairs the first nonidentity scales at different timestamps, uses one force-free dimer and does not establish a general pressure or barostat convention."
+}

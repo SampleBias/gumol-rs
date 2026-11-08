@@ -1,0 +1,3119 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "synthetic Amber direct Ewald exclusions and 1-4 scaling",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-ewald-pairs-fixture.json": "22c9cfd588f4b0a2b24d5fa83038c22af5ddb4f4e4c9047e8e35b63fca49aa81",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_PAIRS_PROTOCOL.md": "23eb8274a957dc244ef1ed90211c8bd0a3f0cf05fba740fa5204ffb0c0b64a1e",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald_pairs.py": "082c3af318ddd39e2ee731033da57e07649c3901c5493a73926dd0febe3e32cd",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_lj.py": "b47f9dfce5128675f9b4042ba5d67c502cf12e120e9996dd5300fb243fbafb6d",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald.py": "3699921ed0d681b7746ce0d62c0dee515bab16cf19b0288753e2f0b2b9e8107f",
+    "examples/phase2_amber_ewald.rs": "79048df70c69f55cdd252786f25665d8645899524e90f26920b08dc109ceba3a",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "gumol-input/Cargo.toml": "e6f364ce2355d6588972db07b917cd8fb5ea540aa17f965772ab47a0890b0b9b",
+    "gumol-core/Cargo.toml": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+    "gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "gumol-core/src/sys/system.rs": "4080d35fc9e8c21f4d19e9c0502e85763b2ec6ec6ecea6efb8e5b0ed8a586546",
+    "gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "gumol-input/src/alternator.rs": "1e7c41ba01199b98387f69fc6fc9b1f59b5071aa359f95becacfba0782efe4b8",
+    "gumol-input/src/amber.rs": "73e0d8c9b6901472bee7cfe6f5c4873dde2af2f16bc6a65ba3253d62457358e7",
+    "gumol-input/src/analysis.rs": "b333775638d143e49b4545a9ef546f478d9cd876f7117addd0a29ceeaad827a8",
+    "gumol-input/src/error.rs": "3e0ce409d459781202037b6d7a236bc58d3c247d2178bb5005a26eb20607de91",
+    "gumol-input/src/extract.rs": "9342e6e92f0789c394fb14f422cb208ecee7c6bae2a0303852142e4722969b19",
+    "gumol-input/src/interactions/angles.rs": "13062ca5408e981fb0887b1f61b1595337f185e3cdd04eb3891bc827caa17dbf",
+    "gumol-input/src/interactions/coulomb.rs": "d48f7ea9c232dfe992b206193d9eb06b49032d707e35edb7b0a09484b5793816",
+    "gumol-input/src/interactions/mod.rs": "cefe80b21db1e633772274369067c670addcd3647aaf44c6bd328971e2285227",
+    "gumol-input/src/interactions/pairs.rs": "50e1d8e739a8c8b103e476f2dbfcf14c675f46b1df8e6c82827cb6be79996ca2",
+    "gumol-input/src/interactions/potentials.rs": "11e61520daab1db59ce384ebd2b1248b292497eca05fa5688e493b4ca0869763",
+    "gumol-input/src/lib.rs": "2841899232097ed0372c10639104d310f946ee04ea939d403e719c11b9955430",
+    "gumol-input/src/metal.rs": "8a867318c94fdf575f406ae6df9a37c4a55cceded0726c6d4821015ae7da0912",
+    "gumol-input/src/simulations/cascade.rs": "cb1c4977b696b25e29b80293b925d6872d0243199bac30d101b007bdf03f0e1d",
+    "gumol-input/src/simulations/cmap.rs": "e67eb66b227d7bdd629ed042d41dd92c696c4f74a292d13b6b071799fd789a00",
+    "gumol-input/src/simulations/dosimetry.rs": "1ddc41f42407a72b7ab408c681d3d79a3520d3a2daf2c23e7ea756ad8bc3872a",
+    "gumol-input/src/simulations/force_capping.rs": "63b2966d0cafe5cd74c0ad004da3c97a023f8be5f52bafe9f515814080674584",
+    "gumol-input/src/simulations/gpu.rs": "d6e447bdccfd229da93955182a89f9d15e9a71014907aa2c233635ec16065574",
+    "gumol-input/src/simulations/ionization.rs": "1bcfe75810f952f3559c796154ccce4cd9c33c6e733b491e0c05ad32697d14cc",
+    "gumol-input/src/simulations/logging.rs": "9084447882b1332b6df708de9ff72ccc963ed7731db68e1da2b6936784fea2ef",
+    "gumol-input/src/simulations/mc.rs": "0875e24731bf1bd509cffb1acc5ec4b38e83ec367444303e475be041cd47c29b",
+    "gumol-input/src/simulations/md.rs": "7b25394d8b7b46463bf2ea10588a4a72bb0315ab90d0d4c7a1792c7cf0da0618",
+    "gumol-input/src/simulations/min.rs": "b3f3b1f0cf971454e40f8f1b52de50e56fc715a85c1a753ebb5265dc5720cda1",
+    "gumol-input/src/simulations/mod.rs": "2eaefd5bd7424102b619f2c8a7bbc9ac59b79f01dbf9271fd264497812f75c1c",
+    "gumol-input/src/simulations/outputs.rs": "476a4558d0365fb502c7c68eef9e6a50cb9b0f80b8d1e8012267af6e764fe76f",
+    "gumol-input/src/simulations/propagator.rs": "fe55ae7ac5ea748cf1d1737700fea13bf8216d988dc35c49a2fb8d61871c8c29",
+    "gumol-input/src/simulations/radiation.rs": "d9842adcec88edf0bb039f42d013a10dfffb3e696edfd053ec459434ffeb9627",
+    "gumol-input/src/simulations/safety.rs": "890477a5ef1f0b212c9637d7bf376bb38ef9ba0fe1a963464e58a9daac31c19b",
+    "gumol-input/src/simulations/simulations.rs": "eaecdafc1927ea28a38d0384b6614e0c7c861bc2e62f724f4f3988be3ff65261",
+    "gumol-input/src/simulations/system.rs": "7ab111f698ebcd0f4495fde43234e5c7eb1901ba26a257d66cfeea9a02561689",
+    "gumol-input/src/study.rs": "da0a74454bf764c39ecfbac634083f0eca05c00de34c2fddcd10de940a621291",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd"
+  },
+  "gumol_executable_sha256": "5e3cf58770697bfd8efe7567cfbc34f5c8c31ec2b87ee56fd23582e49b498835",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "source_revision": "02b3fbf781d0b69cabb5511d414ca40aba007e57",
+  "source_working_tree_dirty": true,
+  "execution_environment": {
+    "OMP_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-repair-pairs",
+  "result": {
+    "status": "passed",
+    "cases": [
+      {
+        "scee": 1.2,
+        "frames": [
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -84.63171392068804,
+              "forces_kj_mol_nm": [
+                [
+                  112.80657798932171,
+                  40.64764814359306,
+                  16.48211648592262
+                ],
+                [
+                  37.588676284508686,
+                  68.54299031846472,
+                  6.825640953597691
+                ],
+                [
+                  12.73341920996964,
+                  13.372073212007283,
+                  6.26987829555819
+                ],
+                [
+                  -128.18078496484418,
+                  -80.94728260496802,
+                  -31.31701542391832
+                ],
+                [
+                  -2.252238640190304,
+                  -49.02438485071788,
+                  12.056005870340467
+                ],
+                [
+                  -32.69564987876514,
+                  7.408955781620889,
+                  -10.31662618150059
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -84.630599277105,
+              "forces_kj_mol_nm": [
+                [
+                  112.811771886842,
+                  40.648342003456,
+                  16.4824122547072
+                ],
+                [
+                  37.5875662666889,
+                  68.5441392411415,
+                  6.82591778125575
+                ],
+                [
+                  12.7330413652051,
+                  13.3697226077179,
+                  6.27019604286062
+                ],
+                [
+                  -128.186919464875,
+                  -80.9467845256329,
+                  -31.3184131308932
+                ],
+                [
+                  -2.24981976197222,
+                  -49.024491237835,
+                  12.0563886518242
+                ],
+                [
+                  -32.6956402918902,
+                  7.40907191115347,
+                  -10.3165015997546
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 112.80657798932171,
+                "reference": 112.811771886842,
+                "absolute_error": 0.005193897520285873,
+                "limit": 0.0212811771886842,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 40.64764814359306,
+                "reference": 40.648342003456,
+                "absolute_error": 0.0006938598629417925,
+                "limit": 0.0140648342003456,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 16.48211648592262,
+                "reference": 16.4824122547072,
+                "absolute_error": 0.00029576878457859834,
+                "limit": 0.01164824122547072,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 37.588676284508686,
+                "reference": 37.5875662666889,
+                "absolute_error": 0.001110017819783593,
+                "limit": 0.01375875662666889,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 68.54299031846472,
+                "reference": 68.5441392411415,
+                "absolute_error": 0.0011489226767764649,
+                "limit": 0.016854413924114152,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 6.825640953597691,
+                "reference": 6.82591778125575,
+                "absolute_error": 0.0002768276580589202,
+                "limit": 0.010682591778125576,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 12.73341920996964,
+                "reference": 12.7330413652051,
+                "absolute_error": 0.00037784476453950333,
+                "limit": 0.01127330413652051,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 13.372073212007283,
+                "reference": 13.3697226077179,
+                "absolute_error": 0.0023506042893828294,
+                "limit": 0.01133697226077179,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.26987829555819,
+                "reference": 6.27019604286062,
+                "absolute_error": 0.0003177473024305044,
+                "limit": 0.010627019604286062,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -128.18078496484418,
+                "reference": -128.186919464875,
+                "absolute_error": 0.006134500030810841,
+                "limit": 0.0228186919464875,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -80.94728260496802,
+                "reference": -80.9467845256329,
+                "absolute_error": 0.0004980793351165858,
+                "limit": 0.018094678452563292,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -31.31701542391832,
+                "reference": -31.3184131308932,
+                "absolute_error": 0.0013977069748811743,
+                "limit": 0.01313184131308932,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": -2.252238640190304,
+                "reference": -2.24981976197222,
+                "absolute_error": 0.002418878218084064,
+                "limit": 0.010224981976197223,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -49.02438485071788,
+                "reference": -49.024491237835,
+                "absolute_error": 0.0001063871171211872,
+                "limit": 0.0149024491237835,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 12.056005870340467,
+                "reference": 12.0563886518242,
+                "absolute_error": 0.0003827814837329413,
+                "limit": 0.011205638865182421,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -32.69564987876514,
+                "reference": -32.6956402918902,
+                "absolute_error": 9.586874938349865e-06,
+                "limit": 0.01326956402918902,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 7.408955781620889,
+                "reference": 7.40907191115347,
+                "absolute_error": 0.00011612953258133274,
+                "limit": 0.010740907191115347,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -10.31662618150059,
+                "reference": -10.3165015997546,
+                "absolute_error": 0.0001245817459896159,
+                "limit": 0.01103165015997546,
+                "passed": true
+              }
+            ]
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -83.15816903407305,
+              "forces_kj_mol_nm": [
+                [
+                  106.5850228082453,
+                  40.61729430053624,
+                  17.63160820225979
+                ],
+                [
+                  36.42832699414068,
+                  63.05313607587374,
+                  8.643077782692579
+                ],
+                [
+                  14.463378562147795,
+                  14.727194564575623,
+                  6.455994135760167
+                ],
+                [
+                  -125.36722523899532,
+                  -90.32629659113336,
+                  -33.783107195644064
+                ],
+                [
+                  9.017220498051437,
+                  -38.2224765225009,
+                  13.321431318573426
+                ],
+                [
+                  -41.12672362358976,
+                  10.151148172648671,
+                  -12.269004243641934
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -83.157000965143,
+              "forces_kj_mol_nm": [
+                [
+                  106.590547529038,
+                  40.6182368804172,
+                  17.6319588030186
+                ],
+                [
+                  36.4270336372952,
+                  63.0540925298946,
+                  8.64350614252881
+                ],
+                [
+                  14.4629414276915,
+                  14.725003308773,
+                  6.4561489072036
+                ],
+                [
+                  -125.373314719156,
+                  -90.3254040026534,
+                  -33.7844180584781
+                ],
+                [
+                  9.01951986620233,
+                  -38.2228155253649,
+                  13.3217617734225
+                ],
+                [
+                  -41.1267277410678,
+                  10.1508868089331,
+                  -12.268957567696
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 106.5850228082453,
+                "reference": 106.590547529038,
+                "absolute_error": 0.0055247207927067166,
+                "limit": 0.0206590547529038,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 40.61729430053624,
+                "reference": 40.6182368804172,
+                "absolute_error": 0.0009425798809630237,
+                "limit": 0.01406182368804172,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 17.63160820225979,
+                "reference": 17.6319588030186,
+                "absolute_error": 0.00035060075880721797,
+                "limit": 0.01176319588030186,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 36.42832699414068,
+                "reference": 36.4270336372952,
+                "absolute_error": 0.0012933568454798205,
+                "limit": 0.013642703363729521,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 63.05313607587374,
+                "reference": 63.0540925298946,
+                "absolute_error": 0.0009564540208586436,
+                "limit": 0.01630540925298946,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 8.643077782692579,
+                "reference": 8.64350614252881,
+                "absolute_error": 0.0004283598362313512,
+                "limit": 0.010864350614252881,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 14.463378562147795,
+                "reference": 14.4629414276915,
+                "absolute_error": 0.0004371344562947854,
+                "limit": 0.01144629414276915,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 14.727194564575623,
+                "reference": 14.725003308773,
+                "absolute_error": 0.0021912558026233597,
+                "limit": 0.0114725003308773,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.455994135760167,
+                "reference": 6.4561489072036,
+                "absolute_error": 0.0001547714434328995,
+                "limit": 0.01064561489072036,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -125.36722523899532,
+                "reference": -125.373314719156,
+                "absolute_error": 0.006089480160682115,
+                "limit": 0.0225373314719156,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -90.32629659113336,
+                "reference": -90.3254040026534,
+                "absolute_error": 0.0008925884799566575,
+                "limit": 0.019032540400265342,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -33.783107195644064,
+                "reference": -33.7844180584781,
+                "absolute_error": 0.0013108628340390283,
+                "limit": 0.01337844180584781,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 9.017220498051437,
+                "reference": 9.01951986620233,
+                "absolute_error": 0.0022993681508935992,
+                "limit": 0.010901951986620233,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -38.2224765225009,
+                "reference": -38.2228155253649,
+                "absolute_error": 0.00033900286400267987,
+                "limit": 0.013822281552536491,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 13.321431318573426,
+                "reference": 13.3217617734225,
+                "absolute_error": 0.0003304548490739023,
+                "limit": 0.01133217617734225,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -41.12672362358976,
+                "reference": -41.1267277410678,
+                "absolute_error": 4.117478042076073e-06,
+                "limit": 0.014112672774106782,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 10.151148172648671,
+                "reference": 10.1508868089331,
+                "absolute_error": 0.0002613637155715054,
+                "limit": 0.01101508868089331,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -12.269004243641934,
+                "reference": -12.268957567696,
+                "absolute_error": 4.667594593321667e-05,
+                "limit": 0.0112268957567696,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": 1.473544886614988,
+              "reference_delta": 1.4735983119620073,
+              "absolute_error": 5.342534701924251e-05,
+              "limit": 0.01001473598311962,
+              "passed": true
+            }
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -87.62712931326477,
+              "forces_kj_mol_nm": [
+                [
+                  124.78014015285031,
+                  43.06777337104326,
+                  15.892922439262142
+                ],
+                [
+                  38.51181003627527,
+                  74.453448789932,
+                  1.8428904106897759
+                ],
+                [
+                  11.346900714947655,
+                  12.602501812109393,
+                  6.247414463777487
+                ],
+                [
+                  -137.1496252560509,
+                  -75.70266409190599,
+                  -29.21899503467101
+                ],
+                [
+                  -10.715650519500196,
+                  -59.1533841145839,
+                  14.593644288495996
+                ],
+                [
+                  -26.7735751285225,
+                  4.732324233405341,
+                  -9.35787656755431
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -87.626117790419,
+              "forces_kj_mol_nm": [
+                [
+                  124.785418768957,
+                  43.0681965019288,
+                  15.8934444639003
+                ],
+                [
+                  38.5099179346001,
+                  74.4545581778832,
+                  1.84249992711179
+                ],
+                [
+                  11.3470981470176,
+                  12.6001037875001,
+                  6.2481944906615
+                ],
+                [
+                  -137.155429952993,
+                  -75.7021128580749,
+                  -29.2204817160504
+                ],
+                [
+                  -10.7133255556661,
+                  -59.153309104506,
+                  14.5941055314015
+                ],
+                [
+                  -26.7736793419133,
+                  4.73256349526995,
+                  -9.35776269702593
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 124.78014015285031,
+                "reference": 124.785418768957,
+                "absolute_error": 0.005278616106693335,
+                "limit": 0.0224785418768957,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 43.06777337104326,
+                "reference": 43.0681965019288,
+                "absolute_error": 0.00042313088554379874,
+                "limit": 0.01430681965019288,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 15.892922439262142,
+                "reference": 15.8934444639003,
+                "absolute_error": 0.0005220246381583138,
+                "limit": 0.01158934444639003,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 38.51181003627527,
+                "reference": 38.5099179346001,
+                "absolute_error": 0.0018921016751747288,
+                "limit": 0.01385099179346001,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 74.453448789932,
+                "reference": 74.4545581778832,
+                "absolute_error": 0.001109387951203189,
+                "limit": 0.017445455817788322,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 1.8428904106897759,
+                "reference": 1.84249992711179,
+                "absolute_error": 0.00039048357798598943,
+                "limit": 0.01018424999271118,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 11.346900714947655,
+                "reference": 11.3470981470176,
+                "absolute_error": 0.00019743206994604634,
+                "limit": 0.01113470981470176,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 12.602501812109393,
+                "reference": 12.6001037875001,
+                "absolute_error": 0.002398024609293614,
+                "limit": 0.01126001037875001,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.247414463777487,
+                "reference": 6.2481944906615,
+                "absolute_error": 0.0007800268840130187,
+                "limit": 0.01062481944906615,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -137.1496252560509,
+                "reference": -137.155429952993,
+                "absolute_error": 0.005804696942078635,
+                "limit": 0.0237155429952993,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -75.70266409190599,
+                "reference": -75.7021128580749,
+                "absolute_error": 0.0005512338310893483,
+                "limit": 0.01757021128580749,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -29.21899503467101,
+                "reference": -29.2204817160504,
+                "absolute_error": 0.0014866813793901201,
+                "limit": 0.012922048171605041,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": -10.715650519500196,
+                "reference": -10.7133255556661,
+                "absolute_error": 0.0023249638340967493,
+                "limit": 0.01107133255556661,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -59.1533841145839,
+                "reference": -59.153309104506,
+                "absolute_error": 7.501007790011727e-05,
+                "limit": 0.015915330910450602,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 14.593644288495996,
+                "reference": 14.5941055314015,
+                "absolute_error": 0.0004612429055033118,
+                "limit": 0.01145941055314015,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -26.7735751285225,
+                "reference": -26.7736793419133,
+                "absolute_error": 0.00010421339080224357,
+                "limit": 0.01267736793419133,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 4.732324233405341,
+                "reference": 4.73256349526995,
+                "absolute_error": 0.00023926186460965226,
+                "limit": 0.010473256349526994,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -9.35787656755431,
+                "reference": -9.35776269702593,
+                "absolute_error": 0.00011387052838074396,
+                "limit": 0.010935776269702593,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": -2.9954153925767315,
+              "reference_delta": -2.9955185133139963,
+              "absolute_error": 0.00010312073726481685,
+              "limit": 0.01002995518513314,
+              "passed": true
+            }
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -83.52084624171432,
+              "forces_kj_mol_nm": [
+                [
+                  104.86512675347164,
+                  32.40563387630013,
+                  16.406405329247576
+                ],
+                [
+                  42.05652767991949,
+                  58.200339290522614,
+                  14.124839666586494
+                ],
+                [
+                  15.340755490548604,
+                  15.161481345341164,
+                  6.398238451626072
+                ],
+                [
+                  -120.22398768680311,
+                  -86.35611494392799,
+                  -29.799620488723647
+                ],
+                [
+                  7.540762761172649,
+                  -24.416834949232502,
+                  6.948292361169748
+                ],
+                [
+                  -49.57918499830894,
+                  5.005495380996486,
+                  -14.07815531990619
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -83.519591227333,
+              "forces_kj_mol_nm": [
+                [
+                  104.870572466035,
+                  32.4063066209558,
+                  16.4062609886115
+                ],
+                [
+                  42.0553400138494,
+                  58.2014932797361,
+                  14.1259206065799
+                ],
+                [
+                  15.3394951816033,
+                  15.159059373535,
+                  6.39809304815012
+                ],
+                [
+                  -120.229639059934,
+                  -86.3547756484713,
+                  -29.8009550695237
+                ],
+                [
+                  7.54331983986359,
+                  -24.4173749709412,
+                  6.94877928498355
+                ],
+                [
+                  -49.5790884414123,
+                  5.00529134518492,
+                  -14.0780988588018
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 104.86512675347164,
+                "reference": 104.870572466035,
+                "absolute_error": 0.005445712563357574,
+                "limit": 0.0204870572466035,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 32.40563387630013,
+                "reference": 32.4063066209558,
+                "absolute_error": 0.0006727446556737959,
+                "limit": 0.013240630662095581,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 16.406405329247576,
+                "reference": 16.4062609886115,
+                "absolute_error": 0.00014434063607637881,
+                "limit": 0.01164062609886115,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 42.05652767991949,
+                "reference": 42.0553400138494,
+                "absolute_error": 0.0011876660700878006,
+                "limit": 0.01420553400138494,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 58.200339290522614,
+                "reference": 58.2014932797361,
+                "absolute_error": 0.0011539892134848628,
+                "limit": 0.015820149327973612,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 14.124839666586494,
+                "reference": 14.1259206065799,
+                "absolute_error": 0.0010809399934057495,
+                "limit": 0.01141259206065799,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 15.340755490548604,
+                "reference": 15.3394951816033,
+                "absolute_error": 0.0012603089453033789,
+                "limit": 0.01153394951816033,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 15.161481345341164,
+                "reference": 15.159059373535,
+                "absolute_error": 0.0024219718061644357,
+                "limit": 0.0115159059373535,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.398238451626072,
+                "reference": 6.39809304815012,
+                "absolute_error": 0.00014540347595204395,
+                "limit": 0.010639809304815012,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -120.22398768680311,
+                "reference": -120.229639059934,
+                "absolute_error": 0.00565137313088826,
+                "limit": 0.0220229639059934,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -86.35611494392799,
+                "reference": -86.3547756484713,
+                "absolute_error": 0.0013392954566882054,
+                "limit": 0.018635477564847132,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -29.799620488723647,
+                "reference": -29.8009550695237,
+                "absolute_error": 0.0013345808000515547,
+                "limit": 0.01298009550695237,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 7.540762761172649,
+                "reference": 7.54331983986359,
+                "absolute_error": 0.002557078690940351,
+                "limit": 0.01075433198398636,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -24.416834949232502,
+                "reference": -24.4173749709412,
+                "absolute_error": 0.0005400217086979353,
+                "limit": 0.01244173749709412,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 6.948292361169748,
+                "reference": 6.94877928498355,
+                "absolute_error": 0.0004869238138018872,
+                "limit": 0.010694877928498355,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -49.57918499830894,
+                "reference": -49.5790884414123,
+                "absolute_error": 9.655689663645717e-05,
+                "limit": 0.014957908844141232,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 5.005495380996486,
+                "reference": 5.00529134518492,
+                "absolute_error": 0.00020403581156536177,
+                "limit": 0.010500529134518492,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -14.07815531990619,
+                "reference": -14.0780988588018,
+                "absolute_error": 5.6461104389171624e-05,
+                "limit": 0.01140780988588018,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": 1.1108676789737189,
+              "reference_delta": 1.1110080497720105,
+              "absolute_error": 0.00014037079829165577,
+              "limit": 0.01001111008049772,
+              "passed": true
+            }
+          }
+        ]
+      },
+      {
+        "scee": 2.0,
+        "frames": [
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -54.38358387204083,
+              "forces_kj_mol_nm": [
+                [
+                  72.97019714272939,
+                  28.69673388961535,
+                  11.50256888009858
+                ],
+                [
+                  17.87165695235902,
+                  36.06789965374764,
+                  2.1863422872095355
+                ],
+                [
+                  12.73341920996964,
+                  13.372073212007283,
+                  6.26987829555819
+                ],
+                [
+                  -88.34440411825186,
+                  -68.99636835099032,
+                  -26.33746781809428
+                ],
+                [
+                  17.46478069195934,
+                  -16.54929418600081,
+                  16.695304536728624
+                ],
+                [
+                  -32.69564987876514,
+                  7.408955781620889,
+                  -10.31662618150059
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -54.382455984346,
+              "forces_kj_mol_nm": [
+                [
+                  72.975373585181,
+                  28.6974225129578,
+                  11.5028624669996
+                ],
+                [
+                  17.8705383014623,
+                  36.0690343572388,
+                  2.18661708355537
+                ],
+                [
+                  12.7330413652051,
+                  13.3697226077179,
+                  6.27019604286062
+                ],
+                [
+                  -88.3505211632148,
+                  -68.9958650351347,
+                  -26.3388633431856
+                ],
+                [
+                  17.4672082032544,
+                  -16.5493863539323,
+                  16.6956893495246
+                ],
+                [
+                  -32.6956402918902,
+                  7.40907191115347,
+                  -10.3165015997546
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 72.97019714272939,
+                "reference": 72.975373585181,
+                "absolute_error": 0.005176442451613639,
+                "limit": 0.0172975373585181,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 28.69673388961535,
+                "reference": 28.6974225129578,
+                "absolute_error": 0.0006886233424516774,
+                "limit": 0.01286974225129578,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 11.50256888009858,
+                "reference": 11.5028624669996,
+                "absolute_error": 0.0002935869010194381,
+                "limit": 0.01115028624669996,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 17.87165695235902,
+                "reference": 17.8705383014623,
+                "absolute_error": 0.0011186508967213626,
+                "limit": 0.01178705383014623,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 36.06789965374764,
+                "reference": 36.0690343572388,
+                "absolute_error": 0.001134703491160849,
+                "limit": 0.01360690343572388,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 2.1863422872095355,
+                "reference": 2.18661708355537,
+                "absolute_error": 0.0002747963458347158,
+                "limit": 0.010218661708355538,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 12.73341920996964,
+                "reference": 12.7330413652051,
+                "absolute_error": 0.00037784476453950333,
+                "limit": 0.01127330413652051,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 13.372073212007283,
+                "reference": 13.3697226077179,
+                "absolute_error": 0.0023506042893828294,
+                "limit": 0.01133697226077179,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.26987829555819,
+                "reference": 6.27019604286062,
+                "absolute_error": 0.0003177473024305044,
+                "limit": 0.010627019604286062,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -88.34440411825186,
+                "reference": -88.3505211632148,
+                "absolute_error": 0.006117044962934415,
+                "limit": 0.018835052116321478,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -68.99636835099032,
+                "reference": -68.9958650351347,
+                "absolute_error": 0.0005033158556244643,
+                "limit": 0.01689958650351347,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -26.33746781809428,
+                "reference": -26.3388633431856,
+                "absolute_error": 0.001395525091322014,
+                "limit": 0.01263388633431856,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 17.46478069195934,
+                "reference": 17.4672082032544,
+                "absolute_error": 0.0024275112950604694,
+                "limit": 0.01174672082032544,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -16.54929418600081,
+                "reference": -16.5493863539323,
+                "absolute_error": 9.216793148780766e-05,
+                "limit": 0.01165493863539323,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 16.695304536728624,
+                "reference": 16.6956893495246,
+                "absolute_error": 0.00038481279597490925,
+                "limit": 0.011669568934952461,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -32.69564987876514,
+                "reference": -32.6956402918902,
+                "absolute_error": 9.586874938349865e-06,
+                "limit": 0.01326956402918902,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 7.408955781620889,
+                "reference": 7.40907191115347,
+                "absolute_error": 0.00011612953258133274,
+                "limit": 0.010740907191115347,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -10.31662618150059,
+                "reference": -10.3165015997546,
+                "absolute_error": 0.0001245817459896159,
+                "limit": 0.01103165015997546,
+                "passed": true
+              }
+            ]
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -53.712932796965845,
+              "forces_kj_mol_nm": [
+                [
+                  69.49279163208178,
+                  28.85634295199658,
+                  12.203476810626107
+                ],
+                [
+                  16.755725217503834,
+                  32.451311089994185,
+                  3.178466178071235
+                ],
+                [
+                  14.463378562147795,
+                  14.727194564575623,
+                  6.455994135760167
+                ],
+                [
+                  -88.27499406283178,
+                  -78.56534524259371,
+                  -28.354975804010376
+                ],
+                [
+                  28.689822274688293,
+                  -7.620651536621347,
+                  18.786042923194774
+                ],
+                [
+                  -41.12672362358976,
+                  10.151148172648671,
+                  -12.269004243641934
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -53.711751835472,
+              "forces_kj_mol_nm": [
+                [
+                  69.4983001155351,
+                  28.8572803834528,
+                  12.2038250351889
+                ],
+                [
+                  16.7544232346684,
+                  32.4522541258083,
+                  3.17889214179912
+                ],
+                [
+                  14.4629414276915,
+                  14.725003308773,
+                  6.4561489072036
+                ],
+                [
+                  -88.2810673056532,
+                  -78.564447505689,
+                  -28.3562842906484
+                ],
+                [
+                  28.6921302688292,
+                  -7.62097712127866,
+                  18.7863757741522
+                ],
+                [
+                  -41.1267277410678,
+                  10.1508868089331,
+                  -12.268957567696
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 69.49279163208178,
+                "reference": 69.4983001155351,
+                "absolute_error": 0.005508483453326107,
+                "limit": 0.01694983001155351,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 28.85634295199658,
+                "reference": 28.8572803834528,
+                "absolute_error": 0.000937431456218718,
+                "limit": 0.012885728038345281,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 12.203476810626107,
+                "reference": 12.2038250351889,
+                "absolute_error": 0.00034822456279393066,
+                "limit": 0.01122038250351889,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 16.755725217503834,
+                "reference": 16.7544232346684,
+                "absolute_error": 0.0013019828354323693,
+                "limit": 0.011675442323466841,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 32.451311089994185,
+                "reference": 32.4522541258083,
+                "absolute_error": 0.0009430358141173656,
+                "limit": 0.01324522541258083,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 3.178466178071235,
+                "reference": 3.17889214179912,
+                "absolute_error": 0.0004259637278849482,
+                "limit": 0.010317889214179912,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 14.463378562147795,
+                "reference": 14.4629414276915,
+                "absolute_error": 0.0004371344562947854,
+                "limit": 0.01144629414276915,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 14.727194564575623,
+                "reference": 14.725003308773,
+                "absolute_error": 0.0021912558026233597,
+                "limit": 0.0114725003308773,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.455994135760167,
+                "reference": 6.4561489072036,
+                "absolute_error": 0.0001547714434328995,
+                "limit": 0.01064561489072036,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -88.27499406283178,
+                "reference": -88.2810673056532,
+                "absolute_error": 0.006073242821415192,
+                "limit": 0.01882810673056532,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -78.56534524259371,
+                "reference": -78.564447505689,
+                "absolute_error": 0.0008977369047045158,
+                "limit": 0.0178564447505689,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -28.354975804010376,
+                "reference": -28.3562842906484,
+                "absolute_error": 0.0013084866380239646,
+                "limit": 0.012835628429064841,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 28.689822274688293,
+                "reference": 28.6921302688292,
+                "absolute_error": 0.002307994140906544,
+                "limit": 0.01286921302688292,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -7.620651536621347,
+                "reference": -7.62097712127866,
+                "absolute_error": 0.0003255846573129162,
+                "limit": 0.010762097712127865,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 18.786042923194774,
+                "reference": 18.7863757741522,
+                "absolute_error": 0.0003328509574274108,
+                "limit": 0.01187863757741522,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -41.12672362358976,
+                "reference": -41.1267277410678,
+                "absolute_error": 4.117478042076073e-06,
+                "limit": 0.014112672774106782,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 10.151148172648671,
+                "reference": 10.1508868089331,
+                "absolute_error": 0.0002613637155715054,
+                "limit": 0.01101508868089331,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -12.269004243641934,
+                "reference": -12.268957567696,
+                "absolute_error": 4.667594593321667e-05,
+                "limit": 0.0112268957567696,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": 0.6706510750749857,
+              "reference_delta": 0.6707041488740018,
+              "absolute_error": 5.3073799016090106e-05,
+              "limit": 0.01000670704148874,
+              "passed": true
+            }
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -56.09160206915434,
+              "forces_kj_mol_nm": [
+                [
+                  79.98845255906019,
+                  30.10175854126193,
+                  11.178007955705285
+                ],
+                [
+                  18.741959081712878,
+                  39.8562096194478,
+                  -0.6283409586305283
+                ],
+                [
+                  11.346900714947655,
+                  12.602501812109393,
+                  6.247414463777487
+                ],
+                [
+                  -92.35793766226081,
+                  -62.73664926212464,
+                  -24.504080551114154
+                ],
+                [
+                  9.054200435062217,
+                  -24.55614494409969,
+                  17.0648756578163
+                ],
+                [
+                  -26.7735751285225,
+                  4.732324233405341,
+                  -9.35787656755431
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -56.090576738514,
+              "forces_kj_mol_nm": [
+                [
+                  79.9937115462355,
+                  30.1021759900884,
+                  11.1785279141401
+                ],
+                [
+                  18.7400583097751,
+                  39.8573038344396,
+                  -0.628732525991328
+                ],
+                [
+                  11.3470981470176,
+                  12.6001037875001,
+                  6.2481944906615
+                ],
+                [
+                  -92.3637227302717,
+                  -62.7360923462344,
+                  -24.5055651662902
+                ],
+                [
+                  9.05653406915879,
+                  -24.5560547610624,
+                  17.0653379845046
+                ],
+                [
+                  -26.7736793419133,
+                  4.73256349526995,
+                  -9.35776269702593
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 79.98845255906019,
+                "reference": 79.9937115462355,
+                "absolute_error": 0.005258987175309926,
+                "limit": 0.01799937115462355,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 30.10175854126193,
+                "reference": 30.1021759900884,
+                "absolute_error": 0.0004174488264716558,
+                "limit": 0.01301021759900884,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 11.178007955705285,
+                "reference": 11.1785279141401,
+                "absolute_error": 0.0005199584348147823,
+                "limit": 0.01111785279141401,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 18.741959081712878,
+                "reference": 18.7400583097751,
+                "absolute_error": 0.001900771937776824,
+                "limit": 0.01187400583097751,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 39.8562096194478,
+                "reference": 39.8573038344396,
+                "absolute_error": 0.0010942149917951838,
+                "limit": 0.01398573038344396,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": -0.6283409586305283,
+                "reference": -0.628732525991328,
+                "absolute_error": 0.000391567360799705,
+                "limit": 0.010062873252599133,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 11.346900714947655,
+                "reference": 11.3470981470176,
+                "absolute_error": 0.00019743206994604634,
+                "limit": 0.01113470981470176,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 12.602501812109393,
+                "reference": 12.6001037875001,
+                "absolute_error": 0.002398024609293614,
+                "limit": 0.01126001037875001,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.247414463777487,
+                "reference": 6.2481944906615,
+                "absolute_error": 0.0007800268840130187,
+                "limit": 0.01062481944906615,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -92.35793766226081,
+                "reference": -92.3637227302717,
+                "absolute_error": 0.005785068010894179,
+                "limit": 0.019236372273027172,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -62.73664926212464,
+                "reference": -62.7360923462344,
+                "absolute_error": 0.0005569158902360982,
+                "limit": 0.01627360923462344,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -24.504080551114154,
+                "reference": -24.5055651662902,
+                "absolute_error": 0.0014846151760465887,
+                "limit": 0.01245055651662902,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 9.054200435062217,
+                "reference": 9.05653406915879,
+                "absolute_error": 0.002333634096572723,
+                "limit": 0.010905653406915879,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": -24.55614494409969,
+                "reference": -24.5560547610624,
+                "absolute_error": 9.018303729035893e-05,
+                "limit": 0.01245560547610624,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 17.0648756578163,
+                "reference": 17.0653379845046,
+                "absolute_error": 0.0004623266882965993,
+                "limit": 0.01170653379845046,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -26.7735751285225,
+                "reference": -26.7736793419133,
+                "absolute_error": 0.00010421339080224357,
+                "limit": 0.01267736793419133,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 4.732324233405341,
+                "reference": 4.73256349526995,
+                "absolute_error": 0.00023926186460965226,
+                "limit": 0.010473256349526994,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -9.35787656755431,
+                "reference": -9.35776269702593,
+                "absolute_error": 0.00011387052838074396,
+                "limit": 0.010935776269702593,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": -1.7080181971135104,
+              "reference_delta": -1.7081207541680001,
+              "absolute_error": 0.00010255705448969366,
+              "limit": 0.01001708120754168,
+              "passed": true
+            }
+          },
+          {
+            "gumol": {
+              "coulomb_energy_kj_mol": -54.4625881784252,
+              "forces_kj_mol_nm": [
+                [
+                  68.83719572534186,
+                  24.027045265107148,
+                  11.379252162531785
+                ],
+                [
+                  19.964510488681984,
+                  29.48071694191387,
+                  6.392633649653378
+                ],
+                [
+                  15.340755490548604,
+                  15.161481345341164,
+                  6.398238451626072
+                ],
+                [
+                  -84.19605665867334,
+                  -77.97752633273501,
+                  -24.772467322007856
+                ],
+                [
+                  29.632779952410136,
+                  4.302787399376242,
+                  14.680498378102861
+                ],
+                [
+                  -49.57918499830894,
+                  5.005495380996486,
+                  -14.07815531990619
+                ]
+              ],
+              "other_energy_kj_mol": 0.0,
+              "schema_version": 1
+            },
+            "gromacs": {
+              "potential_energy_kj_mol": -54.461320440916,
+              "forces_kj_mol_nm": [
+                [
+                  68.8426256576224,
+                  24.0277143399297,
+                  11.3791056199958
+                ],
+                [
+                  19.9633131634946,
+                  29.4818583742749,
+                  6.39371120895576
+                ],
+                [
+                  15.3394951816033,
+                  15.159059373535,
+                  6.39809304815012
+                ],
+                [
+                  -84.2016922515221,
+                  -77.9761833674453,
+                  -24.773799700908
+                ],
+                [
+                  29.6353466902184,
+                  4.30225993452003,
+                  14.6809886826077
+                ],
+                [
+                  -49.5790884414123,
+                  5.00529134518492,
+                  -14.0780988588018
+                ]
+              ]
+            },
+            "force_checks": [
+              {
+                "atom": 0,
+                "axis": 0,
+                "gumol": 68.83719572534186,
+                "reference": 68.8426256576224,
+                "absolute_error": 0.00542993228054911,
+                "limit": 0.01688426256576224,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 1,
+                "gumol": 24.027045265107148,
+                "reference": 24.0277143399297,
+                "absolute_error": 0.0006690748225537391,
+                "limit": 0.01240277143399297,
+                "passed": true
+              },
+              {
+                "atom": 0,
+                "axis": 2,
+                "gumol": 11.379252162531785,
+                "reference": 11.3791056199958,
+                "absolute_error": 0.00014654253598500588,
+                "limit": 0.01113791056199958,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 0,
+                "gumol": 19.964510488681984,
+                "reference": 19.9633131634946,
+                "absolute_error": 0.001197325187384024,
+                "limit": 0.01199633131634946,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 1,
+                "gumol": 29.48071694191387,
+                "reference": 29.4818583742749,
+                "absolute_error": 0.0011414323610310362,
+                "limit": 0.01294818583742749,
+                "passed": true
+              },
+              {
+                "atom": 1,
+                "axis": 2,
+                "gumol": 6.392633649653378,
+                "reference": 6.39371120895576,
+                "absolute_error": 0.0010775593023817365,
+                "limit": 0.010639371120895576,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 0,
+                "gumol": 15.340755490548604,
+                "reference": 15.3394951816033,
+                "absolute_error": 0.0012603089453033789,
+                "limit": 0.01153394951816033,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 1,
+                "gumol": 15.161481345341164,
+                "reference": 15.159059373535,
+                "absolute_error": 0.0024219718061644357,
+                "limit": 0.0115159059373535,
+                "passed": true
+              },
+              {
+                "atom": 2,
+                "axis": 2,
+                "gumol": 6.398238451626072,
+                "reference": 6.39809304815012,
+                "absolute_error": 0.00014540347595204395,
+                "limit": 0.010639809304815012,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 0,
+                "gumol": -84.19605665867334,
+                "reference": -84.2016922515221,
+                "absolute_error": 0.005635592848761917,
+                "limit": 0.01842016922515221,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 1,
+                "gumol": -77.97752633273501,
+                "reference": -77.9761833674453,
+                "absolute_error": 0.0013429652897087863,
+                "limit": 0.01779761833674453,
+                "passed": true
+              },
+              {
+                "atom": 3,
+                "axis": 2,
+                "gumol": -24.772467322007856,
+                "reference": -24.773799700908,
+                "absolute_error": 0.001332378900144704,
+                "limit": 0.0124773799700908,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 0,
+                "gumol": 29.632779952410136,
+                "reference": 29.6353466902184,
+                "absolute_error": 0.0025667378082658843,
+                "limit": 0.01296353466902184,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 1,
+                "gumol": 4.302787399376242,
+                "reference": 4.30225993452003,
+                "absolute_error": 0.0005274648562121342,
+                "limit": 0.010430225993452003,
+                "passed": true
+              },
+              {
+                "atom": 4,
+                "axis": 2,
+                "gumol": 14.680498378102861,
+                "reference": 14.6809886826077,
+                "absolute_error": 0.0004903045048383348,
+                "limit": 0.01146809886826077,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 0,
+                "gumol": -49.57918499830894,
+                "reference": -49.5790884414123,
+                "absolute_error": 9.655689663645717e-05,
+                "limit": 0.014957908844141232,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 1,
+                "gumol": 5.005495380996486,
+                "reference": 5.00529134518492,
+                "absolute_error": 0.00020403581156536177,
+                "limit": 0.010500529134518492,
+                "passed": true
+              },
+              {
+                "atom": 5,
+                "axis": 2,
+                "gumol": -14.07815531990619,
+                "reference": -14.0780988588018,
+                "absolute_error": 5.6461104389171624e-05,
+                "limit": 0.01140780988588018,
+                "passed": true
+              }
+            ],
+            "energy_change_check": {
+              "gumol_delta": -0.07900430638436973,
+              "reference_delta": -0.07886445656999541,
+              "absolute_error": 0.00013984981437431543,
+              "limit": 0.0100007886445657,
+              "passed": true
+            }
+          }
+        ]
+      }
+    ],
+    "negative_controls": {
+      "wrong_scee": {
+        "gumol": {
+          "coulomb_energy_kj_mol": -99.75577894501164,
+          "forces_kj_mol_nm": [
+            [
+              132.72476841261786,
+              46.623105270581895,
+              18.971890288834643
+            ],
+            [
+              47.44718595058349,
+              84.78053565082325,
+              9.145290286791774
+            ],
+            [
+              12.73341920996964,
+              13.372073212007283,
+              6.26987829555819
+            ],
+            [
+              -148.09897538814033,
+              -86.92273973195688,
+              -33.80678922683034
+            ],
+            [
+              -12.110748306265126,
+              -65.26193018307642,
+              9.736356537146388
+            ],
+            [
+              -32.69564987876514,
+              7.408955781620889,
+              -10.31662618150059
+            ]
+          ],
+          "other_energy_kj_mol": 0.0,
+          "schema_version": 1
+        },
+        "force_checks": [
+          {
+            "atom": 0,
+            "axis": 0,
+            "gumol": 132.72476841261786,
+            "reference": 112.811771886842,
+            "absolute_error": 19.912996525775867,
+            "limit": 0.0212811771886842,
+            "passed": false
+          },
+          {
+            "atom": 0,
+            "axis": 1,
+            "gumol": 46.623105270581895,
+            "reference": 40.648342003456,
+            "absolute_error": 5.974763267125894,
+            "limit": 0.0140648342003456,
+            "passed": false
+          },
+          {
+            "atom": 0,
+            "axis": 2,
+            "gumol": 18.971890288834643,
+            "reference": 16.4824122547072,
+            "absolute_error": 2.489478034127444,
+            "limit": 0.01164824122547072,
+            "passed": false
+          },
+          {
+            "atom": 1,
+            "axis": 0,
+            "gumol": 47.44718595058349,
+            "reference": 37.5875662666889,
+            "absolute_error": 9.859619683894586,
+            "limit": 0.01375875662666889,
+            "passed": false
+          },
+          {
+            "atom": 1,
+            "axis": 1,
+            "gumol": 84.78053565082325,
+            "reference": 68.5441392411415,
+            "absolute_error": 16.23639640968176,
+            "limit": 0.016854413924114152,
+            "passed": false
+          },
+          {
+            "atom": 1,
+            "axis": 2,
+            "gumol": 9.145290286791774,
+            "reference": 6.82591778125575,
+            "absolute_error": 2.3193725055360233,
+            "limit": 0.010682591778125576,
+            "passed": false
+          },
+          {
+            "atom": 2,
+            "axis": 0,
+            "gumol": 12.73341920996964,
+            "reference": 12.7330413652051,
+            "absolute_error": 0.00037784476453950333,
+            "limit": 0.01127330413652051,
+            "passed": true
+          },
+          {
+            "atom": 2,
+            "axis": 1,
+            "gumol": 13.372073212007283,
+            "reference": 13.3697226077179,
+            "absolute_error": 0.0023506042893828294,
+            "limit": 0.01133697226077179,
+            "passed": true
+          },
+          {
+            "atom": 2,
+            "axis": 2,
+            "gumol": 6.26987829555819,
+            "reference": 6.27019604286062,
+            "absolute_error": 0.0003177473024305044,
+            "limit": 0.010627019604286062,
+            "passed": true
+          },
+          {
+            "atom": 3,
+            "axis": 0,
+            "gumol": -148.09897538814033,
+            "reference": -128.186919464875,
+            "absolute_error": 19.912055923265342,
+            "limit": 0.0228186919464875,
+            "passed": false
+          },
+          {
+            "atom": 3,
+            "axis": 1,
+            "gumol": -86.92273973195688,
+            "reference": -80.9467845256329,
+            "absolute_error": 5.975955206323974,
+            "limit": 0.018094678452563292,
+            "passed": false
+          },
+          {
+            "atom": 3,
+            "axis": 2,
+            "gumol": -33.80678922683034,
+            "reference": -31.3184131308932,
+            "absolute_error": 2.488376095937138,
+            "limit": 0.01313184131308932,
+            "passed": false
+          },
+          {
+            "atom": 4,
+            "axis": 0,
+            "gumol": -12.110748306265126,
+            "reference": -2.24981976197222,
+            "absolute_error": 9.860928544292907,
+            "limit": 0.010224981976197223,
+            "passed": false
+          },
+          {
+            "atom": 4,
+            "axis": 1,
+            "gumol": -65.26193018307642,
+            "reference": -49.024491237835,
+            "absolute_error": 16.237438945241415,
+            "limit": 0.0149024491237835,
+            "passed": false
+          },
+          {
+            "atom": 4,
+            "axis": 2,
+            "gumol": 9.736356537146388,
+            "reference": 12.0563886518242,
+            "absolute_error": 2.3200321146778116,
+            "limit": 0.011205638865182421,
+            "passed": false
+          },
+          {
+            "atom": 5,
+            "axis": 0,
+            "gumol": -32.69564987876514,
+            "reference": -32.6956402918902,
+            "absolute_error": 9.586874938349865e-06,
+            "limit": 0.01326956402918902,
+            "passed": true
+          },
+          {
+            "atom": 5,
+            "axis": 1,
+            "gumol": 7.408955781620889,
+            "reference": 7.40907191115347,
+            "absolute_error": 0.00011612953258133274,
+            "limit": 0.010740907191115347,
+            "passed": true
+          },
+          {
+            "atom": 5,
+            "axis": 2,
+            "gumol": -10.31662618150059,
+            "reference": -10.3165015997546,
+            "absolute_error": 0.0001245817459896159,
+            "limit": 0.01103165015997546,
+            "passed": true
+          }
+        ],
+        "detected": true
+      },
+      "missing_exclusion": {
+        "gumol": {
+          "coulomb_energy_kj_mol": -45.59423750660631,
+          "forces_kj_mol_nm": [
+            [
+              44.31977726286253,
+              -19.27830249205875,
+              7.921266395115214
+            ],
+            [
+              37.588676284508686,
+              68.54299031846472,
+              6.825640953597691
+            ],
+            [
+              12.73341920996964,
+              13.372073212007283,
+              6.26987829555819
+            ],
+            [
+              -128.18078496484418,
+              -80.94728260496802,
+              -31.31701542391832
+            ],
+            [
+              66.2345620862689,
+              10.90156578493392,
+              20.616855961147877
+            ],
+            [
+              -32.69564987876514,
+              7.408955781620889,
+              -10.31662618150059
+            ]
+          ],
+          "other_energy_kj_mol": 0.0,
+          "schema_version": 1
+        },
+        "force_checks": [
+          {
+            "atom": 0,
+            "axis": 0,
+            "gumol": 44.31977726286253,
+            "reference": 112.811771886842,
+            "absolute_error": 68.49199462397947,
+            "limit": 0.0212811771886842,
+            "passed": false
+          },
+          {
+            "atom": 0,
+            "axis": 1,
+            "gumol": -19.27830249205875,
+            "reference": 40.648342003456,
+            "absolute_error": 59.92664449551475,
+            "limit": 0.0140648342003456,
+            "passed": false
+          },
+          {
+            "atom": 0,
+            "axis": 2,
+            "gumol": 7.921266395115214,
+            "reference": 16.4824122547072,
+            "absolute_error": 8.561145859591985,
+            "limit": 0.01164824122547072,
+            "passed": false
+          },
+          {
+            "atom": 1,
+            "axis": 0,
+            "gumol": 37.588676284508686,
+            "reference": 37.5875662666889,
+            "absolute_error": 0.001110017819783593,
+            "limit": 0.01375875662666889,
+            "passed": true
+          },
+          {
+            "atom": 1,
+            "axis": 1,
+            "gumol": 68.54299031846472,
+            "reference": 68.5441392411415,
+            "absolute_error": 0.0011489226767764649,
+            "limit": 0.016854413924114152,
+            "passed": true
+          },
+          {
+            "atom": 1,
+            "axis": 2,
+            "gumol": 6.825640953597691,
+            "reference": 6.82591778125575,
+            "absolute_error": 0.0002768276580589202,
+            "limit": 0.010682591778125576,
+            "passed": true
+          },
+          {
+            "atom": 2,
+            "axis": 0,
+            "gumol": 12.73341920996964,
+            "reference": 12.7330413652051,
+            "absolute_error": 0.00037784476453950333,
+            "limit": 0.01127330413652051,
+            "passed": true
+          },
+          {
+            "atom": 2,
+            "axis": 1,
+            "gumol": 13.372073212007283,
+            "reference": 13.3697226077179,
+            "absolute_error": 0.0023506042893828294,
+            "limit": 0.01133697226077179,
+            "passed": true
+          },
+          {
+            "atom": 2,
+            "axis": 2,
+            "gumol": 6.26987829555819,
+            "reference": 6.27019604286062,
+            "absolute_error": 0.0003177473024305044,
+            "limit": 0.010627019604286062,
+            "passed": true
+          },
+          {
+            "atom": 3,
+            "axis": 0,
+            "gumol": -128.18078496484418,
+            "reference": -128.186919464875,
+            "absolute_error": 0.006134500030810841,
+            "limit": 0.0228186919464875,
+            "passed": true
+          },
+          {
+            "atom": 3,
+            "axis": 1,
+            "gumol": -80.94728260496802,
+            "reference": -80.9467845256329,
+            "absolute_error": 0.0004980793351165858,
+            "limit": 0.018094678452563292,
+            "passed": true
+          },
+          {
+            "atom": 3,
+            "axis": 2,
+            "gumol": -31.31701542391832,
+            "reference": -31.3184131308932,
+            "absolute_error": 0.0013977069748811743,
+            "limit": 0.01313184131308932,
+            "passed": true
+          },
+          {
+            "atom": 4,
+            "axis": 0,
+            "gumol": 66.2345620862689,
+            "reference": -2.24981976197222,
+            "absolute_error": 68.48438184824111,
+            "limit": 0.010224981976197223,
+            "passed": false
+          },
+          {
+            "atom": 4,
+            "axis": 1,
+            "gumol": 10.90156578493392,
+            "reference": -49.024491237835,
+            "absolute_error": 59.92605702276892,
+            "limit": 0.0149024491237835,
+            "passed": false
+          },
+          {
+            "atom": 4,
+            "axis": 2,
+            "gumol": 20.616855961147877,
+            "reference": 12.0563886518242,
+            "absolute_error": 8.560467309323677,
+            "limit": 0.011205638865182421,
+            "passed": false
+          },
+          {
+            "atom": 5,
+            "axis": 0,
+            "gumol": -32.69564987876514,
+            "reference": -32.6956402918902,
+            "absolute_error": 9.586874938349865e-06,
+            "limit": 0.01326956402918902,
+            "passed": true
+          },
+          {
+            "atom": 5,
+            "axis": 1,
+            "gumol": 7.408955781620889,
+            "reference": 7.40907191115347,
+            "absolute_error": 0.00011612953258133274,
+            "limit": 0.010740907191115347,
+            "passed": true
+          },
+          {
+            "atom": 5,
+            "axis": 2,
+            "gumol": -10.31662618150059,
+            "reference": -10.3165015997546,
+            "absolute_error": 0.0001245817459896159,
+            "limit": 0.01103165015997546,
+            "passed": true
+          }
+        ],
+        "detected": true
+      }
+    },
+    "commands": [
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s0-f0.prmtop",
+        "s0-f0.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s0-f0.gro",
+        "-p",
+        "s0-f0.top",
+        "-o",
+        "s0-f0.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s0-f0.tpr",
+        "-deffnm",
+        "s0-f0",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s0-f0.tpr",
+        "-f",
+        "s0-f0.trr",
+        "-of",
+        "s0-f0-force.xvg",
+        "-ox",
+        "s0-f0-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s0-f0.edr",
+        "-o",
+        "s0-f0-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s0-f1.prmtop",
+        "s0-f1.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s0-f1.gro",
+        "-p",
+        "s0-f1.top",
+        "-o",
+        "s0-f1.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s0-f1.tpr",
+        "-deffnm",
+        "s0-f1",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s0-f1.tpr",
+        "-f",
+        "s0-f1.trr",
+        "-of",
+        "s0-f1-force.xvg",
+        "-ox",
+        "s0-f1-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s0-f1.edr",
+        "-o",
+        "s0-f1-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s0-f2.prmtop",
+        "s0-f2.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s0-f2.gro",
+        "-p",
+        "s0-f2.top",
+        "-o",
+        "s0-f2.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s0-f2.tpr",
+        "-deffnm",
+        "s0-f2",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s0-f2.tpr",
+        "-f",
+        "s0-f2.trr",
+        "-of",
+        "s0-f2-force.xvg",
+        "-ox",
+        "s0-f2-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s0-f2.edr",
+        "-o",
+        "s0-f2-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s0-f3.prmtop",
+        "s0-f3.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s0-f3.gro",
+        "-p",
+        "s0-f3.top",
+        "-o",
+        "s0-f3.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s0-f3.tpr",
+        "-deffnm",
+        "s0-f3",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s0-f3.tpr",
+        "-f",
+        "s0-f3.trr",
+        "-of",
+        "s0-f3-force.xvg",
+        "-ox",
+        "s0-f3-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s0-f3.edr",
+        "-o",
+        "s0-f3-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s1-f0.prmtop",
+        "s1-f0.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s1-f0.gro",
+        "-p",
+        "s1-f0.top",
+        "-o",
+        "s1-f0.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s1-f0.tpr",
+        "-deffnm",
+        "s1-f0",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s1-f0.tpr",
+        "-f",
+        "s1-f0.trr",
+        "-of",
+        "s1-f0-force.xvg",
+        "-ox",
+        "s1-f0-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s1-f0.edr",
+        "-o",
+        "s1-f0-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s1-f1.prmtop",
+        "s1-f1.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s1-f1.gro",
+        "-p",
+        "s1-f1.top",
+        "-o",
+        "s1-f1.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s1-f1.tpr",
+        "-deffnm",
+        "s1-f1",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s1-f1.tpr",
+        "-f",
+        "s1-f1.trr",
+        "-of",
+        "s1-f1-force.xvg",
+        "-ox",
+        "s1-f1-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s1-f1.edr",
+        "-o",
+        "s1-f1-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s1-f2.prmtop",
+        "s1-f2.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s1-f2.gro",
+        "-p",
+        "s1-f2.top",
+        "-o",
+        "s1-f2.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s1-f2.tpr",
+        "-deffnm",
+        "s1-f2",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s1-f2.tpr",
+        "-f",
+        "s1-f2.trr",
+        "-of",
+        "s1-f2-force.xvg",
+        "-ox",
+        "s1-f2-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s1-f2.edr",
+        "-o",
+        "s1-f2-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "s1-f3.prmtop",
+        "s1-f3.inpcrd"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "fixture.mdp",
+        "-c",
+        "s1-f3.gro",
+        "-p",
+        "s1-f3.top",
+        "-o",
+        "s1-f3.tpr",
+        "-maxwarn",
+        "0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "s1-f3.tpr",
+        "-deffnm",
+        "s1-f3",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "s1-f3.tpr",
+        "-f",
+        "s1-f3.trr",
+        "-of",
+        "s1-f3-force.xvg",
+        "-ox",
+        "s1-f3-coord.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "s1-f3.edr",
+        "-o",
+        "s1-f3-energy.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "wrong_scee.prmtop",
+        "s0-f0.inpcrd"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_amber_ewald",
+        "missing_exclusion.prmtop",
+        "s0-f0.inpcrd"
+      ]
+    ],
+    "artifact_sha256": {
+      "#s0-f0.gro.1#": "f6b233ba1262fad4e2670a8b8ebf46f58bf4704573831d1a1a229f164182a097",
+      "#s0-f1.gro.1#": "b5f870c78f1007ca8e65c935b70bd12e3224c082ab14b5f8ef27d3506c902a09",
+      "#s0-f2.gro.1#": "5a67db494516ad5da363e5f2a61ce7d98f61be61770c75d66ad5e4b2188a06f8",
+      "#s0-f3.gro.1#": "db3b9f5f75da0750ad5e00e57ec3b5ab517c23039d3cc5d1dd64d20f507a8b5f",
+      "#s1-f0.gro.1#": "f6b233ba1262fad4e2670a8b8ebf46f58bf4704573831d1a1a229f164182a097",
+      "#s1-f1.gro.1#": "b5f870c78f1007ca8e65c935b70bd12e3224c082ab14b5f8ef27d3506c902a09",
+      "#s1-f2.gro.1#": "5a67db494516ad5da363e5f2a61ce7d98f61be61770c75d66ad5e4b2188a06f8",
+      "#s1-f3.gro.1#": "db3b9f5f75da0750ad5e00e57ec3b5ab517c23039d3cc5d1dd64d20f507a8b5f",
+      "command-001.log": "ee95fef1365d41a11e19600fb848fbaefcc3a23224f2010c053bfe0aec3ed45e",
+      "command-002.log": "b00b0baa52d24d8752a00af415c43d53ab6eae5896fbf7661529e95ff86b12ad",
+      "command-003.log": "49d4bae9e64a2fa66d37bd3efec3929d1c5ba5bda5145ed9cf4bcbde0b9a7672",
+      "command-004.log": "c43166b829dc1c08ecf266f28b650aa3f89fa468445be1b22f62a6c21eb395d0",
+      "command-005.log": "085c3ce2e1d81158088cc7469feb38c8ce896be3751dd81c4e128581d6236394",
+      "command-006.log": "5c240bd51957314826ea7de4b259c37fa55d70bf320809cccf7a1a1282606622",
+      "command-007.log": "d2c4266f889930d8c442254ec662429c076db634636b73f36d1312afdd8dc4cf",
+      "command-008.log": "d2fb53a306cd32ef5596e0f2edfe3bc4e5c7829e610f5a0305df4de9a7e04bc8",
+      "command-009.log": "0c335b4628ef3523054b7afde74301d93f90010f05291c6b8cd9bda20f5b6fed",
+      "command-010.log": "35802992f9a596715eb25d12007979f68ae04df4d4da1278ccf51d4b9724bcb4",
+      "command-011.log": "1f33974a16dc9e2a5a9cb2865405511120489969b7881bcbdcce5a7ceee05318",
+      "command-012.log": "473c7fa063a0aa63b794f1ae1486be30de423fd7cb321ba36fcd66c5d36838bd",
+      "command-013.log": "0beae6b5a00e10a1f781c777fbf0cd22f932b459417c7060b9d8f4abaf395b2e",
+      "command-014.log": "acc1d94c99286747c3458b9b80d644785a2e2a415e5f1733d35820e8e964dd39",
+      "command-015.log": "550c70ff0ad5e34d2a008bdde3f28ceff5963b4f1800e1f9cd2e09c5a78b0d6f",
+      "command-016.log": "36b02e2510f49c67fd5033b167cc65666e38f39078224975b6416325883c5c98",
+      "command-017.log": "4840ffc0ef470e63f6fc66019f433ad846ff7d3b7761bc891ebab0b8f787f88b",
+      "command-018.log": "da8e4d558aa0ca9f25141cd44c3a017b00b2a7ea3a24061bf8a2a57bde6c7b3c",
+      "command-019.log": "50cc8ed9188c4c51814240bc7e596ff5d5c54916ac808891c6ba59b0ecbe876d",
+      "command-020.log": "1feb5cd5f8ccc8c80036c97339e6fa2f1e6f569ccc01cee236bf69a5f2087c84",
+      "command-021.log": "6f2935d8be78f818c03f3050c716f2ff9fcbc4b0115ae805e98a374e82ce1624",
+      "command-022.log": "a63c4aa197e9cf19dccb446ce941e4ac8f4087b8528bfdf320cd22b52f263f1d",
+      "command-023.log": "07300f03810c45c8d751c25cf7956e3685c15956e055e74683de1e6c6be5c8f3",
+      "command-024.log": "1b1becb00c6b65250feae7fa203ccf839c149e73ee7a2de2bd3ed7251bbc6701",
+      "command-025.log": "a4387c99484abfc6018544e61e07570182a6e91714dc770f576bd2b1ba31db5c",
+      "command-026.log": "be16c783208413d03f4138c9cf0ee11bafa3cb1bfc587c1bfa534670437fb7ff",
+      "command-027.log": "37632c7b104de338bf1b47999b5eb0a153ac7c5335c14e9b0873d3e640dacbeb",
+      "command-028.log": "35ad08b7ad784a76b0f186ea091f10e48e519ad47d7c084280ec6d8755d21318",
+      "command-029.log": "c08ec03450f3c6d730e8238a2846cacbbcaa8ad890cef121e3ed7fc7bac6ca66",
+      "command-030.log": "41ecd8f98015f6bf551c9ac5aa7d075fb5b1d9c8bbb77e90f1633a2e6c0425dd",
+      "command-031.log": "1f6447acce29e08cf6bf99edf6fe25dc8bd062b0b93af2f54b5fdb8277d6d167",
+      "command-032.log": "ceda77844e4fbc40c7d7f647589f26f104e80748d108f55bbb23f00f4152a91e",
+      "command-033.log": "f637f972d90dd66ebee325fb0d3609051428d8b4196973621cb21fa68b84d0a6",
+      "command-034.log": "e11c4980a1db77d1abaaaec7e99d7a969dfd19e7ff7f15882740b18ad7969ccc",
+      "command-035.log": "676cba446247c55dc4933b353becd2221495726857387883908ea59d3e63bc40",
+      "command-036.log": "cce23cfb980008d85cc46b5cc1dbd4796cafb8b5d77dcce28c1d2fb2fcfdc941",
+      "command-037.log": "124aa6501cb935a0535d4f32587d3cdcda9de6b8526dbe339c7b275ef217f625",
+      "command-038.log": "c2a2d32a72dafd11756945ad77fa939d4400fc73b89804719682983c898e3262",
+      "command-039.log": "b3f24a2918893e69f9b743f1fc43fb6ed136280dae4e2bbe90c49f68b24f0b8f",
+      "command-040.log": "5281b3ad805b7941a2f93bbf23b634abd81577086281a920e8ba3d7068da4b4e",
+      "command-041.log": "d0e1becaca52dec43bcb3588a242724c05278d4c6b725561d39d2a91d50cb40e",
+      "command-042.log": "97228765fbfa67407fe6382cf64b63c830b1ccad1aeb49b910a97a3ffa0db7d2",
+      "fixture.mdp": "b3be8475552074717b01bb5937f65417246fd7c283a96049fc9ef2b5dfff950e",
+      "mdout.mdp": "faf4968af176c1ff8a534137d7cf995ca4e492e470d10b88325c2b0a8ef1c4cd",
+      "missing_exclusion.prmtop": "106b50dfbb7a37e5b0826ea8b9fa0ea556de5e4ec8e6500fef4cb4b3d84ccf56",
+      "s0-f0-coord.xvg": "56dd2eabd2f8fc2715f9749e85e9ab92d7e4a5250946250fdc7dde5828dc87f7",
+      "s0-f0-energy.xvg": "2b93680b4fad311d3c0f5c1609075e8b2e4b817a15d811d0e7d9005e6ca79d4c",
+      "s0-f0-force.xvg": "1c1b65aae3cf2592cdf8052feafaf09f8423a1005b16f5ee88e34ec202f24f0b",
+      "s0-f0.cpt": "7bc44768e043ba3010ff070fb0870866c1bec6bf0d8461edf3f396e17a6a9f14",
+      "s0-f0.edr": "760d075faf11569d0d88dd3efe6be2384cd8296b882794e0dce004ece906fae3",
+      "s0-f0.gro": "200c837bd8e799e1ea35e04372308c462e1943cd5ab60bb9a40a1d89ab3c4d0f",
+      "s0-f0.inpcrd": "d748a5fc12fc8d2660853ae6a4e95c543819bebbd6c32e4307840dba50bd8f99",
+      "s0-f0.log": "fec8d655260f5e9fbc9be1f1cadec9a533774ce9910c399fb77f655be024c834",
+      "s0-f0.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+      "s0-f0.top": "a132e5d17d6a2a2da60adaab8396b84f6558e8dad23947c656c5dd7a7faee4d5",
+      "s0-f0.tpr": "69e728dd7e982d028795b32026080f4fa2ee23ec7653f25d4acbfb244b24fb7b",
+      "s0-f0.trr": "08c4ee72ca72861fa999e38c9684787b0f5e710310e3cfdf03d4be0bc35c745d",
+      "s0-f1-coord.xvg": "45e8e6a0620e28c224118a7e6e46a3041add7d881d583c8b5a6ee94e8b829335",
+      "s0-f1-energy.xvg": "26638a97b164a9061a7371a2668c1b40577bd32b5cec5589e592627d6e224791",
+      "s0-f1-force.xvg": "abeffe2807f5a23d960b1e13b4d5100bbd000c95c83cd6e542a86213a3239784",
+      "s0-f1.cpt": "b94059740fddc56fe6bba0f6c6a6e004ecce034bbc0224f52c5bbebe89689c62",
+      "s0-f1.edr": "d5830f2215f762a6a795601b2f1bfef854bd58af324c3672a12d9acc2992daee",
+      "s0-f1.gro": "b03b5492c4293e2359fe49cdc7da557574a117c52e981b8d2d839299d2957880",
+      "s0-f1.inpcrd": "e39441588d0262403cd491267624fb764f4954ec90512a8ea0687066e26129e1",
+      "s0-f1.log": "44bd4360e12082fe8911c4c0a53b7f6e48264750a70e52a9f46a225c31a00349",
+      "s0-f1.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+      "s0-f1.top": "a132e5d17d6a2a2da60adaab8396b84f6558e8dad23947c656c5dd7a7faee4d5",
+      "s0-f1.tpr": "4bf37be89a6522d1903c7cc4826444b3be712e6a09f313896ba0f82147447b49",
+      "s0-f1.trr": "cee1f3e66375caf710e94c150a0e684090383f183a936c21f769b7fb0c1cd1a6",
+      "s0-f2-coord.xvg": "5436e8fc045509bca7fe0ff6f55a44760848b9126dec962c70a69098a97e0d8c",
+      "s0-f2-energy.xvg": "e1f7b820ea7450478fd9f53a1612a67fdd28347f78faeef5dc72d2a3d39df351",
+      "s0-f2-force.xvg": "1cd82bdd34f24a92da17d11e820bd51fb3c356f034167bdba8659987bbfa9ce7",
+      "s0-f2.cpt": "4a1139e1b4c834a19e48cceb9bef1b0ee41df2b2bba1b1cb8346a13433865586",
+      "s0-f2.edr": "1fc52d2b6834e978a786ce9a4dd81bafbe421c3ee328066809424787a17bd115",
+      "s0-f2.gro": "88207f6a3330bab26b68aa5a71f74ba7a3ced0a615bb6678077690ef1fc3debb",
+      "s0-f2.inpcrd": "35341017c5d7d3361c732d5cc6ac30fe73c40c1e1bb6b8bba1c5485ec70e37dc",
+      "s0-f2.log": "f897dd0530b513fc25f5e8669f5d51f9c7c06141799eb1af65998b781632cf72",
+      "s0-f2.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+      "s0-f2.top": "a132e5d17d6a2a2da60adaab8396b84f6558e8dad23947c656c5dd7a7faee4d5",
+      "s0-f2.tpr": "477fefacd788bf0c65beb2210e22047cca3d9635503bbcc488084cd7306c35f5",
+      "s0-f2.trr": "d6fd3db8b863c69aea7052af6e304e77609f47d0a158bb5fb58f11fbd4fb6ed3",
+      "s0-f3-coord.xvg": "03813f12fbf89ad5e08153d04fc7800a61daa6007a72ed8206f1698911046218",
+      "s0-f3-energy.xvg": "7e21dba812edab3efccedabf2847de6ef633995420c829b440c2721f191652ac",
+      "s0-f3-force.xvg": "6e72ed59ff59eff883243dbe17618dba9c33db1d550f5109be26f012f2529788",
+      "s0-f3.cpt": "b9a5f9295d21ccd67000bf2d9f5c6f67bdebc1462de6b9daed4c3e379f0cfe48",
+      "s0-f3.edr": "147643ca02366d353fe7e694ea57048d5283f1dfd6ec190af5df6c524550bc2b",
+      "s0-f3.gro": "797edbcba22222a7ca5d8f83e0559358053b117ecd53bb0b0b080a55afc30935",
+      "s0-f3.inpcrd": "b4e9f13e7cfc7de0882f873b49e655e518f5de8baf32b62cc9b3c3876f6115b8",
+      "s0-f3.log": "fe8f768542abf72de18f24926f76272e34d1d2701578ec56243ad4ec92ed85b0",
+      "s0-f3.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+      "s0-f3.top": "a132e5d17d6a2a2da60adaab8396b84f6558e8dad23947c656c5dd7a7faee4d5",
+      "s0-f3.tpr": "e15b7d42a11677dea6c06719e38656d1090d9eb1183218373d369d3aaf199d57",
+      "s0-f3.trr": "a3cd338a1a669d8b9143193449647584b34f58f0fa312d2c07703fefb610fc77",
+      "s1-f0-coord.xvg": "56dd2eabd2f8fc2715f9749e85e9ab92d7e4a5250946250fdc7dde5828dc87f7",
+      "s1-f0-energy.xvg": "9ca795c2dcf6cd14cf641bae85c0b9aac7ce9bd3e28d7cfa5cc0227277a15675",
+      "s1-f0-force.xvg": "60cea272451cb04359e2e7d0ab9d2692d33f36f3164bf7ff2c35f0d23f92da7b",
+      "s1-f0.cpt": "a78404872dff7d63bcb0f3f6f72176624f7229e07700ba4db28b802c6d551fa0",
+      "s1-f0.edr": "db1aa2afe1e371adfad8f824869dc1b6941a96b217458a1266db11f420dc8420",
+      "s1-f0.gro": "ee9787828af2077f9cf4a55ade6fb63ea50fc0deb48acbacf1df4f533e501269",
+      "s1-f0.inpcrd": "d748a5fc12fc8d2660853ae6a4e95c543819bebbd6c32e4307840dba50bd8f99",
+      "s1-f0.log": "d100c9008e1e6b889b275916c27b762c71ea5364ef6fce169e51753bcbbb4b69",
+      "s1-f0.prmtop": "b1f627c10e29391ebc9fc033cc2b06841bc8b529e008d2f2d21bda088a2224a8",
+      "s1-f0.top": "e0db67ea28c61f9ab772373eb522a97e2d80b426e4c050cb318571b233c78886",
+      "s1-f0.tpr": "7f9e498d522f39ad5b7fc130b2a323ecf71c420362f59bf6dc68b6ccadf3a029",
+      "s1-f0.trr": "39e48742ca91b7cf26aa18885564e1a2e75451a6b2308b1198a759c3c069adf3",
+      "s1-f1-coord.xvg": "45e8e6a0620e28c224118a7e6e46a3041add7d881d583c8b5a6ee94e8b829335",
+      "s1-f1-energy.xvg": "d3bf58380b5fb4ba145593251c0aebd129c88412122e84791b6f56b2c75908aa",
+      "s1-f1-force.xvg": "59240feb3dbf5eac33c055dc04e7abe5464f749492eb79d5eb7e73c583ec5644",
+      "s1-f1.cpt": "e8ad6ffe804ad265b4aec9332583332660372c12438de0f54f8d41c6ba920e2e",
+      "s1-f1.edr": "78c0e5b8dcbc38abd4770829d44d599bb6bd3238caa6cd297fa3d1dd21cedc0a",
+      "s1-f1.gro": "cfda8e0563adee36d3d528a4e1029e6089f5e96bf97bd3fdfb2bef327bac38ad",
+      "s1-f1.inpcrd": "e39441588d0262403cd491267624fb764f4954ec90512a8ea0687066e26129e1",
+      "s1-f1.log": "81229b0b429ad85678aba6c20d5d9d94c4aa3a9931fd8577784865e66172972e",
+      "s1-f1.prmtop": "b1f627c10e29391ebc9fc033cc2b06841bc8b529e008d2f2d21bda088a2224a8",
+      "s1-f1.top": "e0db67ea28c61f9ab772373eb522a97e2d80b426e4c050cb318571b233c78886",
+      "s1-f1.tpr": "5ea496af11cfa71c7972c2394651c344b6f88d93733f5317e3bff59748e1be31",
+      "s1-f1.trr": "96ef25495eb4740190a2921e1c1579a1f8321430b1f885d7aae0c21bd1659ed8",
+      "s1-f2-coord.xvg": "5436e8fc045509bca7fe0ff6f55a44760848b9126dec962c70a69098a97e0d8c",
+      "s1-f2-energy.xvg": "e80113ef896f8ba8ae0057c177d3fc853285f72734e996eabe6756e99c0f87c5",
+      "s1-f2-force.xvg": "1a7c63a6575d71de30d69ca123b8497fa75c55d0f5ff765098b7bc8a18465aa0",
+      "s1-f2.cpt": "547817d28a4ada2bfe99e7f45ce17a25235c97f246509d7088cdb41f43d178c4",
+      "s1-f2.edr": "003896138991b91d1299e6b06444b8667989a2dfec0c4d11414e5f721cc39570",
+      "s1-f2.gro": "944ccaa0887ab20b794488cdd05db122c6ae3ee7744eed7399f4cb6414d61d8b",
+      "s1-f2.inpcrd": "35341017c5d7d3361c732d5cc6ac30fe73c40c1e1bb6b8bba1c5485ec70e37dc",
+      "s1-f2.log": "1a08fca3a0dd32325e192fd2b495a89a4f1b014638d2ed2afc0e902353564ca4",
+      "s1-f2.prmtop": "b1f627c10e29391ebc9fc033cc2b06841bc8b529e008d2f2d21bda088a2224a8",
+      "s1-f2.top": "e0db67ea28c61f9ab772373eb522a97e2d80b426e4c050cb318571b233c78886",
+      "s1-f2.tpr": "91dd106a171ebbf15cad147e0a33b8b734b2952b5cd82fcd4be08f376accdef7",
+      "s1-f2.trr": "5d6638ae73a4e1030d3c328736aac887501312feafde2abc59bd8e2983aabd69",
+      "s1-f3-coord.xvg": "03813f12fbf89ad5e08153d04fc7800a61daa6007a72ed8206f1698911046218",
+      "s1-f3-energy.xvg": "9abfa09dcd215a2e2adea4e74ad2cfa2577fbdaf16c0eb12bb5d97b6ad6182e0",
+      "s1-f3-force.xvg": "876fa4795e17ee2258cdd308f6ed00a6fd9c5b0a57ba85eaafc548b676f79c67",
+      "s1-f3.cpt": "599342ee0902b062abc2cdccca6c91ca9d548c91858e50313234c17285cce6de",
+      "s1-f3.edr": "c1b786204e8e3617b21667dc0ecf66929cb839418eeb60e3028482525d12adbd",
+      "s1-f3.gro": "32682a7480381ff14da5e59d6d6ebc6f41743581ca16a5ee2ffae4e58f8c7120",
+      "s1-f3.inpcrd": "b4e9f13e7cfc7de0882f873b49e655e518f5de8baf32b62cc9b3c3876f6115b8",
+      "s1-f3.log": "b187b69381c9cd1aaaaba62dc420c3328e7601c68b2728a45cadbe2e405f80a3",
+      "s1-f3.prmtop": "b1f627c10e29391ebc9fc033cc2b06841bc8b529e008d2f2d21bda088a2224a8",
+      "s1-f3.top": "e0db67ea28c61f9ab772373eb522a97e2d80b426e4c050cb318571b233c78886",
+      "s1-f3.tpr": "59a2ec0c644b416ffbe415432829381966ba86efc1cfb130770351ff79b62847",
+      "s1-f3.trr": "a9b298d90805d3aecdc977d5ff7b4cc45da99d613720448b4913baca58d58434",
+      "wrong_scee.prmtop": "361f0d76074d98565ad8bc23e356771ff7f9d8947ec78e018ca1c224b8ac3393"
+    }
+  },
+  "build_command": [
+    "cargo",
+    "build",
+    "--release",
+    "-p",
+    "gumol",
+    "--example",
+    "phase2_amber_ewald"
+  ],
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald_pairs.py",
+    "--gumol",
+    "target/release/examples/phase2_amber_ewald",
+    "--gmx",
+    "PATH_TO_PINNED_GMX_D"
+  ],
+  "limitations": "One synthetic neutral charge pattern and topology, static direct Ewald; no PME, real systems, constraints, pressure, GPU or dynamics."
+}

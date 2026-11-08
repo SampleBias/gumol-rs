@@ -53,7 +53,7 @@ protocol enforcement, automatic seed allocation, GPU execution or validated
 scientific analysis.
 It does not establish scientific validity. No attempt directory is reused.
 
-Add `--capture-final` to run a supported Amber attempt in the controlled
+Add `--capture-final` to run a supported Amber attempt in the default controlled
 session and write its final components to `capture.json` in the attempt. This
 mode replaces the child simulation with the owned session; it initializes
 velocities with the configured Boltzmann temperature and seed, then advances
@@ -104,7 +104,23 @@ retain record version 1, capture version 3 and segment version 1, and remain
 supported. Offline analysis accepts either verified representation; choose a
 reconstruction policy appropriate to the data.
 
-After closing and syncing the file, the runner reads every frame back, checks
+An explicitly experimental alternative is `isolated-run --capture-final
+--experimental-variable-cell ...`. It requires one TRR, a finite orthorhombic
+Amber system and an explicit MD integrator setting
+`integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}`.
+The bounded session owns the initialized system, seeded CSVR thermostat and
+experimental synchronized constrained barostat. Its fixed diagnostic settings
+are a 1.3 ps pressure relaxation, 0.003 bar^-1 compressibility and 110/90 bar
+lateral/normal targets; they are not production or membrane settings. It
+rejects `--wrap-trajectory`, supports at most 128 atoms and 10,000 steps, and
+uses isolated-record schema 3, capture version 5 and segment version 3. The
+capture records final phase data, per-frame cell vectors and CSVR state but is not a checkpoint or
+restart. The combined CSVR/barostat ordering has not been independently
+validated for physical sampling. Its `verify-diagnostic` response names the
+experimental phase and CSVR settings as its component scope; it does not
+verify or restore an integrator cache.
+
+After closing and syncing the file, the default runner reads every frame back, checks
 its step, time, atom count, finite positions and velocities, and fixed cell, and
 compares the last positions and velocities with the capture. TRR may store
 single-precision values: positions and cell in Å, and velocities in Å/ps, are
@@ -178,6 +194,40 @@ checks are point-in-time checks, and runtime libraries are not identified.
 Capture writes use a new directory, synced file, rename and directory sync;
 filesystem and concurrent-writer behavior have not been independently validated.
 
+## Export verified fixed-cell vectors
+
+```bash
+gumol verified-cell-series --analysis ANALYSIS_DIRECTORY \
+  --record-sha256 SOURCE_RECORD_SHA256 \
+  --analysis-record-sha256 ANALYSIS_RECORD_SHA256
+```
+
+This read-only command re-verifies the completed offline analysis and its
+source using both independently supplied record digests, then emits one JSON
+object containing the source identities and each recorded frame's step,
+verified fixed-step time in ps, and in-plane cell vectors in Å. It accepts
+only a finite positive fixed cell with each off-diagonal matrix component no
+larger than `1e-10 Å` in magnitude; the original vectors are retained. Source
+and analysis are checked
+again after extraction; these sequential checks do not lock concurrent writers.
+The command does not write an output file and the JSON is not an authenticated
+attestation. The caller must preserve and independently trust the exact export
+bytes and their digest.
+
+The research adapter `research-results/20261030-sod3-cxcr4/screen_popc_verified.py`
+can consume five distinct externally pinned exports for the provisional POPC
+area calculation. IDs, seeds, leaflet counts and equilibration times remain
+caller-supplied claims, and the adapter cannot validate a membrane or production
+readiness. Invoke it with `python3 research-results/20261030-sod3-cxcr4/screen_popc_verified.py
+manifest.json`. The JSON manifest contains `schema_version: 1`,
+`temperature_k`, `leaflet_lipid_counts`, and exactly five `replicas`. Each
+replica contains `id`, `seed`, `equilibration_end_ps`, `cell_export` (a path
+relative to the manifest), and the externally pinned `cell_export_sha256`.
+The output reports the numeric screen separately from the study gate.
+The cell-series export remains fixed-cell only. The experimental variable-cell
+capture is limited to 10,000 steps, so neither path provides the required
+variable-cell 50 ns replicas.
+
 ## Offline analysis of a controlled trajectory
 
 ```bash
@@ -191,7 +241,12 @@ capture and trajectory, reconstructs the Amber system from the recorded bytes,
 and applies each checked TRR frame in recorded atom order to that system. Thus
 selection resolution and topology-dependent observables use the reconstructed
 Amber labels, masses and bonds, rather than the incomplete TRR topology. The
-recorded fixed cell is used. TRR frame timestamps are checked within the
+fixed-cell path uses the recorded fixed cell; experimental variable-cell
+analysis checks each frame's orthorhombic cell against the captured per-frame
+cell trace, applies it and records schema 4
+with `cell_policy = "variable-positive-orthorhombic-per-frame-v1"`. Schema 4
+requires `--accept-stored-coordinates` and does not support whole-molecule or
+assembly reconstruction. TRR frame timestamps are checked within the
 documented format tolerance; report times come from the verified fixed-step
 schedule. The selections file's `timestep` is the MD timestep, not the frame
 interval; it must match the recorded timestep to relative tolerance `1e-9`.

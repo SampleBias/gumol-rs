@@ -1,0 +1,202 @@
+// Gumol, an extensible molecular simulation engine
+// Copyright (C) Gumol's contributors — BSD license
+
+//! Research-only velocity-Verlet pressure-coupling prototype.
+
+use gumol_core::{CellShape, Matrix3, System, UnitCell, Vector3D};
+use soa_derive::soa_zip;
+
+use super::constraints::{ConstraintPolicy, StepConstraints};
+use crate::recovery::structural_fingerprint;
+
+/// Candidate pressure and scaling evaluated for one saved full-step state.
+///
+/// This is an experimental diagnostic and is not a validated production
+/// pressure convention, durable provenance record, thermostat, or restart.
+#[derive(Clone, Debug)]
+pub struct ExperimentalSynchronizedStep {
+    /// Pressure candidate associated with the state before this step.
+    pub pressure: Matrix3,
+    /// Position projection virial before applying the cell scale.
+    pub position_virial: Matrix3,
+    /// Diagonal cell and coordinate scale applied after position projection.
+    pub applied_scale: Matrix3,
+}
+
+struct ExpectedState {
+    positions: Vec<Vector3D>,
+    velocities: Vec<Vector3D>,
+    cell: UnitCell,
+    structure: String,
+}
+
+impl ExpectedState {
+    fn capture(system: &System) -> Result<Self, String> {
+        Ok(Self {
+            positions: system.particles().position.to_vec(),
+            velocities: system.particles().velocity.to_vec(),
+            cell: system.cell,
+            structure: structural_fingerprint(system)?,
+        })
+    }
+
+    fn matches(&self, system: &System) -> Result<bool, String> {
+        Ok(self.positions.iter().eq(system.particles().position.iter())
+            && self.velocities.iter().eq(system.particles().velocity.iter())
+            && self.cell == system.cell
+            && self.structure == structural_fingerprint(system)?)
+    }
+}
+
+/// Explicitly experimental constrained semi-isotropic pressure sequence.
+///
+/// It uses an unvalidated position-impulse candidate and must not be used for
+/// production. The caller must not change interactions or other force-field
+/// settings between steps: the state check is not force-field provenance.
+/// There is no thermostat, output, recovery or durable capture integration.
+pub struct ExperimentalSynchronizedBarostat {
+    timestep: f64,
+    tau_steps: f64,
+    compressibility: f64,
+    lateral_pressure: f64,
+    normal_pressure: f64,
+    constraints: StepConstraints,
+    forces: Vec<Vector3D>,
+    expected: Option<ExpectedState>,
+}
+
+impl ExperimentalSynchronizedBarostat {
+    /// Create a prototype using Gumol internal pressure and compressibility
+    /// units, a timestep in fs and a coupling time in integration steps.
+    pub fn new(
+        timestep: f64,
+        tau_steps: f64,
+        compressibility: f64,
+        lateral_pressure: f64,
+        normal_pressure: f64,
+    ) -> Result<Self, String> {
+        if !timestep.is_finite()
+            || timestep <= 0.0
+            || !tau_steps.is_finite()
+            || tau_steps <= 0.0
+            || !compressibility.is_finite()
+            || compressibility <= 0.0
+            || !lateral_pressure.is_finite()
+            || !normal_pressure.is_finite()
+        {
+            return Err("invalid experimental pressure-coupling settings".into());
+        }
+        let mut constraints = StepConstraints::new(ConstraintPolicy::HydrogenBonds);
+        constraints.enable_scaled_impulse_diagnostic();
+        Ok(Self {
+            timestep,
+            tau_steps,
+            compressibility,
+            lateral_pressure,
+            normal_pressure,
+            constraints,
+            forces: Vec::new(),
+            expected: None,
+        })
+    }
+
+    /// Prepare constraints and advance the initial velocity half-kick.
+    /// Call once before observing the first saved state.
+    pub fn setup(&mut self, system: &mut System) -> Result<(), String> {
+        self.expected = None;
+        if system.cell.shape() != CellShape::Orthorhombic
+            || (0..3)
+                .any(|i| !system.cell.lengths()[i].is_finite() || system.cell.lengths()[i] <= 0.0)
+            || system.size() == 0
+            || system.particles().mass.iter().any(|mass| !mass.is_finite() || *mass <= 0.0)
+        {
+            return Err("prototype requires a finite orthorhombic cell and positive masses".into());
+        }
+        self.constraints.reset_impulse_diagnostic();
+        self.constraints.prepare(system);
+        if self.constraints.frozen_degrees(system) == 0 {
+            return Err("prototype requires active constraints".into());
+        }
+        self.forces = vec![Vector3D::zero(); system.size()];
+        system.forces_into(&mut self.forces);
+        self.half_kick(system)?;
+        self.constraints.constrain_velocities(system);
+        self.expected = Some(ExpectedState::capture(system)?);
+        Ok(())
+    }
+
+    fn half_kick(&self, system: &mut System) -> Result<(), String> {
+        if self.forces.len() != system.size()
+            || self.forces.iter().any(|force| (0..3).any(|i| !force[i].is_finite()))
+        {
+            return Err("invalid experimental force state".into());
+        }
+        for (velocity, &mass, force) in
+            soa_zip!(system.particles_mut(), [mut velocity, mass], &self.forces)
+        {
+            *velocity += (0.5 * self.timestep / mass) * (*force);
+        }
+        Ok(())
+    }
+
+    /// Advance one step and return the pressure associated with the state
+    /// supplied to this call. Errors invalidate the prototype until setup.
+    pub fn step(&mut self, system: &mut System) -> Result<ExperimentalSynchronizedStep, String> {
+        let expected = self.expected.take().ok_or("prototype is not set up or was invalidated")?;
+        if !expected.matches(system)? {
+            return Err("prototype state changed between steps".into());
+        }
+        let volume = system.volume();
+        if !volume.is_finite() || volume <= 0.0 {
+            return Err("invalid experimental cell volume".into());
+        }
+        let mut kinetic = Matrix3::zero();
+        for (&mass, velocity) in soa_zip!(system.particles(), [mass, velocity]) {
+            kinetic += mass * velocity.tensorial(velocity);
+        }
+        let physical_virial = system.virial();
+        self.constraints.save_positions(system);
+        self.half_kick(system)?;
+        for (position, velocity) in soa_zip!(system.particles_mut(), [mut position, velocity]) {
+            *position += self.timestep * (*velocity);
+        }
+        self.constraints.constrain_positions(system);
+        self.constraints.correct_half_step_velocity(system, self.timestep);
+        let position_virial = self.constraints.position_impulse_virial(self.timestep)?;
+        let pressure = (kinetic + physical_virial + 2.0 * position_virial) / volume;
+        if (0..3).any(|i| (0..3).any(|j| !pressure[i][j].is_finite())) {
+            return Err("non-finite experimental pressure".into());
+        }
+        let factor = self.compressibility / (3.0 * self.tau_steps);
+        let lateral =
+            1.0 - factor * (self.lateral_pressure - 0.5 * (pressure[0][0] + pressure[1][1]));
+        let normal = 1.0 - factor * (self.normal_pressure - pressure[2][2]);
+        if !lateral.is_finite() || !normal.is_finite() || lateral <= 0.0 || normal <= 0.0 {
+            return Err("invalid experimental cell scale".into());
+        }
+        let mut scale = Matrix3::zero();
+        scale[0][0] = lateral;
+        scale[1][1] = lateral;
+        scale[2][2] = normal;
+        let old_lengths = system.cell.lengths();
+        if let Some(cutoff) = system.maximum_cutoff() {
+            if (0..3).any(|i| old_lengths[i] * scale[i][i] * 0.5 <= cutoff) {
+                return Err("experimental cell scale violates the force cutoff".into());
+            }
+        }
+        for position in system.particles_mut().position.iter_mut() {
+            *position = scale * (*position);
+        }
+        system.cell.scale_mut(scale);
+        system.update_neighbor_list();
+        system.forces_into(&mut self.forces);
+        self.half_kick(system)?;
+        self.constraints.constrain_velocities(system);
+        self.expected = Some(ExpectedState::capture(system)?);
+        Ok(ExperimentalSynchronizedStep {
+            pressure,
+            position_virial,
+            applied_scale: scale,
+        })
+    }
+}

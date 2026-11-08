@@ -11,7 +11,9 @@ use std::process::ExitCode;
 use clap::{Arg, ArgMatches};
 use gumol_core::{units, CellShape, OpenMode, TrajectoryBuilder, UnitCell, Vector3D};
 use gumol_input::{AmberCoulomb, AmberOptions, AmberSystemRecipe, DiagnosticMdSettings};
-use gumol_sim::md::{CSVRThermostat, VelocityVerlet};
+use gumol_sim::md::{
+    CSVRRandomState, CSVRThermostat, ConstraintPolicy, Integrator, VelocityVerlet,
+};
 use gumol_sim::recovery::UnconstrainedMdBundle;
 use serde_json::{json, Value as Json};
 use sha2::{Digest, Sha256};
@@ -22,7 +24,8 @@ use super::{err, input_bundle, safe_filename, write_record, FileIdentity};
 #[path = "diagnostic/offline.rs"]
 mod offline;
 pub use self::offline::{
-    analysis_command, analysis_run, verify_analysis_command, verify_analysis_run,
+    analysis_command, analysis_run, verified_cell_series_command, verified_cell_series_run,
+    verify_analysis_command, verify_analysis_run,
 };
 
 // Bound the memory needed to retain the exact file bytes used for reconstruction.
@@ -96,6 +99,17 @@ struct Source {
     velocity_seed: u64,
     requested_steps: u64,
     trajectory: Option<TrajectorySpec>,
+    variable_cell: bool,
+}
+
+pub(super) fn variable_profile() -> Json {
+    json!({"version":1,"algorithm":"experimental-synchronized-position-impulse-v1",
+        "constraint_policy":"hydrogen-bonds","thermostat":"seeded-csvr",
+        "pressure_tau_fs":gumol_input::EXPERIMENTAL_VARIABLE_TAU_FS,
+        "compressibility_per_bar":gumol_input::EXPERIMENTAL_VARIABLE_COMPRESSIBILITY_PER_BAR,
+        "lateral_pressure_bar":gumol_input::EXPERIMENTAL_VARIABLE_LATERAL_BAR,
+        "normal_pressure_bar":gumol_input::EXPERIMENTAL_VARIABLE_NORMAL_BAR,
+        "validated_for_production":false})
 }
 
 #[derive(Clone)]
@@ -154,8 +168,16 @@ fn source_from_record(
         {
             true
         }
+        Some(3)
+            if record.get("trajectory_representation").is_none()
+                && record["experimental_variable_cell"] == variable_profile()
+                && record["execution_mode"] == "controlled-capture" =>
+        {
+            false
+        }
         _ => return Err("unsupported isolated record version or trajectory representation".into()),
     };
+    let variable_cell = record["schema_version"] == 3;
     if record["kind"] != "smoke" || record["state"] != expected_state {
         return Err(format!("expected a {expected_state} isolated smoke record"));
     }
@@ -381,7 +403,7 @@ fn source_from_record(
     } else {
         None
     };
-    if wrapped && trajectory.is_none() {
+    if (wrapped || variable_cell) && trajectory.is_none() {
         return Err("wrapped record requires a controlled TRR trajectory".into());
     }
     let propagator = simulation
@@ -397,16 +419,28 @@ fn source_from_record(
     {
         return Err("diagnostic requires MD without controls".into());
     }
+    if variable_cell && !propagator.contains_key("integrator") {
+        return Err(
+            "experimental variable-cell capture requires explicit hydrogen-bond constraints".into(),
+        );
+    }
     if let Some(value) = propagator.get("integrator") {
         let integrator = value.as_table().ok_or("invalid integrator")?;
         if integrator.keys().any(|key| !["type", "constraints"].contains(&key.as_str())) {
             return Err("unsupported diagnostic integrator field".into());
         }
+        let expected_constraints = if variable_cell {
+            "hydrogen-bonds"
+        } else {
+            "none"
+        };
         if table_str(integrator, "type")? != "VelocityVerlet"
             || integrator.get("constraints").map(|v| v.as_str()).unwrap_or(Some("none"))
-                != Some("none")
+                != Some(expected_constraints)
         {
-            return Err("diagnostic requires unconstrained velocity Verlet".into());
+            return Err(
+                "diagnostic integrator or constraint policy does not match the profile".into()
+            );
         }
     }
     let thermostat = propagator
@@ -459,6 +493,7 @@ fn source_from_record(
         velocity_seed,
         requested_steps,
         trajectory,
+        variable_cell,
     })
 }
 
@@ -479,6 +514,9 @@ fn execution_identity(source: &Source) -> Result<Json, String> {
     });
     if source.trajectory.as_ref().is_some_and(|spec| spec.wrapped) {
         data["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
+    }
+    if source.variable_cell {
+        data["experimental_variable_cell"] = variable_profile();
     }
     Ok(data)
 }
@@ -535,6 +573,11 @@ fn segment_metadata(path: &Path, spec: &TrajectorySpec, source: &Source) -> Resu
             .remove("final_frame_matches_capture");
         metadata["final_frame_matches_wrapped_capture"] = json!(true);
     }
+    if source.variable_cell {
+        metadata["version"] = json!(3);
+        metadata["cell_policy"] = json!("variable-positive-orthorhombic-v1");
+        metadata["cell_trace"] = json!("capture-per-frame-binary64-v1");
+    }
     Ok(metadata)
 }
 
@@ -558,6 +601,20 @@ where
         || bundle["phase"]["time_fs_bits"] != segment["end_time_fs_bits"]
     {
         return Err("trajectory segment end differs from captured step or time".into());
+    }
+    if source.variable_cell {
+        let cells = bundle["frame_cells_bits"]
+            .as_array()
+            .ok_or("missing variable capture cell trace")?;
+        if cells.len() != nframes as usize {
+            return Err("variable capture cell trace length differs from segment".into());
+        }
+        for cell in cells {
+            let rows = cell.as_array().ok_or("invalid variable capture cell trace")?;
+            if rows.len() != 3 || rows.iter().any(|row| row.as_array().map(Vec::len) != Some(3)) {
+                return Err("invalid variable capture cell trace shape".into());
+            }
+        }
     }
     let positions = bundle["phase"]["position_bits"]
         .as_array()
@@ -629,8 +686,36 @@ where
             let cell = frame.cell().matrix();
             for i in 0..3 {
                 for j in 0..3 {
-                    if !format_close(cell[i][j], saved_float(&bundle["phase"]["cell_bits"][i][j])?)
-                    {
+                    if source.variable_cell {
+                        if !cell[i][j].is_finite()
+                            || (i == j && cell[i][j] <= 0.0)
+                            || (i != j && cell[i][j].abs() > 1e-10)
+                        {
+                            return Err(
+                                "variable trajectory requires finite positive orthorhombic cells"
+                                    .into(),
+                            );
+                        }
+                        if !format_close(
+                            cell[i][j],
+                            saved_float(&bundle["frame_cells_bits"][frame_index as usize][i][j])?,
+                        ) {
+                            return Err(
+                                "trajectory cell differs from captured per-frame cell".into()
+                            );
+                        }
+                        if frame_index + 1 == nframes
+                            && !format_close(
+                                cell[i][j],
+                                saved_float(&bundle["phase"]["cell_bits"][i][j])?,
+                            )
+                        {
+                            return Err("final trajectory cell differs from captured cell".into());
+                        }
+                    } else if !format_close(
+                        cell[i][j],
+                        saved_float(&bundle["phase"]["cell_bits"][i][j])?,
+                    ) {
                         return Err("trajectory cell differs from captured fixed cell".into());
                     }
                 }
@@ -695,6 +780,45 @@ pub(super) fn controlled_execution(
 ) -> Result<(Json, Json, Option<Json>), String> {
     let source = source_from_record(attempt, record, String::new(), true)?;
     let system = source.recipe.reconstruct(&source.topology, &source.coordinates).map_err(err)?;
+    if source.variable_cell {
+        let spec = source.trajectory.as_ref().ok_or("experimental trajectory is required")?;
+        let path = attempt.join("outputs").join(&spec.name);
+        let mut session = system
+            .into_experimental_variable_session(
+                &source.topology,
+                &source.coordinates,
+                source.settings,
+                &source.bundle_sha256,
+                source.velocity_temperature,
+                source.velocity_seed,
+            )
+            .map_err(err)?;
+        let reservation =
+            OpenOptions::new().write(true).create_new(true).open(&path).map_err(err)?;
+        drop(reservation);
+        let mut writer = TrajectoryBuilder::new().mode(OpenMode::Write).open(&path).map_err(err)?;
+        let mut frame_cells = Vec::new();
+        for _ in 0..(source.requested_steps / spec.frequency) {
+            session.advance(spec.frequency).map_err(err)?;
+            session.write_trajectory_frame(&mut writer).map_err(err)?;
+            frame_cells.push(session.capture_json().map_err(err)?["phase"]["cell_bits"].clone());
+        }
+        drop(writer);
+        File::open(&path).and_then(|file| file.sync_all()).map_err(err)?;
+        let mut bundle = session.capture_json().map_err(err)?;
+        bundle["frame_cells_bits"] = json!(frame_cells);
+        let segment = segment_metadata(&path, spec, &source)?;
+        verify_segment(&path, spec, &source, &segment, &bundle)?;
+        let payload = json!({"version":5,"kind":"isolated-amber-capture", "velocity_source":"seeded-boltzmann", "clock_start_fs":0,
+            "source":execution_identity(&source)?,"steps":source.requested_steps,
+            "bundle":serde_json::to_string(&bundle).map_err(err)?,"segment":segment});
+        let payload = serde_json::to_string(&payload).map_err(err)?;
+        let envelope = json!({"version":1,"algorithm":"sha256","sha256":hash(payload.as_bytes()),"payload":payload});
+        let time = saved_float(&bundle["phase"]["time_fs_bits"])?;
+        let report = json!({"schema_version":1,"operation":"controlled-capture","status":"ok",
+            "completed_steps":source.requested_steps,"physical_time_fs":time});
+        return Ok((report, envelope, Some(segment)));
+    }
     if source.trajectory.as_ref().is_some_and(|spec| spec.wrapped)
         && system.system().cell.shape() != CellShape::Orthorhombic
     {
@@ -755,6 +879,12 @@ pub(super) fn controlled_execution(
 
 fn capture(args: &ArgMatches) -> Result<Json, String> {
     let source = source(Path::new(args.get_one::<String>("attempt").unwrap()))?;
+    if source.variable_cell {
+        return Err(
+            "fresh fixed-cell diagnostics are unavailable for experimental variable-cell runs"
+                .into(),
+        );
+    }
     let steps = *args.get_one::<u64>("steps").unwrap();
     let system = source.recipe.reconstruct(&source.topology, &source.coordinates).map_err(err)?;
     let mut session = system
@@ -815,7 +945,7 @@ fn verify_data(
     } else {
         false
     };
-    let text = fs::read(capture).map_err(err)?;
+    let text = read_snapshot(capture, &mut 0)?;
     let capture_sha256 = hash(&text);
     let envelope: Json = serde_json::from_slice(&text).map_err(err)?;
     let payload = value_str(&envelope, "payload")?;
@@ -826,9 +956,17 @@ fn verify_data(
         return Err("invalid diagnostic capture envelope or checksum".into());
     }
     let payload: Json = serde_json::from_str(payload).map_err(err)?;
-    let integrated =
-        (payload["version"] == 2 || payload["version"] == 3 || payload["version"] == 4)
-            && payload["kind"] == "isolated-amber-capture";
+    if source.variable_cell
+        && (envelope.as_object().map(|o| o.len()) != Some(4)
+            || payload.as_object().map(|o| o.len()) != Some(8))
+    {
+        return Err("unsupported variable capture envelope or payload fields".into());
+    }
+    let integrated = (payload["version"] == 2
+        || payload["version"] == 3
+        || payload["version"] == 4
+        || payload["version"] == 5)
+        && payload["kind"] == "isolated-amber-capture";
     let expected_identity = if integrated {
         execution_identity(&source)?
     } else {
@@ -839,7 +977,8 @@ fn verify_data(
     } else {
         "amber-inpcrd"
     };
-    if (!integrated && (payload["version"] != 1 || payload["kind"] != "fresh-amber-diagnostic"))
+    if source.variable_cell != (payload["version"] == 5)
+        || (!integrated && (payload["version"] != 1 || payload["kind"] != "fresh-amber-diagnostic"))
         || payload["velocity_source"] != expected_velocity
         || payload["clock_start_fs"] != 0
         || payload["source"] != expected_identity
@@ -876,7 +1015,11 @@ fn verify_data(
         }
     }
     let bundle_text = value_str(&payload, "bundle")?;
-    let bundle = UnconstrainedMdBundle::from_json(bundle_text)?;
+    let bundle = if source.variable_cell {
+        None
+    } else {
+        Some(UnconstrainedMdBundle::from_json(bundle_text)?)
+    };
     let bundle_json: Json = serde_json::from_str(bundle_text).map_err(err)?;
     if bundle_json["phase"]["step"].as_str() != Some(&steps.to_string()) {
         return Err("capture step mismatch".into());
@@ -904,7 +1047,15 @@ fn verify_data(
         match (&source.trajectory, payload["version"].as_u64()) {
             (None, Some(2)) if outputs.is_empty() && payload.get("segment").is_none() => {}
             (Some(spec), Some(version))
-                if outputs.len() == 1 && version == if spec.wrapped { 4 } else { 3 } =>
+                if outputs.len() == 1
+                    && version
+                        == if source.variable_cell {
+                            5
+                        } else if spec.wrapped {
+                            4
+                        } else {
+                            3
+                        } =>
             {
                 let output = &outputs[0];
                 let segment =
@@ -952,14 +1103,78 @@ fn verify_data(
         return Err("system is outside the diagnostic limits".into());
     }
     let integrator = VelocityVerlet::new(source.settings.timestep_fs);
-    let thermostat = CSVRThermostat::with_seed(
+    let mut thermostat = CSVRThermostat::with_seed(
         source.settings.temperature_kelvin,
         source.settings.thermostat_tau_steps,
         source.settings.thermostat_seed,
     );
-    system
-        .verify_recovery_components(&bundle, &integrator, &thermostat, &source.bundle_sha256)
-        .map_err(err)?;
+    if let Some(bundle) = bundle {
+        system
+            .verify_recovery_components(&bundle, &integrator, &thermostat, &source.bundle_sha256)
+            .map_err(err)?;
+    } else {
+        let object = bundle_json.as_object().ok_or("invalid variable capture")?;
+        if object.len() != 8
+            || bundle_json["version"] != 1
+            || bundle_json["kind"] != "experimental-variable-phase"
+            || bundle_json["recipe_sha256"] != source.recipe.sha256().map_err(err)?
+            || bundle_json["input_bundle_sha256"] != source.bundle_sha256
+        {
+            return Err("variable capture identity differs from source".into());
+        }
+        let constrained = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            VelocityVerlet::new(source.settings.timestep_fs)
+                .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+                .constrained_degrees_of_freedom(system.system())
+        }))
+        .map_err(|_| "cannot reconstruct variable constraint policy")?;
+        if constrained == 0
+            || constrained >= 3 * system.system().size()
+            || bundle_json["constraint_dof"].as_u64() != Some(constrained as u64)
+        {
+            return Err("variable capture constraints differ from reconstructed topology".into());
+        }
+        let phase = bundle_json["phase"].as_object().ok_or("missing variable phase")?;
+        if phase.len() != 5 {
+            return Err("unsupported variable phase fields".into());
+        }
+        for key in ["position_bits", "velocity_bits"] {
+            let rows =
+                bundle_json["phase"][key].as_array().ok_or("invalid variable phase vectors")?;
+            if rows.len() != system.system().size() {
+                return Err("variable phase atom count differs".into());
+            }
+            for row in rows {
+                let values = row.as_array().ok_or("invalid variable phase vector")?;
+                if values.len() != 3 {
+                    return Err("invalid variable phase vector length".into());
+                }
+                for value in values {
+                    let _ = saved_float(value)?;
+                }
+            }
+        }
+        let rows = bundle_json["phase"]["cell_bits"]
+            .as_array()
+            .ok_or("invalid variable phase cell")?;
+        if rows.len() != 3 {
+            return Err("invalid variable phase cell".into());
+        }
+        for (i, row) in rows.iter().enumerate() {
+            let values = row.as_array().ok_or("invalid variable phase cell")?;
+            if values.len() != 3 {
+                return Err("invalid variable phase cell".into());
+            }
+            for (j, value) in values.iter().enumerate() {
+                let value = saved_float(value)?;
+                if (i == j && value <= 0.0) || (i != j && value.abs() > 1e-10) {
+                    return Err("invalid variable phase orthorhombic cell".into());
+                }
+            }
+        }
+        let state = CSVRRandomState::from_json(&bundle_json["csvr_random_state"])?;
+        thermostat.restore_random_state(&state)?;
+    }
     Ok(VerifiedDiagnostic {
         source,
         payload,
@@ -977,11 +1192,14 @@ fn verify(args: &ArgMatches) -> Result<Json, String> {
         Path::new(args.get_one::<String>("capture").unwrap()),
         args.get_one::<String>("record-sha256").map(String::as_str),
     )?;
-    Ok(
-        json!({"input_bundle_sha256":verified.source.bundle_sha256,"record_sha256":verified.source.record_sha256,
+    let mut detail = json!({"input_bundle_sha256":verified.source.bundle_sha256,"record_sha256":verified.source.record_sha256,
         "record_digest_matched":verified.pinned,"capture_bound_to_record":verified.integrated,"steps":verified.steps,
-        "verification":"integrity-and-component-consistency-only"}),
-    )
+        "verification":"integrity-and-component-consistency-only"});
+    if verified.source.variable_cell {
+        detail["component_scope"] =
+            json!("experimental-variable-phase-and-csvr-settings; no integrator state or restart");
+    }
+    Ok(detail)
 }
 
 fn result(operation: &str, outcome: Result<Json, String>) -> ExitCode {

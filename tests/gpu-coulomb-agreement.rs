@@ -211,6 +211,34 @@ fn ewald_scaled_fragment_matches_cpu() {
     assert_solver_matches(gpu, &system);
 }
 
+fn stretched_chain() -> System {
+    let mut system = chain();
+    system.particles_mut().position[2] = Vector3D::new(13.5, 2.6, 1.4);
+    system.particles_mut().position[3] = Vector3D::new(16.4, 2.2, 2.5);
+    system
+}
+
+#[test]
+fn ewald_outside_cutoff_exceptions_match_cpu_on_device() {
+    let Some(gpu) = accelerator() else { return };
+    let mut system = stretched_chain();
+    let mut ewald = Ewald::new(10.0, 8, None);
+    ewald.set_restriction(PairRestriction::Scale14(0.5));
+    system.set_coulomb_potential(Box::new(SharedEwald::new(ewald)));
+    assert_solver_matches(gpu, &system);
+}
+
+#[cfg(feature = "pme")]
+#[test]
+fn pme_outside_cutoff_exceptions_match_cpu_on_device() {
+    let Some(gpu) = accelerator() else { return };
+    let mut system = stretched_chain();
+    let mut pme = gumol::Pme::new(10.0, 1.0, 4, None);
+    pme.set_restriction(PairRestriction::Scale14(0.5));
+    system.set_coulomb_potential(Box::new(gumol::SharedPme::new(pme)));
+    assert_solver_matches(gpu, &system);
+}
+
 #[cfg(feature = "pme")]
 #[test]
 fn pme_real_plus_mesh_matches_cpu() {

@@ -17,8 +17,9 @@ use toml::{value::Table, Value};
 #[path = "run_record/diagnostic.rs"]
 mod diagnostic;
 pub use self::diagnostic::{
-    analysis_command, analysis_run, capture_command, capture_run, verify_analysis_command,
-    verify_analysis_run, verify_command, verify_run,
+    analysis_command, analysis_run, capture_command, capture_run, verified_cell_series_command,
+    verified_cell_series_run, verify_analysis_command, verify_analysis_run, verify_command,
+    verify_run,
 };
 
 pub fn command() -> clap::Command {
@@ -42,6 +43,14 @@ pub fn command() -> clap::Command {
                 .action(clap::ArgAction::SetTrue)
                 .requires("capture-final")
                 .help("Write atom-wise centered orthorhombic images to the controlled TRR"),
+        )
+        .arg(
+            Arg::new("experimental-variable-cell")
+                .long("experimental-variable-cell")
+                .action(clap::ArgAction::SetTrue)
+                .requires("capture-final")
+                .conflicts_with("wrap-trajectory")
+                .help("Use the bounded experimental constrained Amber pressure-coupling profile"),
         )
 }
 
@@ -242,6 +251,7 @@ fn require_analysis_finalized(path: &Path) -> Result<(), String> {
 fn execute(args: &ArgMatches) -> Result<Json, String> {
     let capture_final = args.get_flag("capture-final");
     let wrap_trajectory = args.get_flag("wrap-trajectory");
+    let variable_cell = args.get_flag("experimental-variable-cell");
     let input = fs::canonicalize(args.get_one::<String>("input").unwrap()).map_err(err)?;
     let attempt = PathBuf::from(args.get_one::<String>("attempt").unwrap());
     let parent = attempt.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
@@ -342,6 +352,9 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
     if wrap_trajectory && output_names.len() != 1 {
         return Err("wrapped trajectory mode requires one controlled TRR output".into());
     }
+    if variable_cell && output_names.len() != 1 {
+        return Err("experimental variable-cell capture requires one controlled TRR output".into());
+    }
     if capture_final && steps as u64 > gumol_input::AMBER_DIAGNOSTIC_MAX_STEPS {
         return Err("controlled capture step limit exceeded".into());
     }
@@ -355,6 +368,10 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
     if wrap_trajectory {
         record["schema_version"] = json!(2);
         record["trajectory_representation"] = json!("centered-orthorhombic-atom-v1");
+    }
+    if variable_cell {
+        record["schema_version"] = json!(3);
+        record["experimental_variable_cell"] = diagnostic::variable_profile();
     }
     if capture_final {
         record["execution_mode"] = json!("controlled-capture");
@@ -453,7 +470,7 @@ fn execute(args: &ArgMatches) -> Result<Json, String> {
             segment = captured_segment;
             verify_stage(&identities, &mut record, "after_execution")?;
             let identity = write_capture(&attempt, &capture)?;
-            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if wrap_trajectory {4} else if segment.is_some() {3} else {2}});
+            record["capture"] = json!({"path":identity.path,"size":identity.size,"sha256":identity.sha256,"kind":"isolated-amber-capture","version":if variable_cell {5} else if wrap_trajectory {4} else if segment.is_some() {3} else {2}});
             capture_identity = Some(identity);
             serde_json::to_writer(&mut stdout, &report).map_err(err)?;
             stdout.write_all(b"\n").map_err(err)?;

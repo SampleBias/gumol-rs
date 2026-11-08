@@ -151,6 +151,7 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
         .subcommand(run_record::verify_command())
         .subcommand(run_record::analysis_command())
         .subcommand(run_record::verify_analysis_command())
+        .subcommand(run_record::verified_cell_series_command())
         .subcommand_negates_reqs(true)
         .try_get_matches()
 }
@@ -244,6 +245,10 @@ fn main() -> ExitCode {
     if let Some(matches) = args.subcommand_matches("verify-offline-analysis") {
         gumol_input::setup_agent_logger(args.get_flag("quiet"));
         return run_record::verify_analysis_run(matches);
+    }
+    if let Some(matches) = args.subcommand_matches("verified-cell-series") {
+        gumol_input::setup_agent_logger(args.get_flag("quiet"));
+        return run_record::verified_cell_series_run(matches);
     }
     let json = args.get_one::<String>("output-format").map(String::as_str) == Some("json");
     let quiet = args.get_flag("quiet");

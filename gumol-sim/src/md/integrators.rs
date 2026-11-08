@@ -2,11 +2,11 @@
 // Copyright (C) Gumol's contributors — BSD license
 use soa_derive::soa_zip;
 
-use gumol_core::{Matrix3, System, Vector3D};
+use gumol_core::{Matrix3, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::constraints::{ConstraintPolicy, StepConstraints};
+use super::constraints::{ConstraintImpulseDiagnostic, ConstraintPolicy, StepConstraints};
 use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace};
 
 /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
@@ -136,6 +136,7 @@ pub struct VelocityVerlet {
     forces: Vec<Vector3D>,
     /// Optional holonomic constraints. The default is none.
     constraints: StepConstraints,
+    impulse_diagnostic_ready: bool,
 }
 
 impl VelocityVerlet {
@@ -146,6 +147,7 @@ impl VelocityVerlet {
             accelerations: Vec::new(),
             forces: Vec::new(),
             constraints: StepConstraints::none(),
+            impulse_diagnostic_ready: false,
         }
     }
 
@@ -154,8 +156,35 @@ impl VelocityVerlet {
     /// [`VelocityVerlet::new`] is unconstrained, which leaves existing
     /// simulations unchanged.
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> VelocityVerlet {
+        let diagnostics = self.constraints.impulse_diagnostic_enabled();
         self.constraints = StepConstraints::new(policy);
+        self.impulse_diagnostic_ready = false;
+        if diagnostics {
+            self.constraints.enable_impulse_diagnostic();
+        }
         self
+    }
+
+    /// Record projection impulses for a fixed-cell, constrained diagnostic.
+    /// This does not change pressure or establish a barostat time convention.
+    pub fn with_constraint_impulse_diagnostics(mut self) -> VelocityVerlet {
+        self.constraints.enable_impulse_diagnostic();
+        self.impulse_diagnostic_ready = false;
+        self
+    }
+
+    /// Return the latest completed step's opt-in diagnostic, if one exists.
+    /// Only unchanged orthorhombic cells and consistent constraint images are
+    /// supported. A changed particle structure invalidates the diagnostic;
+    /// force-field identity and provenance are not verified. Reported tensors
+    /// are not production pressure corrections.
+    pub fn constraint_impulse_diagnostic(
+        &self,
+    ) -> Result<Option<ConstraintImpulseDiagnostic>, String> {
+        if !self.impulse_diagnostic_ready {
+            return Ok(None);
+        }
+        self.constraints.impulse_diagnostic(self.timestep)
     }
 
     /// Capture cached accelerations at a completed step for an unconstrained system.
@@ -253,6 +282,8 @@ impl Integrator for VelocityVerlet {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.impulse_diagnostic_ready = false;
+        self.constraints.reset_impulse_diagnostic();
         // Project constraints before the initial forces so the first half-kick
         // starts from a satisfied geometry.
         self.constraints.prepare(system);
@@ -268,6 +299,7 @@ impl Integrator for VelocityVerlet {
     }
 
     fn integrate(&mut self, system: &mut System) {
+        self.impulse_diagnostic_ready = false;
         let dt = self.timestep;
         self.constraints.save_positions(system);
 
@@ -302,6 +334,7 @@ impl Integrator for VelocityVerlet {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
+        self.impulse_diagnostic_ready = true;
     }
 }
 
@@ -611,6 +644,68 @@ impl Integrator for LeapFrog {
 /// [`AnisoBerendsenBarostat::with_compressibility`] for other materials.
 const WATER_COMPRESSIBILITY: f64 = 7372.0;
 
+/// Opt-in record of one barostat step's actual scaling and pressure time level.
+///
+/// Constraint impulse terms are diagnostics only and are not applied to the
+/// pressure feedback. The isotropic scalar pressure is represented on the
+/// diagonal of `feedback_tensor`; the anisotropic trace contains the stress
+/// tensor used by its barostat. Physical validity and durable provenance must
+/// be established separately.
+#[derive(Clone, Debug)]
+pub struct BarostatStepDiagnostic {
+    /// Integration timestep in femtoseconds.
+    pub timestep_fs: f64,
+    /// Cell before this step's scale.
+    pub previous_cell: UnitCell,
+    /// Cell at the pressure evaluation and end of this step.
+    pub current_cell: UnitCell,
+    /// Scale applied to positions and cell in this step.
+    pub applied_scale: Matrix3,
+    /// Scale computed from this step's pressure for the following step.
+    pub next_scale: Matrix3,
+    /// Uncorrected scalar pressure on the diagonal, or uncorrected stress.
+    pub feedback_tensor: Matrix3,
+    /// Positions at the feedback evaluation, in Å.
+    pub feedback_positions: Vec<Vector3D>,
+    /// Half-step velocities at the feedback evaluation, in Å/fs.
+    pub feedback_velocities: Vec<Vector3D>,
+    /// Candidate constraint-impulse virials, if constraints are active.
+    pub constraint_impulse: Option<ConstraintImpulseDiagnostic>,
+}
+
+impl BarostatStepDiagnostic {
+    fn validate(self) -> Result<Self, String> {
+        if !self.timestep_fs.is_finite()
+            || self.timestep_fs <= 0.0
+            || self.previous_cell.shape() != gumol_core::CellShape::Orthorhombic
+            || self.current_cell.shape() != gumol_core::CellShape::Orthorhombic
+            || self.feedback_positions.len() != self.feedback_velocities.len()
+        {
+            return Err("invalid barostat diagnostic timestep, cell or particle count".into());
+        }
+        for cell in [self.previous_cell, self.current_cell] {
+            let lengths = cell.lengths();
+            if (0..3).any(|i| !lengths[i].is_finite() || lengths[i] <= 0.0) {
+                return Err("barostat diagnostic requires finite positive cell lengths".into());
+            }
+        }
+        for tensor in [self.applied_scale, self.next_scale, self.feedback_tensor] {
+            if (0..3).any(|i| (0..3).any(|j| !tensor[i][j].is_finite())) {
+                return Err("barostat diagnostic contains a non-finite tensor".into());
+            }
+        }
+        if self
+            .feedback_positions
+            .iter()
+            .chain(&self.feedback_velocities)
+            .any(|v| (0..3).any(|i| !v[i].is_finite()))
+        {
+            return Err("barostat diagnostic contains a non-finite particle state".into());
+        }
+        Ok(self)
+    }
+}
+
 /// Berendsen barostat integrator based on velocity-Verlet.
 ///
 /// This integrator is **neither** time-reversible nor symplectic.
@@ -631,6 +726,8 @@ pub struct BerendsenBarostat {
     eta: f64,
     /// Optional holonomic constraints. The default is none.
     constraints: StepConstraints,
+    diagnostic_enabled: bool,
+    last_diagnostic: Option<Result<BarostatStepDiagnostic, String>>,
 }
 
 impl BerendsenBarostat {
@@ -659,6 +756,8 @@ impl BerendsenBarostat {
             forces: Vec::new(),
             eta: 1.0,
             constraints: StepConstraints::none(),
+            diagnostic_enabled: false,
+            last_diagnostic: None,
         }
     }
 
@@ -669,7 +768,28 @@ impl BerendsenBarostat {
     /// pressure coupling is suitable only for diagnostics.
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> BerendsenBarostat {
         self.constraints = StepConstraints::new(policy);
+        if self.diagnostic_enabled {
+            self.constraints.enable_scaled_impulse_diagnostic();
+        }
+        self.last_diagnostic = None;
         self
+    }
+
+    /// Record actual scaling, pressure time level and constraint impulses.
+    /// This experimental diagnostic does not change pressure coupling.
+    pub fn with_step_diagnostics(mut self) -> BerendsenBarostat {
+        self.diagnostic_enabled = true;
+        self.constraints.enable_scaled_impulse_diagnostic();
+        self.last_diagnostic = None;
+        self
+    }
+
+    /// Obtain the last completed step's diagnostic, or an error if its image,
+    /// structure or impulse data were invalid. Force-field identity is not pinned.
+    pub fn step_diagnostic(&self) -> Result<Option<BarostatStepDiagnostic>, String> {
+        self.last_diagnostic
+            .as_ref()
+            .map_or(Ok(None), |result| result.clone().map(Some))
     }
 }
 
@@ -681,6 +801,8 @@ impl Integrator for BerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.last_diagnostic = None;
+        self.constraints.reset_impulse_diagnostic();
         if self.constraints.requested() {
             log::warn!("Berendsen barostat pressure omits the constraint virial; constrained pressure coupling is diagnostic only");
         }
@@ -699,6 +821,9 @@ impl Integrator for BerendsenBarostat {
     #[allow(clippy::manual_assert)]
     fn integrate(&mut self, system: &mut System) {
         let dt = self.timestep;
+        self.last_diagnostic = None;
+        let previous_cell = system.cell;
+        let applied_scale = self.eta * Matrix3::one();
         self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
@@ -727,8 +852,16 @@ impl Integrator for BerendsenBarostat {
         self.constraints.constrain_positions(system);
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
-        let eta3 = 1.0 - self.compressibility / self.tau * (self.pressure - system.pressure());
+        let feedback = system.pressure();
+        let eta3 = 1.0 - self.compressibility / self.tau * (self.pressure - feedback);
         self.eta = f64::cbrt(eta3);
+        let stage = self.diagnostic_enabled.then(|| {
+            (
+                system.particles().position.to_vec(),
+                system.particles().velocity.to_vec(),
+                system.cell,
+            )
+        });
 
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
@@ -746,6 +879,23 @@ impl Integrator for BerendsenBarostat {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
+        if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
+            self.last_diagnostic =
+                Some(self.constraints.impulse_diagnostic(dt).and_then(|constraint_impulse| {
+                    BarostatStepDiagnostic {
+                        timestep_fs: dt,
+                        previous_cell,
+                        current_cell,
+                        applied_scale,
+                        next_scale: self.eta * Matrix3::one(),
+                        feedback_tensor: feedback * Matrix3::one(),
+                        feedback_positions,
+                        feedback_velocities,
+                        constraint_impulse,
+                    }
+                    .validate()
+                }));
+        }
     }
 }
 
@@ -769,6 +919,8 @@ pub struct AnisoBerendsenBarostat {
     eta: Matrix3,
     /// Optional holonomic constraints. The default is none.
     constraints: StepConstraints,
+    diagnostic_enabled: bool,
+    last_diagnostic: Option<Result<BarostatStepDiagnostic, String>>,
     /// How the target stress is applied to the cell. The default is fully
     /// anisotropic, including shear.
     coupling: BarostatCoupling,
@@ -818,6 +970,8 @@ impl AnisoBerendsenBarostat {
             forces: Vec::new(),
             eta: Matrix3::one(),
             constraints: StepConstraints::none(),
+            diagnostic_enabled: false,
+            last_diagnostic: None,
             coupling: BarostatCoupling::Anisotropic,
             reference_linear_scaling: false,
         }
@@ -830,7 +984,28 @@ impl AnisoBerendsenBarostat {
     /// coupling is suitable only for diagnostics.
     pub fn with_constraint_policy(mut self, policy: ConstraintPolicy) -> AnisoBerendsenBarostat {
         self.constraints = StepConstraints::new(policy);
+        if self.diagnostic_enabled {
+            self.constraints.enable_scaled_impulse_diagnostic();
+        }
+        self.last_diagnostic = None;
         self
+    }
+
+    /// Record actual scaling, stress time level and constraint impulses.
+    /// This experimental diagnostic does not change pressure coupling.
+    pub fn with_step_diagnostics(mut self) -> AnisoBerendsenBarostat {
+        self.diagnostic_enabled = true;
+        self.constraints.enable_scaled_impulse_diagnostic();
+        self.last_diagnostic = None;
+        self
+    }
+
+    /// Obtain the last completed step's diagnostic, or an error if its image,
+    /// structure or impulse data were invalid. Force-field identity is not pinned.
+    pub fn step_diagnostic(&self) -> Result<Option<BarostatStepDiagnostic>, String> {
+        self.last_diagnostic
+            .as_ref()
+            .map_or(Ok(None), |result| result.clone().map(Some))
     }
 
     /// Create a new anisotropic Berendsen barostat with an integration timestep
@@ -922,6 +1097,8 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.last_diagnostic = None;
+        self.constraints.reset_impulse_diagnostic();
         if self.reference_linear_scaling {
             log::warn!("reference-linear semi-isotropic scaling is experimental; pressure time levels and constrained pressure are not validated");
         }
@@ -948,6 +1125,9 @@ impl Integrator for AnisoBerendsenBarostat {
     #[allow(clippy::manual_assert)]
     fn integrate(&mut self, system: &mut System) {
         let dt = self.timestep;
+        self.last_diagnostic = None;
+        let previous_cell = system.cell;
+        let applied_scale = self.eta;
         self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
@@ -981,7 +1161,15 @@ impl Integrator for AnisoBerendsenBarostat {
         } else {
             self.timestep * self.compressibility / self.tau
         };
-        self.eta = berendsen_scaling(self.stress, system.stress(), factor, self.coupling);
+        let feedback = system.stress();
+        self.eta = berendsen_scaling(self.stress, feedback, factor, self.coupling);
+        let stage = self.diagnostic_enabled.then(|| {
+            (
+                system.particles().position.to_vec(),
+                system.particles().velocity.to_vec(),
+                system.cell,
+            )
+        });
 
         system.forces_into(&mut self.forces);
         // Update accelerations at t + ∆t and velocities at t + ∆t
@@ -999,6 +1187,23 @@ impl Integrator for AnisoBerendsenBarostat {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
+        if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
+            self.last_diagnostic =
+                Some(self.constraints.impulse_diagnostic(dt).and_then(|constraint_impulse| {
+                    BarostatStepDiagnostic {
+                        timestep_fs: dt,
+                        previous_cell,
+                        current_cell,
+                        applied_scale,
+                        next_scale: self.eta,
+                        feedback_tensor: feedback,
+                        feedback_positions,
+                        feedback_velocities,
+                        constraint_impulse,
+                    }
+                    .validate()
+                }));
+        }
     }
 }
 

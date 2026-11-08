@@ -325,6 +325,11 @@ impl System {
         }
         self.external_temperature = temperature;
     }
+
+    /// Return the external temperature override, if one is active.
+    pub fn simulated_temperature_override(&self) -> Option<f64> {
+        self.external_temperature
+    }
 }
 
 /// Functions related to interactions

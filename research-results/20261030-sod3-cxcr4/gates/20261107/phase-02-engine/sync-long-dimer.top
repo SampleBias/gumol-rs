@@ -1,0 +1,34 @@
+[ defaults ]
+1 2 no 1.0 1.0
+
+[ atomtypes ]
+CT 12.0 0.0 A 0.30 0.40
+HT  1.0 0.0 A 0.10 0.00
+XX 12.0 0.0 A 0.30 0.40
+
+[ moleculetype ]
+DIMER 1
+
+[ atoms ]
+1 CT 1 DIM C  1 0.0 12.0
+2 HT 1 DIM H  1 0.0  1.0
+
+[ constraints ]
+1 2 1 0.1
+
+[ exclusions ]
+1 2
+2 1
+
+[ moleculetype ]
+SOLUTE 1
+
+[ atoms ]
+1 XX 1 SOL X 1 0.0 12.0
+
+[ system ]
+Force-driven rigid dimer with one LJ particle
+
+[ molecules ]
+DIMER 1
+SOLUTE 1

@@ -1,0 +1,26 @@
+[ defaults ]
+1 2 no 1.0 1.0
+
+[ atomtypes ]
+CT 12.0 0.0 A 0.30 0.00
+HT  1.0 0.0 A 0.10 0.00
+
+[ moleculetype ]
+DIMER 1
+
+[ atoms ]
+1 CT 1 DIM C 1 0.0 12.0
+2 HT 1 DIM H 1 0.0 1.0
+
+[ constraints ]
+1 2 1 0.1
+
+[ exclusions ]
+1 2
+2 1
+
+[ system ]
+Two interacting boundary-crossing constrained dimers
+
+[ molecules ]
+DIMER 2

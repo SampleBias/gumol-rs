@@ -3,8 +3,10 @@
 
 //! A limited, read-only Amber reconstruction boundary for recovery diagnostics.
 
-use gumol_core::{DegreesOfFreedom, System, Trajectory};
-use gumol_sim::md::{CSVRThermostat, Integrator, Thermostat, VelocityVerlet};
+use gumol_core::{units, CellShape, DegreesOfFreedom, System, Trajectory};
+use gumol_sim::md::{
+    CSVRThermostat, ExperimentalSynchronizedBarostat, Integrator, Thermostat, VelocityVerlet,
+};
 use gumol_sim::recovery::UnconstrainedMdBundle;
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
 use serde::{Deserialize, Serialize};
@@ -49,6 +51,14 @@ pub struct VerifiedAmberSystem {
 pub const AMBER_DIAGNOSTIC_MAX_ATOMS: usize = 128;
 /// Maximum total integration steps for the bounded diagnostic session.
 pub const AMBER_DIAGNOSTIC_MAX_STEPS: u64 = 10_000;
+/// Experimental pressure relaxation time in femtoseconds, not a production setting.
+pub const EXPERIMENTAL_VARIABLE_TAU_FS: f64 = 1300.0;
+/// Experimental compressibility in inverse bar, not a production setting.
+pub const EXPERIMENTAL_VARIABLE_COMPRESSIBILITY_PER_BAR: f64 = 0.003;
+/// Experimental lateral target pressure in bar, not a production setting.
+pub const EXPERIMENTAL_VARIABLE_LATERAL_BAR: f64 = 110.0;
+/// Experimental normal target pressure in bar, not a production setting.
+pub const EXPERIMENTAL_VARIABLE_NORMAL_BAR: f64 = 90.0;
 
 /// Explicit settings for a fresh, unconstrained Amber diagnostic run.
 #[derive(Clone, Copy, Debug)]
@@ -85,6 +95,20 @@ pub struct DiagnosticMdSettings {
 pub struct AmberDiagnosticSession {
     system: System,
     integrator: VelocityVerlet,
+    thermostat: CSVRThermostat,
+    settings: DiagnosticMdSettings,
+    recipe_sha256: String,
+    input_bundle_sha256: String,
+    failed: bool,
+}
+
+/// Bounded research-only Amber session with experimental constrained pressure coupling.
+///
+/// It owns all mutable simulation components. Its capture is diagnostic data,
+/// not a checkpoint, authenticated attestation or production validation.
+pub struct ExperimentalAmberVariableSession {
+    system: System,
+    integrator: ExperimentalSynchronizedBarostat,
     thermostat: CSVRThermostat,
     settings: DiagnosticMdSettings,
     recipe_sha256: String,
@@ -356,6 +380,89 @@ impl VerifiedAmberSystem {
         )
     }
 
+    /// Start the explicitly experimental variable-cell diagnostic profile.
+    ///
+    /// Its fixed research pressure settings are 1.3 ps relaxation,
+    /// 0.003 bar^-1 compressibility and lateral/normal targets 110/90 bar.
+    /// They are not validated for a membrane or production simulation.
+    pub fn into_experimental_variable_session(
+        self,
+        topology: &[u8],
+        coordinates: &[u8],
+        settings: DiagnosticMdSettings,
+        input_bundle_sha256: &str,
+        velocity_temperature_kelvin: f64,
+        velocity_seed: u64,
+    ) -> Result<ExperimentalAmberVariableSession, Error> {
+        if !is_digest(input_bundle_sha256)
+            || !settings.timestep_fs.is_finite()
+            || settings.timestep_fs <= 0.0
+            || !settings.temperature_kelvin.is_finite()
+            || settings.temperature_kelvin <= 0.0
+            || !settings.thermostat_tau_steps.is_finite()
+            || settings.thermostat_tau_steps < 1.0
+            || !velocity_temperature_kelvin.is_finite()
+            || velocity_temperature_kelvin <= 0.0
+        {
+            return Err(Error::from("invalid experimental Amber diagnostic settings"));
+        }
+        let fresh = self.recipe.reconstruct(topology, coordinates)?;
+        if fresh.system.size() == 0
+            || fresh.system.size() > AMBER_DIAGNOSTIC_MAX_ATOMS
+            || fresh.system.cell.shape() != CellShape::Orthorhombic
+            || fresh.coulomb != "ewald"
+        {
+            return Err(Error::from("experimental Amber system is outside supported limits"));
+        }
+        let mut system = fresh.system;
+        let mut integrator = ExperimentalSynchronizedBarostat::new(
+            settings.timestep_fs,
+            EXPERIMENTAL_VARIABLE_TAU_FS / settings.timestep_fs,
+            units::from(EXPERIMENTAL_VARIABLE_COMPRESSIBILITY_PER_BAR, "bar^-1")
+                .map_err(|e| Error::from(e.to_string()))?,
+            units::from(EXPERIMENTAL_VARIABLE_LATERAL_BAR, "bar")
+                .map_err(|e| Error::from(e.to_string()))?,
+            units::from(EXPERIMENTAL_VARIABLE_NORMAL_BAR, "bar")
+                .map_err(|e| Error::from(e.to_string()))?,
+        )
+        .map_err(Error::from)?;
+        let thermostat = CSVRThermostat::with_seed(
+            settings.temperature_kelvin,
+            settings.thermostat_tau_steps,
+            settings.thermostat_seed,
+        );
+        let setup = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut initializer = BoltzmannVelocities::new(velocity_temperature_kelvin);
+            initializer.seed(velocity_seed);
+            initializer.init(&mut system);
+            system.step = 0;
+            system.set_simulation_time_fs(Some(0.0));
+            system.simulated_temperature(None);
+            system.check();
+            system.update_neighbor_list();
+            integrator.setup(&mut system)?;
+            let frozen = integrator.constrained_degrees_of_freedom(&system);
+            if frozen == 0 || frozen >= 3 * system.size() {
+                return Err("invalid experimental constrained degrees of freedom".to_owned());
+            }
+            system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(frozen);
+            Ok::<(), String>(())
+        }))
+        .map_err(|_| Error::from("experimental Amber setup panicked"))?;
+        setup.map_err(Error::from)?;
+        let session = ExperimentalAmberVariableSession {
+            system,
+            integrator,
+            thermostat,
+            settings,
+            recipe_sha256: fresh.recipe_sha256,
+            input_bundle_sha256: input_bundle_sha256.into(),
+            failed: false,
+        };
+        let _ = session.capture_json()?;
+        Ok(session)
+    }
+
     fn into_session(
         self,
         topology: &[u8],
@@ -621,6 +728,116 @@ impl AmberDiagnosticSession {
             settings: self.settings,
             recipe_sha256: self.recipe_sha256.clone(),
         })
+    }
+}
+
+impl ExperimentalAmberVariableSession {
+    /// Advance the bounded experimental session; errors invalidate it.
+    pub fn advance(&mut self, steps: u64) -> Result<(), Error> {
+        if self.failed {
+            return Err(Error::from("experimental Amber session is invalid"));
+        }
+        let end = self
+            .system
+            .step
+            .checked_add(steps)
+            .ok_or_else(|| Error::from("step overflow"))?;
+        if end > AMBER_DIAGNOSTIC_MAX_STEPS {
+            return Err(Error::from("experimental Amber step limit exceeded"));
+        }
+        for _ in 0..steps {
+            let current =
+                self.system.simulation_time_fs().ok_or_else(|| Error::from("missing clock"))?;
+            let next = current + self.settings.timestep_fs;
+            if !next.is_finite() || next <= current {
+                self.failed = true;
+                return Err(Error::from("experimental Amber clock cannot advance"));
+            }
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = self
+                    .integrator
+                    .step_with_csvr_thermostat(&mut self.system, &mut self.thermostat)?;
+                self.system.step += 1;
+                self.system.set_simulation_time_fs(Some(next));
+                Ok::<(), String>(())
+            }));
+            match result {
+                Ok(Ok(())) => {}
+                Ok(Err(message)) => {
+                    self.failed = true;
+                    return Err(Error::from(format!("experimental Amber step failed: {message}")));
+                }
+                Err(_) => {
+                    self.failed = true;
+                    return Err(Error::from("experimental Amber step panicked"));
+                }
+            }
+            if let Err(error) = self.capture_json() {
+                self.failed = true;
+                return Err(Error::from(format!("experimental Amber state is invalid: {error}")));
+            }
+        }
+        Ok(())
+    }
+
+    /// Write a completed frame; an error invalidates the session.
+    pub fn write_trajectory_frame(&mut self, trajectory: &mut Trajectory) -> Result<(), Error> {
+        if self.failed {
+            return Err(Error::from("experimental Amber session is invalid"));
+        }
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            trajectory.write_with_time(&self.system, self.system.simulation_time_fs())
+        }));
+        if !matches!(outcome, Ok(Ok(()))) {
+            self.failed = true;
+            return Err(Error::from("experimental Amber trajectory write failed"));
+        }
+        Ok(())
+    }
+
+    /// Return finite final diagnostic state; this is not a restart bundle.
+    pub fn capture_json(&self) -> Result<serde_json::Value, Error> {
+        if self.failed || self.system.cell.shape() != CellShape::Orthorhombic {
+            return Err(Error::from("invalid experimental Amber state"));
+        }
+        let time = self.system.simulation_time_fs().ok_or_else(|| Error::from("missing clock"))?;
+        let cell = self.system.cell.matrix();
+        if !time.is_finite()
+            || time < 0.0
+            || (0..3)
+                .any(|i| (0..3).any(|j| !cell[i][j].is_finite() || (i == j && cell[i][j] <= 0.0)))
+            || self
+                .system
+                .particles()
+                .position
+                .iter()
+                .chain(self.system.particles().velocity.iter())
+                .any(|v| (0..3).any(|i| !v[i].is_finite()))
+        {
+            return Err(Error::from("non-finite experimental Amber state"));
+        }
+        let positions: Vec<[String; 3]> = self
+            .system
+            .particles()
+            .position
+            .iter()
+            .map(|v| std::array::from_fn(|i| encode(v[i])))
+            .collect();
+        let velocities: Vec<[String; 3]> = self
+            .system
+            .particles()
+            .velocity
+            .iter()
+            .map(|v| std::array::from_fn(|i| encode(v[i])))
+            .collect();
+        let cell_bits: [[String; 3]; 3] =
+            std::array::from_fn(|i| std::array::from_fn(|j| encode(cell[i][j])));
+        Ok(serde_json::json!({"version":1,"kind":"experimental-variable-phase",
+            "recipe_sha256":self.recipe_sha256,"input_bundle_sha256":self.input_bundle_sha256,
+            "constraint_dof":self.integrator.constrained_degrees_of_freedom(&self.system),
+            "phase":{"step":self.system.step.to_string(),"time_fs_bits":encode(time),
+                "position_bits":positions,"velocity_bits":velocities,"cell_bits":cell_bits},
+            "csvr_random_state":self.thermostat.random_state().map_err(Error::from)?.to_json()}))
     }
 }
 

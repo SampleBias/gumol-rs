@@ -1,0 +1,64 @@
+Setting the LD random seed to 2122227671
+
+Generated 6 of the 6 non-bonded parameter combinations
+
+Generated 6 of the 6 1-4 parameter combinations
+
+Excluding 2 bonded neighbours molecule type 'WATER'
+
+Excluding 1 bonded neighbours molecule type 'SOLUTE'
+Analysing residue names:
+There are:     2      Water residues
+
+This run will generate roughly 0 Mb of data
+
+      :-) GROMACS - gmx grompp, 2024.5-conda_forge (double precision) (-:
+
+Executable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d
+Data prefix:  /tmp/gumol-07-gromacs-reference
+Working dir:  /tmp/gumol-sync-thermo-first
+Command line:
+  gmx_d grompp -f 1fs.mdp -c /home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/sync-barostat-fixture.gro -p /home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top -o 1fs.tpr -po 1fs-processed.mdp -maxwarn 2
+
+
+NOTE 1 [file 1fs.mdp]:
+  With Verlet lists the optimal nstlist is >= 10, with GPUs >= 20. Note
+  that with the Verlet scheme, nstlist has no effect on the accuracy of
+  your simulation.
+
+
+WARNING 1 [file 1fs.mdp]:
+  The Berendsen thermostat does not generate the correct kinetic energy
+  distribution, and should not be used for new production simulations (in
+  our opinion). We would recommend the V-rescale thermostat.
+
+
+WARNING 2 [file 1fs.mdp]:
+  The Berendsen barostat does not generate any strictly correct ensemble,
+  and should not be used for new production simulations (in our opinion).
+  We recommend using the C-rescale barostat instead.
+
+Generating 1-4 interactions: fudge = 1
+Number of degrees of freedom in T-Coupling group System is 9.00
+
+WARNING 3 [file 1fs.mdp]:
+  You are not using center of mass motion removal (mdp option comm-mode),
+  numerical rounding errors can lead to build up of kinetic energy of the
+  center of mass
+
+
+There was 1 NOTE
+
+There were 3 WARNINGs
+
+-------------------------------------------------------
+Program:     gmx grompp, version 2024.5-conda_forge
+Source file: src/gromacs/gmxpreprocess/grompp.cpp (line 2751)
+
+Fatal error:
+Too many warnings (3).
+If you are sure all warnings are harmless, use the -maxwarn option.
+
+For more information and tips for troubleshooting, please check the GROMACS
+website at https://manual.gromacs.org/current/user-guide/run-time-errors.html
+-------------------------------------------------------

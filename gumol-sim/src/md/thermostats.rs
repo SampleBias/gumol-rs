@@ -116,6 +116,29 @@ impl BerendsenThermostat {
             tau: tau,
         }
     }
+
+    /// Apply the explicit reference-bounded variant for an experimental
+    /// synchronized pressure-coupling diagnostic. The ordinary thermostat
+    /// remains uncapped.
+    pub(crate) fn apply_reference_bounded(&self, system: &mut System) -> Result<(), String> {
+        let temperature = system.temperature();
+        if !temperature.is_finite()
+            || temperature < 1e-10
+            || !self.temperature.is_finite()
+            || !self.tau.is_finite()
+        {
+            return Err("invalid reference-bounded thermostat state".into());
+        }
+        let factor = (1.0 + (self.temperature / temperature - 1.0) / self.tau).sqrt();
+        if !factor.is_finite() {
+            return Err("invalid reference-bounded thermostat scale".into());
+        }
+        let factor = factor.clamp(0.8, 1.25);
+        for velocity in system.particles_mut().velocity {
+            *velocity *= factor;
+        }
+        Ok(())
+    }
 }
 
 impl Thermostat for BerendsenThermostat {

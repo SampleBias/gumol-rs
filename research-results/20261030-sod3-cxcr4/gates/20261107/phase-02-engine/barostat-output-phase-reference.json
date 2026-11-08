@@ -1,0 +1,1579 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "purpose": "GROMACS saved coordinate phase investigation",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_output_phase.py": "5cb58d6676ce202a112495e1471e8dc0ae820f781b28ba858cd0a88c94394db7",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_OUTPUT_PHASE_PROTOCOL.md": "9d5c267b56e52b8a98916433a6e11039ed934b605b2fceefaa9d12fd042ef997",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-water.gro": "7445b10760e13edb65c8f069dc0773b68cb047ff416a8efdd52107994cbf6bf8",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top": "06e14a480fe5259aac487e71982de5d208060684b52c2f80f5ef01a6029c8011",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97"
+  },
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "environment": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-phase2-output-phase-moving-final2",
+  "result": {
+    "status": "passed",
+    "cases": [
+      {
+        "dt_fs": 1.0,
+        "status": "passed",
+        "scales": [
+          0.99980000126176,
+          0.99980000126176,
+          0.9999000012123075
+        ],
+        "off_distances_A": [
+          0.9999999999999307,
+          0.9999999999999666,
+          1.4142135623730467
+        ],
+        "on_distances_A": [
+          0.9998000012616898,
+          0.9998640023764133,
+          1.4139759777912266
+        ],
+        "checks": [
+          {
+            "name": "off_position_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_velocity_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_box_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_position_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_velocity_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_box_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_position_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_velocity_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_box_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_position_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_velocity_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_box_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_9",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_9",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_3",
+            "value": 1.0061396160665481e-16,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_6",
+            "value": 1.9949319973733282e-17,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "nontrivial_scale",
+            "value": 0.00019999873823994818,
+            "limit": 1e-06,
+            "relation": "gt",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_0",
+            "value": 4.884981308350689e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_1",
+            "value": 4.884981308350689e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_2",
+            "value": 4.440892098500626e-15,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_0",
+            "value": 7.549516567451064e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_1",
+            "value": 2.886579864025407e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_2",
+            "value": 8.881784197001252e-15,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_0",
+            "value": 5.773159728050814e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_1",
+            "value": 0.0,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_2",
+            "value": 4.218847493575595e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_0",
+            "value": 6.927791673660977e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_1",
+            "value": 3.341771304121721e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_2",
+            "value": 4.8405723873656825e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_distance_deviation_A",
+            "value": 0.00023758458186851072,
+            "limit": 1e-05,
+            "relation": "gt",
+            "passed": true
+          }
+        ],
+        "pressure_off": {
+          "mode": "off",
+          "position": [
+            [
+              0.0,
+              1.2,
+              1.3,
+              1.4,
+              1.26,
+              1.38,
+              1.4,
+              1.152,
+              1.336,
+              1.48
+            ],
+            [
+              0.001,
+              1.20002000031079,
+              1.29999000065139,
+              1.4000150001896,
+              1.25997999269838,
+              1.3800199907356,
+              1.40001500037687,
+              1.15200200232893,
+              1.33596599884217,
+              1.48001499658954
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.02,
+              -0.01,
+              0.015,
+              -0.0199999999999999,
+              0.02,
+              0.015,
+              0.00199999999999998,
+              -0.034,
+              0.015
+            ],
+            [
+              0.001,
+              0.0200006212598289,
+              -0.00999869706647753,
+              0.0150003791979419,
+              -0.020014598596881,
+              0.0199814675626979,
+              0.0150007537484827,
+              0.00200465843962121,
+              -0.0340023144990643,
+              0.0149931790844241
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            [
+              0.001,
+              4.0,
+              4.0,
+              4.0
+            ]
+          ]
+        },
+        "pressure_on": {
+          "mode": "on",
+          "position": [
+            [
+              0.0,
+              1.2,
+              1.3,
+              1.4,
+              1.26,
+              1.38,
+              1.4,
+              1.152,
+              1.336,
+              1.48
+            ],
+            [
+              0.001,
+              1.19977999782487,
+              1.29973000429154,
+              1.39987500038683,
+              1.25972799828964,
+              1.37974398847871,
+              1.39987500057408,
+              1.15177160338202,
+              1.33569880732807,
+              1.47986699688411
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.02,
+              -0.01,
+              0.015,
+              -0.0199999999999999,
+              0.02,
+              0.015,
+              0.00199999999999998,
+              -0.034,
+              0.015
+            ],
+            [
+              0.001,
+              0.0200006211438945,
+              -0.00999869733213268,
+              0.0150003791282241,
+              -0.0200145956706302,
+              0.0199814712648077,
+              0.0150007536233701,
+              0.00200465736832116,
+              -0.0340023139506918,
+              0.0149931803250223
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            [
+              0.001,
+              3.99920000504704,
+              3.99920000504704,
+              3.99960000484923
+            ]
+          ]
+        }
+      },
+      {
+        "dt_fs": 2.0,
+        "status": "passed",
+        "scales": [
+          0.9996000025235225,
+          0.9996000025235225,
+          0.9998000024246125
+        ],
+        "off_distances_A": [
+          0.9999999999999347,
+          1.0000000000000495,
+          1.4142135623730518
+        ],
+        "on_distances_A": [
+          0.9996000025235341,
+          0.9997280070233157,
+          1.4137383962625818
+        ],
+        "checks": [
+          {
+            "name": "off_position_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_velocity_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_box_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_position_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_velocity_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_box_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_position_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_velocity_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_box_time_0",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_position_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_velocity_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_box_time_1",
+            "value": 0.0,
+            "limit": 1e-10,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_position_9",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_velocity_9",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "initial_box_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_3",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_6",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_position_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_3",
+            "value": 1.0061396160665481e-16,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_4",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_5",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_6",
+            "value": 1.9949319973733282e-17,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_7",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_velocity_8",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_0",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_1",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "fixture_box_2",
+            "value": 0.0,
+            "limit": 1e-12,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "nontrivial_scale",
+            "value": 0.00039999747647745387,
+            "limit": 1e-06,
+            "relation": "gt",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_0",
+            "value": 1.0658141036401503e-13,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_1",
+            "value": 3.3306690738754696e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_0_2",
+            "value": 1.3322676295501878e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_0",
+            "value": 6.661338147750939e-15,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_1",
+            "value": 4.440892098500626e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_1_2",
+            "value": 4.440892098500626e-15,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_0",
+            "value": 7.327471962526033e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_1",
+            "value": 8.43769498715119e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "scaled_position_A_2_2",
+            "value": 2.220446049250313e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_0",
+            "value": 6.52811138479592e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_1",
+            "value": 4.951594689828198e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "off_distance_A_2",
+            "value": 4.3298697960381105e-14,
+            "limit": 1e-07,
+            "relation": "le",
+            "passed": true
+          },
+          {
+            "name": "on_distance_deviation_A",
+            "value": 0.00047516611051334756,
+            "limit": 1e-05,
+            "relation": "gt",
+            "passed": true
+          }
+        ],
+        "pressure_off": {
+          "mode": "off",
+          "position": [
+            [
+              0.0,
+              1.2,
+              1.3,
+              1.4,
+              1.26,
+              1.38,
+              1.4,
+              1.152,
+              1.336,
+              1.48
+            ],
+            [
+              0.002,
+              1.20004000124321,
+              1.29998000260588,
+              1.40003000075862,
+              1.2599599707957,
+              1.38003996294079,
+              1.40003000150388,
+              1.15200400931301,
+              1.33593199536506,
+              1.48002998635816
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.02,
+              -0.01,
+              0.015,
+              -0.0199999999999999,
+              0.02,
+              0.015,
+              0.00199999999999998,
+              -0.034,
+              0.015
+            ],
+            [
+              0.002,
+              0.0200012419017125,
+              -0.00999739349472016,
+              0.015000758621977,
+              -0.0200291857575838,
+              0.0199629262017178,
+              0.0150015038827612,
+              0.00200931533018227,
+              -0.0340046302862074,
+              0.0149863581655932
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            [
+              0.002,
+              4.0,
+              4.0,
+              4.0
+            ]
+          ]
+        },
+        "pressure_on": {
+          "mode": "on",
+          "position": [
+            [
+              0.0,
+              1.2,
+              1.3,
+              1.4,
+              1.26,
+              1.38,
+              1.4,
+              1.152,
+              1.336,
+              1.48
+            ],
+            [
+              0.002,
+              1.19955998827103,
+              1.29946001388537,
+              1.399749998153,
+              1.25945598998692,
+              1.37948795043818,
+              1.39974999889811,
+              1.1515432106164,
+              1.33539762593816,
+              1.47973398394939
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.02,
+              -0.01,
+              0.015,
+              -0.0199999999999999,
+              0.02,
+              0.015,
+              0.00199999999999998,
+              -0.034,
+              0.015
+            ],
+            [
+              0.002,
+              0.0200012414385354,
+              -0.00999739455760575,
+              0.0150007583430504,
+              -0.0200291740620989,
+              0.0199629410152264,
+              0.0150015033835458,
+              0.00200931104553217,
+              -0.0340046280935466,
+              0.0149863631276351
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              4.0,
+              4.0,
+              4.0
+            ],
+            [
+              0.002,
+              3.99840001009409,
+              3.99840001009409,
+              3.99920000969845
+            ]
+          ]
+        }
+      }
+    ],
+    "commands": [
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "1fs-off.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "1fs-off.tpr",
+        "-po",
+        "1fs-off-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "1fs-off.tpr",
+        "-deffnm",
+        "1fs-off",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "1fs-off.tpr",
+        "-f",
+        "1fs-off.trr",
+        "-ox",
+        "1fs-off-position.xvg",
+        "-ov",
+        "1fs-off-velocity.xvg",
+        "-ob",
+        "1fs-off-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "1fs-on.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "1fs-on.tpr",
+        "-po",
+        "1fs-on-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "1fs-on.tpr",
+        "-deffnm",
+        "1fs-on",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "1fs-on.tpr",
+        "-f",
+        "1fs-on.trr",
+        "-ox",
+        "1fs-on-position.xvg",
+        "-ov",
+        "1fs-on-velocity.xvg",
+        "-ob",
+        "1fs-on-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "2fs-off.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "2fs-off.tpr",
+        "-po",
+        "2fs-off-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "2fs-off.tpr",
+        "-deffnm",
+        "2fs-off",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "2fs-off.tpr",
+        "-f",
+        "2fs-off.trr",
+        "-ox",
+        "2fs-off-position.xvg",
+        "-ov",
+        "2fs-off-velocity.xvg",
+        "-ob",
+        "2fs-off-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "2fs-on.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-output-phase-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "2fs-on.tpr",
+        "-po",
+        "2fs-on-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "2fs-on.tpr",
+        "-deffnm",
+        "2fs-on",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "2fs-on.tpr",
+        "-f",
+        "2fs-on.trr",
+        "-ox",
+        "2fs-on-position.xvg",
+        "-ov",
+        "2fs-on-velocity.xvg",
+        "-ob",
+        "2fs-on-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ]
+    ],
+    "artifact_sha256": {
+      "1fs-off-box.xvg": "4d670de615c017f5d187dbf22717a1ad7e653fc39672612dfe4b0f6630fc193b",
+      "1fs-off-position.xvg": "31a9592817c6255eb24f165b0040965107572ffc3bad353338d5e78de56088a6",
+      "1fs-off-processed.mdp": "7152367b3145978ac8edfe963f89416a6705f09e38fdc51e2bcb68ee3d065972",
+      "1fs-off-velocity.xvg": "c32c187d994b8ba9a546271722750c6cfccff0f9dae6bd011f5f59fc4d083a38",
+      "1fs-off.cpt": "9be45ade13187555aa2f75016c82dd8c55b60bc72161af2fa23b7a244168e996",
+      "1fs-off.edr": "f98061b4f74256df0210d4cde333b9199de22cca28d9a4a6dfe8d5bd9c961dc5",
+      "1fs-off.gro": "132a77d5de916c77846c72302e416a3ac0a7c69f8fdfe7507e19a176577c8e33",
+      "1fs-off.log": "b23a4cf3b2e627281e0d3589272110463f7834d2721b6f5a1e2f49f5baada9e2",
+      "1fs-off.mdp": "66f8ae67a579b643b69548be628f11d292699fb3767c9526b06454e1ec6cc54d",
+      "1fs-off.tpr": "478f308513ac5f60eb0d2c7603148c718b4f74b93500ee988ed418f605e3ddeb",
+      "1fs-off.trr": "1855f8056ec333fa3f4022798743d3ffc846dff5f17de786bd2da68a69ee4841",
+      "1fs-on-box.xvg": "5c365e1a624fa46080397e2c5b5ec7fce00f358a20697cdd06791e2d1b12408f",
+      "1fs-on-position.xvg": "10071d9b4026c1e40ca96be8685cbd8b8187e024adf685791b9b5139b103b8fb",
+      "1fs-on-processed.mdp": "8444432cbc4265d1ecace941e811a1a25c49906f708759754d495b0a968ce0ba",
+      "1fs-on-velocity.xvg": "ec6bdce28f8fb66ccceb83a23a0cbe4bd39ae5609de0ab42c39201549c2867ce",
+      "1fs-on.cpt": "ca860b651e907b3315accf76b9486e20f4c71afaf0467b6b4677c359c2dc874a",
+      "1fs-on.edr": "fbd0fbf2d610c170d81f234e18d8b55569d1db0945243aa60862a217b57d4d3c",
+      "1fs-on.gro": "b43e63d670eb780bfa48becd42d24a2fdda065d12e0dc68fea7608e2c0e2e202",
+      "1fs-on.log": "b57d887073df7fb2300221bc41593dff5794a1a66f220299d8fb7f4de44bf810",
+      "1fs-on.mdp": "e972f8b72a43d280872b3ea2c3d4d5bb3a85644cf655d8f38c51e03820120480",
+      "1fs-on.tpr": "543d9602b4c6170851bd20565129a3cb0233d4019afc6c6f4f5d079c8434ec3c",
+      "1fs-on.trr": "5843e8241146c228b6357c6d4bb7bbeaf6ea3ba01b7f42a2835d2c3365f7aae4",
+      "2fs-off-box.xvg": "75c70c035c52ef35b8417b9bd3c9bfa9c2e6a4a814ecb09152c78fec3eea8dfc",
+      "2fs-off-position.xvg": "85448c5f999ba48f6cefce92002e1c007a9103ae573ff0c438ecf29e6eab90ac",
+      "2fs-off-processed.mdp": "ddebc7f44aefbf01d6d8cede7820496c2ef6589fe04ac6ad361e7838fb5e2254",
+      "2fs-off-velocity.xvg": "87d21c9e53e1c2e4bf5e1c506aaaac0f2c60979e08425d4f45f333c8f5c08952",
+      "2fs-off.cpt": "7f2e57482ecc0c1ff257b293f2e6a41b0ddd979a29523f90017b40799a15e730",
+      "2fs-off.edr": "efcbeefbb8349d24c8bca8d6c2e0b515723491843067fc18698ba89ae2df6a22",
+      "2fs-off.gro": "132a77d5de916c77846c72302e416a3ac0a7c69f8fdfe7507e19a176577c8e33",
+      "2fs-off.log": "a395266765b700de5fd47c7b367f99e9ea06c10a16bc73929c8b1d7f58256ae0",
+      "2fs-off.mdp": "618adac4e774c4b04070595d88a9154bfa62e89d4fed75af405f72eba39f97b2",
+      "2fs-off.tpr": "ff8cb0c3ca47aac657883882bfe939b708140aba462d4fc131f243b37fea422f",
+      "2fs-off.trr": "380cb2bfd72cf7401e857f581656f0ae3ef19269cdd3c9edf4e65eab8f838adb",
+      "2fs-on-box.xvg": "2a61348903038d1b9b1cb1daefec5393de4ba3fa18f13e6444f6b675d5f1a478",
+      "2fs-on-position.xvg": "dcfd955f6b0a76eb6a2fe2f0428bf075aae97837d0240fde6251dccd4cec0434",
+      "2fs-on-processed.mdp": "6f8a7e05ddc0f0c3a47b83736bdcae89d03bff7cd3fc04b8b256757ea946cab9",
+      "2fs-on-velocity.xvg": "4e48440ee122e1250eed2bdea089a1982041416fa80e73f1d67b46a1a54a553d",
+      "2fs-on.cpt": "93cfb91cb1da336c0cc60ebd313dcc1e44ace24d74911dbcbb5df32df3b7930b",
+      "2fs-on.edr": "89f493308ff411ab580f3b0cffb627251e138fab6c5c00259c4b4c0e80adf2c6",
+      "2fs-on.gro": "b311cdc05856cb4daae74deafb462ece541cdfc842e6461a2cbb480eef468e83",
+      "2fs-on.log": "ae6c0f05809e3ae985b2ead5124465f8fee06f06157857ec8870e7a60273906a",
+      "2fs-on.mdp": "072f639cf1107dfc282664308a2cdcfcaf8c822d7c3d84678a2a79c5055d1e50",
+      "2fs-on.tpr": "c5ee16516c0ac345ac9e29e70415613a9780acb84309bc00337dfc1393f427fc",
+      "2fs-on.trr": "8c976d37e6f7f479b70bfebefbc3e5a0cd47eabae687d189980c1d37b61d9ff6",
+      "command-001.log": "de91527627a3a15ff58ac413e55785fc5fe673d39a11612dfaa6511f74a0430b",
+      "command-002.log": "61502d9e2008fcc1426564fe4ae56b685da1d7b193ad49dcfb7d5ce9ecac827e",
+      "command-003.log": "df59e9466c3c25de63ee5b7ce5320c095605d9dbaf81a5f2ccd65e4bf6f64750",
+      "command-004.log": "ac1f1df2f24daa443a8a0abbe4b91af22be3ff6940b516d173236e63d2e99b65",
+      "command-005.log": "c2f65edfd67214d6ba2e61fce02db98dbc02402a7583274be257ec7ffeaaa4d8",
+      "command-006.log": "a2b72c0a7a7880bb4f4d107a9351de5ac88e7804092123e55390abb2387c7958",
+      "command-007.log": "2f7cc0356e8f393f69c1ad03709a32da6d2a4b462acbbc3165b8592402a263f2",
+      "command-008.log": "8b92575d7a54966a5942cadd32a03c064fa7fb6360c4a1576270c0ca8ca94594",
+      "command-009.log": "69c2a6a6237265ad5bb8f0b7666205ce19c412bfe031ae995f7fa84f61386888",
+      "command-010.log": "e817cb2a02cec587cb51fba9e6a395a42a4edbb42bb8e4c154078eeada010843",
+      "command-011.log": "3850e6735b917e9eaf9c3e2d9b5a352a0951cddf73ad7b990f8eac652774d8ce",
+      "command-012.log": "ee2cd3f3df61bf33c4839a637fda8797dc5e4f5886747c087b3dffc1b9745173"
+    }
+  },
+  "limitations": "First-step moving synthetic water; pressure convention, longer runs, thermostat, realistic forces and study systems not validated."
+}

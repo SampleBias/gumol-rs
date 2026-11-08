@@ -1,0 +1,4803 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "purpose": "held-out experimental constrained pressure feedback",
+  "inputs_sha256": {
+    "research-results/20261030-sod3-cxcr4/compare_phase02_experimental_feedback.py": "9b04c598043bc18013382dbd5dc29b503761ba0da2cf65ac940122397cae50e6",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/BAROSTAT_EXPERIMENTAL_FEEDBACK_PROTOCOL.md": "92e0997711b2dae4cf5564759211c0de52a74a55e9228956a22fde4eb2ba3919",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top": "06e14a480fe5259aac487e71982de5d208060684b52c2f80f5ef01a6029c8011",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.gro": "ddd10f16b5dc7fb91bd7743a979cff0b336919358339343ed28791dd4e36f6e8",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97",
+    "examples/phase2_barostat_feedback_candidate.rs": "a0a1feef7687e36c8727e4926f38078535da84d31daf66055d5973ad8bfa7356",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "gumol-core/Cargo.toml": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+    "gumol-sim/Cargo.toml": "d6e371aab1c42961bc857dbfdd84f0e5cb8c87e700943e48c902094c7f8cc91b",
+    "gumol-input/Cargo.toml": "e6f364ce2355d6588972db07b917cd8fb5ea540aa17f965772ab47a0890b0b9b",
+    "gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "gumol-core/src/sys/system.rs": "c8e1468762c7f271e566b1377fc857bb4990fd0ab98f6fb0da316cf0cd5234cd",
+    "gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/assembly_tests.rs": "00526355fd0f78b4d1d0bb168a06352606ddce67955efa2af08c4bf7c6e7e8e1",
+    "gumol-sim/src/analysis/element.rs": "2965adc886ed44dec1d18b113eed0705771aac6e09d8314b3841d0b3e0cab097",
+    "gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "gumol-sim/src/analysis/hbond.rs": "ae30ed17fd2d1ac4df515d915dca9e6069cb7ed23793b5d3bc14c8339d822870",
+    "gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "gumol-sim/src/analysis/lattice_diagnostic.rs": "e8a2f2b96459f1b1e4243180a7f88be0e9b2081c3741a80f6a8ff81e5d2103af",
+    "gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "gumol-sim/src/analysis/sasa.rs": "83d1bef0f04516be2fcc6c707628d1497f7fe536fa3d74d7eaee5179bcee5f69",
+    "gumol-sim/src/analysis/selection.rs": "f07d4c43162a1df8ab3367688c958734a03266f73199c4f3c646b4641ba8a86b",
+    "gumol-sim/src/analysis/tests.rs": "5225f90db0c422e3577678452554a4c7eb859d9222159f750f2eabdf63b8f58f",
+    "gumol-sim/src/cascade_propagator.rs": "6baae83aa2c539903b7be52b5d7505beb28b5f781a3d3c660d14e22b17763d4f",
+    "gumol-sim/src/lib.rs": "b1346e33bd3712a7fd4a59dacfe683025658f86002299219b81de524ed1f04f9",
+    "gumol-sim/src/mc/mod.rs": "3e6e0477c2ab5b00b90f2dfd01e499a63eb7f28d018c4f0dd2760194951129c2",
+    "gumol-sim/src/mc/monte_carlo.rs": "7b9eec0b9fb72922922ba916f92a14443044e973ec0dbb630b7e4755f37d621d",
+    "gumol-sim/src/mc/moves/mod.rs": "38135624bbb5611e61b2b18c61d09cc73244450a5cd5d543509c31b856d9d49c",
+    "gumol-sim/src/mc/moves/resize.rs": "3a9359672f889d5fcc1fa13d03a7676f4b7d9391359d63a1de57a37dd0168f52",
+    "gumol-sim/src/mc/moves/rotate.rs": "666357f38d085a91fadd4a561289e3c631bb937dccacd8b8f67872e8463a8e99",
+    "gumol-sim/src/mc/moves/translate.rs": "4657d4b2c47997ff1de66c7475286a886bdd7d7f86943dc9902d78562c507bd1",
+    "gumol-sim/src/md/adaptive_timestep.rs": "d16d3753bbc8256d17bedf92cd2864a265cdeef8b521e81799aa9edd4ff6dce7",
+    "gumol-sim/src/md/constraints.rs": "915d1f46ee22f0b6ebffbe813cd08a50f777eff4923b084b647acba716c99d82",
+    "gumol-sim/src/md/controls.rs": "6780c68def40db6e1570a7b04608c0d5829b10a7886e4cab7a5e87f42f0b816a",
+    "gumol-sim/src/md/electronic_stopping.rs": "5187174765238fa6ad745c05bc7890126335718ec9a991bce6e25897f606c55e",
+    "gumol-sim/src/md/integrators.rs": "81e48b39579013e553b95e98c4924e4cbb1dc1e4ca4a779b13cce56c4354925f",
+    "gumol-sim/src/md/metal_site.rs": "3e69b90673c1853661af8d0d7637aacd074bcbf0d2f052e8e9a9a700d70ed5de",
+    "gumol-sim/src/md/mod.rs": "7ef07a3e40c05960cbd8ede137463d35fbd06a51d89e56447b6fefc00488887b",
+    "gumol-sim/src/md/molecular_dynamics.rs": "86003956aa3aa0049216e33ea13692b835008f5ea0772da00d88822ac89397de",
+    "gumol-sim/src/md/thermostats.rs": "add3ca6512c51e1d15af6be9a73520d05affdaeb2b0fc11ad68e016edf5b6998",
+    "gumol-sim/src/min/minimization.rs": "fae628ebf17ce04767e8fdd08b80a7230194ee1e90b0c400c16c05cb9c60367c",
+    "gumol-sim/src/min/mod.rs": "8ad54184f038c48854df1ca24b45d94406d8e3ff73c3e1b9d58561b0d55a7616",
+    "gumol-sim/src/min/steepest_descent.rs": "8fb01e00e84eb26865c822a8829866a8c21b1934a1c39a3dc8b138345c5ad98b",
+    "gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d",
+    "gumol-sim/src/output/cell.rs": "121881253b575bf3176fab84e0d791b6f6dde1df17352a0cadfd1758653e8418",
+    "gumol-sim/src/output/custom.rs": "4ad7c713bc6d107230fb79ba8b7a08a50316e831cdeab1ea54eb438762d3b97c",
+    "gumol-sim/src/output/energy.rs": "6b8248d5be7fcdf0ea3ff43463331a0c35fe03db557088f2c55f6c664ee2ab48",
+    "gumol-sim/src/output/forces.rs": "1aba1b3fce34e48a1a549eba09197132c046b3e66d7967f8f5d348f36c79e53e",
+    "gumol-sim/src/output/mod.rs": "95f8b9cf345e819c06d157335fbf886b7fcdff2151e44a866f5292ffa58ddb55",
+    "gumol-sim/src/output/pdb.rs": "f96e2ef16c3c8de3a65907c20de2b64fa58b682c91eb71987bf91dd67141cea2",
+    "gumol-sim/src/output/properties.rs": "5f3f44f4171d58c5513c3871ea4091e391f9962198569e8e10fcf345f8a3c58b",
+    "gumol-sim/src/output/simple_xyz.rs": "0a7c17c0ee7d26dadfbdaf562459585c751b5778376a11ce9344cc92232b54be",
+    "gumol-sim/src/output/stress.rs": "3cbd001d9c8614cb82b395264544fab0e1ea3bd83d4e937851ee3cb6c97985b7",
+    "gumol-sim/src/output/tests.rs": "70c71eeeef29ae1bad1320d9fff9c56c5e72762dffd4cf7ee4935487b6fe5937",
+    "gumol-sim/src/output/trajectory.rs": "d63ff47da3c8dee3e4ecd39be6e455167eb32c25fb92356bf509068b4bf77791",
+    "gumol-sim/src/pdb/builder.rs": "08ba4140d16e103c833b2dda965166251ecb6bf7ac976fd51153543135ea9d41",
+    "gumol-sim/src/pdb/library.rs": "c6fd43042139eda02b9a79d84a8e2377cda132544d6f0cf35a959b2c47916290",
+    "gumol-sim/src/pdb/mod.rs": "0e1d6af15982481b1e28dba8a6bfde8adc805a8172c11225218fd4f9376a86ad",
+    "gumol-sim/src/pdb/records.rs": "456bc5a707ac860b39499d15800ab5d12e542cd8a703a6b27d9f6d0d48a320a7",
+    "gumol-sim/src/pdb/topology.rs": "9764465176ae637587411f810e39bf28ff0a4d1d17c1734c7be3f6a3f568507e",
+    "gumol-sim/src/pdb/write.rs": "32d04874e94f836227f7b39a780fa4c0627cc0d82faa7c56d9de2072f4dcb4ad",
+    "gumol-sim/src/propagator.rs": "aa27b0348b4998c27303ff78b5e2e382777297cb6496854dc3828f878a7d7de6",
+    "gumol-sim/src/radiation/advanced/cmap.rs": "ef70434a88b670b712352dd4f5b9664fc121d5caae0e226258c2b4bd438de7cb",
+    "gumol-sim/src/radiation/advanced/dosimetry.rs": "baec8422755a1d2414ada8a5b489f0d63430c7e2c3ec5461259f4a000cc455c1",
+    "gumol-sim/src/radiation/advanced/ionization.rs": "b4f3408f98b6f4016a73fabda860d385b88eaae2837c5ae02b7776f572438fa2",
+    "gumol-sim/src/radiation/advanced/mod.rs": "7d546b3e313cc6e2ac25da4b4b3dfb2684f5b4d4af6fdb1c4af1f84ade7392c4",
+    "gumol-sim/src/radiation/cascade.rs": "2f4349ca4bf4e1940f64d1d84573db10f0b91a2d17ad4b482b2d223f469c7163",
+    "gumol-sim/src/radiation/damage.rs": "3b6dddb22e07f76350a6fb8cbe4656f42fb7a10a438f63e69147bc74b062db53",
+    "gumol-sim/src/radiation/environment.rs": "5ca79a8de2b884cf6101f266d865a565ca2c3bcd23f00d20820adba998958239",
+    "gumol-sim/src/radiation/mod.rs": "678a0689b4d571bec47667308b8c378663ce4acfde2e75d29d30ccf369d9bd9c",
+    "gumol-sim/src/radiation/pka.rs": "7a3f79e15804010a4bc27c09b443629fc173174dbe2623e75d8aca8249a33322",
+    "gumol-sim/src/radiation/radicals.rs": "9930311c7ae39f4ccec2b9b739ab6aa814755bffee3c66391dd2e7d967daea4c",
+    "gumol-sim/src/radiation/report.rs": "8552dbe5b31a1847efa17f98f1fc177a1da48cc09a8d06ebe6ec663878e0acb1",
+    "gumol-sim/src/radiation/site_index.rs": "9fc5f2207dccc62dc9b4c03f36bad9cc42d7f968c96f38f8b4d809dda92680b8",
+    "gumol-sim/src/radiation/track.rs": "eb0c1992a793873eb3092470eea2f6911e60d82457fa897cf80f2f3a68be7f67",
+    "gumol-sim/src/recovery.rs": "df19a7802ffcd52296b7ac4e90aee5bb235685724568af251b7ada243718c5de",
+    "gumol-sim/src/simulations.rs": "47a5c4d25b5dd284d170963d452ded7273b4a78b8ca6f7619f3884d569c5ea66",
+    "gumol-sim/src/velocities.rs": "d219eb2916536010a4a112a87ee82c6faf1b1c0a5267433a7c89794b2f2af803",
+    "gumol-input/src/alternator.rs": "1e7c41ba01199b98387f69fc6fc9b1f59b5071aa359f95becacfba0782efe4b8",
+    "gumol-input/src/amber.rs": "73e0d8c9b6901472bee7cfe6f5c4873dde2af2f16bc6a65ba3253d62457358e7",
+    "gumol-input/src/analysis.rs": "b333775638d143e49b4545a9ef546f478d9cd876f7117addd0a29ceeaad827a8",
+    "gumol-input/src/error.rs": "3e0ce409d459781202037b6d7a236bc58d3c247d2178bb5005a26eb20607de91",
+    "gumol-input/src/extract.rs": "9342e6e92f0789c394fb14f422cb208ecee7c6bae2a0303852142e4722969b19",
+    "gumol-input/src/interactions/angles.rs": "13062ca5408e981fb0887b1f61b1595337f185e3cdd04eb3891bc827caa17dbf",
+    "gumol-input/src/interactions/coulomb.rs": "d48f7ea9c232dfe992b206193d9eb06b49032d707e35edb7b0a09484b5793816",
+    "gumol-input/src/interactions/mod.rs": "cefe80b21db1e633772274369067c670addcd3647aaf44c6bd328971e2285227",
+    "gumol-input/src/interactions/pairs.rs": "50e1d8e739a8c8b103e476f2dbfcf14c675f46b1df8e6c82827cb6be79996ca2",
+    "gumol-input/src/interactions/potentials.rs": "11e61520daab1db59ce384ebd2b1248b292497eca05fa5688e493b4ca0869763",
+    "gumol-input/src/lib.rs": "2841899232097ed0372c10639104d310f946ee04ea939d403e719c11b9955430",
+    "gumol-input/src/metal.rs": "8a867318c94fdf575f406ae6df9a37c4a55cceded0726c6d4821015ae7da0912",
+    "gumol-input/src/simulations/cascade.rs": "cb1c4977b696b25e29b80293b925d6872d0243199bac30d101b007bdf03f0e1d",
+    "gumol-input/src/simulations/cmap.rs": "e67eb66b227d7bdd629ed042d41dd92c696c4f74a292d13b6b071799fd789a00",
+    "gumol-input/src/simulations/dosimetry.rs": "1ddc41f42407a72b7ab408c681d3d79a3520d3a2daf2c23e7ea756ad8bc3872a",
+    "gumol-input/src/simulations/force_capping.rs": "63b2966d0cafe5cd74c0ad004da3c97a023f8be5f52bafe9f515814080674584",
+    "gumol-input/src/simulations/gpu.rs": "d6e447bdccfd229da93955182a89f9d15e9a71014907aa2c233635ec16065574",
+    "gumol-input/src/simulations/ionization.rs": "1bcfe75810f952f3559c796154ccce4cd9c33c6e733b491e0c05ad32697d14cc",
+    "gumol-input/src/simulations/logging.rs": "9084447882b1332b6df708de9ff72ccc963ed7731db68e1da2b6936784fea2ef",
+    "gumol-input/src/simulations/mc.rs": "0875e24731bf1bd509cffb1acc5ec4b38e83ec367444303e475be041cd47c29b",
+    "gumol-input/src/simulations/md.rs": "7b25394d8b7b46463bf2ea10588a4a72bb0315ab90d0d4c7a1792c7cf0da0618",
+    "gumol-input/src/simulations/min.rs": "b3f3b1f0cf971454e40f8f1b52de50e56fc715a85c1a753ebb5265dc5720cda1",
+    "gumol-input/src/simulations/mod.rs": "2eaefd5bd7424102b619f2c8a7bbc9ac59b79f01dbf9271fd264497812f75c1c",
+    "gumol-input/src/simulations/outputs.rs": "476a4558d0365fb502c7c68eef9e6a50cb9b0f80b8d1e8012267af6e764fe76f",
+    "gumol-input/src/simulations/propagator.rs": "fe55ae7ac5ea748cf1d1737700fea13bf8216d988dc35c49a2fb8d61871c8c29",
+    "gumol-input/src/simulations/radiation.rs": "d9842adcec88edf0bb039f42d013a10dfffb3e696edfd053ec459434ffeb9627",
+    "gumol-input/src/simulations/safety.rs": "890477a5ef1f0b212c9637d7bf376bb38ef9ba0fe1a963464e58a9daac31c19b",
+    "gumol-input/src/simulations/simulations.rs": "eaecdafc1927ea28a38d0384b6614e0c7c861bc2e62f724f4f3988be3ff65261",
+    "gumol-input/src/simulations/system.rs": "7ab111f698ebcd0f4495fde43234e5c7eb1901ba26a257d66cfeea9a02561689",
+    "gumol-input/src/study.rs": "da0a74454bf764c39ecfbac634083f0eca05c00de34c2fddcd10de940a621291",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd"
+  },
+  "gumol_executable_sha256": "4cdb70b6143eed7711c7163033803274e82f78b2eb3542122ddb9d8fc1c377be",
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "source_revision": "02b3fbf781d0b69cabb5511d414ca40aba007e57",
+  "source_working_tree_dirty": true,
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-phase2-feedback-first",
+  "result": {
+    "status": "failed",
+    "cases": [
+      {
+        "dt_fs": 1.0,
+        "gumol": {
+          "dt_fs": 1.0,
+          "frames": [
+            {
+              "cell_a": [
+                40.0,
+                40.0,
+                40.0
+              ],
+              "feedback": null,
+              "positions_a": [
+                [
+                  10.0,
+                  10.0,
+                  10.0
+                ],
+                [
+                  11.0,
+                  10.0,
+                  10.0
+                ],
+                [
+                  10.0,
+                  11.0,
+                  10.0
+                ]
+              ],
+              "step": 0,
+              "time_ps": 0.0,
+              "velocities_a_fs": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.992000000000004,
+                39.992000000000004,
+                39.996
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9998,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.99798888888889,
+                    9.99798888888889,
+                    9.999
+                  ],
+                  [
+                    10.997988888888889,
+                    9.99798888888889,
+                    9.999
+                  ],
+                  [
+                    9.99798888888889,
+                    10.997988888888889,
+                    9.999
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.9806693984041629,
+                    -0.05768643519590489,
+                    0.0
+                  ],
+                  [
+                    -0.05768643519590489,
+                    0.9806693984041629,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.804059918641647e-14,
+                    8.804059918641647e-14,
+                    0.0
+                  ],
+                  [
+                    -6.972193661337308e-13,
+                    -6.972193661337308e-13,
+                    0.0
+                  ],
+                  [
+                    -6.972193661337308e-13,
+                    -6.972193661337308e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9998013075591978,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998013075591978,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    1.888888887569763,
+                    -0.11111111102515614,
+                    0.0
+                  ],
+                  [
+                    -0.11111111102515614,
+                    1.888888887569763,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -1.888888894541953,
+                    0.11111110405296228,
+                    0.0
+                  ],
+                  [
+                    0.11111110405296228,
+                    -1.888888894541953,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.99798888888889,
+                  9.99798888888889,
+                  9.999
+                ],
+                [
+                  10.997988888888889,
+                  9.99798888888889,
+                  9.999
+                ],
+                [
+                  9.99798888888889,
+                  10.997988888888889,
+                  9.999
+                ]
+              ],
+              "step": 1,
+              "time_ps": 0.001,
+              "velocities_a_fs": [
+                [
+                  8.804059918641647e-14,
+                  8.804059918641647e-14,
+                  0.0
+                ],
+                [
+                  -6.972193661337308e-13,
+                  -6.972193661337308e-13,
+                  0.0
+                ],
+                [
+                  -6.972193661337308e-13,
+                  -6.972193661337308e-13,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.98405389190744,
+                39.98405389190744,
+                39.9920004
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9998013075591978,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998013075591978,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.995991325604512,
+                    9.995991325604512,
+                    9.9980001
+                  ],
+                  [
+                    10.995991325604512,
+                    9.995991325604512,
+                    9.9980001
+                  ],
+                  [
+                    9.995991325604512,
+                    10.995991325604512,
+                    9.9980001
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.9747427306632854,
+                    -0.057337803846540976,
+                    0.0
+                  ],
+                  [
+                    -0.057337803846540976,
+                    0.9747427306632854,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.766754307846733e-14,
+                    8.766754307846733e-14,
+                    0.0
+                  ],
+                  [
+                    -6.924585528074408e-13,
+                    -6.924585528074408e-13,
+                    0.0
+                  ],
+                  [
+                    -6.924585528074408e-13,
+                    -6.924585528074408e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9998012996569742,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998012996569742,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    1.8765397243752664,
+                    -0.11038468227739902,
+                    0.0
+                  ],
+                  [
+                    -0.11038468227739902,
+                    1.8765397243752664,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -1.8765397243276614,
+                    0.11038468232500735,
+                    0.0
+                  ],
+                  [
+                    0.11038468232500735,
+                    -1.8765397243276614,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.995991325604512,
+                  9.995991325604512,
+                  9.9980001
+                ],
+                [
+                  10.995991325604512,
+                  9.995991325604512,
+                  9.9980001
+                ],
+                [
+                  9.995991325604512,
+                  10.995991325604512,
+                  9.9980001
+                ]
+              ],
+              "step": 2,
+              "time_ps": 0.002,
+              "velocities_a_fs": [
+                [
+                  8.766754307846733e-14,
+                  8.766754307846733e-14,
+                  0.0
+                ],
+                [
+                  -6.924585528074408e-13,
+                  -6.924585528074408e-13,
+                  0.0
+                ],
+                [
+                  -6.924585528074408e-13,
+                  -6.924585528074408e-13,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.97610904668356,
+                39.97610904668356,
+                39.98800119996
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9998012996569742,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998012996569742,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.993994079791285,
+                    9.993994079791285,
+                    9.99700029999
+                  ],
+                  [
+                    10.993994079791289,
+                    9.993994079791285,
+                    9.99700029999
+                  ],
+                  [
+                    9.993994079791285,
+                    10.993994079791289,
+                    9.99700029999
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.9752665182411072,
+                    -0.05736861490740104,
+                    0.0
+                  ],
+                  [
+                    -0.05736861490740104,
+                    0.9752665182411072,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.73749309958505e-14,
+                    8.73749309958505e-14,
+                    0.0
+                  ],
+                  [
+                    -6.927821914056065e-13,
+                    -6.927821914056067e-13,
+                    0.0
+                  ],
+                  [
+                    -6.927821914056067e-13,
+                    -6.927821914056065e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9998013003553576,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9998013003553576,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9999
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    1.8766143564446307,
+                    -0.11038907245450688,
+                    0.0
+                  ],
+                  [
+                    -0.11038907245450688,
+                    1.8766143564446307,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -1.876614356447874,
+                    0.1103890724512709,
+                    0.0
+                  ],
+                  [
+                    0.1103890724512709,
+                    -1.876614356447874,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.993994079791285,
+                  9.993994079791285,
+                  9.99700029999
+                ],
+                [
+                  10.993994079791289,
+                  9.993994079791285,
+                  9.99700029999
+                ],
+                [
+                  9.993994079791285,
+                  10.993994079791289,
+                  9.99700029999
+                ]
+              ],
+              "step": 3,
+              "time_ps": 0.003,
+              "velocities_a_fs": [
+                [
+                  8.73749309958505e-14,
+                  8.73749309958505e-14,
+                  0.0
+                ],
+                [
+                  -6.927821914056065e-13,
+                  -6.927821914056067e-13,
+                  0.0
+                ],
+                [
+                  -6.927821914056067e-13,
+                  -6.927821914056065e-13,
+                  0.0
+                ]
+              ]
+            }
+          ],
+          "schema_version": 1
+        },
+        "gromacs": [
+          {
+            "step": 0,
+            "time_ps": 0.0,
+            "cell_a": [
+              40.0,
+              40.0,
+              40.0
+            ],
+            "positions_a": [
+              [
+                10.0,
+                10.0,
+                10.0
+              ],
+              [
+                11.0,
+                10.0,
+                10.0
+              ],
+              [
+                10.0,
+                11.0,
+                10.0
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                -1.5e-10,
+                -2e-11,
+                0.0
+              ],
+              [
+                -2e-11,
+                -1.5e-10,
+                0.0
+              ],
+              [
+                -6e-12,
+                -6e-12,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 1,
+            "time_ps": 0.001,
+            "cell_a": [
+              39.992000000000004,
+              39.992000000000004,
+              39.996
+            ],
+            "positions_a": [
+              [
+                9.998000000000001,
+                9.998000000000001,
+                9.999
+              ],
+              [
+                10.9978,
+                9.998000000000001,
+                9.999
+              ],
+              [
+                9.998000000000001,
+                10.9978,
+                9.999
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -5.50204085597917e-18,
+                -5.50204085597892e-18,
+                0.0
+              ],
+              [
+                -1.73628937824387e-17,
+                -7.361478460388041e-18,
+                0.0
+              ],
+              [
+                -7.361478460388041e-18,
+                -1.73628937824387e-17,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.980473432556,
+                -0.057674907792,
+                0.0
+              ],
+              [
+                -0.0576749078,
+                0.980473432565,
+                0.0
+              ],
+              [
+                -1.8e-11,
+                -9e-12,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 2,
+            "time_ps": 0.002,
+            "cell_a": [
+              39.98405388146,
+              39.98405388146,
+              39.992000399999995
+            ],
+            "positions_a": [
+              [
+                9.996002361461091,
+                9.996002361461091,
+                9.998000099999999
+              ],
+              [
+                10.995803668759,
+                9.996002361461091,
+                9.998000099999999
+              ],
+              [
+                9.996002361461091,
+                10.995803668759,
+                9.998000099999999
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -4.4149547566364905e-09,
+                -4.41495474031491e-09,
+                0.0
+              ],
+              [
+                7.505423033248721e-08,
+                -4.41495479871871e-09,
+                0.0
+              ],
+              [
+                -4.41495469463531e-09,
+                7.5054230348863e-08,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.974160720407,
+                -0.057303571805,
+                0.0
+              ],
+              [
+                -0.057303571797,
+                0.974160720397,
+                0.0
+              ],
+              [
+                -9e-12,
+                -1.8e-11,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 3,
+            "time_ps": 0.003,
+            "cell_a": [
+              39.97610900521,
+              39.97610900521,
+              39.988001199959996
+            ],
+            "positions_a": [
+              [
+                9.99400510831586,
+                9.99400510831586,
+                9.997000299989999
+              ],
+              [
+                10.9938064071968,
+                9.99400510831586,
+                9.997000299989999
+              ],
+              [
+                9.99400510831586,
+                10.9938064071968,
+                9.997000299989999
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -4.38628224067993e-09,
+                -4.3862822406821e-09,
+                0.0
+              ],
+              [
+                7.45667974578687e-08,
+                -4.3862822401226505e-09,
+                0.0
+              ],
+              [
+                -4.3862822401226505e-09,
+                7.45667974578687e-08,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.974689262569,
+                -0.057334662503,
+                0.0
+              ],
+              [
+                -0.057334662503,
+                0.974689262569,
+                0.0
+              ],
+              [
+                -0.0,
+                -0.0,
+                0.0
+              ]
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 11.0,
+            "gromacs": 11.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 11.0,
+            "gromacs": 11.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.992000000000004,
+            "gromacs": 39.992000000000004,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.99798888888889,
+            "gromacs": 9.998000000000001,
+            "error": 1.1111111110295724e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.804059918641647e-14,
+            "gromacs": -5.50204085597917e-18,
+            "error": 8.804610122727246e-14,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.997988888888889,
+            "gromacs": 10.9978,
+            "error": 0.00018888888888923816,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.972193661337308e-13,
+            "gromacs": -1.73628937824387e-17,
+            "error": 6.972020032399484e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.99798888888889,
+            "gromacs": 9.998000000000001,
+            "error": 1.1111111110295724e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.972193661337308e-13,
+            "gromacs": -7.361478460388041e-18,
+            "error": 6.972120046552704e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.9806693984041629,
+            "gromacs": 0.980473432556,
+            "error": 0.00019596584816294893,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.05768643519590489,
+            "gromacs": -0.057674907792,
+            "error": 1.152740390489293e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.992000000000004,
+            "gromacs": 39.992000000000004,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.99798888888889,
+            "gromacs": 9.998000000000001,
+            "error": 1.1111111110295724e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.804059918641647e-14,
+            "gromacs": -5.50204085597892e-18,
+            "error": 8.804610122727246e-14,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.99798888888889,
+            "gromacs": 9.998000000000001,
+            "error": 1.1111111110295724e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.972193661337308e-13,
+            "gromacs": -7.361478460388041e-18,
+            "error": 6.972120046552704e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.997988888888889,
+            "gromacs": 10.9978,
+            "error": 0.00018888888888923816,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.972193661337308e-13,
+            "gromacs": -1.73628937824387e-17,
+            "error": 6.972020032399484e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.05768643519590489,
+            "gromacs": -0.0576749078,
+            "error": 1.1527395904889493e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.9806693984041629,
+            "gromacs": 0.980473432565,
+            "error": 0.00019596583916292598,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.996,
+            "gromacs": 39.996,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.999,
+            "gromacs": 9.999,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.999,
+            "gromacs": 9.999,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.999,
+            "gromacs": 9.999,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": -1.8e-11,
+            "error": 1.8e-11,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": -9e-12,
+            "error": 9e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.98405389190744,
+            "gromacs": 39.98405388146,
+            "error": 1.044744379896656e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.995991325604512,
+            "gromacs": 9.996002361461091,
+            "error": 1.1035856578800463e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.766754307846733e-14,
+            "gromacs": -4.4149547566364905e-09,
+            "error": 4.415042424179569e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.995991325604512,
+            "gromacs": 10.995803668759,
+            "error": 0.0001876568455116967,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.924585528074408e-13,
+            "gromacs": 7.505423033248721e-08,
+            "error": 7.505492279104002e-08,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.995991325604512,
+            "gromacs": 9.996002361461091,
+            "error": 1.1035856578800463e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.924585528074408e-13,
+            "gromacs": -4.41495469463531e-09,
+            "error": 4.4142622360825025e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.9747427306632854,
+            "gromacs": 0.974160720407,
+            "error": 0.000582010256285459,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.057337803846540976,
+            "gromacs": -0.057303571805,
+            "error": 3.4232041540974145e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.98405389190744,
+            "gromacs": 39.98405388146,
+            "error": 1.044744379896656e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.995991325604512,
+            "gromacs": 9.996002361461091,
+            "error": 1.1035856578800463e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.766754307846733e-14,
+            "gromacs": -4.41495474031491e-09,
+            "error": 4.415042407857989e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.995991325604512,
+            "gromacs": 9.996002361461091,
+            "error": 1.1035856578800463e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.924585528074408e-13,
+            "gromacs": -4.41495479871871e-09,
+            "error": 4.414262340165903e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.995991325604512,
+            "gromacs": 10.995803668759,
+            "error": 0.0001876568455116967,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.924585528074408e-13,
+            "gromacs": 7.5054230348863e-08,
+            "error": 7.505492280741581e-08,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.057337803846540976,
+            "gromacs": -0.057303571797,
+            "error": 3.423204954097758e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.9747427306632854,
+            "gromacs": 0.974160720397,
+            "error": 0.0005820102662854598,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.9920004,
+            "gromacs": 39.992000399999995,
+            "error": 7.105427357601002e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.9980001,
+            "gromacs": 9.998000099999999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.9980001,
+            "gromacs": 9.998000099999999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.9980001,
+            "gromacs": 9.998000099999999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": -9e-12,
+            "error": 9e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": -1.8e-11,
+            "error": 1.8e-11,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.97610904668356,
+            "gromacs": 39.97610900521,
+            "error": 4.1473562362170924e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.993994079791285,
+            "gromacs": 9.99400510831586,
+            "error": 1.102852457535164e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.73749309958505e-14,
+            "gromacs": -4.38628224067993e-09,
+            "error": 4.386369615610926e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.993994079791289,
+            "gromacs": 10.9938064071968,
+            "error": 0.00018767259448893014,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.927821914056065e-13,
+            "gromacs": 7.45667974578687e-08,
+            "error": 7.456749024006011e-08,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.993994079791285,
+            "gromacs": 9.99400510831586,
+            "error": 1.102852457535164e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.927821914056067e-13,
+            "gromacs": -4.3862822401226505e-09,
+            "error": 4.385589457931245e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.9752665182411072,
+            "gromacs": 0.974689262569,
+            "error": 0.000577255672107202,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.05736861490740104,
+            "gromacs": -0.057334662503,
+            "error": 3.395240440104419e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.97610904668356,
+            "gromacs": 39.97610900521,
+            "error": 4.1473562362170924e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.993994079791285,
+            "gromacs": 9.99400510831586,
+            "error": 1.102852457535164e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.73749309958505e-14,
+            "gromacs": -4.3862822406821e-09,
+            "error": 4.386369615613096e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.993994079791285,
+            "gromacs": 9.99400510831586,
+            "error": 1.102852457535164e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.927821914056067e-13,
+            "gromacs": -4.3862822401226505e-09,
+            "error": 4.385589457931245e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.993994079791289,
+            "gromacs": 10.9938064071968,
+            "error": 0.00018767259448893014,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.927821914056065e-13,
+            "gromacs": 7.45667974578687e-08,
+            "error": 7.456749024006011e-08,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.05736861490740104,
+            "gromacs": -0.057334662503,
+            "error": 3.395240440104419e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.9752665182411072,
+            "gromacs": 0.974689262569,
+            "error": 0.000577255672107202,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.98800119996,
+            "gromacs": 39.988001199959996,
+            "error": 7.105427357601002e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.99700029999,
+            "gromacs": 9.997000299989999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.99700029999,
+            "gromacs": 9.997000299989999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.99700029999,
+            "gromacs": 9.997000299989999,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": -0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": -0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          }
+        ],
+        "failed": 18
+      },
+      {
+        "dt_fs": 2.0,
+        "gumol": {
+          "dt_fs": 2.0,
+          "frames": [
+            {
+              "cell_a": [
+                40.0,
+                40.0,
+                40.0
+              ],
+              "feedback": null,
+              "positions_a": [
+                [
+                  10.0,
+                  10.0,
+                  10.0
+                ],
+                [
+                  11.0,
+                  10.0,
+                  10.0
+                ],
+                [
+                  10.0,
+                  11.0,
+                  10.0
+                ]
+              ],
+              "step": 0,
+              "time_ps": 0.0,
+              "velocities_a_fs": [
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.984,
+                39.984,
+                39.992000000000004
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9996,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.995977777777778,
+                    9.995977777777778,
+                    9.998000000000001
+                  ],
+                  [
+                    10.995977777777782,
+                    9.995977777777778,
+                    9.998000000000001
+                  ],
+                  [
+                    9.995977777777778,
+                    10.995977777777782,
+                    9.998000000000001
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.49057999410611064,
+                    -0.028857646711988465,
+                    0.0
+                  ],
+                  [
+                    -0.028857646711988465,
+                    0.49057999410611064,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.730045050449529e-14,
+                    8.730045050449529e-14,
+                    0.0
+                  ],
+                  [
+                    -6.979595148261124e-13,
+                    -6.979595148261122e-13,
+                    0.0
+                  ],
+                  [
+                    -6.979595148261122e-13,
+                    -6.979595148261124e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9996013082133176,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996013082133176,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    0.9444444437937632,
+                    -0.05555555551701896,
+                    0.0
+                  ],
+                  [
+                    -0.05555555551701896,
+                    0.9444444437937632,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -0.9444444472835641,
+                    0.05555555202722159,
+                    0.0
+                  ],
+                  [
+                    0.05555555202722159,
+                    -0.9444444472835641,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.995977777777778,
+                  9.995977777777778,
+                  9.998000000000001
+                ],
+                [
+                  10.995977777777782,
+                  9.995977777777778,
+                  9.998000000000001
+                ],
+                [
+                  9.995977777777778,
+                  10.995977777777782,
+                  9.998000000000001
+                ]
+              ],
+              "step": 1,
+              "time_ps": 0.002,
+              "velocities_a_fs": [
+                [
+                  8.730045050449529e-14,
+                  8.730045050449529e-14,
+                  0.0
+                ],
+                [
+                  -6.979595148261124e-13,
+                  -6.979595148261122e-13,
+                  0.0
+                ],
+                [
+                  -6.979595148261122e-13,
+                  -6.979595148261124e-13,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.968058707601294,
+                39.968058707601294,
+                39.984001600000006
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9996013082133176,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996013082133176,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.991970313994214,
+                    9.991970313994214,
+                    9.996000400000002
+                  ],
+                  [
+                    10.991970313994218,
+                    9.991970313994214,
+                    9.996000400000002
+                  ],
+                  [
+                    9.991970313994214,
+                    10.991970313994218,
+                    9.996000400000002
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.48946356478478426,
+                    -0.02879197247782388,
+                    0.0
+                  ],
+                  [
+                    -0.02879197247782388,
+                    0.48946356478478426,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.706443600476885e-14,
+                    8.706443600476885e-14,
+                    0.0
+                  ],
+                  [
+                    -6.956273104654838e-13,
+                    -6.956273104654835e-13,
+                    0.0
+                  ],
+                  [
+                    -6.956273104654835e-13,
+                    -6.956273104654838e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9996013052361727,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996013052361727,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    0.9413556102780791,
+                    -0.055373855733038845,
+                    0.0
+                  ],
+                  [
+                    -0.055373855733038845,
+                    0.9413556102780791,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -0.9413556102664181,
+                    0.055373855744699864,
+                    0.0
+                  ],
+                  [
+                    0.055373855744699864,
+                    -0.9413556102664181,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.991970313994214,
+                  9.991970313994214,
+                  9.996000400000002
+                ],
+                [
+                  10.991970313994218,
+                  9.991970313994214,
+                  9.996000400000002
+                ],
+                [
+                  9.991970313994214,
+                  10.991970313994218,
+                  9.996000400000002
+                ]
+              ],
+              "step": 2,
+              "time_ps": 0.004,
+              "velocities_a_fs": [
+                [
+                  8.706443600476885e-14,
+                  8.706443600476885e-14,
+                  0.0
+                ],
+                [
+                  -6.956273104654838e-13,
+                  -6.956273104654835e-13,
+                  0.0
+                ],
+                [
+                  -6.956273104654835e-13,
+                  -6.956273104654838e-13,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "cell_a": [
+                39.95212365187423,
+                39.95212365187423,
+                39.976004799680005
+              ],
+              "feedback": {
+                "applied_scale": [
+                  [
+                    0.9996013052361727,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996013052361727,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "feedback_positions_a": [
+                  [
+                    9.987964418040606,
+                    9.987964418040606,
+                    9.994001199920001
+                  ],
+                  [
+                    10.987964418040608,
+                    9.987964418040608,
+                    9.994001199920001
+                  ],
+                  [
+                    9.987964418040608,
+                    10.987964418040608,
+                    9.994001199920001
+                  ]
+                ],
+                "feedback_tensor_bar": [
+                  [
+                    0.48995574045907997,
+                    -0.02882092399091771,
+                    0.0
+                  ],
+                  [
+                    -0.02882092399091771,
+                    0.48995574045907997,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "feedback_velocities_a_fs": [
+                  [
+                    8.696639910731505e-14,
+                    8.69663986314153e-14,
+                    0.0
+                  ],
+                  [
+                    -6.95731191885895e-13,
+                    -6.957311921238451e-13,
+                    0.0
+                  ],
+                  [
+                    -6.957311921238451e-13,
+                    -6.95731192361795e-13,
+                    0.0
+                  ]
+                ],
+                "next_scale": [
+                  [
+                    0.9996013065486412,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.9996013065486412,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.9998
+                  ]
+                ],
+                "position_virial_kj_mol": [
+                  [
+                    0.9413626396285093,
+                    -0.055374269233383636,
+                    0.0
+                  ],
+                  [
+                    -0.055374269233383636,
+                    0.9413626396285093,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ],
+                "velocity_virial_kj_mol": [
+                  [
+                    -0.9413626396290268,
+                    0.05537426923286246,
+                    0.0
+                  ],
+                  [
+                    0.05537426923286246,
+                    -0.9413626396290268,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                ]
+              },
+              "positions_a": [
+                [
+                  9.987964418040606,
+                  9.987964418040606,
+                  9.994001199920001
+                ],
+                [
+                  10.987964418040608,
+                  9.987964418040608,
+                  9.994001199920001
+                ],
+                [
+                  9.987964418040608,
+                  10.987964418040608,
+                  9.994001199920001
+                ]
+              ],
+              "step": 3,
+              "time_ps": 0.006,
+              "velocities_a_fs": [
+                [
+                  8.696639910731505e-14,
+                  8.69663986314153e-14,
+                  0.0
+                ],
+                [
+                  -6.95731191885895e-13,
+                  -6.957311921238451e-13,
+                  0.0
+                ],
+                [
+                  -6.957311921238451e-13,
+                  -6.95731192361795e-13,
+                  0.0
+                ]
+              ]
+            }
+          ],
+          "schema_version": 1
+        },
+        "gromacs": [
+          {
+            "step": 0,
+            "time_ps": 0.0,
+            "cell_a": [
+              40.0,
+              40.0,
+              40.0
+            ],
+            "positions_a": [
+              [
+                10.0,
+                10.0,
+                10.0
+              ],
+              [
+                11.0,
+                10.0,
+                10.0
+              ],
+              [
+                10.0,
+                11.0,
+                10.0
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                -3.7e-11,
+                -5e-12,
+                0.0
+              ],
+              [
+                -5e-12,
+                -3.7e-11,
+                0.0
+              ],
+              [
+                -1e-12,
+                -1e-12,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 1,
+            "time_ps": 0.002,
+            "cell_a": [
+              39.984,
+              39.984,
+              39.992000000000004
+            ],
+            "positions_a": [
+              [
+                9.996,
+                9.996,
+                9.998000000000001
+              ],
+              [
+                10.995600000000001,
+                9.996,
+                9.998000000000001
+              ],
+              [
+                9.996,
+                10.995600000000001,
+                9.998000000000001
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -2.36997747809554e-18,
+                -2.36997747809554e-18,
+                0.0
+              ],
+              [
+                -1.42296441998263e-17,
+                -4.22922911988944e-18,
+                0.0
+              ],
+              [
+                -4.22922911988944e-18,
+                -1.42296441998263e-17,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.49038384615,
+                -0.028846108593,
+                0.0
+              ],
+              [
+                -0.028846108596,
+                0.490383846152,
+                0.0
+              ],
+              [
+                -4e-12,
+                -1e-12,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 2,
+            "time_ps": 0.004,
+            "cell_a": [
+              39.96805868669,
+              39.96805868669,
+              39.9840016
+            ],
+            "positions_a": [
+              [
+                9.99199245830941,
+                9.99199245830941,
+                9.9960004
+              ],
+              [
+                10.991593765999601,
+                9.99199245830941,
+                9.9960004
+              ],
+              [
+                9.99199245830941,
+                10.991593765999601,
+                9.9960004
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -8.85806294616308e-09,
+                -8.858062938001211e-09,
+                0.0
+              ],
+              [
+                1.50587069851146e-07,
+                -8.85806296406326e-09,
+                0.0
+              ],
+              [
+                -8.85806291635836e-09,
+                1.50587069859334e-07,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.488877806648,
+                -0.028757518038,
+                0.0
+              ],
+              [
+                -0.028757518038,
+                0.488877806648,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          {
+            "step": 3,
+            "time_ps": 0.006,
+            "cell_a": [
+              39.95212356854,
+              39.95212356854,
+              39.97600479968
+            ],
+            "positions_a": [
+              [
+                9.98798654688656,
+                9.98798654688656,
+                9.99400119992
+              ],
+              [
+                10.9875878505607,
+                9.98798654688656,
+                9.99400119992
+              ],
+              [
+                9.98798654688656,
+                10.9875878505607,
+                9.99400119992
+              ]
+            ],
+            "velocities_a_fs": [
+              [
+                -8.82919285908907e-09,
+                -8.8291928509272e-09,
+                0.0
+              ],
+              [
+                1.5009627837261202e-07,
+                -8.82919287873481e-09,
+                0.0
+              ],
+              [
+                -8.82919283102992e-09,
+                1.50096278380835e-07,
+                0.0
+              ]
+            ],
+            "pressure_tensor_bar": [
+              [
+                0.489371948793,
+                -0.028786585222,
+                0.0
+              ],
+              [
+                -0.028786585222,
+                0.489371948793,
+                0.0
+              ],
+              [
+                1e-12,
+                1e-12,
+                0.0
+              ]
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 11.0,
+            "gromacs": 11.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 11.0,
+            "gromacs": 11.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 40.0,
+            "gromacs": 40.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 10.0,
+            "gromacs": 10.0,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 0,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.984,
+            "gromacs": 39.984,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.995977777777778,
+            "gromacs": 9.996,
+            "error": 2.2222222222367805e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.730045050449529e-14,
+            "gromacs": -2.36997747809554e-18,
+            "error": 8.730282048197339e-14,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.995977777777782,
+            "gromacs": 10.995600000000001,
+            "error": 0.0003777777777802527,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.979595148261124e-13,
+            "gromacs": -1.42296441998263e-17,
+            "error": 6.979452851819125e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.995977777777778,
+            "gromacs": 9.996,
+            "error": 2.2222222222367805e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.979595148261122e-13,
+            "gromacs": -4.22922911988944e-18,
+            "error": 6.979552855969922e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.49057999410611064,
+            "gromacs": 0.49038384615,
+            "error": 0.00019614795611061497,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.028857646711988465,
+            "gromacs": -0.028846108593,
+            "error": 1.1538118988466822e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.984,
+            "gromacs": 39.984,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.995977777777778,
+            "gromacs": 9.996,
+            "error": 2.2222222222367805e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.730045050449529e-14,
+            "gromacs": -2.36997747809554e-18,
+            "error": 8.730282048197339e-14,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.995977777777778,
+            "gromacs": 9.996,
+            "error": 2.2222222222367805e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.979595148261122e-13,
+            "gromacs": -4.22922911988944e-18,
+            "error": 6.979552855969922e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.995977777777782,
+            "gromacs": 10.995600000000001,
+            "error": 0.0003777777777802527,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.979595148261124e-13,
+            "gromacs": -1.42296441998263e-17,
+            "error": 6.979452851819125e-13,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.028857646711988465,
+            "gromacs": -0.028846108596,
+            "error": 1.1538115988463798e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.49057999410611064,
+            "gromacs": 0.490383846152,
+            "error": 0.00019614795411065922,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.992000000000004,
+            "gromacs": 39.992000000000004,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.998000000000001,
+            "gromacs": 9.998000000000001,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.998000000000001,
+            "gromacs": 9.998000000000001,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.998000000000001,
+            "gromacs": 9.998000000000001,
+            "error": 0.0,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": -4e-12,
+            "error": 4e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": -1e-12,
+            "error": 1e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 1,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.968058707601294,
+            "gromacs": 39.96805868669,
+            "error": 2.091129402970182e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.991970313994214,
+            "gromacs": 9.99199245830941,
+            "error": 2.21443151957601e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.706443600476885e-14,
+            "gromacs": -8.85806294616308e-09,
+            "error": 8.858150010599084e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.991970313994218,
+            "gromacs": 10.991593765999601,
+            "error": 0.00037654799461606103,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.956273104654838e-13,
+            "gromacs": 1.50587069851146e-07,
+            "error": 1.5058776547845645e-07,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.991970313994214,
+            "gromacs": 9.99199245830941,
+            "error": 2.21443151957601e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.956273104654835e-13,
+            "gromacs": -8.85806291635836e-09,
+            "error": 8.857367289047895e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.48946356478478426,
+            "gromacs": 0.488877806648,
+            "error": 0.0005857581367842424,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.02879197247782388,
+            "gromacs": -0.028757518038,
+            "error": 3.445443982387844e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.968058707601294,
+            "gromacs": 39.96805868669,
+            "error": 2.091129402970182e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.991970313994214,
+            "gromacs": 9.99199245830941,
+            "error": 2.21443151957601e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.706443600476885e-14,
+            "gromacs": -8.858062938001211e-09,
+            "error": 8.858150002437215e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.991970313994214,
+            "gromacs": 9.99199245830941,
+            "error": 2.21443151957601e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.956273104654835e-13,
+            "gromacs": -8.85806296406326e-09,
+            "error": 8.857367336752795e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.991970313994218,
+            "gromacs": 10.991593765999601,
+            "error": 0.00037654799461606103,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.956273104654838e-13,
+            "gromacs": 1.50587069859334e-07,
+            "error": 1.5058776548664446e-07,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.02879197247782388,
+            "gromacs": -0.028757518038,
+            "error": 3.445443982387844e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.48946356478478426,
+            "gromacs": 0.488877806648,
+            "error": 0.0005857581367842424,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.984001600000006,
+            "gromacs": 39.9840016,
+            "error": 7.105427357601002e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.996000400000002,
+            "gromacs": 9.9960004,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.996000400000002,
+            "gromacs": 9.9960004,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.996000400000002,
+            "gromacs": 9.9960004,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 2,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              0
+            ],
+            "gumol": 39.95212365187423,
+            "gromacs": 39.95212356854,
+            "error": 8.333422840678395e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 9.987964418040606,
+            "gromacs": 9.98798654688656,
+            "error": 2.2128845953872656e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 8.696639910731505e-14,
+            "gromacs": -8.82919285908907e-09,
+            "error": 8.829279825488178e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": 10.987964418040608,
+            "gromacs": 10.9875878505607,
+            "error": 0.0003765674799076635,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -6.95731191885895e-13,
+            "gromacs": 1.5009627837261202e-07,
+            "error": 1.500969741038039e-07,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 9.987964418040608,
+            "gromacs": 9.98798654688656,
+            "error": 2.21288459520963e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": -6.957311921238451e-13,
+            "gromacs": -8.82919283102992e-09,
+            "error": 8.828497099837796e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              0
+            ],
+            "gumol": 0.48995574045907997,
+            "gromacs": 0.489371948793,
+            "error": 0.0005837916660799691,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": -0.02882092399091771,
+            "gromacs": -0.028786585222,
+            "error": 3.4338768917709095e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              1
+            ],
+            "gumol": 39.95212365187423,
+            "gromacs": 39.95212356854,
+            "error": 8.333422840678395e-08,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 9.987964418040606,
+            "gromacs": 9.98798654688656,
+            "error": 2.2128845953872656e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              1
+            ],
+            "gumol": 8.69663986314153e-14,
+            "gromacs": -8.8291928509272e-09,
+            "error": 8.829279817325831e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 9.987964418040608,
+            "gromacs": 9.98798654688656,
+            "error": 2.21288459520963e-05,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": -6.957311921238451e-13,
+            "gromacs": -8.82919287873481e-09,
+            "error": 8.828497147542686e-09,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 10.987964418040608,
+            "gromacs": 10.9875878505607,
+            "error": 0.0003765674799076635,
+            "limit": 1e-05,
+            "passed": false
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": -6.95731192361795e-13,
+            "gromacs": 1.50096278380835e-07,
+            "error": 1.5009697411202737e-07,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              0
+            ],
+            "gumol": -0.02882092399091771,
+            "gromacs": -0.028786585222,
+            "error": 3.4338768917709095e-05,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              1
+            ],
+            "gumol": 0.48995574045907997,
+            "gromacs": 0.489371948793,
+            "error": 0.0005837916660799691,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "cell_a",
+            "index": [
+              2
+            ],
+            "gumol": 39.976004799680005,
+            "gromacs": 39.97600479968,
+            "error": 7.105427357601002e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 9.994001199920001,
+            "gromacs": 9.99400119992,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              0,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 9.994001199920001,
+            "gromacs": 9.99400119992,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              1,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "position_a",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 9.994001199920001,
+            "gromacs": 9.99400119992,
+            "error": 1.7763568394002505e-15,
+            "limit": 1e-05,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "velocity_a_fs",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 1e-06,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              0
+            ],
+            "gumol": 0.0,
+            "gromacs": 1e-12,
+            "error": 1e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              1
+            ],
+            "gumol": 0.0,
+            "gromacs": 1e-12,
+            "error": 1e-12,
+            "limit": 0.005,
+            "passed": true
+          },
+          {
+            "step": 3,
+            "quantity": "feedback_pressure_bar",
+            "index": [
+              2,
+              2
+            ],
+            "gumol": 0.0,
+            "gromacs": 0.0,
+            "error": 0.0,
+            "limit": 0.005,
+            "passed": true
+          }
+        ],
+        "failed": 18
+      }
+    ],
+    "commands": [
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_barostat_feedback_candidate",
+        "1.0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "1fs.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "1fs.tpr",
+        "-po",
+        "1fs-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "1fs.tpr",
+        "-deffnm",
+        "1fs",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "1fs.tpr",
+        "-f",
+        "1fs.trr",
+        "-ox",
+        "1fs-position.xvg",
+        "-ov",
+        "1fs-velocity.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "1fs.edr",
+        "-o",
+        "1fs-box.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "1fs.edr",
+        "-o",
+        "1fs-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_barostat_feedback_candidate",
+        "2.0"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "2fs.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/barostat-feedback-water.top",
+        "-o",
+        "2fs.tpr",
+        "-po",
+        "2fs-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "2fs.tpr",
+        "-deffnm",
+        "2fs",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "2fs.tpr",
+        "-f",
+        "2fs.trr",
+        "-ox",
+        "2fs-position.xvg",
+        "-ov",
+        "2fs-velocity.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "2fs.edr",
+        "-o",
+        "2fs-box.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "2fs.edr",
+        "-o",
+        "2fs-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ]
+    ],
+    "artifact_sha256": {
+      "1fs-box.xvg": "fcbaba0061e053fbb67f42e1f3f7c097e1e833494caa51bce77ec3a8dbe27840",
+      "1fs-position.xvg": "5f62652963fb821e47032cc8423ada96aba91fbb956a669ba3554d3272921fa5",
+      "1fs-pressure.xvg": "5dd52717d8554a206ec32046e005cb6b5623bb7894312b33e7eb2a95e975e30f",
+      "1fs-processed.mdp": "2ba9f52cd0bf4e6ecfc11933435d86d9188f6a633937e2def20816120115def0",
+      "1fs-velocity.xvg": "2555adb41c2db290ad997cdabc091970d61c85ca06f66f2ed29eb94237f01971",
+      "1fs.cpt": "7cc2b56f747823debd14b424f42fc586bff4b16a4b9c4dec889b124a37855cef",
+      "1fs.edr": "97582caa1dada5d1856943a7295f3d35655cbd49f1aecb37db2a4eef429d4cee",
+      "1fs.gro": "6fc1b3a646b6dd2287f888ca8ac99557ee2c5accfd542a69ae5a17349f9ecac8",
+      "1fs.log": "5e19b2a27ab8fdc00c9d88c3e19b0a377bf4239d1b11a71c3af0515adc8032f4",
+      "1fs.mdp": "e4b5d63ec7978f26b248d075db56ac0d720bf906821bbbc4643130178cd0b6af",
+      "1fs.tpr": "9132c29d0b0188edcf5c8e3bff8b02e18fe7624b59bf6b4254dab1eeb8e0d17d",
+      "1fs.trr": "b8d6c2693529a203d13b171a90a7a7772e5bef1108ae2e59642e89faa28d6968",
+      "2fs-box.xvg": "25eedec67b7ff2bbe85e703ca8a07f5a4fbe7eb0999a22f48ea9e0688fdfe28c",
+      "2fs-position.xvg": "f0613a5ded733ff4fca60db94d274934a9e0bdfe2d2f41c6efc645f1edac06a1",
+      "2fs-pressure.xvg": "712418d6fd4bee7ebe01f2725eeffd39c93faacfac07159e68a236e248ecbc28",
+      "2fs-processed.mdp": "fd0079d4bd05b83f411ecb0b96151139ad39eb5b265cd15ae9b3cb7ffca304cd",
+      "2fs-velocity.xvg": "75bbe61f658f8eab4661cecd2c464fcf2b9f0846e281e7d42fb0c5c349ba3268",
+      "2fs.cpt": "a72928a0c5c52e0621cf8d56a4c920d9975d8fb130d6a63fd0ddacd624bd69b8",
+      "2fs.edr": "c3fa07a7053d556f25e926b881407a0132675b85fa946350468d6c9cc08ae1ba",
+      "2fs.gro": "7015d91de97c83b47f24444549efb6f016be6ff9411926e404b679fad6c5ffe8",
+      "2fs.log": "4b754c4b9bec52c7cde3f25d059f86c5fa4c2b8254dfb19701a52d8bfa0e611c",
+      "2fs.mdp": "71f1b1e5c7effcc6bffda73500c92b476701c65b355e3cc56c9ba17419834793",
+      "2fs.tpr": "70b1c346f1a087c2fbf8aea54e97b098f0ccbfe516de5b8a84e60e533aa31c29",
+      "2fs.trr": "9a98d4e1f63f447d49b07bf8fc3e1b6039c116c56fb14600d3b854090a957e8a",
+      "command-001.log": "2f4ba3e0dc518182a33bf91f0d884e702bbcff4ae5d2dc9b6e49cb8a65ed3009",
+      "command-002.log": "7444114f49a4ce56fc889dc00a5e9e58a068e7232f6f7e3c71d1fe95a98456b0",
+      "command-003.log": "cc050d1b932d6d66e7d39bb31fb6af5503964daa08a92e8fbf23afb08bf631a8",
+      "command-004.log": "d67c343ac80d939497dfad3ed4f4ac86b5c8fcbcb1c7d30037670aafd4b5eecd",
+      "command-005.log": "7064f40c0c2e875f74f416caad71ced42ec789b373de2737b6ef25a83d333389",
+      "command-006.log": "bcfc50e5d13849bd638263083b38f8354d3e32327b2725c3cc3725ba2162f856",
+      "command-007.log": "ebe8e636b599d2769e32e37482cb536b03e537573398b0187aa7de22deeb46c5",
+      "command-008.log": "83b5f87677423f0fd20005ed978d4c0bcd847762befa2c8e07aee8ab0f17b846",
+      "command-009.log": "7aba928a0f1f0893412ea8a257b027fed11b7bc900ab9be7541c10a601ea9e0f",
+      "command-010.log": "267b26a98cf34c8972774a8cc4cd784f93addc6eef57163266f452304dfa55b9",
+      "command-011.log": "d34870d39644c9fb3c8cc43be9e78e35611ee03bf17129d3d261a4a7b1161293",
+      "command-012.log": "6c87ae7b7523fd002270c343af6adc3b3db4d78555093a71e2ada6406bc8c913"
+    }
+  },
+  "limitations": "Experimental zero-force, initially stationary three-site system, three steps; no thermostat, realistic force fields, membrane or production validation."
+}

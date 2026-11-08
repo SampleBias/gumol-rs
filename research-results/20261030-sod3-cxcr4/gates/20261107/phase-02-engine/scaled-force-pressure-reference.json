@@ -1,0 +1,1477 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/validate_phase02_scaled_force_pressure.py": "0667b86ef1c7dfb5233cea7cc0789cb7692cd88f8339f665a1f63870c124b695",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_barostat_output_phase.py": "5cb58d6676ce202a112495e1471e8dc0ae820f781b28ba858cd0a88c94394db7",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_scaled_force_impulses.py": "20dd9ea6d1f8d92fa79ddd8b0d759e9077c62c36a72b0086f49f176c5bc79c2e",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/SCALED_FORCE_PRESSURE_PROTOCOL.md": "89706e90531c65b52dfc97c5596cbe295efa43b44e928b288c1f50f75c8f7de6",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top": "94dda5931e798473bcf4a012846935fab3c5ae9b46b69b02880b511cc45e1d50",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.gro": "b59dd3ece6e81d10a02b3c4632f901e85004680ab20c323562c887d131e37416",
+    "research-results/20261030-sod3-cxcr4/gates/20261105/final-push/gromacs-environment.json": "3bccb05676646a151517ddda844e23a7d31df313c2d9b04e5a9178074719bd97"
+  },
+  "gromacs_launcher_sha256": "15bd0160f945ba76aa198b3635b0be082ce28a6c8370a5682664201ad8a2a9e5",
+  "gromacs_actual_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /tmp/gumol-07-gromacs-reference/bin.AVX2_256/gmx_d\nData prefix:  /tmp/gumol-07-gromacs-reference\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "numpy_version": "2.5.4",
+  "environment": {
+    "OMP_NUM_THREADS": "1"
+  },
+  "temporary_artifact_directory": "/tmp/gumol-phase2-scaled-force-pressure",
+  "result": {
+    "status": "passed",
+    "cases": [
+      {
+        "dt_fs": 1.0,
+        "off": {
+          "mode": "off",
+          "position": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              1.09572,
+              1.0,
+              1.0,
+              0.9760012792,
+              1.0926627206,
+              1.0,
+              1.4,
+              1.0,
+              1.0
+            ],
+            [
+              0.001,
+              1.00001625313241,
+              0.999987578897555,
+              1.00000289102043,
+              1.09573551676578,
+              1.00028455453869,
+              0.99977316302043,
+              0.975730515065923,
+              1.09257531902414,
+              1.00018094948729,
+              1.39999977074838,
+              1.0,
+              1.0
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.0161509386205616,
+              -0.0124417879751974,
+              0.00289102043,
+              0.0161509386206098,
+              0.284328785889915,
+              -0.22683697957,
+              -0.271140837062242,
+              -0.0868474936149405,
+              0.18094948729,
+              -0.000114625811576843,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              0.016355271365132,
+              -0.0124003395742234,
+              0.00289100780918655,
+              0.0148819070669901,
+              0.284778281916943,
+              -0.226835164150741,
+              -0.270385667668417,
+              -0.0879548337143086,
+              0.180947862329031,
+              -0.000343894832941775,
+              -3.56013433214024e-09,
+              8.28623798367425e-10
+            ]
+          ],
+          "force": [
+            [
+              0.0,
+              2.75101947784424,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75101947784424,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              2.75143703491412,
+              8.54432239713658e-05,
+              -1.98869711608182e-05,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75143703491412,
+              -8.54432239713658e-05,
+              1.98869711608182e-05
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "pressure": [
+            [
+              0.0,
+              -0.714934907782,
+              0.058746995974,
+              -0.032227485071,
+              0.058746995989,
+              -0.007341991094,
+              -0.050079688851,
+              -0.032227485039,
+              -0.050079688834,
+              0.052279327752
+            ],
+            [
+              0.001,
+              -0.715611402729,
+              0.058504027004,
+              -0.031688729994,
+              0.05850402701,
+              -0.006770502616,
+              -0.050451151554,
+              -0.031688729975,
+              -0.05045115154,
+              0.05227757583
+            ]
+          ]
+        },
+        "on": {
+          "mode": "on",
+          "position": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              1.09572,
+              1.0,
+              1.0,
+              0.9760012792,
+              1.0926627206,
+              1.0,
+              1.4,
+              1.0,
+              1.0
+            ],
+            [
+              0.001,
+              0.999815768356027,
+              0.999787099869824,
+              0.9999029604373,
+              1.09551584204613,
+              1.00008401597283,
+              0.999673255394086,
+              0.975534899131169,
+              1.09235627786573,
+              1.00008100111072,
+              1.39971909666923,
+              0.999799518482067,
+              0.99990006970577
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.0161509386205616,
+              -0.0124417879751974,
+              0.00289102043,
+              0.0161509386206098,
+              0.284328785889915,
+              -0.22683697957,
+              -0.271140837062242,
+              -0.0868474936149405,
+              0.18094948729,
+              -0.000114625811576843,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              0.0163553236862118,
+              -0.0124003496083862,
+              0.00289100782126242,
+              0.014882164748467,
+              0.284778252372761,
+              -0.226835164625889,
+              -0.270385748571544,
+              -0.0879546448723951,
+              0.180947862604233,
+              -0.000343979441146898,
+              -3.56276175835971e-09,
+              8.29318731023615e-10
+            ]
+          ],
+          "force": [
+            [
+              0.0,
+              2.75101947784424,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75101947784424,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              2.75346763183707,
+              8.55062822006329e-05,
+              -1.99036495445667e-05,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75346763183707,
+              -8.55062822006329e-05,
+              1.99036495445667e-05
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.001,
+              2.9993985554462,
+              2.9993985554462,
+              2.99970020911731,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "pressure": [
+            [
+              0.0,
+              -0.714934907782,
+              0.058746995974,
+              -0.032227485071,
+              0.058746995989,
+              -0.007341991094,
+              -0.050079688851,
+              -0.032227485039,
+              -0.050079688834,
+              0.052279327752
+            ],
+            [
+              0.001,
+              1.637441313585,
+              -0.585785518804,
+              -0.038196636398,
+              -0.585785518801,
+              2.004713959111,
+              -0.04632708514,
+              -0.038196636402,
+              -0.046327085144,
+              0.052324742613
+            ]
+          ]
+        },
+        "comparison": {
+          "status": "passed",
+          "checks": [
+            {
+              "name": "initial_position_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "initial_velocity_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "initial_box_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "nonzero_scale",
+              "value": 0.00020048151793339297,
+              "limit": 1e-06,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "nonzero_force_kj_mol_nm",
+              "value": 2.75101947784424,
+              "limit": 1e-05,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "nonzero_velocity_nm_ps",
+              "value": 0.284328785889915,
+              "limit": 1e-05,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_0",
+              "value": 3.108624468950438e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_1",
+              "value": 8.881784197001252e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_2",
+              "value": 6.661338147750939e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_0",
+              "value": 4.6629367034256575e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_1",
+              "value": 8.881784197001252e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_2",
+              "value": 0.0,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_0",
+              "value": 3.3306690738754696e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_1",
+              "value": 4.440892098500626e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_2",
+              "value": 4.440892098500626e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_0",
+              "value": 3.9968028886505635e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_1",
+              "value": 4.440892098500626e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_2",
+              "value": 0.0,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_0",
+              "value": 0.0012058651740392001,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_1",
+              "value": 0.00017068830462130258,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_2",
+              "value": 1.5200131681882348e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_0",
+              "value": 0.00017068830162125792,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_1",
+              "value": 0.000420460831381142,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_2",
+              "value": 2.573462383588347e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_0",
+              "value": 1.5200154681880088e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_1",
+              "value": 2.5734641835880798e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_2",
+              "value": 2.6194279765834174e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "omitted_impulse_signal_bar",
+              "value": 2.3542585814880392,
+              "limit": 0.01,
+              "relation": "gt",
+              "passed": true
+            }
+          ],
+          "scale": [
+            0.9997995184820666,
+            0.9997995184820666,
+            0.99990006970577
+          ],
+          "predicted_pressure_difference_bar": [
+            [
+              2.3542585814880392,
+              -0.6444602341126213,
+              -0.006492706272318119
+            ],
+            [
+              -0.6444602341126213,
+              2.011904922558381,
+              0.00414980103783588
+            ],
+            [
+              -0.006492706272318119,
+              0.00414980103783588,
+              2.097250323416526e-05
+            ]
+          ],
+          "observed_pressure_difference_bar": [
+            [
+              2.353052716314,
+              -0.644289545808,
+              -0.006507906404000001
+            ],
+            [
+              -0.6442895458110001,
+              2.011484461727,
+              0.004124066413999997
+            ],
+            [
+              -0.006507906426999999,
+              0.004124066395999999,
+              4.7166782999999435e-05
+            ]
+          ],
+          "projected_positions_nm": [
+            [
+              0.9998149670607771,
+              0.9997860579472712,
+              0.9999029610168934
+            ],
+            [
+              1.0955342306386022,
+              1.0000830336217572,
+              0.9996732099176379
+            ],
+            [
+              0.9755292290339559,
+              1.092373798049829,
+              1.0000810373876186
+            ],
+            [
+              1.39971909666923,
+              0.999799518482067,
+              0.99990006970577
+            ]
+          ],
+          "position_virial_kj_mol": [
+            [
+              1.913027786647979,
+              -0.5236766874044291,
+              -0.0052758552553039875
+            ],
+            [
+              -0.5236766874044291,
+              1.6348374181205412,
+              0.003372052992336514
+            ],
+            [
+              -0.0052758552553039875,
+              0.0033720529923365146,
+              1.7041875415895808e-05
+            ]
+          ]
+        }
+      },
+      {
+        "dt_fs": 2.0,
+        "off": {
+          "mode": "off",
+          "position": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              1.09572,
+              1.0,
+              1.0,
+              0.9760012792,
+              1.0926627206,
+              1.0,
+              1.4,
+              1.0,
+              1.0
+            ],
+            [
+              0.002,
+              1.00003286775227,
+              0.999975195919535,
+              1.00000578204086,
+              1.09574991922941,
+              1.00056963406203,
+              0.99954632604086,
+              0.97546058592526,
+              1.09248678733674,
+              1.00036189897458,
+              1.39999908299351,
+              1.0,
+              1.0
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.0162293798545656,
+              -0.0124434051392894,
+              0.00289102043,
+              0.0162293798546619,
+              0.284365742499539,
+              -0.22683697957,
+              -0.271099737562565,
+              -0.086858781915861,
+              0.18094948729,
+              -0.000229251623153687,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              0.0166381797978709,
+              -0.0123603620386948,
+              0.00289096945331121,
+              0.0136871550572403,
+              0.285259909098057,
+              -0.226829712975367,
+              -0.26958693642706,
+              -0.0890708742335189,
+              0.180942990352546,
+              -0.000687826186628874,
+              -1.42215628406303e-08,
+              3.31516653299848e-09
+            ]
+          ],
+          "force": [
+            [
+              0.0,
+              2.75101947784424,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75101947784424,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              2.751875283858,
+              0.000170658754087564,
+              -3.97819983959818e-05,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.751875283858,
+              -0.000170658754087564,
+              3.97819983959818e-05
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "pressure": [
+            [
+              0.0,
+              -0.715001547456,
+              0.058733451795,
+              -0.03223167395,
+              0.058733451794,
+              -0.007309268074,
+              -0.050086198131,
+              -0.032231673947,
+              -0.050086198127,
+              0.052279327752
+            ],
+            [
+              0.002,
+              -0.71634655834,
+              0.058226591772,
+              -0.031150871046,
+              0.058226591776,
+              -0.006159531115,
+              -0.050825088767,
+              -0.031150871045,
+              -0.050825088769,
+              0.052272317398
+            ]
+          ]
+        },
+        "on": {
+          "mode": "on",
+          "position": [
+            [
+              0.0,
+              1.0,
+              1.0,
+              1.0,
+              1.09572,
+              1.0,
+              1.0,
+              0.9760012792,
+              1.0926627206,
+              1.0,
+              1.4,
+              1.0,
+              1.0
+            ],
+            [
+              0.002,
+              0.999631891492423,
+              0.999574242783968,
+              0.999805920296799,
+              1.0953105639657,
+              1.00016844257871,
+              0.999346556123945,
+              0.975069462243248,
+              1.09204874046844,
+              1.00016196605678,
+              1.39943773504767,
+              0.999599036918913,
+              0.999800139411541
+            ]
+          ],
+          "velocity": [
+            [
+              0.0,
+              0.0162293798545656,
+              -0.0124434051392894,
+              0.00289102043,
+              0.0162293798546619,
+              0.284365742499539,
+              -0.22683697957,
+              -0.271099737562565,
+              -0.086858781915861,
+              0.18094948729,
+              -0.000229251623153687,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              0.0166383889956645,
+              -0.0123604022589606,
+              0.00289096955025724,
+              0.0136881869631824,
+              0.285259794120977,
+              -0.226829716779797,
+              -0.269587262189792,
+              -0.0890701206137492,
+              0.180942992552046,
+              -0.000688164422590181,
+              -1.42425386922964e-08,
+              3.32072412076923e-09
+            ]
+          ],
+          "force": [
+            [
+              0.0,
+              2.75101947784424,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75101947784424,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              2.75593411539369,
+              0.000170910464307557,
+              -3.98486894492308e-05,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -2.75593411539369,
+              -0.000170910464307557,
+              3.98486894492308e-05
+            ]
+          ],
+          "box": [
+            [
+              0.0,
+              3.0,
+              3.0,
+              3.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.002,
+              2.99879711075674,
+              2.99879711075674,
+              2.99940041823462,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "pressure": [
+            [
+              0.0,
+              -0.715001547456,
+              0.058733451795,
+              -0.03223167395,
+              0.058733451794,
+              -0.007309268074,
+              -0.050086198131,
+              -0.032231673947,
+              -0.050086198127,
+              0.052279327752
+            ],
+            [
+              0.002,
+              0.461395427171,
+              -0.263394984351,
+              -0.037689344384,
+              -0.263394984354,
+              0.997849579725,
+              -0.046745408637,
+              -0.037689344382,
+              -0.046745408633,
+              0.052366683266
+            ]
+          ]
+        },
+        "comparison": {
+          "status": "passed",
+          "checks": [
+            {
+              "name": "initial_position_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "initial_velocity_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "initial_box_difference",
+              "value": 0.0,
+              "limit": 1e-12,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "nonzero_scale",
+              "value": 0.00040096308108672485,
+              "limit": 1e-06,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "nonzero_force_kj_mol_nm",
+              "value": 2.75101947784424,
+              "limit": 1e-05,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "nonzero_velocity_nm_ps",
+              "value": 0.284365742499539,
+              "limit": 1e-05,
+              "relation": "gt",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_0",
+              "value": 5.10702591327572e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_1",
+              "value": 7.771561172376096e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_0_2",
+              "value": 9.992007221626409e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_0",
+              "value": 4.6629367034256575e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_1",
+              "value": 4.6629367034256575e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_1_2",
+              "value": 4.440892098500626e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_0",
+              "value": 7.771561172376096e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_1",
+              "value": 2.886579864025407e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_2_2",
+              "value": 1.9984014443252818e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_0",
+              "value": 4.218847493575595e-14,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_1",
+              "value": 2.220446049250313e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "scaled_position_A_3_2",
+              "value": 9.992007221626409e-15,
+              "limit": 1e-07,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_0",
+              "value": 0.0019413671577359626,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_1",
+              "value": 0.00021175037611304015,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_0_2",
+              "value": 2.9809857528630135e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_0",
+              "value": 0.00021175036911302847,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_1",
+              "value": 0.0004363344536504332,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_1_2",
+              "value": 5.193924829814938e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_0",
+              "value": 2.980985652863144e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_1",
+              "value": 5.193924229815721e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "pressure_difference_bar_2_2",
+              "value": 5.2400304611939506e-05,
+              "limit": 0.005,
+              "relation": "le",
+              "passed": true
+            },
+            {
+              "name": "omitted_impulse_signal_bar",
+              "value": 1.179683352668736,
+              "limit": 0.01,
+              "relation": "gt",
+              "passed": true
+            }
+          ],
+          "scale": [
+            0.9995990369189133,
+            0.9995990369189133,
+            0.99980013941154
+          ],
+          "predicted_pressure_difference_bar": [
+            [
+              1.179683352668736,
+              -0.32183332649911306,
+              -0.006508663480471369
+            ],
+            [
+              -0.321833326499113,
+              1.0044454452936504,
+              0.004131619378298155
+            ],
+            [
+              -0.006508663480471369,
+              0.004131619378298155,
+              4.196556338805779e-05
+            ]
+          ],
+          "observed_pressure_difference_bar": [
+            [
+              1.177741985511,
+              -0.321621576123,
+              -0.006538473337999999
+            ],
+            [
+              -0.32162157613,
+              1.00400911084,
+              0.004079680130000006
+            ],
+            [
+              -0.006538473337,
+              0.004079680135999998,
+              9.43658679999973e-05
+            ]
+          ],
+          "projected_positions_nm": [
+            [
+              0.9996302953852502,
+              0.9995721539704028,
+              0.999805922615139
+            ],
+            [
+              1.0953473464171952,
+              1.0001665923783312,
+              0.9993463742202179
+            ],
+            [
+              0.9750580138761794,
+              1.092083745196354,
+              1.0001621111628403
+            ],
+            [
+              1.39943773504767,
+              0.999599036918913,
+              0.999800139411541
+            ]
+          ],
+          "position_virial_kj_mol": [
+            [
+              0.9581091169330228,
+              -0.26138492465297153,
+              -0.005286172603505202
+            ],
+            [
+              -0.2613849246529715,
+              0.8157853007085168,
+              0.0033555972330112202
+            ],
+            [
+              -0.005286172603505202,
+              0.0033555972330112202,
+              3.4083373973506804e-05
+            ]
+          ]
+        }
+      }
+    ],
+    "commands": [
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "1fs-off.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top",
+        "-o",
+        "1fs-off.tpr",
+        "-po",
+        "1fs-off-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "1fs-off.tpr",
+        "-deffnm",
+        "1fs-off",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "1fs-off.tpr",
+        "-f",
+        "1fs-off.trr",
+        "-ox",
+        "1fs-off-position.xvg",
+        "-ov",
+        "1fs-off-velocity.xvg",
+        "-of",
+        "1fs-off-force.xvg",
+        "-ob",
+        "1fs-off-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "1fs-off.edr",
+        "-o",
+        "1fs-off-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "1fs-on.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top",
+        "-o",
+        "1fs-on.tpr",
+        "-po",
+        "1fs-on-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "1fs-on.tpr",
+        "-deffnm",
+        "1fs-on",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "1fs-on.tpr",
+        "-f",
+        "1fs-on.trr",
+        "-ox",
+        "1fs-on-position.xvg",
+        "-ov",
+        "1fs-on-velocity.xvg",
+        "-of",
+        "1fs-on-force.xvg",
+        "-ob",
+        "1fs-on-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "1fs-on.edr",
+        "-o",
+        "1fs-on-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "2fs-off.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top",
+        "-o",
+        "2fs-off.tpr",
+        "-po",
+        "2fs-off-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "2fs-off.tpr",
+        "-deffnm",
+        "2fs-off",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "2fs-off.tpr",
+        "-f",
+        "2fs-off.trr",
+        "-ox",
+        "2fs-off-position.xvg",
+        "-ov",
+        "2fs-off-velocity.xvg",
+        "-of",
+        "2fs-off-force.xvg",
+        "-ob",
+        "2fs-off-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "2fs-off.edr",
+        "-o",
+        "2fs-off-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "grompp",
+        "-f",
+        "2fs-on.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261105/dispersion/settle-lj.top",
+        "-o",
+        "2fs-on.tpr",
+        "-po",
+        "2fs-on-processed.mdp",
+        "-maxwarn",
+        "1"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "mdrun",
+        "-s",
+        "2fs-on.tpr",
+        "-deffnm",
+        "2fs-on",
+        "-nt",
+        "1",
+        "-nb",
+        "cpu"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "traj",
+        "-s",
+        "2fs-on.tpr",
+        "-f",
+        "2fs-on.trr",
+        "-ox",
+        "2fs-on-position.xvg",
+        "-ov",
+        "2fs-on-velocity.xvg",
+        "-of",
+        "2fs-on-force.xvg",
+        "-ob",
+        "2fs-on-box.xvg",
+        "-xvg",
+        "none",
+        "-fp"
+      ],
+      [
+        "/tmp/gumol-07-gromacs-reference/bin/gmx_d",
+        "energy",
+        "-f",
+        "2fs-on.edr",
+        "-o",
+        "2fs-on-pressure.xvg",
+        "-xvg",
+        "xmgrace",
+        "-dp"
+      ]
+    ],
+    "artifact_sha256": {
+      "1fs-off-box.xvg": "9faf6a88aeff5e0f4c9f814de767e43e6a068e14ff08ea910fb876ad010a8355",
+      "1fs-off-force.xvg": "7e4865bd6504c8cda23b0ae1aa62d57dcb3427ba8d84574af5ff05b3debbefa7",
+      "1fs-off-position.xvg": "aa3fc0bdd872ac9d2cd230c062ca41e86e35ad91e6a77e47e6ae82586410afa7",
+      "1fs-off-pressure.xvg": "6a11ac426d5c8f02ca94598c6b97196ab18c7184cc97a0a17b3e3e50ef74c9ec",
+      "1fs-off-processed.mdp": "50665bc7a140353f1d59b1bf61ddc3eb10da3b9f5ccc32170d122b6775f3de44",
+      "1fs-off-velocity.xvg": "e37452579f5bf1f919da70a1e28f0c019bcafd5209643ca8a58b5e803ff18bae",
+      "1fs-off.cpt": "f6be52a95b3c533d62ebfa3e0c0d87129dacbc54b3ffc0b68bf063e023f9d663",
+      "1fs-off.edr": "98da771c3668762e24fed4f1cc62ecb5a44e096653bcb798bdbebd5c024efba0",
+      "1fs-off.gro": "cd61552052a1104b90268958119d2ae53af76bef6192daba703bd7fa1931d8b5",
+      "1fs-off.log": "6dd1638bbcf550b19c24448b21fc2fd1460b2db0bcac02b239914b73c698d7ce",
+      "1fs-off.mdp": "66f8ae67a579b643b69548be628f11d292699fb3767c9526b06454e1ec6cc54d",
+      "1fs-off.tpr": "906e011a051126680429b8236c0e7f13f0c956c92bc44cb8c8e5094e46dc04bf",
+      "1fs-off.trr": "c2477923f6bd31cae1e4370c6d35ace8f9daeee95e22f4d66e20188fb601cb14",
+      "1fs-on-box.xvg": "35f7e63ddd2c35b2a63219b6c7df201d5b5ec038995f8237d8f47bded7e53f1f",
+      "1fs-on-force.xvg": "ca0598f6b78bf2044c3da14a9c083c066121970ede22d6708ea939aef6ad6376",
+      "1fs-on-position.xvg": "0775af64627f8eb9327e67473e9b68adceb7d759694042a2b700d3e6558385e9",
+      "1fs-on-pressure.xvg": "156467ab917478b7dd49bf88eaa2bfad6ec53b0f8e58269d61637cf60d89e8dc",
+      "1fs-on-processed.mdp": "55d79a47cc4adcc35c7ccd5b33ab36adf42985814ccc84b8db174d82b8dd5784",
+      "1fs-on-velocity.xvg": "1b75a4abc7ada9537fc54df2c27f9395ae34cb34cc39b4d5034b8a840e7c8a98",
+      "1fs-on.cpt": "6c2e16aa04ef798342b913892e0a915a0356954a66084b38c021a4617fe73766",
+      "1fs-on.edr": "1f0fc19f63e2db7a50f630eae0a49c3e3fede3ff1efdcce9224c6fcae26e60e3",
+      "1fs-on.gro": "5bbb5c55745e07e9e160f64b7a46b1e07d3dbcb0c1ce8e4e509267903c453b65",
+      "1fs-on.log": "6fee5cc908e18dcb3351bdf79cd8c8dedc90d3c6a4d5efb6c6c14e4095e6b029",
+      "1fs-on.mdp": "e972f8b72a43d280872b3ea2c3d4d5bb3a85644cf655d8f38c51e03820120480",
+      "1fs-on.tpr": "5218228e11c2e355e604c9613229ee5de3eedc97c0f62f27cba86415e3269377",
+      "1fs-on.trr": "64d08ae3d8ad6de65a8493141d75cb4ff333c42b862880069e09ddb1e00c3a40",
+      "2fs-off-box.xvg": "266bc6dd198c974d55c23cb15c8010664b64a52ab4c1421ac9e489741e48094e",
+      "2fs-off-force.xvg": "96f4ab6cf9135ee98724c278ae2878a7ac1496cfa34181ba5b7aba129e78ebb7",
+      "2fs-off-position.xvg": "554e942414dc15cf122adbe1a1239ec34b530e352cc839c716d52b8ae95eeea9",
+      "2fs-off-pressure.xvg": "daf846617da6236df6a86b0c151e69a2d9bee3f1719d37ff97abc2d84fced18b",
+      "2fs-off-processed.mdp": "c64596dc99f5262c8dafecf3242492a9ba205a90c4cf709bf3c1fe93f9ec4ce9",
+      "2fs-off-velocity.xvg": "40346f55282d21640859c1eaa1f061b1bbf58c29a651cf0690050a7d61956b31",
+      "2fs-off.cpt": "12bc83d1a7ac5eba2cba6c0b4338ea07424a8e6bc3c8f96324d9648e5943f73d",
+      "2fs-off.edr": "6199e10fc301f9ab034e8b1cff567d9e1c7b9ac7fc238de8b470e4ddca7a7d32",
+      "2fs-off.gro": "3266983de5937fd1513c97150ef37bce03c30516e84a9066365964fb0228113f",
+      "2fs-off.log": "0640adc63bc2567ba30e946e136ce04920e885b7d8071082058f2d2670f6d922",
+      "2fs-off.mdp": "618adac4e774c4b04070595d88a9154bfa62e89d4fed75af405f72eba39f97b2",
+      "2fs-off.tpr": "a7e086e46a74e493dc208c52c8164a4c00fe05c255bafe91ca2b3d3453aae1da",
+      "2fs-off.trr": "fb4021528e9f1186e83d6c38cecce6cb581dc7a703eb3fc4fceee9c394248fa9",
+      "2fs-on-box.xvg": "260afa369c990bf51f5a55d29f72f603bf1535f85226c9ac789e36e6352fc02b",
+      "2fs-on-force.xvg": "be89be1ce0efad64ee1b4703493b5f1cc2a1516ef005cf926b06bdd9c569d9bb",
+      "2fs-on-position.xvg": "af084d087e0b9b710fe498bfa36b979a539071ae6ab8cfc137334b792c830331",
+      "2fs-on-pressure.xvg": "626c3e49fa5a30932f81c1b1752503ae0f85731fd976e3525e4d9c172a2cb543",
+      "2fs-on-processed.mdp": "6fd8b44a48731a522246cb25e678ae8a172eb51f8af29ad0b93fdf7d23ec6572",
+      "2fs-on-velocity.xvg": "d6379dbf8eed64e59a8b91bfebe9a97b821e4801774ddb5e2cc320249d1ca9aa",
+      "2fs-on.cpt": "fa3d837905b60f29ff3ecd5c0dfd327249f843061ec29357b6870daf26de9b13",
+      "2fs-on.edr": "02f1fceb44b6234a83c3ccdbf3b0c6b3c874c82fd3bdad35eb2cbd0386f223fc",
+      "2fs-on.gro": "664ee20247d1561b02829a1ce3cd6b42e106bc88bc563541ebbd0cf38d114d4f",
+      "2fs-on.log": "d96772d338a306c1fb2fd2ecce6c1c6327734d57f09a428432bb663c2022ef95",
+      "2fs-on.mdp": "072f639cf1107dfc282664308a2cdcfcaf8c822d7c3d84678a2a79c5055d1e50",
+      "2fs-on.tpr": "a5c5790df5d8f975ff49d9b3c3378ea5bfc3211bc06e728f6724f0600a2c5ea6",
+      "2fs-on.trr": "7e1f5cd9c5e32f36c9d152f468a8abc63a3a4cc518c98f0665fbb10581551f83",
+      "command-001.log": "363ecec2c29643aeac9fbee7a7af024a28f50e49f1c671746b9f931573c8f7f6",
+      "command-002.log": "74adc793cbfdda612d390696fc45a30cabc2f8a5ccf65b561736671d491f6e54",
+      "command-003.log": "149e6687da329258b1c08120e3e8d406d7395c3d7c7cb532607f523c70f0b405",
+      "command-004.log": "e752704515039525184238edacdf5e2f4bbc178ca4616f0a5038a0adefacf768",
+      "command-005.log": "fc194c036b63e17687a9b100ce4dca0c08d70c142bed50369abeb35f055b7ef2",
+      "command-006.log": "b94be5c5c9b9dc76195fd01ceaca3acb29cedd111081ce64f7dfb3fb2d788f4c",
+      "command-007.log": "0607ce11aa3b3f1ad5c0a2d9d4436510e3a0c09d9de66196a3a1c51448f23906",
+      "command-008.log": "1ab184c9380eed7a1a9bae407dfd6029b576fda974d0f675057307454ee74435",
+      "command-009.log": "55db04e60c16823fc09d5d91536cacf6332bcd4707c6f4492305a911c5743fad",
+      "command-010.log": "c9c416eed4b3d503e053f0b8226c4be73218dc2efb114455c46ff86bb49f9af4",
+      "command-011.log": "a0d5acc66a2e9cde4495d08aac9ccab853734cfebe8cef985f4dee66dcb5a4fd",
+      "command-012.log": "6e32f07e08e1d9e2bd148bac790c54880bb75b2416efb9414f695a8c758946c3",
+      "command-013.log": "0e89e3cdcb6549d56934c5971c91747dfac618c7685547dd9fea19a8fc8e2239",
+      "command-014.log": "0319f35534c975db1938ec1825004ec6db8dc4efe3248c827e9ab6761e1dde31",
+      "command-015.log": "81b247fd8bb879798b220a9c0b3773dec6e5b2075e75040c61cf617989922b7d",
+      "command-016.log": "f40eb28ba713909010003101e3ac254923b60abd607ff7c71f1276d096f58621"
+    }
+  },
+  "limitations": "Paired, reused moving force-driven fixture at one timestep; not a general pressure convention, feedback implementation or study validation."
+}

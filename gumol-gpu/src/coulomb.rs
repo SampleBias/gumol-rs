@@ -169,7 +169,7 @@ pub(crate) fn evaluate(
         ]);
     }
 
-    correct_scales(system, cutoff, &mut forces, &mut energy, &mut virial);
+    correct_scales(system, cutoff, mode == 1, &mut forces, &mut energy, &mut virial);
     let mut reciprocal = vec![Vector3D::zero(); n];
     coulomb.add_reciprocal_forces(system, &mut reciprocal);
     for (force, extra) in forces.iter_mut().zip(reciprocal) {
@@ -190,6 +190,7 @@ pub(crate) fn evaluate(
 fn correct_scales(
     system: &System,
     cutoff: f64,
+    ewald_exceptions: bool,
     forces: &mut [Vector3D],
     energy: &mut f64,
     virial: &mut Matrix3,
@@ -215,7 +216,7 @@ fn correct_scales(
             }
             let rij = system.nearest_image(i, j);
             let distance = rij.norm();
-            if distance > cutoff || distance < 1e-12 {
+            if (!ewald_exceptions && distance > cutoff) || distance < 1e-12 {
                 continue;
             }
             let (energy_delta, force_scalar) =
@@ -238,4 +239,60 @@ pub fn coulomb_gpu_compatible(system: &System) -> bool {
         .coulomb_potential()
         .and_then(|coulomb| coulomb.real_space_kernel())
         .is_some()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use super::*;
+    use gumol_core::{Ewald, Molecule, Particle, SharedEwald, UnitCell};
+
+    #[test]
+    fn host_ewald_exception_is_corrected_beyond_device_cutoff() {
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        let mut a = Particle::new("A");
+        a.position = Vector3D::new(15.0, 1.0, 1.0);
+        a.charge = 0.6;
+        let mut b = Particle::new("B");
+        b.charge = -0.4;
+        system.add_molecule(Molecule::new(a));
+        system.add_molecule(Molecule::new(b));
+        let mut ewald = Ewald::new(10.0, 12, 0.3);
+        ewald.set_coulomb_pair_scales(HashMap::from([((0, 1), 0.4)]));
+        system.set_coulomb_potential(Box::new(SharedEwald::new(ewald)));
+        let mut forces = vec![Vector3D::zero(); 2];
+        let mut energy = 0.0;
+        let mut virial = Matrix3::zero();
+        correct_scales(&system, 10.0, true, &mut forces, &mut energy, &mut virial);
+        assert!((energy - 0.0013278911286200602).abs() < 1e-12);
+        let expected = [
+            0.00008774610882064069,
+            0.000005849740588042712,
+            0.000005849740588042712,
+        ];
+        let vector = [15.0, 1.0, 1.0];
+        for axis in 0..3 {
+            assert!((forces[0][axis] - expected[axis]).abs() < 1e-12);
+            assert!((forces[0][axis] + forces[1][axis]).abs() < 1e-12);
+            for other in 0..3 {
+                assert!((virial[axis][other] - expected[axis] * vector[other]).abs() < 1e-10);
+            }
+        }
+        // The cutoff-limited mode must not apply an out-of-cutoff correction.
+        let mut cutoff_forces = vec![Vector3D::zero(); 2];
+        let mut cutoff_energy = 0.0;
+        let mut cutoff_virial = Matrix3::zero();
+        correct_scales(
+            &system,
+            10.0,
+            false,
+            &mut cutoff_forces,
+            &mut cutoff_energy,
+            &mut cutoff_virial,
+        );
+        assert_eq!(cutoff_energy, 0.0);
+        assert_eq!(cutoff_forces, vec![Vector3D::zero(); 2]);
+        assert_eq!(cutoff_virial, Matrix3::zero());
+    }
 }

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "dt_ps": [0.001, 0.002],
+  "cases": {
+    "dimer": {
+      "positions_nm": [[0.5, 0.5, 0.5], [0.6, 0.5, 0.5]],
+      "velocities_nm_ps": [[0, 0, 0], [0, 1, 0]],
+      "masses_u": [12, 1], "constraints": [[0, 1]],
+      "box_nm": [4, 4, 4], "nonconstraint_forces_kj_mol_nm": [[0, 0, 0], [0, 0, 0]]
+    },
+    "water": {
+      "positions_nm": [[1, 1, 1], [1.1, 1, 1], [1, 1.1, 1]],
+      "velocities_nm_ps": [[0, 0, 0], [0, 1, 0], [-1, 0, 0]],
+      "masses_u": [16, 1, 1], "constraints": [[0, 1], [0, 2], [1, 2]],
+      "box_nm": [4, 4, 4], "nonconstraint_forces_kj_mol_nm": [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    }
+  }
+}

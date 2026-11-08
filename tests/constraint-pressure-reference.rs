@@ -180,3 +180,96 @@ fn forced_settle_2fs_trajectory_matches_gromacs() {
     assert!(max_position_error < 1e-5, "position limit exceeded: {max_position_error}");
     assert!(max_velocity_error < 1e-6, "velocity limit exceeded: {max_velocity_error}");
 }
+
+#[test]
+fn forced_settle_impulses_match_independent_dense_reference() {
+    // Limits were fixed in CONSTRAINT_IMPULSE_SETTLE_PROTOCOL.md.
+    let original = reference();
+    let dense: Value = serde_json::from_str(include_str!(
+        "../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/constraint-impulse-settle-reference.json"
+    )).expect("dense reference");
+    let mut max_position = 0.0_f64;
+    let mut max_velocity = 0.0_f64;
+    let mut max_force = 0.0_f64;
+    let mut max_virial = 0.0_f64;
+    for (index, dt) in [1.0, 2.0].into_iter().enumerate() {
+        for periodic in [false, true] {
+            let mut system = system_from_reference(&original["input"]);
+            if periodic {
+                system.particles_mut().position[0][0] += 30.0;
+            }
+            let expected = &dense["results"][index];
+            let check_forces = |system: &System, key: &str| {
+                let mut maximum = 0.0_f64;
+                for (atom, force) in system.forces().iter().enumerate() {
+                    for axis in 0..3 {
+                        let actual = units::to(force[axis], "kJ/mol/nm").unwrap();
+                        let want = expected[key][atom][axis].as_f64().unwrap();
+                        maximum = maximum.max((actual - want).abs());
+                        assert!(
+                            (actual - want).abs() < 1e-5,
+                            "{key} {atom}:{axis}: {actual} vs {want}"
+                        );
+                    }
+                }
+                maximum
+            };
+            max_force = max_force.max(check_forces(&system, "initial_forces_kj_mol_nm"));
+            let mut plain_system = system.clone();
+            let mut diagnostic = VelocityVerlet::new(dt)
+                .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+                .with_constraint_impulse_diagnostics();
+            let mut plain =
+                VelocityVerlet::new(dt).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+            diagnostic.setup(&mut system);
+            plain.setup(&mut plain_system);
+            diagnostic.integrate(&mut system);
+            plain.integrate(&mut plain_system);
+            max_force = max_force.max(check_forces(&system, "final_forces_kj_mol_nm"));
+            let result = diagnostic.constraint_impulse_diagnostic().unwrap().unwrap();
+            for atom in 0..system.size() {
+                for axis in 0..3 {
+                    let shift = if periodic && atom == 0 && axis == 0 {
+                        30.0
+                    } else {
+                        0.0
+                    };
+                    let position = 10.0 * component(&expected["positions_nm"], atom, axis);
+                    let velocity = 0.01 * component(&expected["velocities_nm_ps"], atom, axis);
+                    let actual_position = system.particles().position[atom][axis];
+                    let actual_velocity = system.particles().velocity[atom][axis];
+                    max_position = max_position.max((actual_position - shift - position).abs());
+                    max_velocity = max_velocity.max((actual_velocity - velocity).abs());
+                    assert!((actual_position - shift - position).abs() < 1e-5);
+                    assert!((actual_velocity - velocity).abs() < 1e-6);
+                    assert!(
+                        (actual_position - plain_system.particles().position[atom][axis]).abs()
+                            < 1e-14
+                    );
+                    assert!(
+                        (actual_velocity - plain_system.particles().velocity[atom][axis]).abs()
+                            < 1e-14
+                    );
+                }
+            }
+            for (field, tensor) in [
+                ("position_projection_virial_kj_mol", result.position_virial),
+                ("velocity_projection_virial_kj_mol", result.velocity_virial),
+                ("candidate_step_average_virial_kj_mol", result.step_average_virial),
+            ] {
+                for i in 0..3 {
+                    for j in 0..3 {
+                        let actual = units::to(tensor[i][j], "kJ/mol").unwrap();
+                        let want = component(&expected[field], i, j);
+                        max_virial = max_virial.max((actual - want).abs());
+                        assert!(
+                            (actual - want).abs() < 0.003,
+                            "dt={dt} periodic={periodic} {field} {i}:{j}: {actual} vs {want}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    eprintln!("SETTLE impulse max errors: positions_A={max_position:e} velocities_A_fs={max_velocity:e} forces_kj_mol_nm={max_force:e} virial_kj_mol={max_virial:e}");
+}

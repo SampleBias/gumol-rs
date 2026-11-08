@@ -1,6 +1,6 @@
 # SOD3/CXCR4 study readiness plan
 
-**Status: plan approved; Phase 1 planning complete.** This plan covers
+**Status: plan approved; Phase 1 planning complete and Phase 2 in progress.** This plan covers
 the work needed to become ready to begin the study's production runs. Approval
 does not authorize production or claim that a scientific gate has passed; the
 final production launch still requires the explicit go decision in Phase 8.
@@ -37,7 +37,7 @@ Follow the links for tasks, acceptance criteria and evidence fields.
 | Phase | Work | Status | Dependency for acceptance |
 | --- | --- | --- | --- |
 | [1](phase-01-protocol-and-decisions.md) | Define the study protocol, decisions and review criteria | Planning complete; scientific review deferred | None |
-| [2](phase-02-engine-and-reference-validation.md) | Validate engine, force-field import and membrane physics | Not started | Phase 1 criteria for affected tests |
+| [2](phase-02-engine-and-reference-validation.md) | Validate engine, force-field import and membrane physics | In progress; short pressure and bounded-thermostat checks pass, production and membrane gates remain open | Phase 1 criteria for affected tests |
 | [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | Not started | Phase 1; relevant Phase 2 checks |
 | [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Not started | Phase 1; relevant Phase 2 checks |
 | [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Not started | Phase 1; chosen backend from Phase 2 |

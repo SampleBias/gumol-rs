@@ -16,7 +16,7 @@ use std::f64::consts::PI;
 
 use log_once::warn_once;
 
-use gumol_core::{Angle, Bond, System, UnitCell, Vector3D};
+use gumol_core::{Angle, Bond, CellShape, Matrix3, System, UnitCell, Vector3D};
 
 /// Mass at or below which an atom is treated as hydrogen.
 ///
@@ -28,6 +28,8 @@ const SETTLE_MATCH: f64 = 1e-4;
 const SHAKE_TOLERANCE: f64 = 1e-10;
 const SHAKE_MAX_ITERATIONS: usize = 100;
 const RADIAL_VELOCITY_TOLERANCE: f64 = 1e-12;
+/// Approved maximum relative distance error after each position projection.
+const POSITION_MONITOR_TOLERANCE: f64 = 1e-4;
 
 /// Which distances an integrator constrains.
 ///
@@ -43,7 +45,33 @@ pub enum ConstraintPolicy {
     /// hydrogens of equal mass is constrained with SETTLE. Every other bond
     /// that touches an atom of mass at most 2.1 u, including an asymmetric
     /// water, is constrained with SHAKE. Velocities are projected with RATTLE.
+    /// After each position projection, every constrained distance is checked
+    /// against a maximum relative error of `1e-4`; a failure stops the run.
     HydrogenBonds,
+}
+
+/// Candidate step-averaged constraint virial from position and velocity
+/// projection impulses. This is a fixed-cell diagnostic, not system pressure.
+#[derive(Clone, Copy, Debug)]
+pub struct ConstraintImpulseDiagnostic {
+    /// Integration timestep, in femtoseconds.
+    pub timestep_fs: f64,
+    /// Position-projection contribution, in internal energy units.
+    pub position_virial: Matrix3,
+    /// Velocity-projection contribution, in internal energy units.
+    pub velocity_virial: Matrix3,
+    /// Sum of both contributions, in internal energy units.
+    pub step_average_virial: Matrix3,
+}
+
+#[derive(Default)]
+struct ProjectionMoments {
+    scaled_cell: bool,
+    reference_cell: Option<UnitCell>,
+    reference_structure: Option<String>,
+    error: Option<String>,
+    position: Option<Result<Matrix3, String>>,
+    velocity: Option<Result<Matrix3, String>>,
 }
 
 #[derive(Clone, Copy)]
@@ -120,22 +148,148 @@ impl ConstraintModel {
         self.waters.is_empty() && self.bonds.is_empty()
     }
 
+    /// Form a translation-invariant moment of mass-weighted projection
+    /// displacements, unwrapping each connected constraint component.
+    fn projection_moment(
+        &self,
+        cell: &UnitCell,
+        positions: &[Vector3D],
+        masses: &[f64],
+        corrections: &[Vector3D],
+    ) -> Result<Matrix3, String> {
+        if cell.shape() != CellShape::Orthorhombic {
+            return Err("constraint impulse diagnostic requires an orthorhombic cell".into());
+        }
+        let lengths = cell.lengths();
+        if (0..3).any(|axis| !lengths[axis].is_finite() || lengths[axis] <= 0.0) {
+            return Err(
+                "constraint impulse diagnostic requires finite positive cell lengths".into()
+            );
+        }
+        let count = positions.len();
+        if masses.len() != count || corrections.len() != count {
+            return Err("constraint impulse diagnostic particle counts differ".into());
+        }
+        let mut edges = vec![Vec::new(); count];
+        let mut add = |constraint: DistanceConstraint| {
+            edges[constraint.i].push(constraint.j);
+            edges[constraint.j].push(constraint.i);
+        };
+        for water in &self.waters {
+            for constraint in water_distances(water) {
+                add(constraint);
+            }
+        }
+        for &constraint in &self.bonds {
+            add(constraint);
+        }
+        for i in 0..count {
+            if edges[i].is_empty() && (0..3).any(|axis| corrections[i][axis] != 0.0) {
+                return Err(format!("unconstrained atom {i} changed during constraint projection"));
+            }
+        }
+        let mut visited = vec![false; count];
+        let mut images = vec![Vector3D::zero(); count];
+        let mut result = Matrix3::zero();
+        for start in 0..count {
+            if visited[start] || edges[start].is_empty() {
+                continue;
+            }
+            visited[start] = true;
+            let mut stack = vec![start];
+            let mut net = Vector3D::zero();
+            let mut total = 0.0;
+            while let Some(i) = stack.pop() {
+                if !masses[i].is_finite()
+                    || masses[i] <= 0.0
+                    || (0..3).any(|axis| {
+                        !positions[i][axis].is_finite() || !corrections[i][axis].is_finite()
+                    })
+                {
+                    return Err(format!("invalid constraint impulse data at atom {i}"));
+                }
+                let impulse = corrections[i] * masses[i];
+                net += impulse;
+                total += impulse.norm();
+                result += impulse.tensorial(&images[i]);
+                for &j in &edges[i] {
+                    let delta = wrapped(cell, positions[j] - positions[i]);
+                    if (0..3).any(|axis| (delta[axis].abs() - lengths[axis] * 0.5).abs() <= 1e-8) {
+                        return Err("constraint image is ambiguous at half the cell length".into());
+                    }
+                    let candidate = images[i] + delta;
+                    if visited[j] {
+                        if (candidate - images[j]).norm() > 1e-8 {
+                            return Err("constraint image cycle is inconsistent".into());
+                        }
+                    } else {
+                        images[j] = candidate;
+                        visited[j] = true;
+                        stack.push(j);
+                    }
+                }
+            }
+            if net.norm() > 1e-10 * (1.0 + total) {
+                return Err("constraint projection does not conserve component momentum".into());
+            }
+        }
+        Ok(result)
+    }
+
+    /// Check every active distance after all position projections complete.
+    fn monitor_positions(&self, cell: &UnitCell, positions: &[Vector3D]) -> Result<f64, String> {
+        let mut worst = 0.0_f64;
+        let mut check = |constraint: DistanceConstraint| -> Result<(), String> {
+            let target = constraint.distance;
+            if !target.is_finite() || target <= 0.0 {
+                return Err(format!(
+                    "constraint {}-{} has invalid target {target}",
+                    constraint.i, constraint.j
+                ));
+            }
+            let displacement = wrapped(cell, positions[constraint.i] - positions[constraint.j]);
+            let distance = displacement.norm();
+            let relative_error = (distance - target).abs() / target;
+            if !distance.is_finite() || !relative_error.is_finite() {
+                return Err(format!(
+                    "constraint {}-{} has a non-finite distance",
+                    constraint.i, constraint.j
+                ));
+            }
+            if relative_error > POSITION_MONITOR_TOLERANCE {
+                return Err(format!("constraint {}-{} relative distance error {relative_error} exceeds {POSITION_MONITOR_TOLERANCE}", constraint.i, constraint.j));
+            }
+            worst = worst.max(relative_error);
+            Ok(())
+        };
+        for water in &self.waters {
+            for constraint in water_distances(water) {
+                check(constraint)?;
+            }
+        }
+        for &constraint in &self.bonds {
+            check(constraint)?;
+        }
+        Ok(worst)
+    }
+
     fn apply_positions(
         &self,
         cell: &UnitCell,
+        previous_cell: &UnitCell,
         masses: &[f64],
         old: &[Vector3D],
         positions: &mut [Vector3D],
     ) {
         let mut fallback = Vec::new();
         for water in &self.waters {
-            if !settle_water(water, cell, old, positions) {
+            if !settle_water(water, cell, previous_cell, old, positions) {
                 warn_once!("SETTLE did not converge; that water was constrained with SHAKE");
                 fallback.extend(water_distances(water));
             }
         }
-        shake_distances(&self.bonds, cell, masses, old, positions);
-        shake_distances(&fallback, cell, masses, old, positions);
+        shake_distances(&self.bonds, cell, previous_cell, masses, old, positions);
+        shake_distances(&fallback, cell, previous_cell, masses, old, positions);
     }
 
     fn apply_velocities(
@@ -187,9 +341,11 @@ pub(crate) struct StepConstraints {
     policy: ConstraintPolicy,
     model: Option<ConstraintModel>,
     previous: Vec<Vector3D>,
+    previous_cell: Option<UnitCell>,
     masses: Vec<f64>,
     /// Constraint displacement of the latest position projection.
     correction: Vec<Vector3D>,
+    diagnostic: Option<ProjectionMoments>,
 }
 
 impl StepConstraints {
@@ -202,8 +358,10 @@ impl StepConstraints {
             policy,
             model: None,
             previous: Vec::new(),
+            previous_cell: None,
             masses: Vec::new(),
             correction: Vec::new(),
+            diagnostic: None,
         }
     }
 
@@ -233,6 +391,103 @@ impl StepConstraints {
         self.policy == ConstraintPolicy::HydrogenBonds
     }
 
+    pub(crate) fn enable_impulse_diagnostic(&mut self) {
+        self.diagnostic = Some(ProjectionMoments::default());
+    }
+
+    pub(crate) fn enable_scaled_impulse_diagnostic(&mut self) {
+        self.diagnostic = Some(ProjectionMoments {
+            scaled_cell: true,
+            ..ProjectionMoments::default()
+        });
+    }
+
+    pub(crate) fn reset_impulse_diagnostic(&mut self) {
+        if let Some(diagnostic) = self.diagnostic.as_mut() {
+            let scaled_cell = diagnostic.scaled_cell;
+            *diagnostic = ProjectionMoments::default();
+            diagnostic.scaled_cell = scaled_cell;
+            self.model = None;
+            self.masses.clear();
+        }
+    }
+
+    pub(crate) fn impulse_diagnostic_enabled(&self) -> bool {
+        self.diagnostic.is_some()
+    }
+
+    /// Position-only moment for an explicitly timed experimental calculation.
+    pub(crate) fn position_impulse_virial(&self, timestep: f64) -> Result<Matrix3, String> {
+        if !timestep.is_finite() || timestep <= 0.0 {
+            return Err("constraint impulse diagnostic requires a positive finite timestep".into());
+        }
+        let diagnostic = self.diagnostic.as_ref().ok_or("constraint diagnostic is disabled")?;
+        if let Some(error) = &diagnostic.error {
+            return Err(error.clone());
+        }
+        if self.idle() {
+            return Err("position impulse requires active constraints".into());
+        }
+        let moment = diagnostic
+            .position
+            .as_ref()
+            .ok_or("position projection diagnostic is unavailable")?
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let virial = *moment / (timestep * timestep);
+        if (0..3).any(|i| (0..3).any(|j| !virial[i][j].is_finite())) {
+            return Err("position impulse virial is non-finite".into());
+        }
+        Ok(virial)
+    }
+
+    pub(crate) fn impulse_diagnostic(
+        &self,
+        timestep: f64,
+    ) -> Result<Option<ConstraintImpulseDiagnostic>, String> {
+        let Some(diagnostic) = &self.diagnostic else {
+            return Ok(None);
+        };
+        if let Some(error) = &diagnostic.error {
+            return Err(error.clone());
+        }
+        if self.idle() {
+            return Ok(None);
+        }
+        if !timestep.is_finite() || timestep <= 0.0 {
+            return Err("constraint impulse diagnostic requires a positive finite timestep".into());
+        }
+        let position = diagnostic
+            .position
+            .as_ref()
+            .ok_or("position projection diagnostic is unavailable")?
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let velocity = diagnostic
+            .velocity
+            .as_ref()
+            .ok_or("velocity projection diagnostic is unavailable")?
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let position_virial = *position / (timestep * timestep);
+        let velocity_virial = *velocity / timestep;
+        if (0..3).any(|i| {
+            (0..3).any(|j| {
+                !position_virial[i][j].is_finite()
+                    || !velocity_virial[i][j].is_finite()
+                    || !(position_virial[i][j] + velocity_virial[i][j]).is_finite()
+            })
+        }) {
+            return Err("constraint impulse diagnostic is non-finite".into());
+        }
+        Ok(Some(ConstraintImpulseDiagnostic {
+            timestep_fs: timestep,
+            position_virial,
+            velocity_virial,
+            step_average_virial: position_virial + velocity_virial,
+        }))
+    }
+
     pub(crate) fn prepare(&mut self, system: &mut System) {
         self.ensure(system);
         if self.idle() {
@@ -248,7 +503,38 @@ impl StepConstraints {
         if self.policy != ConstraintPolicy::HydrogenBonds {
             return;
         }
+        if let Some(diagnostic) = self.diagnostic.as_mut() {
+            if let Some(reference) = diagnostic.reference_cell {
+                if !diagnostic.scaled_cell && reference != system.cell {
+                    diagnostic.error =
+                        Some("constraint impulse diagnostic cell changed after setup".into());
+                }
+            } else {
+                diagnostic.reference_cell = Some(system.cell);
+            }
+            match crate::recovery::structural_fingerprint(system) {
+                Ok(current) => {
+                    if let Some(reference) = &diagnostic.reference_structure {
+                        if reference != &current {
+                            diagnostic.error = Some(
+                                "constraint impulse diagnostic structure changed after setup"
+                                    .into(),
+                            );
+                        }
+                    } else {
+                        diagnostic.reference_structure = Some(current);
+                    }
+                }
+                Err(error) => {
+                    diagnostic.error =
+                        Some(format!("constraint impulse diagnostic structure is invalid: {error}"))
+                }
+            }
+            diagnostic.position = None;
+            diagnostic.velocity = None;
+        }
         self.previous.clear();
+        self.previous_cell = Some(system.cell);
         for index in 0..system.size() {
             self.previous.push(system.particles().position[index]);
         }
@@ -265,7 +551,17 @@ impl StepConstraints {
         let unconstrained = collect_positions(system);
         let mut positions = unconstrained.clone();
         if let Some(model) = self.model.as_ref() {
-            model.apply_positions(&system.cell, &self.masses, &self.previous, &mut positions);
+            let previous_cell = self.previous_cell.as_ref().unwrap_or(&system.cell);
+            model.apply_positions(
+                &system.cell,
+                previous_cell,
+                &self.masses,
+                &self.previous,
+                &mut positions,
+            );
+            if let Err(error) = model.monitor_positions(&system.cell, &positions) {
+                panic!("constraint position monitor failed: {error}");
+            }
         }
         self.correction.clear();
         self.correction.extend(
@@ -274,6 +570,15 @@ impl StepConstraints {
                 .zip(&unconstrained)
                 .map(|(constrained, free)| *constrained - *free),
         );
+        if let (Some(model), Some(diagnostic)) = (self.model.as_ref(), self.diagnostic.as_mut()) {
+            let previous_cell = self.previous_cell.as_ref().unwrap_or(&system.cell);
+            diagnostic.position = Some(model.projection_moment(
+                previous_cell,
+                &self.previous,
+                &self.masses,
+                &self.correction,
+            ));
+        }
         store_positions(system, &positions);
     }
 
@@ -299,8 +604,17 @@ impl StepConstraints {
         }
         let positions = collect_positions(system);
         let mut velocities = collect_velocities(system);
+        let before = self.diagnostic.as_ref().map(|_| velocities.clone());
         if let Some(model) = self.model.as_ref() {
             model.apply_velocities(&system.cell, &self.masses, &positions, &mut velocities);
+        }
+        if let (Some(model), Some(diagnostic), Some(before)) =
+            (self.model.as_ref(), self.diagnostic.as_mut(), before)
+        {
+            let corrections: Vec<_> =
+                velocities.iter().zip(before).map(|(after, before)| *after - before).collect();
+            diagnostic.velocity =
+                Some(model.projection_moment(&system.cell, &positions, &self.masses, &corrections));
         }
         store_velocities(system, &velocities);
     }
@@ -549,6 +863,7 @@ fn wrapped(cell: &UnitCell, mut delta: Vector3D) -> Vector3D {
 fn shake_distances(
     constraints: &[DistanceConstraint],
     cell: &UnitCell,
+    previous_cell: &UnitCell,
     masses: &[f64],
     old: &[Vector3D],
     positions: &mut [Vector3D],
@@ -559,7 +874,7 @@ fn shake_distances(
     let mut worst = f64::MAX;
     for _ in 0..SHAKE_MAX_ITERATIONS {
         for constraint in constraints {
-            shake_one(cell, masses, old, positions, *constraint);
+            shake_one(cell, previous_cell, masses, old, positions, *constraint);
         }
         worst = worst_distance_error(constraints, cell, positions);
         if worst < SHAKE_TOLERANCE {
@@ -573,6 +888,7 @@ fn shake_distances(
 
 fn shake_one(
     cell: &UnitCell,
+    previous_cell: &UnitCell,
     masses: &[f64],
     old: &[Vector3D],
     positions: &mut [Vector3D],
@@ -580,7 +896,7 @@ fn shake_one(
 ) {
     let i = constraint.i;
     let j = constraint.j;
-    let direction = wrapped(cell, old[i] - old[j]);
+    let direction = wrapped(previous_cell, old[i] - old[j]);
     let separation = wrapped(cell, positions[i] - positions[j]);
     let reduced = 1.0 / masses[i] + 1.0 / masses[j];
     let denominator = 2.0 * reduced * (direction * separation);
@@ -672,6 +988,7 @@ fn solve3(matrix: [[f64; 3]; 3], mut rhs: [f64; 3]) -> Option<[f64; 3]> {
 fn settle_water(
     water: &SettledWater,
     cell: &UnitCell,
+    previous_cell: &UnitCell,
     old: &[Vector3D],
     positions: &mut [Vector3D],
 ) -> bool {
@@ -688,8 +1005,8 @@ fn settle_water(
         positions[oxygen] + wrapped(cell, positions[hydrogen_b] - positions[oxygen]),
     ];
     let old_oxygen = old[oxygen];
-    let old_a = old_oxygen + wrapped(cell, old[hydrogen_a] - old_oxygen);
-    let old_b = old_oxygen + wrapped(cell, old[hydrogen_b] - old_oxygen);
+    let old_a = old_oxygen + wrapped(previous_cell, old[hydrogen_a] - old_oxygen);
+    let old_b = old_oxygen + wrapped(previous_cell, old[hydrogen_b] - old_oxygen);
     let bond_a = old_a - old_oxygen;
     let bond_b = old_b - old_oxygen;
     let bond_h = old_a - old_b;
@@ -798,7 +1115,7 @@ mod tests {
         Ewald, Harmonic, LennardJones, NullPotential, PairInteraction, PairRestriction, SharedEwald,
     };
     use gumol_core::units;
-    use gumol_core::{DegreesOfFreedom, Molecule, Particle, System, UnitCell, Vector3D};
+    use gumol_core::{DegreesOfFreedom, Matrix3, Molecule, Particle, System, UnitCell, Vector3D};
 
     const TIP3P_OH: f64 = 0.9572;
     const TIP3P_ANGLE_DEG: f64 = 104.52;
@@ -869,6 +1186,880 @@ mod tests {
         system
     }
 
+    #[test]
+    fn position_monitor_checks_bond_tolerance_periodicity_and_finiteness() {
+        use super::DistanceConstraint;
+
+        let cell = UnitCell::cubic(20.0);
+        let mut model = ConstraintModel {
+            waters: Vec::new(),
+            bonds: vec![DistanceConstraint {
+                i: 0,
+                j: 1,
+                distance: 1.0,
+            }],
+        };
+        let mut positions = vec![
+            Vector3D::new(9.5, 0.0, 0.0),
+            Vector3D::new(-9.49991, 0.0, 0.0),
+        ];
+        let measured = model.monitor_positions(&cell, &positions).unwrap();
+        assert!((measured - 0.00009).abs() < 1e-12);
+        positions[1][0] = -9.49989;
+        assert!(model
+            .monitor_positions(&cell, &positions)
+            .unwrap_err()
+            .contains("relative distance error"));
+        positions[1][0] = f64::NAN;
+        assert!(model.monitor_positions(&cell, &positions).unwrap_err().contains("non-finite"));
+        positions[1][0] = -9.5;
+        for target in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            model.bonds[0].distance = target;
+            assert!(model
+                .monitor_positions(&cell, &positions)
+                .unwrap_err()
+                .contains("invalid target"));
+        }
+    }
+
+    #[test]
+    fn position_monitor_checks_all_three_water_distances() {
+        let system = one_water();
+        let model = ConstraintModel::hydrogen_bonds(&system);
+        assert_eq!(model.waters.len(), 1);
+        let mut positions = collect_positions(&system);
+        let water = &model.waters[0];
+        positions[water.hydrogen_a][0] += 0.00005;
+        let pairs = [
+            (water.oxygen, water.hydrogen_a, TIP3P_OH),
+            (water.oxygen, water.hydrogen_b, TIP3P_OH),
+            (water.hydrogen_a, water.hydrogen_b, tip3p_hh()),
+        ];
+        let expected = pairs
+            .iter()
+            .map(|&(i, j, target)| ((positions[i] - positions[j]).norm() - target).abs() / target)
+            .fold(0.0_f64, f64::max);
+        assert!(
+            (model.monitor_positions(&system.cell, &positions).unwrap() - expected).abs() < 1e-12
+        );
+        positions[water.hydrogen_a][0] += 0.001;
+        assert!(model.monitor_positions(&system.cell, &positions).is_err());
+    }
+
+    #[test]
+    fn actual_constraint_impulses_match_independent_dense_reference() {
+        use super::super::Integrator;
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/constraint-impulse-fixture.json"
+        ))
+        .unwrap();
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/constraint-impulse-reference.json"
+        ))
+        .unwrap();
+        let mut max_position_error = 0.0_f64;
+        let mut max_velocity_error = 0.0_f64;
+        let mut max_position_virial_error = 0.0_f64;
+        let mut max_velocity_virial_error = 0.0_f64;
+        let mut max_total_virial_error = 0.0_f64;
+        for name in ["dimer", "water"] {
+            let case = &fixture["cases"][name];
+            for (step_index, dt) in [1.0, 2.0].into_iter().enumerate() {
+                for periodic in [false, true] {
+                    let mut system = System::with_cell(UnitCell::cubic(40.0));
+                    let atom_count = case["masses_u"].as_array().unwrap().len();
+                    let atom = |i: usize| {
+                        let name = if i == 0 {
+                            if name == "water" {
+                                "O"
+                            } else {
+                                "C"
+                            }
+                        } else {
+                            "H"
+                        };
+                        let xyz = &case["positions_nm"][i];
+                        let vel = &case["velocities_nm_ps"][i];
+                        let mut p = Particle::new(name);
+                        p.mass = case["masses_u"][i].as_f64().unwrap();
+                        p.position = Vector3D::new(
+                            xyz[0].as_f64().unwrap() * 10.0
+                                + if i == 0 && periodic { 40.0 } else { 0.0 },
+                            xyz[1].as_f64().unwrap() * 10.0,
+                            xyz[2].as_f64().unwrap() * 10.0,
+                        );
+                        p.velocity = Vector3D::new(
+                            vel[0].as_f64().unwrap() * 0.01,
+                            vel[1].as_f64().unwrap() * 0.01,
+                            vel[2].as_f64().unwrap() * 0.01,
+                        );
+                        p
+                    };
+                    let mut molecule = Molecule::new(atom(0));
+                    for i in 1..atom_count {
+                        molecule.add_particle_bonded_to(0, atom(i));
+                    }
+                    system.add_molecule(molecule);
+                    system.set_bond_potential(
+                        (if name == "water" { "O" } else { "C" }, "H"),
+                        Box::new(Harmonic { k: 0.0, x0: 1.0 }),
+                    );
+                    if name == "water" {
+                        system.set_angle_potential(
+                            ("H", "O", "H"),
+                            Box::new(Harmonic {
+                                k: 0.0,
+                                x0: std::f64::consts::FRAC_PI_2,
+                            }),
+                        );
+                    }
+                    let mut plain_system = system.clone();
+                    let mut diagnostic = VelocityVerlet::new(dt)
+                        .with_constraint_impulse_diagnostics()
+                        .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+                    let mut plain = VelocityVerlet::new(dt)
+                        .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+                    assert!(diagnostic.constraint_impulse_diagnostic().unwrap().is_none());
+                    diagnostic.setup(&mut system);
+                    plain.setup(&mut plain_system);
+                    assert!(diagnostic.constraint_impulse_diagnostic().unwrap().is_none());
+                    diagnostic.integrate(&mut system);
+                    plain.integrate(&mut plain_system);
+                    let output = diagnostic.constraint_impulse_diagnostic().unwrap().unwrap();
+                    assert_eq!(output.timestep_fs, dt);
+                    let expected = &reference["results"][name][step_index];
+                    for i in 0..atom_count {
+                        for axis in 0..3 {
+                            let shifted = if i == 0 && periodic && axis == 0 {
+                                40.0
+                            } else {
+                                0.0
+                            };
+                            let expected_position =
+                                expected["positions_nm"][i][axis].as_f64().unwrap() * 10.0;
+                            let expected_velocity =
+                                expected["velocities_nm_ps"][i][axis].as_f64().unwrap() * 0.01;
+                            max_position_error = max_position_error.max(
+                                (system.particles().position[i][axis]
+                                    - shifted
+                                    - expected_position)
+                                    .abs(),
+                            );
+                            max_velocity_error = max_velocity_error.max(
+                                (system.particles().velocity[i][axis] - expected_velocity).abs(),
+                            );
+                            assert!(
+                                (system.particles().position[i][axis]
+                                    - shifted
+                                    - expected_position)
+                                    .abs()
+                                    < 1e-8,
+                                "{name} dt={dt} position {i}:{axis}"
+                            );
+                            assert!(
+                                (system.particles().velocity[i][axis] - expected_velocity).abs()
+                                    < 1e-8,
+                                "{name} dt={dt} velocity {i}:{axis}"
+                            );
+                            assert!(
+                                (system.particles().position[i][axis]
+                                    - plain_system.particles().position[i][axis])
+                                    .abs()
+                                    < 1e-14
+                            );
+                            assert!(
+                                (system.particles().velocity[i][axis]
+                                    - plain_system.particles().velocity[i][axis])
+                                    .abs()
+                                    < 1e-14
+                            );
+                        }
+                    }
+                    for (field, tensor) in [
+                        ("position_projection_virial_kj_mol", output.position_virial),
+                        ("velocity_projection_virial_kj_mol", output.velocity_virial),
+                        ("candidate_step_average_virial_kj_mol", output.step_average_virial),
+                    ] {
+                        for i in 0..3 {
+                            for j in 0..3 {
+                                let actual = units::to(tensor[i][j], "kJ/mol").unwrap();
+                                let want = expected[field][i][j].as_f64().unwrap();
+                                match field {
+                                    "position_projection_virial_kj_mol" => {
+                                        max_position_virial_error =
+                                            max_position_virial_error.max((actual - want).abs())
+                                    }
+                                    "velocity_projection_virial_kj_mol" => {
+                                        max_velocity_virial_error =
+                                            max_velocity_virial_error.max((actual - want).abs())
+                                    }
+                                    _ => {
+                                        max_total_virial_error =
+                                            max_total_virial_error.max((actual - want).abs())
+                                    }
+                                }
+                                assert!((actual - want).abs() < 0.002, "{name} dt={dt} periodic={periodic} {field} {i}:{j}: {actual} vs {want}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!("constraint impulse max errors: positions_A={max_position_error:e} velocities_A_fs={max_velocity_error:e} position_virial_kj_mol={max_position_virial_error:e} velocity_virial_kj_mol={max_velocity_virial_error:e} total_virial_kj_mol={max_total_virial_error:e}");
+    }
+
+    #[test]
+    fn constraint_impulse_diagnostic_is_invalidated_on_a_failed_step() {
+        use super::super::Integrator;
+        let mut system = carbon_hydrogen();
+        let mut integrator = VelocityVerlet::new(1.0)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+            .with_constraint_impulse_diagnostics();
+        integrator.setup(&mut system);
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_some());
+        integrator = integrator.with_constraint_impulse_diagnostics();
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_none());
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_some());
+        system.particles_mut().position[1][0] = f64::NAN;
+        let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            integrator.integrate(&mut system)
+        }));
+        assert!(failed.is_err());
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_none());
+    }
+
+    #[test]
+    fn impulse_diagnostic_does_not_invent_an_unconstrained_result() {
+        use super::super::Integrator;
+        let mut system = carbon_hydrogen();
+        let mut integrator = VelocityVerlet::new(1.0).with_constraint_impulse_diagnostics();
+        integrator.setup(&mut system);
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_none());
+    }
+
+    #[test]
+    fn constraint_impulse_diagnostic_rejects_changed_cell() {
+        use super::super::Integrator;
+        let mut system = carbon_hydrogen();
+        let mut integrator = VelocityVerlet::new(1.0)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+            .with_constraint_impulse_diagnostics();
+        integrator.setup(&mut system);
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_some());
+        system.cell.scale_mut(1.01 * Matrix3::one());
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap_err().contains("cell changed"));
+        system.cell.scale_mut((1.0 / 1.01) * Matrix3::one());
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap_err().contains("cell changed"));
+    }
+
+    #[test]
+    fn constraint_impulse_diagnostic_rejects_changed_structure() {
+        use super::super::Integrator;
+        let mut system = carbon_hydrogen();
+        let mut integrator = VelocityVerlet::new(1.0)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+            .with_constraint_impulse_diagnostics();
+        integrator.setup(&mut system);
+        integrator.integrate(&mut system);
+        assert!(integrator.constraint_impulse_diagnostic().unwrap().is_some());
+        system.particles_mut().mass[1] += 0.01;
+        integrator.integrate(&mut system);
+        assert!(integrator
+            .constraint_impulse_diagnostic()
+            .unwrap_err()
+            .contains("structure changed"));
+    }
+
+    #[test]
+    fn force_driven_constraint_impulses_match_independent_reference() {
+        use super::super::Integrator;
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/constraint-impulse-force-fixture.json"
+        ))
+        .unwrap();
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/constraint-impulse-force-reference.json"
+        ))
+        .unwrap();
+        let mut max_position = 0.0_f64;
+        let mut max_velocity = 0.0_f64;
+        let mut max_force = 0.0_f64;
+        let mut max_virial = 0.0_f64;
+        for (index, dt) in [1.0, 2.0].into_iter().enumerate() {
+            for periodic in [false, true] {
+                let mut system = System::with_cell(UnitCell::cubic(40.0));
+                let atom = |i: usize| {
+                    let xyz = &fixture["positions_nm"][i];
+                    let vel = &fixture["velocities_nm_ps"][i];
+                    let mut p = Particle::new(["C", "H", "X"][i]);
+                    p.mass = fixture["masses_u"][i].as_f64().unwrap();
+                    p.position = Vector3D::new(
+                        xyz[0].as_f64().unwrap() * 10.0
+                            + if i == 0 && periodic { 40.0 } else { 0.0 },
+                        xyz[1].as_f64().unwrap() * 10.0,
+                        xyz[2].as_f64().unwrap() * 10.0,
+                    );
+                    p.velocity = Vector3D::new(
+                        vel[0].as_f64().unwrap() * 0.01,
+                        vel[1].as_f64().unwrap() * 0.01,
+                        vel[2].as_f64().unwrap() * 0.01,
+                    );
+                    p
+                };
+                let mut molecule = Molecule::new(atom(0));
+                molecule.add_particle_bonded_to(0, atom(1));
+                molecule.add_particle_bonded_to(0, atom(2));
+                system.add_molecule(molecule);
+                system.set_bond_potential(("C", "H"), Box::new(Harmonic { k: 0.0, x0: 1.0 }));
+                system.set_bond_potential(
+                    ("C", "X"),
+                    Box::new(Harmonic {
+                        k: units::from(1000.0, "kJ/mol/nm^2").unwrap(),
+                        x0: 2.0,
+                    }),
+                );
+                let expected = &reference["results"][index];
+                let check_forces = |system: &System, key: &str| {
+                    let mut largest = 0.0_f64;
+                    for (i, force) in system.forces().iter().enumerate() {
+                        for axis in 0..3 {
+                            let actual = units::to(force[axis], "kJ/mol/nm").unwrap();
+                            let want = expected[key][i][axis].as_f64().unwrap();
+                            largest = largest.max((actual - want).abs());
+                            assert!(
+                                (actual - want).abs() < 1e-6,
+                                "{key} {i}:{axis}: {actual} vs {want}"
+                            );
+                        }
+                    }
+                    largest
+                };
+                max_force = max_force.max(check_forces(&system, "initial_forces_kj_mol_nm"));
+                let mut plain_system = system.clone();
+                let mut diagnostic = VelocityVerlet::new(dt)
+                    .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+                    .with_constraint_impulse_diagnostics();
+                let mut plain =
+                    VelocityVerlet::new(dt).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+                diagnostic.setup(&mut system);
+                plain.setup(&mut plain_system);
+                diagnostic.integrate(&mut system);
+                plain.integrate(&mut plain_system);
+                max_force = max_force.max(check_forces(&system, "final_forces_kj_mol_nm"));
+                let output = diagnostic.constraint_impulse_diagnostic().unwrap().unwrap();
+                assert_eq!(output.timestep_fs, dt);
+                for i in 0..3 {
+                    for axis in 0..3 {
+                        let shift = if i == 0 && periodic && axis == 0 {
+                            40.0
+                        } else {
+                            0.0
+                        };
+                        let pos = expected["positions_nm"][i][axis].as_f64().unwrap() * 10.0;
+                        let vel = expected["velocities_nm_ps"][i][axis].as_f64().unwrap() * 0.01;
+                        max_position = max_position
+                            .max((system.particles().position[i][axis] - shift - pos).abs());
+                        max_velocity =
+                            max_velocity.max((system.particles().velocity[i][axis] - vel).abs());
+                        assert!((system.particles().position[i][axis] - shift - pos).abs() < 1e-8);
+                        assert!((system.particles().velocity[i][axis] - vel).abs() < 1e-8);
+                        assert!(
+                            (system.particles().position[i][axis]
+                                - plain_system.particles().position[i][axis])
+                                .abs()
+                                < 1e-14
+                        );
+                        assert!(
+                            (system.particles().velocity[i][axis]
+                                - plain_system.particles().velocity[i][axis])
+                                .abs()
+                                < 1e-14
+                        );
+                    }
+                }
+                for (field, tensor) in [
+                    ("position_projection_virial_kj_mol", output.position_virial),
+                    ("velocity_projection_virial_kj_mol", output.velocity_virial),
+                    ("candidate_step_average_virial_kj_mol", output.step_average_virial),
+                ] {
+                    for i in 0..3 {
+                        for j in 0..3 {
+                            let actual = units::to(tensor[i][j], "kJ/mol").unwrap();
+                            let want = expected[field][i][j].as_f64().unwrap();
+                            max_virial = max_virial.max((actual - want).abs());
+                            assert!(
+                                (actual - want).abs() < 0.002,
+                                "dt={dt} periodic={periodic} {field} {i}:{j}: {actual} vs {want}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!("force-driven constraint impulse max errors: positions_A={max_position:e} velocities_A_fs={max_velocity:e} forces_kj_mol_nm={max_force:e} virial_kj_mol={max_virial:e}");
+    }
+
+    #[test]
+    fn constraint_impulse_diagnostic_rejects_ambiguous_or_invalid_images() {
+        use super::DistanceConstraint;
+        let model = ConstraintModel {
+            waters: Vec::new(),
+            bonds: vec![DistanceConstraint {
+                i: 0,
+                j: 1,
+                distance: 20.0,
+            }],
+        };
+        let positions = [Vector3D::zero(), Vector3D::new(20.0, 0.0, 0.0)];
+        let masses = [1.0, 1.0];
+        let corrections = [Vector3D::zero(), Vector3D::zero()];
+        assert!(model
+            .projection_moment(&UnitCell::cubic(40.0), &positions, &masses, &corrections)
+            .unwrap_err()
+            .contains("ambiguous"));
+        assert!(model
+            .projection_moment(
+                &UnitCell::triclinic(40.0, 40.0, 40.0, 80.0, 90.0, 90.0),
+                &positions,
+                &masses,
+                &corrections
+            )
+            .unwrap_err()
+            .contains("orthorhombic"));
+        assert!(model
+            .projection_moment(&UnitCell::cubic(f64::INFINITY), &positions, &masses, &corrections)
+            .unwrap_err()
+            .contains("finite positive"));
+        let invalid = [Vector3D::new(0.1, 0.0, 0.0), Vector3D::zero()];
+        let safe = [Vector3D::zero(), Vector3D::new(1.0, 0.0, 0.0)];
+        assert!(model
+            .projection_moment(&UnitCell::cubic(40.0), &safe, &masses, &invalid)
+            .unwrap_err()
+            .contains("momentum"));
+        let ring = ConstraintModel {
+            waters: Vec::new(),
+            bonds: vec![
+                DistanceConstraint {
+                    i: 0,
+                    j: 1,
+                    distance: 15.0,
+                },
+                DistanceConstraint {
+                    i: 1,
+                    j: 2,
+                    distance: 15.0,
+                },
+                DistanceConstraint {
+                    i: 2,
+                    j: 0,
+                    distance: 10.0,
+                },
+            ],
+        };
+        let ring_positions = [
+            Vector3D::zero(),
+            Vector3D::new(15.0, 0.0, 0.0),
+            Vector3D::new(30.0, 0.0, 0.0),
+        ];
+        let ring_masses = [1.0; 3];
+        let ring_corrections = [Vector3D::zero(); 3];
+        assert!(ring
+            .projection_moment(
+                &UnitCell::cubic(40.0),
+                &ring_positions,
+                &ring_masses,
+                &ring_corrections
+            )
+            .unwrap_err()
+            .contains("cycle"));
+    }
+
+    #[test]
+    fn constraint_impulse_components_are_additive_and_image_invariant() {
+        use super::DistanceConstraint;
+        let model = ConstraintModel {
+            waters: Vec::new(),
+            bonds: vec![
+                DistanceConstraint {
+                    i: 0,
+                    j: 1,
+                    distance: 2.0,
+                },
+                DistanceConstraint {
+                    i: 2,
+                    j: 3,
+                    distance: 1.0,
+                },
+            ],
+        };
+        let cell = UnitCell::cubic(40.0);
+        let mut positions = [
+            Vector3D::new(39.0, 0.0, 0.0),
+            Vector3D::new(1.0, 0.0, 0.0),
+            Vector3D::new(10.0, 0.0, 0.0),
+            Vector3D::new(11.0, 0.0, 0.0),
+            Vector3D::zero(),
+        ];
+        let masses = [1.0; 5];
+        let mut corrections = [
+            Vector3D::new(0.2, 0.0, 0.0),
+            Vector3D::new(-0.2, 0.0, 0.0),
+            Vector3D::new(0.3, 0.0, 0.0),
+            Vector3D::new(-0.3, 0.0, 0.0),
+            Vector3D::zero(),
+        ];
+        let moment = model.projection_moment(&cell, &positions, &masses, &corrections).unwrap();
+        assert!((moment[0][0] + 0.7).abs() < 1e-12);
+        positions[1][0] += 40.0;
+        assert_eq!(
+            moment,
+            model.projection_moment(&cell, &positions, &masses, &corrections).unwrap()
+        );
+        corrections[4][0] = 0.1;
+        assert!(model
+            .projection_moment(&cell, &positions, &masses, &corrections)
+            .unwrap_err()
+            .contains("unconstrained"));
+    }
+
+    #[test]
+    fn scaled_settle_projection_matches_independent_old_cell_reference() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/cell-scale-settle-fixture.json"
+        ))
+        .unwrap();
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/cell-scale-settle-reference.json"
+        ))
+        .unwrap();
+        let scale: [f64; 3] = std::array::from_fn(|i| fixture["scale"][i].as_f64().unwrap());
+        let mut max_position = 0.0_f64;
+        let mut max_velocity = 0.0_f64;
+        let mut max_virial = 0.0_f64;
+        for translated in [false, true] {
+            let old_cell = UnitCell::cubic(40.0);
+            let new_cell = UnitCell::ortho(40.0 * scale[0], 40.0 * scale[1], 40.0 * scale[2]);
+            let mut system = System::with_cell(old_cell);
+            let atom = |i: usize| {
+                let xyz = &fixture["positions_nm"][i];
+                let mut p = Particle::new(if i == 0 { "O" } else { "H" });
+                p.mass = fixture["masses_u"][i].as_f64().unwrap();
+                p.position = Vector3D::new(
+                    xyz[0].as_f64().unwrap() * 10.0 + if i == 1 && translated { 40.0 } else { 0.0 },
+                    xyz[1].as_f64().unwrap() * 10.0,
+                    xyz[2].as_f64().unwrap() * 10.0,
+                );
+                p
+            };
+            let mut molecule = Molecule::new(atom(0));
+            molecule.add_particle_bonded_to(0, atom(1));
+            molecule.add_particle_bonded_to(0, atom(2));
+            system.add_molecule(molecule);
+            system.set_bond_potential(("O", "H"), Box::new(Harmonic { k: 0.0, x0: 1.0 }));
+            system.set_angle_potential(
+                ("H", "O", "H"),
+                Box::new(Harmonic {
+                    k: 0.0,
+                    x0: std::f64::consts::FRAC_PI_2,
+                }),
+            );
+            let model = ConstraintModel::hydrogen_bonds(&system);
+            assert_eq!(model.waters.len(), 1);
+            let old = collect_positions(&system);
+            let masses = collect_masses(&system);
+            let free: Vec<_> = old
+                .iter()
+                .map(|p| Vector3D::new(p[0] * scale[0], p[1] * scale[1], p[2] * scale[2]))
+                .collect();
+            let mut positions = free.clone();
+            model.apply_positions(&new_cell, &old_cell, &masses, &old, &mut positions);
+            let _ = model.monitor_positions(&new_cell, &positions).unwrap();
+            let correction: Vec<_> = positions.iter().zip(&free).map(|(a, b)| *a - *b).collect();
+            let position_virial =
+                model.projection_moment(&old_cell, &old, &masses, &correction).unwrap();
+            // The notional timestep is exactly one femtosecond.
+            let half_velocity = correction.clone();
+            let mut velocities = half_velocity.clone();
+            model.apply_velocities(&new_cell, &masses, &positions, &mut velocities);
+            let velocity_correction: Vec<_> =
+                velocities.iter().zip(&half_velocity).map(|(a, b)| *a - *b).collect();
+            let velocity_virial = model
+                .projection_moment(&new_cell, &positions, &masses, &velocity_correction)
+                .unwrap();
+            let expected = &reference["reference"][if translated { "true" } else { "false" }];
+            for atom in 0..3 {
+                for axis in 0..3 {
+                    let want_pos = expected["positions_nm"][atom][axis].as_f64().unwrap() * 10.0;
+                    let want_vel =
+                        expected["velocities_nm_ps"][atom][axis].as_f64().unwrap() * 0.01;
+                    max_position = max_position.max((positions[atom][axis] - want_pos).abs());
+                    max_velocity = max_velocity.max((velocities[atom][axis] - want_vel).abs());
+                    assert!((positions[atom][axis] - want_pos).abs() < 1e-8);
+                    assert!((velocities[atom][axis] - want_vel).abs() < 1e-8);
+                }
+            }
+            for (field, tensor) in [
+                ("position_projection_virial_kj_mol", position_virial),
+                ("velocity_projection_virial_kj_mol", velocity_virial),
+                ("candidate_step_average_virial_kj_mol", position_virial + velocity_virial),
+            ] {
+                for i in 0..3 {
+                    for j in 0..3 {
+                        let actual = units::to(tensor[i][j], "kJ/mol").unwrap();
+                        let want = expected[field][i][j].as_f64().unwrap();
+                        max_virial = max_virial.max((actual - want).abs());
+                        assert!(
+                            (actual - want).abs() < 0.002,
+                            "{field} {i}:{j} translated={translated}: {actual} vs {want}"
+                        );
+                    }
+                }
+            }
+            if !translated {
+                let mut legacy = free.clone();
+                model.apply_positions(&new_cell, &new_cell, &masses, &old, &mut legacy);
+                let max_legacy = legacy
+                    .iter()
+                    .zip(&positions)
+                    .flat_map(|(a, b)| (0..3).map(move |axis| (a[axis] - b[axis]).abs()))
+                    .fold(0.0_f64, f64::max);
+                assert!(max_legacy > 1e-8, "legacy-cell control did not detect the defect");
+            }
+        }
+        eprintln!("scaled SETTLE max errors: positions_A={max_position:e} velocities_A_fs={max_velocity:e} virial_kj_mol={max_virial:e}");
+    }
+
+    #[test]
+    fn anisotropic_barostat_trace_matches_prescribed_scaled_settle_reference() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/cell-scale-settle-fixture.json"
+        ))
+        .unwrap();
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../data/constraint_impulses/cell-scale-settle-reference.json"
+        ))
+        .unwrap();
+        let scale: [f64; 3] = std::array::from_fn(|i| fixture["scale"][i].as_f64().unwrap());
+        let target = Matrix3::new([[0.2, 0.0, 0.0], [0.0, -0.1, 0.0], [0.0, 0.0, -0.05]]);
+        let mut max_position = 0.0_f64;
+        let mut max_velocity = 0.0_f64;
+        let mut max_virial = 0.0_f64;
+        for translated in [false, true] {
+            let mut system = System::with_cell(UnitCell::cubic(40.0));
+            let atom = |i: usize| {
+                let xyz = &fixture["positions_nm"][i];
+                let mut p = Particle::new(if i == 0 { "O" } else { "H" });
+                p.mass = fixture["masses_u"][i].as_f64().unwrap();
+                p.position = Vector3D::new(
+                    xyz[0].as_f64().unwrap() * 10.0 + if i == 1 && translated { 40.0 } else { 0.0 },
+                    xyz[1].as_f64().unwrap() * 10.0,
+                    xyz[2].as_f64().unwrap() * 10.0,
+                );
+                p
+            };
+            let mut molecule = Molecule::new(atom(0));
+            molecule.add_particle_bonded_to(0, atom(1));
+            molecule.add_particle_bonded_to(0, atom(2));
+            system.add_molecule(molecule);
+            system.set_bond_potential(("O", "H"), Box::new(Harmonic { k: 0.0, x0: 1.0 }));
+            system.set_angle_potential(
+                ("H", "O", "H"),
+                Box::new(Harmonic {
+                    k: 0.0,
+                    x0: std::f64::consts::FRAC_PI_2,
+                }),
+            );
+            system.simulated_temperature(Some(0.0));
+            let mut plain_system = system.clone();
+            let mut barostat =
+                AnisoBerendsenBarostat::with_compressibility(1.0, target, 10.0, 0.01)
+                    .with_step_diagnostics()
+                    .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+            let mut plain = AnisoBerendsenBarostat::with_compressibility(1.0, target, 10.0, 0.01)
+                .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+            assert!(barostat.step_diagnostic().unwrap().is_none());
+            barostat.setup(&mut system);
+            plain.setup(&mut plain_system);
+            assert!(barostat.step_diagnostic().unwrap().is_none());
+            barostat.integrate(&mut system);
+            plain.integrate(&mut plain_system);
+            let first = barostat.step_diagnostic().unwrap().unwrap();
+            for i in 0..3 {
+                for j in 0..3 {
+                    assert!(
+                        (first.applied_scale[i][j] - if i == j { 1.0 } else { 0.0 }).abs() < 1e-12
+                    );
+                    assert!(
+                        (first.next_scale[i][j] - if i == j { scale[i] } else { 0.0 }).abs()
+                            < 1e-12
+                    );
+                    assert!(first.feedback_tensor[i][j].abs() < 1e-12);
+                }
+            }
+            let old_positions = collect_positions(&system);
+            let old_velocities = super::collect_velocities(&system);
+            barostat.integrate(&mut system);
+            plain.integrate(&mut plain_system);
+            let second = barostat.step_diagnostic().unwrap().unwrap();
+            assert_eq!(second.timestep_fs, 1.0);
+            let old_lengths = second.previous_cell.lengths();
+            let new_lengths = second.current_cell.lengths();
+            for axis in 0..3 {
+                assert!((old_lengths[axis] - 40.0).abs() < 1e-12);
+                assert!((new_lengths[axis] - 40.0 * scale[axis]).abs() < 1e-12);
+                for other in 0..3 {
+                    assert!(
+                        (second.applied_scale[axis][other]
+                            - if axis == other { scale[axis] } else { 0.0 })
+                        .abs()
+                            < 1e-12
+                    );
+                    assert!(
+                        (second.next_scale[axis][other]
+                            - if axis == other { scale[axis] } else { 0.0 })
+                        .abs()
+                            < 1e-12
+                    );
+                    assert!(second.feedback_tensor[axis][other].abs() < 1e-12);
+                }
+            }
+            let expected = &reference["reference"][if translated { "true" } else { "false" }];
+            let impulse = second.constraint_impulse.unwrap();
+            for atom in 0..3 {
+                for axis in 0..3 {
+                    let pos = expected["positions_nm"][atom][axis].as_f64().unwrap() * 10.0;
+                    let vel = expected["velocities_nm_ps"][atom][axis].as_f64().unwrap() * 0.01;
+                    let actual = system.particles().position[atom][axis];
+                    let velocity = system.particles().velocity[atom][axis];
+                    max_position = max_position.max((actual - pos).abs());
+                    max_velocity = max_velocity.max((velocity - vel).abs());
+                    assert!((actual - pos).abs() < 1e-8);
+                    assert!((velocity - vel).abs() < 1e-8);
+                    assert!((actual - plain_system.particles().position[atom][axis]).abs() < 1e-14);
+                    assert!(
+                        (velocity - plain_system.particles().velocity[atom][axis]).abs() < 1e-14
+                    );
+                    assert!((second.feedback_positions[atom][axis] - actual).abs() < 1e-14);
+                    let free = old_positions[atom][axis] * scale[axis] + old_velocities[atom][axis];
+                    let expected_half = old_velocities[atom][axis] + (actual - free);
+                    assert!((second.feedback_velocities[atom][axis] - expected_half).abs() < 1e-12);
+                }
+            }
+            for (field, tensor) in [
+                ("position_projection_virial_kj_mol", impulse.position_virial),
+                ("velocity_projection_virial_kj_mol", impulse.velocity_virial),
+                ("candidate_step_average_virial_kj_mol", impulse.step_average_virial),
+            ] {
+                for i in 0..3 {
+                    for j in 0..3 {
+                        let actual = units::to(tensor[i][j], "kJ/mol").unwrap();
+                        let want = expected[field][i][j].as_f64().unwrap();
+                        max_virial = max_virial.max((actual - want).abs());
+                        assert!(
+                            (actual - want).abs() < 0.002,
+                            "{field} {i}:{j}: {actual} vs {want}"
+                        );
+                    }
+                }
+            }
+        }
+        eprintln!("scaled barostat trace max errors: positions_A={max_position:e} velocities_A_fs={max_velocity:e} virial_kj_mol={max_virial:e}");
+    }
+
+    #[test]
+    fn isotropic_barostat_trace_records_timing_and_invalidates_on_failure() {
+        let mut system = carbon_hydrogen();
+        system.simulated_temperature(Some(0.0));
+        let mut plain_system = system.clone();
+        let mut diagnostic = BerendsenBarostat::with_compressibility(1.0, 1.0, 10.0, 0.6)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+            .with_step_diagnostics();
+        let mut plain = BerendsenBarostat::with_compressibility(1.0, 1.0, 10.0, 0.6)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+        assert!(diagnostic.step_diagnostic().unwrap().is_none());
+        diagnostic.setup(&mut system);
+        plain.setup(&mut plain_system);
+        assert!(diagnostic.step_diagnostic().unwrap().is_none());
+        diagnostic.integrate(&mut system);
+        plain.integrate(&mut plain_system);
+        let first = diagnostic.step_diagnostic().unwrap().unwrap();
+        let scale = (0.94_f64).cbrt();
+        for i in 0..3 {
+            for j in 0..3 {
+                assert!((first.applied_scale[i][j] - if i == j { 1.0 } else { 0.0 }).abs() < 1e-12);
+                assert!((first.next_scale[i][j] - if i == j { scale } else { 0.0 }).abs() < 1e-12);
+                assert!(first.feedback_tensor[i][j].abs() < 1e-12);
+            }
+        }
+        let old_positions = collect_positions(&system);
+        let old_velocities = super::collect_velocities(&system);
+        diagnostic.integrate(&mut system);
+        plain.integrate(&mut plain_system);
+        let second = diagnostic.step_diagnostic().unwrap().unwrap();
+        assert!(second.constraint_impulse.is_some());
+        for axis in 0..3 {
+            assert!((second.previous_cell.lengths()[axis] - 20.0).abs() < 1e-12);
+            assert!((second.current_cell.lengths()[axis] - 20.0 * scale).abs() < 1e-12);
+            assert!((second.applied_scale[axis][axis] - scale).abs() < 1e-12);
+            assert!(second.feedback_tensor[axis][axis].abs() < 1e-12);
+            for atom in 0..2 {
+                let position = system.particles().position[atom][axis];
+                let velocity = system.particles().velocity[atom][axis];
+                assert!((position - plain_system.particles().position[atom][axis]).abs() < 1e-14);
+                assert!((velocity - plain_system.particles().velocity[atom][axis]).abs() < 1e-14);
+                assert!((second.feedback_positions[atom][axis] - position).abs() < 1e-14);
+                let free = old_positions[atom][axis] * scale + old_velocities[atom][axis];
+                let expected_half = old_velocities[atom][axis] + (position - free);
+                assert!((second.feedback_velocities[atom][axis] - expected_half).abs() < 1e-12);
+            }
+        }
+        system.particles_mut().position[1][0] = f64::NAN;
+        let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            diagnostic.integrate(&mut system)
+        }));
+        assert!(failed.is_err());
+        assert!(diagnostic.step_diagnostic().unwrap().is_none());
+    }
+
+    #[test]
+    fn barostat_trace_rejects_ambiguous_images_and_changed_structure() {
+        let mut system = System::with_cell(UnitCell::cubic(20.0));
+        let mut carbon = Particle::new("C");
+        carbon.mass = 12.0;
+        let mut hydrogen = Particle::new("H");
+        hydrogen.mass = 1.0;
+        hydrogen.position = Vector3D::new(10.0, 0.0, 0.0);
+        let mut molecule = Molecule::new(carbon);
+        molecule.add_particle_bonded_to(0, hydrogen);
+        system.add_molecule(molecule);
+        system.set_bond_potential(("C", "H"), Box::new(Harmonic { k: 0.0, x0: 10.0 }));
+        system.simulated_temperature(Some(0.0));
+        let mut barostat = BerendsenBarostat::with_compressibility(1.0, 0.0, 10.0, 0.01)
+            .with_step_diagnostics()
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+        barostat.setup(&mut system);
+        barostat.integrate(&mut system);
+        assert!(barostat.step_diagnostic().unwrap_err().contains("ambiguous"));
+
+        let mut system = carbon_hydrogen();
+        system.simulated_temperature(Some(0.0));
+        let mut barostat = BerendsenBarostat::with_compressibility(1.0, 0.0, 10.0, 0.01)
+            .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+            .with_step_diagnostics();
+        barostat.setup(&mut system);
+        barostat.integrate(&mut system);
+        assert!(barostat.step_diagnostic().unwrap().is_some());
+        system.particles_mut().mass[1] += 0.01;
+        barostat.integrate(&mut system);
+        assert!(barostat.step_diagnostic().unwrap_err().contains("structure changed"));
+    }
+
     fn pair_distance(system: &System, i: usize, j: usize) -> f64 {
         let mut delta = system.particles().position[i] - system.particles().position[j];
         system.cell.vector_image(&mut delta);
@@ -901,7 +2092,7 @@ mod tests {
         let old = collect_positions(&system);
         let masses = collect_masses(&system);
         let mut settled = old.clone();
-        assert!(settle_water(&model.waters[0], &system.cell, &old, &mut settled));
+        assert!(settle_water(&model.waters[0], &system.cell, &system.cell, &old, &mut settled));
         for index in 0..3 {
             assert!(
                 (settled[index] - old[index]).norm() < 1.0e-10,
@@ -916,12 +2107,12 @@ mod tests {
         perturbed[2] += Vector3D::new(-0.015, 0.012, -0.006);
         let mut by_settle = perturbed.clone();
         assert!(
-            settle_water(&model.waters[0], &system.cell, &old, &mut by_settle),
+            settle_water(&model.waters[0], &system.cell, &system.cell, &old, &mut by_settle),
             "SETTLE did not recover the target distances"
         );
         let mut by_shake = perturbed.clone();
         let distances = water_distances(&model.waters[0]);
-        shake_distances(&distances, &system.cell, &masses, &old, &mut by_shake);
+        shake_distances(&distances, &system.cell, &system.cell, &masses, &old, &mut by_shake);
         for index in 0..3 {
             let gap = (by_settle[index] - by_shake[index]).norm();
             assert!(gap < GEOMETRY_TOLERANCE, "SETTLE and SHAKE differ by {gap} A");

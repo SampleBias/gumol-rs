@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "purpose": "post-hoc out-of-cutoff exclusion sensitivity diagnostic",
+  "fixture_pair_zero_based": [
+    0,
+    4
+  ],
+  "distance_nm": 1.184271928232701,
+  "coulomb_constant_kj_mol_nm_e2": 138.935456,
+  "bare_pair_energy_kj_mol": 14.078062919958041,
+  "bare_pair_force_on_atom_0_kj_mol_nm": [
+    -11.543509702639394,
+    -2.810593666729592,
+    -0.40151338096137057
+  ],
+  "observed_energy_change_kj_mol": 0.0,
+  "observed_force_change_kj_mol_nm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "results": {
+    "excluded": {
+      "coulomb_energy_kj_mol": -42.005738133127956,
+      "forces_kj_mol_nm": [
+        [
+          102.45645179226,
+          37.72553591254691,
+          16.064883959502723
+        ],
+        [
+          -1.383076247535502,
+          -9.462115293480256,
+          -4.318144228451151
+        ],
+        [
+          13.25671271932373,
+          13.34959870191082,
+          6.265930657685722
+        ],
+        [
+          -129.1680214919725,
+          -80.91758375198921,
+          -31.318867876707845
+        ],
+        [
+          -20.919806149622502,
+          7.036731495520273,
+          5.305698336671595
+        ],
+        [
+          35.75773937754715,
+          32.26783293549143,
+          8.000499151298872
+        ]
+      ],
+      "other_energy_kj_mol": 0.0,
+      "schema_version": 1
+    },
+    "restored": {
+      "coulomb_energy_kj_mol": -42.005738133127956,
+      "forces_kj_mol_nm": [
+        [
+          102.45645179226,
+          37.72553591254691,
+          16.064883959502723
+        ],
+        [
+          -1.383076247535502,
+          -9.462115293480256,
+          -4.318144228451151
+        ],
+        [
+          13.25671271932373,
+          13.34959870191082,
+          6.265930657685722
+        ],
+        [
+          -129.1680214919725,
+          -80.91758375198921,
+          -31.318867876707845
+        ],
+        [
+          -20.919806149622502,
+          7.036731495520273,
+          5.305698336671595
+        ],
+        [
+          35.75773937754715,
+          32.26783293549143,
+          8.000499151298872
+        ]
+      ],
+      "other_energy_kj_mol": 0.0,
+      "schema_version": 1
+    }
+  },
+  "generated_input_sha256": {
+    "excluded.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+    "restored.prmtop": "106b50dfbb7a37e5b0826ea8b9fa0ea556de5e4ec8e6500fef4cb4b3d84ccf56",
+    "frame.inpcrd": "d22ea85e22d297c90838daea46738e854a03014ccf6c501bdda0368469fffe18"
+  },
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-ewald-pairs-outside-fixture.json": "158115868a5a1f5e1137690aa4b8a26eef85d96bad309cd455c737b34397dc18",
+    "research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/AMBER_EWALD_OUTSIDE_PROTOCOL.md": "ad58204b8ddf4751fa1f9aa5ab9580e7a380ade389add4cadd4c386579c06310",
+    "research-results/20261030-sod3-cxcr4/diagnose_phase02_ewald_outside.py": "f85faf2b341b1ecac7c0f48388c01912177aaba13628839c05b86035d82d0ccf",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald_pairs.py": "082c3af318ddd39e2ee731033da57e07649c3901c5493a73926dd0febe3e32cd",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_amber_lj.py": "b47f9dfce5128675f9b4042ba5d67c502cf12e120e9996dd5300fb243fbafb6d",
+    "research-results/20261030-sod3-cxcr4/validate_phase02_bonded_forces.py": "56abd151ff6df673157dc160eeb7431d9028e24b681edb79f6d6c4cf60e79ffc",
+    "examples/phase2_amber_ewald.rs": "79048df70c69f55cdd252786f25665d8645899524e90f26920b08dc109ceba3a",
+    "Cargo.toml": "b4ac5afb4583745a5334371c422762a8ae8312eb516a6ef8f8e44445fa543541",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "gumol-input/Cargo.toml": "e6f364ce2355d6588972db07b917cd8fb5ea540aa17f965772ab47a0890b0b9b",
+    "gumol-core/Cargo.toml": "06bb4c9da2348209cca40038c64183b30bba3c29421276aa4192fa36fe2f9012",
+    "gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "gumol-core/src/energy/global/ewald.rs": "4984af90bf64e79fcd96de1bd4f23548cbf67e2c1db2e1a3f062adf39c298854",
+    "gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "gumol-core/src/sys/system.rs": "4080d35fc9e8c21f4d19e9c0502e85763b2ec6ec6ecea6efb8e5b0ed8a586546",
+    "gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "gumol-input/src/alternator.rs": "1e7c41ba01199b98387f69fc6fc9b1f59b5071aa359f95becacfba0782efe4b8",
+    "gumol-input/src/amber.rs": "73e0d8c9b6901472bee7cfe6f5c4873dde2af2f16bc6a65ba3253d62457358e7",
+    "gumol-input/src/analysis.rs": "b333775638d143e49b4545a9ef546f478d9cd876f7117addd0a29ceeaad827a8",
+    "gumol-input/src/error.rs": "3e0ce409d459781202037b6d7a236bc58d3c247d2178bb5005a26eb20607de91",
+    "gumol-input/src/extract.rs": "9342e6e92f0789c394fb14f422cb208ecee7c6bae2a0303852142e4722969b19",
+    "gumol-input/src/interactions/angles.rs": "13062ca5408e981fb0887b1f61b1595337f185e3cdd04eb3891bc827caa17dbf",
+    "gumol-input/src/interactions/coulomb.rs": "d48f7ea9c232dfe992b206193d9eb06b49032d707e35edb7b0a09484b5793816",
+    "gumol-input/src/interactions/mod.rs": "cefe80b21db1e633772274369067c670addcd3647aaf44c6bd328971e2285227",
+    "gumol-input/src/interactions/pairs.rs": "50e1d8e739a8c8b103e476f2dbfcf14c675f46b1df8e6c82827cb6be79996ca2",
+    "gumol-input/src/interactions/potentials.rs": "11e61520daab1db59ce384ebd2b1248b292497eca05fa5688e493b4ca0869763",
+    "gumol-input/src/lib.rs": "2841899232097ed0372c10639104d310f946ee04ea939d403e719c11b9955430",
+    "gumol-input/src/metal.rs": "8a867318c94fdf575f406ae6df9a37c4a55cceded0726c6d4821015ae7da0912",
+    "gumol-input/src/simulations/cascade.rs": "cb1c4977b696b25e29b80293b925d6872d0243199bac30d101b007bdf03f0e1d",
+    "gumol-input/src/simulations/cmap.rs": "e67eb66b227d7bdd629ed042d41dd92c696c4f74a292d13b6b071799fd789a00",
+    "gumol-input/src/simulations/dosimetry.rs": "1ddc41f42407a72b7ab408c681d3d79a3520d3a2daf2c23e7ea756ad8bc3872a",
+    "gumol-input/src/simulations/force_capping.rs": "63b2966d0cafe5cd74c0ad004da3c97a023f8be5f52bafe9f515814080674584",
+    "gumol-input/src/simulations/gpu.rs": "d6e447bdccfd229da93955182a89f9d15e9a71014907aa2c233635ec16065574",
+    "gumol-input/src/simulations/ionization.rs": "1bcfe75810f952f3559c796154ccce4cd9c33c6e733b491e0c05ad32697d14cc",
+    "gumol-input/src/simulations/logging.rs": "9084447882b1332b6df708de9ff72ccc963ed7731db68e1da2b6936784fea2ef",
+    "gumol-input/src/simulations/mc.rs": "0875e24731bf1bd509cffb1acc5ec4b38e83ec367444303e475be041cd47c29b",
+    "gumol-input/src/simulations/md.rs": "7b25394d8b7b46463bf2ea10588a4a72bb0315ab90d0d4c7a1792c7cf0da0618",
+    "gumol-input/src/simulations/min.rs": "b3f3b1f0cf971454e40f8f1b52de50e56fc715a85c1a753ebb5265dc5720cda1",
+    "gumol-input/src/simulations/mod.rs": "2eaefd5bd7424102b619f2c8a7bbc9ac59b79f01dbf9271fd264497812f75c1c",
+    "gumol-input/src/simulations/outputs.rs": "476a4558d0365fb502c7c68eef9e6a50cb9b0f80b8d1e8012267af6e764fe76f",
+    "gumol-input/src/simulations/propagator.rs": "fe55ae7ac5ea748cf1d1737700fea13bf8216d988dc35c49a2fb8d61871c8c29",
+    "gumol-input/src/simulations/radiation.rs": "d9842adcec88edf0bb039f42d013a10dfffb3e696edfd053ec459434ffeb9627",
+    "gumol-input/src/simulations/safety.rs": "890477a5ef1f0b212c9637d7bf376bb38ef9ba0fe1a963464e58a9daac31c19b",
+    "gumol-input/src/simulations/simulations.rs": "eaecdafc1927ea28a38d0384b6614e0c7c861bc2e62f724f4f3988be3ff65261",
+    "gumol-input/src/simulations/system.rs": "7ab111f698ebcd0f4495fde43234e5c7eb1901ba26a257d66cfeea9a02561689",
+    "gumol-input/src/study.rs": "da0a74454bf764c39ecfbac634083f0eca05c00de34c2fddcd10de940a621291",
+    "gumol-input/src/verified_amber.rs": "ec83eef58aa87d8ad580efae690cda0e051bc7f0bcb42b16cb1347f9f9b51fbd"
+  },
+  "gumol_executable_sha256": "f2a14d4464b8f61ef6f777d4c3641559a150ecc778cbcad3aefb558120bca0e5",
+  "source_revision": "02b3fbf781d0b69cabb5511d414ca40aba007e57",
+  "source_working_tree_dirty": true,
+  "interpretation": "The bare Coulomb value is a scale estimate, not the exact finite-cutoff Ewald correction, a full periodic reference, or independent application validation.",
+  "reproduction_command": [
+    "python3",
+    "research-results/20261030-sod3-cxcr4/diagnose_phase02_ewald_outside.py",
+    "--gumol",
+    "target/release/examples/phase2_amber_ewald"
+  ]
+}
