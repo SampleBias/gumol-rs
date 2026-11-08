@@ -1,0 +1,959 @@
+{
+  "schema_version": 1,
+  "kind": "decimal-precision-aware-water-reference",
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/fullstep-pressure-reference.json": "457a530205f4d89f84717f7612f2c6544715e694a4d92ca30b4fb2b8d507a18f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/decimal_water_fullstep_reference.py": "466888b1ce63f81320cc38a465ed95dc10810cbb06ecbaac19d54a3799eda005",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_WATER_PRECISION_PROTOCOL.md": "21df7ef25d67908c2138d948295f0ec35cd48a27cddd57c4d92160b24bf3db31"
+  },
+  "cases": [
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 5.482682651219252e-16,
+          "max_velocity_nm_ps": 5.328157360582273e-13,
+          "max_impulse_dalton_nm_ps": 7.105160904075092e-12,
+          "max_moment_kj_mol": 2.195262172264744e-11,
+          "max_pressure_bar": 2.4969727959358767e-12,
+          "precision_70_90_max": "6.38542550674232260288170668E-65",
+          "newton_residual_max": "6.08787428056E-69",
+          "identity_residual_max": "5.7468226973E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.3704754926339132e-15,
+          "max_velocity_nm_ps": 5.328292513256874e-13,
+          "max_impulse_dalton_nm_ps": 7.105160904075092e-12,
+          "max_moment_kj_mol": 6.089207043382753e-11,
+          "max_pressure_bar": 2.349447646300171e-12,
+          "precision_70_90_max": "4.4263088848117983552174368E-65",
+          "newton_residual_max": "7.7701327714E-69",
+          "identity_residual_max": "8.3156917284E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.801759491395029e-16,
+          "max_velocity_nm_ps": 3.070319817847722e-13,
+          "max_impulse_dalton_nm_ps": 3.3046110648436824e-12,
+          "max_moment_kj_mol": 2.0172213304487233e-11,
+          "max_pressure_bar": 1.4937448736148078e-12,
+          "precision_70_90_max": "9.0268203802055455012040664E-65",
+          "newton_residual_max": "5.9099844E-69",
+          "identity_residual_max": "6.06075449E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 6.035278846354037e-16,
+          "max_velocity_nm_ps": 3.4540474434239257e-13,
+          "max_impulse_dalton_nm_ps": 1.5050528486221045e-12,
+          "max_moment_kj_mol": 2.6144433518719443e-11,
+          "max_pressure_bar": 1.948016533888599e-12,
+          "precision_70_90_max": "9.54910464347651455122585332E-65",
+          "newton_residual_max": "3.93711215E-69",
+          "identity_residual_max": "3.3690990E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 5.482682651219252e-16,
+          "max_velocity_nm_ps": 5.328157360582273e-13,
+          "max_impulse_dalton_nm_ps": 7.105160904075092e-12,
+          "max_moment_kj_mol": 2.195262172264744e-11,
+          "max_pressure_bar": 2.4969727959358767e-12,
+          "precision_70_90_max": "6.38542550674232260288170668E-65",
+          "newton_residual_max": "6.08787428056E-69",
+          "identity_residual_max": "5.7468226973E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.5605837036942077e-15,
+          "max_velocity_nm_ps": 9.228767852412137e-13,
+          "max_impulse_dalton_nm_ps": 6.4000440249859555e-12,
+          "max_moment_kj_mol": 5.611909107049638e-11,
+          "max_pressure_bar": 3.2568733390785675e-12,
+          "precision_70_90_max": "9.7572620205278667118418409E-65",
+          "newton_residual_max": "7.7701327714E-69",
+          "identity_residual_max": "8.3156917284E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.801759491395029e-16,
+          "max_velocity_nm_ps": 3.070319817847722e-13,
+          "max_impulse_dalton_nm_ps": 3.3046110648436824e-12,
+          "max_moment_kj_mol": 2.0172213304487233e-11,
+          "max_pressure_bar": 1.4937448736148078e-12,
+          "precision_70_90_max": "9.0268203802055455012040664E-65",
+          "newton_residual_max": "5.9099844E-69",
+          "identity_residual_max": "6.06075449E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 6.035278846354037e-16,
+          "max_velocity_nm_ps": 4.735311217884221e-13,
+          "max_impulse_dalton_nm_ps": 2.028212269382512e-12,
+          "max_moment_kj_mol": 3.8469877324562153e-11,
+          "max_pressure_bar": 3.1673389975700773e-12,
+          "precision_70_90_max": "1.45541473430651621089072638E-64",
+          "newton_residual_max": "3.93711215E-69",
+          "identity_residual_max": "3.3690990E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 6.164983156063053e-16,
+          "max_velocity_nm_ps": 2.726461224033194e-13,
+          "max_impulse_dalton_nm_ps": 2.8562866157703028e-12,
+          "max_moment_kj_mol": 3.667666414517925e-12,
+          "max_pressure_bar": 7.307629496252584e-13,
+          "precision_70_90_max": "8.486425450367129962788772E-66",
+          "newton_residual_max": "7.3418410E-69",
+          "identity_residual_max": "3.4208531E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.2157281260356305e-15,
+          "max_velocity_nm_ps": 4.0975201602885387e-13,
+          "max_impulse_dalton_nm_ps": 3.8399849018906045e-12,
+          "max_moment_kj_mol": 8.079421407933992e-12,
+          "max_pressure_bar": 5.24762196420486e-13,
+          "precision_70_90_max": "2.47916554593302458496202842E-65",
+          "newton_residual_max": "4.9849559E-69",
+          "identity_residual_max": "2.7145851E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 1.8009982080908606e-16,
+          "max_velocity_nm_ps": 9.000600326079596e-14,
+          "max_impulse_dalton_nm_ps": 6.544981453560604e-13,
+          "max_moment_kj_mol": 2.388654600129914e-12,
+          "max_pressure_bar": 2.6735713462126177e-13,
+          "precision_70_90_max": "1.15393708771766891657622054E-65",
+          "newton_residual_max": "7.7548327E-69",
+          "identity_residual_max": "4.2772438E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 4.609765551504393e-16,
+          "max_velocity_nm_ps": 9.035074824310773e-14,
+          "max_impulse_dalton_nm_ps": 1.0448551953523338e-12,
+          "max_moment_kj_mol": 5.991835912771389e-12,
+          "max_pressure_bar": 5.113512903653738e-13,
+          "precision_70_90_max": "2.142155646614254649764664506E-65",
+          "newton_residual_max": "6.6383710E-69",
+          "identity_residual_max": "3.3540495E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 6.164983156063053e-16,
+          "max_velocity_nm_ps": 2.726461224033194e-13,
+          "max_impulse_dalton_nm_ps": 2.8562866157703028e-12,
+          "max_moment_kj_mol": 3.667666414517925e-12,
+          "max_pressure_bar": 7.307629496252584e-13,
+          "precision_70_90_max": "8.486425450367129962788772E-66",
+          "newton_residual_max": "7.3418410E-69",
+          "identity_residual_max": "3.4208531E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.3986193648272428e-15,
+          "max_velocity_nm_ps": 3.8877559102881733e-13,
+          "max_impulse_dalton_nm_ps": 3.8399849018906045e-12,
+          "max_moment_kj_mol": 8.079421407933992e-12,
+          "max_pressure_bar": 5.015700273003311e-13,
+          "precision_70_90_max": "4.9094893082239907530823079E-65",
+          "newton_residual_max": "3.82450595385370038307436006528E-65",
+          "identity_residual_max": "2.7145851E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 1.8009982080908606e-16,
+          "max_velocity_nm_ps": 9.000600326079596e-14,
+          "max_impulse_dalton_nm_ps": 6.544981453560604e-13,
+          "max_moment_kj_mol": 2.388654600129914e-12,
+          "max_pressure_bar": 2.6735713462126177e-13,
+          "precision_70_90_max": "1.15393708771766891657622054E-65",
+          "newton_residual_max": "7.7548327E-69",
+          "identity_residual_max": "4.2772438E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 7.676401253703738e-16,
+          "max_velocity_nm_ps": 1.1398052685131007e-13,
+          "max_impulse_dalton_nm_ps": 1.0448551953523338e-12,
+          "max_moment_kj_mol": 7.099751389711938e-12,
+          "max_pressure_bar": 4.426980586873858e-13,
+          "precision_70_90_max": "2.142155646614254649764664506E-65",
+          "newton_residual_max": "3.824556111E-65",
+          "identity_residual_max": "3.3540495E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 5.482569178774389e-16,
+          "max_velocity_nm_ps": 5.305536019913705e-13,
+          "max_impulse_dalton_nm_ps": 8.771902636784412e-12,
+          "max_moment_kj_mol": 2.0912113344425164e-11,
+          "max_pressure_bar": 2.3168138266911472e-12,
+          "precision_70_90_max": "6.7285289391667121283679978E-65",
+          "newton_residual_max": "6.05209674412E-69",
+          "identity_residual_max": "5.7025029675E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.25122352415074e-15,
+          "max_velocity_nm_ps": 5.305474542572226e-13,
+          "max_impulse_dalton_nm_ps": 7.599822382849201e-12,
+          "max_moment_kj_mol": 6.010159419414948e-11,
+          "max_pressure_bar": 1.5127406702411565e-12,
+          "precision_70_90_max": "1.34775827996764025199190945E-64",
+          "newton_residual_max": "7.05523530E-69",
+          "identity_residual_max": "6.4615315E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.802387628276797e-16,
+          "max_velocity_nm_ps": 3.0712004912249843e-13,
+          "max_impulse_dalton_nm_ps": 2.4203431847972633e-12,
+          "max_moment_kj_mol": 2.0238612001254322e-11,
+          "max_pressure_bar": 1.9682018233727014e-12,
+          "precision_70_90_max": "8.2950615344884474152706225E-65",
+          "newton_residual_max": "5.8993513E-69",
+          "identity_residual_max": "6.0777745E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 6.036485249850666e-16,
+          "max_velocity_nm_ps": 3.4610540984257924e-13,
+          "max_impulse_dalton_nm_ps": 1.5050526184564838e-12,
+          "max_moment_kj_mol": 2.6144458433078308e-11,
+          "max_pressure_bar": 1.4504939656637977e-12,
+          "precision_70_90_max": "7.7646311635918826488003777E-65",
+          "newton_residual_max": "7.3674478E-69",
+          "identity_residual_max": "6.97503485E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 5.482569178774389e-16,
+          "max_velocity_nm_ps": 5.305536019913705e-13,
+          "max_impulse_dalton_nm_ps": 8.771902636784412e-12,
+          "max_moment_kj_mol": 2.0912113344425164e-11,
+          "max_pressure_bar": 2.3168138266911472e-12,
+          "precision_70_90_max": "6.7285289391667121283679978E-65",
+          "newton_residual_max": "6.05209674412E-69",
+          "identity_residual_max": "5.7025029675E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 1.25122352415074e-15,
+          "max_velocity_nm_ps": 5.305474542572226e-13,
+          "max_impulse_dalton_nm_ps": 7.599822382849201e-12,
+          "max_moment_kj_mol": 5.611906962558444e-11,
+          "max_pressure_bar": 1.1193952845489374e-12,
+          "precision_70_90_max": "1.268417125975726374479509834E-64",
+          "newton_residual_max": "7.152420E-69",
+          "identity_residual_max": "6.982470E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.802387628276797e-16,
+          "max_velocity_nm_ps": 3.0712004912249843e-13,
+          "max_impulse_dalton_nm_ps": 2.4203431847972633e-12,
+          "max_moment_kj_mol": 2.0238612001254322e-11,
+          "max_pressure_bar": 1.9682018233727014e-12,
+          "precision_70_90_max": "8.2950615344884474152706225E-65",
+          "newton_residual_max": "5.8993513E-69",
+          "identity_residual_max": "6.0777745E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 6.61703201151962e-16,
+          "max_velocity_nm_ps": 4.125280367248538e-13,
+          "max_impulse_dalton_nm_ps": 1.5050526184564838e-12,
+          "max_moment_kj_mol": 2.6144458433078308e-11,
+          "max_pressure_bar": 2.4564232354742783e-12,
+          "precision_70_90_max": "1.31482927350228175081779727E-64",
+          "newton_residual_max": "7.3674478E-69",
+          "identity_residual_max": "6.97503485E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.1711205690620015e-16,
+          "max_velocity_nm_ps": 1.040419364749499e-13,
+          "max_impulse_dalton_nm_ps": 1.776290226018773e-12,
+          "max_moment_kj_mol": 2.468049136686893e-12,
+          "max_pressure_bar": 4.871748789751683e-13,
+          "precision_70_90_max": "1.38590228743765255592434891E-65",
+          "newton_residual_max": "5.0013830E-69",
+          "identity_residual_max": "2.8924171E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 6.878208676430611e-16,
+          "max_velocity_nm_ps": 2.2034162832037828e-13,
+          "max_impulse_dalton_nm_ps": 2.7915682184460555e-12,
+          "max_moment_kj_mol": 8.079372607820706e-12,
+          "max_pressure_bar": 5.809844286459078e-13,
+          "precision_70_90_max": "2.19269901171409330080839527E-65",
+          "newton_residual_max": "7.0958205E-69",
+          "identity_residual_max": "3.2309989E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 8.183860946810645e-17,
+          "max_velocity_nm_ps": 4.092889660420801e-14,
+          "max_impulse_dalton_nm_ps": 6.544998413917024e-13,
+          "max_moment_kj_mol": 2.3699117579346143e-12,
+          "max_pressure_bar": 4.717109170130745e-13,
+          "precision_70_90_max": "3.0876719056264767764309853E-65",
+          "newton_residual_max": "6.0047830E-69",
+          "identity_residual_max": "3.1260359E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 2.2192877328862793e-16,
+          "max_velocity_nm_ps": 9.036134904874601e-14,
+          "max_impulse_dalton_nm_ps": 1.0448556881744327e-12,
+          "max_moment_kj_mol": 6.023847809744832e-12,
+          "max_pressure_bar": 4.1505976301947696e-13,
+          "precision_70_90_max": "1.87303685040392631071675469E-65",
+          "newton_residual_max": "3.870273495E-69",
+          "identity_residual_max": "1.977853896E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "target_policy": "original-binary64",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 2.1711205690620015e-16,
+          "max_velocity_nm_ps": 1.040419364749499e-13,
+          "max_impulse_dalton_nm_ps": 1.776290226018773e-12,
+          "max_moment_kj_mol": 2.468049136686893e-12,
+          "max_pressure_bar": 4.871748789751683e-13,
+          "precision_70_90_max": "1.38590228743765255592434891E-65",
+          "newton_residual_max": "5.0013830E-69",
+          "identity_residual_max": "2.8924171E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 8.970812011780056e-16,
+          "max_velocity_nm_ps": 3.147867921462462e-13,
+          "max_impulse_dalton_nm_ps": 2.7915682184460555e-12,
+          "max_moment_kj_mol": 8.079372607820706e-12,
+          "max_pressure_bar": 4.929359934160998e-13,
+          "precision_70_90_max": "2.119893700806393861410184825E-65",
+          "newton_residual_max": "3.81658791053231953913730897653E-65",
+          "identity_residual_max": "3.2309989E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "target_policy": "observed-binary32-rounded",
+      "steps": [
+        {
+          "step": 1,
+          "max_position_nm": 8.183860946810645e-17,
+          "max_velocity_nm_ps": 4.092889660420801e-14,
+          "max_impulse_dalton_nm_ps": 6.544998413917024e-13,
+          "max_moment_kj_mol": 2.3699117579346143e-12,
+          "max_pressure_bar": 4.717109170130745e-13,
+          "precision_70_90_max": "3.0876719056264767764309853E-65",
+          "newton_residual_max": "6.0047830E-69",
+          "identity_residual_max": "3.1260359E-66",
+          "newton_iterations_70": [
+            4,
+            0
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        },
+        {
+          "step": 2,
+          "max_position_nm": 4.0957575851399275e-16,
+          "max_velocity_nm_ps": 9.010719070414908e-14,
+          "max_impulse_dalton_nm_ps": 1.2985436356055433e-12,
+          "max_moment_kj_mol": 6.419862435816462e-12,
+          "max_pressure_bar": 4.017855096171752e-13,
+          "precision_70_90_max": "2.88291402064905534806267863E-65",
+          "newton_residual_max": "3.816615360E-65",
+          "identity_residual_max": "2.441883E-66",
+          "newton_iterations_70": [
+            4,
+            4
+          ],
+          "checks": {
+            "position": true,
+            "velocity": true,
+            "impulse": true,
+            "moment": true,
+            "pressure": true,
+            "precision_convergence": true,
+            "newton_residual": true,
+            "constraint_and_momentum_identities": true
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": "Independent KKT arithmetic checks the specified discrete convention. Rounded-target comparisons deliberately use different target values and do not change the prior failure or validate pressure physics."
+}

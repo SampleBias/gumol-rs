@@ -1,0 +1,654 @@
+{
+  "schema_version": 1,
+  "kind": "postscale-convention-dimer-identity-check",
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/evaluate_postscale_convention.py": "403c68e5456e26e16aa0a7842957e365aa0b1e7b019f9b7dce40a90006c1d8da",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_AXIS_AND_CONVENTION_PROTOCOL.md": "1e863612ca2287b7a3d6fa0017cbb90549833977bb36c0c4c7d2e8345de5f3a5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POSTSCALE_IMPULSE_CONVENTION_V1.md": "c3d4eefd54271daf38f8b3a4771905a74f6a703412fd0cdfa588986a6bec01db",
+    "/tmp/gumol-popc-py312/lib/python3.12/site-packages/openmm/__init__.py": "c513bcdf3407fb0efdffc8f2f4e61d4de40b0a6612c3017af948e0245bf319ab",
+    "/tmp/gumol-popc-py312/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so": "5f3ac4b18dd9f51b5a81fff0310321c6c88397fe561ee3aeef47a4ec2acab9ac"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "numpy_version": "2.5.4",
+  "cases": [
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 0.0,
+      "velocity_error_nm_ps": 1.3877787807814457e-17,
+      "impulse_error_dalton_nm_ps": 1.3877787807814457e-17,
+      "pressure_ledger_error_bar": 7.797633051134824e-17,
+      "net_impulse_dalton_nm_ps": 1.3877787807814457e-17,
+      "translation_error_mixed_units": 6.757948644316856e-15,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 8.326672684688674e-17,
+      "radial_velocity_nm2_ps": 0.0,
+      "pressure_ledger_bar": [
+        [
+          -7.797633051134824e-17,
+          5.1984220340898876e-17,
+          0.0
+        ],
+        [
+          5.1984220340898876e-17,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 2.220446049250313e-15,
+      "velocity_error_nm_ps": 3.389649672058681e-13,
+      "impulse_error_dalton_nm_ps": 2.6645352591003757e-12,
+      "pressure_ledger_error_bar": 2.9187763317395365e-13,
+      "net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+      "translation_error_mixed_units": 3.9968028886505635e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 4.163336342344337e-17,
+      "radial_velocity_nm2_ps": 1.734723475976807e-18,
+      "pressure_ledger_bar": [
+        [
+          -0.014589123303682304,
+          0.020047638825469897,
+          0.0
+        ],
+        [
+          0.020047638825469897,
+          -0.027548456073097017,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 6.8833827526759706e-15,
+      "velocity_error_nm_ps": 1.2723155862204294e-13,
+      "impulse_error_dalton_nm_ps": 3.4416913763379853e-12,
+      "pressure_ledger_error_bar": 5.461620739000139e-13,
+      "net_impulse_dalton_nm_ps": 8.881784197001252e-13,
+      "translation_error_mixed_units": 2.6645352591003757e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 1.3877787807814457e-16,
+      "radial_velocity_nm2_ps": 5.204170427930421e-18,
+      "pressure_ledger_bar": [
+        [
+          0.012893687363773207,
+          -0.016768145143032095,
+          0.0
+        ],
+        [
+          -0.016768145143032095,
+          0.021806848855959002,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 4.440892098500626e-16,
+      "velocity_error_nm_ps": 2.237654506132003e-13,
+      "impulse_error_dalton_nm_ps": 2.6645352591003757e-12,
+      "pressure_ledger_error_bar": 3.485328854089374e-13,
+      "net_impulse_dalton_nm_ps": 2.886579864025407e-12,
+      "translation_error_mixed_units": 1.0658141036401503e-11,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 2.498001805406602e-16,
+      "radial_velocity_nm2_ps": 1.734723475976807e-18,
+      "pressure_ledger_bar": [
+        [
+          1.0514733901252762e-13,
+          -1.7577411777561014e-13,
+          1.615794869529258e-13
+        ],
+        [
+          -1.7577411777561014e-13,
+          -3.485328854089374e-13,
+          -2.6993050551952756e-13
+        ],
+        [
+          1.615794869529258e-13,
+          -2.6993050551952756e-13,
+          2.482984875765375e-13
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 5.417888360170764e-14,
+      "velocity_error_nm_ps": 3.814656923672999e-13,
+      "impulse_error_dalton_nm_ps": 3.197442310920451e-11,
+      "pressure_ledger_error_bar": 5.540186365227129e-13,
+      "net_impulse_dalton_nm_ps": 5.10702591327572e-12,
+      "translation_error_mixed_units": 1.0658141036401503e-11,
+      "axis_error_mixed_units": 2.5326962749261384e-16,
+      "bond_error_nm": 4.3021142204224816e-16,
+      "radial_velocity_nm2_ps": 3.122502256758253e-17,
+      "pressure_ledger_bar": [
+        [
+          0.008025897201185125,
+          0.0066172703455932205,
+          0.012617103505216824
+        ],
+        [
+          0.0066172703455932205,
+          0.005455871876878956,
+          0.010402673094295692
+        ],
+        [
+          0.012617103505216824,
+          0.010402673094295692,
+          0.01983470469044234
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 4.440892098500626e-16,
+      "velocity_error_nm_ps": 2.3206436772227335e-13,
+      "impulse_error_dalton_nm_ps": 2.6645352591003757e-12,
+      "pressure_ledger_error_bar": 6.156932602641163e-13,
+      "net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+      "translation_error_mixed_units": 5.329070518200751e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 2.3592239273284576e-16,
+      "radial_velocity_nm2_ps": 1.734723475976807e-18,
+      "pressure_ledger_bar": [
+        [
+          -0.005611942259021693,
+          -0.004378973664266832,
+          -0.008492554985053122
+        ],
+        [
+          -0.004378973664266832,
+          -0.0034168937361243024,
+          -0.006626703003243046
+        ],
+        [
+          -0.008492554985053122,
+          -0.006626703003243046,
+          -0.012851787642363164
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 2.220446049250313e-16,
+      "velocity_error_nm_ps": 1.1129985821867194e-13,
+      "impulse_error_dalton_nm_ps": 1.7763568394002505e-12,
+      "pressure_ledger_error_bar": 2.2261477886837025e-15,
+      "net_impulse_dalton_nm_ps": 1.887379141862766e-12,
+      "translation_error_mixed_units": 7.105427357601002e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 9.71445146547012e-17,
+      "radial_velocity_nm2_ps": 1.734723475976807e-18,
+      "pressure_ledger_bar": [
+        [
+          1.4310950070318024e-15,
+          -1.7888687587997592e-15,
+          0.0
+        ],
+        [
+          -1.7888687587997592e-15,
+          2.2261477886837025e-15,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 2.220446049250313e-15,
+      "velocity_error_nm_ps": 5.2263748884229244e-14,
+      "impulse_error_dalton_nm_ps": 1.7763568394002505e-12,
+      "pressure_ledger_error_bar": 2.336672522140759e-15,
+      "net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+      "translation_error_mixed_units": 7.105427357601002e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 1.3877787807814457e-16,
+      "radial_velocity_nm2_ps": 5.204170427930421e-18,
+      "pressure_ledger_bar": [
+        [
+          -0.014875184544929873,
+          0.020440729782830364,
+          0.0
+        ],
+        [
+          0.020440729782830364,
+          -0.028088621878449297,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 7.327471962526033e-15,
+      "velocity_error_nm_ps": 2.183808689437683e-13,
+      "impulse_error_dalton_nm_ps": 3.6637359812630166e-12,
+      "pressure_ledger_error_bar": 8.687529862161369e-13,
+      "net_impulse_dalton_nm_ps": 1.2212453270876722e-12,
+      "translation_error_mixed_units": 1.7763568394002505e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 2.7755575615628914e-17,
+      "radial_velocity_nm2_ps": 3.469446951953614e-18,
+      "pressure_ledger_bar": [
+        [
+          0.013146504763063999,
+          -0.01709693230270094,
+          0.0
+        ],
+        [
+          -0.01709693230270094,
+          0.022234434127646602,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 4.440892098500626e-16,
+      "velocity_error_nm_ps": 9.892087149410145e-14,
+      "impulse_error_dalton_nm_ps": 2.220446049250313e-13,
+      "pressure_ledger_error_bar": 6.69022647515118e-13,
+      "net_impulse_dalton_nm_ps": 2.220446049250313e-13,
+      "translation_error_mixed_units": 7.105427357601002e-12,
+      "axis_error_mixed_units": 0.0,
+      "bond_error_nm": 2.498001805406602e-16,
+      "radial_velocity_nm2_ps": 7.806255641895632e-17,
+      "pressure_ledger_bar": [
+        [
+          4.0670528947191315e-13,
+          3.2535097953160446e-13,
+          9.456885257643394e-14
+        ],
+        [
+          3.2535097953160446e-13,
+          2.602701819885427e-13,
+          7.563472691860465e-14
+        ],
+        [
+          9.456885257643394e-14,
+          7.563472691860465e-14,
+          -6.69022647515118e-13
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 5.551115123125783e-14,
+      "velocity_error_nm_ps": 2.266520304772257e-13,
+      "impulse_error_dalton_nm_ps": 2.8421709430404007e-11,
+      "pressure_ledger_error_bar": 3.7472629166313e-13,
+      "net_impulse_dalton_nm_ps": 1.7763568394002505e-12,
+      "translation_error_mixed_units": 7.105427357601002e-12,
+      "axis_error_mixed_units": 2.5673907444456745e-16,
+      "bond_error_nm": 2.7755575615628914e-17,
+      "radial_velocity_nm2_ps": 4.5102810375396984e-17,
+      "pressure_ledger_bar": [
+        [
+          0.008183267734138747,
+          0.006747020744193983,
+          0.012864497691486189
+        ],
+        [
+          0.006747020744193983,
+          0.0055628497565434875,
+          0.010606647076447867
+        ],
+        [
+          0.012864497691486189,
+          0.010606647076447867,
+          0.020223620469344342
+        ]
+      ]
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "checks": {
+        "position_reference": true,
+        "velocity_reference": true,
+        "impulse_reference": true,
+        "ledger_reference": true,
+        "net_impulse": true,
+        "translation": true,
+        "axis_permutation": true,
+        "bond": true,
+        "radial_velocity": true
+      },
+      "position_error_nm": 4.440892098500626e-16,
+      "velocity_error_nm_ps": 2.186861802755402e-13,
+      "impulse_error_dalton_nm_ps": 3.552713678800501e-12,
+      "pressure_ledger_error_bar": 7.929386314220466e-13,
+      "net_impulse_dalton_nm_ps": 2.6645352591003757e-12,
+      "translation_error_mixed_units": 1.4210854715202004e-11,
+      "axis_error_mixed_units": 2.498001805406602e-16,
+      "bond_error_nm": 1.1102230246251565e-16,
+      "radial_velocity_nm2_ps": 3.469446951953614e-18,
+      "pressure_ledger_bar": [
+        [
+          -0.0057219803425332585,
+          -0.004464835892978968,
+          -0.008659075671037611
+        ],
+        [
+          -0.004464835892978968,
+          -0.0034838916525196783,
+          -0.006756638356250165
+        ],
+        [
+          -0.008659075671037611,
+          -0.006756638356250165,
+          -0.013103783478494124
+        ]
+      ]
+    }
+  ],
+  "limitations": "Only an isolated post-scale dimer stage; OpenMM independently checks the projections, while the proposed pressure ledger is an algebraic definition and has no independent physical validation."
+}

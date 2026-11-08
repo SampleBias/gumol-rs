@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kind": "retrospective-static-popc-control",
+  "status": "failed",
+  "input_sha256": {
+    "/tmp/gumol-reciprocal-rule-target/release/examples/phase2_elongated_ewald": "6354bba4fae52388c768b405d9c37b598ea55b516a8c87fc86246136e216c399",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-heldout.json": "fe9f83e67b238240dccc8104fbedac1fefffa80118bf98d8324c3f40c6cd5a6b",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/fixture.json": "dce08d07384552e1071110f486082e71ceb99fca273cf483a110f49f67210f98",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_reciprocal_rule_popc_control.py": "a660ff35f5afb95c96d65ecf8e4493d57a56a854167061decf12b5fa61a79606",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_POPC_CONTROL_PROTOCOL.md": "de41eb7505c30e00c0c82f640459174f782aaefac9acac4d4e0c1f151f028732",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "reference_accuracy": 1e-09,
+  "reference_seconds": 3.8427974750084104,
+  "reference_energy_kj_mol": -99021.24656809834,
+  "reference_forces_sha256": "d81e8c3b388242c4d64047f927e87747f1f3bf79554434ce982d5c854b42788e",
+  "cases": [
+    {
+      "accuracy": 1e-05,
+      "exit_code": 0,
+      "elapsed_seconds": 7.87733079699683,
+      "stdout_sha256": "34ecba9345f96a56f7e635f3d12424d1d4b0fc19f0caa2e43c344abbb0fb61d0",
+      "stderr_sha256": "7ec619cb304dda49ecf7a19cb6c835fc7fd13f23761f9dd8ab8d7ad541ba65c8",
+      "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 32",
+      "comparison": {
+        "energy_error_kj_mol": 0.09247755554679316,
+        "energy_limit_kj_mol": 1.0002124656809834,
+        "max_force_error_kj_mol_nm": 0.029098750083903724,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_component_rms_difference_kj_mol_nm": 0.0034459147368117275,
+        "force_components_over_limit": 76
+      },
+      "passed": false
+    },
+    {
+      "accuracy": 1e-07,
+      "exit_code": 0,
+      "elapsed_seconds": 18.319370502998936,
+      "stdout_sha256": "188b935ef4c865f5ef548f92b621092d65f954ba261752e750e24f3786c41162",
+      "stderr_sha256": "49e1f077b938aed1e4ed21179311fde6a71e7cea263b7f097d25004b232a459f",
+      "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 43",
+      "comparison": {
+        "energy_error_kj_mol": 0.08914739605097566,
+        "energy_limit_kj_mol": 1.0002124656809834,
+        "max_force_error_kj_mol_nm": 0.02133343231287199,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_component_rms_difference_kj_mol_nm": 0.0017941031379700046,
+        "force_components_over_limit": 11
+      },
+      "passed": false
+    }
+  ],
+  "limitations": "Previously used fixed fixture; no independent import, pressure, dynamics or membrane validation."
+}

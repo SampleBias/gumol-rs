@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-postscale-pressure-decomposition",
+  "status": "passed",
+  "cases": [
+    {
+      "box": "compact",
+      "dt_fs": 1.0,
+      "step0_pressure_difference_max_bar": 0.0,
+      "step1_box_difference_max_nm": 0.0,
+      "step1_volume_nm3": 39.15867158096236,
+      "step1_pressure_difference_bar": [
+        [
+          -0.6607052541179324,
+          0.0001685597357125035,
+          3.409938185200325e-07
+        ],
+        [
+          0.00016855973477236663,
+          -0.6618499184050963,
+          2.387078806842524e-07
+        ],
+        [
+          3.409974554048796e-07,
+          2.3869762909994874e-07,
+          3.303717928425983e-08
+        ]
+      ],
+      "step1_position_impulse_pressure_difference_bar": [
+        [
+          -0.6607064417799318,
+          0.00016718911814707227,
+          1.3215980938707636e-07
+        ],
+        [
+          0.00016718911720692671,
+          -0.661851378256414,
+          1.8886608252720267e-08
+        ],
+        [
+          1.3216344627193982e-07,
+          1.8876356663326533e-08,
+          -2.6976960154902612e-14
+        ]
+      ],
+      "step1_other_terms_and_rounding_max_bar": 1.4598513177199735e-06,
+      "passed": true
+    },
+    {
+      "box": "compact",
+      "dt_fs": 2.0,
+      "step0_pressure_difference_max_bar": 0.0,
+      "step1_box_difference_max_nm": 0.0,
+      "step1_volume_nm3": 39.14934464070225,
+      "step1_pressure_difference_bar": [
+        [
+          -0.33011383913018544,
+          0.00017050562744572173,
+          6.809586855949668e-07
+        ],
+        [
+          0.0001705056254516779,
+          -0.33126063295998376,
+          4.777573175060446e-07
+        ],
+        [
+          6.809589510568814e-07,
+          4.777573178807448e-07,
+          6.59843263189604e-08
+        ]
+      ],
+      "step1_position_impulse_pressure_difference_bar": [
+        [
+          -0.3301162055459112,
+          0.00016776489161710113,
+          2.642423306175359e-07
+        ],
+        [
+          0.00016776488962302478,
+          -0.33126356122171086,
+          3.77749988825712e-08
+        ],
+        [
+          2.6424259607951584e-07,
+          3.7774999260440445e-08,
+          -2.1585191849327667e-13
+        ]
+      ],
+      "step1_other_terms_and_rounding_max_bar": 2.928261727097592e-06,
+      "passed": true
+    },
+    {
+      "box": "extended",
+      "dt_fs": 1.0,
+      "step0_pressure_difference_max_bar": 0.0,
+      "step1_box_difference_max_nm": 0.0,
+      "step1_volume_nm3": 57.106391058272045,
+      "step1_pressure_difference_bar": [
+        [
+          -0.4532902557101123,
+          0.0001156438133899651,
+          2.3394576599718424e-07
+        ],
+        [
+          0.00011564381757295239,
+          -0.4540755758917716,
+          1.6377042409698728e-07
+        ],
+        [
+          2.3394869971837557e-07,
+          1.6378560317026336e-07,
+          2.2665833928053186e-08
+        ]
+      ],
+      "step1_position_impulse_pressure_difference_bar": [
+        [
+          -0.4532910705298323,
+          0.00011470347323232835,
+          9.067092417470211e-08
+        ],
+        [
+          0.0001147034774153577,
+          -0.454076577452592,
+          1.2957542159734635e-08
+        ],
+        [
+          9.067385789815355e-08,
+          1.2972721231271476e-08,
+          -1.8508815402417852e-14
+        ]
+      ],
+      "step1_other_terms_and_rounding_max_bar": 1.0015608203906012e-06,
+      "passed": true
+    },
+    {
+      "box": "extended",
+      "dt_fs": 2.0,
+      "step0_pressure_difference_max_bar": 0.0,
+      "step1_box_difference_max_nm": 0.0,
+      "step1_volume_nm3": 57.0927842729823,
+      "step1_pressure_difference_bar": [
+        [
+          -0.22648133116486222,
+          0.00011697884904598999,
+          4.6718572437986616e-07
+        ],
+        [
+          0.00011697884860402408,
+          -0.22726811246304734,
+          3.2777528921612564e-07
+        ],
+        [
+          4.671888321200598e-07,
+          3.277794017354785e-07,
+          4.526991751168524e-08
+        ]
+      ],
+      "step1_position_impulse_pressure_difference_bar": [
+        [
+          -0.22648295469297808,
+          0.00011509851076339553,
+          1.812888545765962e-07
+        ],
+        [
+          0.00011509851032140363,
+          -0.22727012145743875,
+          2.5916310195276645e-08
+        ],
+        [
+          1.8129196231941242e-07,
+          2.5920422719880013e-08,
+          -1.480924476384617e-13
+        ]
+      ],
+      "step1_other_terms_and_rounding_max_bar": 2.0089943914003427e-06,
+      "passed": true
+    }
+  ],
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/postscale-projection-experiment.json": "a662f72af25b587277902831e4a750b1ca9e980b08f90a99ba9317ae2d23cb5c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_postscale_pressure_feedback.py": "2915b94b6e66c6b3c72fb55c289fd79199b40c862aa24b65abed2eb297fbcf79",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POSTSCALE_FEEDBACK_FOLLOWUP.md": "362b74ab6b71b9f361eef372a300ad8bfea17954c01978641059f6007aac9d44",
+    "/tmp/gumol-postscale-projection-experiment/command-001.log": "be8d653eaa0246e962de332510d5188f8e7b9b765495c372bbfb0838934cfe7d",
+    "/tmp/gumol-postscale-projection-experiment/command-002.log": "b7d4e1d39ce783200dd115f5c3af83cf2cb0a7bc6455145ef7379c03b98102b1",
+    "/tmp/gumol-postscale-projection-experiment/command-007.log": "a74d4eb34e849057914848c9da0d8832380320ba8c62c6a8c4e7347fd91628e3",
+    "/tmp/gumol-postscale-projection-experiment/command-008.log": "cd2c1e6d0bc84b17224023953f06e784f10c5bcdc3f030fc64ff957ee847a880",
+    "/tmp/gumol-postscale-projection-experiment/command-013.log": "ab07bb7a9c5c3317ec46f2466322def9951337b4f174320071c1099c61997b58",
+    "/tmp/gumol-postscale-projection-experiment/command-014.log": "8b632203681660b8c75aaae602db26eb19edf43a00907b92107bf4b46790cfd2",
+    "/tmp/gumol-postscale-projection-experiment/command-019.log": "c03abcd861d5c1f9f3a5aeee288f351c54e2a46b1dbb73535c16efe14db35604",
+    "/tmp/gumol-postscale-projection-experiment/command-020.log": "6c95ceabd50c9d86443b7514fee7cfc00b1dab0c439de3d14253de49b118fc54"
+  },
+  "limitations": "Diagnostic decomposition of two dimers at one matched cell and one step; not a complete pressure convention or membrane validation."
+}

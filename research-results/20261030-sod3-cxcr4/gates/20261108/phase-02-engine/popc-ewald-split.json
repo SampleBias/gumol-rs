@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "kind": "posthoc-popc-ewald-split-diagnostic",
+  "status": "completed",
+  "input_sha256": {
+    "/tmp/gumol-ewald-split-target/release/examples/phase2_elongated_ewald": "13e12bb9f49467bca183d3b7fd620fb4d4d1b760f08a928b1a77e13f6ff73ea8",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-popc-control.json": "a5277c6d4efdfb8fc96294414b2e36c5d025ff08b94086867960e40913e052e2",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-popc-convergence.json": "d4ace0a139bfc83f67840182090df37658428f1c7f09ed9dc0a2209772c33fa8",
+    "/tmp/gumol-reciprocal-rule-popc-convergence-20261108/Reference-1e-10-forces.txt": "d45c3defd6b263fd30426f3a4e0361a3e25cd8cb437e73f6873ad83f6884ca3d",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/candidate-1e-05.txt": "34ecba9345f96a56f7e635f3d12424d1d4b0fc19f0caa2e43c344abbb0fb61d0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_ewald_split.py": "19c98cef4c28771093a9434cc19351566113d34adf60f37a6a5b7971567b5249",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_SPLIT_DIAGNOSTIC_PROTOCOL.md": "f2367f9a3b28c5aeea5199b5118e89cbd1a613f693dde3ff7a4371682526f208",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-split-diagnostic.patch": "046b0e0083849c10890de410bed9470ac194e59198007a6f36f900ebc3ed1f83"
+  },
+  "cases": [
+    {
+      "key": "alpha0-k32",
+      "alpha": 0.33930702122075557,
+      "kmax": 32,
+      "seconds": 7.980040514012217,
+      "exit_code": 0,
+      "stdout_sha256": "6740e2ccaa3344a74b5bf7e768dc91aa105e918c903e128ee6c31ad03c8f1a06",
+      "stderr_sha256": "6b250c90438eaee89281fcd571a6bd533c66226864428b6476d3b58c92f3a920",
+      "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 32",
+      "comparison": {
+        "energy_error_kj_mol": 0.052157418424030766,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.021837925861291296,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_components_over_limit": 45
+      },
+      "signed_reference_delta_sha256": "4e1fc460bca01cee9ea5b81fbd58ee155ac72e41f61851cb1e576aee2a40f7f0"
+    },
+    {
+      "key": "alpha0-k48",
+      "alpha": 0.33930702122075557,
+      "kmax": 48,
+      "seconds": 24.707799245996284,
+      "exit_code": 0,
+      "stdout_sha256": "4a24c9f40075bf3857e74f349ccb222f6de21c6c7b554431e52d00527b5a4e8a",
+      "stderr_sha256": "2d5edc108eec4eb6ff9c49be80b85a312075e83ef128ac8cac031a3727e812f5",
+      "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 48",
+      "comparison": {
+        "energy_error_kj_mol": 0.05329775721475016,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.021844326952304982,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_components_over_limit": 44
+      },
+      "signed_reference_delta_sha256": "cba25a70c0c7c932bc67ba985ebc8e1ca9d8925222594bed1cedc241e48bbc41"
+    },
+    {
+      "key": "alpha1-k32",
+      "alpha": 0.40147348170157293,
+      "kmax": 32,
+      "seconds": 7.682336145997397,
+      "exit_code": 0,
+      "stdout_sha256": "dff9bec2890734932788f48500c2344ca1486d30e56247bd6a7286c516792c1e",
+      "stderr_sha256": "63b77369f48b3342b63a112c4ce0a00e7226a6587f943a1e8d3edca241ea62c9",
+      "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 32",
+      "comparison": {
+        "energy_error_kj_mol": 0.08431953139370307,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.025059251617471467,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_components_over_limit": 37
+      },
+      "signed_reference_delta_sha256": "8c67f34b35ea4e2f7361fff8b06aea15ec9b5339bbbf9453a7b001e5dfdc43dc"
+    },
+    {
+      "key": "alpha1-k48",
+      "alpha": 0.40147348170157293,
+      "kmax": 48,
+      "seconds": 24.651725037998403,
+      "exit_code": 0,
+      "stdout_sha256": "4ea16e384505049152d5b315e9232bf52fb90899d8134ca8df5e773ff2530b72",
+      "stderr_sha256": "30aac9bb2457622e6ea75bd930804737e2bfd623e425db73fe58dfa7021f54c5",
+      "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 48",
+      "comparison": {
+        "energy_error_kj_mol": 0.048845811863429844,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.0009874335494259867,
+        "energy_passed": true,
+        "force_passed": true,
+        "force_components_over_limit": 0
+      },
+      "signed_reference_delta_sha256": "7f491fcffbfa1a48f2d2c5479bf63aff778db658e2e20b627205711b76516d51"
+    }
+  ],
+  "differences": {
+    "reciprocal_low_alpha": {
+      "energy_delta_kj_mol": 0.0011403387907193974,
+      "force_delta_kj_mol_nm": {
+        "max_abs": 0.00032499286300000096,
+        "rms": 2.4097699023325975e-05
+      },
+      "signed_delta_sha256": "0143d11cf5fb707b580ecc5589efe2de2326fb4ac2fcabc1f5a0d663ff37006a"
+    },
+    "reciprocal_high_alpha": {
+      "energy_delta_kj_mol": 0.13316534325713292,
+      "force_delta_kj_mol_nm": {
+        "max_abs": 0.025193935364000275,
+        "rms": 0.0021066733083707446
+      },
+      "signed_delta_sha256": "30a464f7c2362c3f4cd0bfc44077f78561a7d522c935ce633ec68b0fd5906a60"
+    },
+    "alpha_at_k32": {
+      "energy_delta_kj_mol": -0.13647694981773384,
+      "force_delta_kj_mol_nm": {
+        "max_abs": 0.030145016656,
+        "rms": 0.0035218797203508327
+      },
+      "signed_delta_sha256": "60109580100ace5c3bcd721b78f25d52476fc2d8fea8e2cac95bf35f13170927"
+    },
+    "alpha_at_k48": {
+      "energy_delta_kj_mol": -0.004451945351320319,
+      "force_delta_kj_mol_nm": {
+        "max_abs": 0.021466267014943696,
+        "rms": 0.0029180609955243597
+      },
+      "signed_delta_sha256": "97bf18a8e10f3fd656e99fc8b608035baad8c7c2b669642d824d9e769ac6126b"
+    }
+  },
+  "prior_reproduction": {
+    "energy_abs": 3.4924596548080444e-10,
+    "force": {
+      "max_abs": 3.183231456205249e-12,
+      "rms": 2.9199296879307766e-13
+    },
+    "passed": true
+  },
+  "max_child_rss_kib": 390452,
+  "limitations": "Single previously used static state; fixed-k alpha differences mix effects; no dynamics validation."
+}

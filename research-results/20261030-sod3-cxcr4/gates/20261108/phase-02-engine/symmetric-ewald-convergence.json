@@ -1,0 +1,603 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-symmetric-ewald-convergence",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/symmetric-ewald-heldout.json": "692e14586fcedaa1c7784ea602c699b733a016376ce3b9262ffd836efe258c0e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_symmetric_ewald_convergence.py": "fc9b6e5000b418e2ee9fa7f1518d2a8f1aa2086e010c730b06c7f5a45fbc3edd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_symmetric_ewald_heldout.py": "d1b3b2afcf008855242eb1f642ac86f47bc9958a5cf022600c63851f7a6542ba",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/SYMMETRIC_EWALD_CONVERGENCE_FOLLOWUP.md": "4a2e6f27d927ccfb63d846d642b2c907b1dff674e0f3080fc4edc1cc894782bf"
+  },
+  "cases": [
+    {
+      "cell": 0,
+      "frame": 0,
+      "alpha_per_angstrom": 0.18698301924570723,
+      "levels": [
+        {
+          "kmax": 9,
+          "vector_count": 2839,
+          "energy_kj_mol": -235.6587212317897,
+          "forces_kj_mol_nm": [
+            [
+              204.3996527784845,
+              249.4989856535031,
+              284.63365294489415
+            ],
+            [
+              -205.34385346405202,
+              -256.11606884757384,
+              -276.57790750996435
+            ],
+            [
+              0.00853015769911678,
+              0.13528736901768065,
+              -4.706190977215449
+            ],
+            [
+              0.9356705278683597,
+              6.481795825053098,
+              -3.349554457714653
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.6943014891210453,
+            "energy_limit_kj_mol": 0.012349644197426686,
+            "max_force_error_kj_mol_nm": 0.705862904303217,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        {
+          "kmax": 14,
+          "vector_count": 10416,
+          "energy_kj_mol": -234.96832625252216,
+          "forces_kj_mol_nm": [
+            [
+              204.07488784009453,
+              249.12265757475203,
+              285.3403606915812
+            ],
+            [
+              -205.01713093319898,
+              -255.73854743904354,
+              -277.29279026969454
+            ],
+            [
+              -0.00010823537167556008,
+              0.12057135851487878,
+              -4.696418050679915
+            ],
+            [
+              0.9423513284761028,
+              6.495318505776652,
+              -3.3511523712067284
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.0039065098534933895,
+            "energy_limit_kj_mol": 0.012349644197426686,
+            "max_force_error_kj_mol_nm": 0.00901985542697048,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 18,
+          "vector_count": 21856,
+          "energy_kj_mol": -234.96443591442744,
+          "forces_kj_mol_nm": [
+            [
+              204.07317794612672,
+              249.12067645219102,
+              285.33148140827944
+            ],
+            [
+              -205.01541307309765,
+              -255.7365613520672,
+              -277.28386414307664
+            ],
+            [
+              -0.00011287118331588429,
+              0.12057324469533576,
+              -4.696304021764238
+            ],
+            [
+              0.9423479981542878,
+              6.495311655180893,
+              -3.3513132434384962
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 1.6171758772998146e-05,
+            "energy_limit_kj_mol": 0.012349644197426686,
+            "max_force_error_kj_mol_nm": 9.372880907676517e-05,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 27,
+          "vector_count": 72645,
+          "energy_kj_mol": -234.9644197426715,
+          "forces_kj_mol_nm": [
+            [
+              204.07317978225115,
+              249.12067857949629,
+              285.331387905057
+            ],
+            [
+              -205.01541479462645,
+              -255.73656340843164,
+              -277.2837704142452
+            ],
+            [
+              -0.00011322597266261325,
+              0.12057268687400326,
+              -4.696303805280646
+            ],
+            [
+              0.9423482383479618,
+              6.495312142061368,
+              -3.351313685531062
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 2.8421709430404007e-12,
+            "energy_limit_kj_mol": 0.012349644197426686,
+            "max_force_error_kj_mol_nm": 2.233946361229755e-11,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      ],
+      "original_energy_residual": 2.8421709430404007e-13,
+      "original_force_residual": 5.115907697472721e-13,
+      "original_reproduced": true,
+      "last_level_passed": true
+    },
+    {
+      "cell": 0,
+      "frame": 1,
+      "alpha_per_angstrom": 0.18698301924570723,
+      "levels": [
+        {
+          "kmax": 9,
+          "vector_count": 2839,
+          "energy_kj_mol": 9.49730517458164,
+          "forces_kj_mol_nm": [
+            [
+              0.31082676703161694,
+              -2.0113877401706444,
+              39.35164424765202
+            ],
+            [
+              -0.6179964599315546,
+              -4.348668313146249,
+              -35.770982265114796
+            ],
+            [
+              1.26347442823334,
+              -2.4092006628926703,
+              -34.63559358877008
+            ],
+            [
+              -0.9563047353334021,
+              8.769256716209572,
+              31.054931606232813
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.4918430090628334,
+            "energy_limit_kj_mol": 0.010099891481836445,
+            "max_force_error_kj_mol_nm": 0.05395218266575341,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        {
+          "kmax": 14,
+          "vector_count": 10416,
+          "energy_kj_mol": 9.98620799401087,
+          "forces_kj_mol_nm": [
+            [
+              0.2984413696751355,
+              -1.9992466691342796,
+              39.32231346136421
+            ],
+            [
+              -0.6183531816410035,
+              -4.348261362884426,
+              -35.81322724152452
+            ],
+            [
+              1.2722560193805985,
+              -2.417536003096042,
+              -34.61880092008643
+            ],
+            [
+              -0.95234420741473,
+              8.765044035114752,
+              31.109714700246716
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.0029401896336036515,
+            "energy_limit_kj_mol": 0.010099891481836445,
+            "max_force_error_kj_mol_nm": 0.000830911348149499,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 18,
+          "vector_count": 21856,
+          "energy_kj_mol": 9.989131445200547,
+          "forces_kj_mol_nm": [
+            [
+              0.2984564472169917,
+              -1.9992368765569828,
+              39.3227197542987
+            ],
+            [
+              -0.6184381891813471,
+              -4.348203049814519,
+              -35.812972768785656
+            ],
+            [
+              1.27225533471472,
+              -2.417535341695145,
+              -34.618634234038616
+            ],
+            [
+              -0.9522735927503622,
+              8.76497526806666,
+              31.108887248525548
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 1.6738443926911373e-05,
+            "energy_limit_kj_mol": 0.010099891481836445,
+            "max_force_error_kj_mol_nm": 5.098661802094284e-06,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 27,
+          "vector_count": 72645,
+          "energy_kj_mol": 9.989148183640504,
+          "forces_kj_mol_nm": [
+            [
+              0.2984560231424577,
+              -1.9992362589329398,
+              39.322724852959894
+            ],
+            [
+              -0.6184389159890927,
+              -4.348202558202798,
+              -35.81297411639215
+            ],
+            [
+              1.2722549331627289,
+              -2.4175349614929806,
+              -34.618634525466945
+            ],
+            [
+              -0.9522720403160904,
+              8.764973778628725,
+              31.10888378889913
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 3.97015753605956e-12,
+            "energy_limit_kj_mol": 0.010099891481836445,
+            "max_force_error_kj_mol_nm": 6.407097075111778e-13,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      ],
+      "original_energy_residual": 3.588240815588506e-13,
+      "original_force_residual": 4.454214774796128e-13,
+      "original_reproduced": true,
+      "last_level_passed": true
+    },
+    {
+      "cell": 1,
+      "frame": 0,
+      "alpha_per_angstrom": 0.1870708628225891,
+      "levels": [
+        {
+          "kmax": 7,
+          "vector_count": 1229,
+          "energy_kj_mol": -249.5370994244616,
+          "forces_kj_mol_nm": [
+            [
+              246.20224355880396,
+              261.96727121006035,
+              173.54840399481446
+            ],
+            [
+              -247.0908052385885,
+              -265.79361559354663,
+              -170.05778773600866
+            ],
+            [
+              -0.09723974015605605,
+              1.1407563292052147,
+              -3.314373133672227
+            ],
+            [
+              0.9858014199405917,
+              2.685588054281025,
+              -0.17624312513353763
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.14418434449066808,
+            "energy_limit_kj_mol": 0.01249392915079971,
+            "max_force_error_kj_mol_nm": 0.290241373185097,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        {
+          "kmax": 11,
+          "vector_count": 4603,
+          "energy_kj_mol": -249.39310684085717,
+          "forces_kj_mol_nm": [
+            [
+              246.15571214128965,
+              261.90900681955674,
+              173.83836141307424
+            ],
+            [
+              -247.04426220608056,
+              -265.73533256559193,
+              -170.34798070651067
+            ],
+            [
+              -0.09832168188619546,
+              1.1393455790970883,
+              -3.31242503584998
+            ],
+            [
+              0.986871746677115,
+              2.686980166938153,
+              -0.17795567071363474
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.00019176088625272314,
+            "energy_limit_kj_mol": 0.01249392915079971,
+            "max_force_error_kj_mol_nm": 0.00011404119771896148,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 14,
+          "vector_count": 9396,
+          "energy_kj_mol": -249.39291537772553,
+          "forces_kj_mol_nm": [
+            [
+              246.15560262543795,
+              261.9088929353229,
+              173.83841027522539
+            ],
+            [
+              -247.04415267774596,
+              -265.7352186743252,
+              -170.3480297997583
+            ],
+            [
+              -0.09832263470655452,
+              1.1393438637965132,
+              -3.3124269848872947
+            ],
+            [
+              0.9868726870145944,
+              2.686981875205756,
+              -0.17795349057983684
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 2.977546103011264e-07,
+            "energy_limit_kj_mol": 0.01249392915079971,
+            "max_force_error_kj_mol_nm": 6.905645477672806e-07,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 21,
+          "vector_count": 31203,
+          "energy_kj_mol": -249.39291507997092,
+          "forces_kj_mol_nm": [
+            [
+              246.15560248098856,
+              261.9088927854287,
+              173.8384095850225
+            ],
+            [
+              -247.0441525332308,
+              -265.7352185243942,
+              -170.3480291091938
+            ],
+            [
+              -0.09832263472462709,
+              1.1393438638463054,
+              -3.3124269775640234
+            ],
+            [
+              0.9868726869668788,
+              2.6869818751191064,
+              -0.17795349826467258
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.0,
+            "energy_limit_kj_mol": 0.01249392915079971,
+            "max_force_error_kj_mol_nm": 5.684341886080802e-14,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      ],
+      "original_energy_residual": 4.263256414560601e-13,
+      "original_force_residual": 6.252776074688882e-13,
+      "original_reproduced": true,
+      "last_level_passed": true
+    },
+    {
+      "cell": 1,
+      "frame": 1,
+      "alpha_per_angstrom": 0.1870708628225891,
+      "levels": [
+        {
+          "kmax": 7,
+          "vector_count": 1229,
+          "energy_kj_mol": -74.12255385948038,
+          "forces_kj_mol_nm": [
+            [
+              3.662971434776834,
+              -7.071763453525561,
+              26.476761399179843
+            ],
+            [
+              -4.3020753354786105,
+              0.13088801784810086,
+              -21.92095102146808
+            ],
+            [
+              3.8139058652015585,
+              -3.744677501984479,
+              -19.90328740114727
+            ],
+            [
+              -3.174801964499779,
+              10.685552937661944,
+              15.3474770234355
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.12328702279259574,
+            "energy_limit_kj_mol": 0.010739992668366878,
+            "max_force_error_kj_mol_nm": 0.010406680346690678,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 11,
+          "vector_count": 4603,
+          "energy_kj_mol": -73.99941206548141,
+          "forces_kj_mol_nm": [
+            [
+              3.6579321166786025,
+              -7.068084094044018,
+              26.46637484704055
+            ],
+            [
+              -4.300422397086723,
+              0.1304542188727417,
+              -21.919698550294033
+            ],
+            [
+              3.8129295246490797,
+              -3.743928294895121,
+              -19.903555419708034
+            ],
+            [
+              -3.170439244240962,
+              10.6815581700664,
+              15.356879122961574
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 0.0001452287936274388,
+            "energy_limit_kj_mol": 0.010739992668366878,
+            "max_force_error_kj_mol_nm": 2.0128207399494613e-05,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 14,
+          "vector_count": 9396,
+          "energy_kj_mol": -73.99926707473081,
+          "forces_kj_mol_nm": [
+            [
+              3.6579325252229036,
+              -7.068084195098267,
+              26.4663546877802
+            ],
+            [
+              -4.3004233807681445,
+              0.130454816961361,
+              -21.919696540073073
+            ],
+            [
+              3.8129299535054813,
+              -3.7439286586458405,
+              -19.903557265707025
+            ],
+            [
+              -3.170439097960248,
+              10.68155803678274,
+              15.35689911799991
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 2.3804302884400386e-07,
+            "energy_limit_kj_mol": 0.010739992668366878,
+            "max_force_error_kj_mol_nm": 3.8838418703335265e-08,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        },
+        {
+          "kmax": 21,
+          "vector_count": 31203,
+          "energy_kj_mol": -73.99926683668768,
+          "forces_kj_mol_nm": [
+            [
+              3.657932522380826,
+              -7.068084192411746,
+              26.466354718833113
+            ],
+            [
+              -4.300423381658039,
+              0.1304548175026883,
+              -21.91969653582804
+            ],
+            [
+              3.812929953160867,
+              -3.7439286583535463,
+              -19.903557262166572
+            ],
+            [
+              -3.170439093883645,
+              10.681558033262606,
+              15.35689907916148
+            ]
+          ],
+          "vs_converged": {
+            "energy_error_kj_mol": 9.947598300641403e-14,
+            "energy_limit_kj_mol": 0.010739992668366878,
+            "max_force_error_kj_mol_nm": 3.907985046680551e-14,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      ],
+      "original_energy_residual": 3.694822225952521e-13,
+      "original_force_residual": 5.009326287108706e-13,
+      "original_reproduced": true,
+      "last_level_passed": true
+    }
+  ],
+  "limitations": "Post-hoc fixed-alpha numerical check of four configurations; not an engine change, a general error estimate, or a revised candidate result."
+}

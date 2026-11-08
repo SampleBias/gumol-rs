@@ -1,0 +1,1102 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-fullstep-impulse-reconstruction",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/fullstep-pressure-reference.json": "457a530205f4d89f84717f7612f2c6544715e694a4d92ca30b4fb2b8d507a18f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_fullstep_impulse_reconstruction.py": "7dda7ae5069830ff1485ee97d0eb1e7b2474a699db6a8c93cf486896150036ce",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULLSTEP_IMPULSE_RECONSTRUCTION_FOLLOWUP.md": "5b844750c18e1b4c29f419c76f3ae8c5aa7a1105c76775cc5f1deef0b1c5d6b0"
+  },
+  "cases": [
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 6.071532165918825e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 1.214306433183765e-16,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.367506770274758e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.367506770274758e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.7704895589362195e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 4.683753385137379e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.367506770274758e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "mass_metric",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.367506770274758e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 1,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "branch": "openmm",
+      "step": 2,
+      "impulse_errors_dalton_nm_ps": {
+        "A": 9.540979117872439e-17,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 0.0
+      },
+      "drift_error_nm": 0.0,
+      "affine_error_nm": 0.0,
+      "passed": true
+    }
+  ],
+  "limitations": "Algebraic reconstruction of stored stages, not independent validation of the proposed pressure convention."
+}

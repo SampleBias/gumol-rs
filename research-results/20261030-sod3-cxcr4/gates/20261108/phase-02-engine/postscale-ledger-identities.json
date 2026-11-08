@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-postscale-ledger-identities",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/postscale-convention-dimer-identities.json": "f3c9987d4204e694b96dfcb590c62afccbd2dde80c7cd88c1395f89ed784415c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_postscale_ledger_identities.py": "6650681ab2746ace701d7629d75880208541c4ae9be654e52c7f31b588b73b5a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/evaluate_postscale_convention.py": "403c68e5456e26e16aa0a7842957e365aa0b1e7b019f9b7dce40a90006c1d8da",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POSTSCALE_LEDGER_IDENTITY_PROTOCOL.md": "6099cd63233f5c6e788ecac11d2cfce2f8a904cf49ddcf7975172044ce40dc14"
+  },
+  "nontrivial_corrections_observed": true,
+  "cases": [
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 1.3877787807814457e-17,
+      "angular_impulse_residual_dalton_nm2_ps": 1.0248212535001452e-18,
+      "virtual_work_error_kj_mol": 9.365561277581144e-25,
+      "position_impulse_max": 0.0,
+      "velocity_impulse_max": 1.3877787807814457e-17,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 3.3306690738754696e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 3.5887091909270197e-17,
+      "virtual_work_error_kj_mol": 2.3276570601526991e-10,
+      "position_impulse_max": 0.025982575111438422,
+      "velocity_impulse_max": 0.029316673406625027,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 8.881784197001252e-13,
+      "angular_impulse_residual_dalton_nm2_ps": 5.963111948670274e-17,
+      "virtual_work_error_kj_mol": 1.7440385940981074e-10,
+      "position_impulse_max": 0.033950933853610366,
+      "velocity_impulse_max": 0.031226273453904718,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 2.886579864025407e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 7.871319933515716e-15,
+      "virtual_work_error_kj_mol": 9.469833778675848e-20,
+      "position_impulse_max": 2.6645352591003757e-12,
+      "velocity_impulse_max": 3.189115638235762e-14,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 5.10702591327572e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 7.349535476736113e-15,
+      "virtual_work_error_kj_mol": 2.9271991081047943e-11,
+      "position_impulse_max": 0.0559594955278353,
+      "velocity_impulse_max": 0.05344392000852649,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        12.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 2.220446049250313e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 2.96992790603523e-15,
+      "virtual_work_error_kj_mol": 1.4621638969036788e-10,
+      "position_impulse_max": 0.07725689256998791,
+      "velocity_impulse_max": 0.0755959315194879,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 1.887379141862766e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 2.3510605227356074e-18,
+      "virtual_work_error_kj_mol": 3.692964839962334e-20,
+      "position_impulse_max": 1.7763568394002505e-12,
+      "velocity_impulse_max": 4.440892098500626e-16,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 2.4424906541753444e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 3.2390539903004445e-17,
+      "virtual_work_error_kj_mol": 2.3732970103051976e-10,
+      "position_impulse_max": 0.0264920373681532,
+      "velocity_impulse_max": 0.029891510140088062,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        -0.06,
+        0.08,
+        0.0
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 1.2212453270876722e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 5.480641981914225e-17,
+      "virtual_work_error_kj_mol": 1.778235128591099e-10,
+      "position_impulse_max": 0.03461663843928875,
+      "velocity_impulse_max": 0.031838553325549634,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 2.220446049250313e-13,
+      "angular_impulse_residual_dalton_nm2_ps": 1.0450077526113553e-14,
+      "virtual_work_error_kj_mol": 4.392686198387363e-21,
+      "position_impulse_max": 2.220446049250313e-13,
+      "velocity_impulse_max": 1.2312373343092986e-13,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        0.98,
+        1.01,
+        1.003
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 1.7763568394002505e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 5.991138574829025e-15,
+      "virtual_work_error_kj_mol": 5.396763244625014e-10,
+      "position_impulse_max": 0.05705674053801957,
+      "velocity_impulse_max": 0.05449184000881918,
+      "passed": true
+    },
+    {
+      "masses_dalton": [
+        16.0,
+        1.0
+      ],
+      "direction": [
+        0.05,
+        0.04,
+        0.0768
+      ],
+      "scale": [
+        1.015,
+        0.99,
+        1.0
+      ],
+      "linear_impulse_residual_dalton_nm_ps": 2.6645352591003757e-12,
+      "angular_impulse_residual_dalton_nm2_ps": 3.0101247015801302e-15,
+      "virtual_work_error_kj_mol": 7.541374816288915e-11,
+      "position_impulse_max": 0.07877173360082423,
+      "velocity_impulse_max": 0.07707820468653592,
+      "passed": true
+    }
+  ],
+  "limitations": "Isolated two-particle post-scaling stage; these algebraic identities do not validate the full pressure estimator, timestep integration, or an NPT ensemble."
+}

@@ -1,0 +1,2874 @@
+{
+  "schema_version": 1,
+  "kind": "axis-permuted-synthetic-ewald",
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald.py": "3699921ed0d681b7746ce0d62c0dee515bab16cf19b0288753e2f0b2b9e8107f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_phase02_amber_lj.py": "b47f9dfce5128675f9b4042ba5d67c502cf12e120e9996dd5300fb243fbafb6d",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_elongated_ewald.rs": "deb2aa63dde01fd947d3a9357d55444849d9ee7978b6b7b366fc54a5637929d3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_AXIS_AND_CONVENTION_PROTOCOL.md": "1e863612ca2287b7a3d6fa0017cbb90549833977bb36c0c4c7d2e8345de5f3a5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/elongated-ewald-long-axis-experimental.patch": "f56a37155eb9d2e42da5c8ff4690903683c4ea27d45d5c46bf01282ef6d8437c",
+    "/tmp/gumol-phase2-ewald-baseline": "82e3cd56560d9942edc880405a1da4e87bb75a3e008de48f91ce1995d8f1c303",
+    "/tmp/gumol-phase2-ewald-candidate": "2aa97a0dd87f554a2fac8c5dc097887e118e436554f5a58f98595458dc403e2d"
+  },
+  "fixture_topology_sha256": "8d5ffe3a0ef8cf28c2e8a71b82babfd743dfa75e728c1434f27ade7a0762879e",
+  "openmm_version": "8.6.1.dev-b399af4",
+  "reference": "independent symmetric direct sum at Gumol alpha plus OpenMM CPU Ewald 1e-9",
+  "cases": [
+    {
+      "frame": 0,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        31.0,
+        33.0,
+        80.0
+      ],
+      "coordinates_sha256": "be419b9a9fed7486b56e7b9a4781348a7f5c67f72ce8de47b86b8eadfc6b7153",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -325.218312294363,
+          "forces_kj_mol_nm": [
+            [
+              434.219269680788,
+              138.080303258963,
+              404.923257526852
+            ],
+            [
+              -434.219269680788,
+              -138.080303258963,
+              -404.923257526852
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 20.57464270654185,
+            "energy_limit_kj_mol": 0.01304643669587821,
+            "max_force_error_kj_mol_nm": 68.2853786937938,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 20.574765815214562,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 68.28504195367935,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.243365662338,
+          "forces_kj_mol_nm": [
+            [
+              446.68812731395,
+              143.197975372311,
+              472.392825511237
+            ],
+            [
+              -446.68812731395,
+              -143.197975372311,
+              -472.392825511237
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.5996960745168849,
+            "energy_limit_kj_mol": 0.01304643669587821,
+            "max_force_error_kj_mol_nm": 0.8158107094088223,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.5998191831895952,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 0.8154739692943735,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.6435464791484,
+        "forces_kj_mol_nm": [
+          [
+            446.4352107299125,
+            143.11909569944928,
+            473.20829948053137
+          ],
+          [
+            -446.4352107299125,
+            -143.11909569944928,
+            -473.20829948053137
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 5.684341886080802e-14,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64366958782114,
+        "openmm_forces_kj_mol_nm": [
+          [
+            446.4352561339569,
+            143.11907325913126,
+            473.2086347753564
+          ],
+          [
+            -446.4352535834332,
+            -143.11907612672172,
+            -473.2086362206458
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012310867271025927,
+          "energy_limit_kj_mol": 0.01304643669587821,
+          "max_force_error_kj_mol_nm": 0.0003367401144487303,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        31.0,
+        33.0,
+        80.0
+      ],
+      "coordinates_sha256": "be419b9a9fed7486b56e7b9a4781348a7f5c67f72ce8de47b86b8eadfc6b7153",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -315.019831257653,
+          "forces_kj_mol_nm": [
+            [
+              456.592924064519,
+              146.662735172453,
+              466.34593106816
+            ],
+            [
+              -456.592924064519,
+              -146.662735172452,
+              -466.34593106816
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 10.376161669831845,
+            "energy_limit_kj_mol": 0.01304643669587821,
+            "max_force_error_kj_mol_nm": 10.157670481085802,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 10.3762847785041,
+            "energy_limit_kj_mol": 0.013046435464791489,
+            "max_force_error_kj_mol_nm": 10.157713334619359,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.644209356245,
+          "forces_kj_mol_nm": [
+            [
+              446.433317417069,
+              143.11833241076,
+              473.212513459009
+            ],
+            [
+              -446.433317417069,
+              -143.11833241076,
+              -473.212513459009
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0005397684238914735,
+            "energy_limit_kj_mol": 0.01304643669587821,
+            "max_force_error_kj_mol_nm": 0.0038786836526014667,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0006628770961469854,
+            "energy_limit_kj_mol": 0.013046435464791489,
+            "max_force_error_kj_mol_nm": 0.004213978476116154,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.6435464791489,
+        "forces_kj_mol_nm": [
+          [
+            446.4352107298998,
+            143.11909569944973,
+            473.208299480533
+          ],
+          [
+            -446.43521072989967,
+            -143.11909569944973,
+            -473.2082994805329
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 1.7053025658242404e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64366958782114,
+        "openmm_forces_kj_mol_nm": [
+          [
+            446.4352561339569,
+            143.11907325913126,
+            473.2086347753564
+          ],
+          [
+            -446.4352535834332,
+            -143.11907612672172,
+            -473.2086362206458
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012310867225551192,
+          "energy_limit_kj_mol": 0.01304643669587821,
+          "max_force_error_kj_mol_nm": 0.000336740112913958,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        31.0,
+        80.0,
+        33.0
+      ],
+      "coordinates_sha256": "391d193417e2d771402601eb9507d32e8cb4951fdb3d38061a4c58e0650bb39b",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -325.695953260573,
+          "forces_kj_mol_nm": [
+            [
+              434.219269680788,
+              401.229743141298,
+              140.878245187586
+            ],
+            [
+              -434.219269680788,
+              -401.229743141298,
+              -140.878245187586
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 21.05228092864496,
+            "energy_limit_kj_mol": 0.013046436723319281,
+            "max_force_error_kj_mol_nm": 71.97889382325633,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 21.05240678142451,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 71.97855633923331,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.291988298574,
+          "forces_kj_mol_nm": [
+            [
+              446.68812731395,
+              472.171962841777,
+              143.284315402106
+            ],
+            [
+              -446.68812731395,
+              -472.171962841777,
+              -143.284315402106
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.6483159666459528,
+            "energy_limit_kj_mol": 0.013046436723319281,
+            "max_force_error_kj_mol_nm": 1.036674122777356,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.6484418194254999,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 1.0363366387543351,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.6435464791485,
+        "forces_kj_mol_nm": [
+          [
+            446.4352107299123,
+            473.2082994805313,
+            143.11909569944925
+          ],
+          [
+            -446.4352107299123,
+            -473.2082994805313,
+            -143.11909569944925
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.7053025658242404e-13,
+        "cube48_to_56_max_force_difference": 5.684341886080802e-14,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64367233192803,
+        "openmm_forces_kj_mol_nm": [
+          [
+            446.43524929538444,
+            473.2086348480266,
+            143.11907231420773
+          ],
+          [
+            -446.4352436356429,
+            -473.20863696455433,
+            -143.1190734844987
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012585277954713092,
+          "energy_limit_kj_mol": 0.013046436723319281,
+          "max_force_error_kj_mol_nm": 0.0003374840230208065,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        31.0,
+        80.0,
+        33.0
+      ],
+      "coordinates_sha256": "391d193417e2d771402601eb9507d32e8cb4951fdb3d38061a4c58e0650bb39b",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -315.452948929696,
+          "forces_kj_mol_nm": [
+            [
+              456.592924064519,
+              464.241145185328,
+              147.706911929097
+            ],
+            [
+              -456.592924064519,
+              -464.241145185328,
+              -147.706911929097
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 10.809276597767962,
+            "energy_limit_kj_mol": 0.013046436723319281,
+            "max_force_error_kj_mol_nm": 10.15768042887612,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 10.809402450546997,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 10.157713334619416,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.644287216638,
+          "forces_kj_mol_nm": [
+            [
+              446.43331741707,
+              473.21403130248,
+              143.117981973107
+            ],
+            [
+              -446.43331741707,
+              -473.21403130248,
+              -143.117981973107
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0006148847099893828,
+            "energy_limit_kj_mol": 0.013046436723319281,
+            "max_force_error_kj_mol_nm": 0.005396454453432398,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.000740737489024923,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 0.005731821947335902,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.643546479149,
+        "forces_kj_mol_nm": [
+          [
+            446.4352107298996,
+            473.2082994805327,
+            143.11909569944967
+          ],
+          [
+            -446.4352107298996,
+            -473.2082994805327,
+            -143.1190956994497
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 1.7053025658242404e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64367233192803,
+        "openmm_forces_kj_mol_nm": [
+          [
+            446.43524929538444,
+            473.2086348480266,
+            143.11907231420773
+          ],
+          [
+            -446.4352436356429,
+            -473.20863696455433,
+            -143.1190734844987
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012585277903554015,
+          "energy_limit_kj_mol": 0.013046436723319281,
+          "max_force_error_kj_mol_nm": 0.00033748402165656444,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        33.0,
+        31.0,
+        80.0
+      ],
+      "coordinates_sha256": "624711b412fdae8f1e1a3ac39ff6040b5dcaef502d81a62d21c296b77e9772e0",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -324.112509785903,
+          "forces_kj_mol_nm": [
+            [
+              133.333811835271,
+              438.460734496785,
+              407.116661267002
+            ],
+            [
+              -133.333811835271,
+              -438.460734496785,
+              -407.116661267002
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 19.468840198082944,
+            "energy_limit_kj_mol": 0.0130464366958782,
+            "max_force_error_kj_mol_nm": 66.09197495364117,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 19.46896330675463,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 66.0916382135295,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.215577362389,
+          "forces_kj_mol_nm": [
+            [
+              143.078556139122,
+              446.787877737884,
+              472.230329496063
+            ],
+            [
+              -143.078556139122,
+              -446.787877737884,
+              -472.230329496063
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.571907774568956,
+            "energy_limit_kj_mol": 0.0130464366958782,
+            "max_force_error_kj_mol_nm": 0.9783067245801362,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.5720308832406431,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 0.9779699844684728,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.64354647914837,
+        "forces_kj_mol_nm": [
+          [
+            143.1190956994493,
+            446.4352107299125,
+            473.2082994805315
+          ],
+          [
+            -143.1190956994493,
+            -446.43521072991246,
+            -473.20829948053137
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.1368683772161603e-13,
+        "cube48_to_56_max_force_difference": 1.1368683772161603e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64366958782006,
+        "openmm_forces_kj_mol_nm": [
+          [
+            143.11907325913026,
+            446.43525613395923,
+            473.2086347753535
+          ],
+          [
+            -143.1190761267211,
+            -446.4352535834352,
+            -473.20863622064314
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012310867168707773,
+          "energy_limit_kj_mol": 0.0130464366958782,
+          "max_force_error_kj_mol_nm": 0.0003367401117770896,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        33.0,
+        31.0,
+        80.0
+      ],
+      "coordinates_sha256": "624711b412fdae8f1e1a3ac39ff6040b5dcaef502d81a62d21c296b77e9772e0",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -314.584635043948,
+          "forces_kj_mol_nm": [
+            [
+              144.766635729103,
+              457.736291664373,
+              463.799478420754
+            ],
+            [
+              -144.766635729103,
+              -457.736291664373,
+              -463.799478420754
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 9.94096545612797,
+            "energy_limit_kj_mol": 0.0130464366958782,
+            "max_force_error_kj_mol_nm": 11.301038080937815,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 9.941088564798974,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 11.301080934473418,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.64437851846,
+          "forces_kj_mol_nm": [
+            [
+              143.119072284536,
+              446.432941349247,
+              473.214284080839
+            ],
+            [
+              -143.119072284536,
+              -446.432941349247,
+              -473.214284080839
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0007089306399166162,
+            "energy_limit_kj_mol": 0.0130464366958782,
+            "max_force_error_kj_mol_nm": 0.005649305485462719,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0008320393109215729,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 0.005984600305907861,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.64354647914905,
+        "forces_kj_mol_nm": [
+          [
+            143.11909569944967,
+            446.4352107298996,
+            473.20829948053307
+          ],
+          [
+            -143.11909569944967,
+            -446.4352107298996,
+            -473.20829948053307
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 5.684341886080802e-14,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.64366958782006,
+        "openmm_forces_kj_mol_nm": [
+          [
+            143.11907325913026,
+            446.43525613395923,
+            473.2086347753535
+          ],
+          [
+            -143.1190761267211,
+            -446.4352535834352,
+            -473.20863622064314
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.0001231086710049567,
+          "energy_limit_kj_mol": 0.0130464366958782,
+          "max_force_error_kj_mol_nm": 0.00033674011007178706,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        33.0,
+        80.0,
+        31.0
+      ],
+      "coordinates_sha256": "16e08501b39340a3e0653ecc54cf2db24a81ca2925e7ccfcf8e748fa5818fc8a",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -324.221090579323,
+          "forces_kj_mol_nm": [
+            [
+              133.333811835271,
+              406.039514921804,
+              438.885147748533
+            ],
+            [
+              -133.333811835271,
+              -406.039514921804,
+              -438.885147748533
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 19.577418976245212,
+            "energy_limit_kj_mol": 0.013046436716030778,
+            "max_force_error_kj_mol_nm": 67.16912387251745,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 19.577544100174464,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 67.1687845587274,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.242624987405,
+          "forces_kj_mol_nm": [
+            [
+              143.078556139122,
+              472.025186190899,
+              446.862147830224
+            ],
+            [
+              -143.078556139122,
+              -472.025186190899,
+              -446.862147830223
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.598953384327217,
+            "energy_limit_kj_mol": 0.013046436716030778,
+            "max_force_error_kj_mol_nm": 1.183452603422495,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.5990785082564685,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 1.1831132896324448,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.64354647914854,
+        "forces_kj_mol_nm": [
+          [
+            143.1190956994493,
+            473.2082994805314,
+            446.43521072991257
+          ],
+          [
+            -143.1190956994493,
+            -473.2082994805314,
+            -446.43521072991257
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 5.684341886080802e-14,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436716030778,
+        "openmm_forces_kj_mol_nm": [
+          [
+            143.11907298713373,
+            473.2086360689102,
+            446.4352450290415
+          ],
+          [
+            -143.11907460129544,
+            -473.2086387943215,
+            -446.43524020380704
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012512392925145832,
+          "energy_limit_kj_mol": 0.013046436716030778,
+          "max_force_error_kj_mol_nm": 0.0003393137900502552,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        33.0,
+        80.0,
+        31.0
+      ],
+      "coordinates_sha256": "16e08501b39340a3e0653ecc54cf2db24a81ca2925e7ccfcf8e748fa5818fc8a",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -314.797458527084,
+          "forces_kj_mol_nm": [
+            [
+              144.766635729103,
+              462.108291641389,
+              458.384531895228
+            ],
+            [
+              -144.766635729103,
+              -462.108291641389,
+              -458.384531895228
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 10.153786924006226,
+            "energy_limit_kj_mol": 0.013046436716030778,
+            "max_force_error_kj_mol_nm": 11.949291691420967,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 10.153912047934966,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 11.949321165328229,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.644505831507,
+          "forces_kj_mol_nm": [
+            [
+              143.119072284536,
+              473.215292023718,
+              446.432788620873
+            ],
+            [
+              -143.119072284536,
+              -473.215292023718,
+              -446.432788620874
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.000834228429198447,
+            "energy_limit_kj_mol": 0.013046436716030778,
+            "max_force_error_kj_mol_nm": 0.0066559548077975705,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0009593523579383145,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 0.006992543185219802,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.64354647914905,
+        "forces_kj_mol_nm": [
+          [
+            143.11909569944973,
+            473.20829948053284,
+            446.4352107298998
+          ],
+          [
+            -143.11909569944973,
+            -473.2082994805328,
+            -446.4352107298998
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 3.410605131648481e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436716030778,
+        "openmm_forces_kj_mol_nm": [
+          [
+            143.11907298713373,
+            473.2086360689102,
+            446.4352450290415
+          ],
+          [
+            -143.11907460129544,
+            -473.2086387943215,
+            -446.43524020380704
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012512392873986755,
+          "energy_limit_kj_mol": 0.013046436716030778,
+          "max_force_error_kj_mol_nm": 0.00033931378868601314,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        80.0,
+        31.0,
+        33.0
+      ],
+      "coordinates_sha256": "8b9e9f78560da5aee8b442db5876437f4b69cb78139c0c25e44505ceb4ca6d10",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -326.078103202845,
+          "forces_kj_mol_nm": [
+            [
+              398.455870784389,
+              435.247296623379,
+              139.158604348011
+            ],
+            [
+              -398.455870784389,
+              -435.247296623379,
+              -139.158604348011
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 21.434430870920323,
+            "energy_limit_kj_mol": 0.013046436723319246,
+            "max_force_error_kj_mol_nm": 74.75276618016204,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 21.4345567236968,
+            "energy_limit_kj_mol": 0.013046435464791482,
+            "max_force_error_kj_mol_nm": 74.75242869614215,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.380390415463,
+          "forces_kj_mol_nm": [
+            [
+              471.523845209903,
+              446.923441735606,
+              143.275014666376
+            ],
+            [
+              -471.523845209903,
+              -446.923441735606,
+              -143.275014666376
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.7367180835383351,
+            "energy_limit_kj_mol": 0.013046436723319246,
+            "max_force_error_kj_mol_nm": 1.6847917546480176,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.7368439363148127,
+            "energy_limit_kj_mol": 0.013046435464791482,
+            "max_force_error_kj_mol_nm": 1.6844542706281231,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.6435464791482,
+        "forces_kj_mol_nm": [
+          [
+            473.20829948053114,
+            446.4352107299122,
+            143.11909569944925
+          ],
+          [
+            -473.20829948053114,
+            -446.4352107299122,
+            -143.11909569944925
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.7053025658242404e-13,
+        "cube48_to_56_max_force_difference": 2.2737367544323206e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436723319247,
+        "openmm_forces_kj_mol_nm": [
+          [
+            473.20863484802203,
+            446.43524929538927,
+            143.1190723142079
+          ],
+          [
+            -473.20863696455103,
+            -446.4352436356468,
+            -143.11907348449907
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.0001258527764775863,
+          "energy_limit_kj_mol": 0.013046436723319246,
+          "max_force_error_kj_mol_nm": 0.00033748401989441845,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        80.0,
+        31.0,
+        33.0
+      ],
+      "coordinates_sha256": "8b9e9f78560da5aee8b442db5876437f4b69cb78139c0c25e44505ceb4ca6d10",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -316.423071175666,
+          "forces_kj_mol_nm": [
+            [
+              457.141866693445,
+              459.319809673582,
+              147.231272916182
+            ],
+            [
+              -457.141866693445,
+              -459.319809673582,
+              -147.231272916182
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 11.779398843741319,
+            "energy_limit_kj_mol": 0.013046436723319246,
+            "max_force_error_kj_mol_nm": 16.06677027110601,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 11.779524696517,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 16.066432787087933,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.644925085742,
+          "forces_kj_mol_nm": [
+            [
+              473.218812796509,
+              446.432593613516,
+              143.11825991067
+            ],
+            [
+              -473.218812796509,
+              -446.432593613516,
+              -143.11825991067
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0012527538173117136,
+            "energy_limit_kj_mol": 0.013046436723319246,
+            "max_force_error_kj_mol_nm": 0.010177948486955302,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.001378606592993492,
+            "energy_limit_kj_mol": 0.01304643546479149,
+            "max_force_error_kj_mol_nm": 0.010513315976027116,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.643546479149,
+        "forces_kj_mol_nm": [
+          [
+            473.20829948053296,
+            446.4352107298997,
+            143.1190956994497
+          ],
+          [
+            -473.20829948053296,
+            -446.4352107298997,
+            -143.11909569944973
+          ]
+        ],
+        "cube48_to_56_energy_difference": 5.684341886080802e-14,
+        "cube48_to_56_max_force_difference": 3.410605131648481e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436723319247,
+        "openmm_forces_kj_mol_nm": [
+          [
+            473.20863484802203,
+            446.43524929538927,
+            143.1190723142079
+          ],
+          [
+            -473.20863696455103,
+            -446.4352436356468,
+            -143.11907348449907
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012585277568177844,
+          "energy_limit_kj_mol": 0.013046436723319246,
+          "max_force_error_kj_mol_nm": 0.00033748401807542905,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        80.0,
+        33.0,
+        31.0
+      ],
+      "coordinates_sha256": "813c10764c1082eb1148a5625969c36f865a45b8cf2e356c34805cc8297820ab",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -326.078191431434,
+          "forces_kj_mol_nm": [
+            [
+              398.455870784389,
+              139.14792405046,
+              435.25013896063
+            ],
+            [
+              -398.455870784389,
+              -139.14792405046,
+              -435.25013896063
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 21.434519828357395,
+            "energy_limit_kj_mol": 0.013046436716030767,
+            "max_force_error_kj_mol_nm": 74.75276800992924,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 21.434644952285623,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 74.75242869614243,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -305.380390415678,
+          "forces_kj_mol_nm": [
+            [
+              471.523845209903,
+              143.275014659548,
+              446.923441736524
+            ],
+            [
+              -471.523845209903,
+              -143.275014659548,
+              -446.923441736524
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.7367188126013957,
+            "energy_limit_kj_mol": 0.013046436716030767,
+            "max_force_error_kj_mol_nm": 1.6847935844152175,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.736843936529624,
+            "energy_limit_kj_mol": 0.013046435464791485,
+            "max_force_error_kj_mol_nm": 1.6844542706284074,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": -304.64354647914837,
+        "forces_kj_mol_nm": [
+          [
+            473.2082994805314,
+            143.11909569944933,
+            446.4352107299126
+          ],
+          [
+            -473.2082994805314,
+            -143.11909569944933,
+            -446.4352107299126
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.7053025658242404e-13,
+        "cube48_to_56_max_force_difference": 3.410605131648481e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436716030766,
+        "openmm_forces_kj_mol_nm": [
+          [
+            473.2086360689088,
+            143.11907298713277,
+            446.43524502903955
+          ],
+          [
+            -473.20863879431823,
+            -143.11907460129515,
+            -446.4352402038054
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.00012512392822827678,
+          "energy_limit_kj_mol": 0.013046436716030767,
+          "max_force_error_kj_mol_nm": 0.0003393137868101803,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 0,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        80.0,
+        33.0,
+        31.0
+      ],
+      "coordinates_sha256": "813c10764c1082eb1148a5625969c36f865a45b8cf2e356c34805cc8297820ab",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -316.4230828146,
+          "forces_kj_mol_nm": [
+            [
+              457.141866693445,
+              147.230900823753,
+              459.319859967186
+            ],
+            [
+              -457.141866693445,
+              -147.230900823753,
+              -459.319859967186
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 11.779411211523382,
+            "energy_limit_kj_mol": 0.013046436716030767,
+            "max_force_error_kj_mol_nm": 16.06677210087321,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 11.779536335451098,
+            "energy_limit_kj_mol": 0.013046435464791489,
+            "max_force_error_kj_mol_nm": 16.066432787088047,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": -304.644925085742,
+          "forces_kj_mol_nm": [
+            [
+              473.218812796509,
+              143.11825991067,
+              446.432593613515
+            ],
+            [
+              -473.218812796509,
+              -143.11825991067,
+              -446.432593613515
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.001253482665390493,
+            "energy_limit_kj_mol": 0.013046436716030767,
+            "max_force_error_kj_mol_nm": 0.0101767276001965,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.001378606593107179,
+            "energy_limit_kj_mol": 0.013046435464791489,
+            "max_force_error_kj_mol_nm": 0.010513315975913429,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": -304.6435464791489,
+        "forces_kj_mol_nm": [
+          [
+            473.20829948053307,
+            143.1190956994498,
+            446.43521072989955
+          ],
+          [
+            -473.20829948053307,
+            -143.1190956994498,
+            -446.4352107298996
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.7053025658242404e-13,
+        "cube48_to_56_max_force_difference": 1.1368683772161603e-13,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": -304.6436716030766,
+        "openmm_forces_kj_mol_nm": [
+          [
+            473.2086360689088,
+            143.11907298713277,
+            446.43524502903955
+          ],
+          [
+            -473.20863879431823,
+            -143.11907460129515,
+            -446.4352402038054
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 0.000125123927716686,
+          "energy_limit_kj_mol": 0.013046436716030767,
+          "max_force_error_kj_mol_nm": 0.00033931378516172117,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        31.0,
+        33.0,
+        80.0
+      ],
+      "coordinates_sha256": "d9504825d3cac0cc9fe587f6ecbe6b26a4d721347624e0d8f83378ceb7fbaf2f",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -20.036509023802,
+          "forces_kj_mol_nm": [
+            [
+              -0.080941144592,
+              -1.082807927269,
+              3.265612744473
+            ],
+            [
+              0.080941144592,
+              1.082807927269,
+              -3.265612744473
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 21.17729383583826,
+            "energy_limit_kj_mol": 0.010011407848120362,
+            "max_force_error_kj_mol_nm": 1.1957873327207327,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 21.17727963953171,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 1.195779671374446,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.777717604167,
+          "forces_kj_mol_nm": [
+            [
+              0.101131608702,
+              0.13827650222,
+              3.301938065288
+            ],
+            [
+              -0.101131608702,
+              -0.13827650222,
+              -3.301938065288
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.3630672078692587,
+            "energy_limit_kj_mol": 0.010011407848120362,
+            "max_force_error_kj_mol_nm": 0.07699652447591854,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.36305301156271175,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.07699705333021889,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297117,
+        "forces_kj_mol_nm": [
+          [
+            0.10028199778244375,
+            0.11297174410544591,
+            3.3789351186182124
+          ],
+          [
+            -0.10028199778245055,
+            -0.11297174410544486,
+            -3.378935118618219
+          ]
+        ],
+        "cube48_to_56_energy_difference": 2.5091040356528538e-14,
+        "cube48_to_56_max_force_difference": 4.440892098500626e-16,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407848120362587,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.10028229357431334,
+            0.1129794054517325,
+            3.3789342995615415
+          ],
+          [
+            -0.10027717536373244,
+            -0.11297557055910712,
+            -3.3789345897639187
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 1.4196306546976345e-05,
+          "energy_limit_kj_mol": 0.010011407848120362,
+          "max_force_error_kj_mol_nm": 7.661346286588766e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        31.0,
+        33.0,
+        80.0
+      ],
+      "coordinates_sha256": "d9504825d3cac0cc9fe587f6ecbe6b26a4d721347624e0d8f83378ceb7fbaf2f",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -5.693176759989,
+          "forces_kj_mol_nm": [
+            [
+              0.101516575571,
+              0.230224605537,
+              2.884451889188
+            ],
+            [
+              -0.101516575571,
+              -0.230224605537,
+              -2.884451889188
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 6.833961572025259,
+            "energy_limit_kj_mol": 0.010011407848120362,
+            "max_force_error_kj_mol_nm": 0.4944827005759187,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 6.833947375718741,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.4944832294302177,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.139402512257,
+          "forces_kj_mol_nm": [
+            [
+              0.100281998715,
+              0.112985164596,
+              3.378617936819
+            ],
+            [
+              -0.100281998715,
+              -0.112985164596,
+              -3.378617936819
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0013822997792587444,
+            "energy_limit_kj_mol": 0.010011407848120362,
+            "max_force_error_kj_mol_nm": 0.0003166529449187827,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0013681034727408559,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.00031718179921780276,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.1407706157297408,
+        "forces_kj_mol_nm": [
+          [
+            0.10028199778244112,
+            0.11297174410544636,
+            3.378935118618209
+          ],
+          [
+            -0.10028199778244873,
+            -0.11297174410544122,
+            -3.3789351186182177
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.9539925233402755e-14,
+        "cube48_to_56_max_force_difference": 8.881784197001252e-16,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407848120362587,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.10028229357431334,
+            0.1129794054517325,
+            3.3789342995615415
+          ],
+          [
+            -0.10027717536373244,
+            -0.11297557055910712,
+            -3.3789345897639187
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 1.4196306517888502e-05,
+          "energy_limit_kj_mol": 0.010011407848120362,
+          "max_force_error_kj_mol_nm": 7.661346286144677e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        31.0,
+        80.0,
+        33.0
+      ],
+      "coordinates_sha256": "95051694f0926376d24a568ef81065b0b4b52eede8303acab7c10d8a9c543cef",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -22.757028233738,
+          "forces_kj_mol_nm": [
+            [
+              -0.080941144592,
+              3.362696385937,
+              -0.816317320092
+            ],
+            [
+              0.080941144592,
+              -3.362696385937,
+              0.816317320092
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 23.897802153172993,
+            "energy_limit_kj_mol": 0.01001140773919435,
+            "max_force_error_kj_mol_nm": 0.9292960726586242,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 23.897798849467726,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.9292890641974487,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.756164113131,
+          "forces_kj_mol_nm": [
+            [
+              0.101131608702,
+              3.376465761139,
+              0.118897178193
+            ],
+            [
+              -0.101131608702,
+              -3.376465761139,
+              -0.118897178193
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.38460980630399155,
+            "energy_limit_kj_mol": 0.01001140773919435,
+            "max_force_error_kj_mol_nm": 0.005924618818635055,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.38460650259872375,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.005925434087554318,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297237,
+        "forces_kj_mol_nm": [
+          [
+            0.10028199778245167,
+            3.378935118618216,
+            0.11297174410544869
+          ],
+          [
+            -0.10028199778245683,
+            -3.3789351186182217,
+            -0.11297174410544568
+          ]
+        ],
+        "cube48_to_56_energy_difference": 4.085620730620576e-14,
+        "cube48_to_56_max_force_difference": 1.5959455978986625e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407739194349915,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.10028406805721365,
+            3.3789357690129718,
+            0.11297875256662428
+          ],
+          [
+            -0.100283306876004,
+            -3.378937446794139,
+            -0.11297255937436494
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 3.3037052677986622e-06,
+          "energy_limit_kj_mol": 0.01001140773919435,
+          "max_force_error_kj_mol_nm": 7.008461175586622e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        31.0,
+        80.0,
+        33.0
+      ],
+      "coordinates_sha256": "95051694f0926376d24a568ef81065b0b4b52eede8303acab7c10d8a9c543cef",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -5.939619918447,
+          "forces_kj_mol_nm": [
+            [
+              0.101516575571,
+              3.376364900725,
+              0.120736493892
+            ],
+            [
+              -0.101516575571,
+              -3.376364900725,
+              -0.120736493892
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 7.080393837881991,
+            "energy_limit_kj_mol": 0.01001140773919435,
+            "max_force_error_kj_mol_nm": 0.00776393451763506,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 7.080390534176721,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.0077647497865653,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.139290548901,
+          "forces_kj_mol_nm": [
+            [
+              0.100281998715,
+              3.378935080846,
+              0.112971739959
+            ],
+            [
+              -0.100281998715,
+              -3.378935080846,
+              -0.112971739959
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0014833705339916126,
+            "energy_limit_kj_mol": 0.01001140773919435,
+            "max_force_error_kj_mol_nm": 7.012607624271028e-06,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0014800668287215935,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 3.777220625167388e-08,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.1407706157297215,
+        "forces_kj_mol_nm": [
+          [
+            0.10028199778245829,
+            3.378935118618202,
+            0.11297174410543953
+          ],
+          [
+            -0.10028199778246193,
+            -3.378935118618206,
+            -0.1129717441054347
+          ]
+        ],
+        "cube48_to_56_energy_difference": 6.306066779870889e-14,
+        "cube48_to_56_max_force_difference": 1.7763568394002505e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407739194349915,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.10028406805721365,
+            3.3789357690129718,
+            0.11297875256662428
+          ],
+          [
+            -0.100283306876004,
+            -3.378937446794139,
+            -0.11297255937436494
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 3.3037052700191083e-06,
+          "energy_limit_kj_mol": 0.01001140773919435,
+          "max_force_error_kj_mol_nm": 7.008461184745962e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        33.0,
+        31.0,
+        80.0
+      ],
+      "coordinates_sha256": "2e7afc04ff36704f6bc2c0a38559d72e39f55c3c3992b23db935f74527e2a540",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -19.583154546596,
+          "forces_kj_mol_nm": [
+            [
+              -0.801977920761,
+              -1.047042219496,
+              0.358427674448
+            ],
+            [
+              0.801977920761,
+              1.047042219496,
+              -0.358427674448
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 20.723939358639193,
+            "energy_limit_kj_mol": 0.010011407848120431,
+            "max_force_error_kj_mol_nm": 3.0205069153159068,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 20.723925162325713,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 3.020507444170217,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.759120511605,
+          "forces_kj_mol_nm": [
+            [
+              0.129218837378,
+              0.143142239693,
+              3.36379612518
+            ],
+            [
+              -0.129218837378,
+              -0.143142239693,
+              -3.36379612518
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.38166430043819355,
+            "energy_limit_kj_mol": 0.010011407848120431,
+            "max_force_error_kj_mol_nm": 0.04286506432926865,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.38165010412471456,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.042860241910559926,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297146,
+        "forces_kj_mol_nm": [
+          [
+            0.11297174410544802,
+            0.10028199778244007,
+            3.3789351186182106
+          ],
+          [
+            -0.11297174410544898,
+            -0.10028199778244702,
+            -3.378935118618217
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.4210854715202004e-14,
+        "cube48_to_56_max_force_difference": 6.938893903907228e-17,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407848120431936,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.11297940545173214,
+            0.10028229357431268,
+            3.378934299561543
+          ],
+          [
+            -0.11297557055910752,
+            -0.10027717536373135,
+            -3.3789345897639067
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 1.4196313478986866e-05,
+          "energy_limit_kj_mol": 0.010011407848120431,
+          "max_force_error_kj_mol_nm": 7.66134628411852e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        33.0,
+        31.0,
+        80.0
+      ],
+      "coordinates_sha256": "2e7afc04ff36704f6bc2c0a38559d72e39f55c3c3992b23db935f74527e2a540",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -5.806172430451,
+          "forces_kj_mol_nm": [
+            [
+              0.155099374533,
+              0.458340701686,
+              3.259109339426
+            ],
+            [
+              -0.155099374533,
+              -0.458340701686,
+              -3.259109339426
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 6.946957242494194,
+            "energy_limit_kj_mol": 0.010011407848120431,
+            "max_force_error_kj_mol_nm": 0.3580635263222687,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 6.946943046180783,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.3580587039035654,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.139388884339,
+          "forces_kj_mol_nm": [
+            [
+              0.11297376821,
+              0.100331553812,
+              3.378209081369
+            ],
+            [
+              -0.11297376821,
+              -0.100331553812,
+              -3.378209081369
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0013959277041935003,
+            "energy_limit_kj_mol": 0.010011407848120431,
+            "max_force_error_kj_mol_nm": 0.0007255083949067043,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0013817313907829032,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.0007260372492194911,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.140770615729783,
+        "forces_kj_mol_nm": [
+          [
+            0.11297174410545287,
+            0.10028199778243457,
+            3.3789351186182124
+          ],
+          [
+            -0.11297174410544766,
+            -0.10028199778244618,
+            -3.3789351186182195
+          ]
+        ],
+        "cube48_to_56_energy_difference": 1.2434497875801753e-14,
+        "cube48_to_56_max_force_difference": 8.881784197001252e-16,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407848120431936,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.11297940545173214,
+            0.10028229357431268,
+            3.378934299561543
+          ],
+          [
+            -0.11297557055910752,
+            -0.10027717536373135,
+            -3.3789345897639067
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 1.4196313410597128e-05,
+          "energy_limit_kj_mol": 0.010011407848120431,
+          "max_force_error_kj_mol_nm": 7.661346279275172e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        33.0,
+        80.0,
+        31.0
+      ],
+      "coordinates_sha256": "8af25da157002352d56ce8e8b36ec7f278030b9a05d18aace8afd6793dbbc8d0",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -21.77370568004,
+          "forces_kj_mol_nm": [
+            [
+              -0.801977920761,
+              3.729526631914,
+              -2.984712515718
+            ],
+            [
+              0.801977920761,
+              -3.729526631914,
+              2.984712515718
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 22.91448580971127,
+            "energy_limit_kj_mol": 0.010011407801296713,
+            "max_force_error_kj_mol_nm": 3.0849969033055857,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 22.914476295769745,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 3.084994513500436,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.750093754158,
+          "forces_kj_mol_nm": [
+            [
+              0.129218837378,
+              3.319612172968,
+              0.14007866787
+            ],
+            [
+              -0.129218837378,
+              -3.319612172968,
+              -0.14007866787
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.39068637551327057,
+            "energy_limit_kj_mol": 0.010011407801296713,
+            "max_force_error_kj_mol_nm": 0.05933291156543907,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.39067686157174464,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.05932294565022378,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297446,
+        "forces_kj_mol_nm": [
+          [
+            0.11297174410545484,
+            3.3789351186182204,
+            0.1002819977824286
+          ],
+          [
+            -0.11297174410545363,
+            -3.378935118618224,
+            -0.10028199778243616
+          ]
+        ],
+        "cube48_to_56_energy_difference": 2.842170943040401e-14,
+        "cube48_to_56_max_force_difference": 2.0539125955565396e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407801296712705,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.11297831008203776,
+            3.3789388028460396,
+            0.10028438758758598
+          ],
+          [
+            -0.11297294913689372,
+            -3.3789450845334392,
+            -0.10028012761068593
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 9.513941525929326e-06,
+          "energy_limit_kj_mol": 0.010011407801296713,
+          "max_force_error_kj_mol_nm": 9.965915215293109e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        33.0,
+        80.0,
+        31.0
+      ],
+      "coordinates_sha256": "8af25da157002352d56ce8e8b36ec7f278030b9a05d18aace8afd6793dbbc8d0",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -5.941479902224,
+          "forces_kj_mol_nm": [
+            [
+              0.155099374533,
+              3.203554010502,
+              0.274260519763
+            ],
+            [
+              -0.155099374533,
+              -3.203554010502,
+              -0.274260519763
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 7.08226003189527,
+            "energy_limit_kj_mol": 0.010011407801296713,
+            "max_force_error_kj_mol_nm": 0.17539107403143905,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 7.082250517953684,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.1753811081162322,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.139300191079,
+          "forces_kj_mol_nm": [
+            [
+              0.11297376821,
+              3.378887367635,
+              0.100257922676
+            ],
+            [
+              -0.11297376821,
+              -3.378887367635,
+              -0.100257922676
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0014799385922705799,
+            "energy_limit_kj_mol": 0.010011407801296713,
+            "max_force_error_kj_mol_nm": 5.771689843925287e-05,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0014704246506838103,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 4.775098323239746e-05,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.1407706157296837,
+        "forces_kj_mol_nm": [
+          [
+            0.11297174410546093,
+            3.3789351186182275,
+            0.10028199778241856
+          ],
+          [
+            -0.11297174410545305,
+            -3.3789351186182324,
+            -0.10028199778242304
+          ]
+        ],
+        "cube48_to_56_energy_difference": 7.460698725481052e-14,
+        "cube48_to_56_max_force_difference": 6.6058269965196814e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407801296712705,
+        "openmm_forces_kj_mol_nm": [
+          [
+            0.11297831008203776,
+            3.3789388028460396,
+            0.10028438758758598
+          ],
+          [
+            -0.11297294913689372,
+            -3.3789450845334392,
+            -0.10028012761068593
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 9.513941586769548e-06,
+          "energy_limit_kj_mol": 0.010011407801296713,
+          "max_force_error_kj_mol_nm": 9.965915206855414e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        80.0,
+        31.0,
+        33.0
+      ],
+      "coordinates_sha256": "68cfccefffe02a51ae4edbe66f74e2f8bd09243c4f7e2e8394653c7200a101e3",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -27.054236757876,
+          "forces_kj_mol_nm": [
+            [
+              3.865267906357,
+              -0.401005408644,
+              -0.527864832946
+            ],
+            [
+              -3.865267906357,
+              0.401005408644,
+              0.527864832946
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 28.19501067731304,
+            "energy_limit_kj_mol": 0.01001140773919437,
+            "max_force_error_kj_mol_nm": 0.6408435855126394,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 28.19500737360571,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.640836577051447,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.653983186789,
+          "forces_kj_mol_nm": [
+            [
+              3.374892441923,
+              0.101235286988,
+              0.114743176622
+            ],
+            [
+              -3.374892441923,
+              -0.101235286988,
+              -0.114743176622
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.48679073264803785,
+            "energy_limit_kj_mol": 0.01001140773919437,
+            "max_force_error_kj_mol_nm": 0.00404500487114845,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.4867874289407066,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.0040426766952226245,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297066,
+        "forces_kj_mol_nm": [
+          [
+            3.378935118618218,
+            0.10028199778244952,
+            0.11297174410544704
+          ],
+          [
+            -3.3789351186182226,
+            -0.10028199778245873,
+            -0.11297174410544279
+          ]
+        ],
+        "cube48_to_56_energy_difference": 2.0872192862952943e-14,
+        "cube48_to_56_max_force_difference": 3.344546861683284e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407739194370379,
+        "openmm_forces_kj_mol_nm": [
+          [
+            3.3789357690129704,
+            0.10028406805720291,
+            0.11297875256663945
+          ],
+          [
+            -3.3789374467941484,
+            -0.10028330687599799,
+            -0.11297255937438369
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 3.303707331259176e-06,
+          "energy_limit_kj_mol": 0.01001140773919437,
+          "max_force_error_kj_mol_nm": 7.008461192406501e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        80.0,
+        31.0,
+        33.0
+      ],
+      "coordinates_sha256": "68cfccefffe02a51ae4edbe66f74e2f8bd09243c4f7e2e8394653c7200a101e3",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -7.27951866473,
+          "forces_kj_mol_nm": [
+            [
+              3.374662282327,
+              0.101587511023,
+              0.115376500879
+            ],
+            [
+              -3.374662282327,
+              -0.101587511023,
+              -0.115376500879
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 8.420292584167038,
+            "energy_limit_kj_mol": 0.01001140773919437,
+            "max_force_error_kj_mol_nm": 0.0042751644671485955,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 8.420289280459706,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.004272836291218773,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.138836673799,
+          "forces_kj_mol_nm": [
+            [
+              3.378935114585,
+              0.100281994562,
+              0.112971738028
+            ],
+            [
+              -3.378935114585,
+              -0.100281994562,
+              -0.112971738028
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.0019372456380377656,
+            "energy_limit_kj_mol": 0.01001140773919437,
+            "max_force_error_kj_mol_nm": 7.014538639452117e-06,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.0019339419307056183,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 6.077455191877412e-09,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.1407706157297057,
+        "forces_kj_mol_nm": [
+          [
+            3.3789351186182146,
+            0.10028199778245857,
+            0.11297174410545519
+          ],
+          [
+            -3.3789351186182186,
+            -0.1002819977824663,
+            -0.11297174410544984
+          ]
+        ],
+        "cube48_to_56_energy_difference": 3.4638958368304884e-14,
+        "cube48_to_56_max_force_difference": 2.8033131371785203e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407739194370379,
+        "openmm_forces_kj_mol_nm": [
+          [
+            3.3789357690129704,
+            0.10028406805720291,
+            0.11297875256663945
+          ],
+          [
+            -3.3789374467941484,
+            -0.10028330687599799,
+            -0.11297255937438369
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 3.3037073321473542e-06,
+          "energy_limit_kj_mol": 0.01001140773919437,
+          "max_force_error_kj_mol_nm": 7.0084611842602396e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "accuracy": 1e-05,
+      "box_angstrom": [
+        80.0,
+        33.0,
+        31.0
+      ],
+      "coordinates_sha256": "7ec47a00720cc78983e118bdf8f2c8726ea753545a381a01c48c82e8e404963e",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -27.071421120484,
+          "forces_kj_mol_nm": [
+            [
+              3.865267906357,
+              -0.599814412625,
+              -0.381857536633
+            ],
+            [
+              -3.865267906357,
+              0.599814412625,
+              0.381857536633
+            ]
+          ],
+          "kmax": 4,
+          "vs_openmm": {
+            "energy_error_kj_mol": 28.2122012501555,
+            "energy_limit_kj_mol": 0.010011407801296715,
+            "max_force_error_kj_mol_nm": 0.7127927227070453,
+            "energy_passed": false,
+            "force_passed": false
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 28.212191736213736,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.7127861567304645,
+            "energy_passed": false,
+            "force_passed": false
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 0.653983186278,
+          "forces_kj_mol_nm": [
+            [
+              3.374892441923,
+              0.114743169603,
+              0.101235287831
+            ],
+            [
+              -3.374892441923,
+              -0.114743169603,
+              -0.101235287831
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.4867969433934979,
+            "energy_limit_kj_mol": 0.010011407801296715,
+            "max_force_error_kj_mol_nm": 0.004052642610449908,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.4867874294517366,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.004042676695231062,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.19419955624744378,
+        "energy_kj_mol": 1.1407706157297366,
+        "forces_kj_mol_nm": [
+          [
+            3.378935118618228,
+            0.11297174410546447,
+            0.10028199778245435
+          ],
+          [
+            -3.378935118618231,
+            -0.11297174410545831,
+            -0.10028199778245547
+          ]
+        ],
+        "cube48_to_56_energy_difference": 6.439293542825908e-14,
+        "cube48_to_56_max_force_difference": 2.4702462297909733e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407801296714979,
+        "openmm_forces_kj_mol_nm": [
+          [
+            3.3789388028460374,
+            0.11297831008204527,
+            0.10028438758757957
+          ],
+          [
+            -3.37894508453345,
+            -0.11297294913692356,
+            -0.1002801276106913
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 9.513941761296607e-06,
+          "energy_limit_kj_mol": 0.010011407801296715,
+          "max_force_error_kj_mol_nm": 9.965915218845822e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "accuracy": 1e-07,
+      "box_angstrom": [
+        80.0,
+        33.0,
+        31.0
+      ],
+      "coordinates_sha256": "7ec47a00720cc78983e118bdf8f2c8726ea753545a381a01c48c82e8e404963e",
+      "arms": {
+        "baseline": {
+          "energy_kj_mol": -7.279547414075,
+          "forces_kj_mol_nm": [
+            [
+              3.374662282327,
+              0.115044352118,
+              0.101616220522
+            ],
+            [
+              -3.374662282327,
+              -0.115044352118,
+              -0.101616220522
+            ]
+          ],
+          "kmax": 9,
+          "vs_openmm": {
+            "energy_error_kj_mol": 8.420327543746499,
+            "energy_limit_kj_mol": 0.010011407801296715,
+            "max_force_error_kj_mol_nm": 0.004282802206450054,
+            "energy_passed": false,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 8.420318029804696,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 0.00427283629124009,
+            "energy_passed": false,
+            "force_passed": true
+          }
+        },
+        "long-axis-control": {
+          "energy_kj_mol": 1.138836673798,
+          "forces_kj_mol_nm": [
+            [
+              3.378935114585,
+              0.112971738028,
+              0.100281994562
+            ],
+            [
+              -3.378935114585,
+              -0.112971738028,
+              -0.100281994562
+            ]
+          ],
+          "kmax": 21,
+          "vs_openmm": {
+            "energy_error_kj_mol": 0.001943455873497868,
+            "energy_limit_kj_mol": 0.010011407801296715,
+            "max_force_error_kj_mol_nm": 9.969948449928268e-06,
+            "energy_passed": true,
+            "force_passed": true
+          },
+          "vs_converged_sum": {
+            "energy_error_kj_mol": 0.001933941931695049,
+            "energy_limit_kj_mol": 0.010011407706157298,
+            "max_force_error_kj_mol_nm": 6.077484973610048e-09,
+            "energy_passed": true,
+            "force_passed": true
+          }
+        }
+      },
+      "reference": {
+        "alpha_per_angstrom": 0.28942213029860897,
+        "energy_kj_mol": 1.140770615729695,
+        "forces_kj_mol_nm": [
+          [
+            3.37893511861823,
+            0.11297174410548497,
+            0.10028199778245117
+          ],
+          [
+            -3.37893511861824,
+            -0.1129717441054777,
+            -0.10028199778246122
+          ]
+        ],
+        "cube48_to_56_energy_difference": 2.5979218776228663e-14,
+        "cube48_to_56_max_force_difference": 5.384581669432009e-15,
+        "convergence_passed": true,
+        "openmm_energy_kj_mol": 1.1407801296714979,
+        "openmm_forces_kj_mol_nm": [
+          [
+            3.3789388028460374,
+            0.11297831008204527,
+            0.10028438758757957
+          ],
+          [
+            -3.37894508453345,
+            -0.11297294913692356,
+            -0.1002801276106913
+          ]
+        ],
+        "vs_openmm": {
+          "energy_error_kj_mol": 9.513941802818948e-06,
+          "energy_limit_kj_mol": 0.010011407801296715,
+          "max_force_error_kj_mol_nm": 9.965915209964038e-06,
+          "energy_passed": true,
+          "force_passed": true
+        }
+      }
+    }
+  ],
+  "axis_checks": [
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "arm": "baseline",
+      "max_energy_difference_kj_mol": 1.1058025084599876,
+      "max_force_difference_kj_mol_nm": 6.46738674246302,
+      "passed": false
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "arm": "long-axis-control",
+      "max_energy_difference_kj_mol": 0.137024753339972,
+      "max_force_difference_kj_mol_nm": 0.868980301333977,
+      "passed": false
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "arm": "baseline",
+      "max_energy_difference_kj_mol": 1.4032515569469979,
+      "max_force_difference_kj_mol_nm": 9.20406437471496,
+      "passed": false
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "arm": "long-axis-control",
+      "max_energy_difference_kj_mol": 0.0007157294969601935,
+      "max_force_difference_kj_mol_nm": 0.006299337499967805,
+      "passed": false
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "arm": "baseline",
+      "max_energy_difference_kj_mol": 7.034912096682,
+      "max_force_difference_kj_mol_nm": 2.907185070025,
+      "passed": false
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "arm": "long-axis-control",
+      "max_energy_difference_kj_mol": 0.12373441788899997,
+      "max_force_difference_kj_mol_nm": 0.07452769585099972,
+      "passed": false
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "arm": "baseline",
+      "max_energy_difference_kj_mol": 1.586370654086,
+      "max_force_difference_kj_mol_nm": 0.49191301153700007,
+      "passed": false
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "arm": "long-axis-control",
+      "max_energy_difference_kj_mol": 0.0005658384589999343,
+      "max_force_difference_kj_mol_nm": 0.00040885544999991197,
+      "passed": false
+    }
+  ],
+  "failure": null,
+  "limitations": "Two charges, orthorhombic static cells only; no exclusions, PME, virial, dynamics or production validation.",
+  "reference_checks_passed": true
+}

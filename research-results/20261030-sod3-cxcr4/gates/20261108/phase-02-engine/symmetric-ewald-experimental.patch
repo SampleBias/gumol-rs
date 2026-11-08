@@ -1,0 +1,44 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -166,9 +166,9 @@
+ 
+     let kmax = parameters.kmax;
+     // k-vectors with a positive `ikx`
+-    for ikx in 1..kmax {
+-        for iky in -kmax..kmax {
+-            for ikz in -kmax..kmax {
++    for ikx in 1..=kmax {
++        for iky in -kmax..=kmax {
++            for ikz in -kmax..=kmax {
+                 let k_vector = cell.k_vector([ikx as f64, iky as f64, ikz as f64]);
+                 let k2 = k_vector.norm2();
+                 if k2 > parameters.kmax2 {
+@@ -181,8 +181,8 @@
+     }
+ 
+     // k-vectors with `ikx = 0`
+-    for iky in 1..kmax {
+-        for ikz in -kmax..kmax {
++    for iky in 1..=kmax {
++        for ikz in -kmax..=kmax {
+             let k_vector = cell.k_vector([0.0, iky as f64, ikz as f64]);
+             let k2 = k_vector.norm2();
+             if k2 > parameters.kmax2 {
+@@ -194,7 +194,7 @@
+     }
+ 
+     // k-vectors with `ikx = 0` and `ikz = 0`
+-    for ikz in 1..kmax {
++    for ikz in 1..=kmax {
+         let k_vector = cell.k_vector([0.0, 0.0, ikz as f64]);
+         let k2 = k_vector.norm2();
+         if k2 > parameters.kmax2 {
+@@ -370,7 +370,7 @@
+             f64::sqrt(-f64::ln(alpha)) / cutoff
+         };
+ 
+-        let min_length = lengths.min();
++        let min_length = lengths.max(); // isolated diagnostic: longest axis
+         let error = |kmax| {
+             let arg: f64 = PI * kmax / (alpha * min_length);
+             FRAC_2_SQRT_PI * q2 * alpha / min_length / f64::sqrt(kmax * natoms)

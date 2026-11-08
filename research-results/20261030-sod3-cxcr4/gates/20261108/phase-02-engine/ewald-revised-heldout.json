@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "kind": "prospective-related-popc-revised-ewald",
+  "status": "passed",
+  "input_sha256": {
+    "/tmp/gumol-reciprocal-rule-target/release/examples/phase2_elongated_ewald": "6354bba4fae52388c768b405d9c37b598ea55b516a8c87fc86246136e216c399",
+    "/tmp/gumol-ewald-revised-target/release/examples/phase2_elongated_ewald": "dce24c49fbbb36a0496efc234cfaeeb99ced72a6095e1a832041acf1c3e68486",
+    "/tmp/gumol-ewald-revised-candidate/gumol-core/src/energy/global/ewald.rs": "f8b5e0bb74cf13dfcc5667cfe338b63d5aa8ef6862ef1729d06aaff88af8e021",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-unseen-state-generation.json": "28cb1ca31dd82a104f5bbb591ac95f4279c0dbc478736b3f490d22e7465c962e",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-heldout.json": "fe9f83e67b238240dccc8104fbedac1fefffa80118bf98d8324c3f40c6cd5a6b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_revised_ewald_heldout.py": "cba6e70912511be368984cfd73b57e22d6acfc39fe63f11bf223c53a8cdbc286",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_reciprocal_popc_reference_precision.py": "600e84c25d019e04d61e44a0d3b9a994ba2007e72685cd26aaedfea3d1361a80",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_revised_ewald_probe.py": "8c2c2c01ce6b97a55362df3d7467f900ba5ddfede052f89b2224c36077aac24f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_REVISED_RULE_HELDOUT_PROTOCOL.md": "bd2f3efd83070638f8387f4efb38b1eab32ff133e1722da18efcd83a4eab7b29",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-revised-rule-experimental.patch": "4bd5a5d20eac542d816cf63f8400f1989918a7f467e62e6f4217bbdbb8342630",
+    "/tmp/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/tmp/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+    "/tmp/gumol-ewald-unseen-states-20261108/13079/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/tmp/gumol-ewald-unseen-states-20261108/13079/popc-smoke.inpcrd": "6a0aa21dc8b9050b10e20a453e8af8c7e3c150cb02e76ddb3341e3fc9a86ce12",
+    "/tmp/gumol-ewald-unseen-states-20261108/13093/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/tmp/gumol-ewald-unseen-states-20261108/13093/popc-smoke.inpcrd": "331ef106b12fb210a3997aeaf88f09a2e1ad5d40766e7bedabcd83420e85cc06"
+  },
+  "cases": [
+    {
+      "seed": 13061,
+      "references": {
+        "1e-09": {
+          "energy": -98993.56508918403,
+          "forces_sha256": "cbd0ee158cfc21239213321e9990a922b22d070ca86410390ddec9d2a3db0c78",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 5.660811203008052
+        },
+        "1e-10": {
+          "energy": -98993.56508876767,
+          "forces_sha256": "f56a894c61e041eea1fd66e7b882cad58ae60f81ec7cb82e9bce105fee0eb474",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 8.381235309992917
+        }
+      },
+      "arms": {
+        "old": {
+          "comparison": {
+            "energy_error_kj_mol": 0.05403755069710314,
+            "energy_limit_kj_mol": 0.9999356508876769,
+            "max_force_error_kj_mol_nm": 0.023187862132317605,
+            "energy_passed": true,
+            "force_passed": false,
+            "force_components_over_limit": 29
+          },
+          "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 32",
+          "seconds": 8.587974683992798,
+          "stdout_sha256": "63805372a4243d611aa85ce4e158256a9c70cdd86e4ab01e0c96fbe63d846199",
+          "stderr_sha256": "924e7f5dff201b4021fac7d4112902438cbcc1699f8b55407928ed12ba48a2de"
+        },
+        "revised": {
+          "comparison": {
+            "energy_error_kj_mol": 0.0488424985378515,
+            "energy_limit_kj_mol": 0.9999356508876769,
+            "max_force_error_kj_mol_nm": 0.0009941630009961955,
+            "energy_passed": true,
+            "force_passed": true,
+            "force_components_over_limit": 0
+          },
+          "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 43",
+          "seconds": 21.441012850002153,
+          "stdout_sha256": "971bb13831cd608e5ba11c38594588fca955c26d07d13d5d9899928e64cd936b",
+          "stderr_sha256": "23f5245cc51d534859889456e44ec00feea11f3c68ae09b9b353b9dd68c1961f"
+        }
+      },
+      "passed": true,
+      "reference_convergence": {
+        "energy_error_kj_mol": 4.1635939851403236e-07,
+        "energy_limit_kj_mol": 0.9999356508876769,
+        "max_force_error_kj_mol_nm": 4.506799541559303e-06,
+        "energy_passed": true,
+        "force_passed": true
+      }
+    },
+    {
+      "seed": 13079,
+      "references": {
+        "1e-09": {
+          "energy": -98988.25833775202,
+          "forces_sha256": "7fc32287267996f9b86f5ef76403d7e30d5333f2f0df9df4f679f0e227dd42c0",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 6.015997287991922
+        },
+        "1e-10": {
+          "energy": -98988.25833674107,
+          "forces_sha256": "ae800700ff82f48e1dc13b1df47c01e54a1d3d38935c88aea642c09c00841f14",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 8.786907078989316
+        }
+      },
+      "arms": {
+        "old": {
+          "comparison": {
+            "energy_error_kj_mol": 0.04983334892312996,
+            "energy_limit_kj_mol": 0.9998825833674108,
+            "max_force_error_kj_mol_nm": 0.02375465198008886,
+            "energy_passed": true,
+            "force_passed": false,
+            "force_components_over_limit": 30
+          },
+          "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 32",
+          "seconds": 8.406260208997992,
+          "stdout_sha256": "42727302a187765ae17ff1e9fad5baeeb286e926856f557a0183382d2d4bc711",
+          "stderr_sha256": "44e59035e354ff486bafc8f1881727d547c32479aa78c56f9de0bb00e7834eb2"
+        },
+        "revised": {
+          "comparison": {
+            "energy_error_kj_mol": 0.048812925204401836,
+            "energy_limit_kj_mol": 0.9998825833674108,
+            "max_force_error_kj_mol_nm": 0.0009726154976306134,
+            "energy_passed": true,
+            "force_passed": true,
+            "force_components_over_limit": 0
+          },
+          "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 43",
+          "seconds": 18.09809063799912,
+          "stdout_sha256": "3d7abb176788b61ba8525a4f15c4e3a899cb2b5ad8258fe94e170aae16ccb9cd",
+          "stderr_sha256": "82ad5919f202b1d06a02a8e06ebe53e929e97ef9206228a55d92d713d7b16aea"
+        }
+      },
+      "passed": true,
+      "reference_convergence": {
+        "energy_error_kj_mol": 1.010950654745102e-06,
+        "energy_limit_kj_mol": 0.9998825833674108,
+        "max_force_error_kj_mol_nm": 5.070928636996541e-06,
+        "energy_passed": true,
+        "force_passed": true
+      }
+    },
+    {
+      "seed": 13093,
+      "references": {
+        "1e-09": {
+          "energy": -98991.88718230826,
+          "forces_sha256": "1bbb968b9d2be7fe005a7be55bbb90bb84fb92efc5c304a83d35e044b07a520d",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 6.546995213997434
+        },
+        "1e-10": {
+          "energy": -98991.88718150884,
+          "forces_sha256": "b8b66fecea9af1dc22d8c9f70caa4f91ac031a86397ebbd577dd538d72030e39",
+          "version": "8.6.1.dev-b399af4",
+          "seconds": 9.07990933500696
+        }
+      },
+      "arms": {
+        "old": {
+          "comparison": {
+            "energy_error_kj_mol": 0.05162446746544447,
+            "energy_limit_kj_mol": 0.9999188718150884,
+            "max_force_error_kj_mol_nm": 0.02320397649464212,
+            "energy_passed": true,
+            "force_passed": false,
+            "force_components_over_limit": 35
+          },
+          "parameters": "alpha_per_angstrom 0.33930702122075557 kmax 32",
+          "seconds": 8.475301921003847,
+          "stdout_sha256": "19f44b11ee2acfaa6ce5c57b7fe6659064da107418af20f48d7c1d2d2b8c4fcf",
+          "stderr_sha256": "4f8380ec2e999aca9da6f7f7736d00be2a0fcfacf9808dd1fb4b3d4885372787"
+        },
+        "revised": {
+          "comparison": {
+            "energy_error_kj_mol": 0.04882085973804351,
+            "energy_limit_kj_mol": 0.9999188718150884,
+            "max_force_error_kj_mol_nm": 0.0009817598634072056,
+            "energy_passed": true,
+            "force_passed": true,
+            "force_components_over_limit": 0
+          },
+          "parameters": "alpha_per_angstrom 0.40147348170157293 kmax 43",
+          "seconds": 21.138992282998515,
+          "stdout_sha256": "2be193781915a9fa5d5a2a9eb2fbb40c579e47e1cfbace98a32ae3ab45404009",
+          "stderr_sha256": "9a55eb8ceff8af1d784e89ddce627cde02f2de49f7c44e49a194772cdd0c3f01"
+        }
+      },
+      "passed": true,
+      "reference_convergence": {
+        "energy_error_kj_mol": 7.994240149855614e-07,
+        "energy_limit_kj_mol": 0.9999188718150884,
+        "max_force_error_kj_mol_nm": 4.439139331680053e-06,
+        "energy_passed": true,
+        "force_passed": true
+      }
+    }
+  ],
+  "max_child_rss_kib": 372464,
+  "limitations": "Three small perturbations of one previously used state; fixed Amber inputs, no dynamics."
+}

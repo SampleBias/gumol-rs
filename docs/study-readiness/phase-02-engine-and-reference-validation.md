@@ -194,6 +194,32 @@ validation of the prepared proteins, force fields or production settings.
   verifies file integrity and documents a severe final constraint-geometry
   distortion and an unresolved static nonbonded discrepancy. The fixture and
   trajectory have not passed physical membrane validation.
+- [x] Investigate elongated-cell reciprocal truncation and post-scaling
+  constraint projection using matched references. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ELONGATED_EWALD_PROJECTION_RESULT.md)
+  isolates the tested effects but records failed candidate checks; no solver
+  or pressure-coupling fix is accepted, and the membrane gates remain open.
+- [x] Test synthetic Ewald axis permutations and specify a complete proposed
+  post-scaling impulse convention. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_AXIS_AND_CONVENTION_RESULT.md)
+  records orientation-dependent Ewald failures and dimer identity checks; the
+  convention, membrane validation and study production remain open.
+- [x] Test symmetric Ewald enumeration on held-out cells and derive a small
+  full-step dimer/water pressure reference. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/SYMMETRIC_EWALD_FULLSTEP_RESULT.md)
+  records a default-accuracy Ewald failure, an exact-energy regression and a
+  small water-reference bond failure; no production fix is accepted.
+- [x] Test a revised reciprocal rule and a precision-aware, independently
+  solved water projection. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_WATER_PRECISION_RESULT.md)
+  passes the prospective six-charge and water calculations, but records a
+  default-accuracy failure on a supplementary POPC state and three existing
+  Ewald-test failures in the isolated candidate. A follow-up exposes material
+  OpenMM CPU/Reference differences, while confirming the default failure
+  against a converged Reference calculation. No production fix is accepted.
+- [x] Separate the observed POPC Ewald errors, test a stronger research-only
+  rule on new static cases, and audit the three candidate test failures. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_REVISED_RULE_RESULT.md)
+  identifies the screened real-space shell as the main alpha-dependent effect
+  in the tested state and records passing related-POPC and synthetic checks.
+  Original regression failures remain recorded; adapted tests pass only in a
+  separate research tree. Production acceptance and Phase 2 remain open.
 
 These are small static fixtures. The Amber LJ check covers a single LJ type,
 exclusions and two 1–4 scales; the direct-Ewald checks cover charge conversion

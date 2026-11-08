@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "reciprocal-rule-rejection-check",
+  "status": "failed",
+  "input_sha256": {
+    "/tmp/gumol-reciprocal-rule-target/release/examples/phase2_elongated_ewald": "6354bba4fae52388c768b405d9c37b598ea55b516a8c87fc86246136e216c399",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-heldout.json": "fe9f83e67b238240dccc8104fbedac1fefffa80118bf98d8324c3f40c6cd5a6b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_reciprocal_rule_bounds.py": "c4065e5641167e596c62faabdde9ef41ece3fb433a67cbda71c6ca4087fd9dd4",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_reciprocal_rule.py": "9bf0fe60ab08860f83be16273b25d20805ad8d609afd0d3fb2ff8ed2d4a6be74",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_WATER_PRECISION_PROTOCOL.md": "21df7ef25d67908c2138d948295f0ec35cd48a27cddd57c4d92160b24bf3db31"
+  },
+  "cases": [
+    {
+      "name": "zero-accuracy",
+      "exit_code": 101,
+      "stderr_contains_expected": true,
+      "stdout_empty": true,
+      "passed": true
+    },
+    {
+      "name": "negative-accuracy",
+      "exit_code": 101,
+      "stderr_contains_expected": true,
+      "stdout_empty": true,
+      "passed": true
+    },
+    {
+      "name": "unit-accuracy",
+      "exit_code": 101,
+      "stderr_contains_expected": true,
+      "stdout_empty": true,
+      "passed": true
+    },
+    {
+      "name": "nan-accuracy",
+      "exit_code": 101,
+      "stderr_contains_expected": true,
+      "stdout_empty": true,
+      "passed": true
+    },
+    {
+      "name": "oversized-reciprocal-budget",
+      "exit_code": 101,
+      "stderr_contains_expected": false,
+      "stdout_empty": true,
+      "passed": false
+    }
+  ],
+  "limitations": "Diagnostic probe rejection only; no general resource bound or production safety guarantee."
+}

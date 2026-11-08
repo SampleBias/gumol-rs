@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "kind": "elongated-ewald-diagnostic",
+  "status": "failed",
+  "input_sha256": {
+    "/tmp/gumol-phase2-ewald-baseline": "82e3cd56560d9942edc880405a1da4e87bb75a3e008de48f91ce1995d8f1c303",
+    "/tmp/gumol-phase2-ewald-candidate": "2aa97a0dd87f554a2fac8c5dc097887e118e436554f5a58f98595458dc403e2d",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_elongated_ewald.rs": "deb2aa63dde01fd947d3a9357d55444849d9ee7978b6b7b366fc54a5637929d3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "/tmp/gumol-elongated-ewald-candidate/gumol-core/src/energy/global/ewald.rs": "dece53e6178d1beaf900a6495509ad223b8a72bc4a8e63d90d74cec46b5e2645",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/compare_popc_smoke_static.py": "18bb2346da942f3ba08fe739262784d403244fec25b08230f4f883ef8b074b8b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ELONGATED_EWALD_PROJECTION_PROTOCOL.md": "2693c22d88cebcec01b10b4748cd05c61d686a8bd22fb231a66443726db5dd9e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/elongated-ewald-long-axis-experimental.patch": "f56a37155eb9d2e42da5c8ff4690903683c4ea27d45d5c46bf01282ef6d8437c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3"
+  },
+  "cases": [
+    {
+      "tolerance": 1e-05,
+      "arms": {
+        "baseline": {
+          "alpha_per_angstrom": 0.25112138883006774,
+          "kmax": 7,
+          "elapsed_seconds": 1.3168100240000058,
+          "snapshot_sha256": "4ca0dbc66e2729cdd38d101a750ff4decab9697c7f6858156c5cf8589c6f3f37",
+          "stderr_sha256": "649de7f7e639a5c041750be48dc83ee834c98596808ef4924049bd76c9a5323a",
+          "comparison": {
+            "kind": "exploratory-popc-static-comparison",
+            "atoms": 8273,
+            "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+            "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+            "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+            "gumol_snapshot_sha256": "4ca0dbc66e2729cdd38d101a750ff4decab9697c7f6858156c5cf8589c6f3f37",
+            "openmm_version": "8.6.1.dev-b399af4",
+            "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+            "openmm_ewald_tolerance": 1e-05,
+            "openmm_energy_components_kj_mol": {
+              "HarmonicBondForce": 232.76760102031213,
+              "HarmonicAngleForce": 2631.723249322791,
+              "PeriodicTorsionForce": 5419.472932987036,
+              "NonbondedForce": -107305.17372258479,
+              "CMMotionRemover": 0.0
+            },
+            "openmm_energy_kj_mol": -99021.20993925465,
+            "gumol_energy_kj_mol": -99061.31772967844,
+            "energy_difference_kj_mol": -40.10779042378999,
+            "force_component_rms_difference_kj_mol_nm": 3.339842698973245,
+            "max_atom_force_difference_kj_mol_nm": 35.56624167199043
+          }
+        },
+        "long-axis-candidate": {
+          "alpha_per_angstrom": 0.25112138883006774,
+          "kmax": 15,
+          "elapsed_seconds": 1.9181382340029813,
+          "snapshot_sha256": "12e825a3242c9a9c546b2b10ffd644757f92acd125b53482671c42638d7ddb0b",
+          "stderr_sha256": "2de381822ab71e9c212cad519fb5e7aed4afdb289ea494d8bf02b9f063bc0368",
+          "comparison": {
+            "kind": "exploratory-popc-static-comparison",
+            "atoms": 8273,
+            "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+            "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+            "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+            "gumol_snapshot_sha256": "12e825a3242c9a9c546b2b10ffd644757f92acd125b53482671c42638d7ddb0b",
+            "openmm_version": "8.6.1.dev-b399af4",
+            "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+            "openmm_ewald_tolerance": 1e-05,
+            "openmm_energy_components_kj_mol": {
+              "HarmonicBondForce": 232.76760102031213,
+              "HarmonicAngleForce": 2631.723249322791,
+              "PeriodicTorsionForce": 5419.472932987036,
+              "NonbondedForce": -107305.17372258479,
+              "CMMotionRemover": 0.0
+            },
+            "openmm_energy_kj_mol": -99021.20993925465,
+            "gumol_energy_kj_mol": -99019.93127378407,
+            "energy_difference_kj_mol": 1.2786654705851106,
+            "force_component_rms_difference_kj_mol_nm": 0.4407771512424673,
+            "max_atom_force_difference_kj_mol_nm": 3.901700572079216
+          }
+        }
+      },
+      "checks": {
+        "energy_improved_tenfold": true,
+        "force_rms_improved_tenfold": false,
+        "tight_energy_below_1_kj_mol": true,
+        "tight_force_rms_below_0_05_kj_mol_nm": true
+      }
+    },
+    {
+      "tolerance": 1e-07,
+      "arms": {
+        "baseline": {
+          "alpha_per_angstrom": 0.33032355923824597,
+          "kmax": 11,
+          "elapsed_seconds": 1.5171998779987916,
+          "snapshot_sha256": "b98cd3b2d74cff0534c92d425de344c9ecba79b31cf7e12fa15f0823e4126d15",
+          "stderr_sha256": "7826319c40606f8fbdda6d921dde89a859e525d71a8c2dc682099f2be731bf66",
+          "comparison": {
+            "kind": "exploratory-popc-static-comparison",
+            "atoms": 8273,
+            "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+            "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+            "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+            "gumol_snapshot_sha256": "b98cd3b2d74cff0534c92d425de344c9ecba79b31cf7e12fa15f0823e4126d15",
+            "openmm_version": "8.6.1.dev-b399af4",
+            "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+            "openmm_ewald_tolerance": 1e-07,
+            "openmm_energy_components_kj_mol": {
+              "HarmonicBondForce": 232.76760102031213,
+              "HarmonicAngleForce": 2631.723249322791,
+              "PeriodicTorsionForce": 5419.472932987036,
+              "NonbondedForce": -107305.17418509134,
+              "CMMotionRemover": 0.0
+            },
+            "openmm_energy_kj_mol": -99021.2104017612,
+            "gumol_energy_kj_mol": -99081.9781478167,
+            "energy_difference_kj_mol": -60.76774605549872,
+            "force_component_rms_difference_kj_mol_nm": 2.7196698571827005,
+            "max_atom_force_difference_kj_mol_nm": 38.69035552964959
+          }
+        },
+        "long-axis-candidate": {
+          "alpha_per_angstrom": 0.33032355923824597,
+          "kmax": 27,
+          "elapsed_seconds": 5.225622833007947,
+          "snapshot_sha256": "4aa6ec1907ceb10a650d96187aced7cefce510f019670a0ea3a992158caf9bd3",
+          "stderr_sha256": "0034bf994f9af83cf1e7a07c2af9f3d4bdabb2b7896ea26890e6113c67b831b1",
+          "comparison": {
+            "kind": "exploratory-popc-static-comparison",
+            "atoms": 8273,
+            "scope": "same Amber input; fixed single configuration; no independent import or dynamics validation",
+            "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+            "coordinates_sha256": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+            "gumol_snapshot_sha256": "4aa6ec1907ceb10a650d96187aced7cefce510f019670a0ea3a992158caf9bd3",
+            "openmm_version": "8.6.1.dev-b399af4",
+            "reference": "OpenMM CPU single-thread direct Ewald, 1 nm cutoff, periodic exceptions, no dispersion correction",
+            "openmm_ewald_tolerance": 1e-07,
+            "openmm_energy_components_kj_mol": {
+              "HarmonicBondForce": 232.76760102031213,
+              "HarmonicAngleForce": 2631.723249322791,
+              "PeriodicTorsionForce": 5419.472932987036,
+              "NonbondedForce": -107305.17418509134,
+              "CMMotionRemover": 0.0
+            },
+            "openmm_energy_kj_mol": -99021.2104017612,
+            "gumol_energy_kj_mol": -99021.18096071084,
+            "energy_difference_kj_mol": 0.029441050355671905,
+            "force_component_rms_difference_kj_mol_nm": 0.00556941152154727,
+            "max_atom_force_difference_kj_mol_nm": 0.04531070545124276
+          }
+        }
+      },
+      "checks": {
+        "energy_improved_tenfold": true,
+        "force_rms_improved_tenfold": true,
+        "tight_energy_below_1_kj_mol": true,
+        "tight_force_rms_below_0_05_kj_mol_nm": true
+      }
+    }
+  ],
+  "failure": null,
+  "limitations": "One cropped POPC Amber snapshot; matching nominal tolerances do not fix the same reciprocal parameters; no independent force-field import or ensemble validation."
+}

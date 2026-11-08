@@ -1,0 +1,11 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -370,7 +370,7 @@
+             f64::sqrt(-f64::ln(alpha)) / cutoff
+         };
+ 
+-        let min_length = lengths.min();
++        let min_length = lengths.max(); // isolated diagnostic: longest axis
+         let error = |kmax| {
+             let arg: f64 = PI * kmax / (alpha * min_length);
+             FRAC_2_SQRT_PI * q2 * alpha / min_length / f64::sqrt(kmax * natoms)

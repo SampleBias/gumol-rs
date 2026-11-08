@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "isolated-ewald-regression-audit",
+  "status": "completed",
+  "input_sha256": {
+    "/tmp/gumol-ewald-revised-candidate/gumol-core/src/energy/global/ewald.rs": "f8b5e0bb74cf13dfcc5667cfe338b63d5aa8ef6862ef1729d06aaff88af8e021",
+    "/tmp/gumol-ewald-revised-test-audit/gumol-core/src/energy/global/ewald.rs": "d65f8da42761cb3056cdf49721cc7fc85ff7ddd3bdb142f781394371437f93f4",
+    "/tmp/gumol-ewald-revised-core-tests.log": "799ea3582e54be6927f10246158c01a2e57970d19574f477102ae3e7cf4956b8",
+    "/tmp/gumol-ewald-revised-adapted-tests.log": "cd4e0c752cc75c55ede57a32be7e6da4c8a08220dab5f2a835572f1b5d772e9d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-water-golden-audit.json": "e3a2a31b48c2949555fa4eca44d95a5f07a08be0d0132b58c5fbf1d12e6640ad",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/record_revised_ewald_regressions.py": "bdf5361a35d535f9179bc8365d2ce8a691d5a7a0674a84903ab19887c5258432",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-regression-test-only.patch": "21e16adecffd67ad0e405d9ebd0dd7c942e3d3494244b2eb42640c794ca5ffb8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_REGRESSION_AUDIT_PROTOCOL.md": "79783272041134d3027646c70535cc4c67bfcafdf57c4cb3e520d44ef0160388",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_ewald_regression_audit.py": "18b2450b4c154d37be663e08624e1c05c76e625b4d1f5e1a0d35d794d4f42f4f"
+  },
+  "unchanged_tests": {
+    "passed": 39,
+    "failed": 3,
+    "failures": [
+      "energy::global::ewald::tests::molecules::energy",
+      "energy::global::ewald::tests::nist::with_accuracy",
+      "energy::global::ewald::tests::with_accuracy"
+    ]
+  },
+  "test_adapted": {
+    "passed": 42,
+    "failed": 0
+  },
+  "limitations": "Test-only patch; original failures remain. Passing adapted tests does not validate production physics."
+}

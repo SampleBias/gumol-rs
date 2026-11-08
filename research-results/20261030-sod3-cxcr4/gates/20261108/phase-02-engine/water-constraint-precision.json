@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-openmm-water-constraint-precision",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/fullstep-pressure-reference.json": "457a530205f4d89f84717f7612f2c6544715e694a4d92ca30b4fb2b8d507a18f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_water_constraint_precision.py": "2e09f5fdb604ebada432a9b57e8805f3ade48934d36a36ab31fa6c44d7de6237",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WATER_CONSTRAINT_PRECISION_FOLLOWUP.md": "3c2abc0f394d021095e176f5c00e81775afc5eea23631bdc6a15417c3f25abdf"
+  },
+  "requested_nm": [
+    0.09572,
+    0.09572,
+    0.15139
+  ],
+  "binary32_rounded_nm": [
+    0.09572000056505203,
+    0.09572000056505203,
+    0.15139000117778778
+  ],
+  "system_api_parameters_nm": [
+    0.09572,
+    0.09572,
+    0.15139
+  ],
+  "probe_distances_nm": [
+    0.09572000056505203,
+    0.09572000056505203,
+    0.15139000117778778
+  ],
+  "max_recorded_error_vs_binary32_nm": 3.0531133177191805e-16,
+  "cases": [
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "distances_nm": [
+        0.0957200005650518,
+        0.09572000056505214,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 2.3592239273284576e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "distances_nm": [
+        0.0957200005650519,
+        0.09572000056505205,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.3877787807814457e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "distances_nm": [
+        0.0957200005650518,
+        0.09572000056505214,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 2.3592239273284576e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "distances_nm": [
+        0.09572000056505214,
+        0.09572000056505198,
+        0.15139000117778809
+      ],
+      "max_error_vs_requested_nm": 1.1777880892793746e-09,
+      "max_error_vs_binary32_nm": 3.0531133177191805e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "distances_nm": [
+        0.09572000056505192,
+        0.09572000056505207,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.1102230246251565e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "distances_nm": [
+        0.09572000056505191,
+        0.09572000056505203,
+        0.1513900011777878
+      ],
+      "max_error_vs_requested_nm": 1.1777878117236185e-09,
+      "max_error_vs_binary32_nm": 1.249000902703301e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "distances_nm": [
+        0.09572000056505192,
+        0.09572000056505207,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.1102230246251565e-16,
+      "passed": true
+    },
+    {
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "distances_nm": [
+        0.09572000056505203,
+        0.09572000056505198,
+        0.15139000117778778
+      ],
+      "max_error_vs_requested_nm": 1.1777877839680428e-09,
+      "max_error_vs_binary32_nm": 5.551115123125783e-17,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "distances_nm": [
+        0.0957200005650518,
+        0.09572000056505214,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 2.3592239273284576e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "distances_nm": [
+        0.0957200005650519,
+        0.09572000056505205,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.3877787807814457e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "distances_nm": [
+        0.0957200005650518,
+        0.09572000056505214,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 2.3592239273284576e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "distances_nm": [
+        0.0957200005650519,
+        0.09572000056505223,
+        0.15139000117778778
+      ],
+      "max_error_vs_requested_nm": 1.1777877839680428e-09,
+      "max_error_vs_binary32_nm": 1.942890293094024e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "distances_nm": [
+        0.09572000056505192,
+        0.09572000056505207,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.1102230246251565e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "distances_nm": [
+        0.09572000056505191,
+        0.09572000056505203,
+        0.1513900011777878
+      ],
+      "max_error_vs_requested_nm": 1.1777878117236185e-09,
+      "max_error_vs_binary32_nm": 1.249000902703301e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "distances_nm": [
+        0.09572000056505192,
+        0.09572000056505207,
+        0.15139000117778773
+      ],
+      "max_error_vs_requested_nm": 1.1777877284568916e-09,
+      "max_error_vs_binary32_nm": 1.1102230246251565e-16,
+      "passed": true
+    },
+    {
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "distances_nm": [
+        0.0957200005650521,
+        0.09572000056505213,
+        0.1513900011777877
+      ],
+      "max_error_vs_requested_nm": 1.177787700701316e-09,
+      "max_error_vs_binary32_nm": 9.71445146547012e-17,
+      "passed": true
+    }
+  ],
+  "limitations": "Post-hoc numerical fingerprint, not proof of internal implementation or validation of the pressure convention. Original failed limits remain unchanged."
+}

@@ -38,6 +38,14 @@ records and analysis are retained locally in
 Reverification requires those files and the executable with the recorded hash;
 local hashes are not authenticated attestations.
 
+Later on 2026-11-08, the release executable was rebuilt during subsequent
+experiments. Its current hash no longer matches this record, and the original
+executable was not retained. `verify-diagnostic` therefore now rejects a fresh
+verification with an executable-mismatch error. The saved successful
+verification is historical evidence, not a currently reproducible full check.
+The recorded data and hashes remain available; retaining the exact executable
+outside version control is needed for future durable re-verification.
+
 The in-plane area changed from 967.19 to 948.64 Å² between the two frames, a
 1.92% decrease in 0.1 fs. Among 5,266 checked hydrogen bonds, the largest
 relative distance deviation from its target was 2.9×10⁻⁷ initially and

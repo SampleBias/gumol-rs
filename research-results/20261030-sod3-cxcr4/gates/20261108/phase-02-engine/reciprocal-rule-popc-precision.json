@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "kind": "posthoc-static-popc-reference-precision",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-popc-control.json": "a5277c6d4efdfb8fc96294414b2e36c5d025ff08b94086867960e40913e052e2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/openmm-forces.txt": "d81e8c3b388242c4d64047f927e87747f1f3bf79554434ce982d5c854b42788e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_reciprocal_popc_reference_precision.py": "600e84c25d019e04d61e44a0d3b9a994ba2007e72685cd26aaedfea3d1361a80",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_POPC_PRECISION_PROTOCOL.md": "2c4b5051dc6737e75a9c133031a1e6cd7bdfb6409882f1d665d298edc3d7f73f",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/candidate-1e-05.txt": "34ecba9345f96a56f7e635f3d12424d1d4b0fc19f0caa2e43c344abbb0fb61d0",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/candidate-1e-07.txt": "188b935ef4c865f5ef548f92b621092d65f954ba261752e750e24f3786c41162"
+  },
+  "results": [
+    {
+      "platform": "CPU",
+      "tolerance": 1e-10,
+      "seconds": 6.344414866995066,
+      "exit_code": 0,
+      "reference": {
+        "energy": -99021.24953685622,
+        "forces_sha256": "3851b48f4b75ce8bf6d6f3cd908ef75d64dff37f454fc971eda7dd1bc69b2023",
+        "version": "8.6.1.dev-b399af4"
+      },
+      "original_cpu_vs_new": {
+        "energy_error_kj_mol": 0.0029687578789889812,
+        "energy_limit_kj_mol": 1.0002124953685623,
+        "max_force_error_kj_mol_nm": 0.0020343870729675473,
+        "energy_passed": true,
+        "force_passed": true
+      },
+      "candidate_vs_new": [
+        {
+          "accuracy": 1e-05,
+          "energy_error_kj_mol": 0.09544631342578214,
+          "energy_limit_kj_mol": 1.0002124953685623,
+          "max_force_error_kj_mol_nm": 0.029032556119886976,
+          "energy_passed": true,
+          "force_passed": false,
+          "force_components_over_limit": 80
+        },
+        {
+          "accuracy": 1e-07,
+          "energy_error_kj_mol": 0.09211615392996464,
+          "energy_limit_kj_mol": 1.0002124953685623,
+          "max_force_error_kj_mol_nm": 0.021267238348855244,
+          "energy_passed": true,
+          "force_passed": false,
+          "force_components_over_limit": 12
+        }
+      ]
+    },
+    {
+      "platform": "Reference",
+      "tolerance": 1e-09,
+      "seconds": 6.094221770996228,
+      "exit_code": 0,
+      "reference": {
+        "energy": -99021.206248644,
+        "forces_sha256": "eaa28eb86fab5c994e70922e92e2c6f823e11ca47d8df5d5174cead415a4d54b",
+        "version": "8.6.1.dev-b399af4"
+      },
+      "original_cpu_vs_new": {
+        "energy_error_kj_mol": 0.040319454346899875,
+        "energy_limit_kj_mol": 1.00021206248644,
+        "max_force_error_kj_mol_nm": 0.021793159200797163,
+        "energy_passed": true,
+        "force_passed": false
+      },
+      "candidate_vs_new": [
+        {
+          "accuracy": 1e-05,
+          "energy_error_kj_mol": 0.05215810119989328,
+          "energy_limit_kj_mol": 1.00021206248644,
+          "max_force_error_kj_mol_nm": 0.021833458592709576,
+          "energy_passed": true,
+          "force_passed": false,
+          "force_components_over_limit": 45
+        },
+        {
+          "accuracy": 1e-07,
+          "energy_error_kj_mol": 0.048827941704075783,
+          "energy_limit_kj_mol": 1.00021206248644,
+          "max_force_error_kj_mol_nm": 0.0009849092089098122,
+          "energy_passed": true,
+          "force_passed": true,
+          "force_components_over_limit": 0
+        }
+      ]
+    }
+  ],
+  "limitations": "Follow-up only; prior failed control remains failed. No pressure or dynamics validation."
+}

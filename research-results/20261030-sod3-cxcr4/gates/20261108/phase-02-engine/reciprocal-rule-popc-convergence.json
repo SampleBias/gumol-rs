@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "posthoc-static-popc-reference-convergence",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-popc-control.json": "a5277c6d4efdfb8fc96294414b2e36c5d025ff08b94086867960e40913e052e2",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/reciprocal-rule-popc-precision.json": "af779d4b0dccbbb0d4179e73105367577eb7fdfd9ec1875f634f8aeacbbd24e1",
+    "/tmp/gumol-reciprocal-rule-popc-precision-20261108/Reference-forces.txt": "eaa28eb86fab5c994e70922e92e2c6f823e11ca47d8df5d5174cead415a4d54b",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_reciprocal_popc_reference_convergence.py": "4fd2e8eb22134b2344f069f96f386599b155fb4b894fa58649a627e8c8451edf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_reciprocal_popc_reference_precision.py": "600e84c25d019e04d61e44a0d3b9a994ba2007e72685cd26aaedfea3d1361a80",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RECIPROCAL_RULE_POPC_CONVERGENCE_PROTOCOL.md": "1f578436d892fa5ab4a1e459c5b12387dc61766a8b5722926908fe20059cea36",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/candidate-1e-05.txt": "34ecba9345f96a56f7e635f3d12424d1d4b0fc19f0caa2e43c344abbb0fb61d0",
+    "/tmp/gumol-reciprocal-rule-popc-control-20261108/candidate-1e-07.txt": "188b935ef4c865f5ef548f92b621092d65f954ba261752e750e24f3786c41162"
+  },
+  "result": {
+    "exit_code": 0,
+    "seconds": 8.901116038003238,
+    "reference": {
+      "energy": -99021.20624796087,
+      "forces_sha256": "d45c3defd6b263fd30426f3a4e0361a3e25cd8cb437e73f6873ad83f6884ca3d",
+      "version": "8.6.1.dev-b399af4"
+    },
+    "reference_1e9_vs_1e10": {
+      "energy_error_kj_mol": 6.831251084804535e-07,
+      "energy_limit_kj_mol": 1.0002120624796087,
+      "max_force_error_kj_mol_nm": 4.467268581720418e-06,
+      "energy_passed": true,
+      "force_passed": true
+    },
+    "candidate_vs_1e10": [
+      {
+        "accuracy": 1e-05,
+        "energy_error_kj_mol": 0.0521574180747848,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.021837925861291296,
+        "energy_passed": true,
+        "force_passed": false,
+        "force_components_over_limit": 45
+      },
+      {
+        "accuracy": 1e-07,
+        "energy_error_kj_mol": 0.0488272585789673,
+        "energy_limit_kj_mol": 1.0002120624796087,
+        "max_force_error_kj_mol_nm": 0.000987368003507072,
+        "energy_passed": true,
+        "force_passed": true,
+        "force_components_over_limit": 0
+      }
+    ]
+  },
+  "limitations": "Same-implementation convergence; original failed control is unchanged."
+}

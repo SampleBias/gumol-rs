@@ -1,0 +1,67 @@
+--- a/gumol-sim/src/md/synchronized_experimental.rs
++++ b/gumol-sim/src/md/synchronized_experimental.rs
+@@ -173,7 +173,12 @@
+     /// supplied to this call. Errors invalidate the prototype until setup and
+     /// can leave the system partially advanced; no rollback is performed.
+     pub fn step(&mut self, system: &mut System) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, None)
++        self.advance(system, None, false)
++    }
++
++    /// Isolated ordering experiment; not a production pressure convention.
++    pub fn step_postscale_probe(&mut self, system: &mut System, project: bool) -> Result<ExperimentalSynchronizedStep, String> {
++        self.advance(system, None, project)
+     }
+ 
+     /// Advance with one experimental Berendsen thermostat application after
+@@ -185,7 +190,7 @@
+         system: &mut System,
+         thermostat: &mut BerendsenThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, false)))
++        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, false)), false)
+     }
+ 
+     /// Advance with the explicit reference-bounded Berendsen variant. Only
+@@ -195,7 +200,7 @@
+         system: &mut System,
+         thermostat: &mut BerendsenThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, true)))
++        self.advance(system, Some(ExperimentalThermostat::Berendsen(thermostat, true)), false)
+     }
+ 
+     /// Advance with experimental CSVR coupling. This order is not validated
+@@ -205,13 +210,14 @@
+         system: &mut System,
+         thermostat: &mut CSVRThermostat,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+-        self.advance(system, Some(ExperimentalThermostat::Csvr(thermostat)))
++        self.advance(system, Some(ExperimentalThermostat::Csvr(thermostat)), false)
+     }
+ 
+     fn advance(
+         &mut self,
+         system: &mut System,
+         thermostat: Option<ExperimentalThermostat<'_>>,
++        project_after_scale: bool,
+     ) -> Result<ExperimentalSynchronizedStep, String> {
+         let expected = self.expected.take().ok_or("prototype is not set up or was invalidated")?;
+         if system.simulated_temperature_override().is_some() {
+@@ -286,10 +292,16 @@
+                 return Err("experimental cell scale violates the force cutoff".into());
+             }
+         }
++        if project_after_scale {
++            self.constraints.save_positions(system);
++        }
+         for position in system.particles_mut().position.iter_mut() {
+             *position = scale * (*position);
+         }
+         system.cell.scale_mut(scale);
++        if project_after_scale {
++            self.constraints.constrain_positions(system);
++        }
+         system.update_neighbor_list();
+         system.forces_into(&mut self.forces);
+         self.half_kick(system)?;

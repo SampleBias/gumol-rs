@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-reciprocal-vector-delta",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/elongated-ewald-experiment.json": "c6f31ed1ba2a8dc46c5ee8f03bef1796b41ac89f10af515bd8ff6119c869ce4d",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_RECIPROCAL_DELTA_FOLLOWUP.md": "efa60c7301e2bf312d8718c661cc626ba4c6659fd603cbf784af1ba6d557b97d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_reciprocal_delta.py": "2872a5ad3fe33f895e65a0c9a0a644b5a2be5aba5ba8d61ff4f37c7bf7b33476",
+    "/tmp/gumol-elongated-ewald-experiment/baseline-1e-05.txt": "4ca0dbc66e2729cdd38d101a750ff4decab9697c7f6858156c5cf8589c6f3f37",
+    "/tmp/gumol-elongated-ewald-experiment/long-axis-candidate-1e-05.txt": "12e825a3242c9a9c546b2b10ffd644757f92acd125b53482671c42638d7ddb0b"
+  },
+  "alpha_per_angstrom": 0.25112138883006774,
+  "baseline_kmax": 7,
+  "candidate_kmax": 15,
+  "baseline_vector_count": 1002,
+  "added_vector_count": 9075,
+  "measured_energy_difference_kj_mol": 41.3864558943751,
+  "analytic_added_reciprocal_energy_kj_mol": 41.386455894381804,
+  "absolute_energy_residual_kj_mol": 6.700417998217745e-12,
+  "max_force_component_residual_kj_mol_nm": 4.1031622544096535e-12,
+  "tolerances": {
+    "energy_kj_mol": 0.0001,
+    "force_component_kj_mol_nm": 0.0001
+  },
+  "scope": "post-hoc exact vector-set difference, not a convergence or independent force-field validation"
+}

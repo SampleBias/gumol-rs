@@ -1,0 +1,81 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -166,9 +166,9 @@
+ 
+     let kmax = parameters.kmax;
+     // k-vectors with a positive `ikx`
+-    for ikx in 1..kmax {
+-        for iky in -kmax..kmax {
+-            for ikz in -kmax..kmax {
++    for ikx in 1..=kmax {
++        for iky in -kmax..=kmax {
++            for ikz in -kmax..=kmax {
+                 let k_vector = cell.k_vector([ikx as f64, iky as f64, ikz as f64]);
+                 let k2 = k_vector.norm2();
+                 if k2 > parameters.kmax2 {
+@@ -181,8 +181,8 @@
+     }
+ 
+     // k-vectors with `ikx = 0`
+-    for iky in 1..kmax {
+-        for ikz in -kmax..kmax {
++    for iky in 1..=kmax {
++        for ikz in -kmax..=kmax {
+             let k_vector = cell.k_vector([0.0, iky as f64, ikz as f64]);
+             let k2 = k_vector.norm2();
+             if k2 > parameters.kmax2 {
+@@ -194,7 +194,7 @@
+     }
+ 
+     // k-vectors with `ikx = 0` and `ikz = 0`
+-    for ikz in 1..kmax {
++    for ikz in 1..=kmax {
+         let k_vector = cell.k_vector([0.0, 0.0, ikz as f64]);
+         let k2 = k_vector.norm2();
+         if k2 > parameters.kmax2 {
+@@ -345,6 +345,12 @@
+     /// exact `configuration` used: both the total number of charges, and the
+     /// unit cell.
+     pub fn with_accuracy(cutoff: f64, accuracy: f64, configuration: &Configuration) -> Ewald {
++        // Diagnostic-only selection margin; this is not a rigorous error bound.
++        if !accuracy.is_finite() || accuracy <= 0.0 || accuracy >= 1.0
++            || !cutoff.is_finite() || cutoff <= 0.0 || accuracy * 0.01 == 0.0 {
++            panic!("diagnostic Ewald input outside supported range");
++        }
++        let accuracy = accuracy * 0.01;
+         if cutoff < 0.0 {
+             panic!("the cutoff can not be negative in Ewald");
+         } else if accuracy < 0.0 {
+@@ -370,7 +376,12 @@
+             f64::sqrt(-f64::ln(alpha)) / cutoff
+         };
+ 
+-        let min_length = lengths.min();
++        // Isolated diagnostic only: limit the screened real-space tail.
++        if !accuracy.is_finite() || accuracy <= 0.0 || accuracy >= 1.0 || cutoff <= 0.0 {
++            panic!("diagnostic Ewald accuracy/cutoff outside supported range");
++        }
++        let alpha = alpha.max(f64::sqrt(-f64::ln(accuracy)) / cutoff);
++        let min_length = lengths.max(); // isolated diagnostic: longest axis
+         let error = |kmax| {
+             let arg: f64 = PI * kmax / (alpha * min_length);
+             FRAC_2_SQRT_PI * q2 * alpha / min_length / f64::sqrt(kmax * natoms)
+@@ -380,6 +391,18 @@
+         let mut kmax = 1;
+         while error(kmax as f64) > accuracy {
+             kmax += 1;
++            if kmax > 96 {
++                panic!("diagnostic Ewald reciprocal budget exceeded");
++            }
++        }
++
++        let envelope = (alpha * lengths.max() / PI * f64::sqrt(-f64::ln(accuracy))).ceil();
++        if !envelope.is_finite() || envelope < 0.0 || envelope > 94.0 {
++            panic!("diagnostic Ewald reciprocal budget exceeded");
++        }
++        kmax = kmax.max(envelope as usize + 2);
++        if kmax > 96 {
++            panic!("diagnostic Ewald reciprocal budget exceeded");
+         }
+ 
+         info!(

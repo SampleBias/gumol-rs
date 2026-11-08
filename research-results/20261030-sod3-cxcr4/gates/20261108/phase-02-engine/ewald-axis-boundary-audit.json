@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-ewald-index-boundary-audit",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-axis-permutations.json": "fc899667f62443eda31a03569fef108d78652129ae9e7e730162b1579e72d273",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-axis-vector-audit.json": "3905f4a88112f6c8ad6ae05beb8dc976c29395ef81142b3433dee06a39703272",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_axis_boundary.py": "d1fab73ba4348fb56e598b2b455bfdbbefe0b57134e8b729ecc9e128cd48c20d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_axis_vectors.py": "1adf387be7a894bf69044e3cbb16a1e8dfa994151b23228b0c03012a031312b0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_reciprocal_delta.py": "2872a5ad3fe33f895e65a0c9a0a644b5a2be5aba5ba8d61ff4f37c7bf7b33476",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_AXIS_BOUNDARY_FOLLOWUP.md": "80a64361f2816252d452b367ddf27ce06f83b89d5e88dac43690540bee6ac322"
+  },
+  "cases": [
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "arm": "baseline",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 1.1368683772161603e-13,
+      "max_force_difference_kj_mol_nm": 2.2737367544323206e-13,
+      "removed_vector_range": [
+        7,
+        27
+      ],
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "arm": "long-axis-control",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 1.1368683772161603e-13,
+      "max_force_difference_kj_mol_nm": 2.2737367544323206e-13,
+      "removed_vector_range": [
+        35,
+        147
+      ],
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "arm": "baseline",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 5.684341886080802e-14,
+      "max_force_difference_kj_mol_nm": 3.410605131648481e-13,
+      "removed_vector_range": [
+        35,
+        147
+      ],
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "arm": "long-axis-control",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 1.1368683772161603e-13,
+      "max_force_difference_kj_mol_nm": 2.8421709430404007e-13,
+      "removed_vector_range": [
+        204,
+        820
+      ],
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "arm": "baseline",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 5.684341886080802e-14,
+      "max_force_difference_kj_mol_nm": 2.220446049250313e-14,
+      "removed_vector_range": [
+        7,
+        27
+      ],
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "arm": "long-axis-control",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 1.1368683772161603e-13,
+      "max_force_difference_kj_mol_nm": 1.9012569296705806e-14,
+      "removed_vector_range": [
+        35,
+        147
+      ],
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "arm": "baseline",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 5.684341886080802e-14,
+      "max_force_difference_kj_mol_nm": 3.6387559632089506e-14,
+      "removed_vector_range": [
+        35,
+        147
+      ],
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "arm": "long-axis-control",
+      "max_symmetric_index_set_difference": 0,
+      "max_energy_difference_kj_mol": 5.6621374255882984e-14,
+      "max_force_difference_kj_mol_nm": 5.43315392675936e-14,
+      "removed_vector_range": [
+        204,
+        820
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": "Boundary removal is an analytical symmetry control, not an accuracy correction or validated solver."
+}

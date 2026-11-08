@@ -1,0 +1,735 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-axis-vector-audit",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-axis-permutations.json": "fc899667f62443eda31a03569fef108d78652129ae9e7e730162b1579e72d273",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_axis_vectors.py": "1adf387be7a894bf69044e3cbb16a1e8dfa994151b23228b0c03012a031312b0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_ewald_reciprocal_delta.py": "2872a5ad3fe33f895e65a0c9a0a644b5a2be5aba5ba8d61ff4f37c7bf7b33476",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_axis_permutations.py": "831486abf150a0e46b8324693e59fb04e60a09ba68154221b40f605dd8ca5be6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_AXIS_VECTOR_FOLLOWUP.md": "0f77603c5731439ef576fa242be1c297c43f6964c437f5ad7583d446de053c11"
+  },
+  "cases": [
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 184,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 3.410605131648481e-13,
+      "max_force_residual_kj_mol_nm": 3.979039320256561e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2259,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 2.2737367544323206e-13,
+      "max_force_residual_kj_mol_nm": 2.2737367544323206e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 2259,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 5.684341886080802e-14,
+      "max_force_residual_kj_mol_nm": 8.242295734817162e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 29066,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 7.958078640513122e-13,
+      "max_force_residual_kj_mol_nm": 7.958078640513122e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 184,
+      "axis_set_symmetric_difference": 6,
+      "energy_residual_kj_mol": 3.410605131648481e-13,
+      "max_force_residual_kj_mol_nm": 1.7053025658242404e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2258,
+      "axis_set_symmetric_difference": 15,
+      "energy_residual_kj_mol": 4.547473508864641e-13,
+      "max_force_residual_kj_mol_nm": 6.821210263296962e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 2258,
+      "axis_set_symmetric_difference": 15,
+      "energy_residual_kj_mol": 0.0,
+      "max_force_residual_kj_mol_nm": 7.389644451905042e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 29064,
+      "axis_set_symmetric_difference": 38,
+      "energy_residual_kj_mol": 2.8421709430404007e-13,
+      "max_force_residual_kj_mol_nm": 9.094947017729282e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 179,
+      "axis_set_symmetric_difference": 21,
+      "energy_residual_kj_mol": 2.2737367544323206e-13,
+      "max_force_residual_kj_mol_nm": 1.4210854715202004e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2228,
+      "axis_set_symmetric_difference": 131,
+      "energy_residual_kj_mol": 4.547473508864641e-13,
+      "max_force_residual_kj_mol_nm": 6.252776074688882e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 2228,
+      "axis_set_symmetric_difference": 131,
+      "energy_residual_kj_mol": 3.979039320256561e-13,
+      "max_force_residual_kj_mol_nm": 6.536993168992922e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28873,
+      "axis_set_symmetric_difference": 781,
+      "energy_residual_kj_mol": 2.2737367544323206e-13,
+      "max_force_residual_kj_mol_nm": 6.821210263296962e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 176,
+      "axis_set_symmetric_difference": 24,
+      "energy_residual_kj_mol": 2.2737367544323206e-13,
+      "max_force_residual_kj_mol_nm": 5.115907697472721e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2220,
+      "axis_set_symmetric_difference": 139,
+      "energy_residual_kj_mol": 1.1368683772161603e-13,
+      "max_force_residual_kj_mol_nm": 6.821210263296962e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 2220,
+      "axis_set_symmetric_difference": 139,
+      "energy_residual_kj_mol": 4.547473508864641e-13,
+      "max_force_residual_kj_mol_nm": 6.536993168992922e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28854,
+      "axis_set_symmetric_difference": 800,
+      "energy_residual_kj_mol": 1.7053025658242404e-13,
+      "max_force_residual_kj_mol_nm": 7.389644451905042e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 165,
+      "axis_set_symmetric_difference": 29,
+      "energy_residual_kj_mol": 4.547473508864641e-13,
+      "max_force_residual_kj_mol_nm": 5.400124791776761e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2150,
+      "axis_set_symmetric_difference": 151,
+      "energy_residual_kj_mol": 5.115907697472721e-13,
+      "max_force_residual_kj_mol_nm": 5.115907697472721e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 2150,
+      "axis_set_symmetric_difference": 151,
+      "energy_residual_kj_mol": 3.979039320256561e-13,
+      "max_force_residual_kj_mol_nm": 8.526512829121202e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28457,
+      "axis_set_symmetric_difference": 831,
+      "energy_residual_kj_mol": 1.1368683772161603e-13,
+      "max_force_residual_kj_mol_nm": 9.947598300641403e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 164,
+      "axis_set_symmetric_difference": 30,
+      "energy_residual_kj_mol": 1.1368683772161603e-13,
+      "max_force_residual_kj_mol_nm": 2.8421709430404007e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2147,
+      "axis_set_symmetric_difference": 154,
+      "energy_residual_kj_mol": 2.8421709430404007e-13,
+      "max_force_residual_kj_mol_nm": 5.968558980384842e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 2147,
+      "axis_set_symmetric_difference": 154,
+      "energy_residual_kj_mol": 5.684341886080802e-14,
+      "max_force_residual_kj_mol_nm": 7.389644451905042e-13,
+      "passed": true
+    },
+    {
+      "frame": 0,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28450,
+      "axis_set_symmetric_difference": 838,
+      "energy_residual_kj_mol": 1.1368683772161603e-13,
+      "max_force_residual_kj_mol_nm": 8.810729923425242e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 184,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 1.8118839761882555e-13,
+      "max_force_residual_kj_mol_nm": 1.9695356456850277e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2259,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 4.1744385725905886e-13,
+      "max_force_residual_kj_mol_nm": 3.743672039036028e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 2259,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 2.8332891588433995e-13,
+      "max_force_residual_kj_mol_nm": 4.354294702579864e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        1,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 29066,
+      "axis_set_symmetric_difference": 0,
+      "energy_residual_kj_mol": 1.007638417149792e-12,
+      "max_force_residual_kj_mol_nm": 3.2199243271691103e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 184,
+      "axis_set_symmetric_difference": 6,
+      "energy_residual_kj_mol": 2.5224267119483557e-13,
+      "max_force_residual_kj_mol_nm": 2.6911806116913795e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2258,
+      "axis_set_symmetric_difference": 15,
+      "energy_residual_kj_mol": 6.468159341466162e-13,
+      "max_force_residual_kj_mol_nm": 4.5075054799781356e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 2258,
+      "axis_set_symmetric_difference": 15,
+      "energy_residual_kj_mol": 4.2010839251815923e-13,
+      "max_force_residual_kj_mol_nm": 3.863992459329779e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        0,
+        2,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 29064,
+      "axis_set_symmetric_difference": 38,
+      "energy_residual_kj_mol": 6.150635556423367e-14,
+      "max_force_residual_kj_mol_nm": 4.1966430330830917e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 179,
+      "axis_set_symmetric_difference": 21,
+      "energy_residual_kj_mol": 2.2026824808563106e-13,
+      "max_force_residual_kj_mol_nm": 4.3309800190627357e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2228,
+      "axis_set_symmetric_difference": 131,
+      "energy_residual_kj_mol": 1.3733458814613186e-13,
+      "max_force_residual_kj_mol_nm": 3.503863865716994e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "baseline",
+      "vector_count": 2228,
+      "axis_set_symmetric_difference": 131,
+      "energy_residual_kj_mol": 8.881784197001252e-16,
+      "max_force_residual_kj_mol_nm": 4.1167069753100805e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        0,
+        2
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28873,
+      "axis_set_symmetric_difference": 781,
+      "energy_residual_kj_mol": 5.422329252269265e-13,
+      "max_force_residual_kj_mol_nm": 3.290701044988964e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 176,
+      "axis_set_symmetric_difference": 24,
+      "energy_residual_kj_mol": 3.446132268436486e-13,
+      "max_force_residual_kj_mol_nm": 4.4941828036826337e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2220,
+      "axis_set_symmetric_difference": 139,
+      "energy_residual_kj_mol": 1.1524114995609125e-13,
+      "max_force_residual_kj_mol_nm": 4.213018822696313e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 2220,
+      "axis_set_symmetric_difference": 139,
+      "energy_residual_kj_mol": 1.8118839761882555e-13,
+      "max_force_residual_kj_mol_nm": 4.4986236957811343e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28854,
+      "axis_set_symmetric_difference": 800,
+      "energy_residual_kj_mol": 2.7489122089718876e-13,
+      "max_force_residual_kj_mol_nm": 3.52884388377106e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 165,
+      "axis_set_symmetric_difference": 29,
+      "energy_residual_kj_mol": 1.4566126083082054e-13,
+      "max_force_residual_kj_mol_nm": 2.6423307986078726e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2150,
+      "axis_set_symmetric_difference": 151,
+      "energy_residual_kj_mol": 2.9265478929119126e-13,
+      "max_force_residual_kj_mol_nm": 4.397593400540245e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "baseline",
+      "vector_count": 2150,
+      "axis_set_symmetric_difference": 151,
+      "energy_residual_kj_mol": 2.788880237858393e-13,
+      "max_force_residual_kj_mol_nm": 3.6770586575585185e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28457,
+      "axis_set_symmetric_difference": 831,
+      "energy_residual_kj_mol": 6.017408793468348e-14,
+      "max_force_residual_kj_mol_nm": 3.788080960021034e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 164,
+      "axis_set_symmetric_difference": 30,
+      "energy_residual_kj_mol": 2.1671553440683056e-13,
+      "max_force_residual_kj_mol_nm": 4.0312198024139434e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-05,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 2147,
+      "axis_set_symmetric_difference": 154,
+      "energy_residual_kj_mol": 4.2865710980777294e-13,
+      "max_force_residual_kj_mol_nm": 1.844080443902385e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "baseline",
+      "vector_count": 2147,
+      "axis_set_symmetric_difference": 154,
+      "energy_residual_kj_mol": 4.529709940470639e-14,
+      "max_force_residual_kj_mol_nm": 4.917316553942896e-13,
+      "passed": true
+    },
+    {
+      "frame": 1,
+      "accuracy": 1e-07,
+      "permutation": [
+        2,
+        1,
+        0
+      ],
+      "arm": "long-axis-control",
+      "vector_count": 28450,
+      "axis_set_symmetric_difference": 838,
+      "energy_residual_kj_mol": 8.901768211444505e-13,
+      "max_force_residual_kj_mol_nm": 4.107825191113079e-13,
+      "passed": true
+    }
+  ],
+  "limitations": "Post-hoc reconstruction of the tested finite sums; it does not establish convergence or production correctness."
+}

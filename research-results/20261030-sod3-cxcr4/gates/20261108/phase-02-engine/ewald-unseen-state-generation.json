@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "static-popc-unseen-state-generation",
+  "status": "passed",
+  "input_sha256": {
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/popc-smoke.inpcrd": "53508f9d33bc8ec90074ceb2bdd358f7d7e7ee39710e6f994f04f32f248777a3",
+    "dev_archive/generated/popc-patch-smoke-20261108/fixture/fixture.json": "dce08d07384552e1071110f486082e71ceb99fca273cf483a110f49f67210f98",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_ewald_unseen_states.py": "109911908a79f5eee49be5218749ec81a66614f78fc0c2639de69ff30c0d20c1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_UNSEEN_STATE_GENERATION_PROTOCOL.md": "22f20e99d18915b367d3a4835236e7c9e9c31b1d52269fba12d0c3843a8f2dca"
+  },
+  "numpy_version": "2.5.4",
+  "openmm_version": "8.6.1.dev-b399af4",
+  "cases": [
+    {
+      "seed": 13061,
+      "atoms": 8273,
+      "residues": 1341,
+      "max_shift_angstrom": 0.009999283310521549,
+      "max_serialization_error_angstrom": 4.999501967972719e-08,
+      "max_relative_coordinate_change_angstrom": 1.4210854715202004e-14,
+      "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+      "coordinates_sha256": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+      "passed": true
+    },
+    {
+      "seed": 13079,
+      "atoms": 8273,
+      "residues": 1341,
+      "max_shift_angstrom": 0.009998116853645102,
+      "max_serialization_error_angstrom": 4.997809255335994e-08,
+      "max_relative_coordinate_change_angstrom": 1.4210854715202004e-14,
+      "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+      "coordinates_sha256": "6a0aa21dc8b9050b10e20a453e8af8c7e3c150cb02e76ddb3341e3fc9a86ce12",
+      "passed": true
+    },
+    {
+      "seed": 13093,
+      "atoms": 8273,
+      "residues": 1341,
+      "max_shift_angstrom": 0.009996423319444501,
+      "max_serialization_error_angstrom": 4.999301950192603e-08,
+      "max_relative_coordinate_change_angstrom": 1.4210854715202004e-14,
+      "topology_sha256": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+      "coordinates_sha256": "331ef106b12fb210a3997aeaf88f09a2e1ad5d40766e7bedabcd83420e85cc06",
+      "passed": true
+    }
+  ],
+  "limitations": "Related static perturbations, not independent systems or trajectories."
+}

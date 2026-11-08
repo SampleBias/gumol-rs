@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "symmetric-ewald-core-regression-audit",
+  "status": "candidate_failed_one_test",
+  "input_sha256": {
+    "dev_archive/generated/symmetric-ewald-fullstep-20261108/gumol-symmetric-ewald-core-tests.log": "b0ea7b787f13128862f30f5826696988d70571b701abf0ad15df19474eb0f770",
+    "dev_archive/generated/symmetric-ewald-fullstep-20261108/gumol-symmetric-ewald-core-tests-with-fixtures.log": "1bcf214d417b320f3a799f44a7f6593690b23f5c5ac43a6d6125fb27298821eb",
+    "dev_archive/generated/symmetric-ewald-fullstep-20261108/gumol-symmetric-ewald-baseline-golden.log": "184e9f952df7e924cb26e841cc669464cc53b753cbc32ba5937490ac1679d78f",
+    "dev_archive/generated/symmetric-ewald-fullstep-20261108/gumol-symmetric-ewald-build.log": "f7a3ffb2566f6f2574d7424c4179f15e4dcd578a17b8c70f2e80c3426c0cb3b1"
+  },
+  "initial_attempt": "23 passed, 19 failed; 18 failures were caused by omitted test fixtures, and the exact-energy test also failed.",
+  "with_fixtures": "41 passed, one exact-energy golden assertion failed.",
+  "baseline_exact_energy_test": "passed",
+  "candidate_exact_energy_internal": -9.243861841276221e-06,
+  "recorded_expected_energy_internal": -9.243868813825495e-06,
+  "limitations": "The exact assertion detects a changed finite sum; its failure alone does not establish which result is physically correct."
+}

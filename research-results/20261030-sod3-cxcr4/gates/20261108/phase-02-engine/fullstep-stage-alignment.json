@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "kind": "post-hoc-fullstep-stage-alignment",
+  "status": "passed",
+  "input_sha256": {
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/fullstep-pressure-reference.json": "457a530205f4d89f84717f7612f2c6544715e694a4d92ca30b4fb2b8d507a18f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_fullstep_stage_alignment.py": "fc24fea027f3c8ba03601de559adf48309cf8f06b63cb386948dd0054fda7d18",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULLSTEP_STAGE_ALIGNMENT_FOLLOWUP.md": "3140fc9c292190d05ae012f60c57e261c936f6c47b6feed3f4a8baf7db56c350"
+  },
+  "cases": [
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 2.220446049250313e-16,
+        "q_affine": 2.220446049250313e-16,
+        "q": 4.440892098500626e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.469446951953614e-18,
+        "v": 4.4411696542567825e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.942890293094024e-16,
+        "D": 1.64221240772644e-11,
+        "S": 9.860761315262648e-25,
+        "B": 1.0558706686758512e-11
+      },
+      "combined_moment_error_kj_mol": 5.8882274056593076e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 8.881784197001252e-16,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 8.881784197001252e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 4.4411696542567825e-13,
+        "v": 4.485023463729476e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 3.8163916471489756e-16,
+        "D": 2.4457331992966402e-11,
+        "S": 1.644858104428875e-11,
+        "B": 4.873074166411584e-12
+      },
+      "combined_moment_error_kj_mol": 2.17654019807334e-11,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 2.220446049250313e-16,
+        "q_affine": 2.220446049250313e-16,
+        "q": 4.440892098500626e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.469446951953614e-18,
+        "v": 4.4411696542567825e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.942890293094024e-16,
+        "D": 1.64221240772644e-11,
+        "S": 9.860761315262648e-25,
+        "B": 1.0558706686758512e-11
+      },
+      "combined_moment_error_kj_mol": 5.8882274056593076e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 8.881784197001252e-16,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 8.881784197001252e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 4.4411696542567825e-13,
+        "v": 8.842926391139372e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 3.8163916471489756e-16,
+        "D": 2.4457331992966402e-11,
+        "S": 1.6448575140826094e-11,
+        "B": 1.5615619908260214e-11
+      },
+      "combined_moment_error_kj_mol": 1.582067810090848e-11,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 4.440892098500626e-16,
+        "q_affine": 4.440892098500626e-16,
+        "q": 4.440892098500626e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.7755575615628914e-17,
+        "v": 2.2205848271283912e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.0130785099704553e-15,
+        "D": 4.1120839643516566e-12,
+        "S": 0.0,
+        "B": 4.4977910285126654e-14
+      },
+      "combined_moment_error_kj_mol": 4.112480673926569e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 8.881784197001252e-16,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 8.881784197001252e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.2207236050064694e-13,
+        "v": 4.2118392107326486e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.5404344466674047e-15,
+        "D": 6.075532438254427e-12,
+        "S": 0.0,
+        "B": 1.205632815803881e-12
+      },
+      "combined_moment_error_kj_mol": 5.422520071851622e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 4.440892098500626e-16,
+        "q_affine": 4.440892098500626e-16,
+        "q": 4.440892098500626e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.7755575615628914e-17,
+        "v": 2.2205848271283912e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.0130785099704553e-15,
+        "D": 4.1120839643516566e-12,
+        "S": 0.0,
+        "B": 4.4977910285126654e-14
+      },
+      "combined_moment_error_kj_mol": 4.112480673926569e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 8.881784197001252e-16,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 1.3322676295501878e-15
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.2207236050064694e-13,
+        "v": 5.716399575916853e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.5404344466674047e-15,
+        "D": 6.075532438254427e-12,
+        "S": 6.07772165928111e-12,
+        "B": 5.116213008804493e-12
+      },
+      "combined_moment_error_kj_mol": 9.376398962812615e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 2.220446049250313e-16,
+        "q_affine": 2.220446049250313e-16,
+        "q": 2.220446049250313e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.469446951953614e-18,
+        "v": 2.2176704916887502e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.942890293094024e-16,
+        "D": 1.64221240772644e-11,
+        "S": 0.0,
+        "B": 1.0602824174199554e-11
+      },
+      "combined_moment_error_kj_mol": 8.206122596493472e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 4.440892098500626e-16,
+        "q_projected": 4.440892098500626e-16,
+        "q_affine": 4.440892098500626e-16,
+        "q": 6.661338147750939e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.2178092695668283e-13,
+        "v": 4.485023463729476e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 8.049116928532385e-16,
+        "D": 2.4457331992966402e-11,
+        "S": 1.644858104428875e-11,
+        "B": 4.966638211811869e-12
+      },
+      "combined_moment_error_kj_mol": 2.1715344800110614e-11,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 2.220446049250313e-16,
+        "q_affine": 2.220446049250313e-16,
+        "q": 2.220446049250313e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.469446951953614e-18,
+        "v": 2.2176704916887502e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.942890293094024e-16,
+        "D": 1.64221240772644e-11,
+        "S": 0.0,
+        "B": 1.0602824174199554e-11
+      },
+      "combined_moment_error_kj_mol": 8.206122596493472e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 4.440892098500626e-16,
+        "q_projected": 4.440892098500626e-16,
+        "q_affine": 4.440892098500626e-16,
+        "q": 4.440892098500626e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.2178092695668283e-13,
+        "v": 4.4844683522171636e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 8.049116928532385e-16,
+        "D": 2.4457331992966402e-11,
+        "S": 1.6452839091130045e-11,
+        "B": 5.027200877805171e-12
+      },
+      "combined_moment_error_kj_mol": 2.1673274286371225e-11,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 0.0,
+        "q_affine": 0.0,
+        "q": 0.0
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.7755575615628914e-17,
+        "v": 6.938893903907228e-18
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.0130785099704553e-15,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 1.2906342661267445e-15
+      },
+      "combined_moment_error_kj_mol": 2.7755575615628914e-16,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 8.881784197001252e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 4.2164882696482664e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.498001805406602e-16,
+        "D": 6.075532438254427e-12,
+        "S": 3.697785493223493e-26,
+        "B": 1.2283229988696576e-12
+      },
+      "combined_moment_error_kj_mol": 5.411147224743118e-12,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 0.0,
+        "q_affine": 0.0,
+        "q": 0.0
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 2.7755575615628914e-17,
+        "v": 6.938893903907228e-18
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.0130785099704553e-15,
+        "D": 0.0,
+        "S": 0.0,
+        "B": 1.2906342661267445e-15
+      },
+      "combined_moment_error_kj_mol": 2.7755575615628914e-16,
+      "passed": true
+    },
+    {
+      "molecule": "dimer",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 8.881784197001252e-16,
+        "q_affine": 8.881784197001252e-16,
+        "q": 8.881784197001252e-16
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 4.2096881536224373e-13
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.498001805406602e-16,
+        "D": 6.075532438254427e-12,
+        "S": 2.063523830975189e-12,
+        "B": 1.2624623568768811e-12
+      },
+      "combined_moment_error_kj_mol": 5.391017493527883e-12,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.543356884629702e-10,
+        "q_affine": 5.543356884629702e-10,
+        "q": 5.543361325521801e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.51089241013014e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.27675647831893e-15,
+        "D": 6.269273915816484e-05,
+        "S": 1.8442307329388884e-11,
+        "B": 6.265866963300892e-05
+      },
+      "combined_moment_error_kj_mol": 3.406952387915996e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.546851866711222e-10,
+        "q_projected": 5.546874071171715e-10,
+        "q_affine": 5.546874071171715e-10,
+        "q": 5.546869630279616e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4923068603642804e-10,
+        "v": 3.4945131510699667e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5023288441339275e-09,
+        "D": 7.374105839841327e-11,
+        "S": 1.8465399827281734e-11,
+        "B": 2.413347521823539e-09
+      },
+      "combined_moment_error_kj_mol": 4.989417424355882e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.543356884629702e-10,
+        "q_affine": 5.543356884629702e-10,
+        "q": 5.543361325521801e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.51089241013014e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.27675647831893e-15,
+        "D": 6.269273915816484e-05,
+        "S": 1.8442307329388884e-11,
+        "B": 6.265866963300892e-05
+      },
+      "combined_moment_error_kj_mol": 3.406952387915996e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.546851866711222e-10,
+        "q_projected": 5.546874071171715e-10,
+        "q_affine": 5.546398895717175e-10,
+        "q": 5.546869630279616e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4923068603642804e-10,
+        "v": 3.5035359335910954e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5023288441339275e-09,
+        "D": 7.374105839841327e-11,
+        "S": 1.060388798990175e-08,
+        "B": 8.186467725934676e-09
+      },
+      "combined_moment_error_kj_mol": 4.993490166499415e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.54733148305786e-10,
+        "q_affine": 5.54733148305786e-10,
+        "q": 5.54733148305786e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.4741232113333353e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 4.718447854656915e-16,
+        "D": 1.5701618673837764e-05,
+        "S": 4.764981794007348e-26,
+        "B": 1.5683538095223604e-05
+      },
+      "combined_moment_error_kj_mol": 1.808057878069369e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.554210424918438e-10,
+        "q_projected": 5.554254833839423e-10,
+        "q_affine": 5.554254833839423e-10,
+        "q": 5.554250392947324e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4372663049175856e-10,
+        "v": 3.447034879755506e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5075136966812295e-09,
+        "D": 4.997974690362783e-11,
+        "S": 4.884593147166422e-12,
+        "B": 2.5206583487147327e-09
+      },
+      "combined_moment_error_kj_mol": 5.009685995899238e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.54733148305786e-10,
+        "q_affine": 5.54733148305786e-10,
+        "q": 5.54733148305786e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.4741232113333353e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 4.718447854656915e-16,
+        "D": 1.5701618673837764e-05,
+        "S": 4.764981794007348e-26,
+        "B": 1.5683538095223604e-05
+      },
+      "combined_moment_error_kj_mol": 1.808057878069369e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.554210424918438e-10,
+        "q_projected": 5.554254833839423e-10,
+        "q_affine": 5.553304482930344e-10,
+        "q": 5.554241511163127e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4372663049175856e-10,
+        "v": 3.447572366477303e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5075136966812295e-09,
+        "D": 4.997974690362783e-11,
+        "S": 5.329277796839449e-09,
+        "B": 4.333319814087133e-09
+      },
+      "combined_moment_error_kj_mol": 5.009208620815331e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.543361325521801e-10,
+        "q_affine": 5.543361325521801e-10,
+        "q": 5.543361325521801e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.510869928113891e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.2212453270876722e-15,
+        "D": 6.269273915816831e-05,
+        "S": 1.8442307329388984e-11,
+        "B": 6.26586706071186e-05
+      },
+      "combined_moment_error_kj_mol": 3.406854982845875e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.546851866711222e-10,
+        "q_projected": 5.546869630279616e-10,
+        "q_affine": 5.546869630279616e-10,
+        "q": 5.546869630279616e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4922841007922756e-10,
+        "v": 3.494489142497059e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.502325846531761e-09,
+        "D": 7.374106186786022e-11,
+        "S": 1.0597959823299286e-19,
+        "B": 2.4140900944935595e-09
+      },
+      "combined_moment_error_kj_mol": 4.990157002893181e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.543361325521801e-10,
+        "q_affine": 5.543361325521801e-10,
+        "q": 5.543361325521801e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.510869928113891e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 1.2212453270876722e-15,
+        "D": 6.269273915816831e-05,
+        "S": 1.8442307329388984e-11,
+        "B": 6.26586706071186e-05
+      },
+      "combined_moment_error_kj_mol": 3.406854982845875e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.546851866711222e-10,
+        "q_projected": 5.546869630279616e-10,
+        "q_affine": 5.546390013932978e-10,
+        "q": 5.546856307603321e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.4922841007922756e-10,
+        "v": 3.494651790170167e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.502325846531761e-09,
+        "D": 7.374106186786022e-11,
+        "S": 1.0603199318559575e-08,
+        "B": 8.183884681045583e-09
+      },
+      "combined_moment_error_kj_mol": 4.995381545913613e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.547327042165762e-10,
+        "q_affine": 5.547327042165762e-10,
+        "q": 5.547327042165762e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.4719074837319397e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 4.718447854656915e-16,
+        "D": 1.5701618673834294e-05,
+        "S": 2.610482483820235e-26,
+        "B": 1.5683538074517944e-05
+      },
+      "combined_moment_error_kj_mol": 1.8080599538394804e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.554201543134241e-10,
+        "q_projected": 5.554241511163127e-10,
+        "q_affine": 5.554241511163127e-10,
+        "q": 5.554241511163127e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.43505057731619e-10,
+        "v": 3.44482137260016e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5075136966812295e-09,
+        "D": 4.997974690362783e-11,
+        "S": 4.884593147166434e-12,
+        "B": 2.5206677300992908e-09
+      },
+      "combined_moment_error_kj_mol": 5.009695373814349e-09,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 1,
+      "position_errors_nm": {
+        "q_drift": 0.0,
+        "q_projected": 5.547327042165762e-10,
+        "q_affine": 5.547327042165762e-10,
+        "q": 5.547327042165762e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 1.3877787807814457e-17,
+        "v": 3.4719074837319397e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 4.718447854656915e-16,
+        "D": 1.5701618673834294e-05,
+        "S": 2.610482483820235e-26,
+        "B": 1.5683538074517944e-05
+      },
+      "combined_moment_error_kj_mol": 1.8080599538394804e-08,
+      "passed": true
+    },
+    {
+      "molecule": "water",
+      "cell": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.003,
+      "step": 2,
+      "position_errors_nm": {
+        "q_drift": 5.554201543134241e-10,
+        "q_projected": 5.554241511163127e-10,
+        "q_affine": 5.553277837577753e-10,
+        "q": 5.554214865810536e-10
+      },
+      "velocity_errors_nm_ps": {
+        "v_after_first_projection": 3.43505057731619e-10,
+        "v": 3.443162838179248e-10
+      },
+      "stage_moment_errors_kj_mol": {
+        "A": 2.5075136966812295e-09,
+        "D": 4.997974690362783e-11,
+        "S": 5.328932850545698e-09,
+        "B": 4.338247650004234e-09
+      },
+      "combined_moment_error_kj_mol": 5.009769269564979e-09,
+      "passed": true
+    }
+  ],
+  "limitations": "Intermediate positions/velocities and moment differences only; this does not revise the failed water bond criterion or validate pressure."
+}
