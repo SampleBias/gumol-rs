@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "scope": "Eight full-membrane constrained MD steps with one semi-isotropic molecular Metropolis proposal each. Independent forces and conditional acceptance weights, not NPT ensemble or legacy virial acceptance.",
+  "model": {
+    "cutoff_nm": 1,
+    "dispersion_correction": true,
+    "lj_energy_shift": false,
+    "pme_order": 6,
+    "native_mesh_spacing_angstrom": 0.5,
+    "native_ewald_accuracy": 1e-09
+  },
+  "settings": {
+    "temperature_k": 303.15,
+    "pressure_bar": 1,
+    "timestep_fs": 1,
+    "csvr_relaxation_fs": 100,
+    "volume_change_angstrom3": 100,
+    "velocity_seed": 20261201,
+    "thermostat_seed": 20261202,
+    "barostat_seed": 20261111
+  },
+  "reference": "OpenMM Reference PME, double precision. WALP separately assembled from ff14SB XML plus retained source POPC parameter system and atom map. No imported combined WALP parameter file is used for reference construction.",
+  "reference_grids": {
+    "coarse": [
+      256,
+      256,
+      320
+    ],
+    "fine": [
+      288,
+      288,
+      360
+    ]
+  },
+  "reference_alpha_per_nm": 4.5,
+  "native_wall_limit_seconds": 300,
+  "reference_wall_limit_seconds": 900,
+  "reference_address_space_bytes": 6442450944,
+  "criteria": {
+    "native_force": {
+      "absolute": 0.01,
+      "relative": 0.0001
+    },
+    "energy_change": {
+      "absolute": 0.01,
+      "relative": 1e-05
+    },
+    "dimensionless_cost": 0.001,
+    "geometry": 0.0001,
+    "reference_force": {
+      "absolute": 0.001,
+      "relative": 1e-05
+    },
+    "reference_energy_change": {
+      "absolute": 0.001,
+      "relative": 1e-06
+    }
+  },
+  "requirements": [
+    "Eight consecutive completed-step geometry records",
+    "Every native force/energy/weight screen and independent decision match",
+    "Both proposal axes and both accepted/rejected trials",
+    "Reference mesh convergence on all trial force arrays and energy changes"
+  ],
+  "limits": "Retain failures/unresolved coverage. The pressure route is explicit molecular Metropolis at target pressure; this does not repair or accept the legacy constrained virial/barostat. No production restart, equilibration or physical membrane claim."
+}

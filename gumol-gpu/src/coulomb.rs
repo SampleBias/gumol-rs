@@ -199,33 +199,37 @@ fn correct_scales(
         return;
     };
     let charges = &system.particles().charge;
-    let n = system.size();
-    for i in 0..n {
+    let mut correct_pair = |i: usize, j: usize| {
         let qi = charges[i];
-        if qi == 0.0 {
-            continue;
+        let qj = charges[j];
+        if qi == 0.0 || qj == 0.0 {
+            return;
         }
-        for j in (i + 1)..n {
-            let qj = charges[j];
-            if qj == 0.0 {
-                continue;
+        let scale = coulomb.coulomb_scale(system, i, j);
+        if scale == 1.0 {
+            return;
+        }
+        let rij = system.nearest_image(i, j);
+        let distance = rij.norm();
+        if (!ewald_exceptions && distance > cutoff) || distance < 1e-12 {
+            return;
+        }
+        let (energy_delta, force_scalar) = coulomb.real_space_scale_delta(qi * qj, distance, scale);
+        *energy += energy_delta;
+        let force = force_scalar * rij;
+        forces[i] += force;
+        forces[j] -= force;
+        *virial += force.tensorial(&rij);
+    };
+    if let Some(pairs) = coulomb.real_space_exception_pairs(system) {
+        for (i, j) in pairs {
+            correct_pair(i, j);
+        }
+    } else {
+        for i in 0..system.size() {
+            for j in (i + 1)..system.size() {
+                correct_pair(i, j);
             }
-            let scale = coulomb.coulomb_scale(system, i, j);
-            if scale == 1.0 {
-                continue;
-            }
-            let rij = system.nearest_image(i, j);
-            let distance = rij.norm();
-            if (!ewald_exceptions && distance > cutoff) || distance < 1e-12 {
-                continue;
-            }
-            let (energy_delta, force_scalar) =
-                coulomb.real_space_scale_delta(qi * qj, distance, scale);
-            *energy += energy_delta;
-            let force = force_scalar * rij;
-            forces[i] += force;
-            forces[j] -= force;
-            *virial += force.tensorial(&rij);
         }
     }
 }
@@ -247,6 +251,84 @@ mod tests {
 
     use super::*;
     use gumol_core::{Ewald, Molecule, Particle, SharedEwald, UnitCell};
+
+    #[test]
+    fn host_sparse_corrections_match_dense_energy_forces_and_virial() {
+        use gumol_core::PairRestriction;
+        let mut system = System::with_cell(UnitCell::cubic(50.0));
+        for group in 0..2 {
+            let mut molecule = Molecule::new(Particle::new("C"));
+            for i in 0..4 {
+                molecule.add_particle_bonded_to(i, Particle::new("C"));
+            }
+            system.add_molecule(molecule);
+            for i in 0..5 {
+                let atom = group * 5 + i;
+                system.particles_mut().position[atom] =
+                    Vector3D::new(2.0 * i as f64 + 16.0 * group as f64, i as f64 * 0.2, 1.0);
+                system.particles_mut().charge[atom] = if atom == 9 {
+                    0.0
+                } else if atom % 2 == 0 {
+                    0.6
+                } else {
+                    -0.4
+                };
+            }
+        }
+        let _ = system.add_bond(0, 4);
+        for restriction in [
+            PairRestriction::None,
+            PairRestriction::InterMolecular,
+            PairRestriction::IntraMolecular,
+            PairRestriction::Exclude12,
+            PairRestriction::Exclude13,
+            PairRestriction::Exclude14,
+            PairRestriction::Scale14(0.5),
+        ] {
+            let mut ewald = Ewald::new(10.0, 12, 0.3);
+            ewald.set_restriction(restriction);
+            ewald.set_coulomb_pair_scales(HashMap::from([
+                ((0, 1), 0.9),
+                ((8, 0), 0.4),
+                ((5, 8), 0.7),
+                ((5, 9), 0.2),
+                ((1, 7), 1.0),
+            ]));
+            system.set_coulomb_potential(Box::new(SharedEwald::new(ewald)));
+            for outside in [false, true] {
+                let (mut force, mut energy, mut virial) =
+                    (vec![Vector3D::zero(); 10], 0.0, Matrix3::zero());
+                correct_scales(&system, 10.0, outside, &mut force, &mut energy, &mut virial);
+                let (mut expected_force, mut expected_energy, mut expected_virial) =
+                    (vec![Vector3D::zero(); 10], 0.0, Matrix3::zero());
+                let solver = system.coulomb_potential().unwrap();
+                for i in 0..10 {
+                    for j in (i + 1)..10 {
+                        let qi = system.particles().charge[i];
+                        let qj = system.particles().charge[j];
+                        let scale = solver.coulomb_scale(&system, i, j);
+                        if qi == 0.0 || qj == 0.0 || scale == 1.0 {
+                            continue;
+                        }
+                        let rij = system.nearest_image(i, j);
+                        let distance = rij.norm();
+                        if (!outside && distance > 10.0) || distance < 1e-12 {
+                            continue;
+                        }
+                        let (e, f) = solver.real_space_scale_delta(qi * qj, distance, scale);
+                        expected_energy += e;
+                        let f = f * rij;
+                        expected_force[i] += f;
+                        expected_force[j] -= f;
+                        expected_virial += f.tensorial(&rij);
+                    }
+                }
+                assert_eq!(force, expected_force, "{restriction:?}");
+                assert_eq!(energy, expected_energy, "{restriction:?}");
+                assert_eq!(virial, expected_virial, "{restriction:?}");
+            }
+        }
+    }
 
     #[test]
     fn host_ewald_exception_is_corrected_beyond_device_cutoff() {

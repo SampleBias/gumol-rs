@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "cases": [
+    {
+      "timestep_fs": 1,
+      "status": "passed",
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_nve",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.inpcrd",
+        "1",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/nve-attempt-1/1fs.constraints.jsonl"
+      ],
+      "capture_seconds": 153.26716207000027,
+      "constraint_history": {
+        "status": "passed",
+        "completed_steps": 5000,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.999998693251636e-11,
+        "sha256": "109aeb9b313566cfcb364789b270a8e2a9ceac87f3333df4e4418525c7d7fce3"
+      },
+      "reference_seconds": 3.164448789999824,
+      "independent_reference": {
+        "passed": true,
+        "steps": 5000,
+        "samples": 501,
+        "maximum_raw_energy_deviation_kj_mol": 1.732207084388392,
+        "maximum_shifted_energy_deviation_kj_mol": 1.2407694349731173,
+        "shifted_energy_limit_kj_mol": 5.7,
+        "initial_energy_kj_mol": -4596.181441368443,
+        "final_raw_energy_change_kj_mol": 1.1349021842088405,
+        "final_shifted_energy_change_kj_mol": 0.7992738259836187,
+        "force_components_over_limit": 0,
+        "potential_change_failures": 0,
+        "maximum_force_component_error_kj_mol_nm": 0.0009194134163408307,
+        "first_failed_step": {},
+        "checkpoints": [
+          {
+            "step": 0,
+            "reference_energy_change_kj_mol": 0.0,
+            "potential_change_error_kj_mol": 0.0,
+            "potential_change_limit_kj_mol": 0.01,
+            "max_force_component_error_kj_mol_nm": 0.0009194134163408307,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.81584181357485
+          },
+          {
+            "step": 500,
+            "reference_energy_change_kj_mol": 403.8406360272347,
+            "potential_change_error_kj_mol": 0.00017581969586899504,
+            "potential_change_limit_kj_mol": 0.014038406360272346,
+            "max_force_component_error_kj_mol_nm": 0.0007880033308538259,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.66900361106708
+          },
+          {
+            "step": 1000,
+            "reference_energy_change_kj_mol": 429.2244302594845,
+            "potential_change_error_kj_mol": 0.00021402509537438164,
+            "potential_change_limit_kj_mol": 0.014292244302594846,
+            "max_force_component_error_kj_mol_nm": 0.0008741644966221429,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.56413094315002
+          },
+          {
+            "step": 1500,
+            "reference_energy_change_kj_mol": 402.0710218144377,
+            "potential_change_error_kj_mol": 0.00023078582398738945,
+            "potential_change_limit_kj_mol": 0.014020710218144376,
+            "max_force_component_error_kj_mol_nm": 0.0008794196187409398,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.92074631285251
+          },
+          {
+            "step": 2000,
+            "reference_energy_change_kj_mol": 380.2038326076945,
+            "potential_change_error_kj_mol": 0.0002222245093435049,
+            "potential_change_limit_kj_mol": 0.013802038326076946,
+            "max_force_component_error_kj_mol_nm": 0.0008597602659392578,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 52.214427386467605
+          },
+          {
+            "step": 2500,
+            "reference_energy_change_kj_mol": 329.1650316386149,
+            "potential_change_error_kj_mol": 0.0001733569142743363,
+            "potential_change_limit_kj_mol": 0.013291650316386149,
+            "max_force_component_error_kj_mol_nm": 0.000798078470324981,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.24943993947855
+          },
+          {
+            "step": 3000,
+            "reference_energy_change_kj_mol": 374.0228317512592,
+            "potential_change_error_kj_mol": 0.00025703620121930726,
+            "potential_change_limit_kj_mol": 0.013740228317512593,
+            "max_force_component_error_kj_mol_nm": 0.0008902392296477046,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.648071773948665
+          },
+          {
+            "step": 3500,
+            "reference_energy_change_kj_mol": 342.13947018209,
+            "potential_change_error_kj_mol": 0.00018230199020763393,
+            "potential_change_limit_kj_mol": 0.0134213947018209,
+            "max_force_component_error_kj_mol_nm": 0.00078577172655514,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.522187902720795
+          },
+          {
+            "step": 4000,
+            "reference_energy_change_kj_mol": 374.70326949293667,
+            "potential_change_error_kj_mol": 0.00021649816608260153,
+            "potential_change_limit_kj_mol": 0.013747032694929367,
+            "max_force_component_error_kj_mol_nm": 0.00087859066945839,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.75291685468657
+          },
+          {
+            "step": 4500,
+            "reference_energy_change_kj_mol": 324.52482915495784,
+            "potential_change_error_kj_mol": 7.261670180014335e-05,
+            "potential_change_limit_kj_mol": 0.013245248291549579,
+            "max_force_component_error_kj_mol_nm": 0.0008879641995918064,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 52.23535073522319
+          },
+          {
+            "step": 5000,
+            "reference_energy_change_kj_mol": 352.8303259213135,
+            "potential_change_error_kj_mol": 0.0002641223682076088,
+            "potential_change_limit_kj_mol": 0.013528303259213136,
+            "max_force_component_error_kj_mol_nm": 0.0008089646121334226,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.48021345534913
+          }
+        ]
+      },
+      "capture_sha256": "25b2a01a3e28640324ff175411f505d00aafe763948884fbc75ebf69639f1673"
+    },
+    {
+      "timestep_fs": 2,
+      "status": "passed",
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_nve",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.inpcrd",
+        "2",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/nve-attempt-1/2fs.constraints.jsonl"
+      ],
+      "capture_seconds": 157.5484079959997,
+      "constraint_history": {
+        "status": "passed",
+        "completed_steps": 5000,
+        "constraint_count": 342,
+        "maximum_relative_error": 1.3605219472266074e-13,
+        "sha256": "14eab0e06cc50b4ae6e940ab1b42656df9442803efeb544ec66f34f422a88bc5"
+      },
+      "reference_seconds": 3.1130934039997555,
+      "independent_reference": {
+        "passed": true,
+        "steps": 5000,
+        "samples": 501,
+        "maximum_raw_energy_deviation_kj_mol": 4.4447735457852104,
+        "maximum_shifted_energy_deviation_kj_mol": 3.8784319390651945,
+        "shifted_energy_limit_kj_mol": 5.7,
+        "initial_energy_kj_mol": -4596.181441368442,
+        "final_raw_energy_change_kj_mol": 4.1019137126377245,
+        "final_shifted_energy_change_kj_mol": 3.514544774717251,
+        "force_components_over_limit": 0,
+        "potential_change_failures": 0,
+        "maximum_force_component_error_kj_mol_nm": 0.001048936470397166,
+        "first_failed_step": {},
+        "checkpoints": [
+          {
+            "step": 0,
+            "reference_energy_change_kj_mol": 0.0,
+            "potential_change_error_kj_mol": 0.0,
+            "potential_change_limit_kj_mol": 0.01,
+            "max_force_component_error_kj_mol_nm": 0.0009194134163408307,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.81584181357485
+          },
+          {
+            "step": 500,
+            "reference_energy_change_kj_mol": 409.89883943157474,
+            "potential_change_error_kj_mol": 0.00022390190133592114,
+            "potential_change_limit_kj_mol": 0.014098988394315748,
+            "max_force_component_error_kj_mol_nm": 0.0008930375156523951,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.962699963735254
+          },
+          {
+            "step": 1000,
+            "reference_energy_change_kj_mol": 360.4555405364954,
+            "potential_change_error_kj_mol": 0.00020401794517965754,
+            "potential_change_limit_kj_mol": 0.013604555405364954,
+            "max_force_component_error_kj_mol_nm": 0.0008315339305227099,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.75288969192553
+          },
+          {
+            "step": 1500,
+            "reference_energy_change_kj_mol": 348.02119856929494,
+            "potential_change_error_kj_mol": 0.00022898954557604156,
+            "potential_change_limit_kj_mol": 0.01348021198569295,
+            "max_force_component_error_kj_mol_nm": 0.001048936470397166,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.522198088756184
+          },
+          {
+            "step": 2000,
+            "reference_energy_change_kj_mol": 333.41803704937047,
+            "potential_change_error_kj_mol": 0.00010237980859528761,
+            "potential_change_limit_kj_mol": 0.013334180370493706,
+            "max_force_component_error_kj_mol_nm": 0.0008421851741786668,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.16555937605593
+          },
+          {
+            "step": 2500,
+            "reference_energy_change_kj_mol": 297.1582070478107,
+            "potential_change_error_kj_mol": 0.00011553238800843246,
+            "potential_change_limit_kj_mol": 0.012971582070478108,
+            "max_force_component_error_kj_mol_nm": 0.0008475684237509995,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.62706057063786
+          },
+          {
+            "step": 3000,
+            "reference_energy_change_kj_mol": 343.64743994468154,
+            "potential_change_error_kj_mol": 0.00014285028646554565,
+            "potential_change_limit_kj_mol": 0.013436474399446816,
+            "max_force_component_error_kj_mol_nm": 0.0008277232469708906,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.606061251035
+          },
+          {
+            "step": 3500,
+            "reference_energy_change_kj_mol": 361.113546411907,
+            "potential_change_error_kj_mol": 0.00016724548640922876,
+            "potential_change_limit_kj_mol": 0.013611135464119071,
+            "max_force_component_error_kj_mol_nm": 0.0008555243937280466,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.60605064058148
+          },
+          {
+            "step": 4000,
+            "reference_energy_change_kj_mol": 280.3437705150209,
+            "potential_change_error_kj_mol": 0.0001494440812166431,
+            "potential_change_limit_kj_mol": 0.01280343770515021,
+            "max_force_component_error_kj_mol_nm": 0.0007938842070416285,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.45924554268872
+          },
+          {
+            "step": 4500,
+            "reference_energy_change_kj_mol": 329.43290677382174,
+            "potential_change_error_kj_mol": 0.0001879539886431303,
+            "potential_change_limit_kj_mol": 0.013294329067738218,
+            "max_force_component_error_kj_mol_nm": 0.0008567482404941984,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.16557592836343
+          },
+          {
+            "step": 5000,
+            "reference_energy_change_kj_mol": 335.0877287381154,
+            "potential_change_error_kj_mol": 0.000179974489583401,
+            "potential_change_limit_kj_mol": 0.013350877287381154,
+            "max_force_component_error_kj_mol_nm": 0.0008537045800949272,
+            "force_components_over_limit": 0,
+            "cutoff_shift_kj_mol": 51.22847287565441
+          }
+        ]
+      },
+      "capture_sha256": "05d4c9083c3ed65d1e36a394b760247f228af42be8484d8d8b34c0acd9cdd52a"
+    }
+  ],
+  "scope": "Fresh 114-water fixed-volume engineering checks, not pressure or ensemble validation",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_nve.py": "cf3439a760dae9f60c6bec92e9060aeea8bc985f1122cfaeccfed11473396c62",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "b47961e6b072e902ee3c8569973515a0317bb9950326130bb1fa5e5b03b4ca07",
+    "/home/s4mpl3bi4s/gumol-rs/docs/study-readiness/phase-02-validation-profile-v1.json": "783574b7f3e6487c22032feea781d7dbbd9aa3f1f9099489594570ce6c005454",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_nve": "e2a2fb2cecaf429b1e3fa200f1a7390e562ce7b98cd62da35817b15b5cc0ef56",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/manifest.json": "15743326da3435649e8d22b015b067fd306109bb8a87ed318887ac4c1b8305a2",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_tip3p_nve.rs": "a08e0755e82a0fc17b3a2f33da0f3d1f836007073875c8dcefecbb3cc0201a83",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_nve.py": "44edc2111fb274b18f66ad3f46339ecb5d6bde4fdca7e98b5f6c37e2b80b27a0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_trajectory.py": "198b22619c0b541ce6af27d4259d7a7a934a46c1ae5c6caedf8bc687b7aef779",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/tip3p_nve_energy.py": "e6cac63e80cf319fdba7664ef22c12837412030e193ca40885c69711ba5f2181",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_NVE_PROTOCOL.md": "7e2865059da590537c728ca7957549c815b36d4ea55e4122aeeac3fc43658b17"
+  }
+}

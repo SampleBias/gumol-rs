@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "passed_focused_performance_followup",
+  "recorded_at": "2026-11-09T18:45:46.097986+00:00",
+  "change": "Replace quadratic charged-pair scan for Ewald/PME bonded exceptions with complete ordered candidates. Preserve dense fallback for custom and molecule-wide restrictions; no force formula or scientific default changes.",
+  "comparison": {
+    "cpu": {
+      "positions_maximum_difference_nm": 2.9167779302952113e-12,
+      "force_maximum_difference_kj_mol_nm": 1.2445328820831492e-06,
+      "force_components_over_original_limit": 0,
+      "energy_difference_kj_mol": 2.270098775625229e-09,
+      "box_equal": true,
+      "old_mean_step_seconds": 3.9634917594,
+      "new_mean_step_seconds": 3.7956040111,
+      "speedup": 1.0442321558858678
+    },
+    "gpu": {
+      "positions_maximum_difference_nm": 5.128786284558373e-12,
+      "force_maximum_difference_kj_mol_nm": 1.959016628916288e-06,
+      "force_components_over_original_limit": 0,
+      "energy_difference_kj_mol": 5.820766091346741e-11,
+      "box_equal": true,
+      "old_mean_step_seconds": 25.661033457899997,
+      "new_mean_step_seconds": 2.1345729004,
+      "speedup": 12.021624303902364
+    }
+  },
+  "backend_consistency": {
+    "force_failures": 0,
+    "maximum_force_error": 8.662460686537088e-07,
+    "energy_error": 4.48198989033699e-09,
+    "energy_limit": 3.605574581624076
+  },
+  "gpu_execution": {
+    "coulomb": [
+      18,
+      0,
+      0
+    ],
+    "pair": [
+      18,
+      0,
+      0
+    ]
+  },
+  "geometry": {
+    "cpu": {
+      "status": "passed",
+      "completed_steps": 10,
+      "constraint_count": 24867,
+      "maximum_relative_error": 9.998606854942452e-11,
+      "sha256": "3b97ea1c145b16391e1d0789b3a43cc1ffd190845dd1b420c83478bdf6a2dc6c"
+    },
+    "gpu": {
+      "status": "passed",
+      "completed_steps": 10,
+      "constraint_count": 24867,
+      "maximum_relative_error": 9.997377397769341e-11,
+      "sha256": "b8213c5aeca0542281849fda3407ea25997a9f49cc45ce24c0de6df3d4e3cf47"
+    }
+  },
+  "baseline_scope": "Same prepared WALP topology/coordinates, seeds, timestep, mesh, coupling and iteration counts. Old WALP GPU MD and new benchmark ran after preparation closed. Old CPU MD partly overlapped preparation, so its timing ratio is contextual.",
+  "post_timing_guard": "After timing, dense fallback was extended to InterMolecular as well as IntraMolecular, avoiding quadratic candidate allocation for large molecules. The measured Amber Exclude13 path is unchanged. Final core/host/GPU regressions cover the guard.",
+  "limitations": "Ten fixed-cell 1 fs steps, one Rayon thread, uncontrolled background load. This demonstrates a local performance improvement and preserves numerical screens; it does not establish interacting NPT or physical membrane sampling.",
+  "priority": "Next evaluate the remaining reciprocal/force-evaluation cost and independently prepared membrane models before long runs.",
+  "current_source_sha256": {
+    "gumol-core/src/energy/global/ewald.rs": "1fbc6654ce8753edbe9a4dfea3e9864a61d3747d1f856b441a6053cdee7588d0",
+    "gumol-core/src/energy/global/pme.rs": "ee65594c9e513ffdda5faa3c98e29c03a78c5a595f62f74a104bb7877bdf372d",
+    "gumol-core/src/energy/global/mod.rs": "933d5b2cf95faf92e3d55148f05a22231d9c2291c81d93fd1d20bb62a6195747",
+    "gumol-gpu/src/coulomb.rs": "15ba82183375a127a1cf47e6c4517761bf4a804746f4807055924412f5b4c89c",
+    "scripts/phase2_popc_reference.py": "06ca617b49eb506874d5eefb852291a1f193ee77052d05a9b234d7267846d4b0"
+  }
+}

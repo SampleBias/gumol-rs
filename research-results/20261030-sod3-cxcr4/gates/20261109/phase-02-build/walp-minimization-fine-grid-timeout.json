@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": "bounded membrane worker failed; see retained stderr and stage records",
+  "kind": "walp",
+  "command": "minimize",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py": "68be6d443c1d18536e16fa986b9ada1ee48a58a00f137a030de4a8f8f6cedafa",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-preparation-protocol-v1.json": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-assembly-1/walp23-popc.prmtop": "89bfc8ad299c10fd72faf99b3cfb2dfed1f3249a45c4d098efc8af894643eab9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-assembly-1/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/assemble_walp23_popc.py": "9635e65192db90e37f84a5543bfec170a209d8eace42ee436543dcc18d4913fc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-memory-followup-v1.json": "579a12f1698c6a5990dca05a2512cc7394c638d145f4fe0b3282e8919f3b96da",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-pme-resource-followup-v1.json": "976ca632a0f8eb62f83ddb3418cfdf3cb350de9fd0b96e4ade94f847788bd0cd"
+  },
+  "wall_seconds": 900.1880259549989,
+  "peak_rss_kib": 1001704,
+  "exit_code": -9
+}

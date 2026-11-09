@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "scope": "Full-membrane saved-state molecular force-route pressure tensor; not thermodynamic pressure of the discontinuous cutoff, NPT ensemble acceptance or legacy-barostat repair.",
+  "states": [
+    "Minimized original-model coordinates",
+    "Final 2000-step bounded NVT heating geometry frame; pressure is measured after documented diagnostic setup half-kick/projection, not interpreted as an exact restart"
+  ],
+  "systems": [
+    "popc",
+    "walp"
+  ],
+  "model": "Original 1 nm unshifted LJ plus dispersion; native PME .5 Angstrom order 6 accuracy 1e-9. Independent original POPC and ff14SB XML peptide ingredient reference.",
+  "pressure_reference": "Independent whole-molecule graph, geometric centroid scaling and total molecular momenta. Double OpenMM Reference PME alpha 4.5/nm at fixed 336x336x420 and 384x384x480 grids. Central uniaxial energy differences at 1e-5 and 5e-6 strains; native pressure is not used to construct the reference.",
+  "cutoff_convention": "Enumerate every ordinary pair capable of crossing the 1 nm cutoff. Restore baseline pair membership in each finite-difference energy with analytic unshifted LJ and erfc-screened Coulomb pair energies. Record raw and corrected estimates and every correction; no fitted pressure offset. This defines the local force-route derivative and does not change the full unshifted potential used in molecular Monte Carlo trials.",
+  "strains": [
+    1e-05,
+    5e-06
+  ],
+  "reference_grids": {
+    "coarse": [
+      336,
+      336,
+      420
+    ],
+    "fine": [
+      384,
+      384,
+      480
+    ]
+  },
+  "limits": {
+    "pressure_absolute_bar": 0.1,
+    "pressure_relative": 0.0001,
+    "strain_and_mesh_convergence_absolute_bar": 0.05,
+    "strain_and_mesh_convergence_relative": 5e-05,
+    "force_component_absolute_kj_mol_nm": 0.01,
+    "force_component_relative": 0.0001,
+    "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+    "reference_force_convergence_relative": 1e-05,
+    "geometry_relative": 0.0001,
+    "image_energy_invariance_kj_mol": 0.01
+  },
+  "resource": {
+    "single_worker": true,
+    "cpu_threads": 1,
+    "address_limit_bytes": 6442450944,
+    "wall_limit_seconds_per_native": 300,
+    "wall_limit_seconds_per_reference": 1800,
+    "queue_wall_limit_seconds": 43200,
+    "start_gate": "Both heating manifests pass and all six existing native water workers have completed; no additional pressure calculation contends with those native trajectories."
+  },
+  "failure_policy": "Preserve all four selected states and every failed/unresolved screen. No selective reruns, dropped axes, tolerance relaxation or phase-completion claim."
+}

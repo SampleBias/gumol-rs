@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "status": "minimization_unresolved",
+  "failure": null,
+  "kind": "popc",
+  "command": "minimize",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py": "f43856a6284d2748e5f02d4c43884727df0a922c21c93a62c08f6d16c2440dd5",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-preparation-protocol-v1.json": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs-normalized.prmtop": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/assemble_walp23_popc.py": "9635e65192db90e37f84a5543bfec170a209d8eace42ee436543dcc18d4913fc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-memory-followup-v1.json": "579a12f1698c6a5990dca05a2512cc7394c638d145f4fe0b3282e8919f3b96da",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-pme-resource-followup-v1.json": "976ca632a0f8eb62f83ddb3418cfdf3cb350de9fd0b96e4ade94f847788bd0cd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-minimizer-resource-followup-v1.json": "7dfb6c55d28d229cc10f285f7204b04b0900b0fb9b41c823509cc8fe7ca57d26"
+  },
+  "wall_seconds": 507.5099058150008,
+  "peak_rss_kib": 311280,
+  "exit_code": 0,
+  "timed_out": false,
+  "measurements": {
+    "status": "minimization_unresolved",
+    "stages": [
+      {
+        "stage": 1,
+        "max_iterations": 250,
+        "restraint_k": 0,
+        "seconds": 186.33276112800013,
+        "energy_before_kj_mol": -315213.83500581206,
+        "energy_after_kj_mol": -404498.871843598,
+        "constraint_error": 2.9230053821827084e-08,
+        "tangent_component_rms_kj_mol_nm": 11.805714235203904,
+        "tangent_atom_maximum_kj_mol_nm": 630.577901056547,
+        "maximum_per_residue_tangent_rms": 76.19576866982409,
+        "raw_atom_force_maximum": 2596.93495964099,
+        "contact": {
+          "distance_nm": 0.25459893961382407,
+          "pair": [
+            31327,
+            13346
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": false,
+        "serialized_constraint_error": 1.4412601956337312e-07,
+        "coordinate_sha256": "65c78719ab587dbe31d96ced2e5682e0cb575319dce299d944744e9313ab53b9"
+      },
+      {
+        "stage": 2,
+        "max_iterations": 250,
+        "restraint_k": 0,
+        "seconds": 160.5176807400003,
+        "energy_before_kj_mol": -404498.871843598,
+        "energy_after_kj_mol": -410877.1827576563,
+        "constraint_error": 2.9230053488760177e-08,
+        "tangent_component_rms_kj_mol_nm": 6.7904632361152375,
+        "tangent_atom_maximum_kj_mol_nm": 481.8421387185706,
+        "maximum_per_residue_tangent_rms": 55.22292958753588,
+        "raw_atom_force_maximum": 2589.471560682772,
+        "contact": {
+          "distance_nm": 0.2529629136670299,
+          "pair": [
+            31327,
+            13346
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": false,
+        "serialized_constraint_error": 1.4078285670571233e-07,
+        "coordinate_sha256": "b0fb5134a5344bc86d412122173dd35131f89cdd48248459c6ed0eff7e265c2d"
+      },
+      {
+        "stage": 3,
+        "max_iterations": 500,
+        "restraint_k": 0,
+        "seconds": 73.35587185500117,
+        "energy_before_kj_mol": -410877.1827576563,
+        "energy_after_kj_mol": -410878.55266340513,
+        "constraint_error": 2.9230054154893992e-08,
+        "tangent_component_rms_kj_mol_nm": 5.401767592676932,
+        "tangent_atom_maximum_kj_mol_nm": 291.4010847278712,
+        "maximum_per_residue_tangent_rms": 33.51583604014423,
+        "raw_atom_force_maximum": 2589.859930267334,
+        "contact": {
+          "distance_nm": 0.25296224814196144,
+          "pair": [
+            31327,
+            13346
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": false,
+        "serialized_constraint_error": 1.5111805939937994e-07,
+        "coordinate_sha256": "9760af7e7304c3949245030c4ca6fe6232d058c122569ae6a59db3aea4feb91d"
+      },
+      {
+        "stage": 4,
+        "max_iterations": 1000,
+        "restraint_k": 0,
+        "seconds": 80.13378741999986,
+        "energy_before_kj_mol": -410878.55266340513,
+        "energy_after_kj_mol": -410879.4662941828,
+        "constraint_error": 2.923005404387169e-08,
+        "tangent_component_rms_kj_mol_nm": 4.74790940402345,
+        "tangent_atom_maximum_kj_mol_nm": 176.6359109667092,
+        "maximum_per_residue_tangent_rms": 29.778805385931804,
+        "raw_atom_force_maximum": 2590.177716927176,
+        "contact": {
+          "distance_nm": 0.25296206570730984,
+          "pair": [
+            31327,
+            13346
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": false,
+        "serialized_constraint_error": 1.4417277771627823e-07,
+        "coordinate_sha256": "38b90c23e23462b211e6726f19d61fadc37741d37ba1296e786d13351d6853e3"
+      }
+    ],
+    "water_constraints": {
+      "waters": 5120,
+      "added_hh_constraints": 5120,
+      "total_constraints": 25856
+    },
+    "constraints": 25856,
+    "atoms": 32512,
+    "limitation": "Bounded stages completed; final tangent-force or contact screens remain open. Checkpoints retain geometry evidence only."
+  },
+  "output_sha256": {
+    "worker.stdout": "1dbca9be4e7a2788b2526d2e457ada5f1cebf7f72059edf9b71b0b9a120d4ee3",
+    "worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mesh.json": "30625f66ef1384dabbd7d9199b04b78efeb50dbe257de2ff8a1cbf763bd4f3c7",
+    "stage-1-forces.npz": "bcaedff7fbceacccd87d8f624dff3bd3b2b3e321d28eafc369d70ab11d6e3dc9",
+    "stage-1.inpcrd": "65c78719ab587dbe31d96ced2e5682e0cb575319dce299d944744e9313ab53b9",
+    "stage-1.json": "d63752715bd66e676ff7c482fd1eb0ef3811e11e63cbfecef31ad3ec1ca170f1",
+    "stage-2-forces.npz": "178c5475a0a62bc42e50730153921f2823f90b1530b9a251e7cf871311ed0f9b",
+    "stage-2.inpcrd": "b0fb5134a5344bc86d412122173dd35131f89cdd48248459c6ed0eff7e265c2d",
+    "stage-2.json": "0178d2a3299f0008fdb7b5a71f9c07f84de08811100b0557e58c60ec45aacb26",
+    "stage-3-forces.npz": "8a42bff44718e818faafecec26b3f8f510f27af3b97de80e5981ba80d7b5ac20",
+    "stage-3.inpcrd": "9760af7e7304c3949245030c4ca6fe6232d058c122569ae6a59db3aea4feb91d",
+    "stage-3.json": "3b0a115a6ef8796675e12a71d2fb936e27cc07bda2376374ee043cb3f78c58c4",
+    "stage-4-forces.npz": "a9c7337c26c604dcc619261f3cb0668e3f87cc1af1d0cc4045d019e3e64c45b2",
+    "stage-4.inpcrd": "38b90c23e23462b211e6726f19d61fadc37741d37ba1296e786d13351d6853e3",
+    "stage-4.json": "1134be437f2aa1f4d4c81c984719266473104e15dd7b5f2382d3d4c7ab2e4283"
+  }
+}

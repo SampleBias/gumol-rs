@@ -580,6 +580,22 @@ impl Ewald {
         pairs
     }
 
+    pub(crate) fn device_exception_pairs(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<Vec<(usize, usize)>> {
+        // Molecule-wide restrictions can require quadratically many exceptions.
+        // Keep their original scan without allocating a quadratic pair list.
+        if matches!(
+            self.restriction,
+            PairRestriction::IntraMolecular | PairRestriction::InterMolecular
+        ) {
+            None
+        } else {
+            Some(self.exception_pairs(configuration).into_iter().collect())
+        }
+    }
+
     /// Visit only exceptions outside the physical cutoff. Neighbor lists may
     /// contain a skin beyond that cutoff, so those entries are skipped in the
     /// ordinary neighbor loop to avoid counting them twice.
@@ -1323,6 +1339,13 @@ impl CoulombicPotential for SharedEwald {
         self.read().coulomb_pair_scale(configuration, i, j)
     }
 
+    fn real_space_exception_pairs(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<Vec<(usize, usize)>> {
+        self.read().device_exception_pairs(configuration)
+    }
+
     #[allow(clippy::float_cmp)]
     fn real_space_scale_delta(&self, qiqj: f64, distance: f64, scale: f64) -> (f64, f64) {
         if scale == 1.0 {
@@ -1386,6 +1409,75 @@ mod tests {
     pub use super::*;
     use crate::utils::system_from_xyz;
     use crate::System;
+
+    #[test]
+    fn device_exception_candidates_cover_dense_scales_and_keep_order() {
+        use crate::{CoulombicPotential, Molecule, Particle, UnitCell};
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        for _ in 0..2 {
+            let mut molecule = Molecule::new(Particle::new("C"));
+            for i in 0..4 {
+                molecule.add_particle_bonded_to(i, Particle::new("C"));
+            }
+            system.add_molecule(molecule);
+        }
+        let _ = system.add_bond(0, 4); // Ring paths must use their shortest route.
+        let scales = HashMap::from([
+            ((0, 1), 0.9),
+            ((8, 0), 0.4),
+            ((5, 8), 0.7),
+            ((5, 9), 0.2),
+            ((1, 9), 1.0),
+        ]);
+        for restriction in [
+            PairRestriction::None,
+            PairRestriction::InterMolecular,
+            PairRestriction::IntraMolecular,
+            PairRestriction::Exclude12,
+            PairRestriction::Exclude13,
+            PairRestriction::Exclude14,
+            PairRestriction::Scale14(0.5),
+        ] {
+            let mut ewald = Ewald::new(10.0, 12, 0.3);
+            ewald.restriction = restriction;
+            ewald.set_coulomb_pair_scales(scales.clone());
+            let mut solvers: Vec<Box<dyn CoulombicPotential>> =
+                vec![Box::new(SharedEwald::new(ewald))];
+            #[cfg(feature = "pme")]
+            {
+                let mut pme = crate::Pme::new(10.0, 1.0, 6, 0.3);
+                pme.set_restriction(restriction);
+                pme.set_coulomb_pair_scales(scales.clone());
+                solvers.push(Box::new(crate::SharedPme::new(pme)));
+            }
+            for solver in solvers.drain(..) {
+                let candidates = solver.real_space_exception_pairs(&system);
+                if matches!(
+                    restriction,
+                    PairRestriction::IntraMolecular | PairRestriction::InterMolecular
+                ) {
+                    assert!(candidates.is_none());
+                    continue;
+                }
+                let candidates = candidates.unwrap();
+                assert!(candidates.iter().all(|&(i, j)| i < j && j < system.size()));
+                assert!(candidates.windows(2).all(|p| p[0] < p[1]));
+                let selected: Vec<_> = candidates
+                    .into_iter()
+                    .filter(|&(i, j)| solver.coulomb_scale(&system, i, j) != 1.0)
+                    .collect();
+                let mut dense = Vec::new();
+                for i in 0..system.size() {
+                    for j in (i + 1)..system.size() {
+                        if solver.coulomb_scale(&system, i, j) != 1.0 {
+                            dense.push((i, j));
+                        }
+                    }
+                }
+                assert_eq!(selected, dense, "{restriction:?}");
+            }
+        }
+    }
 
     pub fn nacl_pair() -> System {
         let mut system = system_from_xyz(

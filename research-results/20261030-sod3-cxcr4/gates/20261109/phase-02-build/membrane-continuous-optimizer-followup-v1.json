@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "preserved_unresolved_attempt": "full-popc-optimizer-8",
+  "hypothesis": "Unshifted LJ cutoff energy jumps can hinder line-search minimization even when the force residual remains nonzero. This is a numerical hypothesis, not a measured attribution of the observed POPC stalls.",
+  "optimizer": "Use potential-energy-shifted normal LJ pairs at the existing 1 nm cutoff only during fixed-cell minimization. Preserve all original nonbonded exceptions. Original LJ dispersion energy is constant at fixed cell and is omitted from the optimizer. Coulomb, bonded terms, constraints, restraints and masses remain unchanged.",
+  "preflight": "On the starting constrained coordinates, compare all raw force components before/after the optimizer-only LJ substitution at the original 0.01+1e-4*abs(original) kJ/mol/nm limits. Any failure invalidates the attempt.",
+  "final_model": "Restore original normal LJ particle parameters, remove the custom optimizer LJ force, and enable the original dispersion correction before the final fine-grid force/energy screen. Accept only original-model tangent forces and serialized geometry/contact limits. Report optimizer energy changes separately from original-model energy.",
+  "optimizer_tolerance_kj_mol_nm": 0.1,
+  "optimizer_constraint_tolerance": 1e-6,
+  "coordinate_projection_tolerance": 1e-9,
+  "iteration_schedule": [1000,1000],
+  "restraint_schedule_kj_mol_nm2": [0,0],
+  "unchanged": "All final-model scientific defaults, original acceptance bounds, zero restraints and resource caps remain unchanged; earlier unresolved runs remain unresolved. This is geometry optimization, not sampling or membrane validation."
+}

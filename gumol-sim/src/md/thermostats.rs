@@ -11,6 +11,11 @@ use crate::velocities;
 
 /// Trait for thermostat algorithms some parameters in a system during a simulation.
 pub trait Thermostat {
+    /// Canonical target temperature when the algorithm supports molecular NPT
+    /// trials. This capability does not qualify a complete trajectory ensemble.
+    fn canonical_temperature(&self) -> Option<f64> {
+        None
+    }
     /// Function called once at the beginning of the simulation, which allow
     /// for some setup of the thermostat algorithm if needed.
     fn setup(&mut self, _: &System) {}
@@ -398,6 +403,9 @@ impl CSVRThermostat {
 }
 
 impl Thermostat for CSVRThermostat {
+    fn canonical_temperature(&self) -> Option<f64> {
+        Some(2.0 * self.target_kinetic_per_dof / K_BOLTZMANN)
+    }
     fn csvr_random_state(&self) -> Result<CSVRRandomState, &'static str> {
         self.random_state()
     }

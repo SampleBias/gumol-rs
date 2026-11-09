@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "status": "planning_estimate_only_no_ensemble_acceptance",
+  "basis": "Six completed 25 ps cases, using original native capture wall time for the reused case; straight-line scaling assumes unchanged cost and autocorrelation, neither is guaranteed.",
+  "minimum_observed_volume_ess_over_20ps": 4.069508113400763,
+  "approximate_analyzed_ps_for_ess20": 98.29197752003797,
+  "illustrative_next_duration": {
+    "warmup_ps": 20,
+    "analyzed_ps": 200,
+    "replicas_per_timestep": 3,
+    "timestep_fs": [
+      1,
+      2
+    ]
+  },
+  "measured_sequential_native_plus_reference_seconds": 3953.930266522995,
+  "illustrative_sequential_hours_for_six_220ps_cases": 9.66516287372288,
+  "limits": "This is a planning estimate, not a frozen execution protocol or a prediction of passing equivalence. Preserve existing unresolved results, choose independent seeds/configurations, and freeze numerical preflight, duration, sampling and statistical screens before a new run. Further networks, temperatures, force fields, physical membranes and prepared study models remain separate gates."
+}

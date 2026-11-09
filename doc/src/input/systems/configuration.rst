@@ -21,6 +21,30 @@ of bonds from the topology.
 
 .. _chemfiles: http://chemfiles.org/
 
+Amber nonbonded energy convention
+--------------------------------
+
+For systems loaded with ``amber_prmtop`` and ``amber_inpcrd``, the optional
+boolean ``amber_lj_energy_shift`` subtracts the Lennard--Jones energy at the
+cutoff from each included pair energy. Forces are unchanged. The default is
+``false``, preserving the existing truncated Lennard--Jones convention.
+
+.. code:: toml
+
+    [[systems]]
+    amber_prmtop = "water.prmtop"
+    amber_inpcrd = "water.inpcrd"
+    amber_cutoff = "7 A"
+    amber_lj_energy_shift = true
+    amber_dispersion_correction = false
+
+Select this convention explicitly when comparing energies or sampling volume
+moves against an independent engine. Combining energy shifting with
+``amber_dispersion_correction = true`` is rejected because that combination's
+tail-energy convention has not been validated. The setting requires an Amber
+topology. Controlled diagnostic captures reject this new option until their
+recorded reconstruction recipes support it.
+
 
 Initializing velocities
 -----------------------

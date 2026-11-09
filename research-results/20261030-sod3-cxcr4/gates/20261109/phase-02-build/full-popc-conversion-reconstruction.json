@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "status": "conversion_reconstructed_not_physically_validated",
+  "script": "research-results/20261030-sod3-cxcr4/convert_popc_pairs.py",
+  "script_sha256": "035c3f96dc1900ef9915afb9590220438df982cbeebf4e300653e563aa92bd02",
+  "source_sha256": {
+    "zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702"
+  },
+  "restored_source_pairs_reported": 45568,
+  "files": {
+    "popc-pairs-raw.prmtop": {
+      "sha256": "176be865c16b8b1d9cde28df2339b0842cb85a955ddc65d57bcf0f70f770fbc8",
+      "size": 14499253
+    },
+    "popc-pairs-normalized.prmtop": {
+      "sha256": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+      "size": 14499253
+    },
+    "popc-pairs.inpcrd": {
+      "sha256": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+      "size": 1186783
+    }
+  },
+  "limitations": "No minimizer convergence, rigid-water checkpoint, new independent source-topology force comparison, trajectory or membrane acceptance follows from this reconstruction."
+}

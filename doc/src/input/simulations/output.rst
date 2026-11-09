@@ -27,7 +27,7 @@ This array is an array of tables, containing three keys:
 
 The ``file`` is the path where the output will be written to.  The frequency is
 a number and the output will be written every ``frequency`` steps to the file.
-Except for the ``Trajectory`` output, all files are formatted with header lines
+Except for the ``Trajectory`` and ``Constraints`` outputs, files use header lines
 starting with a ``#``, and containing information about the quantities and the
 units used for the output followed by multiple lines containing the step and
 associated quantities.  The available outputs are the following:
@@ -39,6 +39,17 @@ associated quantities.  The available outputs are the following:
    system;
 -  The ``Stress`` output will write all the components of the stress tensor
    (computed from the virial equation);
+-  The ``Constraints`` output writes a JSON-lines history of the maximum
+   relative constrained-distance error at every completed MD step, including
+   every rigid-water H–H distance. It requires ``frequency = 1`` and an
+   integrator with ``constraints = "hydrogen-bonds"``. Targets and the ``1e-4``
+   relative tolerance are recorded in the header. Coordinates are checked
+   in memory after integration, thermostat and controls. An exceeded bound,
+   non-finite distance, changed particle identity or missing step stops the
+   attempt. The destination must be new. Rows are flushed at every step; a
+   normal finish writes an end record and synchronizes the file. Interrupted
+   histories can be incomplete and must not be accepted as completed runs.
+   This is a geometry audit, not pressure or ensemble validation.
 -  The ``Trajectory`` output should be used to write a trajectory. The format of
    the trajectory will be guessed from the ``file`` extension.  Supported
    formats are documented in `chemfiles`_ documentation.

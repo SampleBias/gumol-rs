@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "bounded_capacity_measured",
+  "failure": null,
+  "host_load_note": "All agent preparation jobs closed before this CPU-only capacity measurement; desktop/background load remains uncontrolled.",
+  "backends": {
+    "cpu": {
+      "exit_code": 0,
+      "wall_seconds": 76.72241279800073,
+      "peak_rss_kib": 1566236,
+      "atoms": 32512,
+      "steps": 10,
+      "import_seconds": 2.248848525,
+      "first_force_seconds": 6.430115837,
+      "force_seconds": [
+        3.3123939350000002,
+        3.175807134,
+        3.11020624,
+        3.17611533,
+        3.132970778
+      ],
+      "step_seconds": [
+        3.488340802,
+        3.460830491,
+        3.492003839,
+        3.49403001,
+        3.457576932,
+        3.472175613,
+        3.602076692,
+        3.59479728,
+        3.543368596,
+        6.492796869
+      ],
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 10,
+        "constraint_count": 25856,
+        "maximum_relative_error": 9.997760153304366e-11,
+        "sha256": "2813749a2e1838390c937648719d586646263440f0732c638c969e97f7f6c5be"
+      },
+      "illustrative_250_ns_projection": {
+        "step_seconds_mean": 3.8097997124000003,
+        "ns_per_day": 0.02267835753118159,
+        "days_without_equilibration": 11023.726019675927,
+        "audit_bytes_per_step": 96.9,
+        "audit_bytes_at_1fs": 24225000000,
+        "float64_position_bytes_at_10ps": 19507200000,
+        "limits": "Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation."
+      },
+      "output_sha256": {
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "2813749a2e1838390c937648719d586646263440f0732c638c969e97f7f6c5be",
+        "capture.json": "3c4a2aba0dd9798c3b2cde400e75d7db4e6ad85a0bbcbe28308219ec45fe11ae"
+      }
+    }
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membrane_capacity.py": "d89f2b83ce168861e0ab59d4ad13ac96cfa5d74d4f34137e35e1292e4681eeef",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_molecular_npt.py": "9c16275cf75b83e6487d7a8dc21532086e94db4a7d7c622927777d845254288f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-capacity-protocol-v1.json": "e1bc4d080f15de1dec909128cc54230bacca58725bee1397d333bca42daf1ce5",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs-normalized.prmtop": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-continuous-9/stage-2.inpcrd": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_membrane_capacity": "c5b9c4bc40f04a0e076ec92ff2bdff3cf29275854e96f4444ee63929e698d938",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_membrane_capacity.rs": "2a255c0f5aafc080c1435fae0582fbbd0968d87fad3cf9ac1d7079808380287f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-cpu-capacity-followup-v1.json": "ad6422c808bfd877cd013368ec036122afe78272af4b2667c158c000b15292f8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-continuous-9/manifest.json": "5857ed744704b624888fee65b3d5e6d9a73917b0e02a5be9f0ac58def0cb2b3f"
+  },
+  "selected_backends": [
+    "cpu"
+  ],
+  "backend_consistency": {
+    "status": "not_assessed",
+    "reason": "Explicit CPU-only follow-up"
+  }
+}

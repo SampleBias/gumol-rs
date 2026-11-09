@@ -9,6 +9,10 @@ use gumol_core::System;
 /// the simulation during the run. An Output can be a text or a binary data
 /// file, an image, a text log, …
 pub trait Output {
+    /// Whether skipping integration steps would invalidate this output.
+    fn requires_every_step(&self) -> bool {
+        false
+    }
     /// Function called once at the beginning of the simulation, which allows
     /// for some setup of the output if needed.
     fn setup(&mut self, _: &System) {}
@@ -46,6 +50,9 @@ macro_rules! flush_output {
 
 mod cell;
 pub use self::cell::CellOutput;
+
+mod constraints;
+pub use self::constraints::ConstraintHistoryOutput;
 
 mod stress;
 pub use self::stress::StressOutput;

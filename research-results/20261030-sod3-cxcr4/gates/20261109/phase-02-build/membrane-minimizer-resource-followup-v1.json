@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "preserved_failures": ["full-popc-minimize-pme-4", "walp-minimize-pme-3"],
+  "trigger": "Both automatic 1e-6 PME grids (240 x 240 x 308) reached the unchanged 900 second wall limit before publishing a stage.",
+  "minimizer_alpha_per_nm": 3.622480279781289,
+  "minimizer_grid": [96,96,128],
+  "final_screen_alpha_per_nm": 3.622480279781289,
+  "final_screen_grid": [240,240,308],
+  "required_final_check": "After zero-restraint coarse minimization meets all original screens, release its context and re-evaluate forces at the original 1e-6 fine grid. All original tangent-force, finite-data, contact and serialized constraint limits must also pass that finer calculation. Retain both raw force arrays. Stage energy-decrease checks concern the explicitly declared coarse minimization Hamiltonian; a final fine force evaluation does not establish independent model validation.",
+  "unchanged": "Input hashes, 4 GiB address cap, two CPU threads, 900 seconds per attempt, stage iteration schedule, restraint schedule, force/contact/geometry thresholds and physical benchmark gates remain unchanged. No earlier failed attempt is reclassified."
+}

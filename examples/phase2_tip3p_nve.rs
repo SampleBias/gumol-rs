@@ -11,12 +11,16 @@ fn main() {
     use gumol_core::{units, DegreesOfFreedom, Ewald};
     use gumol_input::{read_amber_with_pme_order, AmberCoulomb, AmberOptions};
     use gumol_sim::md::{ConstraintPolicy, Integrator, VelocityVerlet};
+    use gumol_sim::output::{ConstraintHistoryOutput, Output};
     use gumol_sim::{BoltzmannVelocities, InitVelocities};
     use serde_json::{json, Value};
     use std::{env, fs};
 
     let args: Vec<_> = env::args().collect();
-    assert_eq!(args.len(), 4, "expected topology, coordinates, timestep");
+    assert!(
+        args.len() == 4 || args.len() == 5,
+        "expected topology, coordinates, timestep and optional constraint-history path"
+    );
     let dt: f64 = args[3].parse().expect("timestep");
     assert!(dt == 1.0 || dt == 2.0);
     let options = AmberOptions {
@@ -51,6 +55,11 @@ fn main() {
     for velocity in system.particles_mut().velocity {
         *velocity *= factor;
     }
+    let mut history = args.get(4).map(|path| {
+        let mut output = ConstraintHistoryOutput::new(path).expect("new constraint history");
+        output.setup(&system);
+        output
+    });
     let mut frames = Vec::<Value>::with_capacity(501);
     for step in 0..=5000 {
         if step % 10 == 0 {
@@ -76,7 +85,14 @@ fn main() {
         }
         if step < 5000 {
             integrator.integrate(&mut system);
+            system.step += 1;
+            if let Some(history) = &mut history {
+                history.write(&system);
+            }
         }
+    }
+    if let Some(history) = &mut history {
+        history.finish(&system);
     }
     let cell: [f64; 3] = std::array::from_fn(|i| system.cell.lengths()[i] / 10.0);
     println!(

@@ -66,8 +66,13 @@
 
 mod constraints;
 mod molecular_scaling;
+mod monte_carlo_barostat;
 pub use self::constraints::ConstraintImpulseDiagnostic;
 pub use self::constraints::ConstraintPolicy;
+pub use self::constraints::{ConstraintGeometry, ConstraintMonitor};
+pub use self::monte_carlo_barostat::{
+    ExperimentalMolecularMonteCarloBarostat, MolecularVolumeCoupling, MolecularVolumeTrial,
+};
 
 mod integrators;
 pub use self::integrators::Integrator;

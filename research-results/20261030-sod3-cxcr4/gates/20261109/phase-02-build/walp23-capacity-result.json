@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "status": "bounded_capacity_measured",
+  "failure": null,
+  "host_load_note": "Both preparation workers closed; no other agent simulation jobs are running. Desktop/background host load remains uncontrolled.",
+  "backends": {
+    "cpu": {
+      "exit_code": 0,
+      "wall_seconds": 79.84254534900174,
+      "peak_rss_kib": 1458964,
+      "atoms": 30976,
+      "steps": 10,
+      "import_seconds": 2.533495079,
+      "first_force_seconds": 6.799685801,
+      "force_seconds": [
+        3.208904265,
+        3.23428459,
+        3.258997006,
+        3.201737394,
+        3.249606572
+      ],
+      "step_seconds": [
+        3.626586665,
+        3.702045887,
+        3.595881673,
+        3.654241754,
+        3.649271717,
+        3.64428958,
+        3.653855327,
+        3.618181729,
+        3.681610794,
+        6.808952468
+      ],
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 10,
+        "constraint_count": 24867,
+        "maximum_relative_error": 9.997307805853881e-11,
+        "sha256": "f96eaea221f26c76b3198c626f95f8518d753f58479347ee7ed3623e88bf4880"
+      },
+      "illustrative_250_ns_projection": {
+        "step_seconds_mean": 3.9634917594,
+        "ns_per_day": 0.02179896042298808,
+        "days_without_equilibration": 11468.436803819444,
+        "audit_bytes_per_step": 96.9,
+        "audit_bytes_at_1fs": 24225000000,
+        "float64_position_bytes_at_10ps": 18585600000,
+        "limits": "Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation."
+      },
+      "output_sha256": {
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "f96eaea221f26c76b3198c626f95f8518d753f58479347ee7ed3623e88bf4880",
+        "capture.json": "a1de740eccd2135f956ee85e957aa9dea1468dbae9661fb1018b4c7b91cb7b0f"
+      }
+    },
+    "gpu": {
+      "exit_code": 0,
+      "wall_seconds": 486.1466311189979,
+      "peak_rss_kib": 1346844,
+      "gpu_memory": {
+        "scope": "Device-wide memory used, including desktop/other applications; not exclusive child VRAM",
+        "device_identity": "NVIDIA GeForce GTX 1050 Ti, 580.178.04, 4096 MiB",
+        "baseline_mib": 3,
+        "peak_device_used_mib": 243,
+        "samples": 941
+      },
+      "device": {
+        "coulomb": [
+          18,
+          0,
+          0
+        ],
+        "pair": [
+          18,
+          0,
+          0
+        ]
+      },
+      "atoms": 30976,
+      "steps": 10,
+      "import_seconds": 2.596779338,
+      "first_force_seconds": 29.507425344,
+      "force_seconds": [
+        29.720689839,
+        28.508611125,
+        24.96919077,
+        25.906055121,
+        25.012881059
+      ],
+      "step_seconds": [
+        25.381776508,
+        25.170450923,
+        25.544118099,
+        27.004448644,
+        23.966535016999998,
+        25.6094486,
+        25.285568054,
+        25.16311128,
+        25.336906393,
+        28.147971061
+      ],
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 10,
+        "constraint_count": 24867,
+        "maximum_relative_error": 9.998212500754851e-11,
+        "sha256": "220637862cd27b3d5958d010c80c033ff84927fdc6b318817756e8cd3ea3c309"
+      },
+      "illustrative_250_ns_projection": {
+        "step_seconds_mean": 25.661033457899997,
+        "ns_per_day": 0.003366972734817932,
+        "days_without_equilibration": 74250.67551475693,
+        "audit_bytes_per_step": 96.9,
+        "audit_bytes_at_1fs": 24225000000,
+        "float64_position_bytes_at_10ps": 18585600000,
+        "limits": "Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation."
+      },
+      "output_sha256": {
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "220637862cd27b3d5958d010c80c033ff84927fdc6b318817756e8cd3ea3c309",
+        "capture.json": "34e9cf137704f96bc3e7029271d7fa53e269f5a36c799b320fce83d5e42b0bae"
+      }
+    }
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membrane_capacity.py": "5f03818d6b0f9f9c979f3516a0df7375a4d6992f2e54f2060c8941783f8e8695",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_molecular_npt.py": "9c16275cf75b83e6487d7a8dc21532086e94db4a7d7c622927777d845254288f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-capacity-protocol-v1.json": "e1bc4d080f15de1dec909128cc54230bacca58725bee1397d333bca42daf1ce5",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-assembly-1/walp23-popc.prmtop": "89bfc8ad299c10fd72faf99b3cfb2dfed1f3249a45c4d098efc8af894643eab9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-refine-5/stage-2.inpcrd": "1f5676bb90bd83e37d963d520c4fad6f3f3fd575e69ad1e5f80a1d69f5ab8e17",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_membrane_capacity": "c5b9c4bc40f04a0e076ec92ff2bdff3cf29275854e96f4444ee63929e698d938",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_membrane_capacity.rs": "2a255c0f5aafc080c1435fae0582fbbd0968d87fad3cf9ac1d7079808380287f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-refine-5/manifest.json": "cb736f093c899027edfa9bccdd0487f6010cd06aa61858f79a90c3c02bfdecac"
+  },
+  "backend_consistency": {
+    "force_failures": 0,
+    "maximum_force_error": 1.1966106967520318e-06,
+    "energy_error": 2.153683453798294e-09,
+    "energy_limit": 3.605574581624053
+  }
+}

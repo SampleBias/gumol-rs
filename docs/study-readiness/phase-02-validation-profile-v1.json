@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "engineering-candidate",
+  "purpose": "Reproducible bounded Phase 2 development checks; production settings remain unqualified",
+  "reference_versions": {"gromacs": "2024.5", "openmm": "8.6.1", "parmed": "4.3.1", "numpy": "2.5.4"},
+  "features": ["pme"],
+  "precision": "CPU f64; GPU agreement must be measured separately",
+  "cell_shape": "orthorhombic",
+  "water_fixture": {
+    "force_field_xml": "amber14/tip3p.xml",
+    "box_nm": 1.55,
+    "waters": 114,
+    "atoms": 342,
+    "constraints": 342,
+    "reference_ewald_accuracy": 1e-10,
+    "cutoff_nm": 0.7,
+    "dispersion_correction": false,
+    "switching": false,
+    "minimization_tolerance_kj_mol_nm": 10.0,
+    "minimization_max_iterations": 1000,
+    "maximum_tangent_force_rms_kj_mol_nm": 10.0,
+    "gumol_pme_spacing_angstrom": 0.2,
+    "gumol_pme_order": 6,
+    "gumol_ewald_accuracy": 1e-9,
+    "timestep_fs": [1.0, 2.0],
+    "temperatures_k": [303.15, 310.15, 330.0],
+    "velocity_seed": 20261109,
+    "thermostat_seed": 20261110,
+    "csvr_relaxation_fs": 1000.0,
+    "bounded_steps": 5000
+  },
+  "approved_engineering_limits": {
+    "force_component_absolute_kj_mol_nm": 0.01,
+    "force_component_relative": 0.0001,
+    "energy_change_absolute_kj_mol": 0.01,
+    "energy_change_relative": 0.00001,
+    "constraint_relative_distance": 0.0001
+  },
+  "open_gates": ["pressure-coupled dynamics", "ensemble sampling", "membrane equilibration and observables", "actual SOD3 metal and CXCR4 models", "production hardware and budget"]
+}

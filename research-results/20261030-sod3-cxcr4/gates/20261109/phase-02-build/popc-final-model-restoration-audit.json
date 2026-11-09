@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "original_nonbonded_model_restoration_verified",
+  "atoms": 32512,
+  "exceptions": 110720,
+  "particle_parameter_max_errors_q_sigma_epsilon": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "exception_parameter_max_errors_charge_product_sigma_epsilon": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "dispersion_correction": true,
+  "optimizer_custom_lj_force_removed": true,
+  "switching": false,
+  "periodic_exceptions": true,
+  "scope": "Serialized final original nonbonded parameters match the pinned source, including every exception. This is a restoration audit, not an independent force/energy or membrane ensemble validation."
+}

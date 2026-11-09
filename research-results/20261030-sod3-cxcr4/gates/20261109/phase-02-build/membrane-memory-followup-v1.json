@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scope": "Memory-lifetime correction for the bounded full-membrane minimization workers",
+  "preserved_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-1/manifest.json",
+  "initial_failure": "std::bad_alloc in the initial OpenMM energy evaluation under the 4 GiB virtual-address-space cap, before any minimization stage passed",
+  "changes": "Do not simultaneously retain a duplicate full ParmEd topology. Release the Python Amber reader before allocating the PME workspace. Write coordinate checkpoints with Rst7 and audit every saved constrained distance.",
+  "unchanged": "4 GiB address-space cap, two CPU threads, 900-second wall limit, source inputs, all physical settings, iteration/restraint schedule and prospective force/contact/geometry screens"
+}

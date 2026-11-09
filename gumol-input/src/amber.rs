@@ -65,6 +65,29 @@ impl Default for AmberOptions {
     }
 }
 
+/// Explicit nonbonded choices in addition to the legacy Amber import options.
+#[derive(Clone, Debug)]
+pub struct AmberNonbondedOptions {
+    /// Even PME interpolation order between 2 and 8 (default 4).
+    pub pme_order: usize,
+    /// Enable the existing homogeneous dispersion correction (default false).
+    pub dispersion_correction: bool,
+    /// Subtract each LJ type-pair energy at its cutoff, leaving forces unchanged.
+    /// This changes the sampled potential and defaults to false. The initial
+    /// implementation does not combine this option with dispersion correction.
+    pub lj_energy_shift: bool,
+}
+
+impl Default for AmberNonbondedOptions {
+    fn default() -> Self {
+        Self {
+            pme_order: 4,
+            dispersion_correction: false,
+            lj_energy_shift: false,
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum FieldKind {
     Integer,
@@ -180,6 +203,31 @@ pub(crate) fn read_amber_with_dispersion_and_pme_order(
     dispersion_correction: bool,
     pme_order: usize,
 ) -> Result<System, Error> {
+    read_amber_with_nonbonded_options(
+        prmtop,
+        inpcrd,
+        options,
+        &AmberNonbondedOptions {
+            pme_order,
+            dispersion_correction,
+            lj_energy_shift: false,
+        },
+    )
+}
+
+/// Import Amber with explicitly selected LJ energy shifting and mesh settings.
+/// The legacy entry points retain their original unshifted-energy behavior.
+pub fn read_amber_with_nonbonded_options(
+    prmtop: &str,
+    inpcrd: &str,
+    options: &AmberOptions,
+    nonbonded: &AmberNonbondedOptions,
+) -> Result<System, Error> {
+    let pme_order = nonbonded.pme_order;
+    let dispersion_correction = nonbonded.dispersion_correction;
+    if nonbonded.lj_energy_shift && dispersion_correction {
+        return Err(Error::from("Amber LJ energy shifting with dispersion correction is not supported; specify the intended potential explicitly"));
+    }
     validate_amber_options(options, pme_order)?;
     let flags = parse_flags(prmtop)?;
     let natom = flag_floats(&flags, "CHARGE")?.len();
@@ -268,6 +316,7 @@ pub(crate) fn read_amber_with_dispersion_and_pme_order(
             &bcoef,
             cutoff,
             dispersion_correction,
+            nonbonded.lj_energy_shift,
         )?;
         for (&(i, j), &scale) in &lj_scales {
             system.set_lennard_jones_scale(i, j, scale);
@@ -536,6 +585,7 @@ fn add_lennard_jones(
     bcoef: &[f64],
     cutoff: f64,
     dispersion_correction: bool,
+    energy_shift: bool,
 ) -> Result<(), Error> {
     let ntypes = type_names.len();
     for type_i in 0..ntypes {
@@ -552,7 +602,12 @@ fn add_lennard_jones(
             if a == 0.0 && b == 0.0 {
                 continue;
             }
-            let mut interaction = PairInteraction::new(Box::new(LennardJonesAB { a, b }), cutoff);
+            let potential = Box::new(LennardJonesAB { a, b });
+            let mut interaction = if energy_shift {
+                PairInteraction::shifted(potential, cutoff)
+            } else {
+                PairInteraction::new(potential, cutoff)
+            };
             interaction.set_restriction(PairRestriction::Exclude13);
             if dispersion_correction {
                 interaction.enable_tail_corrections();
@@ -1536,6 +1591,34 @@ dihedral
             0.5 * full
         );
         assert_eq!(system.energy_evaluator().pairs_tail(), 0.0);
+        let shifted = read_amber_with_nonbonded_options(
+            &prmtop,
+            inpcrd,
+            &options,
+            &AmberNonbondedOptions {
+                lj_energy_shift: true,
+                ..AmberNonbondedOptions::default()
+            },
+        )
+        .unwrap();
+        let cutoff_energy = a / 8.0_f64.powi(12) - b / 8.0_f64.powi(6);
+        assert!((shifted.energy_evaluator().pairs() - pairs + 0.5 * cutoff_energy).abs() < 1e-15);
+        assert_eq!(shifted.forces(), system.forces());
+        assert_eq!(shifted.virial(), system.virial());
+        let interaction = shifted.pair_potential(0, 3).unwrap();
+        assert!(interaction.energy(8.0 - 1e-8).abs() < 1e-12);
+        assert_eq!(interaction.energy(8.0), 0.0);
+        assert!(read_amber_with_nonbonded_options(
+            &prmtop,
+            inpcrd,
+            &options,
+            &AmberNonbondedOptions {
+                lj_energy_shift: true,
+                dispersion_correction: true,
+                ..AmberNonbondedOptions::default()
+            }
+        )
+        .is_err());
         let old_forces = system.forces();
         let old_virial = system.virial();
         let corrected = read_amber_with_dispersion(&prmtop, inpcrd, &options, true)
@@ -1568,12 +1651,16 @@ dihedral
         std::fs::write(directory.join("test.inpcrd"), inpcrd).unwrap();
         for (setting, expected) in [
             ("", 0.0),
+            ("amber_lj_energy_shift = true", 0.0),
             ("amber_dispersion_correction = false", 0.0),
             ("amber_dispersion_correction = true", expected_tail),
         ] {
             let config = format!("[input]\nversion = 1\n[[systems]]\namber_prmtop = 'test.prmtop'\namber_inpcrd = 'test.inpcrd'\namber_cutoff = '8 A'\n{setting}\n");
             let input = crate::Input::from_str(directory.join("test.toml"), &config).unwrap();
             let imported = input.read_system().unwrap();
+            if setting == "amber_lj_energy_shift = true" {
+                assert_eq!(imported.energy_evaluator().pairs(), shifted.energy_evaluator().pairs());
+            }
             assert!(
                 (imported.energy_evaluator().pairs_tail() - expected).abs()
                     < 1e-12 * expected_tail.abs()

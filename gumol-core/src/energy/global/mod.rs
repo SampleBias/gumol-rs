@@ -216,6 +216,17 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
         1.0
     }
 
+    /// Complete candidates for nonunit real-space pair scales, in increasing
+    /// `(i, j)` order with `i < j`. Candidates may include scale-one pairs.
+    /// `None` requires the caller to inspect all pairs; custom solvers retain
+    /// that behavior unless they provide a complete candidate list.
+    fn real_space_exception_pairs(
+        &self,
+        _configuration: &Configuration,
+    ) -> Option<Vec<(usize, usize)>> {
+        None
+    }
+
     /// Energy and force-scalar difference between `scale` and a scale-1 real-space pair.
     ///
     /// The force on atom `i` is `force_scalar * rij` with `rij = ri - rj`.

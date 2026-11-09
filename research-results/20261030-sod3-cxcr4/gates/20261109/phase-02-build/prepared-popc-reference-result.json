@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "runs": [
+    {
+      "label": "template",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1",
+      "exit_code": 0,
+      "wall_seconds": 0.15863612799876137,
+      "peak_rss_kib": 66048
+    },
+    {
+      "label": "grompp",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.5066838610000559,
+      "peak_rss_kib": 81568
+    },
+    {
+      "label": "mdrun",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-coarse",
+      "exit_code": 0,
+      "wall_seconds": 5.273392084000079,
+      "peak_rss_kib": 377792
+    },
+    {
+      "label": "forces",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.15768819199729478,
+      "peak_rss_kib": 80484
+    },
+    {
+      "label": "energy",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.05510763600250357,
+      "peak_rss_kib": 80484
+    },
+    {
+      "label": "grompp",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.507120477999706,
+      "peak_rss_kib": 93560
+    },
+    {
+      "label": "mdrun",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-fine",
+      "exit_code": 0,
+      "wall_seconds": 8.284863313998358,
+      "peak_rss_kib": 593400
+    },
+    {
+      "label": "forces",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.16243092899821931,
+      "peak_rss_kib": 93564
+    },
+    {
+      "label": "energy",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-0-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.05490740699679009,
+      "peak_rss_kib": 93568
+    },
+    {
+      "label": "grompp",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.5071864550009195,
+      "peak_rss_kib": 93572
+    },
+    {
+      "label": "mdrun",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-coarse",
+      "exit_code": 0,
+      "wall_seconds": 4.870592303999729,
+      "peak_rss_kib": 377864
+    },
+    {
+      "label": "forces",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.15879043899985845,
+      "peak_rss_kib": 93572
+    },
+    {
+      "label": "energy",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-coarse",
+      "exit_code": 0,
+      "wall_seconds": 0.0562392270003329,
+      "peak_rss_kib": 93572
+    },
+    {
+      "label": "grompp",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.5114012930025638,
+      "peak_rss_kib": 94236
+    },
+    {
+      "label": "mdrun",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-fine",
+      "exit_code": 0,
+      "wall_seconds": 7.984266523999395,
+      "peak_rss_kib": 593592
+    },
+    {
+      "label": "forces",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.15778697099813144,
+      "peak_rss_kib": 94240
+    },
+    {
+      "label": "energy",
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/prepared-popc-gromacs-1/state-1-fine",
+      "exit_code": 0,
+      "wall_seconds": 0.055637314999330556,
+      "peak_rss_kib": 94240
+    }
+  ],
+  "states": [
+    {
+      "label": "earlier_minimization_diagnostic",
+      "force": {
+        "components_over_limit": 0,
+        "maximum_error_kj_mol_nm": 0.006928655634008865
+      },
+      "reference_force": {
+        "components_over_limit": 0,
+        "maximum_error_kj_mol_nm": 0.00048077326394935227
+      },
+      "native_energy_kj_mol": -415540.80248657503,
+      "reference_energy_kj_mol": -415541.4458241191
+    },
+    {
+      "label": "post_preparation_ten_step",
+      "force": {
+        "components_over_limit": 0,
+        "maximum_error_kj_mol_nm": 0.008551010260987368
+      },
+      "reference_force": {
+        "components_over_limit": 0,
+        "maximum_error_kj_mol_nm": 0.00042902791983578936
+      },
+      "native_energy_kj_mol": -377357.7474187193,
+      "reference_energy_kj_mol": -377358.3766856877
+    }
+  ],
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_popc_reference.py": "06ca617b49eb506874d5eefb852291a1f193ee77052d05a9b234d7267846d4b0",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/prepared-popc-reference-protocol-v1.json": "f385ee2b50bd2b09b3f3c6fbdf993d05ba4fe3e50733616ef3af814694869680",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin/gmx_d": "16f4e3a437ef6c572bf4474426826507c8322442acb331483c0eaa0603c69f1b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_strain.py": "02eb78ecc0f8fc515023dba49336037b5a262073b519c6f6a402b777a922d8aa",
+    "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/lib.AVX2_256/libgromacs_d.so.9": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/lib.AVX2_256/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/popc-capacity-1/manifest.json": "d825102624a211ea6cee84ca0d30b1325703eb1300abecbca2311d7df5656946",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/popc-capacity-1/cpu/capture.json": "f710cb017614b195bf56f0c74150e3a9270729db9e028e3a358b6d9da296c537",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/popc-capacity-final-cpu/manifest.json": "5a51d5fbabfa771e33b70f94de08de36868c50811c98a63da212ec8d6f3e25ea",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/popc-capacity-final-cpu/cpu/capture.json": "3c4a2aba0dd9798c3b2cde400e75d7db4e6ad85a0bbcbe28308219ec45fe11ae"
+  },
+  "gromacs_version": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin.AVX2_256/gmx_d\nData prefix:  /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "energy_change": {
+    "native_kj_mol": 38183.05506785575,
+    "reference_kj_mol": 38183.0691384314,
+    "error": 0.01407057564938441,
+    "limit": 0.39183069138431403,
+    "reference_error": 0.0001275654649361968,
+    "reference_limit": 0.0391830691384314
+  }
+}

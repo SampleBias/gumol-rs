@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "prepared-engineering-fixture",
+  "failure": null,
+  "profile_sha256": "783574b7f3e6487c22032feea781d7dbbd9aa3f1f9099489594570ce6c005454",
+  "script_sha256": "b47961e6b072e902ee3c8569973515a0317bb9950326130bb1fa5e5b03b4ca07",
+  "source_commit": "18f4a6f2bfe6c09fb59efc238f09a1830fbf30ee",
+  "tracked_diff_sha256": "7b829da1809243a9ec8ba967d1037bcc032da1a0f3f6d96316256e6793293799",
+  "packages": {
+    "openmm": "8.6.1",
+    "parmed": "4.3.1",
+    "numpy": "2.5.4"
+  },
+  "atoms": 342,
+  "waters": 114,
+  "constraints": 342,
+  "rigid_water_audit": {
+    "waters": 114,
+    "added_hh_constraints": 114,
+    "total_constraints": 342
+  },
+  "maximum_serialized_constraint_error": 1.3940052645544654e-07,
+  "energy_before_kj_mol": 2513.190749371704,
+  "energy_after_kj_mol": -5458.2056201850755,
+  "tangent_force_component_rms_kj_mol_nm": 6.873535648867825,
+  "minimization_seconds": 89.08570165699984,
+  "force_field_xml_sha256": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+  "output_sha256": {
+    "tip3p.prmtop": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837",
+    "tip3p.inpcrd": "e46d38c1de4a6bbd8530e2199e39595db40eb4877b9c65f3e65a2edfc812c1b6",
+    "tip3p.pdb": "2816ac60b4e5789db7871d50b068ea1d819209fcf55013eefd9952f824decc83"
+  },
+  "qualification": "Fresh minimized fixture, not equilibrated water or membrane validation"
+}

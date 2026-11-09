@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": "The argument 'flexibleConstraints' was specified to createSystem() but was never used.",
+  "cases": [],
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble.py": "6e8d583f0ae63833a58832be36b6c26f48105220dc9b829cb6579623df845928",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/longer-ensemble-protocol-v1.json": "937d99716618ba3a22efd88456ba52f24b8fd25f7ad97882f0da375c252c9947",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_ensemble": "6ee6f5407dfcd0c89f8895923ecc4fea592b0ca40cc74372aa0b5fefc3486587",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_ensemble.rs": "137792256f325b3724a4b42f93b31ca7d7cbe033effb371fb286ee69645523b4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/monte_carlo_barostat.rs": "b90177fa89189ec162be0a4480a9b98705501a6eee9f4e5ed296bf2f6d5f1ea3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_dynamics.rs": "04006035820b6e5c6145f8ad5d979a4795958bb6017666bf021eb04a0b7a1c72"
+  }
+}

@@ -65,6 +65,7 @@ mod verified_amber;
 #[cfg(feature = "pme")]
 pub use self::amber::read_amber_with_pme_order;
 pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
+pub use self::amber::{read_amber_with_nonbonded_options, AmberNonbondedOptions};
 pub use self::analysis::parse_analysis_strict;
 
 pub use self::error::Error;

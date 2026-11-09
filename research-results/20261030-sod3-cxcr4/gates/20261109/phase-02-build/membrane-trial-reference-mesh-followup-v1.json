@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "parent_protocol": "membrane-trial-reference-protocol-v1.json",
+  "trigger": {
+    "walp": {
+      "status": "unresolved_numerical_or_coverage_screens",
+      "native_force_failures": 0,
+      "reference_force_failures": 185
+    },
+    "popc": {
+      "status": "unresolved_numerical_or_coverage_screens",
+      "native_force_failures": 0,
+      "reference_force_failures": 321
+    }
+  },
+  "reference_grids": {
+    "coarse": [
+      336,
+      336,
+      420
+    ],
+    "fine": [
+      384,
+      384,
+      480
+    ]
+  },
+  "unchanged": "Force/energy/cost/geometry limits, native trajectories, model, alpha, resource caps and coverage requirements. Reuse only hash-matched native producer/topology/coordinates and complete geometry histories. Preserve original unresolved references."
+}

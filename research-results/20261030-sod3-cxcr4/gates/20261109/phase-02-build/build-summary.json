@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "status": "development_milestone_passed_phase_02_open",
+  "recorded_at": "2026-11-09T14:16:49.547642+00:00",
+  "author": "Codex, implementing the user-approved 9 Nov 2026 Phase 2 build plan",
+  "source_commit": "18f4a6f2bfe6c09fb59efc238f09a1830fbf30ee",
+  "working_tree_changes": true,
+  "profile": "docs/study-readiness/phase-02-validation-profile-v1.json",
+  "evidence": {
+    "environment.json": {
+      "sha256": "7dae38466f0257b14e527cca2a1c2bfa7caaf8784934adc581ec9866e72ce160",
+      "retained_attempt": "environment-attempt-1/manifest.json"
+    },
+    "rigid-tip3p-preparation.json": {
+      "sha256": "15743326da3435649e8d22b015b067fd306109bb8a87ed318887ac4c1b8305a2",
+      "retained_attempt": "water-attempt-1/manifest.json"
+    },
+    "nve-verified-history.json": {
+      "sha256": "4f5d83f5139b84d4e53f224e0d74680e97efbe215e44bf038886bcfbcc6e4b23",
+      "retained_attempt": "nve-attempt-1/manifest.json"
+    },
+    "molecular-mc-cpu-initial.json": {
+      "sha256": "3cdd83e00a69d019f45aaf34459d03752541faf8ccb83c5b4e202233928104ee",
+      "retained_attempt": "molecular-npt-attempt-1/manifest.json"
+    },
+    "molecular-mc-cpu.json": {
+      "sha256": "4b96b5df7ba61bcb49cdc3ea164a3331050b04d171963d6582048cb00c2f24b5",
+      "retained_attempt": "molecular-npt-final-cpu/manifest.json"
+    },
+    "molecular-mc-gpu-cpu-limit-failure.json": {
+      "sha256": "3ab385d69156e8627041c6159ae00b51d32063c5d45dacb54e00db2e009bd8bd",
+      "retained_attempt": "molecular-npt-final-gpu/manifest.json"
+    },
+    "molecular-mc-gpu.json": {
+      "sha256": "473e74ad4cbd6be04ea2d04ef06710368be84eb6dfa45b0e476fab016218b1e7",
+      "retained_attempt": "molecular-npt-gpu-address-followup/manifest.json"
+    }
+  },
+  "checks": {
+    "input.log": {
+      "passed": 77,
+      "failed": 0,
+      "ignored": 0,
+      "sha256": "e2929396613019564740595c1ac3b4e7fcdbb5b1ca5a0f081c930d5e6092847f"
+    },
+    "sim.log": {
+      "passed": 271,
+      "failed": 0,
+      "ignored": 1,
+      "sha256": "78c37a04b1bca77284106ba460ca5fbe92c04a5ea595814306bdde21912a4b47"
+    },
+    "release.log": {
+      "passed": 159,
+      "failed": 0,
+      "ignored": 0,
+      "sha256": "1f5a7da182f0c2d4cf3275e75184075e4845b581b64d0c497f848e113bcf0c3c"
+    },
+    "fmt.log": {
+      "exit_code": 0,
+      "sha256": "90742075ab135bb236f7b22467bb0193d540a004803ab552f312ae9025da9e21"
+    },
+    "clippy.log": {
+      "exit_code": 0,
+      "sha256": "54235d58d6077110868ed609b3c07c48ecd94eef33dafde973386a96bdc6fa8c"
+    },
+    "ignored_test": "md::constraints::tests::tip3p_nve_drift_over_one_nanosecond; not executed and not evidence of a pass",
+    "gpu_and_electrostatics_initial": {
+      "gpu_pair_tests_passed": 10,
+      "gpu_coulomb_tests_passed": 10,
+      "ewald_neighbor_tests_passed": 5,
+      "ewald_triclinic_tests_passed": 1,
+      "pme_ewald_tests_passed": 6,
+      "gpu_required": true,
+      "ignored": 0,
+      "nvrtc_version": "12.9",
+      "note": "Executed on this GTX 1050 Ti; some fixtures deliberately test fallback rejection. The later coupled GPU evidence is separately recorded."
+    },
+    "python_history_reader": {
+      "test_methods_passed": 3,
+      "corruption_subcases": 20,
+      "command": "python3 -m unittest discover -s scripts -p test_phase2.py"
+    },
+    "fmt-final.log": {
+      "sha256": "90742075ab135bb236f7b22467bb0193d540a004803ab552f312ae9025da9e21",
+      "exit_code": 0
+    },
+    "clippy-final.log": {
+      "sha256": "e610a7a34a2254359ac24bd00bbcd68064c972a06db9d6a3b576fbd87c161933",
+      "exit_code": 0
+    },
+    "cli-final.log": {
+      "sha256": "74b158a5baeba7f9a3dd78ba898c7a4c77e02a591d82d32661f9662afd1ba7f8",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cli-guards.log": {
+      "sha256": "a6ae992f1acbc8e6ab1dc211d4e22ca14a250e9b0f3fd64ebbc9a1263ca12d11",
+      "exit_code": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "mc-final.log": {
+      "sha256": "1c849072d9a1baa7808c22aea7115dab1c09afa151b36cb9ea3466316196c492",
+      "exit_code": 0,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "current_source_sha256": {
+    "gumol-sim/src/md/monte_carlo_barostat.rs": "b90177fa89189ec162be0a4480a9b98705501a6eee9f4e5ed296bf2f6d5f1ea3",
+    "gumol-sim/src/md/molecular_dynamics.rs": "04006035820b6e5c6145f8ad5d979a4795958bb6017666bf021eb04a0b7a1c72",
+    "gumol-sim/src/md/integrators.rs": "3d89ac7cc3213058445e62177740b856105f9dad87e9b50f2478025b0e2d95a0",
+    "gumol-sim/src/md/constraints.rs": "70015a39ac898a22db527b480c86e48f1977bca95959e0219d08ee91afcca529",
+    "gumol-sim/src/md/thermostats.rs": "92c72369d7961c656dbb3a326f25125303bb9763ab1fb8eef0acdead3253cfc3",
+    "gumol-sim/src/output/constraints.rs": "fd79fc88e6973b5797400ead3413815840d58429f3c1b4dc9bcbf398bf7aa4bc",
+    "gumol-input/src/simulations/md.rs": "89c0c02b196320edf0e2a5b8ee220ba46dfafc1f5680ccb3e04e7d7e5a8a73c9",
+    "gumol-input/src/simulations/outputs.rs": "01ae8a4c02ee9c2a33fc2b347f318777b71e1138722cf021469caa48ad50d3a0",
+    "scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "scripts/phase2_nve.py": "19bedfdcba5f54a24e1f83f9e1cbb73020f02e7e2945481c8dd7eacefdb14af0",
+    "scripts/phase2_molecular_npt.py": "280cf0048c64867456a5cea7108647f2f9e77cca21db9fb78953a5e9c7974131",
+    "scripts/test_phase2.py": "ba5a5a3ce39f0392b40e40d7c6173c90ecd02d4c34a7a9d227f46c54f4e34904",
+    "docs/study-readiness/phase-02-validation-profile-v1.json": "783574b7f3e6487c22032feea781d7dbbd9aa3f1f9099489594570ce6c005454",
+    "scripts/phase2_ensemble.py": "f74644a91d4ae052fa929786b2e05befe07d024c003e37e532669ca22c105a7b",
+    "scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+    "scripts/phase2_membrane_capacity.py": "81f28c50aebaa26d70c5443f5a20a692959109015e319270dbf2b3d2ed5607a7",
+    "scripts/phase2_membranes.py": "5b161ac505c2292a7628826d040138b0ce57affec5d9c721834b79e2d438e8e2",
+    "scripts/phase2_refine_membranes.py": "e1a043dc5f4995df2f41a4066edd309b0ec2f3650798d3fde9cb0c9bba6bb8f2",
+    "scripts/test_phase2_capacity.py": "23e4409036536169b2849a3a7d91cd7b3d4921d6d840160e847e01bf1bcd0732",
+    "scripts/test_phase2_ensemble.py": "b067299bb6a8d65853bd26931552ed59446352ce7eb993658dd9d3a7ddaccdbd",
+    "scripts/test_phase2_geometry.py": "eb9999c173abb8edd97923fbfd5ccd3861531bae5dcb1daa1caaaeea53ea2343",
+    "scripts/test_phase2_membrane_refinement.py": "d4c62e3303d0eaf076b23ccf71d8cc14658d02b43dc51f3dc694d85cefc8aaf6",
+    "gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "gumol-input/src/simulations/system.rs": "80a5cdf045fcbc4970b235be04df47333dfe5cd15f6647be29ff76a76cd290b7",
+    "examples/phase2_ensemble.rs": "08ee0458460071ffd6a29148c8fb14522e08d22519488e601f48253a7bf63245",
+    "examples/phase2_membrane_capacity.rs": "2a255c0f5aafc080c1435fae0582fbbd0968d87fad3cf9ac1d7079808380287f",
+    "gumol-core/src/energy/global/mod.rs": "933d5b2cf95faf92e3d55148f05a22231d9c2291c81d93fd1d20bb62a6195747",
+    "gumol-core/src/energy/global/ewald.rs": "1fbc6654ce8753edbe9a4dfea3e9864a61d3747d1f856b441a6053cdee7588d0",
+    "gumol-core/src/energy/global/pme.rs": "ee65594c9e513ffdda5faa3c98e29c03a78c5a595f62f74a104bb7877bdf372d",
+    "gumol-gpu/src/coulomb.rs": "15ba82183375a127a1cf47e6c4517761bf4a804746f4807055924412f5b4c89c",
+    "scripts/phase2_popc_reference.py": "06ca617b49eb506874d5eefb852291a1f193ee77052d05a9b234d7267846d4b0",
+    "scripts/phase2_ensemble_extension.py": "72f648b9bdc5b65ab61e3251fa0f800e24e882d5bdfd066d1dd1523c3343292f",
+    "scripts/phase2_ensemble_references.py": "89fecd4a45d1a06c2a0a81ae78956fff839ccdc97d57ce031f37a5065a91f4b5",
+    "scripts/phase2_membrane_reference.py": "cc46a7c9afcaf6d788c9d918a17d6c2f2060930949cdb4d3acc375d357f1c9dc",
+    "scripts/phase2_membrane_heating.py": "81e8319f8ee25c94d0b0e4b6f2ad0fde3418af795257627aebca3075109ce24e",
+    "examples/phase2_membrane_trials.rs": "931df38a8fe3e4de6d9d9426898088b80fa700c12c23d8673770c0b480d6b1e3",
+    "examples/phase2_membrane_heating.rs": "eb6fcd40d4769989c187cab5e3f1e51fcffb49ff8ca56f098e7be55fd3d9ccef",
+    "examples/phase2_membrane_pressure.rs": "21ea7e9252febf5be1edb100b03a798839282e008d74a02fee2910909c8b8f56",
+    "scripts/phase2_membrane_pressure.py": "c3d13bbad349c0225da0175288af225735ddff694b2d8f3cf02315830a577647",
+    "scripts/test_phase2_pressure.py": "878cf93e749dd74df4245b077dc33ac648929020dee9d9c7f7db00f9060783e3"
+  },
+  "post_comparison_change": "Input-validation follow-ups make the system validator an associated function and reject a cutoff-invalid initial cell or zero kinetic energy before opening outputs (also rechecking energy after constraint projection). These do not change the trial arithmetic or settings on the tested fixtures. CLI validation and all four Monte Carlo kernel regressions were retested. Exact tested CPU/GPU source and executable bytes remain in attempt sources/ directories.",
+  "completed_development": [
+    "Pinned reference/runtime environment checks and actual GTX 1050 Ti execution",
+    "Fresh minimized 114-water XML-to-Amber fixture with all 342 rigid distances audited after serialization",
+    "New consecutive completed-step constraint history and strict streaming verifier",
+    "Fresh 5000-step NVE captures at 1 and 2 fs, all original force/energy screens pass",
+    "Opt-in molecular Metropolis/CSVR pressure coupling, force-cache refresh, exact rejection restoration and narrow CLI integration",
+    "Prospective 1000-step conditional pressure-trial comparisons pass on CPU and required GPU at both timesteps",
+    "Versioned retained failure and separate GPU address-space resource follow-up"
+  ],
+  "open_gates": [
+    "Legacy constrained barostat and uninterrupted-replay failures remain open",
+    "Long interacting ensemble sampling, multiseed and timestep/temperature sensitivity",
+    "Diverse force fields, charged systems, independent configurations and study-scale electrostatics/capacity",
+    "Physically accepted POPC and WALP23 preparation, equilibration and prespecified membrane observables",
+    "Measured and approved budget for the five 50 ns POPC replicas plus equilibration",
+    "Actual SOD3 metal-site parameters and complete SOD3/CXCR4 inputs from Phases 3 and 4",
+    "Complete restart/production workflow and independent application validation in their appropriate phases"
+  ],
+  "scope_limits": [
+    "No Phase 2 acceptance or production readiness claim",
+    "No named reviewer required during this build",
+    "Small GPU fixture explicitly overrides the performance threshold to 342 atoms; reciprocal PME remains on CPU",
+    "One long NVE library test remains ignored",
+    "Full trajectories, executables and generated inputs remain in the ignored local generated directory and are not committed; these files require retention/backup for re-verification",
+    "Hashes establish local content consistency, not producer authentication"
+  ],
+  "continuation": {
+    "summary": "continuation-summary.json",
+    "scope": "Longer multiseed ensemble investigation and full membrane preparation/capacity; scientific Phase 2 remains open",
+    "checks": "continuation-checks.json",
+    "summary_sha256": "a9c08a5ed33888a02a8dfb1b75c3cbd586762483f67a982931f01a26d46a906f"
+  }
+}

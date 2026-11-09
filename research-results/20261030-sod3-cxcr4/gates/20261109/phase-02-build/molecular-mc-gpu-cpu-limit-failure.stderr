@@ -1,0 +1,4 @@
+
+thread 'main' (21970) panicked at examples/phase2_molecular_npt.rs:55:53:
+GPU required: Driver("failed to open CUDA device 0: DriverError(CUDA_ERROR_OUT_OF_MEMORY, \"out of memory\"). Ensure the NVIDIA driver is installed and a GPU is visible (check `nvidia-smi`)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

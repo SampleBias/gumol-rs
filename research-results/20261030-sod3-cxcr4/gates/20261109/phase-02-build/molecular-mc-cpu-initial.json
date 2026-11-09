@@ -1,0 +1,886 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "cases": [
+    {
+      "timestep_fs": 1,
+      "status": "passed",
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_molecular_npt",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.inpcrd",
+        "1",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/molecular-npt-attempt-1/1fs.constraints.jsonl"
+      ],
+      "capture_seconds": 41.35784394200027,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 1000,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.99984791076814e-11,
+        "sha256": "19e5946e047fe59d95fc1f71e1dce8b2360e9af64bdbf0e8ce402bb34114de3d"
+      },
+      "reference_seconds": 4.329904686000191,
+      "reference": {
+        "passed": true,
+        "accepted": 38,
+        "rejected": 2,
+        "lateral_trials": 19,
+        "normal_trials": 21,
+        "maximum_saved_geometry_error": 1.617669331821503e-09,
+        "failed_checks": [],
+        "checks": [
+          {
+            "step": 25,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008969977880042279,
+            "energy_change_error_kj_mol": 3.300368719150182e-07,
+            "dimensionless_cost_error": 1.321907480145157e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 50,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009963513937236712,
+            "energy_change_error_kj_mol": 5.917782052639042e-06,
+            "dimensionless_cost_error": 2.3484220578948167e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 75,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008114951133393333,
+            "energy_change_error_kj_mol": 1.3472775701184325e-05,
+            "dimensionless_cost_error": 5.352957040183348e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 100,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008312817722071486,
+            "energy_change_error_kj_mol": 1.1263348456247435e-05,
+            "dimensionless_cost_error": 4.478534482099672e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 125,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007894651116657769,
+            "energy_change_error_kj_mol": 3.16505733843897e-06,
+            "dimensionless_cost_error": 1.2404633203400017e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 150,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008263564109256549,
+            "energy_change_error_kj_mol": 3.3952263929770687e-06,
+            "dimensionless_cost_error": 1.3479248026429524e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 175,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009204025730014109,
+            "energy_change_error_kj_mol": 2.7249280670493814e-06,
+            "dimensionless_cost_error": 1.0819833382892663e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 200,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008669602677855437,
+            "energy_change_error_kj_mol": 6.708911903796633e-07,
+            "dimensionless_cost_error": 2.56386047697843e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 225,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008886266366516793,
+            "energy_change_error_kj_mol": 6.604722405434416e-06,
+            "dimensionless_cost_error": 2.632936331681268e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 250,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000844643856453331,
+            "energy_change_error_kj_mol": 8.645272329133036e-07,
+            "dimensionless_cost_error": 3.597565741975117e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 275,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000804609298484138,
+            "energy_change_error_kj_mol": 1.0586337280127367e-06,
+            "dimensionless_cost_error": 4.0531665213006107e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 300,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.00090972089810748,
+            "energy_change_error_kj_mol": 3.93331641507233e-07,
+            "dimensionless_cost_error": 1.5714227960886284e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 325,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000826770716230385,
+            "energy_change_error_kj_mol": 5.7354965365963295e-06,
+            "dimensionless_cost_error": 2.2917890376006333e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 350,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008777927300798183,
+            "energy_change_error_kj_mol": 3.7830516286252447e-06,
+            "dimensionless_cost_error": 1.5196041103227031e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 375,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009029675481997401,
+            "energy_change_error_kj_mol": 2.0716072497428684e-06,
+            "dimensionless_cost_error": 8.377789886271358e-07,
+            "reference_accepted": false,
+            "gumol_accepted": false
+          },
+          {
+            "step": 400,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007727565244977086,
+            "energy_change_error_kj_mol": 2.35961960193265e-06,
+            "dimensionless_cost_error": 9.46996900563768e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 425,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000802694985168273,
+            "energy_change_error_kj_mol": 2.6633245371332492e-05,
+            "dimensionless_cost_error": 1.0579009653177707e-05,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 450,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008413014594452761,
+            "energy_change_error_kj_mol": 3.2626354660725276e-06,
+            "dimensionless_cost_error": 1.2975489960542763e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 475,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008695581877873337,
+            "energy_change_error_kj_mol": 6.072112435751009e-06,
+            "dimensionless_cost_error": 2.4265601997197628e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 500,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007541269483226642,
+            "energy_change_error_kj_mol": 1.6770438625579587e-05,
+            "dimensionless_cost_error": 6.6600432805374865e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 525,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009566966396050702,
+            "energy_change_error_kj_mol": 9.401007387666027e-06,
+            "dimensionless_cost_error": 3.7423112044243645e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 550,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008066311618222244,
+            "energy_change_error_kj_mol": 2.3043306801584507e-07,
+            "dimensionless_cost_error": 8.716470625835804e-08,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 575,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.00090673976387734,
+            "energy_change_error_kj_mol": 1.023785107001629e-05,
+            "dimensionless_cost_error": 4.0700883945921085e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 600,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008256049554802303,
+            "energy_change_error_kj_mol": 2.480918451064351e-06,
+            "dimensionless_cost_error": 9.89278686913675e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 625,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009051169138274417,
+            "energy_change_error_kj_mol": 8.893881068505749e-06,
+            "dimensionless_cost_error": 3.554540966010933e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 650,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008584053134654823,
+            "energy_change_error_kj_mol": 4.064305511253252e-06,
+            "dimensionless_cost_error": 1.6061916916776386e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 675,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008511023847859178,
+            "energy_change_error_kj_mol": 4.20032691472727e-06,
+            "dimensionless_cost_error": 1.6904190484057224e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 700,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008129209838898532,
+            "energy_change_error_kj_mol": 5.2209975771599915e-06,
+            "dimensionless_cost_error": 2.077795072719102e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 725,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008843108419114287,
+            "energy_change_error_kj_mol": 1.0062482906691983e-05,
+            "dimensionless_cost_error": 4.003710189159904e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 750,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009417945802852046,
+            "energy_change_error_kj_mol": 1.0102496681207995e-05,
+            "dimensionless_cost_error": 4.028160791813562e-06,
+            "reference_accepted": false,
+            "gumol_accepted": false
+          },
+          {
+            "step": 775,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008320579163410002,
+            "energy_change_error_kj_mol": 4.700787503753023e-06,
+            "dimensionless_cost_error": 1.8682452333634858e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 800,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007993897938831651,
+            "energy_change_error_kj_mol": 3.4865566250763536e-07,
+            "dimensionless_cost_error": 1.3444311389165797e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 825,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008061956398250913,
+            "energy_change_error_kj_mol": 7.782766042142494e-07,
+            "dimensionless_cost_error": 3.087309548748321e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 850,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008449060853763513,
+            "energy_change_error_kj_mol": 1.3677087018881817e-05,
+            "dimensionless_cost_error": 5.428428755199777e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 875,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008121608104829647,
+            "energy_change_error_kj_mol": 4.484782259631115e-06,
+            "dimensionless_cost_error": 1.7785948181470168e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 900,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000897019818694389,
+            "energy_change_error_kj_mol": 2.8122896286175703e-06,
+            "dimensionless_cost_error": 1.1187524169425922e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 925,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008221144664730673,
+            "energy_change_error_kj_mol": 5.184214187825553e-06,
+            "dimensionless_cost_error": 2.06212754913504e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 950,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000896951251434075,
+            "energy_change_error_kj_mol": 1.8645592338439876e-06,
+            "dimensionless_cost_error": 7.42835416039922e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 975,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008922708527734358,
+            "energy_change_error_kj_mol": 5.054198548348765e-06,
+            "dimensionless_cost_error": 2.015944779110157e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 1000,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008858283995323291,
+            "energy_change_error_kj_mol": 3.7979849998315274e-07,
+            "dimensionless_cost_error": 1.6112587630789932e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          }
+        ]
+      },
+      "capture_sha256": "9daf081080086ee05079550aac5d4348f88bd153f7137a175a6d24ee6b58f347"
+    },
+    {
+      "timestep_fs": 2,
+      "status": "passed",
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_molecular_npt",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.inpcrd",
+        "2",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/molecular-npt-attempt-1/2fs.constraints.jsonl"
+      ],
+      "capture_seconds": 34.677979740999945,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 1000,
+        "constraint_count": 342,
+        "maximum_relative_error": 1.0856338811629195e-13,
+        "sha256": "ba1eb91f2448cbcba27a2e673961a990b9c79cd390601dd738c6a34231d47ae6"
+      },
+      "reference_seconds": 3.266744911000387,
+      "reference": {
+        "passed": true,
+        "accepted": 38,
+        "rejected": 2,
+        "lateral_trials": 19,
+        "normal_trials": 21,
+        "maximum_saved_geometry_error": 1.6176697759107128e-09,
+        "failed_checks": [],
+        "checks": [
+          {
+            "step": 25,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009940538363935048,
+            "energy_change_error_kj_mol": 4.279085357675183e-06,
+            "dimensionless_cost_error": 1.6985384421880356e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 50,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008307065913868428,
+            "energy_change_error_kj_mol": 3.6940364710469353e-06,
+            "dimensionless_cost_error": 1.4675611220357765e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 75,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008131125998716016,
+            "energy_change_error_kj_mol": 3.245617168357029e-07,
+            "dimensionless_cost_error": 1.1639584868161634e-07,
+            "reference_accepted": false,
+            "gumol_accepted": false
+          },
+          {
+            "step": 100,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008554082928640128,
+            "energy_change_error_kj_mol": 5.718663975695648e-07,
+            "dimensionless_cost_error": 2.0849874265982393e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 125,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008722729885448643,
+            "energy_change_error_kj_mol": 1.3840201981807354e-05,
+            "dimensionless_cost_error": 5.5150723567987114e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 150,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009481723145654541,
+            "energy_change_error_kj_mol": 8.145689285865565e-07,
+            "dimensionless_cost_error": 3.2183870599111764e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 175,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008910257022307633,
+            "energy_change_error_kj_mol": 4.739072124337884e-06,
+            "dimensionless_cost_error": 1.8823440736115415e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 200,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007665697823995288,
+            "energy_change_error_kj_mol": 7.253070499757541e-08,
+            "dimensionless_cost_error": 1.9907868964441633e-08,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 225,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008538856474160639,
+            "energy_change_error_kj_mol": 1.7576112166128866e-05,
+            "dimensionless_cost_error": 6.9943579887876695e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 250,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000795895856754214,
+            "energy_change_error_kj_mol": 1.0233349000521308e-05,
+            "dimensionless_cost_error": 4.062816188560303e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 275,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008980731895462668,
+            "energy_change_error_kj_mol": 8.802717374356561e-06,
+            "dimensionless_cost_error": 3.5052024725534814e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 300,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008440271810741251,
+            "energy_change_error_kj_mol": 2.534569741710624e-06,
+            "dimensionless_cost_error": 1.0062821427080787e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 325,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008022917761536519,
+            "energy_change_error_kj_mol": 1.7609964424458724e-06,
+            "dimensionless_cost_error": 7.234521584020825e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 350,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008272735672107956,
+            "energy_change_error_kj_mol": 1.630326052382003e-06,
+            "dimensionless_cost_error": 6.325007000373972e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 375,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008269182401363651,
+            "energy_change_error_kj_mol": 7.956434012967861e-06,
+            "dimensionless_cost_error": 3.1719845129396518e-06,
+            "reference_accepted": false,
+            "gumol_accepted": false
+          },
+          {
+            "step": 400,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007934822833703947,
+            "energy_change_error_kj_mol": 1.3784719183895788e-05,
+            "dimensionless_cost_error": 5.474477477007689e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 425,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008230539801843406,
+            "energy_change_error_kj_mol": 9.781867227665053e-06,
+            "dimensionless_cost_error": 3.889828133762929e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 450,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009587454419488495,
+            "energy_change_error_kj_mol": 1.5020176009072905e-06,
+            "dimensionless_cost_error": 5.96945435311913e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 475,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008241934656325611,
+            "energy_change_error_kj_mol": 1.323238688444306e-05,
+            "dimensionless_cost_error": 5.2600720125695055e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 500,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008346896333932818,
+            "energy_change_error_kj_mol": 9.034896224946465e-06,
+            "dimensionless_cost_error": 3.59865239257795e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 525,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008481833783662296,
+            "energy_change_error_kj_mol": 8.290612312000789e-06,
+            "dimensionless_cost_error": 3.3049593263223542e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 550,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008159348262779531,
+            "energy_change_error_kj_mol": 2.903036742940568e-06,
+            "dimensionless_cost_error": 1.156317328304679e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 575,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008363540334812569,
+            "energy_change_error_kj_mol": 9.116131894915114e-07,
+            "dimensionless_cost_error": 3.716356148930622e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 600,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008414345450091787,
+            "energy_change_error_kj_mol": 7.251063216640041e-06,
+            "dimensionless_cost_error": 2.880965937188118e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 625,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007920570610622235,
+            "energy_change_error_kj_mol": 1.293898357912493e-05,
+            "dimensionless_cost_error": 5.1398859515217055e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 650,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008842277479743643,
+            "energy_change_error_kj_mol": 9.598189084969455e-06,
+            "dimensionless_cost_error": 3.8114771371278167e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 675,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007386262067825555,
+            "energy_change_error_kj_mol": 2.5136062854480556e-06,
+            "dimensionless_cost_error": 9.895402672821518e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 700,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0007978186158652534,
+            "energy_change_error_kj_mol": 7.721091659695922e-06,
+            "dimensionless_cost_error": 3.066045888719393e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 725,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008389053673454328,
+            "energy_change_error_kj_mol": 2.8080932429341843e-06,
+            "dimensionless_cost_error": 1.1183704669015526e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 750,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008359608850909694,
+            "energy_change_error_kj_mol": 1.2269109391505051e-05,
+            "dimensionless_cost_error": 4.864720271113843e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 775,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009055221712515049,
+            "energy_change_error_kj_mol": 7.086665802111258e-06,
+            "dimensionless_cost_error": 2.812304569124735e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 800,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009113486871683563,
+            "energy_change_error_kj_mol": 3.2222799828396376e-07,
+            "dimensionless_cost_error": 1.2361417825457188e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 825,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008368321532543632,
+            "energy_change_error_kj_mol": 8.173937641152429e-08,
+            "dimensionless_cost_error": 3.2513317962858806e-08,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 850,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008639397311753783,
+            "energy_change_error_kj_mol": 2.552100798275392e-06,
+            "dimensionless_cost_error": 1.0108131430763834e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 875,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008623682301731606,
+            "energy_change_error_kj_mol": 7.1969447942299425e-06,
+            "dimensionless_cost_error": 2.8627791143487347e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 900,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0009266238214422629,
+            "energy_change_error_kj_mol": 2.070001210760508e-06,
+            "dimensionless_cost_error": 8.218723389769034e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 925,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.000851260969852774,
+            "energy_change_error_kj_mol": 1.9190103773270017e-06,
+            "dimensionless_cost_error": 7.562686095696769e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 950,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008544087818336266,
+            "energy_change_error_kj_mol": 9.429285074413762e-07,
+            "dimensionless_cost_error": 3.7831593566184374e-07,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 975,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008044714622883475,
+            "energy_change_error_kj_mol": 9.67774026272572e-06,
+            "dimensionless_cost_error": 3.852463873077472e-06,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          },
+          {
+            "step": 1000,
+            "passed": true,
+            "force_components_over_limit": 0,
+            "maximum_force_error_kj_mol_nm": 0.0008461198091254118,
+            "energy_change_error_kj_mol": 1.9791776206812273e-07,
+            "dimensionless_cost_error": 6.989046882899252e-08,
+            "reference_accepted": true,
+            "gumol_accepted": true
+          }
+        ]
+      },
+      "capture_sha256": "63b6491def751e68e27bd17e1b5de32117523124c1c445639c7db36843251d00"
+    }
+  ],
+  "scope": "Conditional trial decisions and saved geometry; long-time and membrane sampling remain open",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_molecular_npt.py": "bb8c1e2935f9fa938296749fe944a3456c7cd833f1af86980abe8bfffc1b2798",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "b47961e6b072e902ee3c8569973515a0317bb9950326130bb1fa5e5b03b4ca07",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/molecular-mc-protocol.json": "01821adcc1d40db24d9115f24ccf4dc292a335a70f2395d9fcb65797c63eef57",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_molecular_npt": "c2493b0bb0558a7a19fdcc7f473ae697348fb551e23e101f72b016c18afe5080",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_molecular_npt.rs": "531f14b97214c1c231a2cbc3347fbbbd467df6843167540f1c7a210e0310ff0a",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/monte_carlo_barostat.rs": "7248e873566d5e768d2cfae08074e94d2f577017db583a5716870f05a7bb8822",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_dynamics.rs": "06975694586d260c189e0ded274a40b01da50bee18374e7d89534eabe2925662",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/integrators.rs": "3d89ac7cc3213058445e62177740b856105f9dad87e9b50f2478025b0e2d95a0",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "70015a39ac898a22db527b480c86e48f1977bca95959e0219d08ee91afcca529",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/thermostats.rs": "92c72369d7961c656dbb3a326f25125303bb9763ab1fb8eef0acdead3253cfc3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232"
+  }
+}

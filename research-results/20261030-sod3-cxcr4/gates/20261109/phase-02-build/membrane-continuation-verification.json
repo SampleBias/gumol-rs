@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "recorded_at": "2026-11-09T20:21:28.902134+00:00",
+  "checks": {
+    "cpu-examples": {
+      "exit_code": 0,
+      "sha256": "afd4a3fc824444aed19917d79440551dfa42d56f966286128cbf3d76eeeecd26",
+      "retained_log": "dev_archive/generated/phase2-build/validation-continuation-2/cpu-examples.log"
+    },
+    "fmt": {
+      "exit_code": 0,
+      "sha256": "0efbb69d37236edfec1db9803feeb8685e63a3f9733210918995ee84c828cadb",
+      "retained_log": "dev_archive/generated/phase2-build/validation-continuation-2/fmt.log"
+    },
+    "clippy": {
+      "exit_code": 0,
+      "sha256": "8a6266320b74ff9e613551c0ebe5039e233a81df11c854bba1b7bd8768c1a72d",
+      "retained_log": "dev_archive/generated/phase2-build/validation-continuation-2/clippy.log"
+    },
+    "release": {
+      "exit_code": 0,
+      "sha256": "d13d53d15ad610c847c0df5b86d824a2c444eb7362bc12270c43cd09e15d08d7",
+      "retained_log": "dev_archive/generated/phase2-build/validation-continuation-2/release.log",
+      "passed": 160,
+      "failed": 0,
+      "gpu_tests": "Not compiled in this CPU-only suite; prior required-GPU evidence remains separate."
+    },
+    "python": {
+      "exit_code": 0,
+      "sha256": "a0baf531dc0c3c9d158beb05140b589d920c77f91e8fd39e9d482005440520c3",
+      "retained_log": "dev_archive/generated/phase2-build/validation-continuation-2/python.log",
+      "test_methods_passed": 10
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "assembly_audit_passed",
+  "failure": null,
+  "kind": "walp",
+  "command": "assemble",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py": "498659449d8cb7433ff374b8f3efbfc319b38657af0c5e781bdb7a3c8ab3a527",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-preparation-protocol-v1.json": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs-normalized.prmtop": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/assemble_walp23_popc.py": "9635e65192db90e37f84a5543bfec170a209d8eace42ee436543dcc18d4913fc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14"
+  },
+  "wall_seconds": 38.85766858500028,
+  "peak_rss_kib": 1360656,
+  "exit_code": 0,
+  "measurements": {
+    "atoms": 30976,
+    "peptide_atoms": 373,
+    "lipids": 114,
+    "waters": 5109,
+    "removed_lipids_by_leaflet": [
+      7,
+      7
+    ],
+    "removed_waters": 11,
+    "restored_active_lipid_exceptions": 40584,
+    "minimum_peptide_environment_heavy_distance_angstrom": 2.549386763236307,
+    "box_angstrom": [
+      62.036,
+      62.3429,
+      79.4475
+    ],
+    "particle_max_absolute_difference": 0.0,
+    "exception_count": 102298,
+    "exception_max_absolute_difference": 1.2173948515936672e-09,
+    "bonded_terms": 119745,
+    "bonded_parameter_max_absolute_difference": 0.0,
+    "source_lj_type_pairs_checked": 256,
+    "source_lj_coefficient_max_difference": 0.009999999776482582,
+    "peptide_lj_type_pairs_checked": 81,
+    "peptide_lj_coefficient_max_difference": 0.0,
+    "openmm_version": "8.6.1.dev-b399af4",
+    "parmed_version": "4.3.1"
+  },
+  "output_sha256": {
+    "worker.stdout": "7603c19d84b4b61c6b8b078243e20b88518dd63b8d986afe47c4185fd22f4b06",
+    "worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "peptide.prmtop": "37852645681a6ddebf0c8171d0c8cd5b1891b9118315bfb0176453b699b92af6",
+    "walp23-popc.prmtop": "89bfc8ad299c10fd72faf99b3cfb2dfed1f3249a45c4d098efc8af894643eab9",
+    "walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "mapping.json": "6a9b7e0f66bf7dddc62280873ce8f0107112601704168996d587a5f838823e0a"
+  }
+}

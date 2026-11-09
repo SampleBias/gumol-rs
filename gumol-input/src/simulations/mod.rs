@@ -151,7 +151,7 @@ impl Input {
         let ionization = self.read_ionization()?;
         let gpu_profile = self.read_gpu_profile()?;
         self.validate_analysis_for_system(&system)?;
-        let simulation = self.read_simulation_with_outputs(attach_outputs)?;
+        let simulation = self.read_simulation_for_system(attach_outputs, Some(&system))?;
 
         Ok(Config {
             system: system,

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "checks": {
+    "cpu-example": {
+      "exit_code": 0,
+      "sha256": "0b9c85a57402765a9638848a90eec54abbd9a68f42a071a97aaa9d8acc5ba131",
+      "retained_log": "dev_archive/generated/phase2-build/validation-pressure-1/cpu-example.log"
+    },
+    "fmt": {
+      "exit_code": 0,
+      "sha256": "996d04881f46395061223a1e4485df9539703aaea2948ecf3bbdce72a3046789",
+      "retained_log": "dev_archive/generated/phase2-build/validation-pressure-1/fmt.log"
+    },
+    "clippy": {
+      "exit_code": 0,
+      "sha256": "bc8bee87ee0ad9133a846cf2c809f834db73dcce008bfed5eaf6a70b49efea60",
+      "retained_log": "dev_archive/generated/phase2-build/validation-pressure-1/clippy.log"
+    },
+    "python": {
+      "exit_code": 0,
+      "sha256": "1521a1c4acadd82fe010024e93105506a25b1c74b10a1a9dd7bb4c770ffa28dc",
+      "retained_log": "dev_archive/generated/phase2-build/validation-pressure-1/python.log"
+    }
+  },
+  "status": "passed",
+  "python_methods_passed": 13
+}

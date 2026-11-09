@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "status": "passed_conditional_membrane_reference_checks_phase_02_open",
+  "scope": "Eight 1 fs conditional molecular semiisotropic Monte Carlo trials on each freshly minimized membrane. Independent ingredient-built WALP reference and original-source POPC reference; both axes and accepted/rejected decisions. No virial, legacy-barostat, long-ensemble or membrane-equilibration acceptance.",
+  "reference": "OpenMM Reference double PME, 4.5/nm, 1 nm cutoff, original unshifted LJ plus dispersion; converged 336x336x420 and 384x384x480 meshes.",
+  "unchanged_limits": {
+    "force_component_kj_mol_nm": "0.01 + 1e-4 * abs(reference)",
+    "energy_change_kj_mol": "0.01 + 1e-5 * abs(reference delta U)",
+    "dimensionless_trial_cost_absolute": 0.001,
+    "distance_relative": 0.0001,
+    "reference_force_convergence": "0.001 + 1e-5 * abs(fine reference)",
+    "reference_energy_change_convergence": "0.001 + 1e-6 * abs(fine delta U)"
+  },
+  "systems": {
+    "walp": {
+      "report": "walp-membrane-trial-reference-result.json",
+      "sha256": "694bdc8193b8f89bb5f133cf55f85d04e7d6b224db3f8f1a31338639bd6f9f95",
+      "trials": 8,
+      "accepted": 6,
+      "rejected": 2,
+      "axes": [
+        "lateral",
+        "normal"
+      ],
+      "force_failures": 0,
+      "maximum_force_error_kj_mol_nm": 0.0036715094958026384,
+      "maximum_energy_change_error_kj_mol": 0.0001891072170003838,
+      "maximum_cost_error": 7.521970510016018e-05,
+      "reference_convergence_passed": true,
+      "geometry": {
+        "status": "passed",
+        "completed_steps": 8,
+        "constraint_count": 24867,
+        "maximum_relative_error": 9.999987094599059e-11,
+        "sha256": "fe2063a9251f855fd43ef7da86d4ad4c9ce5d471baa3fd0eae589a32b4f92513"
+      }
+    },
+    "popc": {
+      "report": "popc-membrane-trial-reference-result.json",
+      "sha256": "5f6f3cb826d108034f8a27a9e83b1b21ce81738746c5fb9e65e1c63ce6088c2a",
+      "trials": 8,
+      "accepted": 6,
+      "rejected": 2,
+      "axes": [
+        "lateral",
+        "normal"
+      ],
+      "force_failures": 0,
+      "maximum_force_error_kj_mol_nm": 0.0030018836522458514,
+      "maximum_energy_change_error_kj_mol": 0.00014597811584948772,
+      "maximum_cost_error": 5.81111908743992e-05,
+      "reference_convergence_passed": true,
+      "geometry": {
+        "status": "passed",
+        "completed_steps": 8,
+        "constraint_count": 25856,
+        "maximum_relative_error": 9.999604339064034e-11,
+        "sha256": "e7555cb2df9d7f8d7defb02369fb005c34f9284663cf62e01671b1495e102a6d"
+      }
+    }
+  }
+}

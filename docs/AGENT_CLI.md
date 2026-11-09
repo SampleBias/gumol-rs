@@ -467,6 +467,22 @@ gumol simulation.toml
 
 ## Recommended workflow
 
+Ordinary simulation inputs can opt into a completed-step constraint history
+using `outputs = [{type = "Constraints", file = "constraints.jsonl", frequency = 1}]`
+with hydrogen-bond-constrained MD. This output requires a new destination and
+records unrounded geometry after integration, thermostat and controls. A
+complete v1 history has a header, every consecutive step and one final end
+record. `scripts/phase2.py verify-history FILE --expected-steps N` checks its
+structure and bounds. `--validate` does not create or truncate this output.
+
+The explicit `ExperimentalMolecularMonteCarlo` MD barostat requires matching
+CSVR temperature, velocity Verlet, positive masses, an orthorhombic cell and
+no MD controls or force capping. It is a development option with bounded
+comparisons, not a validated membrane or production route. See
+[the MD input guide](../doc/src/input/simulations/md.rst). Normal CLI JSON
+serialization and exit-code rules apply. This option is not the bounded
+`isolated-run --experimental-variable-cell` capture profile described above.
+
 Validate before committing compute resources:
 
 ```bash

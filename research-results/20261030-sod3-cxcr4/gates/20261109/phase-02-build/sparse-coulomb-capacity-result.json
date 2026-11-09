@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "status": "bounded_capacity_measured",
+  "failure": null,
+  "host_load_note": "All agent tests and preparation jobs closed before benchmark; desktop/background load remains uncontrolled. Same inputs and settings as first WALP capacity attempt.",
+  "backends": {
+    "cpu": {
+      "exit_code": 0,
+      "wall_seconds": 78.11671694300094,
+      "peak_rss_kib": 1452780,
+      "atoms": 30976,
+      "steps": 10,
+      "import_seconds": 2.843370251,
+      "first_force_seconds": 6.414140744,
+      "force_seconds": [
+        3.079353683,
+        3.110280672,
+        3.74682297,
+        3.43080182,
+        3.009985532
+      ],
+      "step_seconds": [
+        3.52475056,
+        3.53978081,
+        3.757923724,
+        3.607007742,
+        3.356304835,
+        3.496342852,
+        3.469821771,
+        3.3446078679999998,
+        3.467092405,
+        6.392407544
+      ],
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 10,
+        "constraint_count": 24867,
+        "maximum_relative_error": 9.998606854942452e-11,
+        "sha256": "3b97ea1c145b16391e1d0789b3a43cc1ffd190845dd1b420c83478bdf6a2dc6c"
+      },
+      "illustrative_250_ns_projection": {
+        "step_seconds_mean": 3.7956040111,
+        "ns_per_day": 0.022763175438567554,
+        "days_without_equilibration": 10982.650495081018,
+        "audit_bytes_per_step": 96.8,
+        "audit_bytes_at_1fs": 24200000000,
+        "float64_position_bytes_at_10ps": 18585600000,
+        "limits": "Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation."
+      },
+      "output_sha256": {
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "3b97ea1c145b16391e1d0789b3a43cc1ffd190845dd1b420c83478bdf6a2dc6c",
+        "capture.json": "9caadd99e2739f8076a1c905bba704a90a15593ee3c7aa3c7b003725eec696cc"
+      }
+    },
+    "gpu": {
+      "exit_code": 0,
+      "wall_seconds": 46.37558240200087,
+      "peak_rss_kib": 1346796,
+      "gpu_memory": {
+        "scope": "Device-wide memory used, including desktop/other applications; not exclusive child VRAM",
+        "device_identity": "NVIDIA GeForce GTX 1050 Ti, 580.178.04, 4096 MiB",
+        "baseline_mib": 3,
+        "peak_device_used_mib": 243,
+        "samples": 90
+      },
+      "device": {
+        "coulomb": [
+          18,
+          0,
+          0
+        ],
+        "pair": [
+          18,
+          0,
+          0
+        ]
+      },
+      "atoms": 30976,
+      "steps": 10,
+      "import_seconds": 2.552898994,
+      "first_force_seconds": 2.031847716,
+      "force_seconds": [
+        1.442183982,
+        1.442961794,
+        1.458491185,
+        1.450019291,
+        1.445982092
+      ],
+      "step_seconds": [
+        1.8233635270000002,
+        1.809974422,
+        1.8220884179999999,
+        1.834376397,
+        1.9143450469999999,
+        1.884546618,
+        1.829032231,
+        1.826303759,
+        1.8847534989999999,
+        4.716945086
+      ],
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 10,
+        "constraint_count": 24867,
+        "maximum_relative_error": 9.997377397769341e-11,
+        "sha256": "b8213c5aeca0542281849fda3407ea25997a9f49cc45ce24c0de6df3d4e3cf47"
+      },
+      "illustrative_250_ns_projection": {
+        "step_seconds_mean": 2.1345729004,
+        "ns_per_day": 0.040476481259463855,
+        "days_without_equilibration": 6176.426216435185,
+        "audit_bytes_per_step": 97.0,
+        "audit_bytes_at_1fs": 24250000000,
+        "float64_position_bytes_at_10ps": 18585600000,
+        "limits": "Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation."
+      },
+      "output_sha256": {
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "b8213c5aeca0542281849fda3407ea25997a9f49cc45ce24c0de6df3d4e3cf47",
+        "capture.json": "ee151a3340cca1476903df258970e291c30f8c08922131ee4402b05f17ae42d5"
+      }
+    }
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membrane_capacity.py": "81f28c50aebaa26d70c5443f5a20a692959109015e319270dbf2b3d2ed5607a7",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_molecular_npt.py": "9c16275cf75b83e6487d7a8dc21532086e94db4a7d7c622927777d845254288f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-capacity-protocol-v1.json": "e1bc4d080f15de1dec909128cc54230bacca58725bee1397d333bca42daf1ce5",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-assembly-1/walp23-popc.prmtop": "89bfc8ad299c10fd72faf99b3cfb2dfed1f3249a45c4d098efc8af894643eab9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-refine-5/stage-2.inpcrd": "1f5676bb90bd83e37d963d520c4fad6f3f3fd575e69ad1e5f80a1d69f5ab8e17",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_membrane_capacity": "bfb1088394df15a471388f2ac564b7aa7c9bc51d6ba2f534e0ab990d2bded0b6",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_membrane_capacity.rs": "2a255c0f5aafc080c1435fae0582fbbd0968d87fad3cf9ac1d7079808380287f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "ee65594c9e513ffdda5faa3c98e29c03a78c5a595f62f74a104bb7877bdf372d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "8d5cb33d3e6b11934865c84e0768096db74242fbdabf70eeea410dd8c998acfc",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/mod.rs": "933d5b2cf95faf92e3d55148f05a22231d9c2291c81d93fd1d20bb62a6195747",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/coulomb.rs": "15ba82183375a127a1cf47e6c4517761bf4a804746f4807055924412f5b4c89c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/walp-refine-5/manifest.json": "cb736f093c899027edfa9bccdd0487f6010cd06aa61858f79a90c3c02bfdecac"
+  },
+  "selected_backends": [
+    "cpu",
+    "gpu"
+  ],
+  "backend_consistency": {
+    "force_failures": 0,
+    "maximum_force_error": 8.662460686537088e-07,
+    "energy_error": 4.48198989033699e-09,
+    "energy_limit": 3.605574581624076
+  }
+}

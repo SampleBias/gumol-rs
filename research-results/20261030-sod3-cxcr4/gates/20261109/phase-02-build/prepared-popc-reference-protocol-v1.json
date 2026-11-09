@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "states": [
+    {
+      "label": "earlier_minimization_diagnostic",
+      "capture": "dev_archive/generated/phase2-build/popc-capacity-1/cpu/capture.json",
+      "capture_sha256": "f710cb017614b195bf56f0c74150e3a9270729db9e028e3a358b6d9da296c537",
+      "manifest": "dev_archive/generated/phase2-build/popc-capacity-1/manifest.json"
+    },
+    {
+      "label": "post_preparation_ten_step",
+      "capture": "dev_archive/generated/phase2-build/popc-capacity-final-cpu/cpu/capture.json",
+      "capture_sha256": "3c4a2aba0dd9798c3b2cde400e75d7db4e6ad85a0bbcbe28308219ec45fe11ae",
+      "manifest": "dev_archive/generated/phase2-build/popc-capacity-final-cpu/manifest.json"
+    }
+  ],
+  "reference": "Pinned double precision GROMACS 2024.5; original Zenodo POPC topology, independent of the converted Amber topology used by native captures",
+  "parameters": "Original source MDP, unshifted LJ, cutoff 1 nm, PME order 6, ewald-rtol 1e-9, no coupling or integration steps, DispCorr EnerPres, flexible bonded terms",
+  "convergence_mesh_spacing_nm": [
+    0.03,
+    0.025
+  ],
+  "force_limits": {
+    "absolute": 0.01,
+    "relative": 0.0001
+  },
+  "reference_force_limits": {
+    "absolute": 0.001,
+    "relative": 1e-05
+  },
+  "energy_change_limits": {
+    "absolute": 0.01,
+    "relative": 1e-05
+  },
+  "reference_energy_change_limits": {
+    "absolute": 0.001,
+    "relative": 1e-06
+  },
+  "coordinate_policy": "18.12f G96 and double TRR readback, minimum-image coordinate and cell error <=2e-11 nm",
+  "resources": "4 GiB virtual memory and 180 s per subprocess, one CPU thread",
+  "scope": "Two related fixed-cell states, one after accepted preparation and ten native steps. Compare force components and energy changes; fixed-cell energy offsets from tail-count conventions cancel. Not pressure, equilibration, WALP23 or physical membrane acceptance."
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "preserved_attempts": ["full-popc-refine-6", "full-popc-refine-7"],
+  "trigger": "Additional L-BFGS stages decrease POPC total energy but local force spikes persist. The optimizer's 1e-9 internal constraint tolerance drives a much tighter penalty than the required 1e-4 completed-coordinate geometry limit.",
+  "optimizer_constraint_tolerance": 1e-6,
+  "optimizer_tolerance_kj_mol_nm": 0.1,
+  "iteration_schedule": [1000,1000],
+  "restraint_schedule_kj_mol_nm2": [0,0],
+  "coordinate_projection_tolerance": 1e-9,
+  "required_checks": "Project positions at 1e-9 after each minimization stage before measuring energy, raw/tangent forces and serialized geometry. Require nonincreasing projected energy in each stage, all original force/contact/geometry thresholds, and the original finer PME final force screen. Preserve earlier unresolved results.",
+  "unchanged": "Topology, force field, nonbonded conventions, memory/thread/wall caps, zero restraints, geometry acceptance 1e-4 and force/contact acceptance thresholds. This changes optimization work only and does not validate physical membrane sampling."
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective resource-policy follow-up after CUDA context creation failed under the inherited CPU virtual-address-space limit",
+  "prior_attempt": "dev_archive/generated/phase2-build/molecular-npt-final-gpu/manifest.json",
+  "prior_failure": "CUDA_ERROR_OUT_OF_MEMORY during device initialization with RLIMIT_AS = 2147483648; no trajectory or numerical GPU pass",
+  "capture_address_space_limit_bytes": null,
+  "capture_peak_rss": "Measure each child with os.wait4, report KiB",
+  "capture_timeout_seconds": 180,
+  "reference_worker_address_space_limit_bytes": 2147483648,
+  "unchanged": "Fixture, physics, seeds, timesteps, 1000 steps, all original reference and geometry limits, required-device evaluation counters and zero fallback/error requirements",
+  "interpretation": "A passing retry would qualify only these bounded device comparisons and would not erase the initial resource-policy failure or prove production GPU capacity"
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "allocation_requirements_only_not_authorization",
+  "workload": {
+    "system": "Pure POPC",
+    "replicas": 5,
+    "analyzed_ns_per_replica": 50,
+    "total_analyzed_ns": 250,
+    "illustrative_timestep_fs": 1,
+    "total_analyzed_steps": 250000000,
+    "limitations": "No equilibration, restart, pressure-coupling or output overhead included. This timestep and benchmark settings still require scientific acceptance."
+  },
+  "measured_anchors": {
+    "pure_popc_cpu": {
+      "report": "popc-cpu-capacity-result.json",
+      "sha256": "5a51d5fbabfa771e33b70f94de08de36868c50811c98a63da212ec8d6f3e25ea",
+      "seconds_per_step": 3.8097997124000003,
+      "serial_250_ns_years": 30.18131696009836
+    },
+    "walp_gpu_context_only": {
+      "report": "sparse-coulomb-performance-result.json",
+      "sha256": "12856369e8c0332aedb2db463e9153d13a966124e99b7d83f035b5c7adacd25b",
+      "seconds_per_step": 2.1345729004,
+      "serial_250_ns_years": 16.910133378330418,
+      "scope": "Different WALP system. Ten fixed-cell steps only; this is not a measured POPC GPU rate or a production estimate."
+    }
+  },
+  "allocation_targets": [
+    {
+      "completion_days": 7,
+      "aggregate_ns_per_day": 35.714285714285715,
+      "single_worker_max_seconds_per_step": 0.0024192,
+      "five_parallel_replicas": {
+        "workers": 5,
+        "ns_per_worker_per_day": 7.142857142857143,
+        "max_seconds_per_step_each": 0.012096
+      },
+      "pure_popc_cpu_aggregate_speedup_required": 1574.8180028108468,
+      "walp_gpu_proxy_aggregate_speedup_context_only": 882.3466023478836
+    },
+    {
+      "completion_days": 30,
+      "aggregate_ns_per_day": 8.333333333333334,
+      "single_worker_max_seconds_per_step": 0.010368,
+      "five_parallel_replicas": {
+        "workers": 5,
+        "ns_per_worker_per_day": 1.6666666666666667,
+        "max_seconds_per_step_each": 0.05184
+      },
+      "pure_popc_cpu_aggregate_speedup_required": 367.45753398919754,
+      "walp_gpu_proxy_aggregate_speedup_context_only": 205.88087388117282
+    },
+    {
+      "completion_days": 90,
+      "aggregate_ns_per_day": 2.7777777777777777,
+      "single_worker_max_seconds_per_step": 0.031104,
+      "five_parallel_replicas": {
+        "workers": 5,
+        "ns_per_worker_per_day": 0.5555555555555556,
+        "max_seconds_per_step_each": 0.15552
+      },
+      "pure_popc_cpu_aggregate_speedup_required": 122.48584466306585,
+      "walp_gpu_proxy_aggregate_speedup_context_only": 68.62695796039094
+    }
+  ],
+  "required_before_allocating": [
+    "Accepted force field, cutoff/dispersion convention, integrator, pressure route and timestep",
+    "Accepted structural equilibration and reference comparisons on the exact prepared system",
+    "A fresh capacity measurement on the proposed allocation with actual GPU use, unchanged scientific accuracy and representative output/pressure overhead",
+    "Measured peak memory, output storage/retention and restart behavior; explicit settings and resource budget approval"
+  ],
+  "decision": "Do not launch the long physical benchmark on the current measured local configuration. Finish bounded engineering validation and obtain a measured allocation meeting a declared completion horizon; a newer GPU alone is not evidence of adequate throughput."
+}

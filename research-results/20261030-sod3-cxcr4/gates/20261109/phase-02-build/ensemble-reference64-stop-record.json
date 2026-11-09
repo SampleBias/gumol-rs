@@ -1,0 +1,89 @@
+{
+  "reason": "64^3 CPU reference failed unchanged force tolerance on three of 30 additional frozen checkpoints; only reference workers stopped. Native trajectories and membrane heating continue. The six reference futures may finish failed and the original controller report is not an acceptance result. Finer 96^3 references will be assessed separately.",
+  "processes": [
+    {
+      "pid": 107345,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-1",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-1/settings.json"
+      ]
+    },
+    {
+      "pid": 107348,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-2",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-2/settings.json"
+      ]
+    },
+    {
+      "pid": 107350,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-3",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/1fs-3/settings.json"
+      ]
+    },
+    {
+      "pid": 116117,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-1",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-1/settings.json"
+      ]
+    },
+    {
+      "pid": 116118,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-2",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-2/settings.json"
+      ]
+    },
+    {
+      "pid": 116119,
+      "args": [
+        "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble_extension.py",
+        "--fixture",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1",
+        "--output",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-3",
+        "--reference-worker",
+        "--settings",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/ensemble-cpu-extension-2/2fs-3/settings.json"
+      ]
+    }
+  ]
+}

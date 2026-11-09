@@ -89,9 +89,12 @@ Berendsen barostat
 ~~~~~~~~~~~~~~~~~~
 
 The Berendsen barostat integrator algorithm use the Berendsen barostat with a
-Velocity-Verlet integrator to achieve NPT integration. It must be use together
+Velocity-Verlet integrator for pressure relaxation. It must be used together
 with a thermostat, preferentially the Berendsen thermostat. See this `page
 <berendsen-barostat_>`_ for more information about the algorithm.
+This weak-coupling method does not reproduce equilibrium NPT fluctuations.
+With constraints, the existing pressure omits constraint virial and remains
+restricted to diagnostics behind its explicit input override.
 
 This algorithm exists in two versions: an isotropic one and an anisotropic one.
 The isotropic version of the barostat scale all the cell parameter by the same
@@ -131,6 +134,42 @@ integration time step. Using a main time step of 2 fs and a barostat time step
 of 1000 will yield an effective relaxation time of 2000 fs or 2 ps.
 
 .. _berendsen-barostat: http://www.sklogwiki.org/SklogWiki/index.php/Berendsen_barostat
+
+Experimental molecular Monte Carlo pressure coupling
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+An opt-in molecular Metropolis sampler is available for development with
+Velocity-Verlet and a CSVR thermostat at the same temperature. It supports
+positive masses and orthorhombic cells, with isotropic or semi-isotropic
+volume proposals and zero surface tension. Molecules translate as units;
+internal distances and velocities are preserved. The acceptance weight uses
+full potential-energy changes, pressure work and the molecular-volume
+Jacobian. Accepted moves refresh the integrator's force cache before its next
+half-kick. The volume amplitude is fixed; no automatic tuning is performed.
+The algorithm follows the `OpenMM Monte Carlo barostat theory
+<https://docs.openmm.org/latest/userguide/theory/02_standard_forces.html#montecarlobarostat>`_.
+
+.. code::
+
+    [simulations.propagator]
+    type = "MolecularDynamics"
+    timestep = "1 fs"
+    integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}
+    thermostat = {type = "CSVR", temperature = "303.15 K", timestep = 1000, seed = 20261112}
+    barostat = {type = "ExperimentalMolecularMonteCarlo", temperature = "303.15 K", pressure = "1 bar", volume_change = "10 A^3", interval = 25, coupling = "semi-isotropic", seed = 20261111}
+
+All barostat keys in this example are required. ``interval`` counts integration
+steps, and ``volume_change`` is the maximum uniform volume increment. Trial
+cells smaller than twice the cutoff are rejected. Non-finite energies fail
+the attempt. MD controls and force capping are unsupported in this initial
+domain. This method has bounded engineering comparisons only: it is not
+qualified for production, long-time ensemble sampling, membrane physics or
+restart. The usual ``Stress`` and ``Properties`` outputs still use the
+uncorrected atomic virial when constraints are active; they are not the
+molecular pressure estimator for this sampler. Use ``Constraints`` output at
+every step to retain completed-step geometry evidence.
+Initialize velocities at the target temperature; zero kinetic energy cannot
+be heated by the current CSVR implementation and is rejected for this route.
 
 .. _md-thermostat:
 

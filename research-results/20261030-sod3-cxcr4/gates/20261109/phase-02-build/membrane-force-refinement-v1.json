@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "trigger": "In the coarse-grid preparation, POPC stage 3 reaches component RMS 5.40 but atom maximum 291.4 and residue RMS maximum 33.5 kJ/mol/nm. The minimizer's global RMS stopping rule at tolerance 10 can stop while the separately required local force bounds remain unmet.",
+  "optimizer_tolerance_kj_mol_nm": 1.0,
+  "iteration_schedule": [500,1000],
+  "restraint_schedule_kj_mol_nm2": [0,0],
+  "resume_policy": "Resume only a closed prior attempt's hash-matched checkpoint at zero restraints, using the identical topology and a stage record with passing geometry/contact screens. Preserve all prior failures and never overwrite source checkpoints. Re-audit input and output serialized constraints. WALP checkpoints with nonzero restraints cannot be resumed through this unrestrained refinement.",
+  "unchanged": "All acceptance force/contact/geometry thresholds, original finer-grid final force re-evaluation, memory/thread/wall caps, model parameters and physical benchmark gates remain unchanged. The smaller optimizer tolerance is an explicit convergence target, not relaxed acceptance."
+}

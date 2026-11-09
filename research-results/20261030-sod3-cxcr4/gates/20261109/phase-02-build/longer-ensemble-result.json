@@ -1,0 +1,1144 @@
+{
+  "schema_version": 1,
+  "status": "completed_engineering_investigation",
+  "failure": null,
+  "cases": [
+    {
+      "timestep_fs": 1,
+      "replica": 1,
+      "status": "completed",
+      "reused_native_capture": {
+        "attempt": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/longer-ensemble-1",
+        "manifest_sha256": "a029ceec170a1751f632cb1b86038646c65a72439d15f5330b7242fc9b43d32b",
+        "original_capture_seconds": 481.29097133899995
+      },
+      "capture_seconds": 0.12785191500006476,
+      "peak_rss_kib": 228608,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 25000,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.999998693251636e-11,
+        "sha256": "55deaca7027c594e56daed0b07a1bb90a70f42a7d20b7b503609ba269d2106d8"
+      },
+      "device": {
+        "coulomb": [
+          25558,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          25558,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001077316049872934,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011230701234126172,
+            "energy_change_error": 3.193977227056166e-05,
+            "energy_change_limit": 0.010428347881953778,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011001387995293044,
+            "energy_change_error": 4.1911203879863024e-05,
+            "energy_change_limit": 0.010369125520721327,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.00095726908261895,
+            "energy_change_error": 0.00016522941223229282,
+            "energy_change_limit": 0.010353126881341723,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010694717195747216,
+            "energy_change_error": 1.0755890798463952e-05,
+            "energy_change_limit": 0.010959612836992056,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 598.1213164459987,
+      "reference_peak_rss_kib": 105864,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944766307274e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 303.88315048121683,
+            "variance": 277.58640248659594,
+            "effective_samples": 152.45871960812718,
+            "first_half_mean": 304.07038586281755,
+            "last_half_mean": 303.69591509961623,
+            "half_difference": -0.374470763201316,
+            "half_difference_standard_error": 2.698689726996137
+          },
+          "potential_kj_mol": {
+            "mean": -4405.387397249857,
+            "variance": 3763.5502354661976,
+            "effective_samples": 53.283079535433465,
+            "first_half_mean": -4400.087331916914,
+            "last_half_mean": -4410.687462582799,
+            "half_difference": -10.600130665884535,
+            "half_difference_standard_error": 16.808702697003948
+          },
+          "volume_nm3": {
+            "mean": 3.569550506642171,
+            "variance": 0.007487011423528292,
+            "effective_samples": 28.77240850558245,
+            "first_half_mean": 3.550667416876094,
+            "last_half_mean": 3.5884335964082483,
+            "half_difference": 0.03776617953215444,
+            "half_difference_standard_error": 0.03226236012804396
+          },
+          "kinetic_kj_mol": {
+            "mean": 864.1058050961574,
+            "variance": 2244.495781316948,
+            "effective_samples": 152.45871960812718,
+            "first_half_mean": 864.6382175708349,
+            "last_half_mean": 863.5733926214799,
+            "half_difference": -1.0648249493549429,
+            "half_difference_standard_error": 7.673849160632766
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0024184675430945,
+            "variance": 1.0330210520084637
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 304.6820820429551,
+            "variance": 257.40347980264266,
+            "effective_samples": 173.89768664161124,
+            "first_half_mean": 308.2209460377776,
+            "last_half_mean": 301.1432180481326,
+            "half_difference": -7.077727989644984,
+            "half_difference_standard_error": 2.433269991816304
+          },
+          "potential_kj_mol": {
+            "mean": -4399.426595708333,
+            "variance": 4329.905889738079,
+            "effective_samples": 18.82601729362068,
+            "first_half_mean": -4374.283925258048,
+            "last_half_mean": -4424.569266158618,
+            "half_difference": -50.28534090057019,
+            "half_difference_standard_error": 30.33122827279673
+          },
+          "volume_nm3": {
+            "mean": 3.506931717429521,
+            "variance": 0.006261538110209209,
+            "effective_samples": 9.291222700804376,
+            "first_half_mean": 3.511687095144844,
+            "last_half_mean": 3.5021763397141985,
+            "half_difference": -0.009510755430645279,
+            "half_difference_standard_error": 0.05191992720449743
+          },
+          "kinetic_kj_mol": {
+            "mean": 866.3775812959992,
+            "variance": 2081.301494208573,
+            "effective_samples": 173.89768664161116,
+            "first_half_mean": 876.4405046153216,
+            "last_half_mean": 856.3146579766767,
+            "half_difference": -20.12584663864493,
+            "half_difference_standard_error": 6.9191156762961015
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0050538744613398,
+            "variance": 0.9579114725858864
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "fc1b4730d57f19f92965e10a19d4aedfcbb793f5abdb3bf5f3f15ff0be9bc999",
+        "capture.json": "c8f72bd768c9a5610db3380fc11947747a31f400c7b6f357766191db6ff5532c",
+        "constraints.jsonl": "55deaca7027c594e56daed0b07a1bb90a70f42a7d20b7b503609ba269d2106d8",
+        "samples.jsonl": "ee5cf0011d6beca0a5afd8c4cd0ea7b38d86234b571fd9764ff44e7e2d1d89f4",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference.stdout": "e789606ea4cbd0618cd7243389a3880ce3c71c85e0f3645c7aef9318b308e9f7",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "fbef1d91ecdd6f63cbb45d7f3738e90eb3be78c0890227dd0574c511e5b44026"
+      }
+    },
+    {
+      "timestep_fs": 1,
+      "replica": 2,
+      "status": "completed",
+      "capture_seconds": 407.60645309699976,
+      "peak_rss_kib": 228352,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 25000,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.999998693251636e-11,
+        "sha256": "db1c184e67ca525e90fb2304df85a84dc5c11bb3df9d0f3d0e941eef88f5bdee"
+      },
+      "device": {
+        "coulomb": [
+          25543,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          25543,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0012661601645049814,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011615839011938078,
+            "energy_change_error": 0.00019601647454692284,
+            "energy_change_limit": 0.012085998330512503,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011935050549709558,
+            "energy_change_error": 4.450044707482448e-05,
+            "energy_change_limit": 0.011184100136744764,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011312219471619755,
+            "energy_change_error": 0.0001624796168471221,
+            "energy_change_limit": 0.011199186770041043,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010330134948617342,
+            "energy_change_error": 0.0001704344103927724,
+            "energy_change_limit": 0.01113470843905865,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 393.04290706100073,
+      "reference_peak_rss_kib": 105796,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944777409504e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 303.89239826021543,
+            "variance": 267.8285582035093,
+            "effective_samples": 107.55176566435269,
+            "first_half_mean": 306.7531489496748,
+            "last_half_mean": 301.031647570756,
+            "half_difference": -5.721501378918845,
+            "half_difference_standard_error": 3.1560920777051416
+          },
+          "potential_kj_mol": {
+            "mean": -4387.348233473276,
+            "variance": 4580.505671045647,
+            "effective_samples": 18.408693869896585,
+            "first_half_mean": -4363.720382942365,
+            "last_half_mean": -4410.976084004186,
+            "half_difference": -47.25570106182113,
+            "half_difference_standard_error": 31.54824613266461
+          },
+          "volume_nm3": {
+            "mean": 3.6379332813327365,
+            "variance": 0.009816616143105965,
+            "effective_samples": 16.076616003009587,
+            "first_half_mean": 3.6629944384095436,
+            "last_half_mean": 3.6128721242559294,
+            "half_difference": -0.050122314153614234,
+            "half_difference_standard_error": 0.04942123353007636
+          },
+          "kinetic_kj_mol": {
+            "mean": 864.132101583818,
+            "variance": 2165.596238212731,
+            "effective_samples": 107.55176566435267,
+            "first_half_mean": 872.2667785929913,
+            "last_half_mean": 855.9974245746447,
+            "half_difference": -16.269354018346576,
+            "half_difference_standard_error": 8.974493917956057
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.002448973164868,
+            "variance": 0.996707823131427
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 302.6875595984309,
+            "variance": 259.48430002246937,
+            "effective_samples": 204.32952670253397,
+            "first_half_mean": 303.70094181015156,
+            "last_half_mean": 301.67417738671026,
+            "half_difference": -2.026764423441307,
+            "half_difference_standard_error": 2.253823870535217
+          },
+          "potential_kj_mol": {
+            "mean": -4397.083797528825,
+            "variance": 4821.593640189132,
+            "effective_samples": 26.441720279526553,
+            "first_half_mean": -4395.992282185411,
+            "last_half_mean": -4398.1753128722385,
+            "half_difference": -2.1830306868278058,
+            "half_difference_standard_error": 27.007255008729054
+          },
+          "volume_nm3": {
+            "mean": 3.5707409067874516,
+            "variance": 0.009154902807232752,
+            "effective_samples": 19.013168387983104,
+            "first_half_mean": 3.566592331293774,
+            "last_half_mean": 3.574889482281128,
+            "half_difference": 0.008297150987353952,
+            "half_difference_standard_error": 0.04388636566914944
+          },
+          "kinetic_kj_mol": {
+            "mean": 860.7060645473252,
+            "variance": 2098.1264968698624,
+            "effective_samples": 204.32952670253397,
+            "first_half_mean": 863.5876637002257,
+            "last_half_mean": 857.8244653944247,
+            "half_difference": -5.763198305800984,
+            "half_difference_standard_error": 6.408852337257547
+          },
+          "kinetic_moment_ratios": {
+            "mean": 0.998474549227877,
+            "variance": 0.9656551191072501
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "905c376b3c5a975e660673488362a509f4bdaa14c306d77ddcf3e86c7ce69216",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "db1c184e67ca525e90fb2304df85a84dc5c11bb3df9d0f3d0e941eef88f5bdee",
+        "samples.jsonl": "539e7eb6b80ec0c51a05fb755be4c9091c351aeb870b69f2da9071b4a120be51",
+        "capture.json": "60ab24939f51afa25180fbdfce8aa146b3a6559925f79680402ff4161a28f5a2",
+        "reference.stdout": "183365a988daf820049408e43a12ce7d0014de0d652bc9c6cd6aa6eeddb2bcaa",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "1595bf5d5f70b5b341b79055dff8113d33fb95b4c073d27ad8c06a5d74c32d0d"
+      }
+    },
+    {
+      "timestep_fs": 1,
+      "replica": 3,
+      "status": "completed",
+      "capture_seconds": 411.2207558049995,
+      "peak_rss_kib": 228716,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 25000,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.999963897293905e-11,
+        "sha256": "248a5188439987fbc37d2b326acee044a500451a6b1926e3a026576bb1539b1f"
+      },
+      "device": {
+        "coulomb": [
+          25555,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          25555,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010890499477227422,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010969674131047213,
+            "energy_change_error": 0.00014184452993504237,
+            "energy_change_limit": 0.01018987886476284,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001231725968864339,
+            "energy_change_error": 1.1386808182578534e-05,
+            "energy_change_limit": 0.010694453059139315,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010451469602230645,
+            "energy_change_error": 0.0001096614396374207,
+            "energy_change_limit": 0.010955640721361142,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011369561541414441,
+            "energy_change_error": 0.00021587730589089915,
+            "energy_change_limit": 0.011056306502793623,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 395.84421454400035,
+      "reference_peak_rss_kib": 105608,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944766307274e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 302.14961413299073,
+            "variance": 257.5463278881919,
+            "effective_samples": 142.64327560465014,
+            "first_half_mean": 304.9023341686165,
+            "last_half_mean": 299.39689409736485,
+            "half_difference": -5.505440071251655,
+            "half_difference_standard_error": 2.6873982193594186
+          },
+          "potential_kj_mol": {
+            "mean": -4396.063223485136,
+            "variance": 3842.4145830773755,
+            "effective_samples": 38.10718326608135,
+            "first_half_mean": -4381.449382593853,
+            "last_half_mean": -4410.67706437642,
+            "half_difference": -29.227681782566833,
+            "half_difference_standard_error": 20.08300434926843
+          },
+          "volume_nm3": {
+            "mean": 3.5911063472451734,
+            "variance": 0.005132547346740362,
+            "effective_samples": 24.898269890445377,
+            "first_half_mean": 3.568277311814125,
+            "last_half_mean": 3.613935382676221,
+            "half_difference": 0.04565807086209617,
+            "half_difference_standard_error": 0.02871520312317994
+          },
+          "kinetic_kj_mol": {
+            "mean": 859.1764142448538,
+            "variance": 2082.456637862986,
+            "effective_samples": 142.6432756046502,
+            "first_half_mean": 867.0039010891297,
+            "last_half_mean": 851.3489274005781,
+            "half_difference": -15.65497368855165,
+            "half_difference_standard_error": 7.641741235985659
+          },
+          "kinetic_moment_ratios": {
+            "mean": 0.9967000562166773,
+            "variance": 0.9584431232679842
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 303.85758035251723,
+            "variance": 236.98502615852001,
+            "effective_samples": 312.0440097086133,
+            "first_half_mean": 303.6352132064403,
+            "last_half_mean": 304.07994749859415,
+            "half_difference": 0.4447342921538393,
+            "half_difference_standard_error": 1.7429403484120596
+          },
+          "potential_kj_mol": {
+            "mean": -4410.475526224106,
+            "variance": 3412.1285396045946,
+            "effective_samples": 83.30838097928334,
+            "first_half_mean": -4417.396356351265,
+            "last_half_mean": -4403.554696096946,
+            "half_difference": 13.841660254319322,
+            "half_difference_standard_error": 12.799657245331506
+          },
+          "volume_nm3": {
+            "mean": 3.552299902328131,
+            "variance": 0.0041126742888066906,
+            "effective_samples": 17.737884801733472,
+            "first_half_mean": 3.5630245996366945,
+            "last_half_mean": 3.541575205019568,
+            "half_difference": -0.021449394617126583,
+            "half_difference_standard_error": 0.030453782288420942
+          },
+          "kinetic_kj_mol": {
+            "mean": 864.0330726345568,
+            "variance": 1916.2028789469439,
+            "effective_samples": 312.0440097086133,
+            "first_half_mean": 863.4007613778987,
+            "last_half_mean": 864.6653838912151,
+            "half_difference": 1.2646225133164535,
+            "half_difference_standard_error": 4.956131431409725
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0023340931964944,
+            "variance": 0.8819254330297599
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "94c882e9941cfa43565702d270d826b4a14c20fa613840de8427533ed410c84d",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "248a5188439987fbc37d2b326acee044a500451a6b1926e3a026576bb1539b1f",
+        "samples.jsonl": "ffeef0e74b730d869717a5c9790e24e11e20e226438485c4409e10921649022d",
+        "capture.json": "3ac8e3386b76e080e61d7761874d5f91d7d92228ad0836bdbe5f39a562beea5b",
+        "reference.stdout": "e789606ea4cbd0618cd7243389a3880ce3c71c85e0f3645c7aef9318b308e9f7",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "0b306f0bd4e04a1db3fd7c49d2a243dce43c9e0fccbee8e03e5df8b105f1ba99"
+      }
+    },
+    {
+      "timestep_fs": 2,
+      "replica": 1,
+      "status": "completed",
+      "capture_seconds": 211.69604084799903,
+      "peak_rss_kib": 228624,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 12500,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.95620218112267e-11,
+        "sha256": "5b66ae42f9ac5318b006a68ee6c19ac4064f5c02d0033972d20351bd305f6b62"
+      },
+      "device": {
+        "coulomb": [
+          12759,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          12759,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011271008570474805,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011367110164428595,
+            "energy_change_error": 2.1521430426219013e-05,
+            "energy_change_limit": 0.01093459495028913,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011337218511471292,
+            "energy_change_error": 0.00012597369368450018,
+            "energy_change_limit": 0.010566291891081991,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0012161440463387407,
+            "energy_change_error": 3.1115634556044824e-05,
+            "energy_change_limit": 0.01002901898390879,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010883941233146288,
+            "energy_change_error": 0.00014587974874302745,
+            "energy_change_limit": 0.01121442226229672,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 211.12670074800008,
+      "reference_peak_rss_kib": 105568,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944766307274e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 302.411414948684,
+            "variance": 245.3701438290065,
+            "effective_samples": 205.19505207440815,
+            "first_half_mean": 301.4317747256753,
+            "last_half_mean": 303.39105517169264,
+            "half_difference": 1.959280446017317,
+            "half_difference_standard_error": 2.18704345503838
+          },
+          "potential_kj_mol": {
+            "mean": -4398.593581637286,
+            "variance": 4842.69084811353,
+            "effective_samples": 35.12911953656012,
+            "first_half_mean": -4412.542078276116,
+            "last_half_mean": -4384.645084998456,
+            "half_difference": 27.89699327765993,
+            "half_difference_standard_error": 23.48225153258629
+          },
+          "volume_nm3": {
+            "mean": 3.5608725848454776,
+            "variance": 0.00797048000179792,
+            "effective_samples": 10.00538326999484,
+            "first_half_mean": 3.534722831994792,
+            "last_half_mean": 3.587022337696163,
+            "half_difference": 0.052299505701371096,
+            "half_difference_standard_error": 0.05644888514677408
+          },
+          "kinetic_kj_mol": {
+            "mean": 859.920856982996,
+            "variance": 1984.0029906073353,
+            "effective_samples": 205.19505207440812,
+            "first_half_mean": 857.1352046614805,
+            "last_half_mean": 862.7065093045115,
+            "half_difference": 5.571304643030999,
+            "half_difference_standard_error": 6.218959302296141
+          },
+          "kinetic_moment_ratios": {
+            "mean": 0.9975636578084512,
+            "variance": 0.9131301887957136
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 305.9059950851605,
+            "variance": 273.2431477558999,
+            "effective_samples": 286.1381241448212,
+            "first_half_mean": 305.19616180573814,
+            "last_half_mean": 306.61582836458285,
+            "half_difference": 1.4196665588447104,
+            "half_difference_standard_error": 1.954414934914056
+          },
+          "potential_kj_mol": {
+            "mean": -4380.044459310113,
+            "variance": 3937.087809045333,
+            "effective_samples": 48.48461791069998,
+            "first_half_mean": -4384.048786659647,
+            "last_half_mean": -4376.040131960577,
+            "half_difference": 8.008654699069666,
+            "half_difference_standard_error": 18.022521713571226
+          },
+          "volume_nm3": {
+            "mean": 3.5769597091288023,
+            "variance": 0.003900179425255274,
+            "effective_samples": 9.73830063501639,
+            "first_half_mean": 3.599681350198999,
+            "last_half_mean": 3.554238068058606,
+            "half_difference": -0.04544328214039295,
+            "half_difference_standard_error": 0.04002494098814704
+          },
+          "kinetic_kj_mol": {
+            "mean": 869.8578345951515,
+            "variance": 2209.377169813886,
+            "effective_samples": 286.1381241448212,
+            "first_half_mean": 867.8393908598792,
+            "last_half_mean": 871.8762783304238,
+            "half_difference": 4.0368874705445705,
+            "half_difference_standard_error": 5.557469191512536
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0090911927598898,
+            "variance": 1.0168578382916247
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "e1ffbc996c1394c6687d63eb584390810dce519a3a4e29e3c1d6a7b4f1bcd152",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "5b66ae42f9ac5318b006a68ee6c19ac4064f5c02d0033972d20351bd305f6b62",
+        "samples.jsonl": "e1fc021b6d88528cec566808a32a0cb7cccd30d7726fd5c159aa10a75188ef8e",
+        "capture.json": "f031dbc406569c3de5bd7ee535ec2d1f2995945e4424553de7d7cd0d75a0f01a",
+        "reference.stdout": "e789606ea4cbd0618cd7243389a3880ce3c71c85e0f3645c7aef9318b308e9f7",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "1ed268acb7bc32827a8c4717e7a12924b969b5989c8d20dc76bb5b230ce4aed6"
+      }
+    },
+    {
+      "timestep_fs": 2,
+      "replica": 2,
+      "status": "completed",
+      "capture_seconds": 212.39928035699995,
+      "peak_rss_kib": 228800,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 12500,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.985442384268094e-11,
+        "sha256": "4a70e62f4bade4853dfe4e0c4339482d46394961aa045bd83b9b8dc0f489021e"
+      },
+      "device": {
+        "coulomb": [
+          12779,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          12779,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011300284007802475,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011437981206654513,
+            "energy_change_error": 6.367179048538674e-05,
+            "energy_change_limit": 0.010162850128016107,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0011052458651192865,
+            "energy_change_error": 2.427137951599434e-05,
+            "energy_change_limit": 0.010142725447813455,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0010769948626148107,
+            "energy_change_error": 0.00016498180229973514,
+            "energy_change_limit": 0.010922367362054347,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001053163494589171,
+            "energy_change_error": 0.00012172479728178587,
+            "energy_change_limit": 0.011433851317037688,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 212.1515780239988,
+      "reference_peak_rss_kib": 105524,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944777409504e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 305.0373318116984,
+            "variance": 271.4878465324418,
+            "effective_samples": 80.3808259846193,
+            "first_half_mean": 304.38627892138504,
+            "last_half_mean": 305.6883847020117,
+            "half_difference": 1.3021057806266754,
+            "half_difference_standard_error": 3.6756060667384087
+          },
+          "potential_kj_mol": {
+            "mean": -4362.297295904215,
+            "variance": 4691.103042913464,
+            "effective_samples": 27.512586761896543,
+            "first_half_mean": -4362.6194628156945,
+            "last_half_mean": -4361.975128992736,
+            "half_difference": 0.6443338229582878,
+            "half_difference_standard_error": 26.115705912682866
+          },
+          "volume_nm3": {
+            "mean": 3.614329631781985,
+            "variance": 0.008025271338952962,
+            "effective_samples": 4.069508113400763,
+            "first_half_mean": 3.6740549981118584,
+            "last_half_mean": 3.5546042654521117,
+            "half_difference": -0.1194507326597467,
+            "half_difference_standard_error": 0.08881552736096147
+          },
+          "kinetic_kj_mol": {
+            "mean": 867.3877731362525,
+            "variance": 2195.184348953522,
+            "effective_samples": 80.3808259846193,
+            "first_half_mean": 865.5364741055114,
+            "last_half_mean": 869.2390721669934,
+            "half_difference": 3.7025980614820355,
+            "half_difference_standard_error": 10.45175599399227
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0062257621520128,
+            "variance": 1.0103256439082882
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 305.8858139093474,
+            "variance": 270.3171848509333,
+            "effective_samples": 237.97622967714886,
+            "first_half_mean": 306.6356859007105,
+            "last_half_mean": 305.13594191798427,
+            "half_difference": -1.4997439827262156,
+            "half_difference_standard_error": 2.1315721327925488
+          },
+          "potential_kj_mol": {
+            "mean": -4402.557274305322,
+            "variance": 5587.567532970322,
+            "effective_samples": 34.01411972502805,
+            "first_half_mean": -4402.428023411142,
+            "last_half_mean": -4402.6865251995005,
+            "half_difference": -0.2585017883584442,
+            "half_difference_standard_error": 25.63372791386298
+          },
+          "volume_nm3": {
+            "mean": 3.5906821159055444,
+            "variance": 0.0092640478628608,
+            "effective_samples": 18.034212415208323,
+            "first_half_mean": 3.6274085333376007,
+            "last_half_mean": 3.5539556984734877,
+            "half_difference": -0.07345283486411303,
+            "half_difference_standard_error": 0.04532959098818335
+          },
+          "kinetic_kj_mol": {
+            "mean": 869.8004484890454,
+            "variance": 2185.7185503936075,
+            "effective_samples": 237.97622967714892,
+            "first_half_mean": 871.9327441521266,
+            "last_half_mean": 867.6681528259642,
+            "half_difference": -4.264591326162417,
+            "half_difference_standard_error": 6.06122387107228
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.009024621175482,
+            "variance": 1.0059690444137124
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "d9dbce34fa0584ad58c86e36dedc13943e743f14d8a7ccbaa9e1bead050e6a33",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "4a70e62f4bade4853dfe4e0c4339482d46394961aa045bd83b9b8dc0f489021e",
+        "samples.jsonl": "92d0815f5b198a744aa6d6b7191a7989ec004a4f3e5bbd240da31cf893822b46",
+        "capture.json": "60251092276bae06ff6433461147efaf653eaebb473d78a12e90c8a9876d1e82",
+        "reference.stdout": "183365a988daf820049408e43a12ce7d0014de0d652bc9c6cd6aa6eeddb2bcaa",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "52b0757127960193d66769cd7e57969cb7766c5fee71e1e302e2d914854cb0bb"
+      }
+    },
+    {
+      "timestep_fs": 2,
+      "replica": 3,
+      "status": "completed",
+      "capture_seconds": 212.68964186299854,
+      "peak_rss_kib": 228580,
+      "geometry_history": {
+        "status": "passed",
+        "completed_steps": 12500,
+        "constraint_count": 342,
+        "maximum_relative_error": 9.927321536207118e-11,
+        "sha256": "75ec49831b5afa840902c6b48ccd9e623d41f3e55e044d8111968021e772832e"
+      },
+      "device": {
+        "coulomb": [
+          12766,
+          0,
+          0
+        ],
+        "minimum_atoms_override": 342,
+        "pair": [
+          12766,
+          0,
+          0
+        ]
+      },
+      "checkpoints": {
+        "passed": true,
+        "checks": [
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001114155720756571,
+            "energy_change_error": 0.0,
+            "energy_change_limit": 0.01,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0009768874801920902,
+            "energy_change_error": 0.000143392648169538,
+            "energy_change_limit": 0.011242400409590155,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001105526836795434,
+            "energy_change_error": 1.87359382834984e-05,
+            "energy_change_limit": 0.010531860844016937,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.001165911319276347,
+            "energy_change_error": 0.00017586392368684756,
+            "energy_change_limit": 0.010951244242428075,
+            "passed": true
+          },
+          {
+            "force_failures": 0,
+            "maximum_force_error": 0.0012512521730059234,
+            "energy_change_error": 0.00015358274958998663,
+            "energy_change_limit": 0.010612640063173457,
+            "passed": true
+          }
+        ]
+      },
+      "reference_seconds": 206.74040639099985,
+      "reference_peak_rss_kib": 105292,
+      "reference": {
+        "samples": 2000,
+        "sampled_geometry_error": 3.084944777409504e-08,
+        "platform": "CPU",
+        "integrator": "LangevinMiddle",
+        "precision": "OpenMM CPU implementation; independent Reference checkpoint screens are recorded separately"
+      },
+      "statistics": {
+        "gumol": {
+          "temperature_k": {
+            "mean": 303.12686337823004,
+            "variance": 268.6105862287178,
+            "effective_samples": 123.84007313692192,
+            "first_half_mean": 303.5221730756756,
+            "last_half_mean": 302.73155368078443,
+            "half_difference": -0.7906193948911664,
+            "half_difference_standard_error": 2.945513096712132
+          },
+          "potential_kj_mol": {
+            "mean": -4370.353913147258,
+            "variance": 4728.824984894122,
+            "effective_samples": 27.07840052045598,
+            "first_half_mean": -4353.400387974533,
+            "last_half_mean": -4387.307438319981,
+            "half_difference": -33.907050345447715,
+            "half_difference_standard_error": 26.429875192798068
+          },
+          "volume_nm3": {
+            "mean": 3.622158454752222,
+            "variance": 0.007038400277715429,
+            "effective_samples": 15.293516798658118,
+            "first_half_mean": 3.6507969258138586,
+            "last_half_mean": 3.5935199836905856,
+            "half_difference": -0.057276942123273056,
+            "half_difference_standard_error": 0.04290553229790649
+          },
+          "kinetic_kj_mol": {
+            "mean": 861.9552677104043,
+            "variance": 2171.9195256206463,
+            "effective_samples": 123.84007313692192,
+            "first_half_mean": 863.0793491339141,
+            "last_half_mean": 860.8311862868946,
+            "half_difference": -2.2481628470194437,
+            "half_difference_standard_error": 8.375702837834817
+          },
+          "kinetic_moment_ratios": {
+            "mean": 0.9999237054689283,
+            "variance": 0.9996180932529614
+          }
+        },
+        "reference": {
+          "temperature_k": {
+            "mean": 306.7895447273001,
+            "variance": 268.5871042374126,
+            "effective_samples": 220.39444618605611,
+            "first_half_mean": 306.5403437532977,
+            "last_half_mean": 307.03874570130256,
+            "half_difference": 0.4984019480048687,
+            "half_difference_standard_error": 2.207863658033255
+          },
+          "potential_kj_mol": {
+            "mean": -4372.861795630734,
+            "variance": 3852.8467592553466,
+            "effective_samples": 57.113010964255395,
+            "first_half_mean": -4377.112530002781,
+            "last_half_mean": -4368.61106125869,
+            "half_difference": 8.501468744090744,
+            "half_difference_standard_error": 16.426813838467226
+          },
+          "volume_nm3": {
+            "mean": 3.6451979872530003,
+            "variance": 0.00813296363303849,
+            "effective_samples": 11.624212408094584,
+            "first_half_mean": 3.648629940043398,
+            "last_half_mean": 3.641766034462602,
+            "half_difference": -0.006863905580795748,
+            "half_difference_standard_error": 0.052902067125877986
+          },
+          "kinetic_kj_mol": {
+            "mean": 872.3702488361828,
+            "variance": 2171.7295422854704,
+            "effective_samples": 220.39444618605626,
+            "first_half_mean": 871.6616343496821,
+            "last_half_mean": 873.0788633226833,
+            "half_difference": 1.4172289730012153,
+            "half_difference_standard_error": 6.278162348938225
+          },
+          "kinetic_moment_ratios": {
+            "mean": 1.0120057553267363,
+            "variance": 0.9995306541112169
+          }
+        }
+      },
+      "output_sha256": {
+        "settings.json": "ba7e6dff268057aa3f3efbc368bb6895212cad2891f8d6b1b5b0769f08d42dc2",
+        "capture.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "capture.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "constraints.jsonl": "75ec49831b5afa840902c6b48ccd9e623d41f3e55e044d8111968021e772832e",
+        "samples.jsonl": "1e7155ba2c51618231d10def199f8be82303e9b9de0ea400d943b4657c8fbee0",
+        "capture.json": "89cc2360b83a6b2f24e1713ab8a800bbfc0075f5a865d5af3592ef0ae210cc83",
+        "reference.stdout": "183365a988daf820049408e43a12ce7d0014de0d652bc9c6cd6aa6eeddb2bcaa",
+        "reference.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reference-samples.jsonl": "a06284900cf500d9509689886d30acc8e307af68c73537f72c408bdb84ab2358"
+      }
+    }
+  ],
+  "reference_versions": {
+    "openmm": "8.6.1",
+    "parmed": "4.3.1",
+    "numpy": "2.5.4"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble.py": "d3a78bba6196ad595a17127444e1cd8dba6abd5bf2de633585e91e920572ca7b",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/longer-ensemble-protocol-v1.json": "937d99716618ba3a22efd88456ba52f24b8fd25f7ad97882f0da375c252c9947",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_ensemble": "6ee6f5407dfcd0c89f8895923ecc4fea592b0ca40cc74372aa0b5fefc3486587",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_ensemble.rs": "137792256f325b3724a4b42f93b31ca7d7cbe033effb371fb286ee69645523b4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/monte_carlo_barostat.rs": "b90177fa89189ec162be0a4480a9b98705501a6eee9f4e5ed296bf2f6d5f1ea3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_dynamics.rs": "04006035820b6e5c6145f8ad5d979a4795958bb6017666bf021eb04a0b7a1c72",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-reference-resource-followup-v1.json": "a5413d8716574b4ef650f96af482a09ba6544ed811a2935a6b78d4e0798b5e84"
+  },
+  "ensemble_assessment": {
+    "1": {
+      "status": "unresolved",
+      "metrics": {
+        "temperature_k": {
+          "status": "unresolved",
+          "difference": -0.4340197064934159,
+          "interval": [
+            -3.957265268377015,
+            3.089225855390183
+          ],
+          "margin": 5.0,
+          "ess_met": true,
+          "stationarity_screen_met": false
+        },
+        "potential_kj_mol": {
+          "status": "unresolved",
+          "difference": 6.062355084331102,
+          "interval": [
+            -22.535969707451564,
+            34.66067987611377
+          ],
+          "margin": 57.0,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        },
+        "volume_nm3": {
+          "status": "unresolved",
+          "difference": 0.05620586955832607,
+          "interval": [
+            -0.06294462202532258,
+            0.17535636114197473
+          ],
+          "margin": 0.07086648351030068,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        }
+      }
+    },
+    "2": {
+      "status": "unresolved",
+      "metrics": {
+        "temperature_k": {
+          "status": "unresolved",
+          "difference": -2.6685811943985414,
+          "interval": [
+            -6.2762858926696055,
+            0.9391235038725223
+          ],
+          "margin": 5.0,
+          "ess_met": true,
+          "stationarity_screen_met": true
+        },
+        "potential_kj_mol": {
+          "status": "unresolved",
+          "difference": 8.072912852469926,
+          "interval": [
+            -52.94497400149329,
+            69.09079970643315
+          ],
+          "margin": 57.0,
+          "ess_met": true,
+          "stationarity_screen_met": true
+        },
+        "volume_nm3": {
+          "status": "unresolved",
+          "difference": -0.0051597136358871865,
+          "interval": [
+            -0.12724377905222362,
+            0.11692435178044926
+          ],
+          "margin": 0.07208559874858232,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        }
+      }
+    }
+  }
+}

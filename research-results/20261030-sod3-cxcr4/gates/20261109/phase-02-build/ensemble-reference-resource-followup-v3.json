@@ -1,0 +1,15 @@
+{
+  "schema_version": 3,
+  "parent": "ensemble-reference-resource-followup-v2.json",
+  "reference_pme_alpha_per_nm": 6.393,
+  "reference_pme_grid": [
+    96,
+    96,
+    96
+  ],
+  "trigger": "The 64^3 CPU PME reference passed the original five preflight states but failed the unchanged component force tolerance on three of 30 additional frozen variable-cell checkpoints. No native checkpoint failed. Six 64^3 reference workers were stopped; all native trajectories continue unchanged.",
+  "preflight": "All 30 frozen checkpoints must pass native and 96^3 reference force and energy-change screens against independent Reference direct Ewald before the replacement references start.",
+  "reference_wall_limit_seconds": 10800,
+  "execution": "Three independent single-thread reference replicas concurrently. Same seeds, settings, 20 ps warmup and 200 ps analysis as longer-ensemble-protocol-v3.json. No 64^3 samples enter the comparison. Native trajectories are reused byte-for-byte only with source hashes, complete history and independent dynamic checkpoints verified.",
+  "unchanged": "Analytical potential, native executable/settings, all scientific tolerances, equivalence margins, ESS and stationarity screens."
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "performance_followup_identified_not_implemented",
+  "baseline_attempt": "dev_archive/generated/phase2-build/popc-capacity-1/manifest.json",
+  "host_load_correction": "This first suite partially overlapped additional pure POPC refinement started after the suite began. The original host-load note describes the starting state only. Treat its timings as provisional; final throughput must be measured after all preparation workers close.",
+  "measured_static_force_seconds": {
+    "cpu_mean": 3.1962776638,
+    "gpu_mean": 36.4703226744,
+    "gpu_over_cpu_ratio": 11.41024857991876
+  },
+  "code_review": {
+    "location": "gumol-gpu/src/coulomb.rs:correct_scales",
+    "observation": "The host correction visits every charged atom pair and queries coulomb_scale, including scale-one pairs. A 32,512-atom all-charged system has 528,498,816 unordered pairs per evaluation.",
+    "inference": "This quadratic host pass is a plausible contributor to the slow GPU path. This is source inspection, not a profiler attribution or proof of the dominant cost.",
+    "candidate": "Expose complete sparse exception candidates from supported Ewald/PME solvers, preserve lexicographic accumulation and retain a dense fallback for unsupported/custom restrictions. Existing Ewald exception candidate machinery may be reusable.",
+    "validation_required": [
+      "Sparse candidates cover every nonunit pair including explicit overrides, rings, zero charges and outside-cutoff exceptions",
+      "IntraMolecular and custom solver restrictions retain a complete fallback",
+      "Energy, all force components and atomic virial agree with dense correction",
+      "Fresh full-system CPU/GPU timing and independent prepared-state references after any optimization"
+    ]
+  },
+  "limit": "No production resource allocation or physical membrane benchmark is approved by a static timing result."
+}

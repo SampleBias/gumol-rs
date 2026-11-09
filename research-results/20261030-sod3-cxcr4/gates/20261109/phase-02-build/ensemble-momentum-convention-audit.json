@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "status": "qualification_reservation_open",
+  "scope": "Source audit, not a measured failure of the ongoing frozen engineering comparison. Do not restart or retune the active dataset.",
+  "observations": [
+    "BoltzmannVelocities::init removes global translation and rotation before scaling.",
+    "The active native water case configures 342 removed constraint degrees and reports 684 kinetic degrees for 342 atoms. It does not explicitly restore thermal global translation.",
+    "The independent Langevin reference disables COM removal and reports temperature using 684 degrees.",
+    "The native global CSVR scaling preserves an initially zero total momentum in an exactly momentum-conserving force calculation. PME force errors may permit drift; total-momentum thermalization is not recorded by the active checkpoint format."
+  ],
+  "inference": "The two engines have not demonstrated matching momentum conventions. If native total momentum remains fixed, its three global translation degrees should be excluded from the kinetic model; 681 internal degrees versus 684 reported degrees implies a 0.44 percent internal-temperature difference. This does not invalidate the frozen engineering comparison, but a pass there cannot alone qualify the canonical NPT ensemble.",
+  "required_followup": "Measure native total momentum and its kinetic contribution, explicitly specify periodic momentum handling and corresponding thermostat/reporting degrees, then compare against an independently matched reference in a new prospective protocol. Retain the current dataset and do not change its acceptance criteria retrospectively.",
+  "source_sha256": {
+    "gumol-sim/src/velocities.rs": "d219eb2916536010a4a112a87ee82c6faf1b1c0a5267433a7c89794b2f2af803",
+    "examples/phase2_ensemble.rs": "08ee0458460071ffd6a29148c8fb14522e08d22519488e601f48253a7bf63245",
+    "gumol-sim/src/md/thermostats.rs": "92c72369d7961c656dbb3a326f25125303bb9763ab1fb8eef0acdead3253cfc3",
+    "scripts/phase2_ensemble.py": "f74644a91d4ae052fa929786b2e05befe07d024c003e37e532669ca22c105a7b"
+  }
+}

@@ -10,6 +10,137 @@ under the [build policy](BUILD_VALIDATION_POLICY.md).
 
 ## Immediate engine work
 
+**Prepared membrane references and pressure moves:** The
+[conditional membrane comparison](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-conditional-reference-result.json)
+now passes on the freshly minimized WALP23/POPC and pure POPC systems.
+Each system has eight independently reconstructed molecular Monte Carlo
+trials, covering lateral and normal moves, six acceptances and two rejections.
+All force components, energy changes, trial weights, decisions and every-step
+constraint checks pass the original limits. WALP uses independently assembled
+ff14SB/XML peptide and original POPC ingredients. A tighter reference-mesh
+follow-up passes convergence after retaining the initial convergence failures.
+These checks validate conditional trial arithmetic; constrained virial,
+legacy barostats, long ensembles and physical membrane behavior remain open.
+
+**Active longer sampling and heating:** Six CPU water cases are collecting
+20 ps warmup plus 200 ps analysis each under the unchanged statistical
+screens. A faster 64³ reference mesh was rejected after three of 30 extra
+frozen states failed component-force tolerances; its partial samples are
+excluded. The 96³ replacement passes all 30 frozen states before sampling
+and reuses the unchanged native trajectories. Both minimized membranes are
+also running a bounded 2 ps required-GPU fixed-cell heating/hold protocol.
+Results remain pending. This short thermal preparation cannot establish
+structural equilibration or authorize the five 50 ns physical benchmarks.
+
+Measured contention required an explicit six-hour allowance per native and
+reference case. The external supervisors preserve every integration and let
+the original controllers record actual process exits, memory and elapsed
+time; only the resource allowance changes. See the
+[native resource follow-up](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-native-resource-followup-v1.json)
+and [reference resource follow-up](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-reference-resource-followup-v4.json).
+A [momentum-convention audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-momentum-convention-audit.json)
+also reserves full ensemble qualification: the native initializer removes
+global translation, while the Langevin reference disables COM removal.
+The current fixed statistical comparison is retained unchanged; an explicit
+matched momentum/degree-of-freedom convention still needs a prospective check.
+
+The new [full-membrane pressure protocol](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-pressure-protocol-v1.json)
+and `scripts/phase2_membrane_pressure.py` cover both minimized and final heated
+states of both systems, all three diagonal components, two strain sizes and
+two independently constructed reference meshes. Analytic cutoff-membership
+corrections define a local force-route derivative; raw estimates are retained.
+The comparisons queue behind successful heating and completed native water
+runs. They do not validate the thermodynamic pressure of a discontinuous
+potential or repair the legacy barostat. Three analytic crossing controls,
+including periodic and double-sided crossings, pass.
+
+The [long-benchmark compute requirements](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/long-benchmark-compute-requirements.json)
+quantify the allocation gap. Finishing 250 ns in 30 days requires 8.33 ns/day
+aggregate, or five simultaneous workers each sustaining 1.67 ns/day; at the
+illustrative 1 fs step, that is at most 0.05184 s/step per worker, before
+equilibration and output overhead. Local POPC CPU timing extrapolates to
+roughly 30 serial years. These are requirements and illustrative arithmetic,
+not an allocation approval or a prediction for unmeasured hardware.
+
+**Focused performance continuation:** The Ewald/PME bonded-exception GPU
+correction now visits complete ordered candidates, retaining dense fallback
+for custom and molecule-wide restrictions. Required GPU regressions and exact
+host correction comparisons pass. On the same prepared WALP system, GPU cost
+falls from 25.66 to 2.13 s/step (12.02x), with zero fallback; see the
+[performance result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/sparse-coulomb-performance-result.json).
+The earlier 25.7 s/step figures below are retained baseline measurements.
+Current one-thread CPU cost is 3.80 s/step. These ten-step rates still require
+major improvement before long physical runs are practical on this host.
+
+The [prepared POPC reference comparison](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/prepared-popc-reference-result.json)
+passes all force and energy-change limits against the original GROMACS source
+topology with reference mesh convergence. It includes two related states, one
+after accepted preparation and ten native steps. The conditional WALP/POPC
+follow-up above adds prepared-state force and pressure-move references.
+Longer sampling, pressure/cutoff conventions and equilibration/physical
+observables remain open. Performance and fixed-state numerical
+passes do not close these scientific gates.
+
+**Approved build continuation, 9 Nov:** A versioned
+[engineering profile](phase-02-validation-profile-v1.json) and portable
+`scripts/phase2.py` preparation/preflight/history tools now exist. Fresh
+constrained-water NVE runs and bounded native molecular Monte Carlo/CSVR
+trial comparisons pass on CPU and the current GTX 1050 Ti; the
+[build summary](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/build-summary.json)
+links their evidence and the preserved GPU resource-limit failure. The new
+pressure method is explicitly experimental and does not repair the legacy
+barostat or reverse the failed uninterrupted water replays. Its next gates
+are interacting ensemble statistics, timestep sensitivity, diverse constraint
+networks and force fields, independently prepared membrane systems and actual
+capacity measurements. The longer physical membrane benchmarks and complete
+study-model comparisons below remain required.
+
+**Longer ensemble continuation:** Six 25 ps water cases now complete (three
+seeds at each timestep), with all 112,500 completed-step geometry checks and
+30 independent force/energy checkpoints passing. The
+[prespecified ensemble assessment](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/continuation-summary.json)
+remains unresolved at both timesteps: volume samples are strongly correlated,
+confidence intervals are too wide, and one temperature stationarity screen
+fails. Plan additional sampling from these autocorrelation and timing data;
+do not classify a confidence interval containing zero as equivalence. The
+new water energy-shift option is explicit and does not change Amber defaults
+or establish a membrane cutoff/dispersion convention. A fresh full
+[WALP23/POPC assembly audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-assembly-result.json)
+passes. Constrained minimization and capacity checks use their own frozen
+criteria and preserve resource failures before any physical benchmark.
+
+The [minimized WALP23/POPC checkpoint](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-minimization-result.json)
+now passes original geometry, contact and tangent-force limits, including a
+finer PME force evaluation. Its ten-step CPU/GPU capacity checks also pass
+backend consistency and geometry. Initial cost was about 4.0 s/step CPU
+and 25.7 s/step GPU with one CPU thread; see the
+[capacity result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-capacity-result.json)
+and the accompanying host-load correction. The focused correction fix above
+supersedes the initial GPU rate. Profile remaining reciprocal and force
+evaluation work before budgeting long runs.
+The separate conditional reference above supplies an independent prepared-state
+force comparison. Equilibration, NPT sampling and membrane observables remain
+open. Longer water sampling also remains necessary; an
+[illustrative estimate](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-next-sampling-estimate.json)
+puts six 220 ps native-plus-reference cases near ten hours on this host,
+with no assurance that their statistical screens would pass.
+
+The full [pure POPC preparation](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-minimization-result.json)
+also now passes the original force/contact/serialized-geometry screens.
+Its final force evaluation uses the original unshifted LJ plus dispersion
+potential on the saved coordinates. A separate continuous-energy optimizer
+was force-checked before use and removed before final screening; earlier
+failed/unresolved preparations remain retained. Both minimized membrane
+systems now pass the conditional reference comparison above; heating is
+underway, while equilibration and the prespecified physical observables remain open.
+Pure POPC also completed a [ten-step CPU capacity check](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-cpu-capacity-result.json)
+from that checkpoint with all 25,856 distances checked each step, averaging
+3.81 s/step after preparation workers closed. This CPU-only follow-up adds no
+new GPU trajectory claim. Its straight-line 250 ns estimate is about 30 years
+at the measured one-thread rate, excluding equilibration, pressure coupling
+and trajectory I/O; performance work and a new measured allocation are
+required before the planned long runs.
+
 1. **Electrostatics.** The revised direct-Ewald rule passed limited static
    tests but remains a heuristic research candidate. Compare energy, force
    and virial on independently prepared, more diverse and charged systems

@@ -8,6 +8,142 @@ fn fixture() -> String {
     format!("{}/tests/data/md-helium/nve-verlet.toml", env!("CARGO_MANIFEST_DIR"))
 }
 
+#[test]
+fn constraint_history_validation_preserves_outputs_and_run_records_all_steps() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = amber_diagnostic_inputs(dir.path());
+    let topology = dir.path().join("system.prmtop");
+    let text = fs::read_to_string(&topology).unwrap().replace(
+        &format!("{:16.8E}{:16.8E}\n", 12.0, 12.0),
+        &format!("{:16.8E}{:16.8E}\n", 12.0, 1.0),
+    );
+    fs::write(topology, text).unwrap();
+    let text = fs::read_to_string(&input).unwrap()
+        .replace("nsteps = 2", "nsteps = 2\noutputs = [{type = 'Constraints', file = 'constraints.jsonl', frequency = 1}]")
+        .replace("timestep = \"1 fs\"", "timestep = \"1 fs\"\nintegrator = {type = 'VelocityVerlet', constraints = 'hydrogen-bonds'}");
+    fs::write(&input, &text).unwrap();
+    let history = dir.path().join("constraints.jsonl");
+    fs::write(&history, "preserve existing history").unwrap();
+    let validate = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(dir.path())
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(validate.status.success(), "{}", String::from_utf8_lossy(&validate.stdout));
+    let _: serde_json::Value = serde_json::from_slice(&validate.stdout).unwrap();
+    assert_eq!(fs::read_to_string(&history).unwrap(), "preserve existing history");
+    // A new attempt uses a new destination rather than truncating an old log.
+    fs::write(&input, text.replace("constraints.jsonl", "fresh.jsonl")).unwrap();
+    let run = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(dir.path())
+        .args(["--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let _: serde_json::Value = serde_json::from_slice(&run.stdout).unwrap();
+    let rows: Vec<serde_json::Value> = fs::read_to_string(dir.path().join("fresh.jsonl"))
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 4);
+    assert_eq!(rows[0]["constraint_count"], 1);
+    assert_eq!(rows[1]["step"], 1);
+    assert_eq!(rows[2]["step"], 2);
+    assert_eq!(rows[3]["completed_steps"], 2);
+    assert_eq!(fs::read_to_string(&history).unwrap(), "preserve existing history");
+}
+
+#[test]
+fn constraint_history_rejects_sampling_and_unconstrained_integrators_before_writing() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = amber_diagnostic_inputs(dir.path());
+    let original = fs::read_to_string(&input).unwrap();
+    for (integrator, frequency) in [
+        ("integrator = {type = 'VelocityVerlet', constraints = 'hydrogen-bonds'}\n", 2),
+        ("", 1),
+    ] {
+        let text = original.replace("nsteps = 2", &format!("nsteps = 2\noutputs = [{{type = 'Constraints', file = 'never.jsonl', frequency = {frequency}}}]"))
+            .replace("timestep = \"1 fs\"", &format!("timestep = \"1 fs\"\n{integrator}"));
+        fs::write(&input, text).unwrap();
+        let validate = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .current_dir(dir.path())
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .output()
+            .unwrap();
+        assert!(!validate.status.success());
+        let _: serde_json::Value = serde_json::from_slice(&validate.stdout).unwrap();
+        assert!(!dir.path().join("never.jsonl").exists());
+    }
+}
+
+#[test]
+fn experimental_molecular_pressure_cli_validates_before_opening_outputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = amber_diagnostic_inputs(dir.path());
+    let base = fs::read_to_string(&input).unwrap().replace(
+        "nsteps = 2",
+        "nsteps = 2\noutputs = [{type = 'Cell', file = 'cell.dat', frequency = 1}]",
+    );
+    let barostat = "barostat = {type = 'ExperimentalMolecularMonteCarlo', temperature = '300 K', pressure = '1 bar', volume_change = '10 A^3', interval = 1, coupling = 'semi-isotropic', seed = 19}\n";
+    let valid = base.replace("timestep = \"1 fs\"", &format!("timestep = \"1 fs\"\n{barostat}"));
+    let output = dir.path().join("cell.dat");
+    fs::write(&output, "preserve this output").unwrap();
+    let run = |text: &str, validate: bool| {
+        fs::write(&input, text).unwrap();
+        let mut command = Command::new(env!("CARGO_BIN_EXE_gumol"));
+        command.current_dir(dir.path()).args(["--output-format", "json"]);
+        if validate {
+            command.arg("--validate");
+        }
+        command.arg(&input).output().unwrap()
+    };
+    let result = run(&valid, true);
+    assert!(
+        result.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let _: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(fs::read_to_string(&output).unwrap(), "preserve this output");
+    for invalid in [
+        valid.replace("init = \"300 K\"", "init = \"0 K\""),
+        valid.replace("temperature = '300 K'", "temperature = '310 K'"),
+        valid.replace("interval = 1", "interval = 0"),
+        valid.replace("coupling = 'semi-isotropic'", "coupling = 'unknown'"),
+        valid.replace("seed = 19", "seed = 19, unexpected = true"),
+    ] {
+        let result = run(&invalid, false);
+        assert!(!result.status.success());
+        let _: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(fs::read_to_string(&output).unwrap(), "preserve this output");
+    }
+    let crd = dir.path().join("system.inpcrd");
+    let original_crd = fs::read_to_string(&crd).unwrap();
+    fs::write(&crd, original_crd.replace("90.0 90.0 90.0", "90.0 90.0 80.0")).unwrap();
+    assert!(!run(&valid, false).status.success());
+    assert_eq!(fs::read_to_string(&output).unwrap(), "preserve this output");
+    fs::write(crd, original_crd).unwrap();
+    let result = run(&valid, false);
+    assert!(
+        result.status.success(),
+        "{} {}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let _: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert!(fs::read_to_string(output).unwrap().contains("#"));
+}
+
 fn isolated_input(
     structure: &str,
     output: &str,
@@ -3240,6 +3376,93 @@ fn amber_pme_order_validation_preserves_json_and_outputs() {
     );
     assert!(
         message.contains("unsupported diagnostic system field 'amber_pme_order'"),
+        "{message}"
+    );
+    assert!(!attempt.join("capture.json").exists());
+}
+
+#[test]
+fn amber_lj_shift_validation_preserves_json_and_outputs() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = amber_diagnostic_inputs(directory.path());
+    let original = fs::read_to_string(&input).unwrap();
+    let output_path = directory.path().join("preserve.dat");
+    fs::write(&output_path, "preserve output").unwrap();
+    let config = original.replace(
+        "nsteps = 2\n",
+        "nsteps = 2\noutputs = [{type = 'Energy', file = 'preserve.dat', frequency = 1}]\n",
+    );
+    for (fields, expected_code) in [
+        ("amber_lj_energy_shift = true\n", 0),
+        ("amber_lj_energy_shift = false\n", 0),
+        ("amber_lj_energy_shift = 'true'\n", 3),
+        ("amber_lj_energy_shift = true\namber_dispersion_correction = true\n", 3),
+    ] {
+        fs::write(&input, config.replace("[[systems]]\n", &format!("[[systems]]\n{fields}")))
+            .unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .env("RAYON_NUM_THREADS", "1")
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(expected_code),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1);
+        let result: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(result["status"], if expected_code == 0 { "ok" } else { "error" });
+        assert_eq!(fs::read_to_string(&output_path).unwrap(), "preserve output");
+    }
+    let without_amber = config.replace("amber_prmtop = \"system.prmtop\"\n", "");
+    fs::write(
+        &input,
+        without_amber.replace("[[systems]]\n", "[[systems]]\namber_lj_energy_shift = true\n"),
+    )
+    .unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args(["--validate", "--output-format", "json"])
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    let result: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(result.to_string().contains("requires an Amber topology"));
+    assert_eq!(fs::read_to_string(&output_path).unwrap(), "preserve output");
+
+    fs::write(
+        &input,
+        original.replace("[[systems]]\n", "[[systems]]\namber_lj_energy_shift = true\n"),
+    )
+    .unwrap();
+    let attempt = directory.path().join("unsupported-shift-capture");
+    let capture = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--run-id",
+            "shift",
+            "--attempt-id",
+            "capture",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .env("RAYON_NUM_THREADS", "1")
+        .output()
+        .unwrap();
+    assert!(!capture.status.success());
+    let message = format!(
+        "{}{}",
+        String::from_utf8_lossy(&capture.stdout),
+        String::from_utf8_lossy(&capture.stderr)
+    );
+    assert!(
+        message.contains("unsupported diagnostic system field 'amber_lj_energy_shift'"),
         "{message}"
     );
     assert!(!attempt.join("capture.json").exists());

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "environment-ready",
+  "failure": null,
+  "profile_sha256": "783574b7f3e6487c22032feea781d7dbbd9aa3f1f9099489594570ce6c005454",
+  "script_sha256": "b47961e6b072e902ee3c8569973515a0317bb9950326130bb1fa5e5b03b4ca07",
+  "source_commit": "18f4a6f2bfe6c09fb59efc238f09a1830fbf30ee",
+  "tracked_diff_sha256": "7b829da1809243a9ec8ba967d1037bcc032da1a0f3f6d96316256e6793293799",
+  "packages": {
+    "openmm": "8.6.1",
+    "parmed": "4.3.1",
+    "numpy": "2.5.4"
+  },
+  "python": "3.12.14 (main, Aug 16 2026, 16:13:54) [GCC 16.2.1 20260810]",
+  "gromacs_version_output": "         :-) GROMACS - gmx_d, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env/bin.AVX2_256/gmx_d\nData prefix:  /home/s4mpl3bi4s/.cache/rust-tmp/gumol-gromacs-env\nWorking dir:  /home/s4mpl3bi4s/gumol-rs\nCommand line:\n  gmx_d --version\n\nGROMACS version:     2024.5-conda_forge\nPrecision:           double\nMemory model:        64 bit\nMPI library:         thread_mpi\nOpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)\nGPU support:         disabled\nSIMD instructions:   AVX2_256\nCPU FFT library:     fftw-3.3.11-sse2-avx\nGPU FFT library:     none\nMulti-GPU FFT:       none\nRDTSCP usage:        disabled\nTNG support:         enabled\nHwloc support:       disabled\nTracing support:     disabled\nC compiler:          /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-cc GNU 13.3.0\nC compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG\nC++ compiler:        /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_build_env/bin/x86_64-conda-linux-gnu-c++ GNU 13.3.0\nC++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG\nBLAS library:        Internal\nLAPACK library:      Internal\n\n",
+  "gromacs_launcher_sha256": "16f4e3a437ef6c572bf4474426826507c8322442acb331483c0eaa0603c69f1b",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\n",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)\n",
+  "available_disk_bytes": 54289178624,
+  "gpu": "NVIDIA GeForce GTX 1050 Ti, 4096 MiB, 580.178.04, 6.1",
+  "nvrtc_version": [
+    12,
+    9
+  ],
+  "nvrtc_sha256": "7c67c6b51ea0e0279634cebd676ff7efda1674806444520c84430ad5c35fe625",
+  "nvrtc_supported_architectures": [
+    50,
+    52,
+    53,
+    60,
+    61,
+    62,
+    70,
+    72,
+    75,
+    80,
+    86,
+    87,
+    89,
+    90,
+    100,
+    101,
+    103,
+    120,
+    121
+  ],
+  "qualification": "Tool availability only; numerical/device execution checks remain required"
+}

@@ -769,6 +769,13 @@ impl CoulombicPotential for SharedPme {
         self.read().ewald.coulomb_pair_scale(configuration, i, j)
     }
 
+    fn real_space_exception_pairs(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<Vec<(usize, usize)>> {
+        self.read().ewald.device_exception_pairs(configuration)
+    }
+
     #[allow(clippy::float_cmp)]
     fn real_space_scale_delta(&self, qiqj: f64, distance: f64, scale: f64) -> (f64, f64) {
         if scale == 1.0 {

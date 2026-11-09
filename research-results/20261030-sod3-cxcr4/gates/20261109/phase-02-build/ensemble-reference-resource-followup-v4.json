@@ -1,0 +1,16 @@
+{
+  "schema_version": 4,
+  "parent": "ensemble-reference-resource-followup-v3.json",
+  "reference_wall_limit_seconds": 21600,
+  "reference_parallel_workers": 3,
+  "reference_pme_alpha_per_nm": 6.393,
+  "reference_pme_grid": [
+    96,
+    96,
+    96
+  ],
+  "trigger": "Measured contention also makes the original three-hour CPU reference limit unrealistic. The six-hour resource-only follow-up retains every ongoing reference trajectory and all native/reference model, seed, checkpoint, statistical and numerical criteria.",
+  "implementation": "Pause only the original reference controller while its current three child integrations continue. Resume after all terminate or reach six hours, allowing the original controller to record actual wait4 exit statuses/RSS/time and start the second batch. Repeat once; no reference child is paused, restarted or changed.",
+  "failure_policy": "Terminate only the matching reference child after six hours; resume the original controller on every supervisor exit. Preserve partial samples as failed evidence and exclude them from ensemble acceptance.",
+  "scope": "Explicit resource allowance override; the archived three-hour configuration remains retained. No mesh or scientific criterion change."
+}

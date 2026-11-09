@@ -22,6 +22,10 @@ pub enum TemperatureStrategy {
 /// which update the system. The main function here is `propagate`, which
 /// should propagate the simulation for one step.
 pub trait Propagator {
+    /// Check supported system properties without modifying state or outputs.
+    fn validate_system(&self, _system: &System) -> Result<(), String> {
+        Ok(())
+    }
     /// Capture the CSVR random stream when the propagator supports it.
     fn csvr_random_state(&self) -> Result<crate::md::CSVRRandomState, &'static str> {
         Err("propagator does not expose a CSVR random stream")

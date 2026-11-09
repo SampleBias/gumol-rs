@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective required-device follow-up of molecular Metropolis/CSVR, not a production or membrane qualification",
+  "base_protocol": "molecular-mc-protocol.json",
+  "cases": "Both original 1000-step cases at 1 and 2 fs with unchanged physics and reference criteria",
+  "minimum_atoms_override": 342,
+  "strict_mode": true,
+  "expected_pair_and_coulomb_evaluations": "1 setup + 1000 MD steps + accepted volume moves + 40 force checkpoints",
+  "allowed_fallbacks": 0,
+  "allowed_device_errors": 0,
+  "reference": "Independently constructed OpenMM XML same-state trial calculations, as in the base protocol",
+  "host": "GTX 1050 Ti, compute capability 6.1, pinned CUDA 12.9 NVRTC",
+  "limitations": "Short non-equilibrium fixture, diagnostic GPU threshold override, and no inference of production precision, scaling or ensemble validity"
+}

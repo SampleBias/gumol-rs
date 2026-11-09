@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective 220 ps per engine/case extension; unchanged model and frozen statistical/numerical criteria. Original 25 ps outcomes remain unresolved.",
+  "fixture": "rigid-tip3p-preparation.json",
+  "fixture_manifest_sha256": "15743326da3435649e8d22b015b067fd306109bb8a87ed318887ac4c1b8305a2",
+  "temperature_k": 303.15,
+  "pressure_bar": 1.0,
+  "coupling": "isotropic",
+  "cutoff_nm": 0.7,
+  "lj_energy_shift": true,
+  "dispersion_correction": false,
+  "ewald_accuracy": 1e-09,
+  "pme_order": 6,
+  "pme_spacing_angstrom": 0.25,
+  "timestep_fs": [
+    1,
+    2
+  ],
+  "warmup_ps": 20,
+  "analyzed_ps": 200,
+  "sample_interval_ps": 0.05,
+  "csvr_relaxation_fs": 100,
+  "trial_interval_steps": 25,
+  "volume_change_angstrom3": 100,
+  "seed_triplets": [
+    [
+      20261211,
+      20261212,
+      20261213
+    ],
+    [
+      20261221,
+      20261222,
+      20261223
+    ],
+    [
+      20261231,
+      20261232,
+      20261233
+    ]
+  ],
+  "independent_reference": "OpenMM CPU PME, XML parameters with explicitly shifted LJ custom force, LangevinMiddle at 10/ps and native isotropic MonteCarloBarostat, no COM removal",
+  "checkpoint_reference": "OpenMM Reference direct Ewald at 1e-10 with the same shifted LJ custom force",
+  "static_preflight": "Five retained states from the previous NVE run at 0,1250,2500,3750,5000 frames nearest available step; compare at those common coordinates before launching ensemble runs",
+  "force_component_limit_kj_mol_nm": {
+    "absolute": 0.01,
+    "relative": 0.0001
+  },
+  "potential_change_limit_kj_mol": {
+    "absolute": 0.01,
+    "relative": 1e-05
+  },
+  "constraint_relative_distance_limit": 0.0001,
+  "capture_wall_limit_seconds": 10800,
+  "reference_wall_limit_seconds": 10800,
+  "reference_threads": 1,
+  "statistics": {
+    "independent_replica_means": 3,
+    "confidence": 0.95,
+    "difference_interval": "Conservative Student-t(df=2) interval on difference of two independent three-replica means",
+    "temperature_equivalence_margin_k": 5,
+    "volume_equivalence_relative_margin": 0.02,
+    "potential_equivalence_margin_kj_mol_per_water": 0.5,
+    "minimum_effective_samples_per_replica": 20,
+    "equivalence": "Require the entire difference interval inside the prospective margin and ESS at least 20 in each replica; otherwise unresolved or failed, never pass from a nonsignificant difference",
+    "kinetic_moments": "Report mean and variance relative to Gamma(D/2,kBT), D=684; do not infer independent samples from cadence",
+    "stationarity": "Report first/last analyzed half differences and their block-based uncertainty; unresolved visible trends prevent ensemble acceptance"
+  },
+  "limits": "This dataset is bounded and may remain statistically unresolved. Three seed labels do not prove independent streams. Preserve failures and use measured resources to specify any extension. Original unshifted-potential results remain separate.",
+  "execution": "Three native GPU replicas and three independent CPU reference replicas concurrently; one CPU thread each, six trajectories per engine in two timestep batches. Timing is contended and not a throughput benchmark. No model/statistical changes and no retrospective pooling or selective reruns."
+}

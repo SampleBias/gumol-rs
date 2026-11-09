@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "parent_protocol": "longer-ensemble-protocol-v1.json",
+  "preserved_failed_attempt": "dev_archive/generated/phase2-build/longer-ensemble-1/manifest.json",
+  "trigger": "The first native 25 ps capture, every-step geometry audit and all independent force/energy checkpoints passed. The independent OpenMM CPU dynamics worker timed out at its original 600 second limit using automatically selected PME dimensions.",
+  "reference_pme_alpha_per_nm": 6.393,
+  "reference_pme_grid": [96, 96, 96],
+  "required_preflight": "Compare this explicit independent CPU PME configuration against OpenMM Reference direct Ewald on all five frozen holdout configurations at the original force and energy-change limits before dynamics.",
+  "unchanged": "Native model, mesh, cutoff, energy convention, seeds, warmup, analyzed duration, timesteps, reference integrator and barostat, 600 second reference wall limit, equivalence margins, ESS and stationarity screens remain fixed.",
+  "reuse": "A completed native capture may be copied from the preserved failed-reference attempt only when settings and archived binary/native-source hashes match. The copied bytes, full geometry history, device counters and independent checkpoints are checked again. This does not accept its failed reference worker."
+}

@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "basis": "The first suite completed required-GPU full POPC static and WALP23/POPC ten-step checks with no fallback. Measured GPU force and MD costs exceeded CPU costs on this GTX 1050 Ti.",
+  "followup": "Measure post-preparation pure POPC throughput on CPU after its preparation screens pass. Keep original bounds/settings and label backend consistency as unassessed in a CPU-only attempt. Retain the first suite's separate CPU/GPU comparisons and its host-load correction.",
+  "limit": "A CPU-only measurement is not a new GPU trajectory check, independent reference comparison, production budget approval or membrane acceptance. Rebenchmark the GPU path after any performance optimization."
+}

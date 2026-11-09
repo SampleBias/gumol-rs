@@ -7,6 +7,7 @@ use toml::value::Table;
 use gumol_core::units;
 use gumol_core::System;
 use gumol_sim::analysis::AnalysisPlan;
+use gumol_sim::output::ConstraintHistoryOutput;
 use gumol_sim::output::Output;
 use gumol_sim::output::{AnalysisOutput, EnergyOutput, PropertiesOutput, TrajectoryOutput};
 use gumol_sim::output::{CellOutput, CustomOutput, ForcesOutput, PDBOutput, StressOutput};
@@ -46,8 +47,17 @@ impl Input {
                 }
                 if typ.eq_ignore_ascii_case("analysis") {
                     let plan = analysis_plan(self, output)?;
-                    gumol_sim::analysis::resolve(&plan, system)
+                    let _ = gumol_sim::analysis::resolve(&plan, system)
                         .map_err(|err| Error::from(format!("analysis selections: {err}")))?;
+                }
+                if typ.eq_ignore_ascii_case("constraints") {
+                    let monitor = gumol_sim::md::ConstraintMonitor::hydrogen_bonds(system)
+                        .map_err(Error::from)?;
+                    if monitor.targets().is_empty() {
+                        return Err(Error::from(
+                            "constraints output requires active constrained distances",
+                        ));
+                    }
                 }
             }
         }
@@ -101,6 +111,10 @@ impl Input {
                         let _ = get_file(output)?;
                         let _ = analysis_plan(self, output)?;
                     }
+                    "constraints" => {
+                        let _ = get_file(output)?;
+                        validate_constraint_history(self, output)?;
+                    }
                     other => return Err(Error::from(format!("unknown output type '{other}'"))),
                 }
                 let path = PathBuf::from(get_file(output)?);
@@ -149,6 +163,10 @@ impl Input {
                     "stress" => Box::new(StressOutput::from_toml(output)?),
                     "forces" => Box::new(ForcesOutput::from_toml(output)?),
                     "cell" => Box::new(CellOutput::from_toml(output)?),
+                    "constraints" => {
+                        let path = get_file(output)?;
+                        Box::new(try_io!(ConstraintHistoryOutput::new(path), PathBuf::from(path)))
+                    }
                     "custom" => Box::new(CustomOutput::from_toml(output)?),
                     "pdb" => Box::new(PdbTrajectoryOutput::from_toml(output)?),
                     "analysis" => {
@@ -293,6 +311,32 @@ fn molecular_dynamics_timestep(input: &Input) -> Result<Option<f64>, Error> {
     let text = extract::str("timestep", propagator, "molecular dynamics propagator")?;
     let timestep = units::from_str(text).map_err(|err| Error::from(err.to_string()))?;
     Ok(Some(timestep))
+}
+
+fn validate_constraint_history(input: &Input, output: &Table) -> Result<(), Error> {
+    if output_frequency(output)? != 1 {
+        return Err(Error::from("constraints output requires frequency = 1"));
+    }
+    if molecular_dynamics_timestep(input)?.is_none() {
+        return Err(Error::from("constraints output requires constrained molecular dynamics"));
+    }
+    let config = input.simulation_table()?;
+    let integrator = config
+        .get("propagator")
+        .and_then(|v| v.as_table())
+        .and_then(|p| p.get("integrator"))
+        .and_then(|v| v.as_table());
+    if !integrator.is_some_and(|i| {
+        matches!(
+            i.get("type").and_then(|v| v.as_str()),
+            Some("VelocityVerlet" | "BerendsenBarostat" | "AnisoBerendsenBarostat")
+        ) && i.get("constraints").and_then(|v| v.as_str()) == Some("hydrogen-bonds")
+    }) {
+        return Err(Error::from(
+            "constraints output requires an integrator with constraints = \"hydrogen-bonds\"",
+        ));
+    }
+    Ok(())
 }
 
 fn get_file(config: &Table) -> Result<&str, Error> {

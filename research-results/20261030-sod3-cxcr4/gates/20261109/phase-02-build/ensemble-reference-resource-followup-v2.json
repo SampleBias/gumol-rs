@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "parent": "ensemble-reference-resource-followup-v1.json",
+  "reference_pme_alpha_per_nm": 6.393,
+  "reference_pme_grid": [
+    64,
+    64,
+    64
+  ],
+  "gate": "Must pass fresh five-state holdout comparison of this CPU reference and native CPU binary against independent direct Ewald at unchanged force and energy-change limits before dynamics.",
+  "resource_reason": "Native CPU avoids artificial small-fixture GPU threshold override and concurrent CUDA context overhead. Fixed 64^3 reference mesh reduces FFT cost if the numerical preflight passes; no change to analytical potential or acceptance limits.",
+  "preserved_attempt": "dev_archive/generated/phase2-build/ensemble-extension-1/manifest.json",
+  "limits": "This CPU ensemble investigation adds no new GPU ensemble acceptance. Existing full-system required-GPU and force comparison evidence remains separate."
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "cases": [],
+  "reference_versions": {
+    "openmm": "8.6.1",
+    "parmed": "4.3.1",
+    "numpy": "2.5.4"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble.py": "d3a78bba6196ad595a17127444e1cd8dba6abd5bf2de633585e91e920572ca7b",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/longer-ensemble-protocol-v1.json": "937d99716618ba3a22efd88456ba52f24b8fd25f7ad97882f0da375c252c9947",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_ensemble": "6ee6f5407dfcd0c89f8895923ecc4fea592b0ca40cc74372aa0b5fefc3486587",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_ensemble.rs": "137792256f325b3724a4b42f93b31ca7d7cbe033effb371fb286ee69645523b4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "a0bd58e93606711d111af82da86f9986cf624e5b70591d88a0dee0f3db19488d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/monte_carlo_barostat.rs": "b90177fa89189ec162be0a4480a9b98705501a6eee9f4e5ed296bf2f6d5f1ea3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_dynamics.rs": "04006035820b6e5c6145f8ad5d979a4795958bb6017666bf021eb04a0b7a1c72",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/ensemble-reference-resource-followup-v1.json": "a5413d8716574b4ef650f96af482a09ba6544ed811a2935a6b78d4e0798b5e84"
+  },
+  "numerical_preflight": {
+    "passed": true,
+    "checks": [
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0012006073743577872,
+        "energy_change_error": 0.0,
+        "energy_change_limit": 0.01,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.005577508974624834,
+        "cpu_energy_change_error": 0.0,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010799309170579363,
+        "energy_change_error": 0.00023300018801819533,
+        "energy_change_limit": 0.013686854930654127,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.008878520609641782,
+        "cpu_energy_change_error": 0.00017447967366024386,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001213785773870768,
+        "energy_change_error": 0.0001816685844460153,
+        "energy_change_limit": 0.01296969510902498,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.00606040609000047,
+        "cpu_energy_change_error": 8.37853458506288e-05,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0012308298048537836,
+        "energy_change_error": 0.0001567295130371349,
+        "energy_change_limit": 0.013487840799196103,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.00754403471569276,
+        "cpu_energy_change_error": 0.00035416093851381447,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011095606155322457,
+        "energy_change_error": 0.00020349152600829257,
+        "energy_change_limit": 0.013345003892759187,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.007090424505122428,
+        "cpu_energy_change_error": 0.0015181812796072336,
+        "passed": true
+      }
+    ]
+  }
+}

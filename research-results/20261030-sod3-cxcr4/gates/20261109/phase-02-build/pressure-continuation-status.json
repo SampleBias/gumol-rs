@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "state": "queued",
+  "recorded_at": "2026-11-09T21:03:27.412850+00:00",
+  "raw_directory": "dev_archive/generated/phase2-build/full-membrane-pressure-1",
+  "source_lock_sha256": "926b74541097d49a2e98f10ca363b382d0ec716da354b76d562141397c51c26b"
+}

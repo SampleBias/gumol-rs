@@ -16,8 +16,19 @@ impl Input {
         &self,
         attach_outputs: bool,
     ) -> Result<Simulation, Error> {
+        self.read_simulation_for_system(attach_outputs, None)
+    }
+
+    pub(crate) fn read_simulation_for_system(
+        &self,
+        attach_outputs: bool,
+        system: Option<&gumol_core::System>,
+    ) -> Result<Simulation, Error> {
         self.validate_file_collisions()?;
         let mut propagator = self.read_propagator()?;
+        if let Some(system) = system {
+            propagator.validate_system(system).map_err(Error::from)?;
+        }
         let outputs = if attach_outputs {
             self.read_outputs()?
         } else {

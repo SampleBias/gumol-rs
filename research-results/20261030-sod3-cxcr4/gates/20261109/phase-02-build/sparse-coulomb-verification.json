@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checks": {
+    "core-final": {
+      "sha256": "7da53f63a11ba3bf52104d3b75ad52005bf4e88db03a683663dc567401645faa",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/core-final.log",
+      "exit_code": 0,
+      "passed": 281,
+      "failed": 0,
+      "ignored": 0
+    },
+    "host-final": {
+      "sha256": "0e77178cef06f5c17d3dcd84dc6fd2f88cc2ce1d14bcea423361f3faa412bd35",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/host-final.log",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "fmt-final": {
+      "sha256": "2ae4152664349daab1da44e95c7d505f18ea3eb43c37e876dcdb5dcf24933089",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/fmt-final.log",
+      "exit_code": 0
+    },
+    "clippy-final": {
+      "sha256": "4894dcfde6a8e014f6063bb2ef85691bd29cadbcde53687e1590af8c3cb0ec34",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/clippy-final.log",
+      "exit_code": 0
+    },
+    "release-final": {
+      "sha256": "ee20f72264177e2786eb57f8a209e779fc792db6a4fa44f7bb047355f5f9bf03",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/release-final.log",
+      "exit_code": 0,
+      "passed": 160,
+      "failed": 0,
+      "ignored": 0
+    },
+    "gpu-required-final": {
+      "sha256": "ec6a2368efe357777fab2f78806d1e41cc690127ada7d4436ed1ca1e0b1d5e2c",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/gpu-required-final.log",
+      "exit_code": 0,
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0
+    },
+    "python": {
+      "sha256": "7113510254859a25fd51a67566b4a2edd527f7bf5883b8868a9383bb875d9cf9",
+      "path": "dev_archive/generated/phase2-build/performance-verification-1/python.log",
+      "exit_code": 0,
+      "test_methods_passed": 10
+    }
+  },
+  "gpu_policy": "GUMOL_REQUIRE_GPU=1; no unavailable-device skip accepted"
+}

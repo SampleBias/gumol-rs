@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-09T20:27:33.608564+00:00",
+  "state": "running",
+  "phase_02": "open",
+  "runs": {
+    "longer_ensemble": {
+      "state": "running",
+      "raw_directory": "dev_archive/generated/phase2-build/ensemble-reference96-extension-4"
+    },
+    "popc_heating": {
+      "state": "running",
+      "raw_directory": "dev_archive/generated/phase2-build/popc-heating-1"
+    },
+    "walp_heating": {
+      "state": "running",
+      "raw_directory": "dev_archive/generated/phase2-build/walp-heating-1"
+    }
+  },
+  "collector_sha256": "f91cb7160b0ebb458f1b2677e6ea104804ef63d2401eb849ecae11bcac69a925",
+  "limitation": "An engineering result or completed run does not establish physical membrane equilibration or production acceptance. Long physical benchmarks remain unallocated."
+}

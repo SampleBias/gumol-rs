@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "checks": {
+    "fmt.log": {
+      "sha256": "2ae4152664349daab1da44e95c7d505f18ea3eb43c37e876dcdb5dcf24933089",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/fmt.log",
+      "exit_code": 0
+    },
+    "clippy.log": {
+      "sha256": "f74d3896591dd392ef390e70d39c7b674cb4fb949c24f6ed6363d6185fa297ea",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/clippy.log",
+      "exit_code": 0
+    },
+    "release.log": {
+      "sha256": "db67200b601877e88f6d8b64c3783966c8cdca7c1e97422b324f5b2624beb586",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/release.log",
+      "exit_code": 0,
+      "passed": 160,
+      "failed": 0,
+      "ignored": 0
+    },
+    "input-pme.log": {
+      "sha256": "33e4365ea940d99bea370502ff74f238ec8950bf7a1d9b8c6830d8d2472eea82",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/input-pme.log",
+      "exit_code": 0,
+      "passed": 80,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cpu-examples.log": {
+      "sha256": "4df15d68d71135bf5406eb19f4644d912393c7de401b05ff8769ec441077d078",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/cpu-examples.log",
+      "exit_code": 0
+    },
+    "python.log": {
+      "sha256": "bc884d6812cc1e24f5fd1a7a8b04cc06665af06ea00dc4a25bd189907de9917e",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/python.log",
+      "exit_code": 0
+    },
+    "python-refinement.log": {
+      "sha256": "1ceb7b0d9164b2d84de8b0e37f2951a4b0fec820f0c6b870e29d37d728caa16a",
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/python-refinement.log",
+      "exit_code": 0,
+      "test_methods_passed": 9
+    },
+    "python-final.log": {
+      "path": "dev_archive/generated/phase2-build/verification-continuation-1/python-final.log",
+      "sha256": "f30d010c0822f8e179b3a8911294020a5abd4b3751001cab66864ada6397acb2",
+      "exit_code": 0,
+      "test_methods_passed": 10
+    }
+  },
+  "limitation": "CPU build, integration and validator regressions; physical ensemble and membrane acceptance are reported separately.",
+  "python_capacity_and_optimizer_followup": {
+    "test_methods_passed": 10,
+    "failed": 0,
+    "command": "OPENBLAS_NUM_THREADS=1 /home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python -m unittest discover -s scripts -p test_phase2*.py",
+    "evidence_kind": "Final raw console log retained as python-final.log",
+    "source_sha256": {
+      "scripts/test_phase2.py": "ba5a5a3ce39f0392b40e40d7c6173c90ecd02d4c34a7a9d227f46c54f4e34904",
+      "scripts/test_phase2_capacity.py": "23e4409036536169b2849a3a7d91cd7b3d4921d6d840160e847e01bf1bcd0732",
+      "scripts/test_phase2_ensemble.py": "b067299bb6a8d65853bd26931552ed59446352ce7eb993658dd9d3a7ddaccdbd",
+      "scripts/test_phase2_geometry.py": "eb9999c173abb8edd97923fbfd5ccd3861531bae5dcb1daa1caaaeea53ea2343",
+      "scripts/test_phase2_membrane_refinement.py": "d4c62e3303d0eaf076b23ccf71d8cc14658d02b43dc51f3dc694d85cefc8aaf6",
+      "scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+      "scripts/phase2_ensemble.py": "d3a78bba6196ad595a17127444e1cd8dba6abd5bf2de633585e91e920572ca7b",
+      "scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+      "scripts/phase2_membrane_capacity.py": "d89f2b83ce168861e0ab59d4ad13ac96cfa5d74d4f34137e35e1292e4681eeef",
+      "scripts/phase2_membranes.py": "5b161ac505c2292a7628826d040138b0ce57affec5d9c721834b79e2d438e8e2",
+      "scripts/phase2_molecular_npt.py": "9c16275cf75b83e6487d7a8dc21532086e94db4a7d7c622927777d845254288f",
+      "scripts/phase2_nve.py": "19bedfdcba5f54a24e1f83f9e1cbb73020f02e7e2945481c8dd7eacefdb14af0",
+      "scripts/phase2_refine_membranes.py": "e1a043dc5f4995df2f41a4066edd309b0ec2f3650798d3fde9cb0c9bba6bb8f2"
+    }
+  }
+}

@@ -22,6 +22,9 @@ impl Input {
         if config.contains_key("amber_pme_order") && !config.contains_key("amber_prmtop") {
             return Err(Error::from("'amber_pme_order' requires an Amber topology"));
         }
+        if config.contains_key("amber_lj_energy_shift") && !config.contains_key("amber_prmtop") {
+            return Err(Error::from("'amber_lj_energy_shift' requires an Amber topology"));
+        }
 
         if config.contains_key("amber_prmtop") {
             let mut system = self.read_amber_system()?;
@@ -237,8 +240,14 @@ impl Input {
         }
 
         let dispersion_correction = read_amber_dispersion_correction(config)?;
+        let lj_energy_shift = match config.get("amber_lj_energy_shift") {
+            None => false,
+            Some(value) => value
+                .as_bool()
+                .ok_or(Error::from("'amber_lj_energy_shift' must be a boolean"))?,
+        };
 
-        crate::amber::read_amber_with_dispersion_and_pme_order(
+        crate::amber::read_amber_with_nonbonded_options(
             &prmtop,
             &inpcrd,
             &crate::AmberOptions {
@@ -247,8 +256,11 @@ impl Input {
                 ewald_accuracy,
                 pme_spacing,
             },
-            dispersion_correction,
-            pme_order,
+            &crate::AmberNonbondedOptions {
+                pme_order,
+                dispersion_correction,
+                lj_energy_shift,
+            },
         )
     }
 

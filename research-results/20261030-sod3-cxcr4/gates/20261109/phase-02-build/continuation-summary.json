@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "status": "development_continuation_completed_phase_02_open",
+  "date_utc": "2026-11-09T16:43:01.508485+00:00",
+  "cases": 6,
+  "duration_ps_per_case_per_engine": 25,
+  "engines": [
+    "Gumol velocity Verlet/CSVR/molecular Monte Carlo",
+    "OpenMM CPU LangevinMiddle/MonteCarloBarostat"
+  ],
+  "completed_gumol_steps": 112500,
+  "completed_step_distance_checks": 38475000,
+  "maximum_completed_step_constraint_error": 9.999998693251636e-11,
+  "independent_force_energy_checkpoints": 30,
+  "force_components_over_limit": 0,
+  "maximum_force_error_kj_mol_nm": 0.0012661601645049814,
+  "maximum_energy_change_error_kj_mol": 0.00021587730589089915,
+  "ensemble_assessment": {
+    "1": {
+      "status": "unresolved",
+      "metrics": {
+        "temperature_k": {
+          "status": "unresolved",
+          "difference": -0.4340197064934159,
+          "interval": [
+            -3.957265268377015,
+            3.089225855390183
+          ],
+          "margin": 5.0,
+          "ess_met": true,
+          "stationarity_screen_met": false
+        },
+        "potential_kj_mol": {
+          "status": "unresolved",
+          "difference": 6.062355084331102,
+          "interval": [
+            -22.535969707451564,
+            34.66067987611377
+          ],
+          "margin": 57.0,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        },
+        "volume_nm3": {
+          "status": "unresolved",
+          "difference": 0.05620586955832607,
+          "interval": [
+            -0.06294462202532258,
+            0.17535636114197473
+          ],
+          "margin": 0.07086648351030068,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        }
+      }
+    },
+    "2": {
+      "status": "unresolved",
+      "metrics": {
+        "temperature_k": {
+          "status": "unresolved",
+          "difference": -2.6685811943985414,
+          "interval": [
+            -6.2762858926696055,
+            0.9391235038725223
+          ],
+          "margin": 5.0,
+          "ess_met": true,
+          "stationarity_screen_met": true
+        },
+        "potential_kj_mol": {
+          "status": "unresolved",
+          "difference": 8.072912852469926,
+          "interval": [
+            -52.94497400149329,
+            69.09079970643315
+          ],
+          "margin": 57.0,
+          "ess_met": true,
+          "stationarity_screen_met": true
+        },
+        "volume_nm3": {
+          "status": "unresolved",
+          "difference": -0.0051597136358871865,
+          "interval": [
+            -0.12724377905222362,
+            0.11692435178044926
+          ],
+          "margin": 0.07208559874858232,
+          "ess_met": false,
+          "stationarity_screen_met": true
+        }
+      }
+    }
+  },
+  "evidence": {
+    "ensemble-preflight-initial-failure.json": {
+      "sha256": "add09232ae478d7d082632e13bb7bc6a3bfcf510fdbafdd33edd90e33b96cae3",
+      "retained_attempt": "dev_archive/generated/phase2-build/ensemble-preflight-1/manifest.json"
+    },
+    "ensemble-static-preflight.json": {
+      "sha256": "306097ef98bfb77c7e7282e6770bce3cbf7af877a4770f91c2c03128aaefb3e4",
+      "retained_attempt": "dev_archive/generated/phase2-build/ensemble-preflight-2/manifest.json"
+    },
+    "ensemble-reference-preflight.json": {
+      "sha256": "37aa9a2800365a9b1ceb709ecd97990ddb170f944c9724a3c51d3ebf63508d16",
+      "retained_attempt": "dev_archive/generated/phase2-build/ensemble-preflight-reference-3/manifest.json"
+    },
+    "ensemble-reference-timeout.json": {
+      "sha256": "a029ceec170a1751f632cb1b86038646c65a72439d15f5330b7242fc9b43d32b",
+      "retained_attempt": "dev_archive/generated/phase2-build/longer-ensemble-1/manifest.json"
+    },
+    "longer-ensemble-result.json": {
+      "sha256": "ee15432b80585b95a010cd45b1f6a3a8b4a6a2e864140fd852d8b6fbc14f4769",
+      "retained_attempt": "dev_archive/generated/phase2-build/longer-ensemble-reference-2/manifest.json"
+    },
+    "walp23-assembly-result.json": {
+      "sha256": "38bb9f4ff98b212c9564b1d6a81e04ded8a1a9e1a697bab1e2de915c9dd4d97a",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-assembly-1/manifest.json"
+    },
+    "popc-minimization-initial-memory-failure.json": {
+      "sha256": "5f2454eba07b01521b67d69dbd195310b8e6a79f2d219cd6ee9795c65cd0b3f4",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-1/manifest.json"
+    },
+    "popc-minimization-memory-followup-failure.json": {
+      "sha256": "1f0a3119be474f8757bafa8e04274d2170b04f944cfc4d582d111ef6344f946d",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-memory-2/manifest.json"
+    },
+    "walp-minimization-memory-failure.json": {
+      "sha256": "293aaf90f4d3486585fc2362dd44c1c48f0df3e081e8104a8299f4cc6fefcd47",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-minimize-1/manifest.json"
+    },
+    "popc-minimization-mesh-query-failure.json": {
+      "sha256": "1cd0afa75f0f8a3a4a60b3b6685f11f99ac0a9e114a0dc2d0052f98ac33f4268",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-pme-3/manifest.json"
+    },
+    "walp-minimization-mesh-query-failure.json": {
+      "sha256": "060bef1f1de5837a0de88f5072ca9599a4df7322b40294725e2f45240bc8d56b",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-minimize-pme-2/manifest.json"
+    },
+    "popc-minimization-fine-grid-timeout.json": {
+      "sha256": "37657cd3e5077fab57a52ecc1aa07674ec12ebf4bac7f4f1e80fa61460eefec0",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-pme-4/manifest.json"
+    },
+    "walp-minimization-fine-grid-timeout.json": {
+      "sha256": "5c02931578db1dd24aaf909145f0a4c645ac5e33384c5f7ba34cfae01fd3d519",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-minimize-pme-3/manifest.json"
+    },
+    "popc-minimization-coarse-unresolved.json": {
+      "sha256": "8ac71d5aedd4c8fc04866e0221f9e7b3d29881c4cd415d70d75cc153474347ca",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-minimize-coarse-5/manifest.json"
+    },
+    "walp-minimization-coarse-unresolved.json": {
+      "sha256": "66598c81d183fef2a0b8b72550b88a2b115f17e8c5171e83a7f94153a1008acf",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-minimize-coarse-4/manifest.json"
+    },
+    "popc-force-refinement-unresolved.json": {
+      "sha256": "1d2fe6de3988c91bc5da8ac995eb277d1682964d725873c06f6c79a08424e80a",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-refine-6/manifest.json"
+    },
+    "popc-force-refinement-second-unresolved.json": {
+      "sha256": "e70c99643f1079b8d860d6c5bbe609b82dbf355fb921b91c8e5607f42a2bf385",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-refine-7/manifest.json"
+    },
+    "walp23-minimization-result.json": {
+      "sha256": "cb736f093c899027edfa9bccdd0487f6010cd06aa61858f79a90c3c02bfdecac",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-refine-5/manifest.json"
+    },
+    "popc-static-capacity-result.json": {
+      "sha256": "d825102624a211ea6cee84ca0d30b1325703eb1300abecbca2311d7df5656946",
+      "retained_attempt": "dev_archive/generated/phase2-build/popc-capacity-1/manifest.json"
+    },
+    "walp23-capacity-result.json": {
+      "sha256": "7242245796092a3d54cc9294ed1a44e0a9436f0b2e0aee4ce6c8e971e8ce8bd1",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-capacity-1/manifest.json"
+    },
+    "continuation-checks.json": {
+      "sha256": "15123afb75d43e39891a41d213900407c290f51a39c66a1ca9e940f04e282613"
+    },
+    "capacity-host-load-correction.json": {
+      "sha256": "27311cecbbdbdcd17c8a23f1c7f2779b37e94fd2549661278167a6eaa4008de2"
+    },
+    "ensemble-next-sampling-estimate.json": {
+      "sha256": "16acc28947ae49ff1650be9c8df2f6213f7844a9c9979cd403afb175d8e83797"
+    },
+    "continuation-preserved-failures.json": {
+      "sha256": "fab948b2d7890f13ba65bd32ce3136de0dfe2d19239ed34cd721a856c78efbf6"
+    },
+    "membrane-performance-followup.json": {
+      "sha256": "7c5a3a4aaeca87967e84a41351980af2c91a2c4ae7abd7eb9012e27ad482e44c"
+    },
+    "popc-minimization-result.json": {
+      "sha256": "5857ed744704b624888fee65b3d5e6d9a73917b0e02a5be9f0ac58def0cb2b3f",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-continuous-9/manifest.json"
+    },
+    "popc-optimizer-force-preflight.json": {
+      "sha256": "bff442abf8ff34c2bff384d16dc0cfe73db1e0adb7dfbfd21f30e3af46a23253",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-continuous-9/optimizer-force-preflight.json"
+    },
+    "popc-optimizer-followup-unresolved.json": {
+      "sha256": "ddb03691c4287a241edeae8bb71daf8f2f984911d84383fbe786b173837c844d",
+      "retained_attempt": "dev_archive/generated/phase2-build/full-popc-optimizer-8/manifest.json"
+    },
+    "popc-cpu-capacity-result.json": {
+      "sha256": "5a51d5fbabfa771e33b70f94de08de36868c50811c98a63da212ec8d6f3e25ea",
+      "retained_attempt": "dev_archive/generated/phase2-build/popc-capacity-final-cpu/manifest.json"
+    },
+    "popc-final-model-restoration-audit.json": {
+      "sha256": "f6f35f108d8649909a44d01c77ae8ef28ac6cd1e2630d23d88edf068f909952f"
+    },
+    "sparse-coulomb-capacity-result.json": {
+      "sha256": "d83d5e5670282575044e31fa7a14c9a557961cd8c8b49c213cdebfee180f1379",
+      "retained_attempt": "dev_archive/generated/phase2-build/walp-capacity-sparse-2/manifest.json"
+    },
+    "prepared-popc-reference-result.json": {
+      "sha256": "821817b4cc13543f8d135193de5a9805735f0564f4106a27ad13944da85bd2aa",
+      "retained_attempt": "dev_archive/generated/phase2-build/prepared-popc-gromacs-1/manifest.json"
+    },
+    "sparse-coulomb-performance-result.json": {
+      "sha256": "12856369e8c0332aedb2db463e9153d13a966124e99b7d83f035b5c7adacd25b"
+    },
+    "sparse-coulomb-verification.json": {
+      "sha256": "4ad898c526f93146eff2de6dd6166d7ee2896011b9b9197558656815168f8cc1"
+    },
+    "sparse-coulomb-performance-protocol-v1.json": {
+      "sha256": "88ea52dfe85715340cf3c14da2b43ba59b32655e402fdfb9b14a3cdb85aeab7c"
+    },
+    "prepared-popc-reference-protocol-v1.json": {
+      "sha256": "f385ee2b50bd2b09b3f3c6fbdf993d05ba4fe3e50733616ef3af814694869680"
+    },
+    "membrane-conditional-reference-result.json": {
+      "sha256": "ffe56c37aaeaf76d8f8027037dc63b38fbcca8036f03b71f34c552d1aeb3e4be"
+    },
+    "walp-membrane-trial-reference-result.json": {
+      "sha256": "694bdc8193b8f89bb5f133cf55f85d04e7d6b224db3f8f1a31338639bd6f9f95"
+    },
+    "popc-membrane-trial-reference-result.json": {
+      "sha256": "5f6f3cb826d108034f8a27a9e83b1b21ce81738746c5fb9e65e1c63ce6088c2a"
+    },
+    "walp-membrane-trial-reference-initial-unresolved.json": {
+      "sha256": "6df158f1e10d04d5c3f7249f32fa69dd72de31528b437e942fb7330923835d9f"
+    },
+    "popc-membrane-trial-reference-initial-unresolved.json": {
+      "sha256": "d7ff0e200d6b5ed765759b6f3274554a723b9c9e76818ba4454b09c1fb465a0e"
+    },
+    "membrane-trial-reference-protocol-v1.json": {
+      "sha256": "e17bdafc46ad34110005c83546f97c8344d28f35530720d6c258e2dde9d16a06"
+    },
+    "membrane-trial-reference-mesh-followup-v1.json": {
+      "sha256": "c0d4cadd69bf8beaf399c31db848c90f8e56d075d265820df7f67feab508aaee"
+    },
+    "membrane-heating-protocol-v1.json": {
+      "sha256": "efd846b88058213726ff5027465c5f56a8f94b637bf690fcc376269a2f284ced"
+    },
+    "membrane-continuation-verification.json": {
+      "sha256": "8636eeddc7021dff4b1703d578cf5d8c595b45bb0f13a7f908f7520313f2a25e"
+    },
+    "ensemble-reference64-rejected-holdouts.json": {
+      "sha256": "7561fe7e6366d3488fef618b4bb6e26576b3c0f612548c4140a373650c280d36"
+    },
+    "ensemble-reference64-stop-record.json": {
+      "sha256": "4074dac513662e212e37b79367c2aec509bedd83b51dfd97ec243f434468d188"
+    },
+    "ensemble-reference-resource-followup-v3.json": {
+      "sha256": "8b90bcf98e91bf2c2edbc18afb8c5b383714b56d402d9506119b78334461bffd"
+    },
+    "longer-ensemble-protocol-v3.json": {
+      "sha256": "efb076bf58c6ce5f5a9eeccada71d59930267d7a5fd024b3fc9e80360c0f5488"
+    },
+    "active-continuation-status.json": {
+      "sha256": "052edc65716db45c48d731f6fa404ea37f09a9019cc9a0cea247a6ea03432190"
+    },
+    "ensemble-native-resource-followup-v1.json": {
+      "sha256": "b9a8499a249ffa2d153e4a4e5f5f6b433fa121f124409566efc2f0ca625884de"
+    },
+    "ensemble-reference-resource-followup-v4.json": {
+      "sha256": "ea986a75fcc292a6248ce93e92a7bd9fcb6f514df9df5abb3661a143e6fa2028"
+    },
+    "ensemble-momentum-convention-audit.json": {
+      "sha256": "5b73ea0a19f8a0be62a7b44a85611f976c0eb531031cccf23f839123651e2270"
+    },
+    "membrane-pressure-protocol-v1.json": {
+      "sha256": "73f21e3968373fa5e2ed40a491da4be7400f76057a5fa566a7e4605549eb84b1"
+    },
+    "long-benchmark-compute-requirements.json": {
+      "sha256": "db9cd176577172d1659cad570278ee7786f924fef4cd349cd5c1ed99fee0a3a8"
+    },
+    "pressure-continuation-verification.json": {
+      "sha256": "f35e0e83bd0c2e1aa2fd831ad755e88ac51b276cef91b6653b942e33da053140"
+    },
+    "pressure-continuation-status.json": {
+      "sha256": "9f4bde1caafae0ccaa4ecc5fec8f472fb9c32fd96e173eb352248bbb0108ede5"
+    }
+  },
+  "interpretation": "Completing the runs does not establish ensemble equivalence. Both timesteps remain unresolved under the prespecified confidence interval, ESS and stationarity screens. Original failures remain retained; reference grid changes were independently preflighted before dynamics. No longer physical membrane run is accepted.",
+  "raw_artifact_policy": "Actual source/executable snapshots, inputs, geometry histories, raw forces and sampled time series remain under the ignored local dev_archive/generated tree. Small durable reports pin their hashes; those hashes are not independent provenance or a backup of the raw data.",
+  "ensemble_status": "completed_acceptance_unresolved",
+  "membrane_status": {
+    "walp23_popc": "Original minimization, required-GPU capacity and independent ingredient-built prepared-state force/energy/conditional pressure-move references pass. Bounded GPU heating is active; equilibration, NPT ensemble and physical observables remain open.",
+    "pure_popc": "Original-model minimization, CPU capacity, source-topology GROMACS references and independent conditional pressure-move references pass. Bounded GPU heating is active; equilibration and physical observables remain open."
+  },
+  "priority_after_this_round": [
+    "Collect the ongoing native/reference ensemble comparison under unchanged statistical screens; explicitly resolve momentum/degree convention for full qualification",
+    "Collect both heating outcomes and all four queued full-membrane saved-state pressure comparisons",
+    "Plan structural equilibration with measured throughput and explicit scientific settings",
+    "Meet a measured aggregate compute requirement before the long physical benchmarks; current local timing is insufficient",
+    "Compare actual SOD3/CXCR4 and metal-site inputs when supplied by concurrent preparation"
+  ],
+  "recorded_at": "2026-11-09T21:05:14.606602+00:00",
+  "checks": {
+    "release_tests_passed": 160,
+    "input_tests_and_doctests_passed": 80,
+    "python_test_methods_passed": 10,
+    "fmt_exit_code": 0,
+    "clippy_exit_code": 0
+  },
+  "runtime_findings": {
+    "pure_popc_cpu_mean_step_seconds": 3.8097997124,
+    "walp_cpu_mean_step_seconds": 3.9634917594,
+    "walp_gpu_mean_step_seconds": 25.6610334579,
+    "conditions": "Ten fixed-cell steps at 1 fs; RAYON_NUM_THREADS=1; no barostat or trajectory writes. Pure POPC final CPU and WALP GPU MD blocks started after preparation closed. First-suite static timings and WALP CPU MD partly overlapped preparation; see load correction.",
+    "conclusion": "Current local throughput does not support the planned five 50 ns runs efficiently. The 250 ns extrapolations are illustrative, not an allocation or a production prediction."
+  },
+  "remaining_work": [
+    "Complete longer CPU water ensemble sampling under unchanged frozen statistical/numerical screens",
+    "Complete bounded membrane heating, then assess structural equilibration under separately versioned duration/settings",
+    "Resolve remaining constrained-virial and membrane pressure/cutoff conventions and validate intended NPT ensembles",
+    "Prespecified POPC/WALP23 physical observables with remaining throughput work and feasible approved allocation",
+    "Actual SOD3/CXCR4 and metal-site models from concurrent preparation phases"
+  ],
+  "latest_continuation": {
+    "status": "conditional_membrane_references_passed_longer_ensemble_and_heating_active_phase_02_open",
+    "membrane_reference_report": "membrane-conditional-reference-result.json",
+    "conditional_trials_passed": 16,
+    "earlier_performance_continuation": {
+      "status": "focused_performance_and_prepared_popc_reference_passed_phase_02_open",
+      "gpu_mean_step_seconds_before": 25.6610334579,
+      "gpu_mean_step_seconds_after": 2.1345729004,
+      "gpu_speedup": 12.0216243039,
+      "core_tests_passed": 281,
+      "host_correction_tests_passed": 2,
+      "release_tests_passed": 160,
+      "required_gpu_tests_passed": 20,
+      "python_tests_passed": 10
+    },
+    "checks": "membrane-continuation-verification.json",
+    "sampling_and_heating": {
+      "longer_ensemble": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/ensemble-reference96-extension-4"
+      },
+      "popc_heating": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/popc-heating-1"
+      },
+      "walp_heating": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/walp-heating-1"
+      }
+    },
+    "saved_state_pressure": {
+      "status": "queued_after_heating_and_native_water",
+      "protocol": "membrane-pressure-protocol-v1.json",
+      "implementation": "scripts/phase2_membrane_pressure.py",
+      "raw_attempt": "dev_archive/generated/phase2-build/full-membrane-pressure-1",
+      "source_lock_sha256": "926b74541097d49a2e98f10ca363b382d0ec716da354b76d562141397c51c26b"
+    },
+    "resource_followup": {
+      "native_wall_seconds_per_case": 21600,
+      "reference_wall_seconds_per_case": 21600,
+      "integration_preserved": true,
+      "native_policy": "ensemble-native-resource-followup-v1.json",
+      "reference_policy": "ensemble-reference-resource-followup-v4.json"
+    },
+    "full_ensemble_qualification": "Open: momentum convention/degrees require the prospective follow-up in ensemble-momentum-convention-audit.json; engineering statistics cannot alone close this gate.",
+    "new_checks": {
+      "python_tests_passed": 13,
+      "cpu_example": "passed",
+      "fmt": "passed",
+      "clippy": "passed",
+      "report": "pressure-continuation-verification.json"
+    }
+  },
+  "active_investigations": {
+    "schema_version": 1,
+    "recorded_at": "2026-11-09T20:27:33.608564+00:00",
+    "state": "running",
+    "phase_02": "open",
+    "runs": {
+      "longer_ensemble": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/ensemble-reference96-extension-4"
+      },
+      "popc_heating": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/popc-heating-1"
+      },
+      "walp_heating": {
+        "state": "running",
+        "raw_directory": "dev_archive/generated/phase2-build/walp-heating-1"
+      }
+    },
+    "collector_sha256": "f91cb7160b0ebb458f1b2677e6ea104804ef63d2401eb849ecae11bcac69a925",
+    "limitation": "An engineering result or completed run does not establish physical membrane equilibration or production acceptance. Long physical benchmarks remain unallocated."
+  }
+}

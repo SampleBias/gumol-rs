@@ -105,6 +105,15 @@ impl VelocityVerletState {
 /// An integrator is an algorithm responsible for propagating the equations of
 /// motion in the system.
 pub trait Integrator {
+    /// Whether accepted molecular volume trials can refresh this integrator's
+    /// cached forces without resetting constraints or projecting velocities.
+    fn supports_molecular_volume_moves(&self) -> bool {
+        false
+    }
+    /// Refresh cached forces after an accepted molecular volume move.
+    fn refresh_after_volume_move(&mut self, _: &mut System) -> Result<(), &'static str> {
+        Err("integrator does not support molecular volume moves")
+    }
     /// Physical duration of a step in femtoseconds.
     fn timestep_fs(&self) -> Option<f64> {
         None
@@ -275,6 +284,28 @@ impl VelocityVerlet {
 }
 
 impl Integrator for VelocityVerlet {
+    fn supports_molecular_volume_moves(&self) -> bool {
+        true
+    }
+
+    fn refresh_after_volume_move(&mut self, system: &mut System) -> Result<(), &'static str> {
+        if self.accelerations.len() != system.size() {
+            return Err("velocity Verlet must be initialized before refreshing forces");
+        }
+        self.impulse_diagnostic_ready = false;
+        system.update_neighbor_list();
+        system.forces_into(&mut self.forces);
+        for (i, (&mass, acceleration, force)) in
+            soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces).enumerate()
+        {
+            if !mass.is_finite() || mass <= 0.0 || (0..3).any(|axis| !force[axis].is_finite()) {
+                log::error!("invalid volume-move force or mass at atom {i}");
+                return Err("volume-move force or mass is invalid");
+            }
+            *acceleration = force / mass;
+        }
+        Ok(())
+    }
     fn timestep_fs(&self) -> Option<f64> {
         Some(self.timestep)
     }

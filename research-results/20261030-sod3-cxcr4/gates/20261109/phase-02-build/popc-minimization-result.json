@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "status": "constrained_minimization_screens_passed",
+  "failure": null,
+  "kind": "popc",
+  "resume_attempt": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-optimizer-8",
+  "resume_stage": 2,
+  "reference_versions": {
+    "openmm": "8.6.1",
+    "parmed": "4.3.1",
+    "numpy": "2.5.4"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_refine_membranes.py": "e1a043dc5f4995df2f41a4066edd309b0ec2f3650798d3fde9cb0c9bba6bb8f2",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py": "5b161ac505c2292a7628826d040138b0ce57affec5d9c721834b79e2d438e8e2",
+    "/home/s4mpl3bi4s/gumol-rs/scripts/phase2_geometry.py": "27a02850fb34f3f433d7b92459c545be67faae39b8a25ca05db937358ab07199",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-preparation-protocol-v1.json": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-force-refinement-v1.json": "cf12f212d9c22d3c71c45930e1def51636ca00c4d4116ae7fca9cf6af90a3fbd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-pme-resource-followup-v1.json": "976ca632a0f8eb62f83ddb3418cfdf3cb350de9fd0b96e4ade94f847788bd0cd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-minimizer-resource-followup-v1.json": "7dfb6c55d28d229cc10f285f7204b04b0900b0fb9b41c823509cc8fe7ca57d26",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-optimizer-8/manifest.json": "ddb03691c4287a241edeae8bb71daf8f2f984911d84383fbe786b173837c844d",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-optimizer-8/stage-2.json": "eb900a011e323fd4ee44638efa862e9f45b33a4dd4982ce8120dbaebe97de1ab",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-optimizer-8/stage-2.inpcrd": "2ffa31d4e12f11603267743c230ccb44bbd49a9a5141a32cd057d3377672935a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs-normalized.prmtop": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-continuous-optimizer-followup-v1.json": "bba21f8082b1a868535b3ee4be0aab9807ba6d087526b5306df2c4640236ecc4"
+  },
+  "wall_seconds": 794.0119892330003,
+  "peak_rss_kib": 1076284,
+  "exit_code": 0,
+  "timed_out": false,
+  "measurements": {
+    "status": "constrained_minimization_screens_passed",
+    "stages": [
+      {
+        "stage": 1,
+        "max_iterations": 1000,
+        "restraint_k": 0,
+        "seconds": 397.06344634999914,
+        "energy_before_kj_mol": -410481.77160188375,
+        "energy_after_kj_mol": -410487.99527905707,
+        "constraint_error": 2.9230053266715572e-08,
+        "tangent_component_rms_kj_mol_nm": 1.1750534665369647,
+        "tangent_atom_maximum_kj_mol_nm": 116.59482717873333,
+        "maximum_per_residue_tangent_rms": 16.864638773331496,
+        "raw_atom_force_maximum": 2500.5394708691024,
+        "contact": {
+          "distance_nm": 0.2540761033819889,
+          "pair": [
+            20938,
+            16964
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": false,
+        "energy_convention": "Optimizer-only shifted LJ, no dispersion constant; original model restored for final screening",
+        "serialized_constraint_error": 1.347230373927033e-07,
+        "coordinate_sha256": "4691ceed27eb0cfa7f154bb9fa90674548af69a631447166db9ed37f2d938a06"
+      },
+      {
+        "stage": 2,
+        "max_iterations": 1000,
+        "restraint_k": 0,
+        "seconds": 385.93326923800123,
+        "energy_before_kj_mol": -410487.99527905707,
+        "energy_after_kj_mol": -410489.1578885147,
+        "constraint_error": 2.9230054154893992e-08,
+        "tangent_component_rms_kj_mol_nm": 1.3260069103026182,
+        "tangent_atom_maximum_kj_mol_nm": 65.93317438778276,
+        "maximum_per_residue_tangent_rms": 9.736869978581737,
+        "raw_atom_force_maximum": 2505.602409796575,
+        "contact": {
+          "distance_nm": 0.2540826700912263,
+          "pair": [
+            20938,
+            16964
+          ],
+          "is_lower_bound": false,
+          "search_nm": 0.4
+        },
+        "minimization_screens_passed": true,
+        "energy_convention": "Optimizer-only shifted LJ, no dispersion constant; original model restored for final screening",
+        "serialized_constraint_error": 1.4984885088331623e-07,
+        "coordinate_sha256": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+        "fine_grid_screen": {
+          "grid": [
+            240,
+            240,
+            308
+          ],
+          "energy_kj_mol": -416832.8715831177,
+          "tangent_component_rms_kj_mol_nm": 1.3260811112280149,
+          "tangent_atom_maximum_kj_mol_nm": 65.94253947118692,
+          "maximum_per_residue_tangent_rms": 9.736384182683736,
+          "passed": true,
+          "geometry": "serialized candidate coordinates",
+          "energy_convention": "original unshifted LJ and dispersion correction"
+        }
+      }
+    ],
+    "water_constraints": {
+      "waters": 5120,
+      "added_hh_constraints": 5120,
+      "total_constraints": 25856
+    },
+    "constraints": 25856,
+    "atoms": 32512,
+    "candidate_coordinates": "stage-2.inpcrd",
+    "candidate_coordinates_sha256": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+    "limitation": "Not heated, equilibrated, independently force-validated or accepted for a physical membrane benchmark"
+  },
+  "output_sha256": {
+    "worker.stdout": "3dffc7ad2d0dea4fce069aaa01ee94c40b67e03c571efec0ad0125e59f44798d",
+    "worker.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "optimizer-force-preflight.json": "bff442abf8ff34c2bff384d16dc0cfe73db1e0adb7dfbfd21f30e3af46a23253",
+    "mesh.json": "30625f66ef1384dabbd7d9199b04b78efeb50dbe257de2ff8a1cbf763bd4f3c7",
+    "stage-1-forces.npz": "892ae1f6fc3f54b4c7349c354df1447b5092e331d35768d64d943a2c99db0500",
+    "stage-1.inpcrd": "4691ceed27eb0cfa7f154bb9fa90674548af69a631447166db9ed37f2d938a06",
+    "stage-1.json": "1317cc61e8a63a5f62221abe20bc9c411bfa55fe2712cdf2f5efdcd52e47d56a",
+    "stage-2-forces.npz": "57fdc64566713fcbd74a84b7fb3f41f917ddb6af3d2e43760a460fce5f341832",
+    "stage-2.inpcrd": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+    "stage-2.json": "ea86d1081e45ad57e9579d6fb414fe6f55672413f3b4cf901279632460cc7caa",
+    "fine-grid-screen.json": "15bba93a2695dd1bd01899d8c443f3c7d9c724dd3dcb80924404649c902e14a4",
+    "fine-grid-forces.npz": "836e3a6bec140a7b16bc66d6c8fd9dc2ee33bc83f4b0fdee081e4c94e5f54048",
+    "system.xml": "647217a463935d6e6537eacaf9974110653e9863b1858d5ceb2b2121cf0b0c88"
+  }
+}

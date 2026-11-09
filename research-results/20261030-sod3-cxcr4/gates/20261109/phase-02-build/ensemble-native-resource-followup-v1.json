@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "parent": "longer-ensemble-protocol-v3.json",
+  "trigger": "Observed co-resident water reference and membrane preparation cost makes the initial three-hour native limit too short. Preserve all running native trajectories and scientific criteria; do not restart or select statistical outcomes.",
+  "native_wall_limit_seconds": 21600,
+  "native_parallel_workers": 3,
+  "implementation": "An external bounded supervisor pauses only the original native queue/time-limit controller while its current three children continue. After all children terminate or reach six hours each, resume the controller so it records actual wait4 exit status, RSS and elapsed time and starts the next batch; repeat once. The resource override is explicit: native captures may exceed the old three-hour limit. No native child is paused or changed.",
+  "unchanged": "Input and model hashes, executable, seeds, warmup, analyzed duration, sampling, forces, energy convention, all numerical/statistical limits, reference jobs and heating jobs.",
+  "failure_policy": "A six-hour child limit terminates only the matching native process, then resumes its original controller to retain the actual failed exit status. Any supervisor error resumes the controller. Partial trajectories never become acceptance evidence."
+}

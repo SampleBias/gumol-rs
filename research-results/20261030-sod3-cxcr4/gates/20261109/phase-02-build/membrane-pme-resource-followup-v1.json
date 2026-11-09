@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective fixed-cell geometry preparation follow-up after full-membrane PME workspace allocation failures",
+  "preserved_failures": ["full-popc-minimize-1", "full-popc-minimize-memory-2", "walp-minimize-1"],
+  "preparation_ewald_accuracy": 0.000001,
+  "original_preparation_ewald_accuracy": 0.00000001,
+  "reason": "The tight automatic PME grid still failed allocation under the unchanged 4 GiB cap after duplicate topology data were removed. Use the 1e-6 preparation setting already used in historical bounded membrane cleanup, recording the actual mesh and alpha.",
+  "unchanged": "4 GiB address-space cap, two CPU threads, 900-second wall cap, cutoff, dispersion, constraints, schedules and all tangent-force/contact/geometry criteria",
+  "qualification": "This is a new numerical preparation setting, not a force-accuracy pass or retroactive repair of prior failures. Accepted geometry still requires an independent configured force comparison before membrane dynamics or benchmark qualification."
+}

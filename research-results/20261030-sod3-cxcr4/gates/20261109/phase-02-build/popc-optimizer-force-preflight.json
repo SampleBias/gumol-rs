@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "force_components_over_limit": 0,
+  "maximum_force_error_kj_mol_nm": 0.00628662109375,
+  "optimizer_energy": "LJ energy shifted; fixed-cell original dispersion constant omitted; exceptions unchanged"
+}

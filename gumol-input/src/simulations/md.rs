@@ -82,8 +82,59 @@ impl FromToml for MolecularDynamics {
             }
         }
 
+        if let Some(barostat) = config.get("barostat") {
+            let barostat = barostat
+                .as_table()
+                .ok_or(Error::from("'barostat' must be a table in molecular dynamics"))?;
+            md.set_experimental_molecular_barostat(molecular_monte_carlo(barostat)?)
+                .map_err(Error::from)?;
+            log::warn!("experimental molecular Monte Carlo pressure coupling is not qualified for production");
+        }
         Ok(md)
     }
+}
+
+fn molecular_monte_carlo(config: &Table) -> Result<ExperimentalMolecularMonteCarloBarostat, Error> {
+    let context = "experimental molecular Monte Carlo barostat";
+    if extract::typ(config, context)? != "ExperimentalMolecularMonteCarlo" {
+        return Err(Error::from("unknown MD barostat type; use the explicit ExperimentalMolecularMonteCarlo type for development trials"));
+    }
+    for key in config.keys() {
+        if ![
+            "type",
+            "temperature",
+            "pressure",
+            "volume_change",
+            "interval",
+            "coupling",
+            "seed",
+        ]
+        .contains(&key.as_str())
+        {
+            return Err(Error::from(format!("unknown key '{key}' in {context}")));
+        }
+    }
+    let temperature = units::from_str(extract::str("temperature", config, context)?)?;
+    let pressure = units::from_str(extract::str("pressure", config, context)?)?;
+    let volume_change = units::from_str(extract::str("volume_change", config, context)?)?;
+    let interval = extract::uint("interval", config, context)?;
+    let seed = extract::uint("seed", config, context)?;
+    let coupling = match extract::str("coupling", config, context)? {
+        "isotropic" => MolecularVolumeCoupling::Isotropic,
+        "semi-isotropic" => MolecularVolumeCoupling::SemiIsotropic,
+        other => {
+            return Err(Error::from(format!("unsupported molecular volume coupling '{other}'")))
+        }
+    };
+    ExperimentalMolecularMonteCarloBarostat::new(
+        temperature,
+        pressure,
+        volume_change,
+        interval,
+        coupling,
+        seed,
+    )
+    .map_err(Error::from)
 }
 
 fn constraint_policy(config: &Table, context: &str) -> Result<ConstraintPolicy, Error> {

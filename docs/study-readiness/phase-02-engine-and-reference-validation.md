@@ -10,6 +10,118 @@ model preparation.
 
 ## Development progress
 
+- [x] Replace the Ewald/PME GPU correction's all-pairs scan with complete,
+  ordered bonded-exception candidates. Custom and molecule-wide restrictions
+  retain the dense fallback. Candidate completeness, rings and overrides pass;
+  host corrections match the dense energy, force and virial exactly. The
+  required-device suite passes 20 tests. On the same prepared WALP input,
+  GPU MD decreases from 25.66 to 2.13 s/step (12.02x); all 18 device evaluations
+  per channel succeed, and final forces differ from the baseline by at most
+  1.96e-6 kJ/mol/nm. See the
+  [performance result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/sparse-coulomb-performance-result.json).
+  The ten-step measurement changes no force formula or scientific default;
+  long physical runs remain unaccepted and expensive.
+- [x] Compare two full POPC states, including the accepted preparation's
+  ten-step endpoint, with double-precision GROMACS using the original source
+  topology. All 195,072 native force components pass; reference mesh
+  convergence also passes. The energy-change error is 0.0141 kJ/mol against
+  a 0.3918 limit. See the
+  [prepared-state reference](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/prepared-popc-reference-result.json).
+  These are two related fixed-cell configurations. WALP prepared-state
+  references, constrained pressure, sampling and physical membrane observables
+  remain separate gates.
+- [x] Complete the longer water ensemble investigation: three seeds at each
+  of 1 and 2 fs, 5 ps warmup and 20 ps analyzed per engine/case. All 112,500
+  completed Gumol steps satisfy the geometry limit and all 30 independent
+  saved force/energy checkpoints pass. **Ensemble equivalence is unresolved
+  at both timesteps**: volume ESS/intervals, a 1 fs temperature stationarity
+  screen and 2 fs temperature/energy intervals miss the frozen criteria.
+  The [continuation summary](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/continuation-summary.json)
+  links the full statistics, original reference timeout and independently
+  preflighted reference-grid follow-up. Lennard--Jones energy shifting is an
+  explicit new Amber option with unchanged default forces/settings; this
+  shifted, tail-free water model does not select Lipid21 membrane settings.
+- [x] Reconstruct and audit a fresh 30,976-atom WALP23/POPC assembly from the
+  pinned full POPC source and cleaned peptide. Masses, charges, exceptions,
+  nonbonded and bonded parameters and placement/contact checks pass; see the
+  [assembly report](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-assembly-result.json).
+  Fixed-cell preparation preserves the memory and wall-limit failures and
+  uses separate prospective resource follow-ups. Geometry/force screening,
+  independent prepared-state comparisons, heating and equilibration remain
+  separate gates; assembly alone accepts none of them.
+- [x] Obtain a zero-restraint WALP23/POPC constrained-minimization checkpoint
+  after retaining its unresolved coarse-grid preparation. All 24,867
+  distance targets pass serialization checks; contacts and original tangent
+  force limits also pass a separate finer PME evaluation (maximum atom norm
+  75.78, maximum residue RMS 24.59 kJ/mol/nm). See the
+  [preparation result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-minimization-result.json).
+  A tighter optimizer tolerance changes convergence work, not acceptance
+  limits. This is a minimized engineering checkpoint; independent force-field
+  validation, heating, equilibration and physical observables remain open.
+- [x] Obtain a full 32,512-atom POPC constrained-minimization checkpoint with
+  all 25,856 serialized distances and contact/force bounds passing. Earlier
+  local-force failures remain retained. A separate continuous-energy
+  optimization follow-up verifies raw-force preservation before using shifted
+  normal LJ energies only for fixed-cell minimization. It restores original
+  normal LJ parameters and dispersion correction before screening the saved
+  coordinates at the finer mesh; maximum atom force is 65.94 and maximum
+  residue RMS 9.74 kJ/mol/nm. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-minimization-result.json)
+  and [prospective protocol](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-continuous-optimizer-followup-v1.json)
+  distinguish optimizer energy from the final model. This does not change
+  scientific defaults or establish membrane equilibration/acceptance.
+  A [serialized model audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-final-model-restoration-audit.json)
+  confirms exact source particle parameters and all 110,720 exceptions, with
+  dispersion restored and the optimizer LJ force removed.
+- [x] Complete ten fixed-cell 1 fs CPU steps from the accepted pure POPC
+  geometry checkpoint, after all preparation workers close. All 25,856
+  constraints pass every step; mean cost is 3.81 s/step with one CPU thread.
+  See the [CPU capacity result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-cpu-capacity-result.json).
+  Backend consistency is explicitly unassessed in this CPU-only follow-up;
+  the separate earlier full POPC static GPU check and WALP GPU trajectory
+  retain their own evidence. No long physical benchmark follows from ten
+  fixed-cell steps.
+- [x] Measure full POPC static CPU/GPU cost and ten fixed-cell 1 fs steps of
+  minimized WALP23/POPC on each backend. Backend force/energy consistency and
+  completed-step geometry pass; the GPU records 18 pair and Coulomb
+  evaluations without fallback. See the
+  [WALP capacity result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/walp23-capacity-result.json)
+  and [host-load correction](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/capacity-host-load-correction.json).
+  CPU MD averaged 3.96 s/step (partly overlapping preparation); GPU MD
+  averaged 25.66 s/step after preparation workers closed. These are ten-step,
+  one-thread measurements with uncontrolled desktop load, no pressure coupling
+  or trajectory I/O. The resulting long-run extrapolations are illustrative,
+  not an approved allocation. A quadratic host Coulomb correction pass is a
+  [profiling candidate](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-performance-followup.json);
+  its actual share of runtime has not been measured.
+- [x] Implement the user-approved 9 Nov build continuation's reproducible
+  engineering profile, fresh XML-to-Amber rigid-TIP3P preparation, and a
+  completed-step constraint history. The history checks all active distances
+  after the integrator, thermostat and controls, requires consecutive steps,
+  records targets and synchronizes a completed file. The CLI rejects sampled
+  histories and preserves output files under `--validate`. See the
+  [build evidence](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/build-summary.json).
+- [x] Run two fresh 5,000-step constrained NVE checks at 1 and 2 fs, retaining
+  every completed-step constraint measurement. All 11 independent XML/OpenMM
+  force checkpoints per case and the original cutoff-corrected energy screens
+  pass. This is 5 and 10 ps of one water preparation, not long-time or pressure
+  validation. See the [result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/nve-verified-history.json).
+- [x] Add explicit experimental molecular Monte Carlo pressure trials to
+  velocity Verlet/CSVR, preserving internal distances and refreshing force
+  caches after accepted moves. Prospective 1,000-step water checks at both
+  timesteps pass independent trial-energy, force and Metropolis-decision
+  comparisons. Required-device follow-ups each record 1,079 pair and Coulomb
+  GPU evaluations on a GTX 1050 Ti with no fallback or device error. A first
+  attempt failed CUDA initialization under the CPU address-space limit; the
+  separately specified GPU resource follow-up preserves that failure. See the
+  [CPU result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/molecular-mc-cpu.json),
+  [GPU result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/molecular-mc-gpu.json)
+  and [initial failure](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/molecular-mc-gpu-cpu-limit-failure.json).
+  The candidate remains opt-in and experimental. Conditional trial checks and
+  a two-seed ideal-gas regression do not validate an interacting NPT ensemble,
+  membranes, production settings or restart. Original legacy-barostat and
+  uninterrupted-replay failures remain open.
+
 - [x] Predeclare a four-configuration neutral bonded fixture and compare
   Gumol's CPU force components and energy changes with pinned double-precision
   GROMACS under the approved engineering limits. All 60 force checks and nine
@@ -63,8 +175,9 @@ model preparation.
   water distances, detects non-finite values and handles periodic images.
   The [protocol](../../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_MONITOR_PROTOCOL.md)
   and [result](../../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_MONITOR_RESULT.md)
-  record the checks. A durable per-step history remains open, as does the
-  independent validation of the completed application.
+  record the checks. The 9 Nov completed-step history above now provides
+  persistence for this constrained MD path; independent validation of the
+  completed application remains open.
 - [x] Build an opt-in fixed-cell constraint-impulse diagnostic and compare it
   with independent dense references for rotating and force-driven synthetic
   cases. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/CONSTRAINT_IMPULSE_RESULT.md)
@@ -358,6 +471,15 @@ These remain development checks; the acceptance gates below are still open.
 
 ## Tasks
 
+- [x] Compare prepared full WALP23/POPC and pure POPC forces and eight
+  conditional semiisotropic molecular Monte Carlo trials per system against
+  independently constructed, mesh-converged double-precision references.
+  The [result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-conditional-reference-result.json)
+  passes original force, energy-change, trial-weight and decision limits on
+  both lateral and normal moves, including rejection restoration. Initial
+  reference-convergence failures remain retained. This covers conditional
+  trial arithmetic; virial, long-ensemble and physical membrane acceptance
+  remain open. Longer water sampling and bounded membrane heating are running.
 - [ ] Select and version the intended production backend, build features,
   precision, hardware classes and reference engines. Record an independent,
   reproducible environment and reviewed, predeclared tolerances.

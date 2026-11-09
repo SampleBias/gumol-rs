@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "scope": "Bounded initial NVT preparation, not membrane equilibration acceptance",
+  "gate": "Passed original-model minimization and independent membrane trial/reference convergence screens for the exact input hashes",
+  "steps": 2000,
+  "timestep_fs": 1,
+  "ramp": "10 stages of 100 fs, targets linearly from 50 to 303.15 K",
+  "hold": "1000 fs NVT at 303.15 K",
+  "csvr_relaxation_fs": 100,
+  "velocity_seed": 20261250,
+  "thermostat_seeds": "20261300 through 20261310",
+  "pressure_coupling": false,
+  "model": "Original 1 nm unshifted LJ plus dispersion; PME spacing .5 Angstrom, order 6, accuracy 1e-9",
+  "criteria": {
+    "constraint_error_every_completed_step": 0.0001,
+    "temperature_guard_k": [
+      0,
+      1000
+    ],
+    "last_500_step_temperature_mean_target_k": 303.15,
+    "last_mean_margin_k": 5,
+    "minimum_intermolecular_heavy_contact_nm": 0.2,
+    "finite_energy_and_geometry": true,
+    "required_gpu_counters_per_channel": [
+      2001,
+      0,
+      0
+    ]
+  },
+  "wall_limit_seconds": 14400,
+  "resource_policy": "At most two independent full-membrane heating workers, one Rayon thread each; small-water sampling uses CPU and no CUDA contexts. GPU virtual address space uncapped; record child RSS. Runtime is contended and not a throughput benchmark.",
+  "limitation": "This short ramp/hold and diagnostic temperature screen do not replace accepted equilibration, 50 ps temperature-block monitoring, membrane structural observables, NPT validation or a physical benchmark. JSON state frames are not exact restarts."
+}

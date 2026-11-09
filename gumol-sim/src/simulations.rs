@@ -26,6 +26,10 @@ impl OutputFrequency {
 
     pub fn with_frequency(output: Box<dyn Output>, frequency: u64) -> OutputFrequency {
         assert!(frequency > 0, "output frequency must be positive");
+        assert!(
+            frequency == 1 || !output.requires_every_step(),
+            "this output requires frequency = 1"
+        );
         OutputFrequency {
             frequency: frequency,
             output: output,
@@ -78,6 +82,7 @@ impl Simulation {
 
     /// Run the simulation on System for `nsteps` steps.
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
+        self.propagator.validate_system(system).expect("unsupported simulation system");
         self.completed_steps = 0;
         self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
         if self.physical_time_fs.is_some()

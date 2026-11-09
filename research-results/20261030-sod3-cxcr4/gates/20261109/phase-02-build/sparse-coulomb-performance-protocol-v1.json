@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "Focused sparse Coulomb correction optimization with unchanged scientific parameters and acceptance limits",
+  "change": "Ewald/PME expose complete ordered candidate exception pairs; unsupported/custom solvers and IntraMolecular retain dense correction",
+  "required_checks": [
+    "Candidate completeness/order vs exhaustive scales on rings and explicit overrides",
+    "Exact host dense/sparse energy, force and virial agreement across all restrictions and cutoff modes",
+    "GUMOL_REQUIRE_GPU=1 integration regressions",
+    "Same prepared WALP input, seeds, 1 fs timestep, ten MD steps, five warm force repeats as baseline",
+    "Compare post-run positions, forces, energy, box and geometry history with the archived baseline, in addition to CPU/GPU criteria"
+  ],
+  "baseline_manifest_sha256": "7242245796092a3d54cc9294ed1a44e0a9436f0b2e0aee4ce6c8e971e8ce8bd1",
+  "baseline": "dev_archive/generated/phase2-build/walp-capacity-1",
+  "resources": "Original capacity protocol: one Rayon thread, 900 seconds per backend; GPU memory polling; no other agent simulations during benchmark",
+  "limits": "No altered force formula, solver mesh, cutoff, constraints, seeds or sampling criteria. Ten-step throughput does not accept physical membrane sampling."
+}

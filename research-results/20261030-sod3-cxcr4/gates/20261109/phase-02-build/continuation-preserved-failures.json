@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "attempt": "dev_archive/generated/phase2-build/ensemble-preflight-1",
+      "status": "failed",
+      "failure": "The argument 'flexibleConstraints' was specified to createSystem() but was never used.",
+      "wall_seconds": null,
+      "peak_rss_kib": null,
+      "exit_code": null
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/full-popc-minimize-1",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 7.309426974999951,
+      "peak_rss_kib": 2269924,
+      "exit_code": 1,
+      "stderr_sha256": "0e3c1ef42047e5eb5e1ee9780c4c4b9ab41ab6888518ee71590b980f43d6a0a4",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 163, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 125, in main\n    result=assembly(args) if args.command=='assemble' else minimize(args,protocol)\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 77, in minimize\n    before=ctx.getState(getEnergy=True).getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/lib/python3.12/site-packages/openmm/openmm.py\", line 6048, in getState\n    state = _openmm.Context_getState(self, types, enforcePeriodicBox, groups_mask)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nopenmm.OpenMMException: std::bad_alloc\n"
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/full-popc-minimize-memory-2",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 6.714446998999847,
+      "peak_rss_kib": 1933328,
+      "exit_code": 1,
+      "stderr_sha256": "15a7f4911ac25fc07b7c6fca0935f46c4e5084f59d25f04c9916062a71d12eb5",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 175, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 131, in main\n    result=assembly(args) if args.command=='assemble' else minimize(args,protocol)\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 81, in minimize\n    before=ctx.getState(getEnergy=True).getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/lib/python3.12/site-packages/openmm/openmm.py\", line 6048, in getState\n    state = _openmm.Context_getState(self, types, enforcePeriodicBox, groups_mask)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nopenmm.OpenMMException: std::bad_alloc\n"
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/full-popc-minimize-pme-3",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 12.846641295000154,
+      "peak_rss_kib": 271648,
+      "exit_code": 1,
+      "stderr_sha256": "9411ddf8f0b198fb959115febd818b5ba0b7397e29f31c274a70922c62c9508e",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 184, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 138, in main\n    result=assembly(args) if args.command=='assemble' else minimize(args,protocol)\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 76, in minimize\n    pme=next(f for f in system.getForces() if isinstance(f,mm.NonbondedForce)).getPMEParametersInContext(ctx)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/lib/python3.12/site-packages/openmm/openmm.py\", line 17987, in getPMEParametersInContext\n    return _openmm.NonbondedForce_getPMEParametersInContext(self, context)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nopenmm.OpenMMException: std::bad_cast\n"
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/full-popc-minimize-pme-4",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 900.182336750001,
+      "peak_rss_kib": 1006116,
+      "exit_code": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/longer-ensemble-1",
+      "status": "failed",
+      "failure": "Command '['/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/bin/python', '/home/s4mpl3bi4s/gumol-rs/scripts/phase2_ensemble.py', '--fixture', '/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1', '--output', '/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/longer-ensemble-1/1fs-1', '--reference-worker', '--case-settings', '/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/longer-ensemble-1/1fs-1/settings.json']' timed out after 600 seconds",
+      "wall_seconds": null,
+      "peak_rss_kib": null,
+      "exit_code": null
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/walp-minimize-1",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 6.31946702499954,
+      "peak_rss_kib": 1923192,
+      "exit_code": 1,
+      "stderr_sha256": "15a7f4911ac25fc07b7c6fca0935f46c4e5084f59d25f04c9916062a71d12eb5",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 175, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 131, in main\n    result=assembly(args) if args.command=='assemble' else minimize(args,protocol)\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 81, in minimize\n    before=ctx.getState(getEnergy=True).getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/lib/python3.12/site-packages/openmm/openmm.py\", line 6048, in getState\n    state = _openmm.Context_getState(self, types, enforcePeriodicBox, groups_mask)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nopenmm.OpenMMException: std::bad_alloc\n"
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/walp-minimize-pme-2",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 12.857648905000133,
+      "peak_rss_kib": 260860,
+      "exit_code": 1,
+      "stderr_sha256": "9411ddf8f0b198fb959115febd818b5ba0b7397e29f31c274a70922c62c9508e",
+      "stderr": "Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 184, in <module>\n    if __name__=='__main__':raise SystemExit(main())\n                                             ^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 138, in main\n    result=assembly(args) if args.command=='assemble' else minimize(args,protocol)\n                                                           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/scripts/phase2_membranes.py\", line 76, in minimize\n    pme=next(f for f in system.getForces() if isinstance(f,mm.NonbondedForce)).getPMEParametersInContext(ctx)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/.cache/rust-tmp/gumol-study-venv/lib/python3.12/site-packages/openmm/openmm.py\", line 17987, in getPMEParametersInContext\n    return _openmm.NonbondedForce_getPMEParametersInContext(self, context)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nopenmm.OpenMMException: std::bad_cast\n"
+    },
+    {
+      "attempt": "dev_archive/generated/phase2-build/walp-minimize-pme-3",
+      "status": "failed",
+      "failure": "bounded membrane worker failed; see retained stderr and stage records",
+      "wall_seconds": 900.1880259549989,
+      "peak_rss_kib": 1001704,
+      "exit_code": -9,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    }
+  ]
+}

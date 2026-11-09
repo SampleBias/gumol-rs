@@ -31,6 +31,63 @@ const RADIAL_VELOCITY_TOLERANCE: f64 = 1e-12;
 /// Approved maximum relative distance error after each position projection.
 const POSITION_MONITOR_TOLERANCE: f64 = 1e-4;
 
+/// Audit of all active constrained distances at a completed integration step.
+#[derive(Clone, Copy, Debug)]
+pub struct ConstraintGeometry {
+    /// Number of distances checked, including the H–H distance in rigid water.
+    pub distances: usize,
+    /// Largest absolute distance error divided by its positive target distance.
+    pub maximum_relative_error: f64,
+    /// Maximum permitted relative error.
+    pub tolerance: f64,
+}
+
+/// A fixed constraint model for auditing unrounded, completed-step coordinates.
+///
+/// Construction does not project coordinates. Targets come from the current
+/// bond and angle potentials; callers must keep these potentials unchanged.
+/// Particle identities, masses and connectivity are checked on every sample.
+pub struct ConstraintMonitor {
+    model: ConstraintModel,
+    structure: String,
+}
+
+impl ConstraintMonitor {
+    /// Capture the hydrogen-bond and three-site water constraint targets.
+    pub fn hydrogen_bonds(system: &System) -> Result<Self, String> {
+        Ok(Self {
+            model: ConstraintModel::hydrogen_bonds(system),
+            structure: crate::recovery::structural_fingerprint(system)?,
+        })
+    }
+
+    /// Return sorted zero-based atom pairs and their target distances in Å.
+    pub fn targets(&self) -> Vec<(usize, usize, f64)> {
+        let mut targets = self.model.bonds.clone();
+        for water in &self.model.waters {
+            targets.extend(water_distances(water));
+        }
+        let mut targets: Vec<_> =
+            targets.into_iter().map(|c| (c.i.min(c.j), c.i.max(c.j), c.distance)).collect();
+        targets.sort_by_key(|&(i, j, _)| (i, j));
+        targets
+    }
+
+    /// Check every distance using the current cell and in-memory coordinates.
+    pub fn inspect(&self, system: &System) -> Result<ConstraintGeometry, String> {
+        if crate::recovery::structural_fingerprint(system)? != self.structure {
+            return Err("constraint monitor particle identities or topology changed".into());
+        }
+        let maximum_relative_error =
+            self.model.monitor_positions(&system.cell, &collect_positions(system))?;
+        Ok(ConstraintGeometry {
+            distances: self.model.frozen(),
+            maximum_relative_error,
+            tolerance: POSITION_MONITOR_TOLERANCE,
+        })
+    }
+}
+
 /// Which distances an integrator constrains.
 ///
 /// The default is unconstrained motion. Turning constraints on does not change

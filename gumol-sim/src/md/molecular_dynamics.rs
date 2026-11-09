@@ -6,6 +6,7 @@ use gumol_core::{DegreesOfFreedom, System};
 
 use super::VelocityVerlet;
 use super::{CSVRRandomState, Control, Integrator, Thermostat};
+use super::{ExperimentalMolecularMonteCarloBarostat, MolecularVolumeTrial};
 
 /// Molecular Dynamics propagator for the simulation.
 pub struct MolecularDynamics {
@@ -15,6 +16,7 @@ pub struct MolecularDynamics {
     thermostat: Option<Box<dyn Thermostat>>,
     /// Control algorithms in the simulation.
     controls: Vec<Box<dyn Control>>,
+    molecular_barostat: Option<ExperimentalMolecularMonteCarloBarostat>,
 }
 
 impl MolecularDynamics {
@@ -31,16 +33,68 @@ impl MolecularDynamics {
             integrator: integrator,
             thermostat: None,
             controls: Vec::new(),
+            molecular_barostat: None,
         }
     }
 
     /// Add a control algorithm to the internal list of controls.
     pub fn add_control(&mut self, control: Box<dyn Control>) {
+        assert!(
+            self.molecular_barostat.is_none(),
+            "experimental molecular NPT does not support MD controls"
+        );
         self.controls.push(control);
+    }
+
+    /// Attach explicit experimental molecular pressure trials to velocity Verlet
+    /// with a canonical thermostat at the same temperature. Controls are not
+    /// supported in this initial validation domain. No production or restart
+    /// qualification is implied.
+    pub fn set_experimental_molecular_barostat(
+        &mut self,
+        barostat: ExperimentalMolecularMonteCarloBarostat,
+    ) -> Result<(), String> {
+        self.check_molecular_barostat(&barostat)?;
+        self.molecular_barostat = Some(barostat);
+        Ok(())
+    }
+
+    fn check_molecular_barostat(
+        &self,
+        barostat: &ExperimentalMolecularMonteCarloBarostat,
+    ) -> Result<(), String> {
+        if !self.integrator.supports_molecular_volume_moves() || !self.controls.is_empty() {
+            return Err(
+                "experimental molecular NPT requires velocity Verlet without MD controls".into()
+            );
+        }
+        let target = self
+            .thermostat
+            .as_ref()
+            .and_then(|t| t.canonical_temperature())
+            .ok_or("experimental molecular NPT requires a canonical thermostat (CSVR)")?;
+        if !target.is_finite()
+            || (target - barostat.temperature()).abs() > 1e-12 * barostat.temperature()
+        {
+            return Err("experimental molecular NPT thermostat temperatures differ".into());
+        }
+        Ok(())
+    }
+
+    /// Last molecular volume trial, if one was scheduled on the latest MD step.
+    pub fn molecular_volume_trial(&self) -> Option<&MolecularVolumeTrial> {
+        self.molecular_barostat.as_ref().and_then(|barostat| barostat.last_trial())
     }
 
     /// Set the thermostat to use with this simulation
     pub fn set_thermostat(&mut self, thermostat: Box<dyn Thermostat>) {
+        if let Some(barostat) = &self.molecular_barostat {
+            assert!(
+                thermostat.canonical_temperature().is_some_and(|t| t.is_finite()
+                    && (t - barostat.temperature()).abs() <= 1e-12 * barostat.temperature()),
+                "experimental molecular NPT requires a matching canonical thermostat"
+            );
+        }
         self.thermostat = Some(thermostat);
     }
 
@@ -62,6 +116,17 @@ impl MolecularDynamics {
 }
 
 impl Propagator for MolecularDynamics {
+    fn validate_system(&self, system: &System) -> Result<(), String> {
+        if let Some(barostat) = &self.molecular_barostat {
+            self.check_molecular_barostat(barostat)?;
+            ExperimentalMolecularMonteCarloBarostat::validate_system(system)?;
+            let kinetic = system.kinetic_energy();
+            if !kinetic.is_finite() || kinetic <= 1e-10 {
+                return Err("experimental molecular NPT requires positive finite initial kinetic energy; initialize velocities at the target temperature".into());
+            }
+        }
+        Ok(())
+    }
     fn csvr_random_state(&self) -> Result<CSVRRandomState, &'static str> {
         MolecularDynamics::csvr_random_state(self)
     }
@@ -91,9 +156,22 @@ impl Propagator for MolecularDynamics {
     }
 
     fn setup(&mut self, system: &mut System) {
+        self.validate_system(system).expect("experimental molecular NPT system");
+        if let Some(barostat) = &self.molecular_barostat {
+            self.check_molecular_barostat(barostat)
+                .expect("experimental molecular NPT settings");
+        }
         self.integrator.setup(system);
+        if self.molecular_barostat.is_some() {
+            let kinetic = system.kinetic_energy();
+            assert!(kinetic.is_finite() && kinetic > 1e-10,
+                "experimental molecular NPT requires nonzero kinetic energy after constraint projection");
+        }
         for control in &mut self.controls {
             control.setup(system);
+        }
+        if let Some(barostat) = &mut self.molecular_barostat {
+            barostat.setup(system).expect("experimental molecular NPT setup");
         }
     }
 
@@ -106,6 +184,13 @@ impl Propagator for MolecularDynamics {
 
         for control in &mut self.controls {
             control.control(system);
+        }
+        if let Some(barostat) = &mut self.molecular_barostat {
+            if barostat.advance(system).expect("experimental molecular volume trial") {
+                self.integrator
+                    .refresh_after_volume_move(system)
+                    .expect("refresh forces after accepted molecular volume trial");
+            }
         }
     }
 
@@ -121,6 +206,40 @@ mod tests {
     use super::*;
     use crate::md::{BerendsenThermostat, CSVRThermostat};
     use gumol_core::{Molecule, Particle};
+
+    #[test]
+    fn molecular_pressure_requires_a_matching_canonical_thermostat_and_compatible_integrator() {
+        use crate::md::{
+            ExperimentalMolecularMonteCarloBarostat, LeapFrog, MolecularVolumeCoupling,
+            RemoveTranslation,
+        };
+        let candidate = || {
+            ExperimentalMolecularMonteCarloBarostat::new(
+                300.0,
+                1e-5,
+                1.0,
+                25,
+                MolecularVolumeCoupling::Isotropic,
+                17,
+            )
+            .unwrap()
+        };
+        let mut md = MolecularDynamics::new(1.0);
+        assert!(md.set_experimental_molecular_barostat(candidate()).is_err());
+        md.set_thermostat(Box::new(BerendsenThermostat::new(300.0, 100.0)));
+        assert!(md.set_experimental_molecular_barostat(candidate()).is_err());
+        md.set_thermostat(Box::new(CSVRThermostat::with_seed(310.0, 100.0, 99)));
+        assert!(md.set_experimental_molecular_barostat(candidate()).is_err());
+        md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, 99)));
+        assert!(md.set_experimental_molecular_barostat(candidate()).is_ok());
+        let mut leapfrog = MolecularDynamics::from_integrator(Box::new(LeapFrog::new(1.0)));
+        leapfrog.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, 99)));
+        assert!(leapfrog.set_experimental_molecular_barostat(candidate()).is_err());
+        let mut controlled = MolecularDynamics::new(1.0);
+        controlled.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, 99)));
+        controlled.add_control(Box::new(RemoveTranslation));
+        assert!(controlled.set_experimental_molecular_barostat(candidate()).is_err());
+    }
 
     #[test]
     fn boxed_csvr_stream_can_resume_force_free_dynamics() {

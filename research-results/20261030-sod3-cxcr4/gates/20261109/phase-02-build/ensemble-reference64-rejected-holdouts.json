@@ -1,0 +1,308 @@
+{
+  "scope": "Additional frozen numerical holdouts: all 30 retained checkpoints of the completed 25 ps investigation, with variable cells. No statistical or scientific acceptance limits changed.",
+  "checks": {
+    "passed": false,
+    "checks": [
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001077316049872934,
+        "energy_change_error": 0.0,
+        "energy_change_limit": 0.01,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.013652861977334396,
+        "cpu_energy_change_error": 0.0,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011230701234126172,
+        "energy_change_error": 3.193977227056166e-05,
+        "energy_change_limit": 0.010428347881953778,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.01913633722369923,
+        "cpu_energy_change_error": 0.00021345209461287595,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011001387995293044,
+        "energy_change_error": 4.1911203879863024e-05,
+        "energy_change_limit": 0.010369125520721327,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.016798765869907584,
+        "cpu_energy_change_error": 0.0006254777063077199,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.00095726908261895,
+        "energy_change_error": 0.00016522941223229282,
+        "energy_change_limit": 0.010353126881341723,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.013605438051399688,
+        "cpu_energy_change_error": 0.00042087540896318387,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010694717195747216,
+        "energy_change_error": 1.0755890798463952e-05,
+        "energy_change_limit": 0.010959612836992056,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014646250800353755,
+        "cpu_energy_change_error": 0.001219912835949799,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0012661601645049814,
+        "energy_change_error": 8.302452442876529e-05,
+        "energy_change_limit": 0.01156763957117174,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.01576632047522253,
+        "cpu_energy_change_error": 0.0013205963632572093,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011615839011938078,
+        "energy_change_error": 0.00011299195011815755,
+        "energy_change_limit": 0.010518358759340762,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014574971564172756,
+        "cpu_energy_change_error": 0.0005571004867306328,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011935050549709558,
+        "energy_change_error": 3.852407735394081e-05,
+        "energy_change_limit": 0.010383539434426976,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.017589556264852035,
+        "cpu_energy_change_error": 0.0013975149440739187,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011312219471619755,
+        "energy_change_error": 7.94550924183568e-05,
+        "energy_change_limit": 0.010368452801130698,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.013849447959557892,
+        "cpu_energy_change_error": 0.003218678386474494,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010330134948617342,
+        "energy_change_error": 8.740988596400712e-05,
+        "energy_change_limit": 0.01043293113211309,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014499597129315589,
+        "cpu_energy_change_error": 0.0008710826286915108,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010890499477227422,
+        "energy_change_error": 9.151578524324577e-05,
+        "energy_change_limit": 0.010124399468612292,
+        "cpu_force_failures": 1,
+        "cpu_maximum_force_error": 0.015343695677756841,
+        "cpu_energy_change_error": 0.0006030809499861789,
+        "passed": false
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010969674131047213,
+        "energy_change_error": 5.03287446917966e-05,
+        "energy_change_limit": 0.010314278333375133,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.016754304053961278,
+        "cpu_energy_change_error": 0.0011580100381252123,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001231725968864339,
+        "energy_change_error": 8.012897706066724e-05,
+        "energy_change_limit": 0.010570053590527023,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015036776399369955,
+        "cpu_energy_change_error": 0.0019843289410346188,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010451469602230645,
+        "energy_change_error": 1.8145654394174926e-05,
+        "energy_change_limit": 0.011080040189973434,
+        "cpu_force_failures": 1,
+        "cpu_maximum_force_error": 0.015540198602593591,
+        "cpu_energy_change_error": 0.0007014996726866229,
+        "passed": false
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011369561541414441,
+        "energy_change_error": 0.00012436152064765338,
+        "energy_change_limit": 0.011180705971405915,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.013544783322686271,
+        "cpu_energy_change_error": 0.0005698962995666079,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011271008570474805,
+        "energy_change_error": 7.886380262789316e-05,
+        "energy_change_limit": 0.010117702287399789,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.016065960278751845,
+        "cpu_energy_change_error": 0.0007620936612511287,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011367110164428595,
+        "energy_change_error": 0.00010038523305411218,
+        "energy_change_limit": 0.01081689266288934,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014180093379195569,
+        "cpu_energy_change_error": 0.00023796623736416223,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011337218511471292,
+        "energy_change_error": 4.710989105660701e-05,
+        "energy_change_limit": 0.010448589603682203,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014014564024137144,
+        "cpu_energy_change_error": 0.001405246074682509,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0012161440463387407,
+        "energy_change_error": 0.00010997943718393799,
+        "energy_change_limit": 0.010146721271308579,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015086761275142635,
+        "cpu_energy_change_error": 0.0005808440528198844,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010883941233146288,
+        "energy_change_error": 6.701594611513428e-05,
+        "energy_change_limit": 0.011096719974896932,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015437286437304465,
+        "cpu_energy_change_error": 0.0016744413351261755,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011300284007802475,
+        "energy_change_error": 5.382091057981597e-05,
+        "energy_change_limit": 0.01156054122153605,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.017401558455276245,
+        "cpu_energy_change_error": 0.0015130751480683102,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011437981206654513,
+        "energy_change_error": 0.00011749270106520271,
+        "energy_change_limit": 0.011723391349552158,
+        "cpu_force_failures": 1,
+        "cpu_maximum_force_error": 0.015675334215757175,
+        "cpu_energy_change_error": 0.0006126103880887968,
+        "passed": false
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0011052458651192865,
+        "energy_change_error": 2.9549531063821632e-05,
+        "energy_change_limit": 0.011417815773722596,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015715857620079987,
+        "cpu_energy_change_error": 0.00047505527072644327,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0010769948626148107,
+        "energy_change_error": 0.00011116089171991916,
+        "energy_change_limit": 0.010638173859481704,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014821954275959115,
+        "cpu_energy_change_error": 0.0002088407982228091,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001053163494589171,
+        "energy_change_error": 6.79038867019699e-05,
+        "energy_change_limit": 0.010126689904498363,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.014608556014991336,
+        "cpu_energy_change_error": 0.0005349648690753384,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001114155720756571,
+        "energy_change_error": 0.0001272478239116026,
+        "energy_change_limit": 0.010410235788507562,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.01604911760455252,
+        "cpu_energy_change_error": 0.000581698288442567,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0009768874801920902,
+        "energy_change_error": 1.6144824257935397e-05,
+        "energy_change_limit": 0.010832164621082593,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015092191448275116,
+        "cpu_energy_change_error": 0.0010823132943187375,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001105526836795434,
+        "energy_change_error": 0.00010851188562810421,
+        "energy_change_limit": 0.010121625055509375,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.015203311523009688,
+        "cpu_energy_change_error": 0.00032441441544506233,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.001165911319276347,
+        "energy_change_error": 4.861609977524495e-05,
+        "energy_change_limit": 0.010541008453920513,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.013692531566675825,
+        "cpu_energy_change_error": 6.964355998206884e-05,
+        "passed": true
+      },
+      {
+        "force_failures": 0,
+        "maximum_force_error": 0.0012512521730059234,
+        "energy_change_error": 2.6334925678384025e-05,
+        "energy_change_limit": 0.010202404274665896,
+        "cpu_force_failures": 0,
+        "cpu_maximum_force_error": 0.016308944132333636,
+        "cpu_energy_change_error": 0.00015204910596366972,
+        "passed": true
+      }
+    ]
+  }
+}

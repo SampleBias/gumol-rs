@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "first_suite_host_load_correction": "The initial host-load note applied at suite launch. An additional pure POPC refinement overlapped later force measurements and WALP CPU MD. Report those timings as provisional.",
+  "overlap_attempt": "full-popc-refine-7/manifest.json",
+  "overlap_attempt_closed_unix": 1794244748.2831626,
+  "gpu_md_timing_policy": "If the WALP GPU constraints file birth time is later than the refinement manifest closing time, its MD block ran after all agent preparation jobs closed. Desktop/background host load and GPU memory polling remain uncontrolled.",
+  "walp_gpu_history_birth_unix": 1794244841,
+  "walp_gpu_md_after_all_preparation_closed": true
+}
