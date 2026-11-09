@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water_gpu.py": "a52a18efaa8412a9cb3a86bf7e34a96bfeae4392f94cbb8a0a2e34abb6f4a572",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_WATER_GPU_PROTOCOL.md": "e20575caebafc07f1d5fe3f92513c3df0b4efd2a6ce95594efb4e4681762730a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-water-xml-amber.json": "1ab9b6e460ab0a957f2338c0957f580f29da3fd20604c60ea14ea2145a827a66",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py": "4556d82bd805558a7060e1d0516bf8b69d5117ef2dea172da401fd30e4e57768",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_water_gpu_reference": "5f4afc45f9169ad23f961821ad3d2a84abaececf1c3230002d52d63dcd89bf67",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_walp23_water_gpu_reference.rs": "0da4d8e70c907e94263d37696d79e12e9f43c510b9d21c6526faab83e7d346f3",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.prmtop": "d92a42cb4a981b8fde651d6c8c2fef1a092af4ab5fcf4b8adb970dee360ce53b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.inpcrd": "ce68c86645bd479fc00850e084a787a099f9adb540c363b79caae20fcde05259",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-10.npz": "2e1eb5fa61720bd3100f91ffda056d280cc570dcc0e49532e65f85aa589893c9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/gumol.stdout": "5015b27b1729cdd8248079ea1ef8219e0e3663217f069e1db41fd06ecb07a696",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/coulomb.rs": "748ffca36d84d266d9fdf003f5602c510bfd602cd720d987d07f2063d9959763",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "timeout_seconds": 240,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_water_gpu_reference",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.inpcrd"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 15.234509808000439,
+    "peak_rss_kib": 890392,
+    "stdout_sha256": "7aea627b949cc0aa1237977c7b8e8447aef0f53dd4aff0512fbbf7cf1a2731f3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": "",
+  "measurements": {
+    "atoms": 16609,
+    "coulomb_energy_difference_internal": 2.3234747459355276e-12,
+    "coulomb_stats": [
+      1,
+      0,
+      0
+    ],
+    "max_coulomb_force_difference_internal": 1.48318857196017e-16,
+    "max_coulomb_virial_difference_internal": 1.6129320101754274e-12,
+    "pair_stats": [
+      1,
+      0,
+      0
+    ]
+  },
+  "against_cpu": {
+    "max_error_kj_mol_nm": 8.084670355401613e-08,
+    "rms_error_kj_mol_nm": 1.4160778655293948e-09,
+    "components_over_limit": 0
+  },
+  "against_openmm": {
+    "max_error_kj_mol_nm": 0.00324579074367648,
+    "rms_error_kj_mol_nm": 0.00044137289987017695,
+    "components_over_limit": 0
+  }
+}

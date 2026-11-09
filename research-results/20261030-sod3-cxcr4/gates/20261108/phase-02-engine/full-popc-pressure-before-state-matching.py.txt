@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Compare full POPC molecular pressure to original-topology GROMACS virials."""
+import json
+from pathlib import Path
+
+import numpy as np
+from openmm import app, unit
+
+import audit_popc_molecular_strain as images
+import validate_popc_source_gromacs as base
+
+ROOT, GATE = base.ROOT, base.GATE
+STATE = ROOT/'dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json'
+GPU = GATE/'full-popc-gpu-pressure-water-followup-20261109.json'
+PRIOR = GATE/'popc-source-gromacs-fine-followup.json'
+PROTOCOL = GATE/'FULL_POPC_GROMACS_PRESSURE_PROTOCOL.md'
+GMX_RESULTS = ROOT/'dev_archive/generated/popc-source-gromacs-fine-followup-20261108'
+OUT = ROOT/'dev_archive/generated/full-popc-gromacs-pressure-20261109'
+REPORT = GATE/'full-popc-gromacs-pressure-20261109.json'
+BAR = 16.60538783
+
+
+def main():
+    if OUT.exists() or REPORT.exists():
+        raise FileExistsError('refusing to overwrite a previous comparison')
+    gpu, prior = json.loads(GPU.read_text()), json.loads(PRIOR.read_text())
+    if gpu['status'] != 'passed' or prior['status'] != 'passed':
+        raise ValueError('required GPU and GROMACS comparisons have not passed')
+    if base.sha(STATE) != gpu['run']['stdout_sha256']:
+        raise ValueError('GPU state differs from prior report')
+    for name in ('coarse', 'fine'):
+        for file in ('run.edr', 'forces.xvg', 'energy.xvg'):
+            path = GMX_RESULTS/name/file
+            if base.sha(path) != prior['output_sha256'][str(path)]:
+                raise ValueError(f'GROMACS reference output changed: {path}')
+    for path in (base.TOP, base.GRO, base.GMX):
+        if base.sha(path) != prior['input_sha256'][str(path)]:
+            raise ValueError(f'GROMACS reference input changed: {path}')
+    OUT.mkdir(parents=True)
+    files = [Path(__file__).resolve(), Path(images.__file__).resolve(), Path(base.__file__).resolve(),
+             PROTOCOL, GPU, PRIOR, STATE, base.TOP, base.GRO, base.AMBER, base.GMX,
+             base.GMXDIR/'libgromacs_d.so.9.0.0']
+    for name in ('coarse', 'fine'):
+        files.extend(GMX_RESULTS/name/file for file in ('run.edr', 'forces.xvg', 'energy.xvg'))
+    pins = {str(path): base.sha(path) for path in files}
+    report = {'schema_version': 1, 'status': 'failed', 'failure': None, 'input_sha256': pins,
+              'meshes': {}, 'limits': {'absolute_bar': .1, 'relative': 1e-4,
+                                       'reference_absolute_bar': .05, 'reference_relative': 5e-5}}
+    try:
+        state = json.loads(STATE.read_text())
+        positions = np.asarray(state['positions_nm'], dtype=float)
+        velocities = np.asarray(state['velocities_nm_ps'], dtype=float)
+        box = np.asarray(state['initial_cell_nm'], dtype=float)
+        pressure = np.asarray(state['pressure_bar'], dtype=float)
+        original = app.GromacsGroFile(str(base.GRO))
+        original_positions = np.asarray(original.positions.value_in_unit(unit.nanometer))
+        original_box = np.asarray(original.getPeriodicBoxVectors().value_in_unit(unit.nanometer))
+        if (positions.shape != (32512, 3) or velocities.shape != positions.shape or box.shape != (3,) or
+                pressure.shape != (3,) or not np.isfinite(positions).all() or
+                not np.isfinite(velocities).all() or not np.isfinite(pressure).all() or
+                np.max(np.abs(positions-original_positions)) > 1e-7 or
+                np.max(np.abs(np.diag(box)-original_box)) > 1e-7 or np.min(box) <= 2.):
+            raise ValueError('saved state does not match source coordinates or cell')
+        top = app.AmberPrmtopFile(str(base.AMBER))
+        whole, center, groups = images.molecule_images(top.topology, positions, box, state['molecules'])
+        system = top.createSystem(nonbondedMethod=app.NoCutoff, constraints=None,
+                                  rigidWater=False, removeCMMotion=False)
+        masses = np.array([system.getParticleMass(i).value_in_unit(unit.dalton) for i in range(len(positions))])
+        if not np.isfinite(masses).all() or np.min(masses) <= 0:
+            raise ValueError('invalid particle masses')
+        momentum = np.zeros((state['molecules'], 3))
+        group_mass = np.zeros(state['molecules'])
+        np.add.at(momentum, groups, masses[:, None]*velocities)
+        np.add.at(group_mass, groups, masses)
+        kinetic = np.sum(momentum**2/group_mass[:, None], axis=0)
+        volume = float(np.prod(box))
+        report['state'] = {'molecules': state['molecules'], 'volume_nm3': volume,
+                           'coordinate_max_error_nm': float(np.max(np.abs(positions-original_positions))),
+                           'kinetic_kj_mol': kinetic.tolist(), 'gumol_pressure_bar': pressure.tolist()}
+        for name in ('coarse', 'fine'):
+            result = base.run([base.GMX, 'energy', '-f', GMX_RESULTS/name/'run.edr',
+                               '-o', OUT/f'{name}-virial.xvg', '-xvg', 'none', '-dp'],
+                              OUT, f'{name}-extract', '13 17 21\n0\n')
+            if result['exit_code'] != 0 or result['timed_out']:
+                raise ValueError(f'GROMACS {name} virial extraction failed')
+            raw = np.loadtxt(OUT/f'{name}-virial.xvg')
+            if raw.shape != (4,) or not np.isfinite(raw).all():
+                raise ValueError('GROMACS virial output has wrong shape or nonfinite data')
+            _, forces = base.gromacs_values(GMX_RESULTS/name)
+            correction = np.sum(forces*(whole-center), axis=0)
+            atomic = -2*raw[1:]
+            molecular_pressure = (atomic-correction+kinetic)/volume*BAR
+            negative = (atomic+kinetic)/volume*BAR
+            report['meshes'][name] = {'run': result, 'gromacs_virial_kj_mol': raw[1:].tolist(),
+                                       'centroid_correction_kj_mol': correction.tolist(),
+                                       'reference_pressure_bar': molecular_pressure.tolist(),
+                                       'without_centroid_pressure_bar': negative.tolist(),
+                                       'output_sha256': base.sha(OUT/f'{name}-virial.xvg')}
+        coarse = np.asarray(report['meshes']['coarse']['reference_pressure_bar'])
+        fine = np.asarray(report['meshes']['fine']['reference_pressure_bar'])
+        error, limit = np.abs(pressure-fine), .1+1e-4*np.abs(fine)
+        convergence, convergence_limit = np.abs(coarse-fine), .05+5e-5*np.abs(fine)
+        control = np.abs(np.asarray(report['meshes']['fine']['without_centroid_pressure_bar'])-fine)
+        report['comparison'] = {'absolute_error_bar': error.tolist(), 'limit_bar': limit.tolist(),
+                                'reference_difference_bar': convergence.tolist(),
+                                'reference_limit_bar': convergence_limit.tolist(),
+                                'negative_control_difference_bar': control.tolist()}
+        if any(base.sha(path) != pins[str(path)] for path in files):
+            raise ValueError('input changed during comparison')
+        if not (np.all(error <= limit) and np.all(convergence <= convergence_limit) and np.max(control) >= .1):
+            raise ValueError('pressure, reference convergence or negative-control limit failed')
+        report['status'] = 'passed'
+    except Exception as error:
+        report['failure'] = {'type': type(error).__name__, 'message': str(error)}
+    REPORT.write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
+    print(json.dumps({k: report.get(k) for k in ('status', 'failure', 'state', 'meshes', 'comparison')}))
+    if report['status'] != 'passed':
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()

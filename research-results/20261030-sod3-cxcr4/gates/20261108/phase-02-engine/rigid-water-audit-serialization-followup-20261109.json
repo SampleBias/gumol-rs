@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_rigid_water_import.py": "3fae6273fa2a6537b0182e8a5f542d4e0c59f08e4deb8272b595884f2f19241e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RIGID_WATER_IMPORT_AUDIT_PROTOCOL.md": "720dae626e435d24135a99b77cecb5b4ac674e32f43a1a9d6cd5063e1e369465",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/RIGID_WATER_AUDIT_SERIALIZATION_FOLLOWUP.md": "91b4f39c5ab482fe50ea984080fb6ac9df33a503b363e3ec7b44c0f9a96d778a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gpu-pressure-20261109.json": "c8a55b20dbde913ad965ce98054b96bee385adcb0336e30f94eb24f48c0aa6c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-longer-restart-check.json": "97d9e9fc20551382b9d35344ab5f1159e92058ad275aa775916e31da49a24319",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_constraint_inventory": "905de09ef1f66718683142b8f2f29c3f36cbd10d602fef7e9656984e6bbb0f9f",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_constraint_inventory.rs": "6b33cb312d8ca65494f0ef2b2fe418c73d5dea33699089bf8e93b205be1ea95a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-longer-followup-20261108/candidate.inpcrd": "f08b0e6ed788aec80ac0a8a17f503c45338dc56ff6435bdc28072b38337e2e1e"
+  },
+  "cases": {
+    "popc": {
+      "openmm": {
+        "run": {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+            "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_rigid_water_import.py",
+            "worker",
+            "popc"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/rigid-water-audit-serialization-followup-20261109",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 2.7592787020003016,
+          "peak_rss_kib": 256068,
+          "stdout_sha256": "5e6a736dab302256ee0b69e0b1fc99b07782e466659b807e5a0584bc6783f015",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "value": {
+          "atoms": 32512,
+          "openmm_initial_constraints": 20736,
+          "waters": 5120,
+          "added_hh_constraints": 5120,
+          "total_constraints": 25856,
+          "gumol_expected_constraints": 25856,
+          "max_initial_hh_relative_error": 0.009908877233476221,
+          "initial_hh_over_1e_4": 4985
+        }
+      },
+      "gumol": {
+        "run": {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_constraint_inventory",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/rigid-water-audit-serialization-followup-20261109",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 1.9568323450002936,
+          "peak_rss_kib": 101144,
+          "stdout_sha256": "5b5e302260985576b8785d4007b5748abbc81cbc3184da054e2e4c016655ffc9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "value": {
+          "atoms": 32512,
+          "constraints": 25856,
+          "molecules": 5248
+        }
+      }
+    },
+    "walp23-popc": {
+      "openmm": {
+        "run": {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+            "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_rigid_water_import.py",
+            "worker",
+            "walp23-popc"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/rigid-water-audit-serialization-followup-20261109",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 2.6082403379987227,
+          "peak_rss_kib": 245084,
+          "stdout_sha256": "9988307f796a8af6a52dfb9092f044f4ff8f4e477835f5f941d514b527495f92",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "value": {
+          "atoms": 30976,
+          "openmm_initial_constraints": 19758,
+          "waters": 5109,
+          "added_hh_constraints": 5109,
+          "total_constraints": 24867,
+          "gumol_expected_constraints": 24867,
+          "max_initial_hh_relative_error": 0.03039703174709818,
+          "initial_hh_over_1e_4": 5109
+        }
+      },
+      "gumol": {
+        "run": {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_constraint_inventory",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-longer-followup-20261108/candidate.inpcrd"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/rigid-water-audit-serialization-followup-20261109",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 2.007399678001093,
+          "peak_rss_kib": 96808,
+          "stdout_sha256": "5dd7372e6b03445e27269bb92dc1d7b6261cf4be49896726aa9b742a71fd77cf",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "value": {
+          "atoms": 30976,
+          "constraints": 24867,
+          "molecules": 5224
+        }
+      }
+    }
+  }
+}

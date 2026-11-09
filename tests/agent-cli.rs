@@ -32,7 +32,7 @@ thermostat = {{type = "CSVR", temperature = "300 K", timestep = 100, seed = {the
     )
 }
 
-fn amber_diagnostic_fixture(dir: &std::path::Path) -> std::path::PathBuf {
+fn amber_diagnostic_inputs(dir: &std::path::Path) -> std::path::PathBuf {
     let floats = |values: &[f64]| {
         format!("{}\n", values.iter().map(|value| format!("{value:16.8E}")).collect::<String>())
     };
@@ -81,6 +81,11 @@ thermostat = {type = "CSVR", temperature = "300 K", timestep = 100, seed = 17}
 "#,
     )
     .unwrap();
+    input
+}
+
+fn amber_diagnostic_fixture(dir: &std::path::Path) -> std::path::PathBuf {
+    let input = amber_diagnostic_inputs(dir);
     let attempt = dir.join("attempt");
     let run = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .args([
@@ -3162,6 +3167,82 @@ fn invalid_input_has_json_error_and_stable_exit_code() {
     assert!(stdout.contains("\"status\":\"error\""));
     assert!(stdout.contains("\"phase\":\"input\""));
     assert!(stdout.contains("\"exit_code\":3"));
+}
+
+#[cfg(feature = "pme")]
+#[test]
+fn amber_pme_order_validation_preserves_json_and_outputs() {
+    let directory = tempfile::tempdir().unwrap();
+    let input = amber_diagnostic_inputs(directory.path());
+    let topology_path = directory.path().join("system.prmtop");
+    let topology = fs::read_to_string(&topology_path).unwrap();
+    let zero = format!("{:16.8E}{:16.8E}", 0.0, 0.0);
+    let charges = format!("{:16.8E}{:16.8E}", 18.2223, -18.2223);
+    assert!(topology.contains(&zero));
+    fs::write(&topology_path, topology.replacen(&zero, &charges, 1)).unwrap();
+
+    let output_path = directory.path().join("preserve.dat");
+    fs::write(&output_path, "preserve output").unwrap();
+    let config = fs::read_to_string(&input).unwrap();
+    let config = config.replace(
+        "[[systems]]\n",
+        "[[systems]]\namber_cutoff = '8 A'\namber_coulomb = 'pme'\namber_pme_order = 6\n",
+    );
+    let capture_config = config.clone();
+    let config = config.replace(
+        "nsteps = 2\n",
+        &format!(
+            "nsteps = 2\noutputs = [{{type = 'Energy', file = '{}', frequency = 1}}]\n",
+            output_path.display()
+        ),
+    );
+    for (order, expected_code, expected_status) in [(6, 0, "ok"), (3, 3, "error")] {
+        fs::write(
+            &input,
+            config.replace("amber_pme_order = 6", &format!("amber_pme_order = {order}")),
+        )
+        .unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_gumol"))
+            .args(["--validate", "--output-format", "json"])
+            .arg(&input)
+            .env("RAYON_NUM_THREADS", "1")
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(expected_code));
+        let stdout = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(stdout.lines().count(), 1);
+        let result: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(result["status"], expected_status);
+        assert_eq!(fs::read_to_string(&output_path).unwrap(), "preserve output");
+    }
+    fs::write(&input, &capture_config).unwrap();
+    let attempt = directory.path().join("unsupported-order-capture");
+    let capture = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .args([
+            "isolated-run",
+            "--capture-final",
+            "--run-id",
+            "pme-order",
+            "--attempt-id",
+            "capture",
+            "--attempt",
+        ])
+        .arg(&attempt)
+        .arg(&input)
+        .env("RAYON_NUM_THREADS", "1")
+        .output()
+        .unwrap();
+    assert!(!capture.status.success());
+    let message = format!(
+        "{}{}",
+        String::from_utf8_lossy(&capture.stdout),
+        String::from_utf8_lossy(&capture.stderr)
+    );
+    assert!(
+        message.contains("unsupported diagnostic system field 'amber_pme_order'"),
+        "{message}"
+    );
+    assert!(!attempt.join("capture.json").exists());
 }
 
 #[test]

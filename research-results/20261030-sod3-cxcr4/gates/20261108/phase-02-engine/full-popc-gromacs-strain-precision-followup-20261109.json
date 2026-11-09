@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": {
+    "type": "ValueError",
+    "message": "1e-05-+1/grompp failed: tenergy (1)\n\n\nNOTE 3 [file zenodo-popc.top, line 180952]:\n  The bond in molecule-type WAT between atoms 1 O and 2 H1 has an estimated\n  oscillational period of 9.0e-03 ps, which is less than 10 times the time\n  step of 1.0e-03 ps.\n  Maybe you asked for fexible water.\n\nNumber of degrees of freedom in T-Coupling group rest is 97536.00\nThe integrator does not provide a ensemble temperature, there is no system ensemble temperature\n\nERROR 1 [file settings.mdp]:\n  The largest distance between excluded atoms is 2.768 nm between atom\n  12983 and 12992, which is larger than the cut-off distance. This will\n  lead to missing long-range corrections in the forces and energies.\n\n\nNOTE 4 [file settings.mdp]:\n  NVE simulation with an initial temperature of zero: will use a Verlet\n  buffer of 10%. Check your energy drift!\n\n\nNOTE 5 [file settings.mdp]:\n  The optimal PME mesh load for parallel simulations is below 0.5\n  and for highly parallel simulations between 0.25 and 0.33,\n  for higher performance, increase the cut-off and the PME grid spacing.\n\n\n\nThere were 5 NOTEs\n\n-------------------------------------------------------\nProgram:     gmx grompp, version 2024.5-conda_forge\nSource file: src/gromacs/gmxpreprocess/grompp.cpp (line 2751)\n\nFatal error:\nThere was 1 error in input file(s)\n\nFor more information and tips for troubleshooting, please check the GROMACS\nwebsite at https://manual.gromacs.org/current/user-guide/run-time-errors.html\n-------------------------------------------------------\n"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_strain.py": "9d710db9887f2e1fc2a4866895b94129a113e9981909340e5fcac7c9b482260c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_molecular_strain.py": "21a55e8efe66f01cde6c283b1ece3f1fbca830fe61324b5fa5ec9c57cec54f1f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_lj_baseline_correction.py": "a0b42c4ff78b900a0c28b162ed5a19f67b67e2078184d85e6ad9c9e8c398e8f1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_STRAIN_PRECISION_FOLLOWUP.md": "c562b1099c14591ee4f9b080ca3b5715467c64de0d50f08fd0136a0fd5b1bad2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-strain-20261109.json": "e16e400d6669b8758474558d8709763c244aa6bd756b610326d4848dabb6c896",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_STRAIN_PROTOCOL.md": "57ecc845c348eeaed1fc941da20234e43c692fa44f3cf79756ff471bae7dfb7c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-periodic-pressure-20261109.json": "d883b535621d9699508dc08965d1ad5ae0e56c4d2103b4569e1cf2dcb0689e87",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/state.g96": "95f52975e50f0f0814a433e1bb666a879c8bb85ca7f725dff065bfdf2426bd9e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "cases": [
+    {
+      "strain": 1e-05,
+      "endpoints": []
+    }
+  ]
+}

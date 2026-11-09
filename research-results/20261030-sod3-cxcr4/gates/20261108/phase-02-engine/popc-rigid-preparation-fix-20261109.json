@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_corrected_popc_preparation.py": "e57c2d4b56de53663c1558b78e9925f54ee9d262c3f83642361e8fbf42099acd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_popc_smoke_patch.py": "7196fcf0603f8142504c9dbb011f006fca8b823a565c2a69c9162f56f1c56804",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_PREPARATION_RIGID_WATER_FIX_PROTOCOL.md": "fb42bf71d74100fb6d1afff74da3464b99e109c4a37a4449adbd681f127116fc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/cropped-popc-water-audit-20261109.json": "46b11752f203e0e045532dcd83ccb9dc469e69df698850d1800cc1d18fb26ee4",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524"
+  },
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_popc_smoke_patch.py",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-rigid-preparation-fix-20261109/fixture",
+      "--topology-sha256",
+      "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+      "--coordinates-sha256",
+      "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 136.78962767300254,
+    "peak_rss_kib": 533592,
+    "stdout_sha256": "b3dc4d6f75370566bb2d8285cd1c1cedd0403611b3d3dbb0f0485ea1afa281d2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "independent_readback": {
+    "constraints": 6505,
+    "maximum_relative_error": 8.52738006928977e-06
+  },
+  "fixture": {
+    "atoms": 8273,
+    "lipids": 34,
+    "waters": 1239,
+    "minimization": {
+      "engine": "OpenMM",
+      "version": "8.6.1.dev-b399af4",
+      "platform": "CPU",
+      "threads": 1,
+      "method": "PME fixed cell, hydrogen bond constraints and rigid water",
+      "cutoff_nm": 1.0,
+      "max_iterations": 1000,
+      "tolerance_kj_mol_nm": 10.0,
+      "duration_seconds": 128.44351892600025,
+      "initial_energy_kj_mol": 2.2081454574162157e+17,
+      "final_energy_kj_mol": -98851.10139466792,
+      "maximum_force_kj_mol_nm": 2712.221065413055,
+      "water_constraints": {
+        "waters": 1239,
+        "added_hh_constraints": 1239,
+        "total_constraints": 6505
+      },
+      "maximum_relative_constraint_error": 8.516524634849532e-06,
+      "serialized_maximum_relative_constraint_error": 8.527380068401591e-06
+    },
+    "topology_sha256": "abc3c0f2b8350eec1ecfb8dc3811c6d1a3bd1f958fdcbeec931d67823c5d64e9",
+    "coordinates_sha256": "8a77e8239e815482b4dd53794159d568a8169dc4659d018a4f29042c22a052d1"
+  },
+  "fixture_json_sha256": "5e74a994a89c79697fd898dee73c1790011f8c24a770bbb8531bafd186cea166"
+}

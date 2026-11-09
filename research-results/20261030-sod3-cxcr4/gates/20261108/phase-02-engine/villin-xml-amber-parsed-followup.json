@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "inputs_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py": "cdafa826e5eb5fd81e46ee51062ffa9fd3ee136c9f9469236182ec9a75f06d03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_MASS_FOLLOWUP_PROTOCOL.md": "e1184402a1be8e2f05cec13915f81af35344e0c3649f52f373bb6b8e12dac838",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_INDEPENDENT_PROTOCOL.md": "d8acbacf48f5c65970eee4d0263a7117d97b0fabe1c7f3df7d076bee14563743",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-xml-amber.json": "c6fa56dd3770b58da056eb369e6441a30605c2587f9c89366b4048069bcd6631",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-before-mass-correction.py.txt": "0280d81b61e19c543889bd37080328288cdccb2f5bc9ea369abc34b6a41112d2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-xml-amber-mass-followup.json": "1a6a47d4ad6fc79ac1470c8589cffc92dfe453962d304349e37bfcd5fb8feb34",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-before-accuracy-parsing.py.txt": "15a39fcd6bf5bc9e88875979f544508363646be330673e9057ce1e100345e9f4",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/test.pdb": "28063e62f8686dc0ec27c723a9d39bf29327874fcf4fd990090d22dc5f925470",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14-all.xml": "96d635545c36ce248e37d23ea82fa05ce4d2e1a6a42cd6d0ec5db3cfe30ca44c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "989d191614667cb35acf3512eea07ee502d5463c3dbd2881f132a3cb3e21ca9d",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_configured_virial.rs": "fc797d9fa431b3997ddf2e9a65c5326057cc631063d53e65e33ae61f1e46d34e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "prepare"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.808753842000442,
+      "peak_rss_kib": 159472,
+      "stdout_sha256": "477b67bbc654eab7a8762d233d324e007b0e32ba85e6197221777c27e8c47ba9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "0",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.720762131000811,
+      "peak_rss_kib": 130808,
+      "stdout_sha256": "07b93dad57829aa05f14d86ba0416b4b0dddbd70b94f6e461b62cb86e2386f86",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "0",
+        "1e-10"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 10.17797212500227,
+      "peak_rss_kib": 132620,
+      "stdout_sha256": "657bf23589ca22b78d37ffd615a5dd5a3b857687fc35bfdf37c3290341cf1e45",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/villin.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame0.inpcrd",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 6.515697817001637,
+      "peak_rss_kib": 193588,
+      "stdout_sha256": "e912aec9a207ace1e351ae1b101811713456d5a97d4204dc59c46fb3539edb45",
+      "stderr_sha256": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "1",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 8.020389894998516,
+      "peak_rss_kib": 130864,
+      "stdout_sha256": "186c2d113b77874f587df6ebd25e9d22dd4e87b384be2c746883a705f96b2a13",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "1",
+        "1e-10"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 10.225887898999645,
+      "peak_rss_kib": 132712,
+      "stdout_sha256": "097e06b6b0a9630215f9daaeb1afe335476e26631931e0def77a6d242edbf7f2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/villin.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame1.inpcrd",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 6.816967831000511,
+      "peak_rss_kib": 193948,
+      "stdout_sha256": "b7dacdeebfedf363089b5fc591d59f269d94f7708dbed3d3abb529bdf63615d1",
+      "stderr_sha256": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "2",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.970251509002992,
+      "peak_rss_kib": 130836,
+      "stdout_sha256": "1c5cecddf70d06c2847b9fca8d273fc01ff9770d6eda104cea951d20f3fa9b89",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "2",
+        "1e-10"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 10.325639088998287,
+      "peak_rss_kib": 132588,
+      "stdout_sha256": "e265078cd530c15c231667d18f9d05087975088e1b50787a3491282b9bab05ec",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/villin.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame2.inpcrd",
+        "1e-9"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 6.365219667000929,
+      "peak_rss_kib": 193624,
+      "stdout_sha256": "11eeec479d95aa00bb2193e5061279446ed34a2e4a5aaef139cf90b97d8c8fe9",
+      "stderr_sha256": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "0",
+        "1e-9",
+        "control"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 7.570854960998986,
+      "peak_rss_kib": 130996,
+      "stdout_sha256": "07343ea42c832093ed2d0a61b77e1715693f4b63de6f1fd8e26f9ba5eec6e98b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "cases": [
+    {
+      "frame": 0,
+      "reference_energy": -114163.59911642285,
+      "gumol_energy": -114163.55594235433,
+      "energy_error": 0.04317406851623673,
+      "energy_limit": 1.1516359911642287,
+      "reference_energy_difference": 3.1652161851525307e-06,
+      "reference_energy_limit": 0.011426359911642283,
+      "force": {
+        "max_error": 0.0028880539982765185,
+        "components_over_limit": 0,
+        "rms_error": 0.0003762262921241381
+      },
+      "reference_force": {
+        "max_error": 5.005412049285951e-06,
+        "components_over_limit": 0,
+        "rms_error": 8.226986288199386e-07
+      }
+    },
+    {
+      "frame": 1,
+      "reference_energy": -114147.70688319948,
+      "gumol_energy": -114147.66369575112,
+      "energy_error": 0.04318744836200494,
+      "energy_limit": 1.1514770688319949,
+      "reference_energy_difference": 3.143330104649067e-06,
+      "reference_energy_limit": 0.011424770688319947,
+      "force": {
+        "max_error": 0.0028814258678409033,
+        "components_over_limit": 0,
+        "rms_error": 0.0003762056325275955
+      },
+      "reference_force": {
+        "max_error": 5.0141181873186724e-06,
+        "components_over_limit": 0,
+        "rms_error": 8.233654089573112e-07
+      }
+    },
+    {
+      "frame": 2,
+      "reference_energy": -114129.83256106821,
+      "gumol_energy": -114129.78939704876,
+      "energy_error": 0.04316401944379322,
+      "energy_limit": 1.1512983256106821,
+      "reference_energy_difference": 3.2729003578424454e-06,
+      "reference_energy_limit": 0.01142298325610682,
+      "force": {
+        "max_error": 0.002902322781569211,
+        "components_over_limit": 0,
+        "rms_error": 0.00037631783030071824
+      },
+      "reference_force": {
+        "max_error": 5.0039723191730445e-06,
+        "components_over_limit": 0,
+        "rms_error": 8.22908359397215e-07
+      }
+    }
+  ],
+  "seeds": [
+    null,
+    41123,
+    41137
+  ],
+  "preparation": {
+    "atoms": 8867,
+    "residues": 2798,
+    "total_charge_e": -2.359745946984692e-08,
+    "max_mass_difference_dalton": 0.0,
+    "max_charge_difference_e": 2.195112647207509e-09,
+    "force_types": [
+      "HarmonicBondForce",
+      "NonbondedForce",
+      "PeriodicTorsionForce",
+      "HarmonicAngleForce"
+    ],
+    "openmm_version": "8.6.1.dev-b399af4",
+    "parmed_version": "4.3.1"
+  },
+  "halved_charge_control": {
+    "max_error": 1494.7884643112047,
+    "components_over_limit": 26590,
+    "rms_error": 421.0762932468165
+  },
+  "energy_changes": [
+    {
+      "gumol": 15.89224660320906,
+      "reference": 15.892233223363291,
+      "error": 1.3379845768213272e-05,
+      "limit": 0.010158922332233634
+    },
+    {
+      "gumol": 33.76654530556698,
+      "reference": 33.76655535463942,
+      "error": 1.0049072443507612e-05,
+      "limit": 0.010337665553546394
+    }
+  ],
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/prepare.stdout": "477b67bbc654eab7a8762d233d324e007b0e32ba85e6197221777c27e8c47ba9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/villin.prmtop": "5fe284bf2cee7549e774e6529cd3172a9d1242ee887cfb46e773a329926f2afb",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame0.inpcrd": "993680fe22e55f987e0772b465dc9939d1a2c804e41a9833fc24607d0d426689",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame1.inpcrd": "200ada819a24ba6e2a5f3857679579d2db23c6283b11bdc50dbcf1f654c1df8e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/frame2.inpcrd": "6b76085019c38471e172c1fa4ab1226056e4e2dd2baaa3b8de2709956877b5c7",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-9.stdout": "07b93dad57829aa05f14d86ba0416b4b0dddbd70b94f6e461b62cb86e2386f86",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-9.npz": "51a011d997ba8dc34bc60f24d08b925caf141ff1ac867907cb0205ebc8191a2c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-10.stdout": "657bf23589ca22b78d37ffd615a5dd5a3b857687fc35bfdf37c3290341cf1e45",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-1e-10.npz": "ca20f93ead102676d7fcbb902149481f0323580bc38044936277666655331534",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-0.stdout": "e912aec9a207ace1e351ae1b101811713456d5a97d4204dc59c46fb3539edb45",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-0.stderr": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-9.stdout": "186c2d113b77874f587df6ebd25e9d22dd4e87b384be2c746883a705f96b2a13",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-9.npz": "e0c74665a115d0b0855c3b8f4ae62edeacb57e019dcd5ea685ce720cc7cbecfb",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-10.stdout": "097e06b6b0a9630215f9daaeb1afe335476e26631931e0def77a6d242edbf7f2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-1-1e-10.npz": "02af96b49fb12086adc3b59a96ddf72377a711ca28a9ae4c45b4336a5a37b912",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-1.stdout": "b7dacdeebfedf363089b5fc591d59f269d94f7708dbed3d3abb529bdf63615d1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-1.stderr": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-9.stdout": "1c5cecddf70d06c2847b9fca8d273fc01ff9770d6eda104cea951d20f3fa9b89",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-9.npz": "c5e2d01a1a090d5cd2f1b46484f737570929a690418d06f889c7dd1bf47e5eb9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-10.stdout": "e265078cd530c15c231667d18f9d05087975088e1b50787a3491282b9bab05ec",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-2-1e-10.npz": "0bbe7e7cba90ca9b282829f7da788b6066edba08020664e9f04c55ac22efbda0",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-2.stdout": "11eeec479d95aa00bb2193e5061279446ed34a2e4a5aaef139cf90b97d8c8fe9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/gumol-2.stderr": "4ee627a7e1e0010ddcbaf47601c4ad3a6aaedeb0eec13aa2c782df56da65874b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-control.stdout": "07343ea42c832093ed2d0a61b77e1715693f4b63de6f1fd8e26f9ba5eec6e98b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-control.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-parsed-followup-20261108/reference-0-control.npz": "3632414b4b02b89bc38c2081049ce1e9dccee8f0136af8df40b4c577a47ec4e0"
+  }
+}

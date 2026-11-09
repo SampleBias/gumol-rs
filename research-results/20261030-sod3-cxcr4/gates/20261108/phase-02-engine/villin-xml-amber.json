@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "inputs_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py": "0280d81b61e19c543889bd37080328288cdccb2f5bc9ea369abc34b6a41112d2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_INDEPENDENT_PROTOCOL.md": "d8acbacf48f5c65970eee4d0263a7117d97b0fabe1c7f3df7d076bee14563743",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/test.pdb": "28063e62f8686dc0ec27c723a9d39bf29327874fcf4fd990090d22dc5f925470",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14-all.xml": "96d635545c36ce248e37d23ea82fa05ce4d2e1a6a42cd6d0ec5db3cfe30ca44c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "989d191614667cb35acf3512eea07ee502d5463c3dbd2881f132a3cb3e21ca9d",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_configured_virial.rs": "fc797d9fa431b3997ddf2e9a65c5326057cc631063d53e65e33ae61f1e46d34e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "prepare"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 4.467407545002061,
+      "peak_rss_kib": 158900,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "a37674261ee7701990532dfde14deadc6524de398d5afa665e84771aa3ea30cd"
+    }
+  ],
+  "cases": [],
+  "seeds": [
+    null,
+    41123,
+    41137
+  ],
+  "failure": {
+    "type": "RuntimeError",
+    "message": "prepare failed: Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py\", line 215, in <module>\n    prepare()\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py\", line 68, in prepare\n    raise ValueError(f'atom mapping mismatch: names {names[:8]}, mass {max(masses)}, charge {max(charges)}')\nValueError: atom mapping mismatch: names [], mass 0.00549999999999784, charge 2.195112647207509e-09\n"
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/prepare.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/prepare.stderr": "a37674261ee7701990532dfde14deadc6524de398d5afa665e84771aa3ea30cd",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/villin.prmtop": "daaf2a70696c2c48bc2fd4feac22762ef072a83d55090ed35acc98a94c4bea1c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/frame0.inpcrd": "993680fe22e55f987e0772b465dc9939d1a2c804e41a9833fc24607d0d426689",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/frame1.inpcrd": "200ada819a24ba6e2a5f3857679579d2db23c6283b11bdc50dbcf1f654c1df8e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-20261108/frame2.inpcrd": "6b76085019c38471e172c1fa4ab1226056e4e2dd2baaa3b8de2709956877b5c7"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": "one or more prospective comparison or sensitivity limits failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_finer_trajectory.py": "92445f17d53b9802f198a6dbeedc89bf3f506379c927296ae8beccde0d5fc1c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_lj_baseline_correction.py": "a0b42c4ff78b900a0c28b162ed5a19f67b67e2078184d85e6ad9c9e8c398e8f1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_TRAJECTORY_PROTOCOL.md": "61ecf2fc456d7808dd2a393d218e3dc72d80ca714fb959df5f496d11fdb0236f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_FINER_PME_FOLLOWUP.md": "90ee43bb6344bf1676ceecf31ec26c14a9e6d69861e18500a59765fea772d9ff",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-independent-reference-2fs.json": "8cf74ddca45b2f2217ad841189ba4d327a5bc48a78c7e67aacfb1c59b531bc0e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-finer-trajectories.json": "7d339854f8a95472059e80d7db0e963e27b2e798a66535d0d7c7ecdae3f05390",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-finer-trajectories-20261109/2fs.json": "d8ee01347d9fb4ff6763cfb54a8f0619461fb1e87994d901043ae01eaaeec00f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179"
+  },
+  "timestep_fs": 2,
+  "openmm_version": "8.6.1.dev-b399af4",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_finer_trajectory.py",
+      "--worker",
+      "2"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 201.36253288300213,
+    "peak_rss_kib": 189632,
+    "stdout_sha256": "7e099ffd31ba461c7d5f16fef7c9a722dbed382ad1a5c8b5a8756b5119cfec30",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "passed": false,
+    "steps_compared": 500,
+    "maximum": {
+      "position_nm": 8.709485448166188e-05,
+      "velocity_nm_ps": 0.005145585025249311,
+      "box_nm": 3.6060400998572106e-07,
+      "temperature_k": 0.012108408516780855,
+      "pressure_bar": 0.9824969030526063,
+      "force_kj_mol_nm": 1.3162144139353131,
+      "constraint_relative_error": 3.084771615924353e-08
+    },
+    "final_state_errors": {
+      "position_nm": 5.029977369541694e-05,
+      "velocity_nm_ps": 0.0033463560473605547,
+      "box_nm": 2.0770427289207305e-07,
+      "temperature_k": 0.009179870600831919,
+      "constraint_relative_error": 3.084771560413202e-08
+    },
+    "first_failed_step": {
+      "force": 160,
+      "pressure": 386
+    },
+    "sensitivity": {
+      "max_displacement_nm": 0.3349696975297685,
+      "max_scale_change": 6.46182723033073e-05,
+      "max_thermostat_change": 0.001159873589150484,
+      "cutoff_crossings": 702
+    },
+    "checkpoints": [
+      {
+        "step": 0,
+        "errors": {
+          "position_nm": 6.938893903907228e-18,
+          "velocity_nm_ps": 0.0,
+          "box_nm": 0.0,
+          "temperature_k": 5.684341886080802e-14,
+          "pressure_bar": 0.017808978189805202,
+          "force_kj_mol_nm": 0.0008934928644066531,
+          "constraint_relative_error": 1.617667888531571e-09
+        },
+        "temperature_k": 303.0288726039971,
+        "reference_pressure_bar": [
+          -1457.1632549496287,
+          -2774.2771796905017,
+          -3752.727280346596
+        ],
+        "cutoff_crossings": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "step": 100,
+        "errors": {
+          "position_nm": 5.023487509303592e-07,
+          "velocity_nm_ps": 3.0013321595134812e-05,
+          "box_nm": 1.7089117010371524e-08,
+          "temperature_k": 3.438524711896207e-05,
+          "pressure_bar": 0.00334856590416166,
+          "force_kj_mol_nm": 0.007704707166567459,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 166.14215117979953,
+        "reference_pressure_bar": [
+          -2846.761530036771,
+          -2413.918746240144,
+          -2675.551489053401
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "step": 200,
+        "errors": {
+          "position_nm": 3.304919551472274e-06,
+          "velocity_nm_ps": 8.038805984855735e-05,
+          "box_nm": 2.0770571040884533e-08,
+          "temperature_k": 0.0001537066974606205,
+          "pressure_bar": 0.01019635450302303,
+          "force_kj_mol_nm": 0.0188971196585328,
+          "constraint_relative_error": 3.084771549310972e-08
+        },
+        "temperature_k": 187.73181676492536,
+        "reference_pressure_bar": [
+          -207.86880696640907,
+          -1400.4942499538774,
+          -1624.9500784828467
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "step": 300,
+        "errors": {
+          "position_nm": 5.925878867663048e-06,
+          "velocity_nm_ps": 0.0002689101701640606,
+          "box_nm": 1.4809204973431633e-08,
+          "temperature_k": 0.0005929123059900121,
+          "pressure_bar": 0.06616463209331869,
+          "force_kj_mol_nm": 0.0664659752942498,
+          "constraint_relative_error": 3.084771549310972e-08
+        },
+        "temperature_k": 190.88735517749126,
+        "reference_pressure_bar": [
+          319.06579908040544,
+          358.4133688738703,
+          -1580.8174208124376
+        ],
+        "cutoff_crossings": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "step": 400,
+        "errors": {
+          "position_nm": 2.6849974055664916e-05,
+          "velocity_nm_ps": 0.0012037030272924465,
+          "box_nm": 9.613224061233439e-08,
+          "temperature_k": 0.0004456279808664476,
+          "pressure_bar": 0.4042964267642901,
+          "force_kj_mol_nm": 0.18805133873092927,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 210.71424701196923,
+        "reference_pressure_bar": [
+          -1003.3424196829318,
+          -676.4716241089416,
+          -1192.6122675734075
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "step": 499,
+        "errors": {
+          "position_nm": 5.193496711164425e-05,
+          "velocity_nm_ps": 0.003169888380281982,
+          "box_nm": 2.002386378929799e-07,
+          "temperature_k": 0.00393793235866724,
+          "pressure_bar": 0.9510488470268683,
+          "force_kj_mol_nm": 0.6141367887050819,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 219.0201754699958,
+        "reference_pressure_bar": [
+          2405.8629524825674,
+          1237.023677782919,
+          585.0222223277007
+        ],
+        "cutoff_crossings": [
+          0,
+          2,
+          1
+        ]
+      }
+    ]
+  }
+}

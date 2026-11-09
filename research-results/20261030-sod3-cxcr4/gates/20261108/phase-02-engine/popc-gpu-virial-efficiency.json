@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "inputs_sha256": {
+    "research-results/20261030-sod3-cxcr4/validate_popc_gpu_thermostat_smoke.py": "451dd0cd7c0e670613c669092d7f0743306efea58d9e1b6c2c83c69d297faf75",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_GPU_THERMOSTAT_SMOKE_PROTOCOL.md": "d6dbe355ecf747a1434035b64d1778b62106ae4fc16ebf125c9eebc7fd475e54",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_GPU_PROJECTED_TEMPERATURE_PROTOCOL.md": "d1a6f8b8986895b88bf80049e61987fc1ac395f3835067234b879f67a4f14eab",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-gpu-thermostat-smoke.json": "2dd47de887b0654c18f1b5cf5e9555b0f0f2dd766ac7f726a1aa90a1751858bd",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_VIRIAL_EFFICIENCY_PROTOCOL.md": "59d0862a459c53cfed5cb28ec30648f3d08d7b99d693763b06c1d88339797cef",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-gpu-projected-temperature.json": "a482e6de3e34c1e15a39d53c6f95010aba769546285941078ea212692316a5a4",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-before-virial-efficiency-validator.py.txt": "57e322a5b223feef1043409e8c610fa7cbf732fe4ddc75fd8292002fbdefce22",
+    "dev_archive/generated/phase2-before-virial-efficiency-20261108/synchronized_experimental.rs": "dd803789d422277560ed8e68bd01493380e45211211bfd375354bd64e30f4e35",
+    "dev_archive/generated/phase2-before-virial-efficiency-20261108/phase2_popc_gpu_thermostat_smoke": "6e237c1c46cd0f574d83d4a6c75a16ede2c2a4e8f7a0ae69d593e126f1e2fd31",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-before-projected-temperature.rs.txt": "e39d4072e4aa2f66957f0a9fea0012a55b7d90fb39b748853d12c9d7ac0b29b5",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-before-projected-temperature-validator.py.txt": "35810fa172b55a99034c1906e7e976c3cb381cdc55e1c755e1d2ea664e3c3121",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-amber-gpu-strict.json": "2d145693dcd9585fb695b2601decf00adb4eed55ea4c7c66b71ac18f511cb49e",
+    "target/release/examples/phase2_popc_gpu_thermostat_smoke": "0112a1540a491816b79aa3748896878be9649d48c25d1613adfd63f4d8598a68",
+    "examples/phase2_popc_gpu_thermostat_smoke.rs": "1bca50cd22d2671b92168af59411157cef701d1f12ebf92cf1eda1b5d7e30906",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "gumol-core/src/energy/functions.rs": "0257f3f0c5216fbf1542afcb2c9a5abf8f5a87373cf61b39877537a9eea63408",
+    "gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3"
+  },
+  "timeout_seconds": 180,
+  "address_space_limit": null,
+  "failure": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_popc_gpu_thermostat_smoke",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 30.077981034002732,
+    "peak_rss_kib": 687024,
+    "stdout_sha256": "9097fdadf243da3383ca2b1af46af4e68f7e2f6f6760a7f8b6cb92faa92cb4f6",
+    "stderr_sha256": "b48b6a8e71a11cf7819f140bf2a69d36167225169aa4396c51b55e3b961cc1b9"
+  },
+  "stderr": "starting diagnostic step 1\nstarting diagnostic step 2\nstarting diagnostic step 3\nstarting diagnostic step 4\nstarting diagnostic step 5\nstarting diagnostic step 6\nstarting diagnostic step 7\nstarting diagnostic step 8\nstarting diagnostic step 9\nstarting diagnostic step 10\n",
+  "prior_comparison": {
+    "maximum": {
+      "temperature_k": 1.1146994438604452e-10,
+      "pressure_bar": 4.551520760287531e-08,
+      "cell_nm": 0.0,
+      "scale": 1.1102230246251565e-16
+    },
+    "limits": {
+      "temperature_k": 1e-07,
+      "pressure_bar": 1e-05,
+      "cell_nm": 1e-09,
+      "scale": 1e-10
+    }
+  },
+  "result": {
+    "atoms": 8273,
+    "constraints": 6505,
+    "coulomb_stats": [
+      11,
+      0,
+      0
+    ],
+    "frames": [
+      {
+        "cell_nm": [
+          3.101804060319488,
+          3.117149080406406,
+          7.9447481834025355
+        ],
+        "pressure_bar": [
+          1562.87230383773,
+          1929.848772560887,
+          -303.8717648790111
+        ],
+        "scale": [
+          1.0000013090204036,
+          1.0000013090204036,
+          0.9999997713461763
+        ],
+        "step": 1,
+        "temperature_k": 303.0761271030451
+      },
+      {
+        "cell_nm": [
+          3.101808116543503,
+          3.1171531566970776,
+          7.944746363077345
+        ],
+        "pressure_bar": [
+          1560.7830645723047,
+          1928.412503426976,
+          -304.4974425981517
+        ],
+        "scale": [
+          1.000001307698338,
+          1.000001307698338,
+          0.999999770876918
+        ],
+        "step": 2,
+        "temperature_k": 302.84795969095296
+      },
+      {
+        "cell_nm": [
+          3.101812170513814,
+          3.1171572307228965,
+          7.944744543630499
+        ],
+        "pressure_bar": [
+          1559.4282450454152,
+          1927.8252231236618,
+          -304.35010415382567
+        ],
+        "scale": [
+          1.0000013069700506,
+          1.0000013069700506,
+          0.9999997709874219
+        ],
+        "step": 3,
+        "temperature_k": 302.46699391581024
+      },
+      {
+        "cell_nm": [
+          3.101816223983619,
+          3.117161304245734,
+          7.944742729343439
+        ],
+        "pressure_bar": [
+          1558.8105642712903,
+          1928.008057763953,
+          -303.4842285602493
+        ],
+        "scale": [
+          1.0000013068069833,
+          1.0000013068069833,
+          0.9999997716368286
+        ],
+        "step": 4,
+        "temperature_k": 301.9341395717551
+      },
+      {
+        "cell_nm": [
+          3.1018202787416316,
+          3.117165379063151,
+          7.944740924578473
+        ],
+        "pressure_bar": [
+          1558.9238352482862,
+          1928.9977189122792,
+          -301.88624458416524
+        ],
+        "scale": [
+          1.000001307220583,
+          1.000001307220583,
+          0.9999997728353166
+        ],
+        "step": 5,
+        "temperature_k": 301.2506652175843
+      },
+      {
+        "cell_nm": [
+          3.1018243366016005,
+          3.1171694569978707,
+          7.94473913402218
+        ],
+        "pressure_bar": [
+          1559.7775985814997,
+          1930.8061828595482,
+          -299.5017299140076
+        ],
+        "scale": [
+          1.000001308218918,
+          1.000001308218918,
+          0.9999997746237026
+        ],
+        "step": 6,
+        "temperature_k": 300.41819488542467
+      },
+      {
+        "cell_nm": [
+          3.1018283993563656,
+          3.117173539851602,
+          7.94473736201377
+        ],
+        "pressure_bar": [
+          1561.386061267457,
+          1933.4012572768327,
+          -296.3889817249915
+        ],
+        "scale": [
+          1.0000013097952445,
+          1.0000013097952445,
+          0.9999997769582637
+        ],
+        "step": 7,
+        "temperature_k": 299.4387031581586
+      },
+      {
+        "cell_nm": [
+          3.101832468728859,
+          3.1171776293558002,
+          7.944735612834476
+        ],
+        "pressure_bar": [
+          1563.6975142538174,
+          1936.774543843619,
+          -292.5577289571623
+        ],
+        "scale": [
+          1.0000013119270217,
+          1.0000013119270217,
+          0.9999997798317033
+        ],
+        "step": 8,
+        "temperature_k": 298.31450940783236
+      },
+      {
+        "cell_nm": [
+          3.1018365464962265,
+          3.117181727296402,
+          7.944733891025706
+        ],
+        "pressure_bar": [
+          1566.7426895716328,
+          1940.9419088116208,
+          -287.9643078260381
+        ],
+        "scale": [
+          1.0000013146317244,
+          1.0000013146317244,
+          0.9999997832767691
+        ],
+        "step": 9,
+        "temperature_k": 297.04827105837103
+      },
+      {
+        "cell_nm": [
+          3.101840634395614,
+          3.117185835419149,
+          7.94473220095186
+        ],
+        "pressure_bar": [
+          1570.5093973073197,
+          1945.8811482888889,
+          -282.6384232915482
+        ],
+        "scale": [
+          1.0000013178964546,
+          1.0000013178964546,
+          0.9999997872711825
+        ],
+        "step": 10,
+        "temperature_k": 295.64297597664705
+      }
+    ],
+    "initial_temperature_k": 303.15094762656923,
+    "pair_stats": [
+      11,
+      0,
+      0
+    ],
+    "setup_and_steps_seconds": 28.970667977
+  }
+}

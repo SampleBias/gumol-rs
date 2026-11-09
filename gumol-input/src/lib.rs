@@ -62,6 +62,8 @@ mod simulations;
 mod study;
 mod verified_amber;
 
+#[cfg(feature = "pme")]
+pub use self::amber::read_amber_with_pme_order;
 pub use self::amber::{read_amber, AmberCoulomb, AmberOptions};
 pub use self::analysis::parse_analysis_strict;
 

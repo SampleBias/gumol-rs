@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/build_walp23_scaffold.py": "48a2dfcc243a43398dabc466892b97d5fffd981d6652d46de76d64989713d4d3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_SCAFFOLD_PROTOCOL.md": "3cb526167091aa04f667c22412fe34ab9ffcd53d819cd524d87256a6dc25b099",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/PeptideBuilder-1.1.0-py3-none-any.whl": "a0a26117bbaec96acca62aa37f3630f8bf2f3fb531c9b372b6be8745c966abdf",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8"
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "message": "finalize failed: Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/build_walp23_scaffold.py\", line 205, in <module>\n    finalize()\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/build_walp23_scaffold.py\", line 97, in finalize\n    raise ValueError('incorrect capped sequence')\nValueError: incorrect capped sequence\n"
+  },
+  "limitations": "Idealized peptide-only scaffold, not a membrane, dynamics or physical validation.",
+  "heavy": {
+    "builder_sequence": "GGWWLALALALALALALALALWWAG",
+    "peptide_sequence": "GWWLALALALALALALALALWWA",
+    "residues": 25,
+    "heavy_atoms": 181,
+    "max_angle_error_degrees": {
+      "phi_degrees": 1.207418350190892e-06,
+      "psi_degrees": 1.2074183146637552e-06,
+      "omega_degrees": 1.478779324770585e-06
+    },
+    "serialized_max_angle_error_degrees": {
+      "phi_degrees": 0.08632961882911871,
+      "psi_degrees": 0.07382608315202788,
+      "omega_degrees": 0.05413156889576953
+    },
+    "biopython_version": "1.84",
+    "numpy_version": "1.26.4"
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/PeptideBuilder-1.1.0-py3-none-any.whl": "a0a26117bbaec96acca62aa37f3630f8bf2f3fb531c9b372b6be8745c966abdf",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/walp23-heavy.pdb": "c3f17c42f215f92b981d4ed2f43f9dcb36c69b221ab44c50f0c2583b2b1c7470",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/heavy.stdout": "fd0469339e68bc1eec2018c89d7368c0951e3329b8aa2238b95d3dc7f3eff482",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/heavy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/finalize.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-20261108/finalize.stderr": "78f5e894719227a349a4ed75b5ecf21718a856f26dfe83c8399427a0b2b0eb25"
+  }
+}

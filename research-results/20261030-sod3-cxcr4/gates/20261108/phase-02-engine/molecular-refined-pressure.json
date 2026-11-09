@@ -1,0 +1,1260 @@
+{
+  "schema_version": 1,
+  "kind": "molecular-barostat-candidate",
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_BAROSTAT_CANDIDATE_PROTOCOL.md": "1ed9f1ba1125921802e8eea52757406ba754d069e4af7d2a80bfa0653e213c3a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_INTEGRATED_REFERENCE_PROTOCOL.md": "09f30bb35f98556b3c5b25ecdd78231df51d36194e30e49c9065aa0542d5dfbc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_REFINED_PRESSURE_PROTOCOL.md": "61b2903916c43854a3d796765a8068163434f8ebaf491aa2129b797b001f9ec5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/molecular-barostat-candidate.json": "c91828badc6148ebd0bdc9098971ef17bf6a5fc699e40023ac011a988666662c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/molecular-integrated-reference.json": "d8270b58ca6fe2c1b1162f707cd379fb5fc1a74b5e5ce90a2c8b3759324c7b00",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/molecular-drift-stage.json": "a1c58fe735e5a4b888895b3262fe61cb14584969ee08179bfd2b2c492c94f016",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_PRESSURE_REFERENCE_PROTOCOL.md": "0a3b0c39d371870be1e1cc46142447b45c3de34c1280f76131d794ba64c2c3c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/molecular-pressure-reference.json": "de2929f4273479b7498f4a35c8e0c4b30092c7bcd4defd4a2759d928eadbe49b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_molecular_refined_pressure.py": "58563e5586aee1b054414597baa215c3db1770b0f56335f16d7b1842e0ee8e7b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_coupled_constraint_pressure.py": "aa6769f810d23dbd181cd328306d3500a5ddf02047a6c28c81c71cfd509ed78d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_hydrogen_branch_gmx_settings.py": "959f9e8c232e4f4aade66dc1816aab0aeb0cc4ca444dca845f6d6a34f68271cf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_molecular_pressure_reference.py": "4ee5c213a3fa12e2264d6587bffecc747adbd023dafddec4487960c81abfc25b",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_hydrogen_branch_molecular.rs": "754e36fcaa5d4442769c5e841be10b44abe4c3dcc470f3d123d046b9916f17ac",
+    "/home/s4mpl3bi4s/gumol-rs/target/debug/examples/phase2_hydrogen_branch_molecular": "ea9bc96fc0f1df45d050b51c020191d4d99f95aff6a8a16f9cd12b595c28c57c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/__init__.py": "c513bcdf3407fb0efdffc8f2f4e61d4de40b0a6612c3017af948e0245bf319ab",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so": "5f3ac4b18dd9f51b5a81fff0310321c6c88397fe561ee3aeef47a4ec2acab9ac",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/consts.rs": "972060e79ebd9b6e966bf12f5c837f5d3459e6f30cef3286334a7e10a765f6ad",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/cmap.rs": "ff1cd489e364333c05a69daf23a2c3d186e7113741dbecedff158168ebc87be8",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/computations.rs": "8def075cfb492906c59ada6c130a2742c5e44dd6aba87dc0bdc1733eac7e5432",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/functions.rs": "b6fe0ef3ba60c493d90c33e83d19a3d9bd1c8813320f12eebb3b076ea69ff996",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/mod.rs": "37e2645d2523f08b2fd810751df6858b9d6fd16ee1b61e21116ac964205c6130",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/wolf.rs": "4055e025927e6af0904b62d89a925beb9ffed9f74944b98ac77894bd2372d0fb",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/mod.rs": "9036128a17ec9ec45650da335e46d660faae8a7a042226726bebcc1df35c6c3b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/pairs.rs": "e1d8623dd1a92a221a95164060295419b3affc4d0482154092d9e8c64d982ffb",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/restrictions.rs": "fce6a3787c9b863246e200bcd932ef1c331e69422e054185e4aa3527e1ff527a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/force_cap/provider.rs": "c12d196daa1ac482b4ab6f645caff6893e9d2c45658ac4df54f1b0c2b3e4af05",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/force_cap.rs": "3e82e8b23bf3b52eba71d79d3c9a6552192e29b2451b1766ea5f301e36201881",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/lib.rs": "b1ee392a897af4f47943f3d5de83f7c2ab8768e611720e0be005099a35097e70",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/math.rs": "fd5dfff971876388a95f921580ec1e75c0ae9bbf624d9419dc1e84c0d479f64b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/atom_label.rs": "a38ab3a95a80171f526dab8bd9acccb608f11047f6f0186c4b02570576bf6e36",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/bilayer.rs": "624dfd567440b0df36b8be505bdf116d45db27e1594c5def385ed99437d5d176",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/cache.rs": "bf9cb0c270c0a8278c36153040668791f4cfcbc41d64828bd7b46080ebba7657",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/chfl.rs": "cd49940db947f1ee0d05e22a6001737f2342b490e5236d4e6e6cb3d671692c18",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/compute.rs": "f98827708661915a242d6887fa20e8926cfda275676e02425eb70dff16a7e9ab",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/bonding.rs": "6437b788a78039b6dd72d90d0d651b97b890115e3294ecc6e5fa6e0337b32181",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/cells.rs": "bc395b43ed41de8301132a89d8b0fe2b93ebf30006b9438cb037325a555407bb",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/composition.rs": "eebaaeb752dbd728155ecfde12506c06ba5abd60fb5f3b3e049eca758d8554d4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/configuration.rs": "9b545eb80c38d2fed2f89c6f6417a425d22df6b037b6faa8e2781145046ef245",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/connect.rs": "6415f566762e710aeea55804ff3207b688cac7dea8666f80945579b036eb80a4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/mass.rs": "89a4db9485a0674038b2a7ccae5924a367e4bc40963bb8f3a942e2ae06e13dd5",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/mod.rs": "34971972a55bd2bf9cd61a1ce3d2651336033a00ecc77906096362e1adfd50e4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/molecules.rs": "d8243eff811217554a36f066bb91cba95e60eade01a7c7917f5460746bf6415a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/config/particles.rs": "dd6376777f9ae46c4e0826e82b9156d8437b9effbd7736a008d36a9f388a65cb",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/energy.rs": "cd0c7263bf79ccdd64f999230903a571156b3fe9fa8c055d956bdb1aec8dd64a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/force_capping_tests.rs": "a72c77373cdacb84360e7654c15d37b6affec36d81b22d85d771d56d5278cedd",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/force_provider.rs": "cce5534b8d0166d1e8f969904ecfcc0b4b59d4d75f6314b608f279d7b130d5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/interactions.rs": "a7063f8f0d75b30b06e2aa779f47e48e82991446de83d75b879cb20cd4e8b9ef",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/metal.rs": "e78f0f6a00720ae1a129ab4db5f786140fec9c29fb8db8b89b66d7a45bd75f41",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/mod.rs": "7e6c254e11a2b272ed2e58a2593f2e438b89335b6d261bc2c1a8b30007bdd14b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/neighbor.rs": "cb9567c2893841df69cf54e8c6f301ff52b889e6d8b71bc5833eb7dfa4d16e43",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/spatial_bins.rs": "6839792decd9a485ba14516dbd6b619730643f18a0d7c5a3eeaab4fd6fc3531f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/sys/system.rs": "3a6271dcaa56f7bfd10b0b8917483698ac4f5e4f517f0aa3dd1e772322480550",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/types/arrays.rs": "560f685bb6bcd29b90f6a2e83f3bf2c5ca9f381714e32403c97eff64b5084b2d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/types/complex.rs": "6bc1b0184e0ca9e4fb07d494d2748625a47008c4066606083b237a9a252e15d5",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/types/matrix.rs": "5e644112306ec6cba9eb3cf241c282523378b74bfbbf5d674630d40ff2d18e62",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/types/mod.rs": "2c8d953260eef4c7a2b310acad0bbbee19e88bbd831d8d9b86254f2d790a6f77",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/types/vectors.rs": "3db36f5f1c67842b842dd1974c1e3b404e44b731a18a4235d53a92250c3d0a27",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/units.rs": "04b4b6f016ce48976e9c713e986ae03ad47a50e85c506a8c38d8dcee9a6ab536",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/utils/macros.rs": "cded1d1dac7e436438ef3f8f07fa9e5408c464b2e4b73990866332da1a0a07fa",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/utils/mod.rs": "62ad6caa3f2fe6e2aebabb55d7936c479e1bde6f7476f5a124f0776aca60356f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/utils/thread_vec.rs": "4d25ef72090653eeeaa1778679ea2c101d7bb82313227c1fd861bffa37ee2f81",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/utils/xyz.rs": "fedead0ba13849ef432d8ebedf96768ac55cbac40bd6bfeb3a1f2dc882710b2a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/assembly_tests.rs": "00526355fd0f78b4d1d0bb168a06352606ddce67955efa2af08c4bf7c6e7e8e1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/element.rs": "2965adc886ed44dec1d18b113eed0705771aac6e09d8314b3841d0b3e0cab097",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/geometry.rs": "b353aea2ada1cc11703315b15a11e80438c932c72ee28218aef83224c8d12e9c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/hbond.rs": "ae30ed17fd2d1ac4df515d915dca9e6069cb7ed23793b5d3bc14c8339d822870",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/kabsch.rs": "04a4ba1dfc137454759f016e236ed8db687c34560a059a95c1831ff73f46f527",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/lattice_diagnostic.rs": "e8a2f2b96459f1b1e4243180a7f88be0e9b2081c3741a80f6a8ff81e5d2103af",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/mod.rs": "5fe052452ec980bafe325893c6564b1fa45a2005ca8abe02c25c9eae4ad1f514",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/reconstruct.rs": "08f1372849f4425bf94b6e6325cd524bd7b065b260554803a97bfe72b38fb3cc",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/sasa.rs": "83d1bef0f04516be2fcc6c707628d1497f7fe536fa3d74d7eaee5179bcee5f69",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/selection.rs": "f07d4c43162a1df8ab3367688c958734a03266f73199c4f3c646b4641ba8a86b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/analysis/tests.rs": "5225f90db0c422e3577678452554a4c7eb859d9222159f750f2eabdf63b8f58f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/cascade_propagator.rs": "6baae83aa2c539903b7be52b5d7505beb28b5f781a3d3c660d14e22b17763d4f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/lib.rs": "b1346e33bd3712a7fd4a59dacfe683025658f86002299219b81de524ed1f04f9",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/mod.rs": "3e6e0477c2ab5b00b90f2dfd01e499a63eb7f28d018c4f0dd2760194951129c2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/monte_carlo.rs": "7b9eec0b9fb72922922ba916f92a14443044e973ec0dbb630b7e4755f37d621d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/moves/mod.rs": "38135624bbb5611e61b2b18c61d09cc73244450a5cd5d543509c31b856d9d49c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/moves/resize.rs": "3a9359672f889d5fcc1fa13d03a7676f4b7d9391359d63a1de57a37dd0168f52",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/moves/rotate.rs": "666357f38d085a91fadd4a561289e3c631bb937dccacd8b8f67872e8463a8e99",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/mc/moves/translate.rs": "4657d4b2c47997ff1de66c7475286a886bdd7d7f86943dc9902d78562c507bd1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/adaptive_timestep.rs": "d16d3753bbc8256d17bedf92cd2864a265cdeef8b521e81799aa9edd4ff6dce7",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/controls.rs": "6780c68def40db6e1570a7b04608c0d5829b10a7886e4cab7a5e87f42f0b816a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/electronic_stopping.rs": "5187174765238fa6ad745c05bc7890126335718ec9a991bce6e25897f606c55e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/integrators.rs": "2303779d75365a3cbfaa44a141c6d36a6258d4385cb1d867ffefd9cb9babdb4c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/metal_site.rs": "3e69b90673c1853661af8d0d7637aacd074bcbf0d2f052e8e9a9a700d70ed5de",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/mod.rs": "52f22d86e0e3cc4d72afb81ec6b3b545f04cdf09a6b6e5bfb0a7bc6aaa331e4a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_dynamics.rs": "86003956aa3aa0049216e33ea13692b835008f5ea0772da00d88822ac89397de",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "787744011c9e6574b985300a28e8e0a55191c8d96857c61ff99c9e4885508a56",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/thermostats.rs": "4bee0fbccc55ebdc56f53bf254d4987c45c6d35a938e841d0146f90ccf74dbe3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/min/minimization.rs": "fae628ebf17ce04767e8fdd08b80a7230194ee1e90b0c400c16c05cb9c60367c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/min/mod.rs": "8ad54184f038c48854df1ca24b45d94406d8e3ff73c3e1b9d58561b0d55a7616",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/min/steepest_descent.rs": "8fb01e00e84eb26865c822a8829866a8c21b1934a1c39a3dc8b138345c5ad98b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/analysis.rs": "47c4833b5953988e333eeb98308e556f590f9bcfae10f524567c6293e01b7e2d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/cell.rs": "121881253b575bf3176fab84e0d791b6f6dde1df17352a0cadfd1758653e8418",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/custom.rs": "4ad7c713bc6d107230fb79ba8b7a08a50316e831cdeab1ea54eb438762d3b97c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/energy.rs": "6b8248d5be7fcdf0ea3ff43463331a0c35fe03db557088f2c55f6c664ee2ab48",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/forces.rs": "1aba1b3fce34e48a1a549eba09197132c046b3e66d7967f8f5d348f36c79e53e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/mod.rs": "95f8b9cf345e819c06d157335fbf886b7fcdff2151e44a866f5292ffa58ddb55",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/pdb.rs": "f96e2ef16c3c8de3a65907c20de2b64fa58b682c91eb71987bf91dd67141cea2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/properties.rs": "5f3f44f4171d58c5513c3871ea4091e391f9962198569e8e10fcf345f8a3c58b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/simple_xyz.rs": "0a7c17c0ee7d26dadfbdaf562459585c751b5778376a11ce9344cc92232b54be",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/stress.rs": "3cbd001d9c8614cb82b395264544fab0e1ea3bd83d4e937851ee3cb6c97985b7",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/tests.rs": "70c71eeeef29ae1bad1320d9fff9c56c5e72762dffd4cf7ee4935487b6fe5937",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/output/trajectory.rs": "d63ff47da3c8dee3e4ecd39be6e455167eb32c25fb92356bf509068b4bf77791",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/builder.rs": "08ba4140d16e103c833b2dda965166251ecb6bf7ac976fd51153543135ea9d41",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/library.rs": "c6fd43042139eda02b9a79d84a8e2377cda132544d6f0cf35a959b2c47916290",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/mod.rs": "0e1d6af15982481b1e28dba8a6bfde8adc805a8172c11225218fd4f9376a86ad",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/records.rs": "456bc5a707ac860b39499d15800ab5d12e542cd8a703a6b27d9f6d0d48a320a7",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/topology.rs": "9764465176ae637587411f810e39bf28ff0a4d1d17c1734c7be3f6a3f568507e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/pdb/write.rs": "32d04874e94f836227f7b39a780fa4c0627cc0d82faa7c56d9de2072f4dcb4ad",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/propagator.rs": "aa27b0348b4998c27303ff78b5e2e382777297cb6496854dc3828f878a7d7de6",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/advanced/cmap.rs": "ef70434a88b670b712352dd4f5b9664fc121d5caae0e226258c2b4bd438de7cb",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/advanced/dosimetry.rs": "baec8422755a1d2414ada8a5b489f0d63430c7e2c3ec5461259f4a000cc455c1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/advanced/ionization.rs": "b4f3408f98b6f4016a73fabda860d385b88eaae2837c5ae02b7776f572438fa2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/advanced/mod.rs": "7d546b3e313cc6e2ac25da4b4b3dfb2684f5b4d4af6fdb1c4af1f84ade7392c4",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/cascade.rs": "2f4349ca4bf4e1940f64d1d84573db10f0b91a2d17ad4b482b2d223f469c7163",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/damage.rs": "3b6dddb22e07f76350a6fb8cbe4656f42fb7a10a438f63e69147bc74b062db53",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/environment.rs": "5ca79a8de2b884cf6101f266d865a565ca2c3bcd23f00d20820adba998958239",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/mod.rs": "678a0689b4d571bec47667308b8c378663ce4acfde2e75d29d30ccf369d9bd9c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/pka.rs": "7a3f79e15804010a4bc27c09b443629fc173174dbe2623e75d8aca8249a33322",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/radicals.rs": "9930311c7ae39f4ccec2b9b739ab6aa814755bffee3c66391dd2e7d967daea4c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/report.rs": "8552dbe5b31a1847efa17f98f1fc177a1da48cc09a8d06ebe6ec663878e0acb1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/site_index.rs": "9fc5f2207dccc62dc9b4c03f36bad9cc42d7f968c96f38f8b4d809dda92680b8",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/radiation/track.rs": "eb0c1992a793873eb3092470eea2f6911e60d82457fa897cf80f2f3a68be7f67",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/recovery.rs": "df19a7802ffcd52296b7ac4e90aee5bb235685724568af251b7ada243718c5de",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/simulations.rs": "47a5c4d25b5dd284d170963d452ded7273b4a78b8ca6f7619f3884d569c5ea66",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/velocities.rs": "d219eb2916536010a4a112a87ee82c6faf1b1c0a5267433a7c89794b2f2af803",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/alternator.rs": "1e7c41ba01199b98387f69fc6fc9b1f59b5071aa359f95becacfba0782efe4b8",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/analysis.rs": "b333775638d143e49b4545a9ef546f478d9cd876f7117addd0a29ceeaad827a8",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/error.rs": "3e0ce409d459781202037b6d7a236bc58d3c247d2178bb5005a26eb20607de91",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/extract.rs": "9342e6e92f0789c394fb14f422cb208ecee7c6bae2a0303852142e4722969b19",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/interactions/angles.rs": "13062ca5408e981fb0887b1f61b1595337f185e3cdd04eb3891bc827caa17dbf",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/interactions/coulomb.rs": "d48f7ea9c232dfe992b206193d9eb06b49032d707e35edb7b0a09484b5793816",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/interactions/mod.rs": "cefe80b21db1e633772274369067c670addcd3647aaf44c6bd328971e2285227",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/interactions/pairs.rs": "50e1d8e739a8c8b103e476f2dbfcf14c675f46b1df8e6c82827cb6be79996ca2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/interactions/potentials.rs": "11e61520daab1db59ce384ebd2b1248b292497eca05fa5688e493b4ca0869763",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/lib.rs": "d1c81c84f08ca16b3fb02d04169029369109034183f1b9aac14be4a71492b5d7",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/metal.rs": "8a867318c94fdf575f406ae6df9a37c4a55cceded0726c6d4821015ae7da0912",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/cascade.rs": "cb1c4977b696b25e29b80293b925d6872d0243199bac30d101b007bdf03f0e1d",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/cmap.rs": "e67eb66b227d7bdd629ed042d41dd92c696c4f74a292d13b6b071799fd789a00",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/dosimetry.rs": "1ddc41f42407a72b7ab408c681d3d79a3520d3a2daf2c23e7ea756ad8bc3872a",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/force_capping.rs": "63b2966d0cafe5cd74c0ad004da3c97a023f8be5f52bafe9f515814080674584",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/gpu.rs": "d6e447bdccfd229da93955182a89f9d15e9a71014907aa2c233635ec16065574",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/ionization.rs": "1bcfe75810f952f3559c796154ccce4cd9c33c6e733b491e0c05ad32697d14cc",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/logging.rs": "9084447882b1332b6df708de9ff72ccc963ed7731db68e1da2b6936784fea2ef",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/mc.rs": "0875e24731bf1bd509cffb1acc5ec4b38e83ec367444303e475be041cd47c29b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/md.rs": "7b25394d8b7b46463bf2ea10588a4a72bb0315ab90d0d4c7a1792c7cf0da0618",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/min.rs": "b3f3b1f0cf971454e40f8f1b52de50e56fc715a85c1a753ebb5265dc5720cda1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/mod.rs": "2eaefd5bd7424102b619f2c8a7bbc9ac59b79f01dbf9271fd264497812f75c1c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/outputs.rs": "476a4558d0365fb502c7c68eef9e6a50cb9b0f80b8d1e8012267af6e764fe76f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/propagator.rs": "fe55ae7ac5ea748cf1d1737700fea13bf8216d988dc35c49a2fb8d61871c8c29",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/radiation.rs": "d9842adcec88edf0bb039f42d013a10dfffb3e696edfd053ec459434ffeb9627",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/safety.rs": "890477a5ef1f0b212c9637d7bf376bb38ef9ba0fe1a963464e58a9daac31c19b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/simulations.rs": "eaecdafc1927ea28a38d0384b6614e0c7c861bc2e62f724f4f3988be3ff65261",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/system.rs": "ad1f8dce724a1268c1ce160f70fa6ef2b749b6ed55a3d66d14dcc6c66c920005",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/study.rs": "da0a74454bf764c39ecfbac634083f0eca05c00de34c2fddcd10de940a621291",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/verified_amber.rs": "838690a8e67c98f5102cba827cdd834408c5be11dacce6acc6cce83ea4099a63"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "numpy_version": "2.5.4",
+  "limits": {
+    "position_nm": 1e-06,
+    "velocity_nm_ps": 0.0001,
+    "force_kj_mol_nm": 1e-05,
+    "box_nm": 1e-06,
+    "pressure_bar": 0.005,
+    "bond_error_nm": 1e-08,
+    "builtin_vs_refined_pressure_bar": 0.005
+  },
+  "cases": [
+    {
+      "cell_index": 0,
+      "timestep_fs": 1.0,
+      "steps_completed": 1000,
+      "maximum": {
+        "position_nm": 2.934630316531184e-11,
+        "velocity_nm_ps": 1.1082178230648054e-10,
+        "force_kj_mol_nm": 1.0135430272839585e-08,
+        "box_nm": 2.7324809082074353e-12,
+        "pressure_bar": 7.3191231964031545e-09,
+        "bond_error_nm": 1.0711528886098165e-11,
+        "builtin_vs_refined_pressure_bar": 7.043360284253453e-05
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 0,
+          "metrics": {
+            "position_nm": 0.0,
+            "velocity_nm_ps": 0.0,
+            "force_kj_mol_nm": 4.884981308350689e-15,
+            "box_nm": 0.0,
+            "pressure_bar": 7.233228738190434e-10,
+            "builtin_vs_refined_pressure_bar": 6.611805975442753e-06,
+            "bond_error_nm": 3.8229142074186484e-13
+          },
+          "gumol_pressure_bar": [
+            -0.13983259179056937,
+            0.0026309448770417444,
+            0.013440137942318738
+          ],
+          "reference_pressure_bar": [
+            -0.1398325910672465,
+            0.0026309448785720242,
+            0.013440137950381206
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 9.872103134966892e-13,
+            "velocity_nm_ps": 2.1960461227266137e-11,
+            "force_kj_mol_nm": 3.648084057061851e-10,
+            "box_nm": 1.5143442055887135e-13,
+            "pressure_bar": 1.768197172014041e-09,
+            "builtin_vs_refined_pressure_bar": 1.7610139330596908e-05,
+            "bond_error_nm": 1.673244875988189e-13
+          },
+          "gumol_pressure_bar": [
+            0.020447122707945097,
+            0.002684117399779928,
+            0.01379964540180682
+          ],
+          "reference_pressure_bar": [
+            0.02044712447614227,
+            0.002684117401216359,
+            0.01379964540734788
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 3.1599167726881205e-12,
+            "velocity_nm_ps": 2.1416979301136507e-11,
+            "force_kj_mol_nm": 2.2271473554269505e-09,
+            "box_nm": 5.138112157965224e-13,
+            "pressure_bar": 4.355309668468976e-09,
+            "builtin_vs_refined_pressure_bar": 4.531781665417789e-05,
+            "bond_error_nm": 4.598682545875477e-13
+          },
+          "gumol_pressure_bar": [
+            0.5270314158180446,
+            0.0027165179729475644,
+            0.013484018337380086
+          ],
+          "reference_pressure_bar": [
+            0.5270314201733542,
+            0.0027165179739296963,
+            0.013484018339995027
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 4.460209979129104e-12,
+            "velocity_nm_ps": 8.579709165346117e-11,
+            "force_kj_mol_nm": 3.855703312183323e-09,
+            "box_nm": 1.2532197501968767e-12,
+            "pressure_bar": 7.222742626211698e-09,
+            "builtin_vs_refined_pressure_bar": 7.043176324339484e-05,
+            "bond_error_nm": 6.790401574363614e-14
+          },
+          "gumol_pressure_bar": [
+            1.0121063849429377,
+            0.0019359445299024,
+            0.01260303152910899
+          ],
+          "reference_pressure_bar": [
+            1.0121063921656803,
+            0.0019359445361805474,
+            0.012603031533587444
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 9.457323812966933e-12,
+            "velocity_nm_ps": 6.896991311400313e-11,
+            "force_kj_mol_nm": 9.763691188879875e-09,
+            "box_nm": 2.050803971087589e-12,
+            "pressure_bar": 5.210797571209014e-09,
+            "builtin_vs_refined_pressure_bar": 4.56115322784445e-05,
+            "bond_error_nm": 9.887646257311644e-13
+          },
+          "gumol_pressure_bar": [
+            0.5124960445273078,
+            0.00219567724360963,
+            0.014252548692320564
+          ],
+          "reference_pressure_bar": [
+            0.5124960497381054,
+            0.0021956772396954324,
+            0.014252548684102959
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 1.318767317570746e-11,
+            "velocity_nm_ps": 5.1318838067970773e-11,
+            "force_kj_mol_nm": 4.0676617629742395e-09,
+            "box_nm": 2.4775737017534993e-12,
+            "pressure_bar": 2.292749844146069e-09,
+            "builtin_vs_refined_pressure_bar": 1.8952342557301133e-05,
+            "bond_error_nm": 4.540159914689923e-12
+          },
+          "gumol_pressure_bar": [
+            0.024112078309212043,
+            0.0037022597663329596,
+            0.01607404304332816
+          ],
+          "reference_pressure_bar": [
+            0.024112080601961888,
+            0.003702259767248706,
+            0.016074043036208154
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 1.567590501849736e-11,
+            "velocity_nm_ps": 5.750319664876713e-11,
+            "force_kj_mol_nm": 7.77397701767768e-10,
+            "box_nm": 2.6414426201881724e-12,
+            "pressure_bar": 9.626974772913854e-10,
+            "builtin_vs_refined_pressure_bar": 7.773051667797626e-06,
+            "bond_error_nm": 7.440992266793955e-13
+          },
+          "gumol_pressure_bar": [
+            -0.14782917891359948,
+            0.0047070498636038426,
+            0.01670418184648294
+          ],
+          "reference_pressure_bar": [
+            -0.147829177950902,
+            0.004707049864559832,
+            0.01670418184264021
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 1.8978152382942426e-11,
+            "velocity_nm_ps": 5.938588509835085e-11,
+            "force_kj_mol_nm": 1.5425793975509805e-10,
+            "box_nm": 2.701394663517931e-12,
+            "pressure_bar": 4.602178360624265e-10,
+            "builtin_vs_refined_pressure_bar": 3.597631361373921e-06,
+            "bond_error_nm": 1.236663549342154e-12
+          },
+          "gumol_pressure_bar": [
+            -0.19653640716481832,
+            0.005231956973063415,
+            0.01683730401197855
+          ],
+          "reference_pressure_bar": [
+            -0.19653640670460049,
+            0.005231956973849862,
+            0.016837304007374442
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 2.1749713141616667e-11,
+            "velocity_nm_ps": 7.171704202724172e-11,
+            "force_kj_mol_nm": 1.652081249581272e-10,
+            "box_nm": 2.724487302430134e-12,
+            "pressure_bar": 3.073881704729331e-10,
+            "builtin_vs_refined_pressure_bar": 1.993697675728434e-06,
+            "bond_error_nm": 8.853751065629467e-13
+          },
+          "gumol_pressure_bar": [
+            -0.21105627095907156,
+            0.005554286887649055,
+            0.016856439054855298
+          ],
+          "reference_pressure_bar": [
+            -0.2110562706516834,
+            0.005554286890610092,
+            0.01685643905438125
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.488542705236796e-11,
+            "velocity_nm_ps": 8.643911975081409e-11,
+            "force_kj_mol_nm": 1.884933320539517e-10,
+            "box_nm": 2.7284841053187847e-12,
+            "pressure_bar": 2.2388271792017633e-10,
+            "builtin_vs_refined_pressure_bar": 1.456809853694896e-06,
+            "bond_error_nm": 1.1796535970276523e-12
+          },
+          "gumol_pressure_bar": [
+            -0.21868981122362732,
+            0.005830948637871656,
+            0.01687043334117787
+          ],
+          "reference_pressure_bar": [
+            -0.2186898109997446,
+            0.0058309486387875704,
+            0.016870433337338144
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 2.934630316531184e-11,
+            "velocity_nm_ps": 1.1048560677462405e-10,
+            "force_kj_mol_nm": 4.6367132355840113e-10,
+            "box_nm": 2.7324809082074353e-12,
+            "pressure_bar": 2.533507292845627e-10,
+            "builtin_vs_refined_pressure_bar": 1.5577261756882788e-06,
+            "bond_error_nm": 4.4644982155617186e-12
+          },
+          "gumol_pressure_bar": [
+            -0.22695649929395975,
+            0.006135409158944956,
+            0.016892850662089755
+          ],
+          "reference_pressure_bar": [
+            -0.22695649904060902,
+            0.0061354091608239085,
+            0.016892850659303193
+          ]
+        }
+      ],
+      "failure": null,
+      "fixture_gro": "Hydrogen branch and interacting particle\n5\n    1BRN      C    1    3.0600000000    1.0230000000    3.6000000000    0.1900000000    0.0400000000   -0.0800000000\n    1BRN     H1    2    3.1690000000    1.0230000000    3.6000000000    0.0700000000   -0.1100000000    0.0300000000\n    1BRN     H2    3    3.0236666667    1.1257661855    3.6000000000   -0.1500000000    0.0600000000    0.1100000000\n    1BRN     H3    4    3.0236666667    0.9716169072    3.6889981273    0.0400000000   -0.0800000000   -0.0200000000\n    2SLT      X    5    3.4200000000    1.0230000000    3.6000000000    0.0300000000    0.0200000000   -0.0400000000\n3.1000000000 3.3000000000 8.0000000000\n",
+      "fixture_sha256": "348e35f767e4a5ec518b5e739c94116c87c0627188bd59f764f94b11233ee426",
+      "initial_max_force_kj_mol_nm": 2.948924456242101,
+      "initial_max_velocity_nm_ps": 0.17403122778860944,
+      "max_cell_change_nm": 0.5350396438426754,
+      "max_scale_change": 8.470031580387616e-05,
+      "sensitivity_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 0,
+      "timestep_fs": 2.0,
+      "steps_completed": 1000,
+      "maximum": {
+        "position_nm": 9.439882209250072e-11,
+        "velocity_nm_ps": 8.14534051318816e-10,
+        "force_kj_mol_nm": 8.40394260848143e-08,
+        "box_nm": 6.2159166702713264e-12,
+        "pressure_bar": 1.564666196607334e-08,
+        "bond_error_nm": 1.085316558846472e-11,
+        "builtin_vs_refined_pressure_bar": 0.00010042437826296435
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 0,
+          "metrics": {
+            "position_nm": 0.0,
+            "velocity_nm_ps": 0.0,
+            "force_kj_mol_nm": 4.884981308350689e-15,
+            "box_nm": 0.0,
+            "pressure_bar": 7.244037869558184e-10,
+            "builtin_vs_refined_pressure_bar": 6.611817293777911e-06,
+            "bond_error_nm": 1.0859368959614812e-12
+          },
+          "gumol_pressure_bar": [
+            -0.13976099154489222,
+            0.002630944877043101,
+            0.013440137942316233
+          ],
+          "reference_pressure_bar": [
+            -0.13976099082048843,
+            0.002630944878572041,
+            0.013440137950381197
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 6.1666227679779695e-12,
+            "velocity_nm_ps": 1.2857714892788863e-11,
+            "force_kj_mol_nm": 1.5532961583630822e-09,
+            "box_nm": 5.111466805374221e-13,
+            "pressure_bar": 4.4646657482161345e-09,
+            "builtin_vs_refined_pressure_bar": 4.5390685367241446e-05,
+            "bond_error_nm": 6.465661339660755e-12
+          },
+          "gumol_pressure_bar": [
+            0.5285834411862722,
+            0.002716343834785561,
+            0.013481999996438284
+          ],
+          "reference_pressure_bar": [
+            0.528583445650938,
+            0.0027163438327897286,
+            0.0134820000024486
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 1.084687895058778e-11,
+            "velocity_nm_ps": 4.953035204202649e-11,
+            "force_kj_mol_nm": 1.0040318798587577e-08,
+            "box_nm": 2.0738966099997924e-12,
+            "pressure_bar": 5.260779700755336e-09,
+            "builtin_vs_refined_pressure_bar": 4.556039517522592e-05,
+            "bond_error_nm": 5.052430696039778e-12
+          },
+          "gumol_pressure_bar": [
+            0.511666517438626,
+            0.002198690652660096,
+            0.014256208992920242
+          ],
+          "reference_pressure_bar": [
+            0.5116665226994057,
+            0.002198690654550974,
+            0.014256209000281274
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 1.6612933251280992e-11,
+            "velocity_nm_ps": 3.40634187523392e-11,
+            "force_kj_mol_nm": 6.025633325634772e-10,
+            "box_nm": 2.6689761511988763e-12,
+            "pressure_bar": 9.574752657393049e-10,
+            "builtin_vs_refined_pressure_bar": 7.749835222919943e-06,
+            "bond_error_nm": 4.646741325053938e-12
+          },
+          "gumol_pressure_bar": [
+            -0.14799032124277797,
+            0.0047079079563603,
+            0.01670473306246513
+          ],
+          "reference_pressure_bar": [
+            -0.1479903202853027,
+            0.004707907957647755,
+            0.01670473307199497
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 2.4343638216350882e-11,
+            "velocity_nm_ps": 6.805448565794237e-11,
+            "force_kj_mol_nm": 5.07172082109264e-11,
+            "box_nm": 2.7489122089718876e-12,
+            "pressure_bar": 3.0479438417607696e-10,
+            "builtin_vs_refined_pressure_bar": 1.983733363603024e-06,
+            "bond_error_nm": 3.0243862969570046e-13
+          },
+          "gumol_pressure_bar": [
+            -0.21095635963116446,
+            0.005552893587655025,
+            0.016856360615875435
+          ],
+          "reference_pressure_bar": [
+            -0.21095635932637008,
+            0.00555289359023677,
+            0.01685636062486318
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 2.743938409821567e-11,
+            "velocity_nm_ps": 1.1786137690816822e-10,
+            "force_kj_mol_nm": 7.724034745137942e-10,
+            "box_nm": 2.7688962234151404e-12,
+            "pressure_bar": 2.8242128080613327e-10,
+            "builtin_vs_refined_pressure_bar": 1.5466581364809162e-06,
+            "bond_error_nm": 3.917421942389865e-13
+          },
+          "gumol_pressure_bar": [
+            -0.2268312829335534,
+            0.006132988490404789,
+            0.016893210314673515
+          ],
+          "reference_pressure_bar": [
+            -0.22683128265113212,
+            0.0061329884916483815,
+            0.016893210323157774
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.5916159763237374e-11,
+            "velocity_nm_ps": 2.008553184884576e-10,
+            "force_kj_mol_nm": 1.8544543678444825e-10,
+            "box_nm": 2.800426557314495e-12,
+            "pressure_bar": 4.187321600568339e-10,
+            "builtin_vs_refined_pressure_bar": 4.779664103171655e-06,
+            "bond_error_nm": 7.518985434273873e-14
+          },
+          "gumol_pressure_bar": [
+            -0.2307844907681095,
+            0.0067367641956620795,
+            0.016938184953222753
+          ],
+          "reference_pressure_bar": [
+            -0.23078449034937734,
+            0.006736764194787041,
+            0.016938184959389976
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 8.584011279566539e-11,
+            "velocity_nm_ps": 1.7067075530619036e-10,
+            "force_kj_mol_nm": 3.7427109411680703e-08,
+            "box_nm": 2.8039792709932954e-12,
+            "pressure_bar": 3.8336459007304313e-10,
+            "builtin_vs_refined_pressure_bar": 3.159486482035012e-05,
+            "bond_error_nm": 5.643957523560061e-13
+          },
+          "gumol_pressure_bar": [
+            0.15509363182788583,
+            0.003828929415650131,
+            0.018496079374622578
+          ],
+          "reference_pressure_bar": [
+            0.15509363144452123,
+            0.0038289294464192583,
+            0.018496079366794344
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.244471771945427e-11,
+            "velocity_nm_ps": 7.500710885732786e-10,
+            "force_kj_mol_nm": 5.710066730557628e-08,
+            "box_nm": 3.588240815588506e-12,
+            "pressure_bar": 1.4400113990120644e-08,
+            "builtin_vs_refined_pressure_bar": 9.607436993142038e-05,
+            "bond_error_nm": 2.786521013931065e-13
+          },
+          "gumol_pressure_bar": [
+            1.3788373652455632,
+            -0.0015703661653775412,
+            0.026734593106011253
+          ],
+          "reference_pressure_bar": [
+            1.3788373796456772,
+            -0.0015703661775425073,
+            0.026734593132532784
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 7.327827233893913e-11,
+            "velocity_nm_ps": 2.2613749761646318e-10,
+            "force_kj_mol_nm": 1.63874007697018e-08,
+            "box_nm": 5.893507903920181e-12,
+            "pressure_bar": 4.3134049734772084e-09,
+            "builtin_vs_refined_pressure_bar": 2.0494146171917693e-05,
+            "bond_error_nm": 8.810410734305663e-12
+          },
+          "gumol_pressure_bar": [
+            -0.05401861913831095,
+            0.004415010801507973,
+            0.019803822566902867
+          ],
+          "reference_pressure_bar": [
+            -0.054018614824905976,
+            0.004415010801867885,
+            0.019803822587745
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 6.349598624666442e-11,
+            "velocity_nm_ps": 2.364888007644339e-10,
+            "force_kj_mol_nm": 5.391300739177041e-10,
+            "box_nm": 6.2159166702713264e-12,
+            "pressure_bar": 8.420698027755691e-10,
+            "builtin_vs_refined_pressure_bar": 4.893508522341161e-06,
+            "bond_error_nm": 1.4729745201336186e-12
+          },
+          "gumol_pressure_bar": [
+            -0.2831766575744091,
+            0.0038853636950004875,
+            0.019089652916910792
+          ],
+          "reference_pressure_bar": [
+            -0.28317665673233927,
+            0.0038853636953350215,
+            0.019089652931281786
+          ]
+        }
+      ],
+      "failure": null,
+      "fixture_gro": "Hydrogen branch and interacting particle\n5\n    1BRN      C    1    3.0600000000    1.0230000000    3.6000000000    0.1900000000    0.0400000000   -0.0800000000\n    1BRN     H1    2    3.1690000000    1.0230000000    3.6000000000    0.0700000000   -0.1100000000    0.0300000000\n    1BRN     H2    3    3.0236666667    1.1257661855    3.6000000000   -0.1500000000    0.0600000000    0.1100000000\n    1BRN     H3    4    3.0236666667    0.9716169072    3.6889981273    0.0400000000   -0.0800000000   -0.0200000000\n    2SLT      X    5    3.4200000000    1.0230000000    3.6000000000    0.0300000000    0.0200000000   -0.0400000000\n3.1000000000 3.3000000000 8.0000000000\n",
+      "fixture_sha256": "348e35f767e4a5ec518b5e739c94116c87c0627188bd59f764f94b11233ee426",
+      "initial_max_force_kj_mol_nm": 2.948924456239346,
+      "initial_max_velocity_nm_ps": 0.1741428087429634,
+      "max_cell_change_nm": 1.0343044221580868,
+      "max_scale_change": 0.00016944560868759062,
+      "sensitivity_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 1.0,
+      "steps_completed": 1000,
+      "maximum": {
+        "position_nm": 2.8617996861157735e-11,
+        "velocity_nm_ps": 1.3642993679230386e-10,
+        "force_kj_mol_nm": 1.0829305452375593e-08,
+        "box_nm": 5.619060772232842e-12,
+        "pressure_bar": 1.241848357480535e-08,
+        "bond_error_nm": 1.0389633597895909e-11,
+        "builtin_vs_refined_pressure_bar": 0.00011769698514241256
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 0,
+          "metrics": {
+            "position_nm": 0.0,
+            "velocity_nm_ps": 0.0,
+            "force_kj_mol_nm": 1.2434497875801753e-14,
+            "box_nm": 0.0,
+            "pressure_bar": 1.2517128722411286e-09,
+            "builtin_vs_refined_pressure_bar": 1.1052044872589262e-05,
+            "bond_error_nm": 1.4157702787898074e-12
+          },
+          "gumol_pressure_bar": [
+            -0.2337397735320271,
+            0.004397804917015858,
+            0.022466112932993578
+          ],
+          "reference_pressure_bar": [
+            -0.23373977228031423,
+            0.004397804919573827,
+            0.022466112946470558
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.0222933610748441e-12,
+            "velocity_nm_ps": 1.2452055012102115e-11,
+            "force_kj_mol_nm": 1.8718482319712848e-10,
+            "box_nm": 3.019806626980426e-13,
+            "pressure_bar": 3.0041323109686324e-09,
+            "builtin_vs_refined_pressure_bar": 2.943749835206122e-05,
+            "bond_error_nm": 5.651312751098203e-13
+          },
+          "gumol_pressure_bar": [
+            0.034193807257697266,
+            0.0044867034760019825,
+            0.023067119638608576
+          ],
+          "reference_pressure_bar": [
+            0.03419381026182958,
+            0.004486703479104588,
+            0.023067119653755255
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 2.4855673075308005e-12,
+            "velocity_nm_ps": 1.6403392533170802e-11,
+            "force_kj_mol_nm": 1.2260867876534576e-09,
+            "box_nm": 1.043165553937797e-12,
+            "pressure_bar": 7.432255699768575e-09,
+            "builtin_vs_refined_pressure_bar": 7.574609458094184e-05,
+            "bond_error_nm": 3.352873534367973e-13
+          },
+          "gumol_pressure_bar": [
+            0.8808522253849969,
+            0.004540813265231107,
+            0.022539404354097237
+          ],
+          "reference_pressure_bar": [
+            0.8808522328172526,
+            0.004540813270808133,
+            0.0225394043719601
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 5.751843445978011e-12,
+            "velocity_nm_ps": 6.2194929761894e-11,
+            "force_kj_mol_nm": 5.470814912200694e-09,
+            "box_nm": 2.5623947408348613e-12,
+            "pressure_bar": 1.2237098889755771e-08,
+            "builtin_vs_refined_pressure_bar": 0.00011769352593837823,
+            "bond_error_nm": 2.6412760867344787e-12
+          },
+          "gumol_pressure_bar": [
+            1.69097708917511,
+            0.0032366147890832532,
+            0.021067321705418227
+          ],
+          "reference_pressure_bar": [
+            1.6909771014122088,
+            0.0032366147827455056,
+            0.021067321730456032
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 1.3949730259810167e-11,
+            "velocity_nm_ps": 6.047199286457472e-11,
+            "force_kj_mol_nm": 1.0176336218137294e-08,
+            "box_nm": 4.204636638860393e-12,
+            "pressure_bar": 8.8699966260819e-09,
+            "builtin_vs_refined_pressure_bar": 7.622733634937706e-05,
+            "bond_error_nm": 7.98514032673836e-13
+          },
+          "gumol_pressure_bar": [
+            0.8562724442139464,
+            0.0036700327504997146,
+            0.023822003586334253
+          ],
+          "reference_pressure_bar": [
+            0.8562724530839431,
+            0.0036700327418216785,
+            0.023822003597432053
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 1.8044676863837594e-11,
+            "velocity_nm_ps": 2.4155039080042684e-11,
+            "force_kj_mol_nm": 3.8626972731492515e-09,
+            "box_nm": 5.073719222536965e-12,
+            "pressure_bar": 3.87593640516215e-09,
+            "builtin_vs_refined_pressure_bar": 3.168974022565996e-05,
+            "bond_error_nm": 1.756650380713154e-13
+          },
+          "gumol_pressure_bar": [
+            0.04036230299233477,
+            0.006186836653922361,
+            0.026864831885748848
+          ],
+          "reference_pressure_bar": [
+            0.04036230686827118,
+            0.006186836649965471,
+            0.02686483189926651
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 1.907052293859124e-11,
+            "velocity_nm_ps": 3.738129250585587e-11,
+            "force_kj_mol_nm": 6.481029046767617e-10,
+            "box_nm": 5.406786129924512e-12,
+            "pressure_bar": 1.6396217439318406e-09,
+            "builtin_vs_refined_pressure_bar": 1.3005454202491551e-05,
+            "bond_error_nm": 5.471456621108928e-13
+          },
+          "gumol_pressure_bar": [
+            -0.2470589623286208,
+            0.007866742624396383,
+            0.027918495633111166
+          ],
+          "reference_pressure_bar": [
+            -0.24705896068899905,
+            0.007866742626449407,
+            0.027918495650937434
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 2.1190160737205588e-11,
+            "velocity_nm_ps": 5.724259954931199e-11,
+            "force_kj_mol_nm": 5.581135553711647e-11,
+            "box_nm": 5.53246337631208e-12,
+            "pressure_bar": 8.494838166228647e-10,
+            "builtin_vs_refined_pressure_bar": 6.024412037619609e-06,
+            "bond_error_nm": 3.34469951734917e-12
+          },
+          "gumol_pressure_bar": [
+            -0.32855860126511693,
+            0.008745148490717117,
+            0.028141623110774432
+          ],
+          "reference_pressure_bar": [
+            -0.3285586004156331,
+            0.008745148488089445,
+            0.028141623136456753
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 2.3633095480590782e-11,
+            "velocity_nm_ps": 7.743111013480686e-11,
+            "force_kj_mol_nm": 5.121369994753877e-11,
+            "box_nm": 5.576872297297086e-12,
+            "pressure_bar": 5.302728811606983e-10,
+            "builtin_vs_refined_pressure_bar": 3.342648536630577e-06,
+            "bond_error_nm": 6.26936003111922e-12
+          },
+          "gumol_pressure_bar": [
+            -0.35289326043392455,
+            0.00928499461759325,
+            0.028173996337697335
+          ],
+          "reference_pressure_bar": [
+            -0.35289325990365167,
+            0.009284994618538723,
+            0.028173996361301787
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.5428992245224435e-11,
+            "velocity_nm_ps": 1.101315844076467e-10,
+            "force_kj_mol_nm": 4.328639668926826e-10,
+            "box_nm": 5.60351764988809e-12,
+            "pressure_bar": 4.3529924109719786e-10,
+            "builtin_vs_refined_pressure_bar": 2.446053111171409e-06,
+            "bond_error_nm": 7.52230222555994e-12
+          },
+          "gumol_pressure_bar": [
+            -0.36569187345178117,
+            0.009748481961064589,
+            0.028197575519976554
+          ],
+          "reference_pressure_bar": [
+            -0.3656918730164819,
+            0.009748481957068966,
+            0.028197575543052647
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 2.8617996861157735e-11,
+            "velocity_nm_ps": 1.35322003602667e-10,
+            "force_kj_mol_nm": 8.990501676464646e-10,
+            "box_nm": 5.618172593813142e-12,
+            "pressure_bar": 4.598784686393742e-10,
+            "builtin_vs_refined_pressure_bar": 2.618362809680974e-06,
+            "bond_error_nm": 7.090245057739253e-12
+          },
+          "gumol_pressure_bar": [
+            -0.3795143168641726,
+            0.010258351874463114,
+            0.02823510387217568
+          ],
+          "reference_pressure_bar": [
+            -0.3795143164042941,
+            0.01025835187610486,
+            0.0282351038923009
+          ]
+        }
+      ],
+      "failure": null,
+      "fixture_gro": "Hydrogen branch and interacting particle\n5\n    1BRN      C    1    3.5600000000    1.2400000000    1.5300000000    0.1900000000    0.0400000000   -0.0800000000\n    1BRN     H1    2    3.6690000000    1.2400000000    1.5300000000    0.0700000000   -0.1100000000    0.0300000000\n    1BRN     H2    3    3.5236666667    1.3427661855    1.5300000000   -0.1500000000    0.0600000000    0.1100000000\n    1BRN     H3    4    3.5236666667    1.1886169072    1.6189981273    0.0400000000   -0.0800000000   -0.0200000000\n    2SLT      X    5    3.9200000000    1.2400000000    1.5300000000    0.0300000000    0.0200000000   -0.0400000000\n3.6000000000 4.0000000000 3.4000000000\n",
+      "fixture_sha256": "1b4a3c10c70002c782196ea55ee3da86cd15af2bfb4a1c923e9b00bd5742e199",
+      "initial_max_force_kj_mol_nm": 2.9489244562374943,
+      "initial_max_velocity_nm_ps": 0.17403122787261882,
+      "max_cell_change_nm": 0.32427111957635546,
+      "max_scale_change": 8.475740614033445e-05,
+      "sensitivity_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 2.0,
+      "steps_completed": 1000,
+      "maximum": {
+        "position_nm": 9.872547224176742e-11,
+        "velocity_nm_ps": 7.841310795120293e-10,
+        "force_kj_mol_nm": 8.058987432946196e-08,
+        "box_nm": 1.2535750215647568e-11,
+        "pressure_bar": 2.5554935501048703e-08,
+        "bond_error_nm": 1.0819858897725965e-11,
+        "builtin_vs_refined_pressure_bar": 0.00016761363050310507
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 0,
+          "metrics": {
+            "position_nm": 0.0,
+            "velocity_nm_ps": 0.0,
+            "force_kj_mol_nm": 1.2434497875801753e-14,
+            "box_nm": 0.0,
+            "pressure_bar": 1.2538551585894453e-09,
+            "builtin_vs_refined_pressure_bar": 1.1052063274175072e-05,
+            "bond_error_nm": 3.7445047063044967e-13
+          },
+          "gumol_pressure_bar": [
+            -0.23362008880797053,
+            0.00439780491701585,
+            0.02246611293299362
+          ],
+          "reference_pressure_bar": [
+            -0.23362008755411537,
+            0.00439780491957385,
+            0.022466112946470503
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 2.3798740755864856e-12,
+            "velocity_nm_ps": 9.255624044968158e-12,
+            "force_kj_mol_nm": 1.5717125378955643e-09,
+            "box_nm": 1.0329515021112456e-12,
+            "pressure_bar": 7.464155848957432e-09,
+            "builtin_vs_refined_pressure_bar": 7.58679713018795e-05,
+            "bond_error_nm": 3.832212325249884e-13
+          },
+          "gumol_pressure_bar": [
+            0.8834475569159322,
+            0.004540522619761535,
+            0.02253603182262006
+          ],
+          "reference_pressure_bar": [
+            0.8834475643800881,
+            0.004540522620976242,
+            0.022536031836196575
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 1.2255529924232178e-11,
+            "velocity_nm_ps": 5.351583065582588e-11,
+            "force_kj_mol_nm": 9.969766345818698e-09,
+            "box_nm": 4.1815439999481896e-12,
+            "pressure_bar": 8.810697949002133e-09,
+            "builtin_vs_refined_pressure_bar": 7.614178924952864e-05,
+            "bond_error_nm": 2.233394025275004e-12
+          },
+          "gumol_pressure_bar": [
+            0.8548839056880814,
+            0.0036750740151468204,
+            0.02382812638156775
+          ],
+          "reference_pressure_bar": [
+            0.8548839144987793,
+            0.0036750740137081244,
+            0.02382812639636224
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 1.7183587885938323e-11,
+            "velocity_nm_ps": 3.1472546790922706e-11,
+            "force_kj_mol_nm": 6.957612264102409e-10,
+            "box_nm": 5.385469847851709e-12,
+            "pressure_bar": 1.6306640482355306e-09,
+            "builtin_vs_refined_pressure_bar": 1.2966592219221251e-05,
+            "bond_error_nm": 6.847300504375653e-13
+          },
+          "gumol_pressure_bar": [
+            -0.2473294153991603,
+            0.007868178897920007,
+            0.027919414755511598
+          ],
+          "reference_pressure_bar": [
+            -0.24732941376849626,
+            0.00786817890173082,
+            0.027919414769522265
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 2.7990942896849447e-11,
+            "velocity_nm_ps": 6.481053194118402e-11,
+            "force_kj_mol_nm": 2.3429258533269604e-11,
+            "box_nm": 5.558220550483384e-12,
+            "pressure_bar": 5.331048380519121e-10,
+            "builtin_vs_refined_pressure_bar": 3.325905366724502e-06,
+            "bond_error_nm": 7.728651052474333e-12
+          },
+          "gumol_pressure_bar": [
+            -0.3527270972260934,
+            0.009282668570899925,
+            0.028173861344592856
+          ],
+          "reference_pressure_bar": [
+            -0.3527270966929886,
+            0.00928266857333788,
+            0.028173861356662513
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 3.3724578685223605e-11,
+            "velocity_nm_ps": 1.5615855483708252e-10,
+            "force_kj_mol_nm": 6.649893968813103e-10,
+            "box_nm": 5.597744490160039e-12,
+            "pressure_bar": 4.703302192154979e-10,
+            "builtin_vs_refined_pressure_bar": 2.599812792936085e-06,
+            "bond_error_nm": 7.153999614928352e-14
+          },
+          "gumol_pressure_bar": [
+            -0.37930637061663364,
+            0.010254318194218503,
+            0.0282356995311045
+          ],
+          "reference_pressure_bar": [
+            -0.3793063701463034,
+            0.010254318195607737,
+            0.02823569954174025
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.5983661323134584e-11,
+            "velocity_nm_ps": 2.2257864995545162e-10,
+            "force_kj_mol_nm": 1.9494938996444944e-10,
+            "box_nm": 5.6634696932178485e-12,
+            "pressure_bar": 6.831454291145178e-10,
+            "builtin_vs_refined_pressure_bar": 8.038354305461848e-06,
+            "bond_error_nm": 5.44286837822483e-14
+          },
+          "gumol_pressure_bar": [
+            -0.3854785328145533,
+            0.011261678949844804,
+            0.02831165744070766
+          ],
+          "reference_pressure_bar": [
+            -0.38547853213140787,
+            0.01126167895108234,
+            0.02831165746437576
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 8.890088665225448e-11,
+            "velocity_nm_ps": 1.7539683594414157e-10,
+            "force_kj_mol_nm": 3.605042625531851e-08,
+            "box_nm": 5.690559135018702e-12,
+            "pressure_bar": 4.0079783936164404e-10,
+            "builtin_vs_refined_pressure_bar": 5.312176777105826e-05,
+            "bond_error_nm": 2.614991556626478e-13
+          },
+          "gumol_pressure_bar": [
+            0.26487020657958693,
+            0.0063507048934144696,
+            0.03093956391479834
+          ],
+          "reference_pressure_bar": [
+            0.2648702061787891,
+            0.006350704942883846,
+            0.03093956390927827
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.934208928224052e-11,
+            "velocity_nm_ps": 7.223452391791341e-10,
+            "force_kj_mol_nm": 5.506370115426762e-08,
+            "box_nm": 7.333245122254084e-12,
+            "pressure_bar": 2.388832731625712e-08,
+            "builtin_vs_refined_pressure_bar": 0.00016007470031498272,
+            "bond_error_nm": 3.894606859233818e-12
+          },
+          "gumol_pressure_bar": [
+            2.294819921023717,
+            -0.0025782413412381426,
+            0.04463393225269041
+          ],
+          "reference_pressure_bar": [
+            2.294819944912044,
+            -0.0025782413463486804,
+            0.04463393230351759
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 7.594902484697741e-11,
+            "velocity_nm_ps": 2.3755974964956295e-10,
+            "force_kj_mol_nm": 1.572288033102609e-08,
+            "box_nm": 1.1890044504525576e-11,
+            "pressure_bar": 7.029039197914422e-09,
+            "builtin_vs_refined_pressure_bar": 3.4118964449270095e-05,
+            "bond_error_nm": 2.3722412922921876e-12
+          },
+          "gumol_pressure_bar": [
+            -0.09275454659679436,
+            0.0073793703972609296,
+            0.03308355692453487
+          ],
+          "reference_pressure_bar": [
+            -0.09275453956775516,
+            0.00737937039651539,
+            0.033083556966504626
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 3.764499822977996e-11,
+            "velocity_nm_ps": 2.2971081981015828e-10,
+            "force_kj_mol_nm": 5.103433231568033e-10,
+            "box_nm": 1.2535750215647568e-11,
+            "pressure_bar": 1.3645187757482802e-09,
+            "builtin_vs_refined_pressure_bar": 8.196258900305953e-06,
+            "bond_error_nm": 5.301037386828966e-13
+          },
+          "gumol_pressure_bar": [
+            -0.4737791446614644,
+            0.00649183458182605,
+            0.0318996198741199
+          ],
+          "reference_pressure_bar": [
+            -0.47377914329694565,
+            0.006491834590124598,
+            0.03189961989647591
+          ]
+        }
+      ],
+      "failure": null,
+      "fixture_gro": "Hydrogen branch and interacting particle\n5\n    1BRN      C    1    3.5600000000    1.2400000000    1.5300000000    0.1900000000    0.0400000000   -0.0800000000\n    1BRN     H1    2    3.6690000000    1.2400000000    1.5300000000    0.0700000000   -0.1100000000    0.0300000000\n    1BRN     H2    3    3.5236666667    1.3427661855    1.5300000000   -0.1500000000    0.0600000000    0.1100000000\n    1BRN     H3    4    3.5236666667    1.1886169072    1.6189981273    0.0400000000   -0.0800000000   -0.0200000000\n    2SLT      X    5    3.9200000000    1.2400000000    1.5300000000    0.0300000000    0.0200000000   -0.0400000000\n3.6000000000 4.0000000000 3.4000000000\n",
+      "fixture_sha256": "1b4a3c10c70002c782196ea55ee3da86cd15af2bfb4a1c923e9b00bd5742e199",
+      "initial_max_force_kj_mol_nm": 2.9489244562409564,
+      "initial_max_velocity_nm_ps": 0.17414280874282867,
+      "max_cell_change_nm": 0.6221186953638003,
+      "max_scale_change": 0.00016959022100770937,
+      "sensitivity_passed": true,
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "limitations": "Synthetic shared feedback law; no thermostat, production ensemble, membrane or GPU validation."
+}

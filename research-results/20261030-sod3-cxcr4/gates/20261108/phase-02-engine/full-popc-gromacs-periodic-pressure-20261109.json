@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_pressure.py": "6bf677a41817a19c2b65886d7d00f8a8e3eb0a14858ee0dd8e666b6b7ba84cba",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_molecular_strain.py": "21a55e8efe66f01cde6c283b1ece3f1fbca830fe61324b5fa5ec9c57cec54f1f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_PERIODIC_READBACK_FOLLOWUP.md": "24daa5e68b672856359a5fd63e341fd3d975d7784083b70265c4ae4e120a692f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-pressure-20261109.json": "a59d16a553979ad4047ba689be77a4a46b29cfdc8eec1729d99e099a2cf69aa9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-matched-pressure-20261109.json": "af1e8c21f7954bbccb14ead6cffe191b053bd4f2ba493abea7d6d4c5a2c1b4ac",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_MATCHED_STATE_FOLLOWUP.md": "93daf147dea68470fec71de5bd1ba39a28aac4023a1494842447cf6e232b3bae",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_PRESSURE_PROTOCOL.md": "270c72a53e6a984d58afa02dd23c3338e0817a565609142f8a5f3024c3cfabe8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gpu-pressure-water-followup-20261109.json": "b66d3894fc2dfc6baa36f6e98f8c3c2bc370404b8271178d2132eee2dbb5f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-source-gromacs-fine-followup.json": "23649acb3b18227dac3bcede21630086ae6cb23aff17bda1999d98ef2e8918df",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "meshes": {
+    "coarse": {
+      "runs": [
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "grompp",
+            "-f",
+            "settings.mdp",
+            "-c",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/state.g96",
+            "-p",
+            "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+            "-o",
+            "run.tpr",
+            "-po",
+            "processed.mdp",
+            "-pp",
+            "processed.top",
+            "-maxwarn",
+            "0"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.6117092849999608,
+          "peak_rss_kib": 251732,
+          "stdout_sha256": "fa42b3f6f873d8eec11bd001a7d0161a73b4a8af83bc92bc056e44c34216873b",
+          "stderr_sha256": "e91c3549f83726e926415b7dffcc3c9e866b5ee1ef09f8f3e51e077de9932685"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "mdrun",
+            "-s",
+            "run.tpr",
+            "-deffnm",
+            "run",
+            "-ntmpi",
+            "1",
+            "-ntomp",
+            "1",
+            "-nb",
+            "cpu",
+            "-noconfout"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 5.795792541997798,
+          "peak_rss_kib": 377532,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "49442dbe5927e84efeefd5bcab702f1713433df39939a6141c5f8afbc42abfe5"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "traj",
+            "-s",
+            "run.tpr",
+            "-f",
+            "run.trr",
+            "-of",
+            "forces.xvg",
+            "-xvg",
+            "none",
+            "-fp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.1583752779988572,
+          "peak_rss_kib": 251732,
+          "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+          "stderr_sha256": "a102d69df4508879fa6b918f137e6564ffec66ce028d190193e3cbcf61c8e286"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "traj",
+            "-s",
+            "run.tpr",
+            "-f",
+            "run.trr",
+            "-ox",
+            "positions.xvg",
+            "-xvg",
+            "none",
+            "-fp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.1377348450005229,
+          "peak_rss_kib": 251732,
+          "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+          "stderr_sha256": "ed3a0f43c125f0ff696f1da45f8fff587d0174e204347d7ae897e9a8022296f9"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "energy",
+            "-f",
+            "run.edr",
+            "-o",
+            "energy.xvg",
+            "-xvg",
+            "none",
+            "-dp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.05742615499912063,
+          "peak_rss_kib": 251736,
+          "stdout_sha256": "5d7d9f84e5c7847ce972594efd325d8307d04542761fd272c0bae7c8bfc09dc7",
+          "stderr_sha256": "0e2a7a564fc6471c212113ae06dd81ae1b956b25a17ce3b2fe7892d4a550ca6e"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "energy",
+            "-f",
+            "run.edr",
+            "-o",
+            "virial.xvg",
+            "-xvg",
+            "none",
+            "-dp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.05861793900112389,
+          "peak_rss_kib": 251740,
+          "stdout_sha256": "a80313a491a2bddbe4bd21aa91e45cf26461a280332cae6628b28514cb939318",
+          "stderr_sha256": "6291b1667e39204caf2fa6c53b02cf391a7ea5299970d3ec78cc46791e7a26d3"
+        }
+      ],
+      "coordinate_readback_max_error_nm": 4.999929359428279e-10,
+      "coordinate_readback_raw_max_error_nm": 7.944750000488511,
+      "wrapped_atoms": 7963,
+      "gromacs_virial_kj_mol": [
+        -93989.74792955836,
+        -89455.74535813826,
+        -83916.81221803876
+      ],
+      "centroid_correction_kj_mol": [
+        195767.4171236131,
+        183593.79983913785,
+        175265.29806344444
+      ],
+      "reference_pressure_bar": [
+        278.0079788277351,
+        461.59299905135686,
+        341.4873337865962
+      ],
+      "without_centroid_pressure_bar": [
+        10857.831192785723,
+        10383.519609802863,
+        9813.318225247218
+      ],
+      "output_sha256": {
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/run.tpr": "2fedcbff012b966fbaa4faad19eeccc4f35cd56fa3d7cbcf8bf49e72a799d41c",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/run.trr": "0011ad71e4f9ae5aad4d45014b37b2fffcecdbec52e7362203771908819799e4",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/run.edr": "671daa42b0feb81f9cc06ed43b4dbc24181d220e56147475cc5c644856329e5a",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/forces.xvg": "a1d35fb7d17e2abd649a622f5621fe9ce85cf5de2cb4420107ea86d85156ff2e",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/positions.xvg": "cf895a9a712b7ab17cd3f4a76dbc196fc5bf9421f190f846832c9e38d60c6b01",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/energy.xvg": "9896e4a113f58e04e5711394a507067f319ca58534d97d160b0cb1e877e5815a",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/coarse/virial.xvg": "f35e12edea2b47a51ad12cf8600ba3404992d83b01ad52ffdb290f18cd9b68b1"
+      }
+    },
+    "fine": {
+      "runs": [
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "grompp",
+            "-f",
+            "settings.mdp",
+            "-c",
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/state.g96",
+            "-p",
+            "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+            "-o",
+            "run.tpr",
+            "-po",
+            "processed.mdp",
+            "-pp",
+            "processed.top",
+            "-maxwarn",
+            "0"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.5682639410006232,
+          "peak_rss_kib": 260600,
+          "stdout_sha256": "7191d16b1ed31c958a65fa2d12d122e37e16002f0db347b64774b795363fdb1d",
+          "stderr_sha256": "910742c063544e89e94b2aafc12876c3d76cc4424309d16177c2d8524b607154"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "mdrun",
+            "-s",
+            "run.tpr",
+            "-deffnm",
+            "run",
+            "-ntmpi",
+            "1",
+            "-ntomp",
+            "1",
+            "-nb",
+            "cpu",
+            "-noconfout"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 10.09210452899788,
+          "peak_rss_kib": 593412,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "958bbd7c27d426984192ca94f0df572bd9551affda3c5a6483b6bf6ee494c524"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "traj",
+            "-s",
+            "run.tpr",
+            "-f",
+            "run.trr",
+            "-of",
+            "forces.xvg",
+            "-xvg",
+            "none",
+            "-fp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.15819818399904761,
+          "peak_rss_kib": 260600,
+          "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+          "stderr_sha256": "ead14eb63c60fa296ed578619236e20b0bc9bc9d6a0f71ea8143e995bdf03413"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "traj",
+            "-s",
+            "run.tpr",
+            "-f",
+            "run.trr",
+            "-ox",
+            "positions.xvg",
+            "-xvg",
+            "none",
+            "-fp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.16772217899779207,
+          "peak_rss_kib": 260600,
+          "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+          "stderr_sha256": "669781f35284b14c4125fcb8514af0f4f31d353a88970fa4d6d28a87678a2c17"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "energy",
+            "-f",
+            "run.edr",
+            "-o",
+            "energy.xvg",
+            "-xvg",
+            "none",
+            "-dp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.05761332900146954,
+          "peak_rss_kib": 260600,
+          "stdout_sha256": "5d7d9f84e5c7847ce972594efd325d8307d04542761fd272c0bae7c8bfc09dc7",
+          "stderr_sha256": "62a9003ab2e42aad6b224e0324269fe6c0d9b5d49a68d2c5f40d0e9f513d358a"
+        },
+        {
+          "command": [
+            "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+            "energy",
+            "-f",
+            "run.edr",
+            "-o",
+            "virial.xvg",
+            "-xvg",
+            "none",
+            "-dp"
+          ],
+          "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine",
+          "exit_code": 0,
+          "timed_out": false,
+          "wall_seconds": 0.058432506000826834,
+          "peak_rss_kib": 260600,
+          "stdout_sha256": "a80313a491a2bddbe4bd21aa91e45cf26461a280332cae6628b28514cb939318",
+          "stderr_sha256": "bab5e4523cdc4552e382ae8fb001bd83ff4f799f2513338c146397a874f1131e"
+        }
+      ],
+      "coordinate_readback_max_error_nm": 4.999929359428279e-10,
+      "coordinate_readback_raw_max_error_nm": 7.944750000488511,
+      "wrapped_atoms": 7963,
+      "gromacs_virial_kj_mol": [
+        -93989.74195067202,
+        -89455.73905850388,
+        -83916.80837011154
+      ],
+      "centroid_correction_kj_mol": [
+        195767.41316919884,
+        183593.79823871778,
+        175265.29758450363
+      ],
+      "reference_pressure_bar": [
+        278.0075463036785,
+        461.59240464256146,
+        341.4869437642348
+      ],
+      "without_centroid_pressure_bar": [
+        10857.830546553969,
+        10383.518928902853,
+        9813.317809341543
+      ],
+      "output_sha256": {
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/run.tpr": "fc18f9f56bc11ddd4aa8f23259bed01be48d80939f87d227582c4e8e0ca8f129",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/run.trr": "e12bec1c226b3481776c49eda1a1a11a60622cb46aa30fee53b53437f73ec153",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/run.edr": "c5f496cdf89bf6b338009d312208df938034b6ec7811e7ddee6811abe1356474",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/forces.xvg": "96117738e6336ff02854e121ed659a03a5e96b925994f7ec97d9a0d5f840ec6a",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/positions.xvg": "cf895a9a712b7ab17cd3f4a76dbc196fc5bf9421f190f846832c9e38d60c6b01",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/energy.xvg": "c2d04123adfe8928b19198d2a3715f8367fd0ea10fccf27586d5d57638aab0eb",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/fine/virial.xvg": "8b4819b2f139b108f38d4e0906f5c17cc11ecad5ef719c319ed87727127d84ca"
+      }
+    }
+  },
+  "limits": {
+    "absolute_bar": 0.1,
+    "relative": 0.0001,
+    "reference_absolute_bar": 0.05,
+    "reference_relative": 5e-05
+  },
+  "state": {
+    "molecules": 5248,
+    "volume_nm3": 307.263535512219,
+    "coordinate_max_error_nm": 0.0015210157397689272,
+    "kinetic_kj_mol": [
+      12932.138030146943,
+      13223.554790124273,
+      13750.502587347364
+    ],
+    "gumol_pressure_bar": [
+      278.0213150346369,
+      461.60614117804266,
+      341.5021482802333
+    ]
+  },
+  "template_run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+      "editconf",
+      "-f",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro",
+      "-o",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/template.g96"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 0.15939371400236269,
+    "peak_rss_kib": 234564,
+    "stdout_sha256": "feee783d6d6475243d976cee61def5785e60e618d97420cc52b3430c207697e2",
+    "stderr_sha256": "e776d3687896903e1a15380e8ac41859bc0cf61a2d2e2700049e2abc71159f21"
+  },
+  "comparison": {
+    "absolute_error_bar": [
+      0.013768730958418018,
+      0.013736535481200463,
+      0.01520451599850503
+    ],
+    "limit_bar": [
+      0.12780075463036786,
+      0.14615924046425616,
+      0.1341486943764235
+    ],
+    "reference_difference_bar": [
+      0.0004325240565776767,
+      0.0005944087953935195,
+      0.00039002236138685475
+    ],
+    "reference_limit_bar": [
+      0.06390037731518393,
+      0.07307962023212808,
+      0.06707434718821174
+    ],
+    "negative_control_difference_bar": [
+      10579.82300025029,
+      9921.926524260292,
+      9471.830865577307
+    ]
+  }
+}

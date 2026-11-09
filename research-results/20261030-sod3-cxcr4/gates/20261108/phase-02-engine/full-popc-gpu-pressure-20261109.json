@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gpu_pressure.py": "439ac7fa199dd3ae741352e084d4d86b2a482a53eed42cde192293f79e5c51cf",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GPU_PRESSURE_PROTOCOL.md": "ef3a0b4c7f28bb3b79ab83e7b44be0c21d80e6e91b684f93cdbdcd8c534ce42a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-full-gpu-gromacs.json": "117a224f53eb6a1c9efc058dc70e288abb41f4e8f6f67778b713f6bc5ac9e541",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_full_popc_gpu_pressure": "3038ebeded8f862d8b41825619604d6fe6722f0a70d406d40bec1907be83f74e",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_full_popc_gpu_pressure.rs": "cc290a6e1512e38126a681588508e87f1dbf8ab7666cd7ee90f54fd3c9d2ecae",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "failure": {
+    "type": "ValueError",
+    "message": "device diagnostic failed or exceeded the time limit"
+  },
+  "timeout_seconds": 300,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_full_popc_gpu_pressure",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd"
+    ],
+    "exit_code": 101,
+    "timed_out": false,
+    "wall_seconds": 4.560951479001233,
+    "peak_rss_kib": 785668,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "90d32ed54bf5f2e33410451ce6beec80fa3f76bf36304219c2f196baa2291530"
+  },
+  "stderr": "\nthread 'main' (129804) panicked at examples/phase2_full_popc_gpu_pressure.rs:55:10:\nconstraint setup and projected temperature: \"experimental thermostat degrees of freedom must account for active constraints\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+}

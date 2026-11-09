@@ -19,6 +19,10 @@ impl Input {
     pub fn read_system(&self) -> Result<System, Error> {
         let config = self.system_table()?;
 
+        if config.contains_key("amber_pme_order") && !config.contains_key("amber_prmtop") {
+            return Err(Error::from("'amber_pme_order' requires an Amber topology"));
+        }
+
         if config.contains_key("amber_prmtop") {
             let mut system = self.read_amber_system()?;
             self.apply_metal_sites(&mut system)?;
@@ -222,10 +226,19 @@ impl Input {
         }
 
         let pme_spacing = read_amber_pme_spacing(config)?;
+        let pme_order = read_amber_pme_order(config)?;
+        if config.contains_key("amber_pme_order") {
+            #[cfg(feature = "pme")]
+            if coulomb != crate::AmberCoulomb::Pme {
+                return Err(Error::from("'amber_pme_order' requires amber_coulomb = \"pme\""));
+            }
+            #[cfg(not(feature = "pme"))]
+            return Err(Error::from("'amber_pme_order' requires the pme feature and PME solver"));
+        }
 
         let dispersion_correction = read_amber_dispersion_correction(config)?;
 
-        crate::amber::read_amber_with_dispersion(
+        crate::amber::read_amber_with_dispersion_and_pme_order(
             &prmtop,
             &inpcrd,
             &crate::AmberOptions {
@@ -235,6 +248,7 @@ impl Input {
                 pme_spacing,
             },
             dispersion_correction,
+            pme_order,
         )
     }
 
@@ -301,6 +315,17 @@ fn read_amber_pme_spacing(config: &Table) -> Result<f64, Error> {
     Ok(spacing)
 }
 
+fn read_amber_pme_order(config: &Table) -> Result<usize, Error> {
+    let order = match config.get("amber_pme_order") {
+        Some(Value::Integer(order)) if (2..=8).contains(order) && order % 2 == 0 => *order as usize,
+        Some(_) => {
+            return Err(Error::from("'amber_pme_order' must be an even integer from 2 to 8"))
+        }
+        None => 4,
+    };
+    Ok(order)
+}
+
 fn read_amber_dispersion_correction(config: &Table) -> Result<bool, Error> {
     match config.get("amber_dispersion_correction") {
         Some(Value::Boolean(value)) => Ok(*value),
@@ -311,7 +336,7 @@ fn read_amber_dispersion_correction(config: &Table) -> Result<bool, Error> {
 
 #[cfg(test)]
 mod amber_pme_spacing_tests {
-    use super::{read_amber_dispersion_correction, read_amber_pme_spacing};
+    use super::{read_amber_dispersion_correction, read_amber_pme_order, read_amber_pme_spacing};
     use toml::value::Table;
 
     #[test]
@@ -332,6 +357,44 @@ mod amber_pme_spacing_tests {
             let table: Table = toml::from_str(text).unwrap();
             assert!(read_amber_pme_spacing(&table).is_err());
         }
+    }
+
+    #[test]
+    fn pme_order_is_explicit_bounded_and_defaults_to_four() {
+        for (text, expected) in [
+            ("", 4),
+            ("amber_pme_order = 2", 2),
+            ("amber_pme_order = 4", 4),
+            ("amber_pme_order = 6", 6),
+            ("amber_pme_order = 8", 8),
+        ] {
+            let table: Table = toml::from_str(text).unwrap();
+            assert_eq!(read_amber_pme_order(&table).unwrap(), expected);
+        }
+        for text in [
+            "amber_pme_order = 0",
+            "amber_pme_order = 3",
+            "amber_pme_order = 10",
+            "amber_pme_order = 6.0",
+            "amber_pme_order = '6'",
+        ] {
+            let table: Table = toml::from_str(text).unwrap();
+            assert!(read_amber_pme_order(&table).is_err());
+        }
+    }
+
+    #[test]
+    fn pme_order_is_not_silently_ignored_for_non_amber_systems() {
+        let config = "\
+[input]
+version = 1
+[[systems]]
+file = 'unused.xyz'
+amber_pme_order = 6
+";
+        let input = crate::Input::from_str("input.toml".into(), config).unwrap();
+        let error = input.read_system().err().expect("order requires Amber");
+        assert!(error.to_string().contains("requires an Amber topology"));
     }
 
     #[test]

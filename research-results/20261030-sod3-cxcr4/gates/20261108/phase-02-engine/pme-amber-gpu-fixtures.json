@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "prepared",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/pme_amber_gpu_pairs_test.rs": "53206d0e5dabc370b78a73ec6a8e9a81afee0cdd2e41afb4c159af8cb4149cd6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_AMBER_GPU_SPECIAL_PAIRS_PROTOCOL.md": "c2e25c246d457085b4c3dceaf75f0b8ae7673bcb45d3de895fd49f6bdf9eb54b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/pme-amber-special-pairs.json": "b0680add6bf8bf92ffe2992ebef49f6f67c245cbe565337857371c5de526ae45",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261107/phase-02-engine/amber-ewald-pairs-fixture.json": "22c9cfd588f4b0a2b24d5fa83038c22af5ddb4f4e4c9047e8e35b63fca49aa81",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_pme_amber_gpu_fixtures.py": "ec09bd08e7ee24f221997c61d4315aa83b1409708786b0a0c4a6f8e026922f8c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_phase02_amber_ewald_pairs.py": "082c3af318ddd39e2ee731033da57e07649c3901c5493a73926dd0febe3e32cd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_phase02_amber_lj.py": "b47f9dfce5128675f9b4042ba5d67c502cf12e120e9996dd5300fb243fbafb6d"
+  },
+  "output_sha256": {
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/charged.prmtop": "439786296005aba6c335bc376ff412adf5096993e0499dc4e3b9e42024f7220f",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/frame0.inpcrd": "d748a5fc12fc8d2660853ae6a4e95c543819bebbd6c32e4307840dba50bd8f99",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/missing_exclusion.prmtop": "106b50dfbb7a37e5b0826ea8b9fa0ea556de5e4ec8e6500fef4cb4b3d84ccf56",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/scee12.prmtop": "f5a45d43cd4f85dadabd28c18ab199696921ed01353c16eb6c4782c5f4333ece",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/scee20.prmtop": "b1f627c10e29391ebc9fc033cc2b06841bc8b529e008d2f2d21bda088a2224a8",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/phase2_pme_amber_gpu/wrong_scee.prmtop": "361f0d76074d98565ad8bc23e356771ff7f9d8947ec78e018ca1c224b8ac3393",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/tests/pme_amber_gpu_pairs_test.rs": "53206d0e5dabc370b78a73ec6a8e9a81afee0cdd2e41afb4c159af8cb4149cd6"
+  },
+  "limitations": "Synthetic fixtures for device/CPU interface comparison only."
+}

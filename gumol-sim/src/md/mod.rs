@@ -65,6 +65,7 @@
 //!   unit cell;
 
 mod constraints;
+mod molecular_scaling;
 pub use self::constraints::ConstraintImpulseDiagnostic;
 pub use self::constraints::ConstraintPolicy;
 

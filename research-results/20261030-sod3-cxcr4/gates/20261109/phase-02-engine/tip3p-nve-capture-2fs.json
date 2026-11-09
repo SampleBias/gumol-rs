@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/capture_tip3p_nve.py": "e0f914355c4e5e517e9c447d01010d7edaa5054f8b3af15205896473ec3df5e6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_NVE_PROTOCOL.md": "7e2865059da590537c728ca7957549c815b36d4ea55e4122aeeac3fc43658b17",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_nve": "cd6acb66ddb4a2ea8bc14554baf4d94de6d99f3395c662db6c1027579a27ba93",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_tip3p_nve.rs": "4fe5edb69dc99a846c13d9b02e2397b4bdb4caf69f218b65f49536482ff2dd89",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/integrators.rs": "2303779d75365a3cbfaa44a141c6d36a6258d4385cb1d867ffefd9cb9babdb4c",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "timestep_fs": 2,
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_nve",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd",
+      "2"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 135.80502012399666,
+    "peak_rss_kib": 86468,
+    "stdout_sha256": "73f23e60da9dab9835a9d6f44274caa715c48aac4e2d6fa4893732e46ae4f946",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "summary": {
+    "frames": 501,
+    "completed_steps": 5000,
+    "alpha_per_nm": 5.753378087996637,
+    "initial_temperature_k": 303.14999999999986
+  }
+}

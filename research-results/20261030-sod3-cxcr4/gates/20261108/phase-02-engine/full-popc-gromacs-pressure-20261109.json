@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": {
+    "type": "ValueError",
+    "message": "saved state does not match source coordinates or cell"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_pressure.py": "803d3f2f20769e050863bb24446d685b607024cb930a7068537b3ab896bd3652",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_molecular_strain.py": "21a55e8efe66f01cde6c283b1ece3f1fbca830fe61324b5fa5ec9c57cec54f1f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_PRESSURE_PROTOCOL.md": "270c72a53e6a984d58afa02dd23c3338e0817a565609142f8a5f3024c3cfabe8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gpu-pressure-water-followup-20261109.json": "b66d3894fc2dfc6baa36f6e98f8c3c2bc370404b8271178d2132eee2dbb5f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-source-gromacs-fine-followup.json": "23649acb3b18227dac3bcede21630086ae6cb23aff17bda1999d98ef2e8918df",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/coarse/run.edr": "60115c14e681930729fac72f7a6bc3a8dc54c22e25bdecc8bf68cccf4bcc6626",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/coarse/forces.xvg": "4663b199b0cc604f9d4335ac103359819fb01dd09d38fc3418fce3c559d001fc",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/coarse/energy.xvg": "9b579275edb92cdf1aa78796b96ea97017b67594d1fd17ace6346fac19a98ca6",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/fine/run.edr": "6f90f6be759cf0ef01e6fe031c4b23391ca931126902dc96ff7410fc923956b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/fine/forces.xvg": "997b4d8d56f6bb05e71d9304820827214dd5b57048daaf58b9f7724ccfb27aa4",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-fine-followup-20261108/fine/energy.xvg": "cf75f522f0c01ad4f2da49f65a9e5dbcfb21cb642738d0ee155128ea73c079f7"
+  },
+  "meshes": {},
+  "limits": {
+    "absolute_bar": 0.1,
+    "relative": 0.0001,
+    "reference_absolute_bar": 0.05,
+    "reference_relative": 5e-05
+  }
+}

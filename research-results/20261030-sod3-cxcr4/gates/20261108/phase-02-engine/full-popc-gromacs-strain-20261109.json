@@ -1,0 +1,2893 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": {
+    "type": "ValueError",
+    "message": "strain convergence or virial agreement limit failed"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_strain.py": "6ffba24961c2c423d3416facb0364e11decbc31339517c24d7fc50c836639198",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_molecular_strain.py": "21a55e8efe66f01cde6c283b1ece3f1fbca830fe61324b5fa5ec9c57cec54f1f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_lj_baseline_correction.py": "a0b42c4ff78b900a0c28b162ed5a19f67b67e2078184d85e6ad9c9e8c398e8f1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_STRAIN_PROTOCOL.md": "57ecc845c348eeaed1fc941da20234e43c692fa44f3cf79756ff471bae7dfb7c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-periodic-pressure-20261109.json": "d883b535621d9699508dc08965d1ad5ae0e56c4d2103b4569e1cf2dcb0689e87",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-periodic-pressure-20261109/state.g96": "95f52975e50f0f0814a433e1bb666a879c8bb85ca7f725dff065bfdf2426bd9e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "cases": [
+    {
+      "strain": 1e-05,
+      "endpoints": [
+        {
+          "sign": 1,
+          "cell_nm": [
+            6.2036,
+            6.23429,
+            7.944829448
+          ],
+          "volume_nm3": 307.2666081669116,
+          "energy_kj_mol": -312052.32462643273,
+          "max_readback_error_nm": 1.7763568394002505e-15,
+          "runs": [
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "grompp",
+                "-f",
+                "settings.mdp",
+                "-c",
+                "strain.g96",
+                "-p",
+                "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+                "-o",
+                "run.tpr",
+                "-po",
+                "processed.mdp",
+                "-pp",
+                "processed.top",
+                "-maxwarn",
+                "0"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.4057902389977244,
+              "peak_rss_kib": 83184,
+              "stdout_sha256": "08efa6edc708b519c6b47cb1fe228fd3a321f14bc73c4e184aae6100f38513d9",
+              "stderr_sha256": "9cfbe735906b965684d568ad5ef5e7eeedb50187827d7c2cdb693bf985b5ab16"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "mdrun",
+                "-s",
+                "run.tpr",
+                "-deffnm",
+                "run",
+                "-ntmpi",
+                "1",
+                "-ntomp",
+                "1",
+                "-nb",
+                "cpu",
+                "-noconfout"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 5.114961843002675,
+              "peak_rss_kib": 593396,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "b85777c1d8650c867587a064f80a741cc6e095bb0de5d30559ff7a8d481b02b8"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "traj",
+                "-s",
+                "run.tpr",
+                "-f",
+                "run.trr",
+                "-ox",
+                "positions.xvg",
+                "-xvg",
+                "none",
+                "-fp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.10373514100137982,
+              "peak_rss_kib": 83184,
+              "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+              "stderr_sha256": "d33f72673806b8cd72bd3ef4e5ef54ed6645c73cdf6eaf2c39e8d34972132493"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "energy",
+                "-f",
+                "run.edr",
+                "-o",
+                "energy.xvg",
+                "-xvg",
+                "none",
+                "-dp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.054376776999561116,
+              "peak_rss_kib": 83184,
+              "stdout_sha256": "5d7d9f84e5c7847ce972594efd325d8307d04542761fd272c0bae7c8bfc09dc7",
+              "stderr_sha256": "7e173de148edad8cb913cd3fbb75adeecc60717bba1b354371f8878ef6a7f963"
+            }
+          ],
+          "input_sha256": "c47c50a8c2df54e50d88d4ee359c24605c72bf59409616f35bbc8b8745e2b596",
+          "energy_sha256": "bc677ad95928d643da661b20d69552279eac49655303b9dc316da263e4c2ed7a"
+        },
+        {
+          "sign": -1,
+          "cell_nm": [
+            6.2036,
+            6.23429,
+            7.944670553
+          ],
+          "volume_nm3": 307.2604628962014,
+          "energy_kj_mol": -312052.5348481234,
+          "max_readback_error_nm": 1.7763568394002505e-15,
+          "runs": [
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "grompp",
+                "-f",
+                "settings.mdp",
+                "-c",
+                "strain.g96",
+                "-p",
+                "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+                "-o",
+                "run.tpr",
+                "-po",
+                "processed.mdp",
+                "-pp",
+                "processed.top",
+                "-maxwarn",
+                "0"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.40521742799683125,
+              "peak_rss_kib": 93460,
+              "stdout_sha256": "1ddd0387192e9434078b1697ac2ae66a6b07cba5b225886314282d205dd0932f",
+              "stderr_sha256": "ee7708952793b5e4ccb962348bfe67a38422a40c54150dad01df7d2706bc6e67"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "mdrun",
+                "-s",
+                "run.tpr",
+                "-deffnm",
+                "run",
+                "-ntmpi",
+                "1",
+                "-ntomp",
+                "1",
+                "-nb",
+                "cpu",
+                "-noconfout"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 5.114905861999432,
+              "peak_rss_kib": 593484,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "068c6c574ab0dbc77d28963aff3b591fc79aaec01c0d1b2b9b8f76c35a77acdd"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "traj",
+                "-s",
+                "run.tpr",
+                "-f",
+                "run.trr",
+                "-ox",
+                "positions.xvg",
+                "-xvg",
+                "none",
+                "-fp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.10353681099877576,
+              "peak_rss_kib": 93460,
+              "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+              "stderr_sha256": "66173e0cde1db304a3d9aa2c3c41222a4fe741c2bffdf5a996fa94122fa1f3e3"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "energy",
+                "-f",
+                "run.edr",
+                "-o",
+                "energy.xvg",
+                "-xvg",
+                "none",
+                "-dp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/1e-05--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.05588110200187657,
+              "peak_rss_kib": 93460,
+              "stdout_sha256": "372b3d3dd12e6aa6969a85c9808840b1ed4282e74e865e800ec9878114dabe61",
+              "stderr_sha256": "584415d35a68ac781dfff839775b06eac514f7195656dc7e2929cfb4789ec9fb"
+            }
+          ],
+          "input_sha256": "bb0ebfa540f0f532c42c7554b9705cbbc5d16b2f5581b3b17670e124cdda8074",
+          "energy_sha256": "cf43db59e4db3743e23a0e7ba19d544fd3802305d53af0e13784d205e86191e8"
+        }
+      ],
+      "raw_pressure_bar": 175.067285660848,
+      "corrected_pressure_bar": 341.60535138441435,
+      "crossings": 159
+    },
+    {
+      "strain": 5e-06,
+      "endpoints": [
+        {
+          "sign": 1,
+          "cell_nm": [
+            6.2036,
+            6.23429,
+            7.944789724
+          ],
+          "volume_nm3": 307.2650718395653,
+          "energy_kj_mol": -312052.38310094975,
+          "max_readback_error_nm": 1.7763568394002505e-15,
+          "runs": [
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "grompp",
+                "-f",
+                "settings.mdp",
+                "-c",
+                "strain.g96",
+                "-p",
+                "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+                "-o",
+                "run.tpr",
+                "-po",
+                "processed.mdp",
+                "-pp",
+                "processed.top",
+                "-maxwarn",
+                "0"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.406305398002587,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "683cc9ad7ffd54cdf9bda7360c75821788ee33a70d6129272114d00d799e8234",
+              "stderr_sha256": "4cef0b7c18fdec8047357aab21d1370fd8306eec589fce845f6af64cbc207ca2"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "mdrun",
+                "-s",
+                "run.tpr",
+                "-deffnm",
+                "run",
+                "-ntmpi",
+                "1",
+                "-ntomp",
+                "1",
+                "-nb",
+                "cpu",
+                "-noconfout"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 5.066844225999375,
+              "peak_rss_kib": 593444,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "918021474799244446b1b2dcfdfff9c21956fae3ae837d894e1951275fdc7d44"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "traj",
+                "-s",
+                "run.tpr",
+                "-f",
+                "run.trr",
+                "-ox",
+                "positions.xvg",
+                "-xvg",
+                "none",
+                "-fp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.10444377900057589,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+              "stderr_sha256": "2041892e1c09752fc384f5c3ae65b8822f61dc1a1fc3add0d7a864dcf85306f2"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "energy",
+                "-f",
+                "run.edr",
+                "-o",
+                "energy.xvg",
+                "-xvg",
+                "none",
+                "-dp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06-+1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.05522426999959862,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "5d7d9f84e5c7847ce972594efd325d8307d04542761fd272c0bae7c8bfc09dc7",
+              "stderr_sha256": "0bf612a556e60c321b082c25bbb2439fc67a4d40130ccd9125c0ed60fc6bedd4"
+            }
+          ],
+          "input_sha256": "fa548a5c87e2b1ff7f6a95c94fd76771cf255b1b8e1c6a8a13aade88e699c956",
+          "energy_sha256": "360fadbcb5467a7bfe55a7bcc1cacb5e6d62216e8483826a8ce8af2e4d4037e9"
+        },
+        {
+          "sign": -1,
+          "cell_nm": [
+            6.2036,
+            6.23429,
+            7.944710276
+          ],
+          "volume_nm3": 307.26199918487265,
+          "energy_kj_mol": -312052.4800958345,
+          "max_readback_error_nm": 1.7763568394002505e-15,
+          "runs": [
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "grompp",
+                "-f",
+                "settings.mdp",
+                "-c",
+                "strain.g96",
+                "-p",
+                "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+                "-o",
+                "run.tpr",
+                "-po",
+                "processed.mdp",
+                "-pp",
+                "processed.top",
+                "-maxwarn",
+                "0"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.40473834599833935,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "401cf3402d02cd072383243b029990fadd2ac7890a2db07e3ef09d3fb88e34e9",
+              "stderr_sha256": "da996962ae94ccdecefbb6067595a12022726b8034c67c85d3b107ebfef27374"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "mdrun",
+                "-s",
+                "run.tpr",
+                "-deffnm",
+                "run",
+                "-ntmpi",
+                "1",
+                "-ntomp",
+                "1",
+                "-nb",
+                "cpu",
+                "-noconfout"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 5.116566691998742,
+              "peak_rss_kib": 593668,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "83a76c53c6ec5d9c27ef42a53ecc42649b34a852736d524e0e1e571ecf766515"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "traj",
+                "-s",
+                "run.tpr",
+                "-f",
+                "run.trr",
+                "-ox",
+                "positions.xvg",
+                "-xvg",
+                "none",
+                "-fp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.10411254900100175,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "491f645ba8c94e2bd242ee49fd1aeb036adb758546c688180d54db3039537d91",
+              "stderr_sha256": "cb9aa0692d61ded686313e69f08513546c7fce4bddaad25f451f1db7ffccc8af"
+            },
+            {
+              "command": [
+                "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+                "energy",
+                "-f",
+                "run.edr",
+                "-o",
+                "energy.xvg",
+                "-xvg",
+                "none",
+                "-dp"
+              ],
+              "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109/5e-06--1",
+              "exit_code": 0,
+              "timed_out": false,
+              "wall_seconds": 0.054278135001368355,
+              "peak_rss_kib": 93472,
+              "stdout_sha256": "5d7d9f84e5c7847ce972594efd325d8307d04542761fd272c0bae7c8bfc09dc7",
+              "stderr_sha256": "889e333e379c533f33bf68f665bfc9f993842ab0505ca511cb4e35ad302418ad"
+            }
+          ],
+          "input_sha256": "df90034967834b54c66f23ee4e339bb8e385231ec9c100fc1b2f482d4a7629af",
+          "energy_sha256": "5b34123d2346ecba8806f3a1c25f743d27b628fcdf30a8f5ccc9eafb8a7396d9"
+        }
+      ],
+      "raw_pressure_bar": 218.93152410904196,
+      "corrected_pressure_bar": 341.3852123151629,
+      "crossings": 79
+    }
+  ],
+  "cutoff_audit": {
+    "run": {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_strain.py",
+        "audit"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-strain-20261109",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 31.218557821001014,
+      "peak_rss_kib": 264128,
+      "stdout_sha256": "8d61eb6e1f48e3bec19b29f2b525edc3a7b9a7e91f3d637b226489c27bec63af",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "beta_per_nm": 4.320005384913445,
+    "cases": [
+      {
+        "strain": 1e-05,
+        "count": 159,
+        "pairs": [
+          {
+            "atoms": [
+              49,
+              30649
+            ],
+            "baseline_nm": 1.0000040398712409,
+            "plus_nm": 1.0000173760171638,
+            "minus_nm": 0.9999907027888659,
+            "difference_adjustment_kj_mol": -0.002660778630484473
+          },
+          {
+            "atoms": [
+              107,
+              14476
+            ],
+            "baseline_nm": 1.0000056503113963,
+            "plus_nm": 1.0000186675523373,
+            "minus_nm": 0.9999926339734626,
+            "difference_adjustment_kj_mol": -0.0025025256545029954
+          },
+          {
+            "atoms": [
+              115,
+              5141
+            ],
+            "baseline_nm": 1.00000192983766,
+            "plus_nm": 0.9999999334551912,
+            "minus_nm": 1.0000039262267826,
+            "difference_adjustment_kj_mol": 0.002822403931654145
+          },
+          {
+            "atoms": [
+              382,
+              10957
+            ],
+            "baseline_nm": 0.9999885307460502,
+            "plus_nm": 1.000005505431952,
+            "minus_nm": 0.9999715561350273,
+            "difference_adjustment_kj_mol": -5.185191537752965e-05
+          },
+          {
+            "atoms": [
+              406,
+              10340
+            ],
+            "baseline_nm": 1.0000084330360686,
+            "plus_nm": 1.0000261835719135,
+            "minus_nm": 0.9999906816797638,
+            "difference_adjustment_kj_mol": -0.002822559927550846
+          },
+          {
+            "atoms": [
+              918,
+              8692
+            ],
+            "baseline_nm": 0.9999985120523336,
+            "plus_nm": 1.000016209391094,
+            "minus_nm": 0.9999808148966466,
+            "difference_adjustment_kj_mol": -5.184863816053655e-05
+          },
+          {
+            "atoms": [
+              986,
+              30583
+            ],
+            "baseline_nm": 1.0000038766378385,
+            "plus_nm": 1.0000177847225231,
+            "minus_nm": 0.9999899685535414,
+            "difference_adjustment_kj_mol": -0.002274240697470709
+          },
+          {
+            "atoms": [
+              996,
+              31295
+            ],
+            "baseline_nm": 0.9999855793008817,
+            "plus_nm": 1.0000010544965174,
+            "minus_nm": 0.9999701033353953,
+            "difference_adjustment_kj_mol": 7.76149752934927e-08
+          },
+          {
+            "atoms": [
+              1076,
+              15139
+            ],
+            "baseline_nm": 1.0000057032523806,
+            "plus_nm": 1.000020710770921,
+            "minus_nm": 0.9999906966974065,
+            "difference_adjustment_kj_mol": -0.00040370905600780433
+          },
+          {
+            "atoms": [
+              1077,
+              3036
+            ],
+            "baseline_nm": 1.0000020131945768,
+            "plus_nm": 0.9999997194418637,
+            "minus_nm": 1.000004306947575,
+            "difference_adjustment_kj_mol": 5.185377924273604e-05
+          },
+          {
+            "atoms": [
+              1424,
+              27887
+            ],
+            "baseline_nm": 0.999999271573333,
+            "plus_nm": 1.0000059904948386,
+            "minus_nm": 0.9999925533356776,
+            "difference_adjustment_kj_mol": -8.30712263167418e-09
+          },
+          {
+            "atoms": [
+              1465,
+              15426
+            ],
+            "baseline_nm": 1.000005102852316,
+            "plus_nm": 1.0000269138897413,
+            "minus_nm": 0.9999832928149195,
+            "difference_adjustment_kj_mol": -0.00040372707721242525
+          },
+          {
+            "atoms": [
+              1599,
+              16856
+            ],
+            "baseline_nm": 0.9999801817343366,
+            "plus_nm": 1.0000021984248983,
+            "minus_nm": 0.9999581650487345,
+            "difference_adjustment_kj_mol": -2.7726190971994022e-05
+          },
+          {
+            "atoms": [
+              1816,
+              25893
+            ],
+            "baseline_nm": 1.000000303386662,
+            "plus_nm": 1.0000016171639123,
+            "minus_nm": 0.9999989897482504,
+            "difference_adjustment_kj_mol": 9.978727896856473e-09
+          },
+          {
+            "atoms": [
+              1887,
+              4922
+            ],
+            "baseline_nm": 1.0000002153000187,
+            "plus_nm": 0.9999993116220446,
+            "minus_nm": 1.0000011185302518,
+            "difference_adjustment_kj_mol": 5.1853912474425865e-05
+          },
+          {
+            "atoms": [
+              1973,
+              5892
+            ],
+            "baseline_nm": 1.0000008333981236,
+            "plus_nm": 1.0000018117191505,
+            "minus_nm": 0.9999998541180399,
+            "difference_adjustment_kj_mol": -0.00040368709382287196
+          },
+          {
+            "atoms": [
+              2031,
+              12999
+            ],
+            "baseline_nm": 0.9999971437957961,
+            "plus_nm": 1.0000064284480574,
+            "minus_nm": 0.9999878589730671,
+            "difference_adjustment_kj_mol": -5.185165855237674e-05
+          },
+          {
+            "atoms": [
+              2139,
+              11773
+            ],
+            "baseline_nm": 1.0000102875870478,
+            "plus_nm": 1.0000279275102513,
+            "minus_nm": 0.9999926486432491,
+            "difference_adjustment_kj_mol": -0.00040370440849669487
+          },
+          {
+            "atoms": [
+              2348,
+              3275
+            ],
+            "baseline_nm": 1.0000004605293173,
+            "plus_nm": 1.0000042299294833,
+            "minus_nm": 0.999996690405874,
+            "difference_adjustment_kj_mol": -0.00020112433369335358
+          },
+          {
+            "atoms": [
+              2668,
+              9540
+            ],
+            "baseline_nm": 1.000017931692961,
+            "plus_nm": 1.0000381870787622,
+            "minus_nm": 0.9999976763195105,
+            "difference_adjustment_kj_mol": -5.185442681822955e-05
+          },
+          {
+            "atoms": [
+              2749,
+              22116
+            ],
+            "baseline_nm": 1.000000437070997,
+            "plus_nm": 0.9999962029849377,
+            "minus_nm": 1.000004671218641,
+            "difference_adjustment_kj_mol": -9.979820192522262e-09
+          },
+          {
+            "atoms": [
+              2773,
+              16615
+            ],
+            "baseline_nm": 0.9999890247899489,
+            "plus_nm": 1.0000085545733706,
+            "minus_nm": 0.999969495030455,
+            "difference_adjustment_kj_mol": -0.00040366594702260426
+          },
+          {
+            "atoms": [
+              2942,
+              10432
+            ],
+            "baseline_nm": 0.9999962306828226,
+            "plus_nm": 1.0000037699690758,
+            "minus_nm": 0.9999886925007836,
+            "difference_adjustment_kj_mol": -5.185251719038177e-05
+          },
+          {
+            "atoms": [
+              2964,
+              15141
+            ],
+            "baseline_nm": 1.0000019294264235,
+            "plus_nm": 1.0000223999343296,
+            "minus_nm": 0.9999814579691388,
+            "difference_adjustment_kj_mol": -0.0004037315641803139
+          },
+          {
+            "atoms": [
+              3011,
+              18019
+            ],
+            "baseline_nm": 0.9999882326034457,
+            "plus_nm": 1.0000048749373465,
+            "minus_nm": 0.9999715903732208,
+            "difference_adjustment_kj_mol": -0.0026605100494010237
+          },
+          {
+            "atoms": [
+              3035,
+              27538
+            ],
+            "baseline_nm": 1.0000053147105459,
+            "plus_nm": 1.0000139158045998,
+            "minus_nm": 0.9999967136458804,
+            "difference_adjustment_kj_mol": -0.002660660149207687
+          },
+          {
+            "atoms": [
+              3499,
+              13004
+            ],
+            "baseline_nm": 0.9999913677745138,
+            "plus_nm": 1.0000090042924294,
+            "minus_nm": 0.9999737305916494,
+            "difference_adjustment_kj_mol": -5.185090204356952e-05
+          },
+          {
+            "atoms": [
+              3517,
+              6376
+            ],
+            "baseline_nm": 1.0000018284439354,
+            "plus_nm": 0.9999988762781244,
+            "minus_nm": 1.0000047814443254,
+            "difference_adjustment_kj_mol": 2.9508529971518598e-05
+          },
+          {
+            "atoms": [
+              3622,
+              9127
+            ],
+            "baseline_nm": 1.0000214255924273,
+            "plus_nm": 1.000045358772004,
+            "minus_nm": 0.9999974924304952,
+            "difference_adjustment_kj_mol": -0.00040369263691601687
+          },
+          {
+            "atoms": [
+              3701,
+              22323
+            ],
+            "baseline_nm": 0.9999979817533478,
+            "plus_nm": 1.0000091435287188,
+            "minus_nm": 0.9999868191769707,
+            "difference_adjustment_kj_mol": -3.902071071545849e-08
+          },
+          {
+            "atoms": [
+              3777,
+              15696
+            ],
+            "baseline_nm": 0.9999882066224206,
+            "plus_nm": 1.0000052956774141,
+            "minus_nm": 0.9999711160185102,
+            "difference_adjustment_kj_mol": -0.0004036738040265228
+          },
+          {
+            "atoms": [
+              3832,
+              19504
+            ],
+            "baseline_nm": 1.000005049475128,
+            "plus_nm": 1.0000148620642926,
+            "minus_nm": 0.9999952376560156,
+            "difference_adjustment_kj_mol": -0.0024303954452811263
+          },
+          {
+            "atoms": [
+              4024,
+              13101
+            ],
+            "baseline_nm": 0.9999997602137122,
+            "plus_nm": 1.0000123730671053,
+            "minus_nm": 0.9999871475334973,
+            "difference_adjustment_kj_mol": -0.0004036565804437635
+          },
+          {
+            "atoms": [
+              4083,
+              6058
+            ],
+            "baseline_nm": 0.9999995021740866,
+            "plus_nm": 0.9999985047278955,
+            "minus_nm": 1.0000004996208927,
+            "difference_adjustment_kj_mol": 0.0028223933933841563
+          },
+          {
+            "atoms": [
+              4119,
+              15268
+            ],
+            "baseline_nm": 1.0000128949718612,
+            "plus_nm": 1.0000333383512037,
+            "minus_nm": 0.9999924525875818,
+            "difference_adjustment_kj_mol": -0.0004037048908165639
+          },
+          {
+            "atoms": [
+              4283,
+              11155
+            ],
+            "baseline_nm": 1.0000004897757024,
+            "plus_nm": 1.0000130902022328,
+            "minus_nm": 0.999987890214466,
+            "difference_adjustment_kj_mol": -5.18574652270141e-05
+          },
+          {
+            "atoms": [
+              4293,
+              12176
+            ],
+            "baseline_nm": 1.0000099181011373,
+            "plus_nm": 1.0000260166283568,
+            "minus_nm": 0.9999938182345235,
+            "difference_adjustment_kj_mol": -5.1855622104265106e-05
+          },
+          {
+            "atoms": [
+              4854,
+              9366
+            ],
+            "baseline_nm": 1.000003519588856,
+            "plus_nm": 1.000019252330013,
+            "minus_nm": 0.9999877877870041,
+            "difference_adjustment_kj_mol": -5.185750251432984e-05
+          },
+          {
+            "atoms": [
+              4857,
+              9237
+            ],
+            "baseline_nm": 0.9999982941262358,
+            "plus_nm": 1.0000130639315719,
+            "minus_nm": 0.999983524512332,
+            "difference_adjustment_kj_mol": -5.184962886789046e-05
+          },
+          {
+            "atoms": [
+              4921,
+              30620
+            ],
+            "baseline_nm": 0.9999975063184678,
+            "plus_nm": 1.0000021712962022,
+            "minus_nm": 0.9999928420443491,
+            "difference_adjustment_kj_mol": 5.36789984731632e-10
+          },
+          {
+            "atoms": [
+              4976,
+              5875
+            ],
+            "baseline_nm": 1.0000020924807924,
+            "plus_nm": 1.0000042028215046,
+            "minus_nm": 0.9999999813490388,
+            "difference_adjustment_kj_mol": -5.185368372828678e-05
+          },
+          {
+            "atoms": [
+              5219,
+              15970
+            ],
+            "baseline_nm": 0.9999795235056721,
+            "plus_nm": 1.0000003153030201,
+            "minus_nm": 0.9999587308169499,
+            "difference_adjustment_kj_mol": -0.00040368580983026343
+          },
+          {
+            "atoms": [
+              5223,
+              13368
+            ],
+            "baseline_nm": 0.9999961941859435,
+            "plus_nm": 1.000015045724785,
+            "minus_nm": 0.9999773427633959,
+            "difference_adjustment_kj_mol": -0.00040365005824615445
+          },
+          {
+            "atoms": [
+              5298,
+              27190
+            ],
+            "baseline_nm": 0.9999948515497733,
+            "plus_nm": 1.0000111516020969,
+            "minus_nm": 0.9999785534555451,
+            "difference_adjustment_kj_mol": -0.00022757734201735017
+          },
+          {
+            "atoms": [
+              5403,
+              22964
+            ],
+            "baseline_nm": 1.0000061585564877,
+            "plus_nm": 1.000014595278078,
+            "minus_nm": 0.9999977227031147,
+            "difference_adjustment_kj_mol": -8.648255665370581e-09
+          },
+          {
+            "atoms": [
+              5487,
+              8961
+            ],
+            "baseline_nm": 1.0000093990122494,
+            "plus_nm": 1.0000245105235437,
+            "minus_nm": 0.9999942879263222,
+            "difference_adjustment_kj_mol": -0.00040370039858335426
+          },
+          {
+            "atoms": [
+              5586,
+              30230
+            ],
+            "baseline_nm": 0.9999921304678944,
+            "plus_nm": 1.0000033090550664,
+            "minus_nm": 0.9999809499557665,
+            "difference_adjustment_kj_mol": 1.0504764270708187e-09
+          },
+          {
+            "atoms": [
+              5866,
+              12722
+            ],
+            "baseline_nm": 1.0000101319721726,
+            "plus_nm": 1.0000209705931644,
+            "minus_nm": 0.9999992941644966,
+            "difference_adjustment_kj_mol": -5.185387469875535e-05
+          },
+          {
+            "atoms": [
+              5909,
+              15532
+            ],
+            "baseline_nm": 0.9999857156180287,
+            "plus_nm": 1.0000061685951422,
+            "minus_nm": 0.9999652627122854,
+            "difference_adjustment_kj_mol": -0.0004036716998285719
+          },
+          {
+            "atoms": [
+              6024,
+              13225
+            ],
+            "baseline_nm": 1.0000082501338279,
+            "plus_nm": 1.0000271764596553,
+            "minus_nm": 0.9999893238640812,
+            "difference_adjustment_kj_mol": -0.0004037124539574787
+          },
+          {
+            "atoms": [
+              6142,
+              10045
+            ],
+            "baseline_nm": 0.9999999280133152,
+            "plus_nm": 1.0000070994039563,
+            "minus_nm": 0.9999927565707414,
+            "difference_adjustment_kj_mol": -0.0004036694438184524
+          },
+          {
+            "atoms": [
+              6421,
+              8326
+            ],
+            "baseline_nm": 0.9999997690157659,
+            "plus_nm": 1.000000789748353,
+            "minus_nm": 0.9999987477224184,
+            "difference_adjustment_kj_mol": -5.1853450845393434e-05
+          },
+          {
+            "atoms": [
+              6500,
+              23227
+            ],
+            "baseline_nm": 1.0000059991924002,
+            "plus_nm": 1.0000171698840994,
+            "minus_nm": 0.9999948293264398,
+            "difference_adjustment_kj_mol": -0.00022759963515454646
+          },
+          {
+            "atoms": [
+              6779,
+              27903
+            ],
+            "baseline_nm": 1.0000014806224449,
+            "plus_nm": 1.0000069202385309,
+            "minus_nm": 0.9999960411838134,
+            "difference_adjustment_kj_mol": -5.074900901155505e-08
+          },
+          {
+            "atoms": [
+              6822,
+              14869
+            ],
+            "baseline_nm": 1.0000039293022787,
+            "plus_nm": 1.000019451024373,
+            "minus_nm": 0.9999884085329681,
+            "difference_adjustment_kj_mol": -5.185730808821959e-05
+          },
+          {
+            "atoms": [
+              6827,
+              14222
+            ],
+            "baseline_nm": 1.0000112352837598,
+            "plus_nm": 1.0000231756524407,
+            "minus_nm": 0.9999992957613065,
+            "difference_adjustment_kj_mol": -0.0004036882769540803
+          },
+          {
+            "atoms": [
+              6859,
+              15932
+            ],
+            "baseline_nm": 0.9999916254611892,
+            "plus_nm": 1.0000113994675668,
+            "minus_nm": 0.9999718497525649,
+            "difference_adjustment_kj_mol": -0.00040365901893161887
+          },
+          {
+            "atoms": [
+              6974,
+              14224
+            ],
+            "baseline_nm": 0.9999857808879871,
+            "plus_nm": 1.0000019902175774,
+            "minus_nm": 0.9999695716962995,
+            "difference_adjustment_kj_mol": -5.1853079224581126e-05
+          },
+          {
+            "atoms": [
+              7051,
+              21138
+            ],
+            "baseline_nm": 1.000004641070739,
+            "plus_nm": 1.0000127909249266,
+            "minus_nm": 0.9999964912773031,
+            "difference_adjustment_kj_mol": -3.9040106802666584e-08
+          },
+          {
+            "atoms": [
+              7227,
+              15964
+            ],
+            "baseline_nm": 1.0000030470392907,
+            "plus_nm": 1.0000160850780102,
+            "minus_nm": 0.9999900087069172,
+            "difference_adjustment_kj_mol": -5.185679764023058e-05
+          },
+          {
+            "atoms": [
+              7343,
+              17012
+            ],
+            "baseline_nm": 0.9999916128261582,
+            "plus_nm": 1.0000054014336446,
+            "minus_nm": 0.9999778235941342,
+            "difference_adjustment_kj_mol": -0.00035790769615197155
+          },
+          {
+            "atoms": [
+              7833,
+              21871
+            ],
+            "baseline_nm": 1.0000036291258487,
+            "plus_nm": 1.0000110822229231,
+            "minus_nm": 0.9999961767014554,
+            "difference_adjustment_kj_mol": -0.0004032182034552238
+          },
+          {
+            "atoms": [
+              7890,
+              16641
+            ],
+            "baseline_nm": 0.9999899155542377,
+            "plus_nm": 1.0000096204368603,
+            "minus_nm": 0.9999702116620751,
+            "difference_adjustment_kj_mol": -0.002822239593369759
+          },
+          {
+            "atoms": [
+              8065,
+              14211
+            ],
+            "baseline_nm": 0.999990524630693,
+            "plus_nm": 1.0000064072200816,
+            "minus_nm": 0.9999746429843802,
+            "difference_adjustment_kj_mol": -0.0028222939305745515
+          },
+          {
+            "atoms": [
+              8187,
+              8831
+            ],
+            "baseline_nm": 1.0000146843437352,
+            "plus_nm": 1.0000307356766702,
+            "minus_nm": 0.9999986332715373,
+            "difference_adjustment_kj_mol": -0.0028224253267655507
+          },
+          {
+            "atoms": [
+              8248,
+              17936
+            ],
+            "baseline_nm": 0.9999867971735299,
+            "plus_nm": 1.0000043845485735,
+            "minus_nm": 0.999969208934822,
+            "difference_adjustment_kj_mol": 9.976613690740365e-09
+          },
+          {
+            "atoms": [
+              8360,
+              29632
+            ],
+            "baseline_nm": 0.9999999924834605,
+            "plus_nm": 1.0000052175172782,
+            "minus_nm": 0.9999947675486118,
+            "difference_adjustment_kj_mol": -0.0026605569589290626
+          },
+          {
+            "atoms": [
+              8381,
+              28884
+            ],
+            "baseline_nm": 0.9999997203813757,
+            "plus_nm": 1.0000145398123246,
+            "minus_nm": 0.9999849003262835,
+            "difference_adjustment_kj_mol": 9.972635060485584e-09
+          },
+          {
+            "atoms": [
+              8638,
+              18837
+            ],
+            "baseline_nm": 0.9999919271142006,
+            "plus_nm": 1.0000100980474538,
+            "minus_nm": 0.9999737562368887,
+            "difference_adjustment_kj_mol": 4.5481482440622044e-09
+          },
+          {
+            "atoms": [
+              8736,
+              25302
+            ],
+            "baseline_nm": 1.00000010182578,
+            "plus_nm": 1.000002295282006,
+            "minus_nm": 0.9999979079225273,
+            "difference_adjustment_kj_mol": 5.253496505773098e-10
+          },
+          {
+            "atoms": [
+              8888,
+              14138
+            ],
+            "baseline_nm": 1.0000003893169487,
+            "plus_nm": 1.00000130995827,
+            "minus_nm": 0.9999994686763317,
+            "difference_adjustment_kj_mol": -2.9507611246645435e-05
+          },
+          {
+            "atoms": [
+              8922,
+              20579
+            ],
+            "baseline_nm": 1.0000212991561521,
+            "plus_nm": 1.0000434344197895,
+            "minus_nm": 0.99999916582288,
+            "difference_adjustment_kj_mol": 9.978658886825916e-09
+          },
+          {
+            "atoms": [
+              9158,
+              26303
+            ],
+            "baseline_nm": 1.0000066523379796,
+            "plus_nm": 1.0000133513455762,
+            "minus_nm": 0.9999999540217004,
+            "difference_adjustment_kj_mol": 5.274528102519267e-08
+          },
+          {
+            "atoms": [
+              9642,
+              10327
+            ],
+            "baseline_nm": 0.999999784457157,
+            "plus_nm": 1.0000004199251566,
+            "minus_nm": 0.9999991489898141,
+            "difference_adjustment_kj_mol": -5.185356439821657e-05
+          },
+          {
+            "atoms": [
+              10009,
+              13470
+            ],
+            "baseline_nm": 0.9999975808211777,
+            "plus_nm": 1.0000015248278358,
+            "minus_nm": 0.9999936358995793,
+            "difference_adjustment_kj_mol": -0.00025679394136423966
+          },
+          {
+            "atoms": [
+              10135,
+              24892
+            ],
+            "baseline_nm": 0.9999994331963868,
+            "plus_nm": 1.0000078033092032,
+            "minus_nm": 0.999991061633497,
+            "difference_adjustment_kj_mol": -0.00036908246017631433
+          },
+          {
+            "atoms": [
+              11058,
+              20705
+            ],
+            "baseline_nm": 0.9999953524200826,
+            "plus_nm": 1.0000083947712493,
+            "minus_nm": 0.9999823102348049,
+            "difference_adjustment_kj_mol": 9.975042380046321e-09
+          },
+          {
+            "atoms": [
+              11174,
+              27914
+            ],
+            "baseline_nm": 0.9999997368885668,
+            "plus_nm": 1.0000152880973505,
+            "minus_nm": 0.9999841866639033,
+            "difference_adjustment_kj_mol": 1.6284279150533943e-08
+          },
+          {
+            "atoms": [
+              11177,
+              17630
+            ],
+            "baseline_nm": 0.999998828098983,
+            "plus_nm": 1.0000027739833224,
+            "minus_nm": 0.9999948826747087,
+            "difference_adjustment_kj_mol": 5.537564940643792e-09
+          },
+          {
+            "atoms": [
+              11179,
+              32506
+            ],
+            "baseline_nm": 0.9999867829830678,
+            "plus_nm": 1.0000010290408983,
+            "minus_nm": 0.9999725370065153,
+            "difference_adjustment_kj_mol": -0.0022740975771770797
+          },
+          {
+            "atoms": [
+              11320,
+              27822
+            ],
+            "baseline_nm": 1.0000007020440436,
+            "plus_nm": 1.0000179460687277,
+            "minus_nm": 0.9999834581156305,
+            "difference_adjustment_kj_mol": 7.908487647312278e-09
+          },
+          {
+            "atoms": [
+              11452,
+              20869
+            ],
+            "baseline_nm": 1.0000040683703482,
+            "plus_nm": 1.0000195511782124,
+            "minus_nm": 0.9999885846874793,
+            "difference_adjustment_kj_mol": -0.00040323656467476415
+          },
+          {
+            "atoms": [
+              11898,
+              15928
+            ],
+            "baseline_nm": 0.999999003370328,
+            "plus_nm": 1.0000001071884792,
+            "minus_nm": 0.9999978989717504,
+            "difference_adjustment_kj_mol": -2.7726536203318233e-05
+          },
+          {
+            "atoms": [
+              11955,
+              30760
+            ],
+            "baseline_nm": 0.9999973754654697,
+            "plus_nm": 1.0000021634427019,
+            "minus_nm": 0.999992588354508,
+            "difference_adjustment_kj_mol": -0.00036909125690014427
+          },
+          {
+            "atoms": [
+              11990,
+              27961
+            ],
+            "baseline_nm": 0.9999990317371868,
+            "plus_nm": 0.9999967244466385,
+            "minus_nm": 1.0000013390484623,
+            "difference_adjustment_kj_mol": 0.0002275865940576207
+          },
+          {
+            "atoms": [
+              11992,
+              30800
+            ],
+            "baseline_nm": 1.0000009363204594,
+            "plus_nm": 1.0000147166125004,
+            "minus_nm": 0.9999871569257707,
+            "difference_adjustment_kj_mol": 1.4216689751554663e-08
+          },
+          {
+            "atoms": [
+              12094,
+              28919
+            ],
+            "baseline_nm": 0.9999975036181309,
+            "plus_nm": 1.0000056792414935,
+            "minus_nm": 0.9999893280244196,
+            "difference_adjustment_kj_mol": -1.702187991259501e-09
+          },
+          {
+            "atoms": [
+              12155,
+              27548
+            ],
+            "baseline_nm": 0.999998392247799,
+            "plus_nm": 1.000008025764346,
+            "minus_nm": 0.999988757864868,
+            "difference_adjustment_kj_mol": 5.03305896910077e-10
+          },
+          {
+            "atoms": [
+              12395,
+              19920
+            ],
+            "baseline_nm": 1.000016833225219,
+            "plus_nm": 1.000036537016767,
+            "minus_nm": 0.9999971294410839,
+            "difference_adjustment_kj_mol": -1.964098295141034e-08
+          },
+          {
+            "atoms": [
+              12429,
+              22542
+            ],
+            "baseline_nm": 0.9999968703401773,
+            "plus_nm": 1.0000056319223127,
+            "minus_nm": 0.9999881079152773,
+            "difference_adjustment_kj_mol": 1.1351802573563377e-09
+          },
+          {
+            "atoms": [
+              12675,
+              32059
+            ],
+            "baseline_nm": 0.9999882799483649,
+            "plus_nm": 1.000003606444244,
+            "minus_nm": 0.9999729535520749,
+            "difference_adjustment_kj_mol": -0.002430273539103777
+          },
+          {
+            "atoms": [
+              12974,
+              24904
+            ],
+            "baseline_nm": 0.9999945532249497,
+            "plus_nm": 1.0000014672781659,
+            "minus_nm": 0.9999876400468026,
+            "difference_adjustment_kj_mol": -0.0003690954035615258
+          },
+          {
+            "atoms": [
+              13092,
+              14304
+            ],
+            "baseline_nm": 0.9999998244348111,
+            "plus_nm": 1.000000051180774,
+            "minus_nm": 0.9999995976954583,
+            "difference_adjustment_kj_mol": -5.185367761368482e-05
+          },
+          {
+            "atoms": [
+              13194,
+              27087
+            ],
+            "baseline_nm": 0.9999987180075922,
+            "plus_nm": 1.0000072273901706,
+            "minus_nm": 0.9999902081890156,
+            "difference_adjustment_kj_mol": 4.548661088864911e-09
+          },
+          {
+            "atoms": [
+              13226,
+              22721
+            ],
+            "baseline_nm": 1.0000042058950847,
+            "plus_nm": 1.000009086667475,
+            "minus_nm": 0.9999993251509713,
+            "difference_adjustment_kj_mol": 5.034779251157406e-10
+          },
+          {
+            "atoms": [
+              13744,
+              24548
+            ],
+            "baseline_nm": 0.9999995548102589,
+            "plus_nm": 1.0000197389584282,
+            "minus_nm": 0.999979371658668,
+            "difference_adjustment_kj_mol": 9.97059873852693e-09
+          },
+          {
+            "atoms": [
+              13794,
+              14506
+            ],
+            "baseline_nm": 1.0000007106073563,
+            "plus_nm": 0.9999990849958391,
+            "minus_nm": 1.0000023362229287,
+            "difference_adjustment_kj_mol": 0.0004036888601482481
+          },
+          {
+            "atoms": [
+              13876,
+              18375
+            ],
+            "baseline_nm": 1.0000055406775552,
+            "plus_nm": 1.0000129821217296,
+            "minus_nm": 0.9999980983447024,
+            "difference_adjustment_kj_mol": 9.979077277379128e-09
+          },
+          {
+            "atoms": [
+              13877,
+              28545
+            ],
+            "baseline_nm": 0.9999862839032276,
+            "plus_nm": 1.000000026920847,
+            "minus_nm": 0.9999725403114472,
+            "difference_adjustment_kj_mol": -1.9638747833287154e-08
+          },
+          {
+            "atoms": [
+              13991,
+              26441
+            ],
+            "baseline_nm": 1.00001140966587,
+            "plus_nm": 1.0000272408686126,
+            "minus_nm": 0.9999955794254826,
+            "difference_adjustment_kj_mol": 5.53912998301925e-09
+          },
+          {
+            "atoms": [
+              14127,
+              19637
+            ],
+            "baseline_nm": 0.9999893965027995,
+            "plus_nm": 1.0000060145304468,
+            "minus_nm": 0.9999727785321305,
+            "difference_adjustment_kj_mol": -2.9510304447654976e-08
+          },
+          {
+            "atoms": [
+              14700,
+              26933
+            ],
+            "baseline_nm": 1.0000086652965208,
+            "plus_nm": 1.0000183033457668,
+            "minus_nm": 0.9999990290278847,
+            "difference_adjustment_kj_mol": 5.034837810612108e-10
+          },
+          {
+            "atoms": [
+              15059,
+              31131
+            ],
+            "baseline_nm": 0.9999891763026414,
+            "plus_nm": 1.0000020365276092,
+            "minus_nm": 0.9999763161576197,
+            "difference_adjustment_kj_mol": 4.0823714289207446e-09
+          },
+          {
+            "atoms": [
+              16577,
+              16850
+            ],
+            "baseline_nm": 0.9999995356729338,
+            "plus_nm": 0.9999985945074482,
+            "minus_nm": 1.0000004768463664,
+            "difference_adjustment_kj_mol": 5.185354522132347e-05
+          },
+          {
+            "atoms": [
+              16946,
+              20986
+            ],
+            "baseline_nm": 0.9999981623179792,
+            "plus_nm": 1.0000095280698063,
+            "minus_nm": 0.9999867959038631,
+            "difference_adjustment_kj_mol": -0.00040318591565379706
+          },
+          {
+            "atoms": [
+              17080,
+              21717
+            ],
+            "baseline_nm": 0.9999976812656157,
+            "plus_nm": 1.000013937065438,
+            "minus_nm": 0.9999814264243916,
+            "difference_adjustment_kj_mol": 4.547462489277117e-09
+          },
+          {
+            "atoms": [
+              17083,
+              21486
+            ],
+            "baseline_nm": 0.9999821508297854,
+            "plus_nm": 1.0000006479093406,
+            "minus_nm": 0.99996365384989,
+            "difference_adjustment_kj_mol": 7.903149918473303e-09
+          },
+          {
+            "atoms": [
+              17091,
+              22529
+            ],
+            "baseline_nm": 0.9999913159107642,
+            "plus_nm": 1.0000114076170847,
+            "minus_nm": 0.9999712232979566,
+            "difference_adjustment_kj_mol": 9.973862026893937e-09
+          },
+          {
+            "atoms": [
+              17159,
+              24012
+            ],
+            "baseline_nm": 1.0000050234968114,
+            "plus_nm": 1.000010845716017,
+            "minus_nm": 0.9999992013056591,
+            "difference_adjustment_kj_mol": 2.4160105413053965e-08
+          },
+          {
+            "atoms": [
+              17273,
+              31032
+            ],
+            "baseline_nm": 1.0000024767953126,
+            "plus_nm": 1.0000067293148809,
+            "minus_nm": 0.9999982243004191,
+            "difference_adjustment_kj_mol": 2.416103255379527e-08
+          },
+          {
+            "atoms": [
+              17495,
+              24959
+            ],
+            "baseline_nm": 0.9999990741438058,
+            "plus_nm": 1.0000002521538607,
+            "minus_nm": 0.9999978957919455,
+            "difference_adjustment_kj_mol": 2.4159108236956328e-08
+          },
+          {
+            "atoms": [
+              17571,
+              26159
+            ],
+            "baseline_nm": 0.9999966755375757,
+            "plus_nm": 1.000005485307374,
+            "minus_nm": 0.9999878667033877,
+            "difference_adjustment_kj_mol": 2.4154142965624318e-08
+          },
+          {
+            "atoms": [
+              17920,
+              22747
+            ],
+            "baseline_nm": 1.0000054525763287,
+            "plus_nm": 1.0000143578685075,
+            "minus_nm": 0.9999965463534504,
+            "difference_adjustment_kj_mol": -0.0024862565652861344
+          },
+          {
+            "atoms": [
+              18093,
+              21853
+            ],
+            "baseline_nm": 0.9999972469396616,
+            "plus_nm": 1.0000030222004883,
+            "minus_nm": 0.9999914717033631,
+            "difference_adjustment_kj_mol": -4.8312959726486746e-08
+          },
+          {
+            "atoms": [
+              18173,
+              30285
+            ],
+            "baseline_nm": 0.9999974346058119,
+            "plus_nm": 1.0000018115169889,
+            "minus_nm": 0.9999930583710394,
+            "difference_adjustment_kj_mol": 2.4157628592453824e-08
+          },
+          {
+            "atoms": [
+              18280,
+              26605
+            ],
+            "baseline_nm": 1.0000018655241543,
+            "plus_nm": 1.0000109630977538,
+            "minus_nm": 0.9999927689149407,
+            "difference_adjustment_kj_mol": -0.0024863128489750934
+          },
+          {
+            "atoms": [
+              18329,
+              28031
+            ],
+            "baseline_nm": 1.0000008888846341,
+            "plus_nm": 1.00001009285725,
+            "minus_nm": 0.999991685828241,
+            "difference_adjustment_kj_mol": 2.4167238209539137e-08
+          },
+          {
+            "atoms": [
+              18696,
+              27018
+            ],
+            "baseline_nm": 0.9999918557282997,
+            "plus_nm": 1.0000023174912853,
+            "minus_nm": 0.9999813958944156,
+            "difference_adjustment_kj_mol": 2.4157148503881193e-08
+          },
+          {
+            "atoms": [
+              18907,
+              30985
+            ],
+            "baseline_nm": 1.0000011756761211,
+            "plus_nm": 1.0000060771576218,
+            "minus_nm": 0.9999962735105293,
+            "difference_adjustment_kj_mol": -0.0024862606305854707
+          },
+          {
+            "atoms": [
+              18913,
+              20595
+            ],
+            "baseline_nm": 0.9999971860885922,
+            "plus_nm": 1.000005754957241,
+            "minus_nm": 0.999988619102282,
+            "difference_adjustment_kj_mol": -4.830777429198937e-08
+          },
+          {
+            "atoms": [
+              19064,
+              23025
+            ],
+            "baseline_nm": 1.00000364372964,
+            "plus_nm": 1.0000080934139208,
+            "minus_nm": 0.999999194747617,
+            "difference_adjustment_kj_mol": 2.4160111636270244e-08
+          },
+          {
+            "atoms": [
+              19223,
+              27664
+            ],
+            "baseline_nm": 1.000007672801608,
+            "plus_nm": 1.0000164510901834,
+            "minus_nm": 0.999998892591332,
+            "difference_adjustment_kj_mol": -4.8320796734859045e-08
+          },
+          {
+            "atoms": [
+              19324,
+              21475
+            ],
+            "baseline_nm": 0.999994892708983,
+            "plus_nm": 1.000003853267622,
+            "minus_nm": 0.9999859312186234,
+            "difference_adjustment_kj_mol": -0.002486147696756876
+          },
+          {
+            "atoms": [
+              19377,
+              26131
+            ],
+            "baseline_nm": 1.0000014206390329,
+            "plus_nm": 1.0000114900206947,
+            "minus_nm": 0.9999913502737617,
+            "difference_adjustment_kj_mol": -4.833511345176247e-08
+          },
+          {
+            "atoms": [
+              19450,
+              19475
+            ],
+            "baseline_nm": 0.9999924169889316,
+            "plus_nm": 1.000002005897778,
+            "minus_nm": 0.9999828271566928,
+            "difference_adjustment_kj_mol": -4.8314888310226926e-08
+          },
+          {
+            "atoms": [
+              19490,
+              20280
+            ],
+            "baseline_nm": 1.000002087465875,
+            "plus_nm": 1.0000087859041646,
+            "minus_nm": 0.9999953898662532,
+            "difference_adjustment_kj_mol": 2.4163722520518354e-08
+          },
+          {
+            "atoms": [
+              19591,
+              19897
+            ],
+            "baseline_nm": 1.0000050745392692,
+            "plus_nm": 1.0000127896945186,
+            "minus_nm": 0.9999973585084786,
+            "difference_adjustment_kj_mol": -0.0024862444644011897
+          },
+          {
+            "atoms": [
+              19780,
+              24079
+            ],
+            "baseline_nm": 0.9999924866452263,
+            "plus_nm": 1.0000007647224511,
+            "minus_nm": 0.9999842104477719,
+            "difference_adjustment_kj_mol": -0.0024861937135037555
+          },
+          {
+            "atoms": [
+              19820,
+              28732
+            ],
+            "baseline_nm": 1.0000029915472568,
+            "plus_nm": 1.0000084665509608,
+            "minus_nm": 0.9999975165680255,
+            "difference_adjustment_kj_mol": -4.8323408373153985e-08
+          },
+          {
+            "atoms": [
+              20080,
+              26320
+            ],
+            "baseline_nm": 1.0000054948047872,
+            "plus_nm": 1.0000128972632192,
+            "minus_nm": 0.9999980923631304,
+            "difference_adjustment_kj_mol": -0.0024862335302291635
+          },
+          {
+            "atoms": [
+              20287,
+              25319
+            ],
+            "baseline_nm": 1.0000005398166518,
+            "plus_nm": 1.000004285818695,
+            "minus_nm": 0.9999967944481928,
+            "difference_adjustment_kj_mol": -4.8324778983465166e-08
+          },
+          {
+            "atoms": [
+              20291,
+              29120
+            ],
+            "baseline_nm": 1.0000005588210903,
+            "plus_nm": 1.000004737869943,
+            "minus_nm": 0.9999963797970485,
+            "difference_adjustment_kj_mol": 2.4162783011965912e-08
+          },
+          {
+            "atoms": [
+              20443,
+              23436
+            ],
+            "baseline_nm": 1.000006819717708,
+            "plus_nm": 1.0000136415698693,
+            "minus_nm": 0.9999999970943495,
+            "difference_adjustment_kj_mol": -4.831870053119911e-08
+          },
+          {
+            "atoms": [
+              20561,
+              22067
+            ],
+            "baseline_nm": 0.9999989700519861,
+            "plus_nm": 1.0000060359542122,
+            "minus_nm": 0.9999919041798107,
+            "difference_adjustment_kj_mol": 2.4153620564065663e-08
+          },
+          {
+            "atoms": [
+              20608,
+              22271
+            ],
+            "baseline_nm": 1.0000009307909865,
+            "plus_nm": 1.000004678437493,
+            "minus_nm": 0.999997183168073,
+            "difference_adjustment_kj_mol": -4.832404117394919e-08
+          },
+          {
+            "atoms": [
+              20927,
+              28408
+            ],
+            "baseline_nm": 1.0000024411431623,
+            "plus_nm": 1.0000126942568242,
+            "minus_nm": 0.9999921860361413,
+            "difference_adjustment_kj_mol": -4.833352681568698e-08
+          },
+          {
+            "atoms": [
+              21259,
+              23699
+            ],
+            "baseline_nm": 1.0000018552277616,
+            "plus_nm": 1.0000110946404295,
+            "minus_nm": 0.9999926158225598,
+            "difference_adjustment_kj_mol": -4.8332710916222496e-08
+          },
+          {
+            "atoms": [
+              21445,
+              31149
+            ],
+            "baseline_nm": 0.9999976202361678,
+            "plus_nm": 1.0000021106695636,
+            "minus_nm": 0.9999931298247289,
+            "difference_adjustment_kj_mol": -4.8314689486889946e-08
+          },
+          {
+            "atoms": [
+              21782,
+              32029
+            ],
+            "baseline_nm": 1.0000025136736057,
+            "plus_nm": 1.0000119920475146,
+            "minus_nm": 0.9999930353077883,
+            "difference_adjustment_kj_mol": -4.83319145853441e-08
+          },
+          {
+            "atoms": [
+              21874,
+              25169
+            ],
+            "baseline_nm": 1.0000043387006265,
+            "plus_nm": 1.0000091581719854,
+            "minus_nm": 0.9999995199189962,
+            "difference_adjustment_kj_mol": -4.831960613731009e-08
+          },
+          {
+            "atoms": [
+              22625,
+              29130
+            ],
+            "baseline_nm": 0.999995392831742,
+            "plus_nm": 1.0000054050250162,
+            "minus_nm": 0.9999853816269012,
+            "difference_adjustment_kj_mol": 2.4154219130842446e-08
+          },
+          {
+            "atoms": [
+              22781,
+              24543
+            ],
+            "baseline_nm": 0.9999995363831091,
+            "plus_nm": 1.000002436586188,
+            "minus_nm": 0.9999966361972532,
+            "difference_adjustment_kj_mol": 2.415703550324759e-08
+          },
+          {
+            "atoms": [
+              23068,
+              23473
+            ],
+            "baseline_nm": 1.0000002535422667,
+            "plus_nm": 1.000004975349818,
+            "minus_nm": 0.9999955324449438,
+            "difference_adjustment_kj_mol": -0.002486271672338297
+          },
+          {
+            "atoms": [
+              23306,
+              28408
+            ],
+            "baseline_nm": 1.0000041766318342,
+            "plus_nm": 1.0000089495508842,
+            "minus_nm": 0.9999994022729396,
+            "difference_adjustment_kj_mol": -4.8319829414147476e-08
+          },
+          {
+            "atoms": [
+              23362,
+              32454
+            ],
+            "baseline_nm": 0.9999986589575993,
+            "plus_nm": 1.000004068127998,
+            "minus_nm": 0.9999932490646511,
+            "difference_adjustment_kj_mol": -4.8310975003871196e-08
+          },
+          {
+            "atoms": [
+              23772,
+              29881
+            ],
+            "baseline_nm": 1.0000096831987677,
+            "plus_nm": 1.0000194281373187,
+            "minus_nm": 0.9999999382731628,
+            "difference_adjustment_kj_mol": -4.8318812163952455e-08
+          },
+          {
+            "atoms": [
+              24013,
+              31494
+            ],
+            "baseline_nm": 1.0000005370463094,
+            "plus_nm": 1.0000012611160116,
+            "minus_nm": 0.9999998129830685,
+            "difference_adjustment_kj_mol": -4.831904994439187e-08
+          },
+          {
+            "atoms": [
+              24127,
+              31277
+            ],
+            "baseline_nm": 0.9999990259673339,
+            "plus_nm": 1.0000016524364426,
+            "minus_nm": 0.9999964005544645,
+            "difference_adjustment_kj_mol": -4.8315559072681564e-08
+          },
+          {
+            "atoms": [
+              24498,
+              27337
+            ],
+            "baseline_nm": 0.9999990457276766,
+            "plus_nm": 1.0000034602664747,
+            "minus_nm": 0.9999946299576887,
+            "difference_adjustment_kj_mol": -4.8312128455100496e-08
+          },
+          {
+            "atoms": [
+              25078,
+              26236
+            ],
+            "baseline_nm": 0.9999986520263187,
+            "plus_nm": 1.0000006701266824,
+            "minus_nm": 0.9999966339405534,
+            "difference_adjustment_kj_mol": -0.0024861951229174653
+          },
+          {
+            "atoms": [
+              26213,
+              30415
+            ],
+            "baseline_nm": 1.0000059972425048,
+            "plus_nm": 1.0000142871945958,
+            "minus_nm": 0.9999977073003141,
+            "difference_adjustment_kj_mol": -4.8323046362513885e-08
+          },
+          {
+            "atoms": [
+              27391,
+              28115
+            ],
+            "baseline_nm": 1.000003472673131,
+            "plus_nm": 1.0000077306303412,
+            "minus_nm": 0.9999992147349517,
+            "difference_adjustment_kj_mol": -4.832018533881852e-08
+          },
+          {
+            "atoms": [
+              27818,
+              30099
+            ],
+            "baseline_nm": 1.0000006985616998,
+            "plus_nm": 1.0000018642042365,
+            "minus_nm": 0.9999995321890892,
+            "difference_adjustment_kj_mol": 2.415979142516767e-08
+          },
+          {
+            "atoms": [
+              28249,
+              29973
+            ],
+            "baseline_nm": 1.000002040067453,
+            "plus_nm": 1.0000041120355876,
+            "minus_nm": 0.9999999681181614,
+            "difference_adjustment_kj_mol": -4.831875552311611e-08
+          },
+          {
+            "atoms": [
+              28466,
+              29525
+            ],
+            "baseline_nm": 0.9999986154053697,
+            "plus_nm": 1.0000006069195868,
+            "minus_nm": 0.9999966243281452,
+            "difference_adjustment_kj_mol": 2.4158771599979507e-08
+          },
+          {
+            "atoms": [
+              29342,
+              31920
+            ],
+            "baseline_nm": 0.999999239800758,
+            "plus_nm": 1.0000003109554503,
+            "minus_nm": 0.9999981689744716,
+            "difference_adjustment_kj_mol": 2.415905243984768e-08
+          },
+          {
+            "atoms": [
+              29409,
+              30927
+            ],
+            "baseline_nm": 0.9999995274631976,
+            "plus_nm": 1.0000022158866244,
+            "minus_nm": 0.99999683961216,
+            "difference_adjustment_kj_mol": 2.4157244909683813e-08
+          },
+          {
+            "atoms": [
+              30102,
+              30649
+            ],
+            "baseline_nm": 0.9999959846086655,
+            "plus_nm": 1.0000052746666606,
+            "minus_nm": 0.9999866945512649,
+            "difference_adjustment_kj_mol": -4.8308685608997626e-08
+          },
+          {
+            "atoms": [
+              30279,
+              31252
+            ],
+            "baseline_nm": 0.9999937767652491,
+            "plus_nm": 1.0000036596485462,
+            "minus_nm": 0.9999838938841991,
+            "difference_adjustment_kj_mol": -4.831175011350615e-08
+          }
+        ],
+        "difference_adjustment_kj_mol": -0.06163189369076885
+      },
+      {
+        "strain": 5e-06,
+        "count": 79,
+        "pairs": [
+          {
+            "atoms": [
+              49,
+              30649
+            ],
+            "baseline_nm": 1.0000040398712409,
+            "plus_nm": 1.0000107074650013,
+            "minus_nm": 0.999997371327858,
+            "difference_adjustment_kj_mol": -0.002660672297448834
+          },
+          {
+            "atoms": [
+              107,
+              14476
+            ],
+            "baseline_nm": 1.0000056503113963,
+            "plus_nm": 1.00001215919207,
+            "minus_nm": 0.9999991421041697,
+            "difference_adjustment_kj_mol": -0.0025024280864271407
+          },
+          {
+            "atoms": [
+              406,
+              10340
+            ],
+            "baseline_nm": 1.0000084330360686,
+            "plus_nm": 1.0000173078459307,
+            "minus_nm": 0.9999995573483499,
+            "difference_adjustment_kj_mol": -0.002822409850586082
+          },
+          {
+            "atoms": [
+              918,
+              8692
+            ],
+            "baseline_nm": 0.9999985120523336,
+            "plus_nm": 1.0000073610960416,
+            "minus_nm": 0.9999896638488127,
+            "difference_adjustment_kj_mol": -5.18513899689671e-05
+          },
+          {
+            "atoms": [
+              986,
+              30583
+            ],
+            "baseline_nm": 1.0000038766378385,
+            "plus_nm": 1.000010830680133,
+            "minus_nm": 0.9999969225956411,
+            "difference_adjustment_kj_mol": -0.002274145903622442
+          },
+          {
+            "atoms": [
+              1076,
+              15139
+            ],
+            "baseline_nm": 1.0000057032523806,
+            "plus_nm": 1.0000132072921306,
+            "minus_nm": 0.9999981999346333,
+            "difference_adjustment_kj_mol": -0.00040369089485346195
+          },
+          {
+            "atoms": [
+              1424,
+              27887
+            ],
+            "baseline_nm": 0.999999271573333,
+            "plus_nm": 1.0000026313274326,
+            "minus_nm": 0.9999959124447902,
+            "difference_adjustment_kj_mol": -8.308218743162717e-09
+          },
+          {
+            "atoms": [
+              1465,
+              15426
+            ],
+            "baseline_nm": 1.000005102852316,
+            "plus_nm": 1.0000160078834581,
+            "minus_nm": 0.9999941987963118,
+            "difference_adjustment_kj_mol": -0.00040370067881637567
+          },
+          {
+            "atoms": [
+              1816,
+              25893
+            ],
+            "baseline_nm": 1.000000303386662,
+            "plus_nm": 1.0000009602579325,
+            "minus_nm": 0.9999996465501013,
+            "difference_adjustment_kj_mol": 9.97847047477434e-09
+          },
+          {
+            "atoms": [
+              1887,
+              4922
+            ],
+            "baseline_nm": 1.0000002153000187,
+            "plus_nm": 0.9999997634606317,
+            "minus_nm": 1.0000006666892667,
+            "difference_adjustment_kj_mol": 5.185377194082581e-05
+          },
+          {
+            "atoms": [
+              2031,
+              12999
+            ],
+            "baseline_nm": 0.9999971437957961,
+            "plus_nm": 1.0000017858484203,
+            "minus_nm": 0.9999925013467745,
+            "difference_adjustment_kj_mol": -5.185310246856191e-05
+          },
+          {
+            "atoms": [
+              2348,
+              3275
+            ],
+            "baseline_nm": 1.0000004605293173,
+            "plus_nm": 1.0000023452278917,
+            "minus_nm": 0.9999985750984133,
+            "difference_adjustment_kj_mol": -0.00020112205912215013
+          },
+          {
+            "atoms": [
+              2749,
+              22116
+            ],
+            "baseline_nm": 1.000000437070997,
+            "plus_nm": 0.9999983202576856,
+            "minus_nm": 1.0000025538997006,
+            "difference_adjustment_kj_mol": -9.978990298737216e-09
+          },
+          {
+            "atoms": [
+              2942,
+              10432
+            ],
+            "baseline_nm": 0.9999962306828226,
+            "plus_nm": 1.0000000002766303,
+            "minus_nm": 0.9999924618973305,
+            "difference_adjustment_kj_mol": -5.1853689642639e-05
+          },
+          {
+            "atoms": [
+              2964,
+              15141
+            ],
+            "baseline_nm": 1.0000019294264235,
+            "plus_nm": 1.0000121651639169,
+            "minus_nm": 0.9999916927218532,
+            "difference_adjustment_kj_mol": -0.00040370679012789523
+          },
+          {
+            "atoms": [
+              3499,
+              13004
+            ],
+            "baseline_nm": 0.9999913677745138,
+            "plus_nm": 1.0000001856051153,
+            "minus_nm": 0.9999825491639042,
+            "difference_adjustment_kj_mol": -5.18536447900076e-05
+          },
+          {
+            "atoms": [
+              3701,
+              22323
+            ],
+            "baseline_nm": 0.9999979817533478,
+            "plus_nm": 1.0000035626350112,
+            "minus_nm": 0.999992400034542,
+            "difference_adjustment_kj_mol": -3.90292651466456e-08
+          },
+          {
+            "atoms": [
+              4024,
+              13101
+            ],
+            "baseline_nm": 0.9999997602137122,
+            "plus_nm": 1.000006066618762,
+            "minus_nm": 0.9999934531600166,
+            "difference_adjustment_kj_mol": -0.00040367184326022286
+          },
+          {
+            "atoms": [
+              4083,
+              6058
+            ],
+            "baseline_nm": 0.9999995021740866,
+            "plus_nm": 0.9999990038439183,
+            "minus_nm": 1.0000000012904173,
+            "difference_adjustment_kj_mol": 0.002822401819245744
+          },
+          {
+            "atoms": [
+              4283,
+              11155
+            ],
+            "baseline_nm": 1.0000004897757024,
+            "plus_nm": 1.0000067892994815,
+            "minus_nm": 0.9999941903021483,
+            "difference_adjustment_kj_mol": -5.1855505618667354e-05
+          },
+          {
+            "atoms": [
+              4854,
+              9366
+            ],
+            "baseline_nm": 1.000003519588856,
+            "plus_nm": 1.000011386329549,
+            "minus_nm": 0.9999956536680226,
+            "difference_adjustment_kj_mol": -5.185505588436915e-05
+          },
+          {
+            "atoms": [
+              4857,
+              9237
+            ],
+            "baseline_nm": 0.9999982941262358,
+            "plus_nm": 1.0000056790049754,
+            "minus_nm": 0.9999909092953543,
+            "difference_adjustment_kj_mol": -5.185192561301389e-05
+          },
+          {
+            "atoms": [
+              5223,
+              13368
+            ],
+            "baseline_nm": 0.9999961941859435,
+            "plus_nm": 1.0000056199408285,
+            "minus_nm": 0.9999867675921236,
+            "difference_adjustment_kj_mol": -0.000403672870256506
+          },
+          {
+            "atoms": [
+              5298,
+              27190
+            ],
+            "baseline_nm": 0.9999948515497733,
+            "plus_nm": 1.0000030020594168,
+            "minus_nm": 0.9999867020151497,
+            "difference_adjustment_kj_mol": -0.00022758847243011576
+          },
+          {
+            "atoms": [
+              6024,
+              13225
+            ],
+            "baseline_nm": 1.0000082501338279,
+            "plus_nm": 1.0000177132897323,
+            "minus_nm": 0.9999987869919442,
+            "difference_adjustment_kj_mol": -0.0004036895489097451
+          },
+          {
+            "atoms": [
+              6142,
+              10045
+            ],
+            "baseline_nm": 0.9999999280133152,
+            "plus_nm": 1.0000035134825955,
+            "minus_nm": 0.9999963422520113,
+            "difference_adjustment_kj_mol": -0.00040367812268854886
+          },
+          {
+            "atoms": [
+              6421,
+              8326
+            ],
+            "baseline_nm": 0.9999997690157659,
+            "plus_nm": 1.0000002796632828,
+            "minus_nm": 0.9999992589318177,
+            "difference_adjustment_kj_mol": -5.1853609494025996e-05
+          },
+          {
+            "atoms": [
+              6779,
+              27903
+            ],
+            "baseline_nm": 1.0000014806224449,
+            "plus_nm": 1.0000042002192864,
+            "minus_nm": 0.9999987606919334,
+            "difference_adjustment_kj_mol": -5.074358855544532e-08
+          },
+          {
+            "atoms": [
+              6822,
+              14869
+            ],
+            "baseline_nm": 1.0000039293022787,
+            "plus_nm": 1.0000116897835503,
+            "minus_nm": 0.9999961688854174,
+            "difference_adjustment_kj_mol": -5.185489429221926e-05
+          },
+          {
+            "atoms": [
+              6859,
+              15932
+            ],
+            "baseline_nm": 0.9999916254611892,
+            "plus_nm": 1.000001512003628,
+            "minus_nm": 0.9999817380441657,
+            "difference_adjustment_kj_mol": -0.00040368294898810353
+          },
+          {
+            "atoms": [
+              7227,
+              15964
+            ],
+            "baseline_nm": 1.0000030470392907,
+            "plus_nm": 1.0000095666189646,
+            "minus_nm": 0.9999965281342041,
+            "difference_adjustment_kj_mol": -5.1854769841302165e-05
+          },
+          {
+            "atoms": [
+              7833,
+              21871
+            ],
+            "baseline_nm": 1.0000036291258487,
+            "plus_nm": 1.0000073556567872,
+            "minus_nm": 0.999999902630107,
+            "difference_adjustment_kj_mol": -0.00040320919268618447
+          },
+          {
+            "atoms": [
+              8360,
+              29632
+            ],
+            "baseline_nm": 0.9999999924834605,
+            "plus_nm": 1.0000026047555057,
+            "minus_nm": 0.9999973797711769,
+            "difference_adjustment_kj_mol": -0.002660598618790193
+          },
+          {
+            "atoms": [
+              8381,
+              28884
+            ],
+            "baseline_nm": 0.9999997203813757,
+            "plus_nm": 1.000007130464569,
+            "minus_nm": 0.9999923111078025,
+            "difference_adjustment_kj_mol": 9.975537742548569e-09
+          },
+          {
+            "atoms": [
+              8638,
+              18837
+            ],
+            "baseline_nm": 0.9999919271142006,
+            "plus_nm": 1.0000010125738348,
+            "minus_nm": 0.9999828416685519,
+            "difference_adjustment_kj_mol": 4.549771563441948e-09
+          },
+          {
+            "atoms": [
+              8736,
+              25302
+            ],
+            "baseline_nm": 1.00000010182578,
+            "plus_nm": 1.0000011985517074,
+            "minus_nm": 0.9999990046397096,
+            "difference_adjustment_kj_mol": 5.253270210618006e-10
+          },
+          {
+            "atoms": [
+              8888,
+              14138
+            ],
+            "baseline_nm": 1.0000003893169487,
+            "plus_nm": 1.000000849637521,
+            "minus_nm": 0.999999928996552,
+            "difference_adjustment_kj_mol": -2.9507529777858966e-05
+          },
+          {
+            "atoms": [
+              9642,
+              10327
+            ],
+            "baseline_nm": 0.999999784457157,
+            "plus_nm": 1.0000001021910747,
+            "minus_nm": 0.9999994667234033,
+            "difference_adjustment_kj_mol": -5.185366322127121e-05
+          },
+          {
+            "atoms": [
+              10135,
+              24892
+            ],
+            "baseline_nm": 0.9999994331963868,
+            "plus_nm": 1.000003617870083,
+            "minus_nm": 0.9999952470322294,
+            "difference_adjustment_kj_mol": -0.0003690917243155549
+          },
+          {
+            "atoms": [
+              11058,
+              20705
+            ],
+            "baseline_nm": 0.9999953524200826,
+            "plus_nm": 1.0000018735749303,
+            "minus_nm": 0.9999888313067072,
+            "difference_adjustment_kj_mol": 9.977597679353447e-09
+          },
+          {
+            "atoms": [
+              11174,
+              27914
+            ],
+            "baseline_nm": 0.9999997368885668,
+            "plus_nm": 1.0000075124909085,
+            "minus_nm": 0.9999919622580429,
+            "difference_adjustment_kj_mol": 1.628925326435482e-08
+          },
+          {
+            "atoms": [
+              11177,
+              17630
+            ],
+            "baseline_nm": 0.999998828098983,
+            "plus_nm": 1.0000008010266825,
+            "minus_nm": 0.9999968552002241,
+            "difference_adjustment_kj_mol": 5.537994077703171e-09
+          },
+          {
+            "atoms": [
+              11320,
+              27822
+            ],
+            "baseline_nm": 1.0000007020440436,
+            "plus_nm": 1.000009324044352,
+            "minus_nm": 0.999992080067803,
+            "difference_adjustment_kj_mol": 7.905809941625573e-09
+          },
+          {
+            "atoms": [
+              11452,
+              20869
+            ],
+            "baseline_nm": 1.0000040683703482,
+            "plus_nm": 1.0000118097687716,
+            "minus_nm": 0.9999963269829424,
+            "difference_adjustment_kj_mol": -0.0004032178400106059
+          },
+          {
+            "atoms": [
+              11990,
+              27961
+            ],
+            "baseline_nm": 0.9999990317371868,
+            "plus_nm": 0.9999978780893218,
+            "minus_nm": 1.0000001853902338,
+            "difference_adjustment_kj_mol": 0.00022758816957285153
+          },
+          {
+            "atoms": [
+              11992,
+              30800
+            ],
+            "baseline_nm": 1.0000009363204594,
+            "plus_nm": 1.000007826447611,
+            "minus_nm": 0.9999940462310448,
+            "difference_adjustment_kj_mol": 1.4212843359106248e-08
+          },
+          {
+            "atoms": [
+              12094,
+              28919
+            ],
+            "baseline_nm": 0.9999975036181309,
+            "plus_nm": 1.0000015910099593,
+            "minus_nm": 0.9999934162337146,
+            "difference_adjustment_kj_mol": -1.7024613427333105e-09
+          },
+          {
+            "atoms": [
+              12155,
+              27548
+            ],
+            "baseline_nm": 0.999998392247799,
+            "plus_nm": 1.000003208557752,
+            "minus_nm": 0.9999935750533073,
+            "difference_adjustment_kj_mol": 5.034011354435692e-10
+          },
+          {
+            "atoms": [
+              12429,
+              22542
+            ],
+            "baseline_nm": 0.9999968703401773,
+            "plus_nm": 1.0000012515620584,
+            "minus_nm": 0.9999924891245836,
+            "difference_adjustment_kj_mol": 1.1353755813019614e-09
+          },
+          {
+            "atoms": [
+              13194,
+              27087
+            ],
+            "baseline_nm": 0.9999987180075922,
+            "plus_nm": 1.0000029726809654,
+            "minus_nm": 0.9999944633700515,
+            "difference_adjustment_kj_mol": 4.549421299376825e-09
+          },
+          {
+            "atoms": [
+              13744,
+              24548
+            ],
+            "baseline_nm": 0.9999995548102589,
+            "plus_nm": 1.0000096463928936,
+            "minus_nm": 0.9999894632321837,
+            "difference_adjustment_kj_mol": 9.974552011285608e-09
+          },
+          {
+            "atoms": [
+              13794,
+              14506
+            ],
+            "baseline_nm": 1.0000007106073563,
+            "plus_nm": 0.9999998978010909,
+            "minus_nm": 1.0000015234146356,
+            "difference_adjustment_kj_mol": 0.0004036868928657962
+          },
+          {
+            "atoms": [
+              16577,
+              16850
+            ],
+            "baseline_nm": 0.9999995356729338,
+            "plus_nm": 0.9999990650891976,
+            "minus_nm": 1.0000000062586565,
+            "difference_adjustment_kj_mol": 5.1853691585579955e-05
+          },
+          {
+            "atoms": [
+              16946,
+              20986
+            ],
+            "baseline_nm": 0.9999981623179792,
+            "plus_nm": 1.0000038448029496,
+            "minus_nm": 0.9999924790989606,
+            "difference_adjustment_kj_mol": -0.00040319965920898864
+          },
+          {
+            "atoms": [
+              17080,
+              21717
+            ],
+            "baseline_nm": 0.9999976812656157,
+            "plus_nm": 1.0000058082696308,
+            "minus_nm": 0.999989553392579,
+            "difference_adjustment_kj_mol": 4.548914636546789e-09
+          },
+          {
+            "atoms": [
+              17091,
+              22529
+            ],
+            "baseline_nm": 0.9999913159107642,
+            "plus_nm": 1.0000013617584793,
+            "minus_nm": 0.9999812691238893,
+            "difference_adjustment_kj_mol": 9.977798259224696e-09
+          },
+          {
+            "atoms": [
+              17571,
+              26159
+            ],
+            "baseline_nm": 0.9999966755375757,
+            "plus_nm": 1.0000010804207609,
+            "minus_nm": 0.9999922706578152,
+            "difference_adjustment_kj_mol": 2.4158322302150735e-08
+          },
+          {
+            "atoms": [
+              18093,
+              21853
+            ],
+            "baseline_nm": 0.9999972469396616,
+            "plus_nm": 1.000000133807905,
+            "minus_nm": 0.9999943585593459,
+            "difference_adjustment_kj_mol": -4.831844107275862e-08
+          },
+          {
+            "atoms": [
+              18280,
+              26605
+            ],
+            "baseline_nm": 1.0000018655241543,
+            "plus_nm": 1.0000064138316298,
+            "minus_nm": 0.999997316261859,
+            "difference_adjustment_kj_mol": -0.002486245093862429
+          },
+          {
+            "atoms": [
+              18329,
+              28031
+            ],
+            "baseline_nm": 1.0000008888846341,
+            "plus_nm": 1.0000054913159389,
+            "minus_nm": 0.9999962873538153,
+            "difference_adjustment_kj_mol": 2.416287074508123e-08
+          },
+          {
+            "atoms": [
+              18907,
+              30985
+            ],
+            "baseline_nm": 1.0000011756761211,
+            "plus_nm": 1.0000036260598837,
+            "minus_nm": 0.9999987245903363,
+            "difference_adjustment_kj_mol": -0.0024862241103146693
+          },
+          {
+            "atoms": [
+              18913,
+              20595
+            ],
+            "baseline_nm": 0.9999971860885922,
+            "plus_nm": 1.000001470053629,
+            "minus_nm": 0.9999929021261511,
+            "difference_adjustment_kj_mol": -4.831590518352627e-08
+          },
+          {
+            "atoms": [
+              19377,
+              26131
+            ],
+            "baseline_nm": 1.0000014206390329,
+            "plus_nm": 1.000006455329512,
+            "minus_nm": 0.9999963859492565,
+            "difference_adjustment_kj_mol": -4.832555434646608e-08
+          },
+          {
+            "atoms": [
+              19490,
+              20280
+            ],
+            "baseline_nm": 1.000002087465875,
+            "plus_nm": 1.0000054370903024,
+            "minus_nm": 0.9999987386632545,
+            "difference_adjustment_kj_mol": 2.4160544438732753e-08
+          },
+          {
+            "atoms": [
+              20287,
+              25319
+            ],
+            "baseline_nm": 1.0000005398166518,
+            "plus_nm": 1.0000024128147116,
+            "minus_nm": 0.9999986662146186,
+            "difference_adjustment_kj_mol": -4.832122637950944e-08
+          },
+          {
+            "atoms": [
+              20291,
+              29120
+            ],
+            "baseline_nm": 1.0000005588210903,
+            "plus_nm": 1.0000026489851481,
+            "minus_nm": 0.9999984686632385,
+            "difference_adjustment_kj_mol": 2.4160800659531854e-08
+          },
+          {
+            "atoms": [
+              20561,
+              22067
+            ],
+            "baseline_nm": 0.9999989700519861,
+            "plus_nm": 1.0000025026042907,
+            "minus_nm": 0.9999954367170915,
+            "difference_adjustment_kj_mol": 2.4156972863615106e-08
+          },
+          {
+            "atoms": [
+              20608,
+              22271
+            ],
+            "baseline_nm": 1.0000009307909865,
+            "plus_nm": 1.0000028043058589,
+            "minus_nm": 0.999999056671151,
+            "difference_adjustment_kj_mol": -4.832048532699715e-08
+          },
+          {
+            "atoms": [
+              20927,
+              28408
+            ],
+            "baseline_nm": 1.0000024411431623,
+            "plus_nm": 1.000007567699914,
+            "minus_nm": 0.9999973135895724,
+            "difference_adjustment_kj_mol": -4.8323793629972833e-08
+          },
+          {
+            "atoms": [
+              21259,
+              23699
+            ],
+            "baseline_nm": 1.0000018552277616,
+            "plus_nm": 1.0000064754126334,
+            "minus_nm": 0.9999972350447563,
+            "difference_adjustment_kj_mol": -4.832394271027657e-08
+          },
+          {
+            "atoms": [
+              21782,
+              32029
+            ],
+            "baseline_nm": 1.0000025136736057,
+            "plus_nm": 1.0000072528595487,
+            "minus_nm": 0.9999977744896857,
+            "difference_adjustment_kj_mol": -4.8322918837451564e-08
+          },
+          {
+            "atoms": [
+              22625,
+              29130
+            ],
+            "baseline_nm": 0.999995392831742,
+            "plus_nm": 1.0000003989280055,
+            "minus_nm": 0.999990386736223,
+            "difference_adjustment_kj_mol": 2.4158968962505767e-08
+          },
+          {
+            "atoms": [
+              22781,
+              24543
+            ],
+            "baseline_nm": 0.9999995363831091,
+            "plus_nm": 1.0000009867689073,
+            "minus_nm": 0.9999980865744381,
+            "difference_adjustment_kj_mol": 2.4158411166276375e-08
+          },
+          {
+            "atoms": [
+              23068,
+              23473
+            ],
+            "baseline_nm": 1.0000002535422667,
+            "plus_nm": 1.0000026147853982,
+            "minus_nm": 0.9999978936754655,
+            "difference_adjustment_kj_mol": -0.0024862364905988265
+          },
+          {
+            "atoms": [
+              23362,
+              32454
+            ],
+            "baseline_nm": 0.9999986589575993,
+            "plus_nm": 1.0000013635398821,
+            "minus_nm": 0.9999959543811496,
+            "difference_adjustment_kj_mol": -4.8316107317524645e-08
+          },
+          {
+            "atoms": [
+              24127,
+              31277
+            ],
+            "baseline_nm": 0.9999990259673339,
+            "plus_nm": 1.000000338940167,
+            "minus_nm": 0.9999977129991818,
+            "difference_adjustment_kj_mol": -4.8318051770121366e-08
+          },
+          {
+            "atoms": [
+              24498,
+              27337
+            ],
+            "baseline_nm": 0.9999990457276766,
+            "plus_nm": 1.0000012533085705,
+            "minus_nm": 0.9999968381541733,
+            "difference_adjustment_kj_mol": -4.831631650731484e-08
+          },
+          {
+            "atoms": [
+              29409,
+              30927
+            ],
+            "baseline_nm": 0.9999995274631976,
+            "plus_nm": 1.0000008719510267,
+            "minus_nm": 0.9999981835356634,
+            "difference_adjustment_kj_mol": 2.415852011480198e-08
+          },
+          {
+            "atoms": [
+              30102,
+              30649
+            ],
+            "baseline_nm": 0.9999959846086655,
+            "plus_nm": 1.0000006296375887,
+            "minus_nm": 0.9999913395798918,
+            "difference_adjustment_kj_mol": -4.8317500086075735e-08
+          }
+        ],
+        "difference_adjustment_kj_mol": -0.022658784218015135
+      }
+    ]
+  },
+  "comparison": {
+    "reference_virial_pressure_bar": 341.4869437642348,
+    "fine_pressure_bar": 341.3852123151629,
+    "pressure_error_bar": 0.1017314490719059,
+    "pressure_limit_bar": 0.2841486943764235,
+    "strain_difference_bar": 0.2201390692514451,
+    "strain_limit_bar": 0.1341385212315163
+  }
+}

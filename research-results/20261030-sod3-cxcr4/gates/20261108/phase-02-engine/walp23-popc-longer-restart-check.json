@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/verify_walp23_popc_restart.py": "29f960fbe5094c5b8214285e82b4c560639414029ee0b19cbedb06904b4a7041",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-longer-followup-20261108/candidate.inpcrd": "f08b0e6ed788aec80ac0a8a17f503c45338dc56ff6435bdc28072b38337e2e1e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-preparation-longer-followup.json": "b880bb47cb6641b0b7e5eb737b7547c2e640bc76884b4d422756b95d5ce50b3e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_LONGER_RESTART_CHECK_PROTOCOL.md": "2e9c74c515f35db04e16feaea267caba5bf4425b5291c63766f939adc8b0471e"
+  },
+  "measurements": {
+    "atoms": 30976,
+    "constraints": 19758,
+    "maximum_relative_constraint_error": 3.1292653868142395e-07,
+    "cell_nm": [
+      6.203600000000001,
+      6.2342900000000006,
+      7.944750000000001
+    ]
+  }
+}

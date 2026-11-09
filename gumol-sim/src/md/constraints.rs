@@ -391,6 +391,15 @@ impl StepConstraints {
         self.policy == ConstraintPolicy::HydrogenBonds
     }
 
+    /// Check the current state, including any cell scaling after projection.
+    pub(crate) fn monitor_saved_positions(&mut self, system: &System) -> Result<f64, String> {
+        self.ensure(system);
+        match self.model.as_ref() {
+            Some(model) => model.monitor_positions(&system.cell, &collect_positions(system)),
+            None => Ok(0.0),
+        }
+    }
+
     pub(crate) fn enable_impulse_diagnostic(&mut self) {
         self.diagnostic = Some(ProjectionMoments::default());
     }

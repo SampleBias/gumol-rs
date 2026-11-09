@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/prepare_minimized_tip3p.py": "767b7ef7e20c547b2d2f824813c844905dec42ae63f156af5b1c7754267baf6b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/build_tip3p_trajectory_fixture.py": "8425532ba572765dcad673c101ebafff08727262f7e06b067ac9ee42743af6fb",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_MINIMIZED_TRAJECTORY_FOLLOWUP.md": "0ecb06a1c3d23cf05592e77959ac271edddce4a962b7284b442dc9b22f55e4d8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-trajectory-fixture-cell-fix.json": "985d0fe4456518ad12805165f598186eedad21058405fed14fba1da6465de1bb",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-independent-reference-1fs.json": "f9534ec5dfde6a86e1657d027297092bb7c6685ef3577adf1155192049b2c6b2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-independent-reference-2fs.json": "258517da9f19e2246ac98b6d39bd764bf1552f0db953fda8be612f1ecd25677f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-trajectory-fixture-cell-fix-20261109/tip3p.pdb": "87f4841609bafa3d37dec6c0b410f4fc64e2e0115ec6c369cd32438fb79d232c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+  },
+  "atoms": 342,
+  "waters": 114,
+  "constraints": 342,
+  "excluded_pairs": 342,
+  "energy_before_kj_mol": 2513.1907493716385,
+  "energy_after_kj_mol": -5427.724777070198,
+  "maximum_force_kj_mol_nm": 2078.3716165999804,
+  "force_component_rms_kj_mol_nm": 648.7304680950255,
+  "maximum_relative_constraint_error": 3.0847715826176625e-08,
+  "minimization_seconds": 75.91769545500574,
+  "pdb_coordinate_rounding_max_nm": 4.987518507371114e-05,
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97"
+  }
+}

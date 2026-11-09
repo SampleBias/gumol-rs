@@ -482,8 +482,9 @@ impl GpuForceProvider {
         }
     }
 
-    /// Require every force evaluation to use CUDA. Failures panic and are caught
-    /// by the CLI simulation boundary instead of becoming successful CPU runs.
+    /// Require pair and configured Coulomb real-space work to use CUDA.
+    /// Bonded terms, corrections and reciprocal work may still run on the CPU.
+    /// Failures panic and are caught by the CLI simulation boundary.
     pub fn with_strict_mode(mut self, strict: bool) -> Self {
         self.strict = strict;
         self
@@ -562,6 +563,9 @@ impl GpuForceProvider {
             }
             Ok(None) => {
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                if self.strict {
+                    panic!("GPU required but Coulomb computation fell back: no supported device kernel");
+                }
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
                 }
@@ -569,6 +573,9 @@ impl GpuForceProvider {
             Err(error) => {
                 self.stats.coulomb_errors.fetch_add(1, Ordering::Relaxed);
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                if self.strict {
+                    panic!("GPU required but Coulomb computation failed: {error}");
+                }
                 log::warn!("GPU Coulomb fell back to CPU: {error}");
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
@@ -618,6 +625,7 @@ fn build_exclusion_cache(
         }
     }
 
+    raw_pairs.extend(system.interactions().lj_scale_pairs());
     let candidates = raw_pairs.into_iter().map(|(i, j)| (i, j, system.bond_path(i, j))).collect();
 
     let kinds: BTreeSet<_> = system.particles().kind.iter().copied().collect();
@@ -668,8 +676,8 @@ fn correct_intramolecular_exclusions(
     let correct_with_path =
         |i: usize, j: usize, path: gumol_core::BondPath, forces: &mut [Vector3D]| {
             if let Some(potential) = system.pair_potential(i, j) {
-                let info = potential.restriction().information(path);
-                if !info.excluded && info.scaling == 1.0 {
+                let scale = system.pair_scale(i, j, path).unwrap_or(0.0);
+                if scale == 1.0 {
                     return;
                 }
                 let d = system.nearest_image(i, j);
@@ -677,7 +685,6 @@ fn correct_intramolecular_exclusions(
                 if r <= 1e-10 || r >= potential.cutoff() {
                     return;
                 }
-                let scale = if info.excluded { 0.0 } else { info.scaling };
                 let delta = (scale - 1.0) * potential.force(r) / r * d;
                 forces[i] += delta;
                 forces[j] -= delta;

@@ -1,0 +1,4307 @@
+{
+  "schema_version": 1,
+  "kind": "hydrogen-branch-shared-sequence",
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/HYDROGEN_BRANCH_LONG_PROTOCOL.md": "27320e19be3e930587b8accf8545d0df4afe524972b86368db688e7f0db08672",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_hydrogen_branch_long.py": "ecd9f56d3af5b2cf752b51376471f99d111cc94e5116702364c455290d21c70b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_coupled_constraint_pressure.py": "aa6769f810d23dbd181cd328306d3500a5ddf02047a6c28c81c71cfd509ed78d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/diagnose_coupled_projection.py": "04f95c40e0dfaebde6fa4d8827394fb5795ff83f1e2d7e14d4c895ca2741250a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/__init__.py": "c513bcdf3407fb0efdffc8f2f4e61d4de40b0a6612c3017af948e0245bf319ab",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so": "5f3ac4b18dd9f51b5a81fff0310321c6c88397fe561ee3aeef47a4ec2acab9ac"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "numpy_version": "2.5.4",
+  "masses_da": [
+    1.0,
+    12.0,
+    1.0,
+    1.0
+  ],
+  "template_nm": [
+    [
+      0.109,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      -0.036333333333333336,
+      0.10276618553244492,
+      0.0
+    ],
+    [
+      -0.036333333333333336,
+      -0.05138309276622246,
+      0.08899812732112213
+    ]
+  ],
+  "limits": {
+    "position_nm": 1e-06,
+    "velocity_nm_ps": 0.0001,
+    "box_nm": 1e-06,
+    "impulse_da_nm_ps": 1e-05,
+    "pressure_bar": 0.005,
+    "bond_error_nm": 1e-09,
+    "radial_velocity_nm2_ps": 1e-09,
+    "max_net_impulse_dalton_nm_ps": 1e-09,
+    "momentum_balance_dalton_nm_ps": 1e-09
+  },
+  "cases": [
+    {
+      "cell_index": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 2.0428382829784653e-07,
+        "velocity_nm_ps": 1.7855502985608673e-06,
+        "box_nm": 0.0,
+        "impulse_da_nm_ps": 2.38258608259434e-08,
+        "pressure_bar": 9.43053169770447e-07,
+        "bond_error_nm": 1.0896838986695911e-13,
+        "radial_velocity_nm2_ps": 1.2850018358406823e-14,
+        "max_net_impulse_dalton_nm_ps": 2.7977620220553945e-11,
+        "momentum_balance_dalton_nm_ps": 4.926614671774132e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.443834603217738e-14,
+            "velocity_nm_ps": 5.6042767648811775e-11,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.434120151752268e-11,
+            "pressure_bar": 9.950276956549597e-10,
+            "bond_error_nm": 9.40775235491742e-14,
+            "radial_velocity_nm2_ps": 1.1742285610646594e-14,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.1587513032429442e-09,
+            "velocity_nm_ps": 5.975893019316558e-08,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 4.250225171809063e-09,
+            "pressure_bar": 2.451725802932181e-08,
+            "bond_error_nm": 1.7555401576885288e-14,
+            "radial_velocity_nm2_ps": 1.2073675392798577e-15,
+            "max_net_impulse_dalton_nm_ps": 6.994405055138486e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 2.6487106868922083e-08,
+            "velocity_nm_ps": 4.3149715756030105e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3288037337133574e-08,
+            "pressure_bar": 1.769143140872842e-07,
+            "bond_error_nm": 3.1433189384699745e-14,
+            "radial_velocity_nm2_ps": 3.0253577421035516e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 6.667395835435741e-08,
+            "velocity_nm_ps": 6.093767843107223e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.767953447146425e-09,
+            "pressure_bar": 1.8376980033020518e-07,
+            "bond_error_nm": 5.98965321785272e-14,
+            "radial_velocity_nm2_ps": 4.836409051023338e-15,
+            "max_net_impulse_dalton_nm_ps": 5.440092820663267e-12,
+            "momentum_balance_dalton_nm_ps": 4.926614671774132e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 8.121454753151625e-08,
+            "velocity_nm_ps": 4.2241534858877827e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 4.913459639155349e-09,
+            "pressure_bar": 2.7580093429901975e-07,
+            "bond_error_nm": 2.4327762027098743e-14,
+            "radial_velocity_nm2_ps": 5.266620473065586e-15,
+            "max_net_impulse_dalton_nm_ps": 2.6645352591003757e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 9.296633929345433e-08,
+            "velocity_nm_ps": 8.083097563366115e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3536630150134954e-08,
+            "pressure_bar": 2.869859482002024e-07,
+            "bond_error_nm": 1.1685097334179773e-14,
+            "radial_velocity_nm2_ps": 1.0611303502550129e-14,
+            "max_net_impulse_dalton_nm_ps": 7.549516567451064e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 8.87183716907769e-08,
+            "velocity_nm_ps": 1.0195362305509548e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.932802913503735e-09,
+            "pressure_bar": 5.197210800889085e-07,
+            "bond_error_nm": 4.7253867485608225e-14,
+            "radial_velocity_nm2_ps": 6.951904329977054e-16,
+            "max_net_impulse_dalton_nm_ps": 1.7763568394002505e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 7.033021209856827e-08,
+            "velocity_nm_ps": 5.918353938594301e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 8.409756224736498e-09,
+            "pressure_bar": 1.4522499816593815e-07,
+            "bond_error_nm": 9.18709552877317e-15,
+            "radial_velocity_nm2_ps": 1.280572869966079e-14,
+            "max_net_impulse_dalton_nm_ps": 5.329070518200751e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.035096833725053e-08,
+            "velocity_nm_ps": 5.850388025696596e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 6.5925398473609675e-09,
+            "pressure_bar": 1.6807739192103988e-07,
+            "bond_error_nm": 8.000544671205034e-14,
+            "radial_velocity_nm2_ps": 1.0894063429134349e-15,
+            "max_net_impulse_dalton_nm_ps": 9.880984919163893e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 6.36292223771262e-08,
+            "velocity_nm_ps": 6.510941852333474e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0879297462906834e-08,
+            "pressure_bar": 3.052049882823482e-07,
+            "bond_error_nm": 6.671052599216409e-14,
+            "radial_velocity_nm2_ps": 5.891120924417237e-15,
+            "max_net_impulse_dalton_nm_ps": 5.995204332975845e-12,
+            "momentum_balance_dalton_nm_ps": 1.1449174941446927e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 7.082539681124711e-08,
+            "velocity_nm_ps": 9.897528272517775e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3643460361478787e-08,
+            "pressure_bar": 4.238851281368472e-07,
+            "bond_error_nm": 3.9565573040079016e-14,
+            "radial_velocity_nm2_ps": 1.5751289161869408e-15,
+            "max_net_impulse_dalton_nm_ps": 1.3322676295501878e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 7.594874129601692e-08,
+            "velocity_nm_ps": 7.539135987721934e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.758669319178011e-09,
+            "pressure_bar": 1.8287481971801522e-07,
+            "bond_error_nm": 8.56259507742152e-15,
+            "radial_velocity_nm2_ps": 1.0280838680376547e-14,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 1.1142021394405788e-07,
+            "velocity_nm_ps": 9.667910881305808e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 8.776140369981533e-09,
+            "pressure_bar": 3.131640684828074e-07,
+            "bond_error_nm": 3.722022690055837e-14,
+            "radial_velocity_nm2_ps": 4.158457432568152e-15,
+            "max_net_impulse_dalton_nm_ps": 4.218847493575595e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 1.2999910614652777e-07,
+            "velocity_nm_ps": 1.0851431287983715e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.2302018181920005e-08,
+            "pressure_bar": 6.148665983585211e-07,
+            "bond_error_nm": 1.6653345369377348e-14,
+            "radial_velocity_nm2_ps": 2.4216739724636227e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 1.0817349860303693e-07,
+            "velocity_nm_ps": 1.0588085097018585e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3351791006144254e-08,
+            "pressure_bar": 4.037213478611662e-07,
+            "bond_error_nm": 3.481936960980647e-14,
+            "radial_velocity_nm2_ps": 3.5180192092809648e-15,
+            "max_net_impulse_dalton_nm_ps": 7.549516567451064e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.541370429185122e-08,
+            "velocity_nm_ps": 1.2611447983146284e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.321464709485805e-09,
+            "pressure_bar": 5.45410119063075e-07,
+            "bond_error_nm": 9.006684287271582e-15,
+            "radial_velocity_nm2_ps": 5.241466982663923e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 1.1284564449542955e-07,
+            "velocity_nm_ps": 1.035302376051206e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.4852119534225494e-08,
+            "pressure_bar": 8.425242484233486e-07,
+            "bond_error_nm": 3.11972669919669e-14,
+            "radial_velocity_nm2_ps": 3.002806336915853e-15,
+            "max_net_impulse_dalton_nm_ps": 8.43769498715119e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 1.1951708842050657e-07,
+            "velocity_nm_ps": 1.0330937418867592e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.341365141183104e-08,
+            "pressure_bar": 8.121671222910409e-07,
+            "bond_error_nm": 3.431976924872515e-14,
+            "radial_velocity_nm2_ps": 9.789911936675111e-15,
+            "max_net_impulse_dalton_nm_ps": 4.3298697960381105e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 6.07411800856994e-08,
+            "velocity_nm_ps": 1.733803930370481e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0754752755026686e-08,
+            "pressure_bar": 3.043367167443467e-07,
+            "bond_error_nm": 1.3086753902769033e-14,
+            "radial_velocity_nm2_ps": 2.52358897667726e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 1.83318554336509e-07,
+            "velocity_nm_ps": 1.1621391952099103e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.934340350348236e-09,
+            "pressure_bar": 4.1249602063080093e-07,
+            "bond_error_nm": 3.5541014575812824e-14,
+            "radial_velocity_nm2_ps": 7.317063621670172e-15,
+            "max_net_impulse_dalton_nm_ps": 6.8833827526759706e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 1.7155474396624015e-07,
+            "velocity_nm_ps": 1.6385216628500565e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 2.0813348600157155e-08,
+            "pressure_bar": 8.868426726385548e-07,
+            "bond_error_nm": 1.3433698597964394e-14,
+            "radial_velocity_nm2_ps": 7.424616477180734e-16,
+            "max_net_impulse_dalton_nm_ps": 7.993605777301127e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 4.0245584642661925e-16,
+      "failure": null,
+      "cell_change_nm": 0.0,
+      "scale_passed": true,
+      "omitted_projection_control_passed": null,
+      "passed": true
+    },
+    {
+      "cell_index": 0,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 4.5e-05,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 2.0574265402473202e-07,
+        "velocity_nm_ps": 1.7974182388025284e-06,
+        "box_nm": 3.929301328753354e-12,
+        "impulse_da_nm_ps": 2.4437274974420387e-08,
+        "pressure_bar": 9.584186284397611e-07,
+        "bond_error_nm": 1.0878797862545753e-13,
+        "radial_velocity_nm2_ps": 1.285430095698814e-14,
+        "max_net_impulse_dalton_nm_ps": 2.353672812205332e-11,
+        "momentum_balance_dalton_nm_ps": 6.591949208711867e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.443834603217738e-14,
+            "velocity_nm_ps": 5.6042767648811775e-11,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.434120151752268e-11,
+            "pressure_bar": 9.950276956549597e-10,
+            "bond_error_nm": 9.40775235491742e-14,
+            "radial_velocity_nm2_ps": 1.1742285610646594e-14,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.1824665829829328e-09,
+            "velocity_nm_ps": 6.005421349097873e-08,
+            "box_nm": 1.1546319456101628e-14,
+            "impulse_da_nm_ps": 4.2456455018324846e-09,
+            "pressure_bar": 2.4341928445137384e-08,
+            "bond_error_nm": 1.2878587085651816e-14,
+            "radial_velocity_nm2_ps": 1.240327285323417e-15,
+            "max_net_impulse_dalton_nm_ps": 9.880984919163893e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0996105343620446,
+            3.29958540754669,
+            7.9991781456911255
+          ],
+          "scale": [
+            0.9999987305622577,
+            0.9999987305622577,
+            0.9999989629110015
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 2.650741711546223e-08,
+            "velocity_nm_ps": 4.313264767574765e-07,
+            "box_nm": 1.7674750552032492e-13,
+            "impulse_da_nm_ps": 1.3242740237728867e-08,
+            "pressure_bar": 1.7672090690812325e-07,
+            "bond_error_nm": 7.319145289841344e-14,
+            "radial_velocity_nm2_ps": 2.949029909160572e-15,
+            "max_net_impulse_dalton_nm_ps": 7.105427357601002e-12,
+            "momentum_balance_dalton_nm_ps": 4.926614671774132e-16
+          },
+          "dense_box_nm": [
+            3.099217166855299,
+            3.29916666149112,
+            7.998348093962327
+          ],
+          "scale": [
+            0.9999987318991191,
+            0.9999987318991191,
+            0.9999989600713121
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 6.664856444515976e-08,
+            "velocity_nm_ps": 6.102651486372679e-07,
+            "box_nm": 5.337952302397753e-13,
+            "impulse_da_nm_ps": 7.900312903874607e-09,
+            "pressure_bar": 1.8389658864616243e-07,
+            "bond_error_nm": 2.78388423424758e-14,
+            "radial_velocity_nm2_ps": 4.822531263215524e-15,
+            "max_net_impulse_dalton_nm_ps": 5.773159728050814e-12,
+            "momentum_balance_dalton_nm_ps": 2.42861286636753e-16
+          },
+          "dense_box_nm": [
+            3.098824240792124,
+            3.2987483853593513,
+            7.997516091056329
+          ],
+          "scale": [
+            0.9999987313214943,
+            0.9999987313214943,
+            0.9999989613578919
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 8.141888951929133e-08,
+            "velocity_nm_ps": 4.2255828536230666e-07,
+            "box_nm": 1.1191048088221578e-13,
+            "impulse_da_nm_ps": 4.963830874116226e-09,
+            "pressure_bar": 2.769119022139055e-07,
+            "bond_error_nm": 8.03523914072457e-15,
+            "radial_velocity_nm2_ps": 5.467848396278896e-15,
+            "max_net_impulse_dalton_nm_ps": 7.105427357601002e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.098431029028446,
+            3.2983298050947947,
+            7.996686002198359
+          ],
+          "scale": [
+            0.9999987310532261,
+            0.9999987310532261,
+            0.9999989618788332
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 9.342125761868658e-08,
+            "velocity_nm_ps": 8.126906068384177e-07,
+            "box_nm": 7.718270467194088e-13,
+            "impulse_da_nm_ps": 1.363451018754347e-08,
+            "pressure_bar": 2.900555632068258e-07,
+            "bond_error_nm": 6.013245457126004e-14,
+            "radial_velocity_nm2_ps": 1.0711917464156784e-14,
+            "max_net_impulse_dalton_nm_ps": 8.104628079763643e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.0980378335348786,
+            3.2979112421500303,
+            7.995855992604451
+          ],
+          "scale": [
+            0.9999987307499817,
+            0.9999987307499817,
+            0.9999989623274801
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 8.915270752196669e-08,
+            "velocity_nm_ps": 1.0254828729516774e-06,
+            "box_nm": 4.2010839251815923e-13,
+            "impulse_da_nm_ps": 1.0083640145097661e-08,
+            "pressure_bar": 5.233575389729239e-07,
+            "bond_error_nm": 2.5646151868841116e-14,
+            "radial_velocity_nm2_ps": 7.021293269016127e-16,
+            "max_net_impulse_dalton_nm_ps": 4.884981308350689e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.097644830812127,
+            3.2974928844129052,
+            7.995025650325806
+          ],
+          "scale": [
+            0.9999987317078846,
+            0.9999987317078846,
+            0.9999989610333448
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 7.081588426771646e-08,
+            "velocity_nm_ps": 5.941520064278727e-07,
+            "box_nm": 1.6786572132332367e-13,
+            "impulse_da_nm_ps": 8.553934560673326e-09,
+            "pressure_bar": 1.4576284414202778e-07,
+            "bond_error_nm": 1.7361112547575885e-14,
+            "radial_velocity_nm2_ps": 1.2576745200831851e-14,
+            "max_net_impulse_dalton_nm_ps": 3.774758283725532e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0972517921749656,
+            3.297074488444313,
+            7.994195832254555
+          ],
+          "scale": [
+            0.9999987306543965,
+            0.9999987306543965,
+            0.9999989626034407
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.08185717932064e-08,
+            "velocity_nm_ps": 5.89738869294365e-07,
+            "box_nm": 3.89910326248355e-13,
+            "impulse_da_nm_ps": 6.784546591198648e-09,
+            "pressure_bar": 1.7003512134405874e-07,
+            "bond_error_nm": 4.095335182086046e-14,
+            "radial_velocity_nm2_ps": 1.0928757898653885e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0968586476736775,
+            3.29665597978165,
+            7.993366571267248
+          ],
+          "scale": [
+            0.9999987306229102,
+            0.9999987306229102,
+            0.9999989626028403
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 6.400355602453889e-08,
+            "velocity_nm_ps": 6.547353521568766e-07,
+            "box_nm": 1.7763568394002505e-14,
+            "impulse_da_nm_ps": 1.092725909757064e-08,
+            "pressure_bar": 3.071851746860865e-07,
+            "bond_error_nm": 2.4924506902834764e-14,
+            "radial_velocity_nm2_ps": 5.960509863456309e-15,
+            "max_net_impulse_dalton_nm_ps": 9.769962616701378e-12,
+            "momentum_balance_dalton_nm_ps": 2.185751579730777e-16
+          },
+          "dense_box_nm": [
+            3.0964657446161836,
+            3.2962377281398,
+            7.992536581049162
+          ],
+          "scale": [
+            0.9999987323408543,
+            0.9999987323408543,
+            0.9999989592132469
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 7.13011142766673e-08,
+            "velocity_nm_ps": 9.934245287501753e-07,
+            "box_nm": 5.39124300757976e-13,
+            "impulse_da_nm_ps": 1.3859803305038554e-08,
+            "pressure_bar": 4.2720913254190584e-07,
+            "bond_error_nm": 1.3891665595622271e-14,
+            "radial_velocity_nm2_ps": 1.519617764955683e-15,
+            "max_net_impulse_dalton_nm_ps": 1.0658141036401503e-11,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.0960731651946563,
+            3.2958198210136573,
+            7.991704920469146
+          ],
+          "scale": [
+            0.9999987307421524,
+            0.9999987307421524,
+            0.9999989622438765
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 7.619433284311583e-08,
+            "velocity_nm_ps": 7.562214799916589e-07,
+            "box_nm": 8.446576771348191e-13,
+            "impulse_da_nm_ps": 5.8341292907826414e-09,
+            "pressure_bar": 1.8580328779715938e-07,
+            "bond_error_nm": 6.5503158452884236e-15,
+            "radial_velocity_nm2_ps": 1.0274767148210628e-14,
+            "max_net_impulse_dalton_nm_ps": 4.9960036108132044e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.0956802501569722,
+            3.295401556618702,
+            7.990875872127661
+          ],
+          "scale": [
+            0.9999987313288438,
+            0.9999987313288438,
+            0.9999989618568411
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 1.1167386093635656e-07,
+            "velocity_nm_ps": 9.72783329278304e-07,
+            "box_nm": 6.297184995673888e-13,
+            "impulse_da_nm_ps": 8.828229709767488e-09,
+            "pressure_bar": 3.1534632645435767e-07,
+            "bond_error_nm": 2.463307335887066e-14,
+            "radial_velocity_nm2_ps": 4.25023514646905e-15,
+            "max_net_impulse_dalton_nm_ps": 1.0658141036401503e-11,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0952874953418874,
+            3.294983462783288,
+            7.990046421206945
+          ],
+          "scale": [
+            0.9999987307846193,
+            0.9999987307846193,
+            0.9999989625717473
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 1.3014295796587305e-07,
+            "velocity_nm_ps": 1.0848865523716e-06,
+            "box_nm": 4.1655567883935873e-13,
+            "impulse_da_nm_ps": 1.2540044003195305e-08,
+            "pressure_bar": 6.214537952853316e-07,
+            "bond_error_nm": 4.110600748674642e-14,
+            "radial_velocity_nm2_ps": 2.441623292437356e-15,
+            "max_net_impulse_dalton_nm_ps": 5.329070518200751e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0948946189082567,
+            3.294565239482971,
+            7.98921761939978
+          ],
+          "scale": [
+            0.9999987312666004,
+            0.9999987312666004,
+            0.9999989612406265
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 1.0808351635915869e-07,
+            "velocity_nm_ps": 1.0653527713899713e-06,
+            "box_nm": 2.149391775674303e-13,
+            "impulse_da_nm_ps": 1.374617969451819e-08,
+            "pressure_bar": 4.07183964243156e-07,
+            "bond_error_nm": 2.3619994848900205e-14,
+            "radial_velocity_nm2_ps": 3.5839387013680835e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0945020614350813,
+            3.294147355721207,
+            7.988387284141412
+          ],
+          "scale": [
+            0.9999987310801687,
+            0.9999987310801687,
+            0.9999989615474804
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.565273886176669e-08,
+            "velocity_nm_ps": 1.269329315767287e-06,
+            "box_nm": 1.0764722446765518e-12,
+            "impulse_da_nm_ps": 9.413344715693273e-09,
+            "pressure_bar": 5.497266533406597e-07,
+            "bond_error_nm": 1.940114735532461e-14,
+            "radial_velocity_nm2_ps": 5.380244860742067e-15,
+            "max_net_impulse_dalton_nm_ps": 4.884981308350689e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.0941093977729857,
+            3.2937293589196197,
+            7.987558197645794
+          ],
+          "scale": [
+            0.9999987310890486,
+            0.9999987310890486,
+            0.999998962199282
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 1.1354857049061806e-07,
+            "velocity_nm_ps": 1.041001387314111e-06,
+            "box_nm": 2.20001794559721e-12,
+            "impulse_da_nm_ps": 1.4857448604743695e-08,
+            "pressure_bar": 8.541258059158174e-07,
+            "bond_error_nm": 2.0636270470220097e-14,
+            "radial_velocity_nm2_ps": 3.0687258290029718e-15,
+            "max_net_impulse_dalton_nm_ps": 3.9968028886505635e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.0937169199570853,
+            3.2933115599543044,
+            7.986728501293006
+          ],
+          "scale": [
+            0.9999987323256566,
+            0.9999987323256566,
+            0.9999989589677702
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 1.2038592991925334e-07,
+            "velocity_nm_ps": 1.0378172798919394e-06,
+            "box_nm": 1.326938559031987e-12,
+            "impulse_da_nm_ps": 1.3668541964939607e-08,
+            "pressure_bar": 8.239858712011383e-07,
+            "bond_error_nm": 2.0497492592141953e-14,
+            "radial_velocity_nm2_ps": 1.005098781980962e-14,
+            "max_net_impulse_dalton_nm_ps": 9.325873406851315e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.0933245475189204,
+            3.2928938731652924,
+            7.985898076429712
+          ],
+          "scale": [
+            0.9999987299351909,
+            0.9999987299351909,
+            0.9999989639823982
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 6.128203011712685e-08,
+            "velocity_nm_ps": 1.7448648459428284e-06,
+            "box_nm": 4.334310688136611e-13,
+            "impulse_da_nm_ps": 1.0794040994355214e-08,
+            "pressure_bar": 3.0834364989074103e-07,
+            "bond_error_nm": 2.854660952067434e-14,
+            "radial_velocity_nm2_ps": 2.624202938283915e-15,
+            "max_net_impulse_dalton_nm_ps": 1.7319479184152442e-11,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.092931849719595,
+            3.292475840024076,
+            7.9850703095173525
+          ],
+          "scale": [
+            0.999998731239214,
+            0.999998731239214,
+            0.9999989618191738
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 1.845087138629964e-07,
+            "velocity_nm_ps": 1.1726997969363495e-06,
+            "box_nm": 3.064215547965432e-13,
+            "impulse_da_nm_ps": 9.964368663517575e-09,
+            "pressure_bar": 4.1716751674608643e-07,
+            "bond_error_nm": 5.3915205633359164e-14,
+            "radial_velocity_nm2_ps": 7.608497165634276e-15,
+            "max_net_impulse_dalton_nm_ps": 4.440892098500626e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.092539511807379,
+            3.292058189988491,
+            7.984241011386128
+          ],
+          "scale": [
+            0.99999873132309,
+            0.99999873132309,
+            0.9999989616688372
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 1.7292322285200612e-07,
+            "velocity_nm_ps": 1.6358609685185321e-06,
+            "box_nm": 3.1539215683551447e-12,
+            "impulse_da_nm_ps": 2.1147731121828883e-08,
+            "pressure_bar": 8.987844829361213e-07,
+            "bond_error_nm": 1.4391265956703592e-14,
+            "radial_velocity_nm2_ps": 7.528699885739343e-16,
+            "max_net_impulse_dalton_nm_ps": 1.199040866595169e-11,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.092146929574733,
+            3.291640279869869,
+            7.983413483360786
+          ],
+          "scale": [
+            0.9999987300143541,
+            0.9999987300143541,
+            0.9999989641186142
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 1.384363606943273e-07,
+      "failure": null,
+      "cell_change_nm": 0.016586516639214288,
+      "scale_passed": true,
+      "omitted_projection_control_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 9.626432320164469e-07,
+        "velocity_nm_ps": 1.0635554376595135e-05,
+        "box_nm": 0.0,
+        "impulse_da_nm_ps": 2.505095417770775e-07,
+        "pressure_bar": 6.692644817070381e-06,
+        "bond_error_nm": 1.0896838986695911e-13,
+        "radial_velocity_nm2_ps": 1.2858637765678083e-14,
+        "max_net_impulse_dalton_nm_ps": 1.2878587085651816e-11,
+        "momentum_balance_dalton_nm_ps": 6.522560269672795e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.083844787483031e-13,
+            "velocity_nm_ps": 4.540973708166973e-10,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.061018436615996e-10,
+            "pressure_bar": 4.0555329476610336e-09,
+            "bond_error_nm": 1.9387269567516796e-14,
+            "radial_velocity_nm2_ps": 1.2115213888531928e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1102230246251565e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.0579224483421579e-07,
+            "velocity_nm_ps": 1.6954741636210358e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0396483673957846e-07,
+            "pressure_bar": 6.975106956186305e-07,
+            "bond_error_nm": 1.0366707492437399e-14,
+            "radial_velocity_nm2_ps": 5.913672329604935e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1102230246251565e-12,
+            "momentum_balance_dalton_nm_ps": 9.71445146547012e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 3.1735459016246637e-07,
+            "velocity_nm_ps": 1.6484427084809128e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 3.8009508068759246e-08,
+            "pressure_bar": 1.076485264817073e-06,
+            "bond_error_nm": 1.0304257447302234e-13,
+            "radial_velocity_nm2_ps": 1.0727529975440575e-14,
+            "max_net_impulse_dalton_nm_ps": 6.217248937900877e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 3.3511759732485213e-07,
+            "velocity_nm_ps": 3.8369885406730475e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.409613944631133e-08,
+            "pressure_bar": 1.9411379306999432e-06,
+            "bond_error_nm": 7.41073868937292e-15,
+            "radial_velocity_nm2_ps": 1.2578913605176822e-15,
+            "max_net_impulse_dalton_nm_ps": 7.105427357601002e-12,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 3.1481233540853193e-07,
+            "velocity_nm_ps": 2.22861170434685e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.003187963925626e-08,
+            "pressure_bar": 6.195712014822607e-07,
+            "bond_error_nm": 2.806088694740083e-14,
+            "radial_velocity_nm2_ps": 2.1614654510671016e-15,
+            "max_net_impulse_dalton_nm_ps": 5.329070518200751e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 2.611373227934255e-07,
+            "velocity_nm_ps": 3.6038421048489866e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0036650210931697e-07,
+            "pressure_bar": 1.5218889248824752e-06,
+            "bond_error_nm": 9.96425164601078e-15,
+            "radial_velocity_nm2_ps": 2.7824964554667986e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.2659886700935346e-07,
+            "velocity_nm_ps": 3.5975036768443047e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 6.388010769832475e-08,
+            "pressure_bar": 1.098891546855163e-06,
+            "bond_error_nm": 1.3780643293159756e-14,
+            "radial_velocity_nm2_ps": 9.364904685060793e-15,
+            "max_net_impulse_dalton_nm_ps": 1.3322676295501878e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 4.046295094539687e-07,
+            "velocity_nm_ps": 3.959110628615203e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.360792457835387e-08,
+            "pressure_bar": 1.3506496776630184e-06,
+            "bond_error_nm": 1.0019762797242038e-14,
+            "radial_velocity_nm2_ps": 7.19910242530375e-15,
+            "max_net_impulse_dalton_nm_ps": 1.5543122344752192e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 4.1909958850561146e-07,
+            "velocity_nm_ps": 3.6047211129375256e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1160139479216014e-07,
+            "pressure_bar": 2.995717747811266e-06,
+            "bond_error_nm": 1.1698975121987587e-14,
+            "radial_velocity_nm2_ps": 7.744889798932952e-15,
+            "max_net_impulse_dalton_nm_ps": 4.996003610813204e-13,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.1324768306740793e-07,
+            "velocity_nm_ps": 6.187533087620434e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.050226502602897e-08,
+            "pressure_bar": 9.848166129949876e-07,
+            "bond_error_nm": 4.608813330975181e-14,
+            "radial_velocity_nm2_ps": 4.2763102087173266e-15,
+            "max_net_impulse_dalton_nm_ps": 3.9968028886505635e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 5.970963192769574e-07,
+            "velocity_nm_ps": 5.491234331855832e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3510235097324852e-07,
+            "pressure_bar": 3.617150109214151e-06,
+            "bond_error_nm": 1.965094753586527e-14,
+            "radial_velocity_nm2_ps": 3.7204397548840085e-16,
+            "max_net_impulse_dalton_nm_ps": 6.439293542825908e-12,
+            "momentum_balance_dalton_nm_ps": 1.0755285551056204e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 4.904791082172011e-07,
+            "velocity_nm_ps": 6.4170242704969516e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 3.42449022194824e-08,
+            "pressure_bar": 5.165203737621943e-07,
+            "bond_error_nm": 5.467848396278896e-15,
+            "radial_velocity_nm2_ps": 5.662137425588298e-15,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 6.625076713895339e-07,
+            "velocity_nm_ps": 7.302149416243964e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.4923901625607527e-07,
+            "pressure_bar": 3.8036510130040613e-06,
+            "bond_error_nm": 2.3397950243975174e-14,
+            "radial_velocity_nm2_ps": 1.2559397966072083e-14,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 8.267349398405344e-07,
+            "velocity_nm_ps": 6.158700741276668e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1358644852466071e-07,
+            "pressure_bar": 3.0589374384465406e-06,
+            "bond_error_nm": 3.3986702341337605e-14,
+            "radial_velocity_nm2_ps": 1.2156074757907476e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 2.949029909160572e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 7.622514786032042e-07,
+            "velocity_nm_ps": 8.518765837332246e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1410143323925537e-07,
+            "pressure_bar": 3.1536890558458985e-06,
+            "bond_error_nm": 1.0255685189974884e-14,
+            "radial_velocity_nm2_ps": 6.0021432268797525e-15,
+            "max_net_impulse_dalton_nm_ps": 8.881784197001252e-13,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.302847655985765e-07,
+            "velocity_nm_ps": 6.6318894991201915e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.594893700440636e-07,
+            "pressure_bar": 3.83984984024489e-06,
+            "bond_error_nm": 2.2010171463193728e-14,
+            "radial_velocity_nm2_ps": 2.2588268061563e-15,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 7.286397423200697e-07,
+            "velocity_nm_ps": 5.646880622739436e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 2.2006289340792407e-07,
+            "pressure_bar": 2.586138312277164e-06,
+            "bond_error_nm": 1.0672018824209317e-13,
+            "radial_velocity_nm2_ps": 1.551710149261254e-15,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 4.662316446246706e-07,
+            "velocity_nm_ps": 1.0382798528218995e-05,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.8289552905503825e-07,
+            "pressure_bar": 5.0195166079423925e-06,
+            "bond_error_nm": 4.664324482206439e-14,
+            "radial_velocity_nm2_ps": 1.547373340571312e-15,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 4.593344338221783e-07,
+            "velocity_nm_ps": 5.686858821046803e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.06147575829652e-08,
+            "pressure_bar": 9.458632812403556e-07,
+            "bond_error_nm": 3.427813588530171e-14,
+            "radial_velocity_nm2_ps": 8.663209039028175e-15,
+            "max_net_impulse_dalton_nm_ps": 7.993605777301127e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 8.438532987931069e-07,
+            "velocity_nm_ps": 7.296846000981461e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.6067297736732655e-07,
+            "pressure_bar": 6.1592669031163005e-06,
+            "bond_error_nm": 6.328271240363392e-15,
+            "radial_velocity_nm2_ps": 3.647689789110231e-15,
+            "max_net_impulse_dalton_nm_ps": 2.7755575615628914e-12,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 3.046874439416314e-07,
+            "velocity_nm_ps": 6.727660137983982e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.181048329944149e-08,
+            "pressure_bar": 7.491527506883755e-07,
+            "bond_error_nm": 3.760880495917718e-14,
+            "radial_velocity_nm2_ps": 3.264749581788351e-15,
+            "max_net_impulse_dalton_nm_ps": 5.329070518200751e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 4.440892098500626e-16,
+      "failure": null,
+      "cell_change_nm": 0.0,
+      "scale_passed": true,
+      "omitted_projection_control_passed": null,
+      "passed": true
+    },
+    {
+      "cell_index": 0,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 4.5e-05,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 9.652137377136327e-07,
+        "velocity_nm_ps": 1.067523113189306e-05,
+        "box_nm": 2.3439916674306005e-11,
+        "impulse_da_nm_ps": 2.5263272274145265e-07,
+        "pressure_bar": 6.776025481103343e-06,
+        "bond_error_nm": 1.0878797862545753e-13,
+        "radial_velocity_nm2_ps": 1.2847362063084233e-14,
+        "max_net_impulse_dalton_nm_ps": 1.3766765505351941e-11,
+        "momentum_balance_dalton_nm_ps": 6.522560269672795e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.083844787483031e-13,
+            "velocity_nm_ps": 4.540973708166973e-10,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.061018436615996e-10,
+            "pressure_bar": 4.0555329476610336e-09,
+            "bond_error_nm": 1.9387269567516796e-14,
+            "radial_velocity_nm2_ps": 1.2115213888531928e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1102230246251565e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.1,
+            3.3,
+            8.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.0581299730513805e-07,
+            "velocity_nm_ps": 1.6953206742886806e-06,
+            "box_nm": 6.803446694902959e-13,
+            "impulse_da_nm_ps": 1.0397949168350351e-07,
+            "pressure_bar": 6.976858030194322e-07,
+            "bond_error_nm": 1.802724636235098e-14,
+            "radial_velocity_nm2_ps": 5.835609773185979e-15,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 6.938893903907228e-17
+          },
+          "dense_box_nm": [
+            3.0992211013673336,
+            3.299170849842643,
+            7.998356415071714
+          ],
+          "scale": [
+            0.999997463708343,
+            0.999997463708343,
+            0.9999979203192958
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 3.175567079294339e-07,
+            "velocity_nm_ps": 1.6486275881480439e-06,
+            "box_nm": 4.725109192804666e-13,
+            "impulse_da_nm_ps": 3.8149148784416553e-08,
+            "pressure_bar": 1.0787169732184854e-06,
+            "bond_error_nm": 1.5792922525292852e-14,
+            "radial_velocity_nm2_ps": 1.0928757898653885e-14,
+            "max_net_impulse_dalton_nm_ps": 7.993605777301127e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.098434960950717,
+            3.298333990689468,
+            7.996694303471515
+          ],
+          "scale": [
+            0.9999974621112442,
+            0.9999974621112442,
+            0.9999979237807374
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 3.3554456148332523e-07,
+            "velocity_nm_ps": 3.84286879956397e-06,
+            "box_nm": 1.5116796703296131e-12,
+            "impulse_da_nm_ps": 7.457371631325316e-08,
+            "pressure_bar": 1.94778154793962e-06,
+            "bond_error_nm": 4.801714581503802e-14,
+            "radial_velocity_nm2_ps": 1.2643965735525953e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 6.245004513516506e-17
+          },
+          "dense_box_nm": [
+            3.0976487613200776,
+            3.297497068502015,
+            7.995033954355803
+          ],
+          "scale": [
+            0.9999974633739848,
+            0.9999974633739848,
+            0.9999979220951225
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 3.152819456203604e-07,
+            "velocity_nm_ps": 2.2332622042209316e-06,
+            "box_nm": 1.5099033134902129e-12,
+            "impulse_da_nm_ps": 5.064351504824316e-08,
+            "pressure_bar": 6.227815216308663e-07,
+            "bond_error_nm": 8.250344851745695e-14,
+            "radial_velocity_nm2_ps": 2.1614654510671016e-15,
+            "max_net_impulse_dalton_nm_ps": 5.995204332975845e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.09686257761287,
+            3.2966601632653116,
+            7.993374872174873
+          ],
+          "scale": [
+            0.9999974612527335,
+            0.9999974612527335,
+            0.9999979252135588
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 2.616056622994911e-07,
+            "velocity_nm_ps": 3.6073653334467437e-06,
+            "box_nm": 1.8678392166293634e-12,
+            "impulse_da_nm_ps": 1.0103953340667715e-07,
+            "pressure_bar": 1.5291272583706217e-06,
+            "bond_error_nm": 2.6756374893466273e-14,
+            "radial_velocity_nm2_ps": 2.7478019859472624e-15,
+            "max_net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.0960770900201653,
+            3.2958239990537264,
+            7.991713245173439
+          ],
+          "scale": [
+            0.9999974615943421,
+            0.9999974615943421,
+            0.9999979242492218
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.2683980994162596e-07,
+            "velocity_nm_ps": 3.6036750207801838e-06,
+            "box_nm": 2.737365889515786e-12,
+            "impulse_da_nm_ps": 6.395788024193827e-08,
+            "pressure_bar": 1.1046369706724235e-06,
+            "bond_error_nm": 5.154210391822289e-14,
+            "radial_velocity_nm2_ps": 9.457278710156558e-15,
+            "max_net_impulse_dalton_nm_ps": 2.886579864025407e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.0952914129340154,
+            3.2949876331233097,
+            7.990054757263852
+          ],
+          "scale": [
+            0.9999974615121807,
+            0.9999974615121807,
+            0.9999979252772864
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 4.045124144536061e-07,
+            "velocity_nm_ps": 3.965876463896123e-06,
+            "box_nm": 1.1795009413617663e-12,
+            "impulse_da_nm_ps": 9.481455653936877e-08,
+            "pressure_bar": 1.3589582911407994e-06,
+            "bond_error_nm": 4.869715741762093e-14,
+            "radial_velocity_nm2_ps": 7.26935872608081e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1102230246251565e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.094505983203705,
+            3.294151530507172,
+            7.988395599534491
+          ],
+          "scale": [
+            0.9999974620944719,
+            0.9999974620944719,
+            0.9999979232618703
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 4.198121215659434e-07,
+            "velocity_nm_ps": 3.6094925908169984e-06,
+            "box_nm": 8.709477583579428e-12,
+            "impulse_da_nm_ps": 1.1159739798927149e-07,
+            "pressure_bar": 3.0185563539286697e-06,
+            "bond_error_nm": 4.7156722970953524e-14,
+            "radial_velocity_nm2_ps": 7.82512075969688e-15,
+            "max_net_impulse_dalton_nm_ps": 3.0531133177191805e-12,
+            "momentum_balance_dalton_nm_ps": 1.1796119636642288e-16
+          },
+          "dense_box_nm": [
+            3.093720863277996,
+            3.2933157576830294,
+            7.986736670654736
+          ],
+          "scale": [
+            0.999997464743654,
+            0.999997464743654,
+            0.9999979177547466
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.137111900779587e-07,
+            "velocity_nm_ps": 6.199084135127819e-06,
+            "box_nm": 1.6751044995544362e-12,
+            "impulse_da_nm_ps": 7.053217809804835e-08,
+            "pressure_bar": 9.937120654807119e-07,
+            "bond_error_nm": 4.986289159347734e-14,
+            "radial_velocity_nm2_ps": 4.35458960557078e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1657341758564144e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.092935782242286,
+            3.2924800262579175,
+            7.9850785307555485
+          ],
+          "scale": [
+            0.9999974624797845,
+            0.9999974624797845,
+            0.9999979235621858
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 5.984898436839359e-07,
+            "velocity_nm_ps": 5.489101949474051e-06,
+            "box_nm": 6.906475391588174e-12,
+            "impulse_da_nm_ps": 1.3599069226266636e-07,
+            "pressure_bar": 3.6481329254434147e-06,
+            "bond_error_nm": 1.547373340571312e-14,
+            "radial_velocity_nm2_ps": 3.806633827596606e-16,
+            "max_net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+            "momentum_balance_dalton_nm_ps": 1.0755285551056204e-16
+          },
+          "dense_box_nm": [
+            3.0921508331516323,
+            3.2916444352904506,
+            7.983421864021569
+          ],
+          "scale": [
+            0.999997460753375,
+            0.999997460753375,
+            0.9999979265927939
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 4.907020290101372e-07,
+            "velocity_nm_ps": 6.431613112811707e-06,
+            "box_nm": 6.321165813005791e-12,
+            "impulse_da_nm_ps": 3.4333999282543104e-08,
+            "pressure_bar": 5.209718664956481e-07,
+            "bond_error_nm": 8.965050923848139e-15,
+            "radial_velocity_nm2_ps": 5.748873599387139e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.0913664773696152,
+            3.2908094759095907,
+            7.9817624423531806
+          ],
+          "scale": [
+            0.9999974618782322,
+            0.9999974618782322,
+            0.9999979251658907
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 6.640829415260896e-07,
+            "velocity_nm_ps": 7.315176332678419e-06,
+            "box_nm": 1.3588241642992216e-11,
+            "impulse_da_nm_ps": 1.5042129553055616e-07,
+            "pressure_bar": 3.845899267274078e-06,
+            "bond_error_nm": 4.8933079810353775e-14,
+            "radial_velocity_nm2_ps": 1.2656542480726785e-14,
+            "max_net_impulse_dalton_nm_ps": 3.4416913763379853e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.090582296904299,
+            3.2899747031561932,
+            7.980104046076254
+          ],
+          "scale": [
+            0.9999974597160627,
+            0.9999974597160627,
+            0.9999979281679461
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 8.286611294927582e-07,
+            "velocity_nm_ps": 6.175302424749063e-06,
+            "box_nm": 4.618527782440651e-13,
+            "impulse_da_nm_ps": 1.1502314134492764e-07,
+            "pressure_bar": 3.0972380269944644e-06,
+            "bond_error_nm": 1.95815585968262e-14,
+            "radial_velocity_nm2_ps": 1.2071506988453606e-15,
+            "max_net_impulse_dalton_nm_ps": 5.773159728050814e-12,
+            "momentum_balance_dalton_nm_ps": 2.949029909160572e-17
+          },
+          "dense_box_nm": [
+            3.0897979168009893,
+            3.289139717884929,
+            7.9784480688838295
+          ],
+          "scale": [
+            0.9999974626209347,
+            0.9999974626209347,
+            0.9999979229442707
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 7.642688912845585e-07,
+            "velocity_nm_ps": 8.539648458860075e-06,
+            "box_nm": 1.540101379760017e-11,
+            "impulse_da_nm_ps": 1.1464956217732691e-07,
+            "pressure_bar": 3.1927958235589138e-06,
+            "bond_error_nm": 4.043987367197133e-14,
+            "radial_velocity_nm2_ps": 6.061123825062964e-15,
+            "max_net_impulse_dalton_nm_ps": 1.7763568394002505e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.089013885959264,
+            3.288305104408256,
+            7.976791495618154
+          ],
+          "scale": [
+            0.9999974642688881,
+            0.9999974642688881,
+            0.9999979190491853
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.314618441443208e-07,
+            "velocity_nm_ps": 6.647904495449275e-06,
+            "box_nm": 3.5580427493187017e-12,
+            "impulse_da_nm_ps": 1.6024514394585854e-07,
+            "pressure_bar": 3.895698549914381e-06,
+            "bond_error_nm": 3.266831249959523e-14,
+            "radial_velocity_nm2_ps": 2.4661262615355284e-15,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.088230177150093,
+            3.287470833740432,
+            7.9751346776264
+          ],
+          "scale": [
+            0.9999974626598638,
+            0.9999974626598638,
+            0.9999979229739071
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 7.306045626265245e-07,
+            "velocity_nm_ps": 5.658278054904153e-06,
+            "box_nm": 1.737276988933445e-12,
+            "impulse_da_nm_ps": 2.219002633307987e-07,
+            "pressure_bar": 2.620871271341585e-06,
+            "bond_error_nm": 3.534672554650342e-14,
+            "radial_velocity_nm2_ps": 1.5341460740669888e-15,
+            "max_net_impulse_dalton_nm_ps": 2.1094237467877974e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.0874465532972457,
+            3.286636653509982,
+            7.9734790810080565
+          ],
+          "scale": [
+            0.9999974623796795,
+            0.9999974623796795,
+            0.9999979224444069
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 4.672879576617106e-07,
+            "velocity_nm_ps": 1.0409312033027307e-05,
+            "box_nm": 5.701217276055104e-12,
+            "impulse_da_nm_ps": 1.8401155565950233e-07,
+            "pressure_bar": 5.099808834212877e-06,
+            "bond_error_nm": 8.158751452214119e-14,
+            "radial_velocity_nm2_ps": 1.5439038936193583e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.08666299138991,
+            3.2858025392215278,
+            7.9718242498813625
+          ],
+          "scale": [
+            0.9999974619182025,
+            0.9999974619182025,
+            0.9999979240649219
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 4.6059299363410133e-07,
+            "velocity_nm_ps": 5.700088831050998e-06,
+            "box_nm": 1.2787992886842403e-11,
+            "impulse_da_nm_ps": 7.125788521744614e-08,
+            "pressure_bar": 9.611493888075917e-07,
+            "bond_error_nm": 5.812017533912694e-14,
+            "radial_velocity_nm2_ps": 8.77943551191862e-15,
+            "max_net_impulse_dalton_nm_ps": 3.774758283725532e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.085880040535536,
+            3.284969075408807,
+            7.970167560678808
+          ],
+          "scale": [
+            0.9999974618369423,
+            0.9999974618369423,
+            0.9999979246467643
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 8.459309345232313e-07,
+            "velocity_nm_ps": 7.3227113012164224e-06,
+            "box_nm": 1.1258549648118787e-11,
+            "impulse_da_nm_ps": 1.6209773268105465e-07,
+            "pressure_bar": 6.2663469503621005e-06,
+            "bond_error_nm": 2.8449465006019636e-14,
+            "radial_velocity_nm2_ps": 3.6828179394987615e-15,
+            "max_net_impulse_dalton_nm_ps": 4.440892098500626e-12,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.085096950086784,
+            3.284135462995619,
+            7.968513252375451
+          ],
+          "scale": [
+            0.9999974635911782,
+            0.9999974635911782,
+            0.9999979205128502
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 3.0414392970801174e-07,
+            "velocity_nm_ps": 6.75263145166749e-06,
+            "box_nm": 8.606448886894214e-13,
+            "impulse_da_nm_ps": 5.1844527462763246e-08,
+            "pressure_bar": 7.590380486713344e-07,
+            "bond_error_nm": 3.481936960980647e-14,
+            "radial_velocity_nm2_ps": 3.2959746043559335e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.084314111277603,
+            3.2833021184568105,
+            7.96685872859261
+          ],
+          "scale": [
+            0.9999974613808958,
+            0.9999974613808958,
+            0.9999979253627026
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 2.768665920971358e-07,
+      "failure": null,
+      "cell_change_nm": 0.03314127140739043,
+      "scale_passed": true,
+      "omitted_projection_control_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 0.0,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 2.042875111296638e-07,
+        "velocity_nm_ps": 1.7855250634690734e-06,
+        "box_nm": 0.0,
+        "impulse_da_nm_ps": 2.3826146409999804e-08,
+        "pressure_bar": 1.576395945612763e-06,
+        "bond_error_nm": 1.0899614544257474e-13,
+        "radial_velocity_nm2_ps": 1.285023519884132e-14,
+        "max_net_impulse_dalton_nm_ps": 1.2434497875801753e-11,
+        "momentum_balance_dalton_nm_ps": 4.926614671774132e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.442446824436956e-14,
+            "velocity_nm_ps": 5.604275377102397e-11,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.432732372971486e-11,
+            "pressure_bar": 1.6659291446341484e-09,
+            "bond_error_nm": 9.414691248821327e-14,
+            "radial_velocity_nm2_ps": 1.174245671130194e-14,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.1587034942639463e-09,
+            "velocity_nm_ps": 5.975923333956246e-08,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 4.250100271718793e-09,
+            "pressure_bar": 4.099009770497375e-08,
+            "bond_error_nm": 1.7361112547575885e-14,
+            "radial_velocity_nm2_ps": 1.2073675392798577e-15,
+            "max_net_impulse_dalton_nm_ps": 1.0658141036401503e-11,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 2.64872331689342e-08,
+            "velocity_nm_ps": 4.31497137354242e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3290701872392674e-08,
+            "pressure_bar": 2.9572797635712966e-07,
+            "bond_error_nm": 3.1211144779774713e-14,
+            "radial_velocity_nm2_ps": 3.0270924655795284e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 6.667353735778647e-08,
+            "velocity_nm_ps": 6.09374764259929e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.767962939553286e-09,
+            "pressure_bar": 3.071859437306368e-07,
+            "bond_error_nm": 5.984102102729594e-14,
+            "radial_velocity_nm2_ps": 4.822531263215524e-15,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-12,
+            "momentum_balance_dalton_nm_ps": 4.0939474033052647e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 8.121249628345595e-08,
+            "velocity_nm_ps": 4.224164444691092e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 4.9134480928358926e-09,
+            "pressure_bar": 4.610210611599719e-07,
+            "bond_error_nm": 2.4355517602714372e-14,
+            "radial_velocity_nm2_ps": 5.27008992001754e-15,
+            "max_net_impulse_dalton_nm_ps": 5.995204332975845e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 9.296294067873134e-08,
+            "velocity_nm_ps": 8.082936954478814e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3537046483769188e-08,
+            "pressure_bar": 4.797114747101539e-07,
+            "bond_error_nm": 1.1782241848834474e-14,
+            "radial_velocity_nm2_ps": 1.061650767297806e-14,
+            "max_net_impulse_dalton_nm_ps": 4.440892098500626e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 8.87171752728122e-08,
+            "velocity_nm_ps": 1.0195188537842625e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.932679789770305e-09,
+            "pressure_bar": 8.68727647262979e-07,
+            "bond_error_nm": 4.7101211819722266e-14,
+            "radial_velocity_nm2_ps": 6.960577947356938e-16,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 7.033275917223136e-08,
+            "velocity_nm_ps": 5.918291043349733e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 8.409710594570186e-09,
+            "pressure_bar": 2.427374580504793e-07,
+            "bond_error_nm": 9.159339953157541e-15,
+            "radial_velocity_nm2_ps": 1.281093287008872e-14,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.035189531796494e-08,
+            "velocity_nm_ps": 5.850225367476369e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 6.5925548353718e-09,
+            "pressure_bar": 2.8095971349451077e-07,
+            "bond_error_nm": 7.978340210712531e-14,
+            "radial_velocity_nm2_ps": 1.096345236817342e-15,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 6.363020546573672e-08,
+            "velocity_nm_ps": 6.510848999941032e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0884626533425035e-08,
+            "pressure_bar": 5.101599742651786e-07,
+            "bond_error_nm": 6.68076705068188e-14,
+            "radial_velocity_nm2_ps": 5.8945903713691905e-15,
+            "max_net_impulse_dalton_nm_ps": 8.881784197001252e-12,
+            "momentum_balance_dalton_nm_ps": 1.1449174941446927e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 7.082518643786173e-08,
+            "velocity_nm_ps": 9.897501942468523e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3643288498954576e-08,
+            "pressure_bar": 7.085429887254691e-07,
+            "bond_error_nm": 3.9246383920499284e-14,
+            "radial_velocity_nm2_ps": 1.5612511283791264e-15,
+            "max_net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 7.595349527100836e-08,
+            "velocity_nm_ps": 7.539040411397302e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.7586287960376126e-09,
+            "pressure_bar": 3.0569859618689854e-07,
+            "bond_error_nm": 8.604228440844963e-15,
+            "radial_velocity_nm2_ps": 1.0280404999507553e-14,
+            "max_net_impulse_dalton_nm_ps": 7.327471962526033e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 1.1142640121697411e-07,
+            "velocity_nm_ps": 9.667797881141027e-07,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 8.77617843675349e-09,
+            "pressure_bar": 5.234600762848984e-07,
+            "bond_error_nm": 3.709532681028804e-14,
+            "radial_velocity_nm2_ps": 4.157427440504291e-15,
+            "max_net_impulse_dalton_nm_ps": 7.105427357601002e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 1.3000649556893507e-07,
+            "velocity_nm_ps": 1.0851660151578457e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.2302200369518346e-08,
+            "pressure_bar": 1.027796895924915e-06,
+            "bond_error_nm": 1.6681100944992977e-14,
+            "radial_velocity_nm2_ps": 2.422324493767114e-15,
+            "max_net_impulse_dalton_nm_ps": 7.993605777301127e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 1.0818165452342043e-07,
+            "velocity_nm_ps": 1.0587966550179573e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3351490746327244e-08,
+            "pressure_bar": 6.748473476876626e-07,
+            "bond_error_nm": 3.4833247397614286e-14,
+            "radial_velocity_nm2_ps": 3.5067435066871155e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.540899161715629e-08,
+            "velocity_nm_ps": 1.2611451168931254e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.321357468013158e-09,
+            "pressure_bar": 9.116899250920241e-07,
+            "bond_error_nm": 8.867906409193438e-15,
+            "radial_velocity_nm2_ps": 5.241466982663923e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 1.1284494502716846e-07,
+            "velocity_nm_ps": 1.0353118324868404e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.4854784069484595e-08,
+            "pressure_bar": 1.408346625986212e-06,
+            "bond_error_nm": 3.123890035539034e-14,
+            "radial_velocity_nm2_ps": 3.002806336915853e-15,
+            "max_net_impulse_dalton_nm_ps": 5.773159728050814e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 1.1951667402976263e-07,
+            "velocity_nm_ps": 1.0330904399724616e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3413869348610774e-08,
+            "pressure_bar": 1.3575986794536754e-06,
+            "bond_error_nm": 3.447242491461111e-14,
+            "radial_velocity_nm2_ps": 9.789044574937122e-15,
+            "max_net_impulse_dalton_nm_ps": 7.327471962526033e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 6.074266023503583e-08,
+            "velocity_nm_ps": 1.7337754352753088e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0754858670303236e-08,
+            "pressure_bar": 5.086936531450981e-07,
+            "bond_error_nm": 1.3156142841808105e-14,
+            "radial_velocity_nm2_ps": 2.5244563384152485e-15,
+            "max_net_impulse_dalton_nm_ps": 6.217248937900877e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 1.833221285885145e-07,
+            "velocity_nm_ps": 1.1621647477699781e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.934281397505629e-09,
+            "pressure_bar": 6.895420432868893e-07,
+            "bond_error_nm": 3.562428130265971e-14,
+            "radial_velocity_nm2_ps": 7.320533068622126e-15,
+            "max_net_impulse_dalton_nm_ps": 6.217248937900877e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 1.715590425277469e-07,
+            "velocity_nm_ps": 1.6385140763630623e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 2.081361305528162e-08,
+            "pressure_bar": 1.4824148802730641e-06,
+            "bond_error_nm": 1.3308798507694064e-14,
+            "radial_velocity_nm2_ps": 7.528699885739343e-16,
+            "max_net_impulse_dalton_nm_ps": 4.440892098500626e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 2.498001805406602e-16,
+      "failure": null,
+      "cell_change_nm": 0.0,
+      "scale_passed": true,
+      "omitted_projection_control_passed": null,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 1.0,
+      "compressibility_per_bar": 4.5e-05,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 2.0576485892931373e-07,
+        "velocity_nm_ps": 1.7974373224260987e-06,
+        "box_nm": 2.7831070781303424e-12,
+        "impulse_da_nm_ps": 2.443684148784042e-08,
+        "pressure_bar": 1.6020397107241457e-06,
+        "bond_error_nm": 1.0842715614245435e-13,
+        "radial_velocity_nm2_ps": 1.2856903042202106e-14,
+        "max_net_impulse_dalton_nm_ps": 1.2656542480726785e-11,
+        "momentum_balance_dalton_nm_ps": 6.591949208711867e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.442446824436956e-14,
+            "velocity_nm_ps": 5.604275377102397e-11,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.432732372971486e-11,
+            "pressure_bar": 1.6659291446341484e-09,
+            "bond_error_nm": 9.414691248821327e-14,
+            "radial_velocity_nm2_ps": 1.174245671130194e-14,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.1824321105580182e-09,
+            "velocity_nm_ps": 6.00550756346685e-08,
+            "box_nm": 8.881784197001252e-15,
+            "impulse_da_nm_ps": 4.2463949023741066e-09,
+            "pressure_bar": 4.070732873007188e-08,
+            "bond_error_nm": 1.2975731600306517e-14,
+            "radial_velocity_nm2_ps": 1.235990476633475e-15,
+            "max_net_impulse_dalton_nm_ps": 5.773159728050814e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5995477462266643,
+            3.999497495807405,
+            3.3996508732876958
+          ],
+          "scale": [
+            0.9999987304232612,
+            0.9999987304232612,
+            0.9999989638327562
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 2.6507565845448888e-08,
+            "velocity_nm_ps": 4.313237502717726e-07,
+            "box_nm": 1.234568003383174e-13,
+            "impulse_da_nm_ps": 1.3245404772987968e-08,
+            "pressure_bar": 2.9540259127713853e-07,
+            "bond_error_nm": 7.331635298868378e-14,
+            "radial_velocity_nm2_ps": 2.949029909160572e-15,
+            "max_net_impulse_dalton_nm_ps": 4.6629367034256575e-12,
+            "momentum_balance_dalton_nm_ps": 6.591949208711867e-16
+          },
+          "dense_box_nm": [
+            3.599090947851224,
+            3.998989942056918,
+            3.399298269526888
+          ],
+          "scale": [
+            0.9999987326579165,
+            0.9999987326579165,
+            0.9999989590860208
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 6.664688578794653e-08,
+            "velocity_nm_ps": 6.102592410850427e-07,
+            "box_nm": 3.752553823233029e-13,
+            "impulse_da_nm_ps": 7.900461618248755e-09,
+            "pressure_bar": 3.0740199122476775e-07,
+            "bond_error_nm": 2.7644553313166398e-14,
+            "radial_velocity_nm2_ps": 4.822531263215524e-15,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 4.926614671774132e-16
+          },
+          "dense_box_nm": [
+            3.5986349674582776,
+            3.9984832971758677,
+            3.398944254999132
+          ],
+          "scale": [
+            0.9999987316923769,
+            0.9999987316923769,
+            0.9999989612366272
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 8.141494634017477e-08,
+            "velocity_nm_ps": 4.2256462919748605e-07,
+            "box_nm": 8.837375276016246e-14,
+            "impulse_da_nm_ps": 4.9635756615984405e-09,
+            "pressure_bar": 4.628917260329768e-07,
+            "bond_error_nm": 7.993605777301127e-15,
+            "radial_velocity_nm2_ps": 5.4713178432308496e-15,
+            "max_net_impulse_dalton_nm_ps": 3.552713678800501e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.598178393538092,
+            3.997975992820104,
+            3.398591575626803
+          ],
+          "scale": [
+            0.9999987312439483,
+            0.9999987312439483,
+            0.9999989621074161
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 9.341544449092964e-08,
+            "velocity_nm_ps": 8.126585852169521e-07,
+            "box_nm": 5.542233338928781e-13,
+            "impulse_da_nm_ps": 1.3634468554180046e-08,
+            "pressure_bar": 4.848404766555348e-07,
+            "bond_error_nm": 6.016021014687567e-14,
+            "radial_velocity_nm2_ps": 1.0701509123300923e-14,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.597721812273737,
+            3.9974686803041557,
+            3.3982389279515948
+          ],
+          "scale": [
+            0.9999987307370549,
+            0.9999987307370549,
+            0.9999989628573593
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 8.91499158384157e-08,
+            "velocity_nm_ps": 1.0254560687816827e-06,
+            "box_nm": 3.006483950684924e-13,
+            "impulse_da_nm_ps": 1.0083194723620181e-08,
+            "pressure_bar": 8.748030740357571e-07,
+            "bond_error_nm": 2.5493496202955157e-14,
+            "radial_velocity_nm2_ps": 7.019124864671156e-16,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5972655662891744,
+            3.99696174032131,
+            3.39788601932073
+          ],
+          "scale": [
+            0.9999987323382543,
+            0.9999987323382543,
+            0.9999989606941247
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 7.081899022765015e-08,
+            "velocity_nm_ps": 5.941274013876452e-07,
+            "box_nm": 1.2256862191861728e-13,
+            "impulse_da_nm_ps": 8.554022490336877e-09,
+            "pressure_bar": 2.4365026727452e-07,
+            "bond_error_nm": 1.7305601396344628e-14,
+            "radial_velocity_nm2_ps": 1.2576745200831851e-14,
+            "max_net_impulse_dalton_nm_ps": 4.6629367034256575e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5968092116708337,
+            3.996454679634265,
+            3.397533458487487
+          ],
+          "scale": [
+            0.9999987305772775,
+            0.9999987305772775,
+            0.9999989633186466
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 8.081787361557957e-08,
+            "velocity_nm_ps": 5.897227540740957e-07,
+            "box_nm": 2.731148640577885e-13,
+            "impulse_da_nm_ps": 6.7848856533103685e-09,
+            "pressure_bar": 2.8423932324495027e-07,
+            "bond_error_nm": 4.088396288182139e-14,
+            "radial_velocity_nm2_ps": 1.096345236817342e-15,
+            "max_net_impulse_dalton_nm_ps": 8.215650382226158e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.596352612639206,
+            3.995947347376902,
+            3.397181268809943
+          ],
+          "scale": [
+            0.9999987305246462,
+            0.9999987305246462,
+            0.9999989633176423
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 6.400260749162001e-08,
+            "velocity_nm_ps": 6.547287341174268e-07,
+            "box_nm": 1.7763568394002505e-14,
+            "impulse_da_nm_ps": 1.092459456231154e-08,
+            "pressure_bar": 5.134687590668818e-07,
+            "bond_error_nm": 2.4980018054066022e-14,
+            "radial_velocity_nm2_ps": 5.9674487573602164e-15,
+            "max_net_impulse_dalton_nm_ps": 4.218847493575595e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5958964433847904,
+            3.9954404926497746,
+            3.396828536471962
+          ],
+          "scale": [
+            0.9999987333963054,
+            0.9999987333963054,
+            0.9999989576517094
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 7.13013977027277e-08,
+            "velocity_nm_ps": 9.93394926651625e-07,
+            "box_nm": 3.8546943414985435e-13,
+            "impulse_da_nm_ps": 1.3860384673325399e-08,
+            "pressure_bar": 7.141054061410301e-07,
+            "bond_error_nm": 1.3475331961387838e-14,
+            "radial_velocity_nm2_ps": 1.5334955527634975e-15,
+            "max_net_impulse_dalton_nm_ps": 7.993605777301127e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.595440863462028,
+            3.994934292735594,
+            3.3964745928811992
+          ],
+          "scale": [
+            0.999998730723968,
+            0.999998730723968,
+            0.9999989627176094
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 7.620379771644537e-08,
+            "velocity_nm_ps": 7.562094891389037e-07,
+            "box_nm": 6.012967901369848e-13,
+            "impulse_da_nm_ps": 5.8342176645354016e-09,
+            "pressure_bar": 3.1055972776750096e-07,
+            "bond_error_nm": 6.5780714209040525e-15,
+            "radial_velocity_nm2_ps": 1.0275200829079623e-14,
+            "max_net_impulse_dalton_nm_ps": 5.329070518200751e-12,
+            "momentum_balance_dalton_nm_ps": 5.637851296924623e-17
+          },
+          "dense_box_nm": [
+            3.594984593151832,
+            3.9944273257242644,
+            3.3961224804688706
+          ],
+          "scale": [
+            0.9999987317046616,
+            0.9999987317046616,
+            0.9999989620706548
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 1.1168067159950112e-07,
+            "velocity_nm_ps": 9.727931556402503e-07,
+            "box_nm": 4.4364512064021255e-13,
+            "impulse_da_nm_ps": 8.828265882221409e-09,
+            "pressure_bar": 5.271180514576645e-07,
+            "bond_error_nm": 2.4646951146678475e-14,
+            "radial_velocity_nm2_ps": 4.247633061255085e-15,
+            "max_net_impulse_dalton_nm_ps": 4.440892098500626e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5945285949688985,
+            3.993920661076564,
+            3.395770057462687
+          ],
+          "scale": [
+            0.9999987307949533,
+            0.9999987307949533,
+            0.9999989632656691
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 1.3014749189466102e-07,
+            "velocity_nm_ps": 1.08487321259787e-06,
+            "box_nm": 2.9531932455029164e-13,
+            "impulse_da_nm_ps": 1.2539914773235239e-08,
+            "pressure_bar": 1.0387645851817062e-06,
+            "bond_error_nm": 4.143907439413397e-14,
+            "radial_velocity_nm2_ps": 2.4405390902648705e-15,
+            "max_net_impulse_dalton_nm_ps": 1.5543122344752192e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.594072321815591,
+            3.99341369090622,
+            3.395418071003688
+          ],
+          "scale": [
+            0.9999987316006191,
+            0.9999987316006191,
+            0.9999989610406073
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 1.0808821371277588e-07,
+            "velocity_nm_ps": 1.0653323073150922e-06,
+            "box_nm": 2.6911806116913795e-13,
+            "impulse_da_nm_ps": 1.3746384530666234e-08,
+            "pressure_bar": 6.806219969811289e-07,
+            "bond_error_nm": 2.373101715136272e-14,
+            "radial_velocity_nm2_ps": 3.5839387013680835e-15,
+            "max_net_impulse_dalton_nm_ps": 8.881784197001252e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5936166289373523,
+            3.992907365485954,
+            3.3950649705664886
+          ],
+          "scale": [
+            0.9999987312889835,
+            0.9999987312889835,
+            0.9999989615535385
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.5653102792874165e-08,
+            "velocity_nm_ps": 1.2693245721728807e-06,
+            "box_nm": 7.673861546209082e-13,
+            "impulse_da_nm_ps": 9.412935403352307e-09,
+            "pressure_bar": 9.188659132273319e-07,
+            "bond_error_nm": 1.9512169657787126e-14,
+            "radial_velocity_nm2_ps": 5.374173328576148e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.593160691049829,
+            3.99240076783315,
+            3.3947127326827133
+          ],
+          "scale": [
+            0.9999987313038274,
+            0.9999987313038274,
+            0.9999989626430673
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 1.1354755247161563e-07,
+            "velocity_nm_ps": 1.0409805080158208e-06,
+            "box_nm": 1.56008539420327e-12,
+            "impulse_da_nm_ps": 1.4857448604743695e-08,
+            "pressure_bar": 1.4277108285054574e-06,
+            "bond_error_nm": 2.055300374337321e-14,
+            "radial_velocity_nm2_ps": 3.065256382051018e-15,
+            "max_net_impulse_dalton_nm_ps": 6.8833827526759706e-12,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.5927050750492255,
+            3.991894527832481,
+            3.39436003696182
+          ],
+          "scale": [
+            0.9999987333708996,
+            0.9999987333708996,
+            0.9999989572413815
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 1.2038500407651753e-07,
+            "velocity_nm_ps": 1.03781235050171e-06,
+            "box_nm": 9.450218385609332e-13,
+            "impulse_da_nm_ps": 1.3668553511259063e-08,
+            "pressure_bar": 1.377325227924775e-06,
+            "bond_error_nm": 2.052524816775758e-14,
+            "radial_velocity_nm2_ps": 1.0050120458071632e-14,
+            "max_net_impulse_dalton_nm_ps": 8.881784197001252e-13,
+            "momentum_balance_dalton_nm_ps": 1.1015494072452725e-16
+          },
+          "dense_box_nm": [
+            3.5922496247375237,
+            3.991388471930588,
+            3.3940067991120935
+          ],
+          "scale": [
+            0.9999987293750786,
+            0.9999987293750786,
+            0.9999989656236624
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 6.127545559841963e-08,
+            "velocity_nm_ps": 1.7448811029940892e-06,
+            "box_nm": 4.1744385725905886e-13,
+            "impulse_da_nm_ps": 1.0793702931444216e-08,
+            "pressure_bar": 5.153505081012533e-07,
+            "bond_error_nm": 2.854660952067434e-14,
+            "radial_velocity_nm2_ps": 2.6250703000219033e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5917935039797735,
+            3.9908816710886437,
+            3.3936554249329487
+          ],
+          "scale": [
+            0.999998731554839,
+            0.999998731554839,
+            0.9999989620076913
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 1.8452970085292009e-07,
+            "velocity_nm_ps": 1.1726991723248759e-06,
+            "box_nm": 2.1671553440683056e-13,
+            "impulse_da_nm_ps": 9.964398972606148e-09,
+            "pressure_bar": 6.973443721081107e-07,
+            "bond_error_nm": 5.410949466266857e-14,
+            "radial_velocity_nm2_ps": 7.615436059538183e-15,
+            "max_net_impulse_dalton_nm_ps": 6.439293542825908e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.591338042967495,
+            3.9903756032972213,
+            3.393302938374645
+          ],
+          "scale": [
+            0.999998731695043,
+            0.999998731695043,
+            0.9999989617563942
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 1.72946679866115e-07,
+            "velocity_nm_ps": 1.6358485693257485e-06,
+            "box_nm": 2.2324364579162648e-12,
+            "impulse_da_nm_ps": 2.114732700064792e-08,
+            "pressure_bar": 1.5023784318210498e-06,
+            "bond_error_nm": 1.429412144204889e-14,
+            "radial_velocity_nm2_ps": 7.563394355258879e-16,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 3.2612801348363973e-16
+          },
+          "dense_box_nm": [
+            3.5908820688336736,
+            3.9898689653707526,
+            3.3929516847520267
+          ],
+          "scale": [
+            0.9999987295074064,
+            0.9999987295074064,
+            0.9999989658513536
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 1.3850034742690642e-07,
+      "failure": null,
+      "cell_change_nm": 0.01013103462924736,
+      "scale_passed": true,
+      "omitted_projection_control_passed": true,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 0.0,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 9.626416939134685e-07,
+        "velocity_nm_ps": 1.0635529622077255e-05,
+        "box_nm": 0.0,
+        "impulse_da_nm_ps": 2.505095091365206e-07,
+        "pressure_bar": 1.1187203211276975e-05,
+        "bond_error_nm": 1.0892675650353567e-13,
+        "radial_velocity_nm2_ps": 1.2858637765678083e-14,
+        "max_net_impulse_dalton_nm_ps": 7.438494264988549e-12,
+        "momentum_balance_dalton_nm_ps": 6.522560269672795e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.083844787483031e-13,
+            "velocity_nm_ps": 4.540973430611217e-10,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.047695760320494e-10,
+            "pressure_bar": 6.778863678724711e-09,
+            "bond_error_nm": 1.9220736113823023e-14,
+            "radial_velocity_nm2_ps": 1.2126326960799905e-15,
+            "max_net_impulse_dalton_nm_ps": 4.218847493575595e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.0579217241471484e-07,
+            "velocity_nm_ps": 1.6954738791818968e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0396483673957846e-07,
+            "pressure_bar": 1.1659357723181607e-06,
+            "bond_error_nm": 1.049160758270773e-14,
+            "radial_velocity_nm2_ps": 5.908468159177005e-15,
+            "max_net_impulse_dalton_nm_ps": 1.4432899320127035e-12,
+            "momentum_balance_dalton_nm_ps": 1.8041124150158794e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 3.1735447247882576e-07,
+            "velocity_nm_ps": 1.6484403294950156e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 3.800949321952629e-08,
+            "pressure_bar": 1.799411464442624e-06,
+            "bond_error_nm": 1.0282052986809731e-13,
+            "radial_velocity_nm2_ps": 1.0720591081536668e-14,
+            "max_net_impulse_dalton_nm_ps": 2.3314683517128287e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 3.351177729760124e-07,
+            "velocity_nm_ps": 3.836994382944159e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.409615565556749e-08,
+            "pressure_bar": 3.2447458933049234e-06,
+            "bond_error_nm": 7.424616477180734e-15,
+            "radial_velocity_nm2_ps": 1.257240839214191e-15,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-13,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 3.14812273402576e-07,
+            "velocity_nm_ps": 2.228613457833095e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.003167813377729e-08,
+            "pressure_bar": 1.0356592042293222e-06,
+            "bond_error_nm": 2.8227420401094605e-14,
+            "radial_velocity_nm2_ps": 2.1614654510671016e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 2.611373723926391e-07,
+            "velocity_nm_ps": 3.603839727195357e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.0036674208402374e-07,
+            "pressure_bar": 2.5439244639713365e-06,
+            "bond_error_nm": 1.0061396160665481e-14,
+            "radial_velocity_nm2_ps": 2.7755575615628914e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.265997128882759e-07,
+            "velocity_nm_ps": 3.5975117113062893e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 6.388016748036518e-08,
+            "pressure_bar": 1.836864378906844e-06,
+            "bond_error_nm": 1.379452108096757e-14,
+            "radial_velocity_nm2_ps": 9.376180387654642e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 4.046321655515328e-07,
+            "velocity_nm_ps": 3.959117495011544e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 9.360824898552167e-08,
+            "pressure_bar": 2.257699200917951e-06,
+            "bond_error_nm": 9.769962616701378e-15,
+            "radial_velocity_nm2_ps": 7.19303089313783e-15,
+            "max_net_impulse_dalton_nm_ps": 2.4424906541753444e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 4.190999027542386e-07,
+            "velocity_nm_ps": 3.6047226241731067e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1160006252453059e-07,
+            "pressure_bar": 5.0075493713830355e-06,
+            "bond_error_nm": 1.1685097334179773e-14,
+            "radial_velocity_nm2_ps": 7.744672958498455e-15,
+            "max_net_impulse_dalton_nm_ps": 2.6645352591003757e-12,
+            "momentum_balance_dalton_nm_ps": 1.0408340855860843e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.1323017240781894e-07,
+            "velocity_nm_ps": 6.187550057101809e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.050201722424987e-08,
+            "pressure_bar": 1.6461912265147705e-06,
+            "bond_error_nm": 4.599098879509711e-14,
+            "radial_velocity_nm2_ps": 4.276960730020818e-15,
+            "max_net_impulse_dalton_nm_ps": 1.7763568394002505e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 5.970989911396885e-07,
+            "velocity_nm_ps": 5.4912423310127245e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.3510228147328718e-07,
+            "pressure_bar": 6.046314381794038e-06,
+            "bond_error_nm": 1.9664825323673085e-14,
+            "radial_velocity_nm2_ps": 3.7703130548183417e-16,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-13,
+            "momentum_balance_dalton_nm_ps": 1.0755285551056204e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 4.904812098693867e-07,
+            "velocity_nm_ps": 6.41703124192039e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 3.424507491467388e-08,
+            "pressure_bar": 8.634057165717024e-07,
+            "bond_error_nm": 5.578870698741412e-15,
+            "radial_velocity_nm2_ps": 5.655198531684391e-15,
+            "max_net_impulse_dalton_nm_ps": 2.55351295663786e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 6.625308952568076e-07,
+            "velocity_nm_ps": 7.302159787281326e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.4923883617790068e-07,
+            "pressure_bar": 6.358059123162674e-06,
+            "bond_error_nm": 2.3328561304936102e-14,
+            "radial_velocity_nm2_ps": 1.2573275753879898e-14,
+            "max_net_impulse_dalton_nm_ps": 1.6653345369377348e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 8.267389615124188e-07,
+            "velocity_nm_ps": 6.15868434161726e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1358656265558764e-07,
+            "pressure_bar": 5.1132203874454385e-06,
+            "bond_error_nm": 3.3861802251067274e-14,
+            "radial_velocity_nm2_ps": 1.2234137314326432e-15,
+            "max_net_impulse_dalton_nm_ps": 5.551115123125783e-13,
+            "momentum_balance_dalton_nm_ps": 2.949029909160572e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 7.622537705476162e-07,
+            "velocity_nm_ps": 8.518779444314974e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.1410181546822606e-07,
+            "pressure_bar": 5.271592412647852e-06,
+            "bond_error_nm": 1.021405182655144e-14,
+            "radial_velocity_nm2_ps": 6.003877950355729e-15,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-13,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.302853743893721e-07,
+            "velocity_nm_ps": 6.631904381659837e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.5948989366687538e-07,
+            "pressure_bar": 6.418565597579411e-06,
+            "bond_error_nm": 2.1746493494845254e-14,
+            "radial_velocity_nm2_ps": 2.2588268061563e-15,
+            "max_net_impulse_dalton_nm_ps": 2.3314683517128287e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 7.286452006205479e-07,
+            "velocity_nm_ps": 5.646891404476051e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 2.2006275601782477e-07,
+            "pressure_bar": 4.322898376818429e-06,
+            "bond_error_nm": 1.0677569939332443e-13,
+            "radial_velocity_nm2_ps": 1.5480238618748032e-15,
+            "max_net_impulse_dalton_nm_ps": 2.220446049250313e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 4.6623154487113183e-07,
+            "velocity_nm_ps": 1.0382823392690588e-05,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.8289490988365742e-07,
+            "pressure_bar": 8.390453382182972e-06,
+            "bond_error_nm": 4.6851411639181606e-14,
+            "radial_velocity_nm2_ps": 1.5439038936193583e-15,
+            "max_net_impulse_dalton_nm_ps": 1.4432899320127035e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 4.593351239368104e-07,
+            "velocity_nm_ps": 5.68685162857796e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.06146628878801e-08,
+            "pressure_bar": 1.5810841904606576e-06,
+            "bond_error_nm": 3.447242491461111e-14,
+            "radial_velocity_nm2_ps": 8.659739592076221e-15,
+            "max_net_impulse_dalton_nm_ps": 1.887379141862766e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 8.438524824461169e-07,
+            "velocity_nm_ps": 7.296804709344684e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 1.6067265140584652e-07,
+            "pressure_bar": 1.0295609328692112e-05,
+            "bond_error_nm": 6.300515664747763e-15,
+            "radial_velocity_nm2_ps": 3.643786661289283e-15,
+            "max_net_impulse_dalton_nm_ps": 9.71445146547012e-13,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 3.0468934519856106e-07,
+            "velocity_nm_ps": 6.727671251094414e-06,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 5.1810847820354944e-08,
+            "pressure_bar": 1.2522699187923758e-06,
+            "bond_error_nm": 3.770594947383188e-14,
+            "radial_velocity_nm2_ps": 3.2612801348363973e-15,
+            "max_net_impulse_dalton_nm_ps": 2.55351295663786e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 3.0531133177191805e-16,
+      "failure": null,
+      "cell_change_nm": 0.0,
+      "scale_passed": true,
+      "omitted_projection_control_passed": null,
+      "passed": true
+    },
+    {
+      "cell_index": 1,
+      "timestep_fs": 2.0,
+      "compressibility_per_bar": 4.5e-05,
+      "crosses_boundary": true,
+      "steps_completed": 2000,
+      "maximum": {
+        "position_nm": 9.652064248966141e-07,
+        "velocity_nm_ps": 1.0675069896257106e-05,
+        "box_nm": 1.6653789458587198e-11,
+        "impulse_da_nm_ps": 2.5263365666106097e-07,
+        "pressure_bar": 1.1326492004568034e-05,
+        "bond_error_nm": 1.0877410083764971e-13,
+        "radial_velocity_nm2_ps": 1.2869046106533943e-14,
+        "max_net_impulse_dalton_nm_ps": 6.772360450213455e-12,
+        "momentum_balance_dalton_nm_ps": 6.522560269672795e-16
+      },
+      "first_failed_step": {},
+      "checkpoints": [
+        {
+          "step": 1,
+          "metrics": {
+            "position_nm": 9.083844787483031e-13,
+            "velocity_nm_ps": 4.540973430611217e-10,
+            "box_nm": 0.0,
+            "impulse_da_nm_ps": 7.047695760320494e-10,
+            "pressure_bar": 6.778863678724711e-09,
+            "bond_error_nm": 1.9220736113823023e-14,
+            "radial_velocity_nm2_ps": 1.2126326960799905e-15,
+            "max_net_impulse_dalton_nm_ps": 4.218847493575595e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.6,
+            4.0,
+            3.4
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "step": 100,
+          "metrics": {
+            "position_nm": 1.0581319060190553e-07,
+            "velocity_nm_ps": 1.6953199338809455e-06,
+            "box_nm": 4.818367926873179e-13,
+            "impulse_da_nm_ps": 1.0397815941587396e-07,
+            "pressure_bar": 1.166232438731818e-06,
+            "bond_error_nm": 1.8263168755083825e-14,
+            "radial_velocity_nm2_ps": 5.838211858399944e-15,
+            "max_net_impulse_dalton_nm_ps": 1.1102230246251565e-12,
+            "momentum_balance_dalton_nm_ps": 3.191891195797325e-16
+          },
+          "dense_box_nm": [
+            3.5990955180379096,
+            3.998995020042122,
+            3.399301810559054
+          ],
+          "scale": [
+            0.9999974651655672,
+            0.9999974651655672,
+            0.9999979184673604
+          ]
+        },
+        {
+          "step": 200,
+          "metrics": {
+            "position_nm": 3.1755719298587337e-07,
+            "velocity_nm_ps": 1.6486297227530367e-06,
+            "box_nm": 3.3706371027619753e-13,
+            "impulse_da_nm_ps": 3.8149124081954255e-08,
+            "pressure_bar": 1.803156159108088e-06,
+            "bond_error_nm": 1.5751289161869408e-14,
+            "radial_velocity_nm2_ps": 1.0918349557798024e-14,
+            "max_net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.5981829598654107,
+            3.9979810665171245,
+            3.39859510330538
+          ],
+          "scale": [
+            0.9999974624959067,
+            0.9999974624959067,
+            0.9999979242533967
+          ]
+        },
+        {
+          "step": 300,
+          "metrics": {
+            "position_nm": 3.3554473266583784e-07,
+            "velocity_nm_ps": 3.842867433656583e-06,
+            "box_nm": 1.0755840662568517e-12,
+            "impulse_da_nm_ps": 7.457367601215736e-08,
+            "pressure_bar": 3.2558507945812387e-06,
+            "bond_error_nm": 4.801714581503802e-14,
+            "radial_velocity_nm2_ps": 1.2641797331180982e-15,
+            "max_net_impulse_dalton_nm_ps": 4.107825191113079e-12,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.597270131038477,
+            3.9969668122649757,
+            3.3978895496960146
+          ],
+          "scale": [
+            0.9999974646066635,
+            0.9999974646066635,
+            0.9999979214357767
+          ]
+        },
+        {
+          "step": 400,
+          "metrics": {
+            "position_nm": 3.152823637719848e-07,
+            "velocity_nm_ps": 2.2332616254061577e-06,
+            "box_nm": 1.0649259252204502e-12,
+            "impulse_da_nm_ps": 5.064331987103543e-08,
+            "pressure_bar": 1.0410194788423865e-06,
+            "bond_error_nm": 8.269773754676635e-14,
+            "radial_velocity_nm2_ps": 2.1614654510671016e-15,
+            "max_net_impulse_dalton_nm_ps": 6.328271240363392e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5963571774514853,
+            3.9959524193905405,
+            3.397184797705034
+          ],
+          "scale": [
+            0.9999974610608481,
+            0.9999974610608481,
+            0.9999979266484536
+          ]
+        },
+        {
+          "step": 500,
+          "metrics": {
+            "position_nm": 2.6160538850461545e-07,
+            "velocity_nm_ps": 3.607366028002268e-06,
+            "box_nm": 1.3562484468820912e-12,
+            "impulse_da_nm_ps": 1.0103876252332e-07,
+            "pressure_bar": 2.556039225942719e-06,
+            "bond_error_nm": 2.7075564013046005e-14,
+            "radial_velocity_nm2_ps": 2.7478019859472624e-15,
+            "max_net_impulse_dalton_nm_ps": 2.1094237467877974e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5954454195143986,
+            3.9949393550159975,
+            3.3964781394196164
+          ],
+          "scale": [
+            0.9999974616318708,
+            0.9999974616318708,
+            0.999997925036498
+          ]
+        },
+        {
+          "step": 600,
+          "metrics": {
+            "position_nm": 4.2684050383101635e-07,
+            "velocity_nm_ps": 3.603663099094323e-06,
+            "box_nm": 1.935340776526573e-12,
+            "impulse_da_nm_ps": 6.395811415899066e-08,
+            "pressure_bar": 1.8464693958553102e-06,
+            "bond_error_nm": 5.1514348342607263e-14,
+            "radial_velocity_nm2_ps": 9.457712391025552e-15,
+            "max_net_impulse_dalton_nm_ps": 3.4416913763379853e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.5945331381462524,
+            3.9939257090513918,
+            3.3957736128037626
+          ],
+          "scale": [
+            0.9999974614945308,
+            0.9999974614945308,
+            0.9999979267549799
+          ]
+        },
+        {
+          "step": 700,
+          "metrics": {
+            "position_nm": 4.0451298177757167e-07,
+            "velocity_nm_ps": 3.965865256805312e-06,
+            "box_nm": 1.127098414599459e-12,
+            "impulse_da_nm_ps": 9.48142489520798e-08,
+            "pressure_bar": 2.271588087878612e-06,
+            "bond_error_nm": 4.876654635666e-14,
+            "radial_velocity_nm2_ps": 7.283236513888625e-15,
+            "max_net_impulse_dalton_nm_ps": 2.1094237467877974e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5936211813878516,
+            3.9929124237642815,
+            3.3950685119650323
+          ],
+          "scale": [
+            0.999997462467869,
+            0.999997462467869,
+            0.9999979233860774
+          ]
+        },
+        {
+          "step": 800,
+          "metrics": {
+            "position_nm": 4.198112568409851e-07,
+            "velocity_nm_ps": 3.60949459921045e-06,
+            "box_nm": 6.203038083185675e-12,
+            "impulse_da_nm_ps": 1.1159873025690104e-07,
+            "pressure_bar": 5.045710172124629e-06,
+            "bond_error_nm": 4.7628567756419216e-14,
+            "radial_velocity_nm2_ps": 7.826421802303862e-15,
+            "max_net_impulse_dalton_nm_ps": 2.55351295663786e-12,
+            "momentum_balance_dalton_nm_ps": 1.1796119636642288e-16
+          },
+          "dense_box_nm": [
+            3.5927096705019435,
+            3.991899633891049,
+            3.394363475354539
+          ],
+          "scale": [
+            0.9999974668961533,
+            0.9999974668961533,
+            0.9999979141805533
+          ]
+        },
+        {
+          "step": 900,
+          "metrics": {
+            "position_nm": 2.1371755543064808e-07,
+            "velocity_nm_ps": 6.199062694778323e-06,
+            "box_nm": 1.510347402700063e-12,
+            "impulse_da_nm_ps": 7.053236594778411e-08,
+            "pressure_bar": 1.66105280029194e-06,
+            "bond_error_nm": 4.975186929101483e-14,
+            "radial_velocity_nm2_ps": 4.3556738077432655e-15,
+            "max_net_impulse_dalton_nm_ps": 1.5543122344752192e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.591798079636314,
+            3.990886755151458,
+            3.3936589009165026
+          ],
+          "scale": [
+            0.9999974631119453,
+            0.9999974631119453,
+            0.999997923888073
+          ]
+        },
+        {
+          "step": 1000,
+          "metrics": {
+            "position_nm": 5.984895248278832e-07,
+            "velocity_nm_ps": 5.489126173485737e-06,
+            "box_nm": 4.8978598954363406e-12,
+            "impulse_da_nm_ps": 1.35989566718564e-07,
+            "pressure_bar": 6.098087685743603e-06,
+            "bond_error_nm": 1.547373340571312e-14,
+            "radial_velocity_nm2_ps": 3.774107762422041e-16,
+            "max_net_impulse_dalton_nm_ps": 6.661338147750939e-13,
+            "momentum_balance_dalton_nm_ps": 1.0755285551056204e-16
+          },
+          "dense_box_nm": [
+            3.5908865894660638,
+            3.9898739882956247,
+            3.392955274728559
+          ],
+          "scale": [
+            0.999997460226142,
+            0.999997460226142,
+            0.9999979289539245
+          ]
+        },
+        {
+          "step": 1100,
+          "metrics": {
+            "position_nm": 4.907072836957127e-07,
+            "velocity_nm_ps": 6.431599111428321e-06,
+            "box_nm": 4.483524662646232e-12,
+            "impulse_da_nm_ps": 3.433368137018e-08,
+            "pressure_bar": 8.708339845758806e-07,
+            "bond_error_nm": 8.645861804268407e-15,
+            "radial_velocity_nm2_ps": 5.745404152435185e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.589976095617608,
+            3.9888623284640086,
+            3.3922495931021945
+          ],
+          "scale": [
+            0.9999974621064087,
+            0.9999974621064087,
+            0.9999979265687757
+          ]
+        },
+        {
+          "step": 1200,
+          "metrics": {
+            "position_nm": 6.6406281495901e-07,
+            "velocity_nm_ps": 7.315165010957081e-06,
+            "box_nm": 9.64206492426456e-12,
+            "impulse_da_nm_ps": 1.5041953249639306e-07,
+            "pressure_bar": 6.4286430601634414e-06,
+            "bond_error_nm": 4.8780424144467815e-14,
+            "radial_velocity_nm2_ps": 1.2649603586822877e-14,
+            "max_net_impulse_dalton_nm_ps": 4.773959005888173e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5890657867358025,
+            3.9878508741508942,
+            3.391544541659928
+          ],
+          "scale": [
+            0.9999974584921996,
+            0.9999974584921996,
+            0.9999979315869085
+          ]
+        },
+        {
+          "step": 1300,
+          "metrics": {
+            "position_nm": 8.286617358965742e-07,
+            "velocity_nm_ps": 6.175272867392501e-06,
+            "box_nm": 3.157474282033945e-13,
+            "impulse_da_nm_ps": 1.1502298574717074e-07,
+            "pressure_bar": 5.1771880857226504e-06,
+            "bond_error_nm": 1.9498291869979312e-14,
+            "radial_velocity_nm2_ps": 1.2014586374398117e-15,
+            "max_net_impulse_dalton_nm_ps": 3.3306690738754696e-12,
+            "momentum_balance_dalton_nm_ps": 2.949029909160572e-17
+          },
+          "dense_box_nm": [
+            3.588154935007232,
+            3.986838816674705,
+            3.3908411105245126
+          ],
+          "scale": [
+            0.9999974633478902,
+            0.9999974633478902,
+            0.99999792285518
+          ]
+        },
+        {
+          "step": 1400,
+          "metrics": {
+            "position_nm": 7.642681729702616e-07,
+            "velocity_nm_ps": 8.53961616080652e-06,
+            "box_nm": 1.0946354933594193e-11,
+            "impulse_da_nm_ps": 1.146494331139003e-07,
+            "pressure_bar": 5.3369395980329415e-06,
+            "bond_error_nm": 4.0245584642661925e-14,
+            "radial_velocity_nm2_ps": 6.059389101586987e-15,
+            "max_net_impulse_dalton_nm_ps": 1.887379141862766e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.587244605980217,
+            3.9858273399780177,
+            3.390137157702383
+          ],
+          "scale": [
+            0.9999974661025492,
+            0.9999974661025492,
+            0.9999979163442952
+          ]
+        },
+        {
+          "step": 1500,
+          "metrics": {
+            "position_nm": 5.314610098117178e-07,
+            "velocity_nm_ps": 6.647866512277112e-06,
+            "box_nm": 2.518873998269555e-12,
+            "impulse_da_nm_ps": 1.6024567231487374e-07,
+            "pressure_bar": 6.511843915943047e-06,
+            "bond_error_nm": 3.2654434711787417e-14,
+            "radial_velocity_nm2_ps": 2.4663431019700255e-15,
+            "max_net_impulse_dalton_nm_ps": 1.4432899320127035e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.5863347468399596,
+            3.9848163853777274,
+            3.389432932812159
+          ],
+          "scale": [
+            0.9999974634129646,
+            0.9999974634129646,
+            0.9999979229047095
+          ]
+        },
+        {
+          "step": 1600,
+          "metrics": {
+            "position_nm": 7.30605826948505e-07,
+            "velocity_nm_ps": 5.658257056312399e-06,
+            "box_nm": 1.2394529846915248e-12,
+            "impulse_da_nm_ps": 2.2189832937780096e-07,
+            "pressure_bar": 4.380955510474571e-06,
+            "bond_error_nm": 3.519406988061746e-14,
+            "radial_velocity_nm2_ps": 1.53479659537048e-15,
+            "max_net_impulse_dalton_nm_ps": 2.7755575615628914e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5854248974179947,
+            3.9838054415755413,
+            3.388729477418331
+          ],
+          "scale": [
+            0.9999974629446142,
+            0.9999974629446142,
+            0.9999979220196299
+          ]
+        },
+        {
+          "step": 1700,
+          "metrics": {
+            "position_nm": 4.6728745073387756e-07,
+            "velocity_nm_ps": 1.0409235213559853e-05,
+            "box_nm": 4.055866753560622e-12,
+            "impulse_da_nm_ps": 1.8401082441110717e-07,
+            "pressure_bar": 8.524546217490714e-06,
+            "bond_error_nm": 8.161527009775682e-14,
+            "radial_velocity_nm2_ps": 1.536964999715451e-15,
+            "max_net_impulse_dalton_nm_ps": 4.3298697960381105e-12,
+            "momentum_balance_dalton_nm_ps": 5.898059818321144e-17
+          },
+          "dense_box_nm": [
+            3.584515013085734,
+            3.9827944589841393,
+            3.3880264676741514
+          ],
+          "scale": [
+            0.9999974621732127,
+            0.9999974621732127,
+            0.9999979247284484
+          ]
+        },
+        {
+          "step": 1800,
+          "metrics": {
+            "position_nm": 4.6059101865836283e-07,
+            "velocity_nm_ps": 5.7000976991239405e-06,
+            "box_nm": 9.083844787483031e-12,
+            "impulse_da_nm_ps": 7.125666282026266e-08,
+            "pressure_bar": 1.6066067798428674e-06,
+            "bond_error_nm": 5.803690861228006e-14,
+            "radial_velocity_nm2_ps": 8.775966064966667e-15,
+            "max_net_impulse_dalton_nm_ps": 2.6645352591003757e-12,
+            "momentum_balance_dalton_nm_ps": 5.377642775528102e-17
+          },
+          "dense_box_nm": [
+            3.583606159796923,
+            3.981784621996571,
+            3.3873220397765977
+          ],
+          "scale": [
+            0.9999974620373895,
+            0.9999974620373895,
+            0.9999979257010174
+          ]
+        },
+        {
+          "step": 1900,
+          "metrics": {
+            "position_nm": 8.459255205206517e-07,
+            "velocity_nm_ps": 7.322616271565607e-06,
+            "box_nm": 7.996714401770078e-12,
+            "impulse_da_nm_ps": 1.6209657904830976e-07,
+            "pressure_bar": 1.047447951602054e-05,
+            "bond_error_nm": 2.853273173286652e-14,
+            "radial_velocity_nm2_ps": 3.675011683856866e-15,
+            "max_net_impulse_dalton_nm_ps": 1.9984014443252818e-12,
+            "momentum_balance_dalton_nm_ps": 5.551115123125783e-17
+          },
+          "dense_box_nm": [
+            3.582696880453539,
+            3.980774311615033,
+            3.3866192051781465
+          ],
+          "scale": [
+            0.9999974649697156,
+            0.9999974649697156,
+            0.9999979187909028
+          ]
+        },
+        {
+          "step": 2000,
+          "metrics": {
+            "position_nm": 3.041487931509934e-07,
+            "velocity_nm_ps": 6.752527420883503e-06,
+            "box_nm": 1.1155520951433573e-12,
+            "impulse_da_nm_ps": 5.1845627208058076e-08,
+            "pressure_bar": 1.2687981227541e-06,
+            "bond_error_nm": 3.4736102882959585e-14,
+            "radial_velocity_nm2_ps": 3.2959746043559335e-15,
+            "max_net_impulse_dalton_nm_ps": 3.1086244689504383e-12,
+            "momentum_balance_dalton_nm_ps": 1.1275702593849246e-16
+          },
+          "dense_box_nm": [
+            3.5817879345453507,
+            3.9797643717170508,
+            3.3859161193980967
+          ],
+          "scale": [
+            0.999997461275082,
+            0.999997461275082,
+            0.9999979268977488
+          ]
+        }
+      ],
+      "max_omitted_postscale_bond_error_nm": 2.7698367116579803e-07,
+      "failure": null,
+      "cell_change_nm": 0.020235628282949225,
+      "scale_passed": true,
+      "omitted_projection_control_passed": true,
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "limitations": "Synthetic constant-force shared pressure convention; no actual Gumol trajectory, force field, thermostat or ensemble validation."
+}

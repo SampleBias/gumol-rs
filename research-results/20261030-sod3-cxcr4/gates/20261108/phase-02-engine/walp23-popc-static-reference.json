@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_popc_static.py": "f7a32a14b1e585d5275ae3edf5de5b238746186949331fd2c6150bbc198b731a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py": "4556d82bd805558a7060e1d0516bf8b69d5117ef2dea172da401fd30e4e57768",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_STATIC_REFERENCE_PROTOCOL.md": "6d21801a029ba48de77380eaf438ea0d090ca8d5e559c3ef3ca8e4dfde54c632",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-exception-repair.json": "d6615a106ca3d7afd041922989ea9c6cc41db303de8e6cb656955bfdd5a6f9ec",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-cross-lj.json": "71e3e122c4568e4165c93596402416904a174705d17a6b01874c9c8a8305b9a0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "671136d8c9c126e18130cc8d1ebae154b40dc2266583a82750fb2f365d32cc73",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/mapping.json": "6a9b7e0f66bf7dddc62280873ce8f0107112601704168996d587a5f838823e0a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_popc_static.py",
+        "reference",
+        "1e-9"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 84.54913646000205,
+      "peak_rss_kib": 305132,
+      "stdout_sha256": "61d8c82525891a26e6a4d4f6035d30238779081b19740627bacba7781bf83ecb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_popc_static.py",
+        "reference",
+        "1e-10"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 124.18840636399909,
+      "peak_rss_kib": 319052,
+      "stdout_sha256": "4608cb3d5f52f92cf5846d42a563736985e61c35a626cf0e60f524a4bd5917c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd",
+        "1e-9"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 86.63260479699966,
+      "peak_rss_kib": 692376,
+      "stdout_sha256": "febe3573029414a1ea2a9b84a1ed64167b0a83562462167f8816960fa17fd3d1",
+      "stderr_sha256": "e1c8c0a0ee492d90cc4073ae72297163c91a3a6aa86f3864c547b9a1c1c9b577"
+    }
+  ],
+  "energies_kj_mol": {
+    "gumol": -286858.2073140094,
+    "reference": -286858.3322260348
+  },
+  "energy_error": 0.12491202534874901,
+  "energy_limit": 2.8785833222603476,
+  "reference_energy_error": 2.891058102250099e-06,
+  "reference_energy_limit": 0.028695833222603478,
+  "force": {
+    "max_error_kj_mol_nm": 0.0032703187470133344,
+    "rms_error_kj_mol_nm": 0.0003043099801315578,
+    "components_over_limit": 0
+  },
+  "reference_force": {
+    "max_error_kj_mol_nm": 5.09551546201692e-06,
+    "rms_error_kj_mol_nm": 6.106911376689487e-07,
+    "components_over_limit": 0
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-9.stdout": "61d8c82525891a26e6a4d4f6035d30238779081b19740627bacba7781bf83ecb",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-9.npz": "b847b836dd2ee9544e9bfda99bbb40349ab494a55955656dba686fe9946fc32a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-10.stdout": "4608cb3d5f52f92cf5846d42a563736985e61c35a626cf0e60f524a4bd5917c2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-10.npz": "5a410019d95e041e483a8dec70a03a6a051945772153a40b0b7cd6a4a4d22199",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/gumol.stdout": "febe3573029414a1ea2a9b84a1ed64167b0a83562462167f8816960fa17fd3d1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/gumol.stderr": "e1c8c0a0ee492d90cc4073ae72297163c91a3a6aa86f3864c547b9a1c1c9b577"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "old_pair": [
+    0,
+    8
+  ],
+  "new_pair": [
+    373,
+    381
+  ],
+  "source_exception": [
+    -0.0016651834770093007,
+    0.3000545000170925,
+    0.06919430001191544
+  ],
+  "assembled_exception": [
+    -1.9982452667261593e-13,
+    0.30005449994612193,
+    1.383886673386967e-11
+  ],
+  "source_torsions": [
+    {
+      "atoms": [
+        0,
+        4,
+        7,
+        8
+      ],
+      "ignore_end": false,
+      "improper": false,
+      "scee": 1.20001507,
+      "scnb": 2.00000097,
+      "phi_k": 0.16,
+      "periodicity": 3,
+      "phase": 0.0
+    }
+  ],
+  "assembled_torsions": [
+    {
+      "atoms": [
+        373,
+        377,
+        380,
+        381
+      ],
+      "ignore_end": false,
+      "improper": false,
+      "scee": 10000000000.0,
+      "scnb": 10000000000.0,
+      "phi_k": 0.16,
+      "periodicity": 3,
+      "phase": 0.0
+    }
+  ],
+  "limitations": "Representative post-failure diagnosis, not a corrected topology."
+}

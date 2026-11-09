@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/assemble_walp23_popc.py": "9635e65192db90e37f84a5543bfec170a209d8eace42ee436543dcc18d4913fc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_ASSEMBLY_PROTOCOL.md": "c7973186de9d2c26fda6eb748bc218fbe7a1b4d4c59d693f32c9e504562a88a8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_EXCEPTION_REPAIR_PROTOCOL.md": "1b64b344c85114b1e4c98e160d21d880e986540788729725afff8f2b6703e263",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-assembly.json": "67816a4bac6e3e0b6206dab60bcfecfdc82d73988370018ea9ccc80797d5a163",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-exception-audit.json": "b58bca17dd8a03a9df80cba937468f55f2bbe15368797609591511edf4ccc3f0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-pair-loss-inspection.json": "a09db0d7400c675efdb09df9ca658d9d796c1e6c81ae73f1688946a8fb5ac658",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-before-exception-repair.py.txt": "6a8898eb6e3cc53798fb466340b19222fbe5c6a1db844187b26f9744ced7f61e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-scaffold-cleanup.json": "c86f1f1732dd43537354e4a70271f84240f0477e38d6c96d1b5ef25326c69e2c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-source-gromacs-fine-followup.json": "23649acb3b18227dac3bcede21630086ae6cb23aff17bda1999d98ef2e8918df",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8"
+  },
+  "limitations": "Unminimized exploratory candidate; no membrane dynamics or ensemble validation.",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/assemble_walp23_popc.py",
+      "prepare"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 31.069961110002623,
+    "peak_rss_kib": 1361612,
+    "stdout_sha256": "7603c19d84b4b61c6b8b078243e20b88518dd63b8d986afe47c4185fd22f4b06",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "atoms": 30976,
+    "peptide_atoms": 373,
+    "lipids": 114,
+    "waters": 5109,
+    "removed_lipids_by_leaflet": [
+      7,
+      7
+    ],
+    "removed_waters": 11,
+    "restored_active_lipid_exceptions": 40584,
+    "minimum_peptide_environment_heavy_distance_angstrom": 2.549386763236307,
+    "box_angstrom": [
+      62.036,
+      62.3429,
+      79.4475
+    ],
+    "particle_max_absolute_difference": 0.0,
+    "exception_count": 102298,
+    "exception_max_absolute_difference": 1.2173948515936672e-09,
+    "bonded_terms": 119745,
+    "bonded_parameter_max_absolute_difference": 0.0,
+    "source_lj_type_pairs_checked": 256,
+    "source_lj_coefficient_max_difference": 0.009999999776482582,
+    "peptide_lj_type_pairs_checked": 81,
+    "peptide_lj_coefficient_max_difference": 0.0,
+    "openmm_version": "8.6.1.dev-b399af4",
+    "parmed_version": "4.3.1"
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/prepare.stdout": "7603c19d84b4b61c6b8b078243e20b88518dd63b8d986afe47c4185fd22f4b06",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/peptide.prmtop": "6e87a731922c534f68f5b27c7e3b9e89d91955118aedd12208d220101d23fdd3",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/mapping.json": "6a9b7e0f66bf7dddc62280873ce8f0107112601704168996d587a5f838823e0a"
+  }
+}

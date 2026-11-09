@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/diagnose_rigid_preparation_force.py": "891817884840490fdf031d4776ac9c96dccb8573b3115b7ffa9743cd788edec7",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/rigid_water_constraints.py": "a1f18e3a7f4a2dc730292497c0172a4c11ae8fcba77a7d6ceefbcbda8b38ad14",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-longer-followup-20261108/candidate.inpcrd": "f08b0e6ed788aec80ac0a8a17f503c45338dc56ff6435bdc28072b38337e2e1e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-rigid-longer-followup-20261109.json": "06f78c8ebe2e740b60f3d92bebadc6be47120395f9ede56de8e47d4653c6b67b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/rigid-water-audit-serialization-followup-20261109.json": "2e0a8bc670d4cd06d8676f4964b5fd666ea17dcd79097f9ff4cfc71657306126",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_RIGID_FORCE_DIAGNOSTIC_PROTOCOL.md": "905b04aa1674e2cfc1441f4f4779c28627f8ab45ec5a557cc7f5549efe50927e"
+  },
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/diagnose_rigid_preparation_force.py",
+      "child"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-rigid-force-diagnostic-20261109",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 66.0806143990012,
+    "peak_rss_kib": 1388636,
+    "stdout_sha256": "a69ff56d4ba187e7c2a0e470b8f54cef7dbe2a0610d9d0b79f314df28836a0b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "measurements": {
+    "energy_before_kj_mol": -376526.0722116837,
+    "energy_after_kj_mol": -377717.2067489728,
+    "raw": {
+      "max_kj_mol_nm": 2606.710377960361,
+      "rms_components_kj_mol_nm": 451.52332863020507,
+      "atom_index_zero_based": 23878,
+      "atom_name": "O",
+      "residue_name": "HOH"
+    },
+    "tangent_projected": {
+      "max_kj_mol_nm": 1558.653365719774,
+      "rms_components_kj_mol_nm": 20.855494825882996,
+      "atom_index_zero_based": 35,
+      "atom_name": "CH2",
+      "residue_name": "TRP"
+    },
+    "constraints": {
+      "waters": 5109,
+      "added_hh_constraints": 5109,
+      "total_constraints": 24867
+    },
+    "minimization_seconds": 62.40935676200024
+  }
+}

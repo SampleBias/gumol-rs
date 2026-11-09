@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "experimental-amber-pme-related-popc",
+  "status": "passed",
+  "input_sha256": {
+    "/tmp/gumol-phase2-pme-amber-order6-target/release/examples/phase2_pme_virial": "a4b3ca0d2f7557415463f9e0dc6ed779e5b86d0870c409cea27eb5b170042172",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/gumol-input/src/amber.rs": "995325b97641b7db79b4c22a85f0382e7e597171d9e60510c7251ca2c9d630da",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/gumol-core/src/energy/global/ewald.rs": "3bf604876102ad1920d454b41e04733e70aeae2d405e5a3492df7fb8bbfaf60b",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/gumol-core/src/energy/global/pme.rs": "ded05e026b606f2a580301e849be91485c1decc594883c4e9729c98919fc6c76",
+    "/tmp/gumol-phase2-pme-amber-order6-20261108/examples/phase2_pme_virial.rs": "d7a33685199a24822f54ede1c8fcbc0e0cb809473b384e4a58e5235fe8e586fd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/pme-amber-special-pairs.json": "b0680add6bf8bf92ffe2992ebef49f6f67c245cbe565337857371c5de526ae45",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-revised-heldout.json": "08e4bc9d5d98f00414d6262618d83142ec969390dde8c5d63b98a26a940b392c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_AMBER_POPC_REFERENCE_PROTOCOL.md": "17c666a9bcfea2b20f937ca08eba9701d7e14afb4c88edd86620f86c7884d15e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_pme_amber_popc_reference.py": "980c44473c045c6573a292c8b078a8ed0d0570d4d510a6847c17befb8da0f4ba",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13061/reference-1e-09.txt": "cbd0ee158cfc21239213321e9990a922b22d070ca86410390ddec9d2a3db0c78",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13061/reference-1e-10.txt": "f56a894c61e041eea1fd66e7b882cad58ae60f81ec7cb82e9bce105fee0eb474",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.inpcrd": "6a0aa21dc8b9050b10e20a453e8af8c7e3c150cb02e76ddb3341e3fc9a86ce12",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13079/reference-1e-09.txt": "7fc32287267996f9b86f5ef76403d7e30d5333f2f0df9df4f679f0e227dd42c0",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13079/reference-1e-10.txt": "ae800700ff82f48e1dc13b1df47c01e54a1d3d38935c88aea642c09c00841f14",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.inpcrd": "331ef106b12fb210a3997aeaf88f09a2e1ad5d40766e7bedabcd83420e85cc06",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13093/reference-1e-09.txt": "1bbb968b9d2be7fe005a7be55bbb90bb84fb92efc5c304a83d35e044b07a520d",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13093/reference-1e-10.txt": "b8b66fecea9af1dc22d8c9f70caa4f91ac031a86397ebbd577dd538d72030e39"
+  },
+  "cases": [
+    {
+      "seed": 13061,
+      "run": {
+        "command": [
+          "/tmp/gumol-phase2-pme-amber-order6-target/release/examples/phase2_pme_virial",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd",
+          "1e-5"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 6.617816094999853,
+        "peak_rss_kib": 212872,
+        "stdout_sha256": "ac30cdd29bdecc6380726a9f6cb56a6406bf692e7154cad7d051772ef684e1ee",
+        "stderr_sha256": "fec7d8e375cd9fdaac65aa683acca9adffca06ae6210345daaffeff0a6e68cb1"
+      },
+      "reference_convergence": {
+        "energy_error_kj_mol": 4.1635939851403236e-07,
+        "energy_limit_kj_mol": 0.9999356508876769,
+        "forces": {
+          "passed": true,
+          "components_over_limit": 0,
+          "max_absolute_error_kj_mol_nm": 4.506799541559303e-06,
+          "max_error_atom_zero_based": 6734,
+          "max_error_axis_zero_based": 2,
+          "rms_error_kj_mol_nm": 5.956035731232633e-07
+        },
+        "passed": true
+      },
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 43,
+      "energy_kj_mol": -98993.52508103212,
+      "reference_energy_kj_mol": -98993.56508876767,
+      "energy_error_kj_mol": 0.04000773555890191,
+      "energy_limit_kj_mol": 0.9999356508876769,
+      "energy_passed": true,
+      "forces": {
+        "passed": true,
+        "components_over_limit": 0,
+        "max_absolute_error_kj_mol_nm": 0.003453659741063042,
+        "max_error_atom_zero_based": 2872,
+        "max_error_axis_zero_based": 0,
+        "rms_error_kj_mol_nm": 0.00030904324762136157
+      },
+      "passed": true
+    },
+    {
+      "seed": 13079,
+      "run": {
+        "command": [
+          "/tmp/gumol-phase2-pme-amber-order6-target/release/examples/phase2_pme_virial",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.prmtop",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.inpcrd",
+          "1e-5"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 6.41683253500014,
+        "peak_rss_kib": 212988,
+        "stdout_sha256": "856beffd43d503bec999b2d9a479eb4310675f318f88bb34c3b4d0e25189455a",
+        "stderr_sha256": "fec7d8e375cd9fdaac65aa683acca9adffca06ae6210345daaffeff0a6e68cb1"
+      },
+      "reference_convergence": {
+        "energy_error_kj_mol": 1.010950654745102e-06,
+        "energy_limit_kj_mol": 0.9998825833674108,
+        "forces": {
+          "passed": true,
+          "components_over_limit": 0,
+          "max_absolute_error_kj_mol_nm": 5.070928636996541e-06,
+          "max_error_atom_zero_based": 2202,
+          "max_error_axis_zero_based": 0,
+          "rms_error_kj_mol_nm": 6.006881819623602e-07
+        },
+        "passed": true
+      },
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 43,
+      "energy_kj_mol": -98988.21837387676,
+      "reference_energy_kj_mol": -98988.25833674107,
+      "energy_error_kj_mol": 0.0399628643062897,
+      "energy_limit_kj_mol": 0.9998825833674108,
+      "energy_passed": true,
+      "forces": {
+        "passed": true,
+        "components_over_limit": 0,
+        "max_absolute_error_kj_mol_nm": 0.0035481000086885622,
+        "max_error_atom_zero_based": 2872,
+        "max_error_axis_zero_based": 0,
+        "rms_error_kj_mol_nm": 0.00030924848809197475
+      },
+      "passed": true
+    },
+    {
+      "seed": 13093,
+      "run": {
+        "command": [
+          "/tmp/gumol-phase2-pme-amber-order6-target/release/examples/phase2_pme_virial",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.prmtop",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.inpcrd",
+          "1e-5"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 7.26889677600002,
+        "peak_rss_kib": 212772,
+        "stdout_sha256": "73a2acc4a6f47ed26a0dc39272cbdd24936cc34948318e018386665f4895dec0",
+        "stderr_sha256": "fec7d8e375cd9fdaac65aa683acca9adffca06ae6210345daaffeff0a6e68cb1"
+      },
+      "reference_convergence": {
+        "energy_error_kj_mol": 7.994240149855614e-07,
+        "energy_limit_kj_mol": 0.9999188718150884,
+        "forces": {
+          "passed": true,
+          "components_over_limit": 0,
+          "max_absolute_error_kj_mol_nm": 4.439139331680053e-06,
+          "max_error_atom_zero_based": 5648,
+          "max_error_axis_zero_based": 2,
+          "rms_error_kj_mol_nm": 5.965216647989212e-07
+        },
+        "passed": true
+      },
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 43,
+      "energy_kj_mol": -98991.84720026546,
+      "reference_energy_kj_mol": -98991.88718150884,
+      "energy_error_kj_mol": 0.03998124337522313,
+      "energy_limit_kj_mol": 0.9999188718150884,
+      "energy_passed": true,
+      "forces": {
+        "passed": true,
+        "components_over_limit": 0,
+        "max_absolute_error_kj_mol_nm": 0.0035088214401698403,
+        "max_error_atom_zero_based": 2872,
+        "max_error_axis_zero_based": 0,
+        "rms_error_kj_mol_nm": 0.00030906392296169876
+      },
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "limits": {
+    "wall_seconds": 90,
+    "address_space_bytes": 2147483648
+  },
+  "raw_output_directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/pme-amber-order6-popc-20261108",
+  "limitations": "Three related reused cropped static states; shared Amber inputs, no membrane or production validation."
+}

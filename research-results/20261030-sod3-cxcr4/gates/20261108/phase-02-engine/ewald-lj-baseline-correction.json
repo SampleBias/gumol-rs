@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "kind": "ewald-lj-cutoff-correction",
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_LJ_BASELINE_CORRECTION_PROTOCOL.md": "34f568d390dab3561f0e8bd385576b8af62a83dd01d0ad4b86501094a4c14789",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-lj-cutoff-correction.json": "14f82b7ebf6ec3418fbe940a438d7e0de02796d145d488e1b2af817c1d221ece",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_lj_baseline_correction.py": "a0b42c4ff78b900a0c28b162ed5a19f67b67e2078184d85e6ad9c9e8c398e8f1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/__init__.py": "c513bcdf3407fb0efdffc8f2f4e61d4de40b0a6612c3017af948e0245bf319ab",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so": "5f3ac4b18dd9f51b5a81fff0310321c6c88397fe561ee3aeef47a4ec2acab9ac"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "parameters": {
+    "coulomb_kj_mol_nm_e2": 138.935456,
+    "alpha_per_nm": 4.725749014641013,
+    "charges_e": [
+      0.5,
+      -0.5
+    ],
+    "sigmas_nm": [
+      0.3,
+      0.3
+    ],
+    "epsilons_kj_mol": [
+      0.4,
+      0.4
+    ],
+    "box_nm": [
+      3.0,
+      3.2,
+      3.4
+    ],
+    "cutoff_nm": 1.0,
+    "ewald_accuracy": 1e-10
+  },
+  "cases": [
+    {
+      "offset_nm": -5e-07,
+      "values": [
+        {
+          "epsilon": 0.0001,
+          "baseline_inside": true,
+          "energies_kj_mol": [
+            -38.0156301996048,
+            -38.024609418867314
+          ],
+          "distances_nm": [
+            1.0000994999500001,
+            0.9998995000499998
+          ],
+          "inside": [
+            false,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.0011648554191432082,
+            -0.0011662530702978128
+          ],
+          "raw_difference_kj_mol": 0.008979219262513993,
+          "corrected_difference_kj_mol": 0.007814363843370784,
+          "raw_pressure_bar": -22.840597160628597,
+          "corrected_pressure_bar": -19.87753404776993
+        },
+        {
+          "epsilon": 5e-05,
+          "baseline_inside": true,
+          "energies_kj_mol": [
+            -38.01758317020713,
+            -38.02265555674828
+          ],
+          "distances_nm": [
+            1.0000494999750003,
+            0.9999495000249998
+          ],
+          "inside": [
+            false,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.0011652046487386197,
+            -0.001165903474267158
+          ],
+          "raw_difference_kj_mol": 0.005072386541151275,
+          "corrected_difference_kj_mol": 0.003907181892412655,
+          "raw_pressure_bar": -25.8054368073736,
+          "corrected_pressure_bar": -19.877533898803513
+        },
+        {
+          "epsilon": 1e-08,
+          "baseline_inside": true,
+          "energies_kj_mol": [
+            -38.020701484702684,
+            -38.02070226613945
+          ],
+          "distances_nm": [
+            0.9999995099999948,
+            0.9999994900000049
+          ],
+          "inside": [
+            true,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.0011655539305478052,
+            -0.0011655540703129064
+          ],
+          "raw_difference_kj_mol": 7.814367677383416e-07,
+          "corrected_difference_kj_mol": 7.814367677383416e-07,
+          "raw_pressure_bar": -19.877543670254035,
+          "corrected_pressure_bar": -19.877543670254035
+        },
+        {
+          "epsilon": 5e-09,
+          "baseline_inside": true,
+          "energies_kj_mol": [
+            -38.020701680062025,
+            -38.02070207078131
+          ],
+          "distances_nm": [
+            0.9999995049999975,
+            0.9999994950000024
+          ],
+          "inside": [
+            true,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.001165553965489078,
+            -0.0011655540353716284
+          ],
+          "raw_difference_kj_mol": 3.907192862584452e-07,
+          "corrected_difference_kj_mol": 3.907192862584452e-07,
+          "raw_pressure_bar": -19.877589795079896,
+          "corrected_pressure_bar": -19.877589795079896
+        }
+      ],
+      "errors": {
+        "reference_convergence_bar": 4.612482586097144e-05,
+        "corrected_bar": [
+          5.574730996471544e-05,
+          5.589627638258321e-05
+        ],
+        "uncorrected_bar": [
+          2.9630073655487017,
+          5.927847012293704
+        ]
+      },
+      "passed": true
+    },
+    {
+      "offset_nm": 5e-07,
+      "values": [
+        {
+          "epsilon": 0.0001,
+          "baseline_inside": false,
+          "energies_kj_mol": [
+            -38.01560289620642,
+            -38.02458210326821
+          ],
+          "distances_nm": [
+            1.0001005000499998,
+            0.9999004999500002
+          ],
+          "inside": [
+            false,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.0011648484350945262,
+            -0.001166246077875196
+          ],
+          "raw_difference_kj_mol": 0.008979207061791783,
+          "corrected_difference_kj_mol": 0.007812960983916588,
+          "raw_pressure_bar": -22.840566125438016,
+          "corrected_pressure_bar": -19.8739655696284
+        },
+        {
+          "epsilon": 5e-05,
+          "baseline_inside": false,
+          "energies_kj_mol": [
+            -38.017555865508086,
+            -38.02262824245434
+          ],
+          "distances_nm": [
+            1.000050500025,
+            0.999950499975
+          ],
+          "inside": [
+            false,
+            true
+          ],
+          "pair_energies_kj_mol": [
+            -0.0011651976625975504,
+            -0.001165896483939121
+          ],
+          "raw_difference_kj_mol": 0.005072376946252177,
+          "corrected_difference_kj_mol": 0.003906480462313056,
+          "raw_pressure_bar": -25.805387993948138,
+          "corrected_pressure_bar": -19.873965418766915
+        },
+        {
+          "epsilon": 1e-08,
+          "baseline_inside": false,
+          "energies_kj_mol": [
+            -38.01950862477207,
+            -38.01950940606807
+          ],
+          "distances_nm": [
+            1.0000005100000051,
+            1.000000489999995
+          ],
+          "inside": [
+            false,
+            false
+          ],
+          "pair_energies_kj_mol": [
+            -0.001165546942314033,
+            -0.0011655470820782997
+          ],
+          "raw_difference_kj_mol": 7.812959950115328e-07,
+          "corrected_difference_kj_mol": 7.812959950115328e-07,
+          "raw_pressure_bar": -19.873962809792577,
+          "corrected_pressure_bar": -19.873962809792577
+        },
+        {
+          "epsilon": 5e-09,
+          "baseline_inside": false,
+          "energies_kj_mol": [
+            -38.01950882009623,
+            -38.01950921074423
+          ],
+          "distances_nm": [
+            1.0000005050000025,
+            1.0000004949999977
+          ],
+          "inside": [
+            false,
+            false
+          ],
+          "pair_energies_kj_mol": [
+            -0.001165546977255099,
+            -0.0011655470471372297
+          ],
+          "raw_difference_kj_mol": 3.9064800461119376e-07,
+          "corrected_difference_kj_mol": 3.9064800461119376e-07,
+          "raw_pressure_bar": -19.87396338759551,
+          "corrected_pressure_bar": -19.87396338759551
+        }
+      ],
+      "errors": {
+        "reference_convergence_bar": 5.778029326108935e-07,
+        "corrected_bar": [
+          2.1820328903743302e-06,
+          2.031171405292298e-06
+        ],
+        "uncorrected_bar": [
+          2.966602737842507,
+          5.931424606352628
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "limitations": "Synthetic pair cutoff-jump test; no POPC or production validation."
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/capture_tip3p_finer_trajectory.py": "5bcfe06bb9d43d22b66c9b2a282210f96267b857848cc5d061a5e5face9cab32",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_TRAJECTORY_PROTOCOL.md": "61ecf2fc456d7808dd2a393d218e3dc72d80ca714fb959df5f496d11fdb0236f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_FINER_PME_FOLLOWUP.md": "90ee43bb6344bf1676ceecf31ec26c14a9e6d69861e18500a59765fea772d9ff",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-independent-reference-1fs.json": "670f2b084ba0000d0c4db04df7995accc68e3fabdfc3a6e51eebcc11cd146568",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_finer": "f5581b1d684cba1c67a00263cdaf237eba455363dba97806ea7d1461a7929722",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_tip3p_molecular_trajectory_finer.rs": "bc8e63d84ddcc1aa516ed0f1ee108775595c5178d614359a3af58a872a7ffa0e",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97"
+  },
+  "cases": [
+    {
+      "timestep_fs": 1,
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_finer",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd",
+        "1"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 22.15503028799867,
+      "peak_rss_kib": 182004,
+      "stdout_sha256": "7dd554ddb6ccb164f6c900f233e2cd30bd59f912a3e89da368658236f05e17bd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "timestep_fs": 2,
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_finer",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd",
+        "2"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 22.303809076998732,
+      "peak_rss_kib": 188992,
+      "stdout_sha256": "d8ee01347d9fb4ff6763cfb54a8f0619461fb1e87994d901043ae01eaaeec00f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

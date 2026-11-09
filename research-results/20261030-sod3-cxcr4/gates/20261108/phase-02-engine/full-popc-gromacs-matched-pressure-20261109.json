@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": {
+    "type": "ValueError",
+    "message": "GROMACS coordinate read-back differs by 7.944750000488511 nm"
+  },
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gromacs_pressure.py": "3da632707879e88425cde6cb1573686e75f76703019d6efb5ecc997aedd21ada",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_popc_molecular_strain.py": "21a55e8efe66f01cde6c283b1ece3f1fbca830fe61324b5fa5ec9c57cec54f1f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_MATCHED_STATE_FOLLOWUP.md": "93daf147dea68470fec71de5bd1ba39a28aac4023a1494842447cf6e232b3bae",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gromacs-pressure-20261109.json": "a59d16a553979ad4047ba689be77a4a46b29cfdc8eec1729d99e099a2cf69aa9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GROMACS_PRESSURE_PROTOCOL.md": "270c72a53e6a984d58afa02dd23c3338e0817a565609142f8a5f3024c3cfabe8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gpu-pressure-water-followup-20261109.json": "b66d3894fc2dfc6baa36f6e98f8c3c2bc370404b8271178d2132eee2dbb5f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-source-gromacs-fine-followup.json": "23649acb3b18227dac3bcede21630086ae6cb23aff17bda1999d98ef2e8918df",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gpu-pressure-water-followup-20261109/stdout.json": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899"
+  },
+  "meshes": {},
+  "limits": {
+    "absolute_bar": 0.1,
+    "relative": 0.0001,
+    "reference_absolute_bar": 0.05,
+    "reference_relative": 5e-05
+  },
+  "state": {
+    "molecules": 5248,
+    "volume_nm3": 307.263535512219,
+    "coordinate_max_error_nm": 0.0015210157397689272,
+    "kinetic_kj_mol": [
+      12932.138030146943,
+      13223.554790124273,
+      13750.502587347364
+    ],
+    "gumol_pressure_bar": [
+      278.0213150346369,
+      461.60614117804266,
+      341.5021482802333
+    ]
+  },
+  "template_run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+      "editconf",
+      "-f",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro",
+      "-o",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-matched-pressure-20261109/template.g96"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/full-popc-gromacs-matched-pressure-20261109",
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 0.11067656099839951,
+    "peak_rss_kib": 234332,
+    "stdout_sha256": "feee783d6d6475243d976cee61def5785e60e618d97420cc52b3430c207697e2",
+    "stderr_sha256": "de0e3ce8cdad598cda0ddb781f25620de58a982f8ff6618194eeb153e2bba59c"
+  }
+}

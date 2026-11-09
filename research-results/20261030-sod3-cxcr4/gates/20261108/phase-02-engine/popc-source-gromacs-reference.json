@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "45299584386d89790d0a788e36344826968ac49f2111f5d1819713638a529574",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_SOURCE_GROMACS_REFERENCE_PROTOCOL.md": "d9260112d345e6f37fc7cb67179fbeda215779ac09bb48a95a4a232642c5fc29",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/libgromacs_d.so.9.0.0": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "671136d8c9c126e18130cc8d1ebae154b40dc2266583a82750fb2f365d32cc73",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_configured_virial.rs": "fc797d9fa431b3997ddf2e9a65c5326057cc631063d53e65e33ae61f1e46d34e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/functions.rs": "0257f3f0c5216fbf1542afcb2c9a5abf8f5a87373cf61b39877537a9eea63408"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d",
+        "grompp",
+        "-f",
+        "settings.mdp",
+        "-c",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro",
+        "-p",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top",
+        "-o",
+        "run.tpr",
+        "-po",
+        "processed.mdp",
+        "-pp",
+        "processed.top",
+        "-maxwarn",
+        "0"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse",
+      "exit_code": 1,
+      "timed_out": false,
+      "wall_seconds": 0.35412678200009395,
+      "peak_rss_kib": 85268,
+      "stdout_sha256": "f0f8652e1165d0298d248070c38782dc81da075e2a0714a28ed7c066fe1a4b72",
+      "stderr_sha256": "39313b082e9c5c78c4c0d351c16ba53da280f1c3b5f38d95efa3ac691d943549"
+    }
+  ],
+  "failure": {
+    "type": "RuntimeError",
+    "message": "coarse/grompp failed:       :-) GROMACS - gmx grompp, 2024.5-conda_forge (double precision) (-:\n\nExecutable:   /home/s4mpl3bi4s/gumol-rs/dev_archive/generated/elongated-ewald-projection-20261108/binaries/gmx_d\nData prefix:  /home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_h_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_pla\nWorking dir:  /home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse\nCommand line:\n  gmx_d grompp -f settings.mdp -c /home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.gro -p /home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/source/zenodo-popc.top -o run.tpr -po processed.mdp -pp processed.top -maxwarn 0\n\n\nNOTE 1 [file settings.mdp]:\n  With Verlet lists the optimal nstlist is >= 10, with GPUs >= 20. Note\n  that with the Verlet scheme, nstlist has no effect on the accuracy of\n  your simulation.\n\n\nNOTE 2 [file settings.mdp]:\n  Setting nstcalcenergy (100) equal to nstenergy (1)\n\n\nNOTE 3 [file zenodo-popc.top, line 180952]:\n  The bond in molecule-type WAT between atoms 1 O and 2 H1 has an estimated\n  oscillational period of 9.0e-03 ps, which is less than 10 times the time\n  step of 1.0e-03 ps.\n  Maybe you asked for fexible water.\n\n\n-------------------------------------------------------\nProgram:     gmx grompp, version 2024.5-conda_forge\nSource file: src/gromacs/utility/datafilefinder.cpp (line 210)\nFunction:    std::filesystem::__cxx11::path gmx::DataFileFinder::findFile(const gmx::DataFileOptions&) const\n\nSystem I/O error:\nLibrary file 'residuetypes.dat' not found in current dir nor in the default\ndirectories.\nThe following paths were searched:\n\n/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse\n(current dir)\n\n/home/conda/feedstock_root/build_artifacts/gromacs_1737880067186/_h_env_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_placehold_pla/share/gromacs/top\n(default)\nYou can set additional directories to search with the GMXLIB path variable.\n\nFor more information and tips for troubleshooting, please check the GROMACS\nwebsite at https://manual.gromacs.org/current/user-guide/run-time-errors.html\n-------------------------------------------------------\n"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "coordinate_max_difference_nm": 1.7763568394002505e-15,
+  "cell_max_difference_nm": 8.881784197001252e-16,
+  "removed_pairs_nb": 45568,
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/missing-pairs.top": "ed00fbe36bdd29a888ed833b77e6886a704286ef340514e102a3aa52822be379",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse/settings.mdp": "9b4ee25217ede4cf522e00d36da2640c1bb08621c609e4bd98eaf01e60f6bde9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse/grompp.stdout": "f0f8652e1165d0298d248070c38782dc81da075e2a0714a28ed7c066fe1a4b72",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse/grompp.stderr": "39313b082e9c5c78c4c0d351c16ba53da280f1c3b5f38d95efa3ac691d943549",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse/processed.mdp": "fa6c3156e30d58dc89d29da4ea2626333c91937d4191b1467dcce59e886f97c8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-source-gromacs-reference-20261108/coarse/processed.top": "54ab950b071c5b9e52633daec7c5b007cf5acb6892b5cafc50db02c4228cae98"
+  }
+}

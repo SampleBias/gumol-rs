@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/minimize_walp23_popc.py": "4081e555014741de7ba2fc797f6b4772505a686fb538080a50d4a2851a2d2bca",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_PROTOCOL.md": "f705361305cc243919050123df6b8ecd6849c8390f78f1e4d2e1f2e93b995977",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_MEMORY_FOLLOWUP.md": "2c56fd8a6939c3ea035ea7e035d88190d434cf7b7f85570df0606685c710e7fd",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_BUDGET_FOLLOWUP.md": "c613b7bb8c5a18837af49dceb551da23784f329c8ce529cfca9f5c7160b30e4f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_SECOND_STAGE_PROTOCOL.md": "cd421aa2bbdf243e58973dbb78b89a457278ba9a480732b18508d957c4c7ca41",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-preparation-budget-followup.json": "0b0ea7020b2acada43c1ab471064bf2e6131b59b2e244f43e764fe20eb9fd250",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-restart-check.json": "265af207e7c55056e14fcaea89c5b45b319281f1db9bbb07b0e6281c361c4fc7",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-budget-followup-20261108/candidate.inpcrd": "84026d248b31b6511beb45f06d18bf49157b8e8133381e0e7706d5a78c258610",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-static-reference.json": "2f41afe26dec9e9e37f9d5b5d908bf48207e467fef1845e7cdebb0be7c2e3be9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-xml-bonded-audit.json": "85375f5324d277a0377a7305673e71309dc1854a0dec5ceb01972b5e05874166",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103"
+  },
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/minimize_walp23_popc.py",
+      "child"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-second-stage-20261108",
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_seconds": 97.74294445099804,
+    "peak_rss_kib": 1458308,
+    "stdout_sha256": "0f41fa56fe985490d25aabcfd800286b043af3113c94033e41428729a7348977",
+    "stderr_sha256": "8edebc98e7c52cea121c6526808045e7deefadd645f018edeca88f264aae2d1d"
+  },
+  "failure": "minimization failed or exceeded the resource limit; see retained stderr",
+  "measurements": {
+    "energy_before_kj_mol": -366559.0073002323,
+    "energy_after_kj_mol": -377106.5243388309,
+    "maximum_force_kj_mol_nm": 2844.0541978038714,
+    "constraint_count": 19758,
+    "maximum_relative_constraint_error": 4.1477563739178436e-07,
+    "minimum_intermolecular_heavy_distance_angstrom": 2.547320523652017,
+    "closest_atoms_zero_based": [
+      2060,
+      26371
+    ],
+    "minimization_seconds": 86.54827640200165,
+    "peptide_heavy_restraint_count": 181,
+    "max_iterations": 50,
+    "openmm_version": "8.6.1.dev-b399af4",
+    "platform": "CPU",
+    "threads": 1
+  }
+}

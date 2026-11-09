@@ -20,6 +20,7 @@ pub const PAIR_PARAMS_SIZE: usize = 24;
 pub const POT_LJ: i32 = 0;
 pub const POT_ZBL: i32 = 1;
 pub const POT_SPLINE_ZBL_LJ: i32 = 2;
+pub const POT_LJ_AB: i32 = 3;
 
 // ============================================================================
 // Generalized multi-potential kernel with shared memory tiling
@@ -29,6 +30,7 @@ const GENERALIZED_KERNEL_SRC: &str = r#"
 #define POT_LJ 0
 #define POT_ZBL 1
 #define POT_SPLINE 2
+#define POT_LJ_AB 3
 #define PAIR_PARAMS_SIZE 24
 #define TILE_SIZE 128
 
@@ -57,6 +59,13 @@ __device__ double lj_force(double r, double sigma, double epsilon) {
     double s6 = s2 * s2 * s2;
     double s12 = s6 * s6;
     return -24.0 * epsilon * (s6 - 2.0 * s12) * inv_r;
+}
+
+__device__ double lj_ab_force(double r, double a, double b) {
+    double r2 = r * r;
+    double r6 = r2 * r2 * r2;
+    double r7 = r6 * r;
+    return 12.0 * a / (r6 * r7) - 6.0 * b / r7;
 }
 
 __device__ double zbl_force(double r, double coulomb_pre, double screen_len) {
@@ -96,6 +105,9 @@ __device__ double compute_pair_force(double r, const double* params) {
             break;
         case POT_SPLINE:
             raw_force = spline_force(r, params);
+            break;
+        case POT_LJ_AB:
+            raw_force = lj_ab_force(r, params[2], params[3]);
             break;
         default:
             return 0.0;

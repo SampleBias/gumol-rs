@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py": "4556d82bd805558a7060e1d0516bf8b69d5117ef2dea172da401fd30e4e57768",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_popc_source_gromacs.py": "9cc0d3d9d00abc2300f3c51e76a5c58f1314df88233dce209090cab26bcacc03",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-scaffold-cleanup.json": "c86f1f1732dd43537354e4a70271f84240f0477e38d6c96d1b5ef25326c69e2c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_WATER_XML_AMBER_PROTOCOL.md": "1671041f3f96098db493ed2ab662af3c2279d656d97d013f661e71038a3d1c61",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "671136d8c9c126e18130cc8d1ebae154b40dc2266583a82750fb2f365d32cc73",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py",
+        "prepare"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 6.117697854002472,
+      "peak_rss_kib": 250348,
+      "stdout_sha256": "cf9f7c89c26f71680ec0d18649b07235db8cab6f04e8d97e99eb83b620370639",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py",
+        "reference",
+        "1e-9"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 25.714056974000414,
+      "peak_rss_kib": 162672,
+      "stdout_sha256": "249c4b5e1e51847cb9c4df4dc4233d673ae43998193cea4c16de7f6879b77ec8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py",
+        "reference",
+        "1e-10"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 34.37984728399897,
+      "peak_rss_kib": 167020,
+      "stdout_sha256": "75c7ddad45a5fc92051b66af66715f2545e5834e924796eee553f3cf042dfbb2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_water.py",
+        "reference",
+        "1e-9",
+        "control"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 26.415065208999295,
+      "peak_rss_kib": 164588,
+      "stdout_sha256": "e4819f5f1775319298ebd832fd10d5d68e668d4f7f91e81467f84ac91505c959",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.prmtop",
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.inpcrd",
+        "1e-9"
+      ],
+      "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 17.240538504000142,
+      "peak_rss_kib": 348416,
+      "stdout_sha256": "5015b27b1729cdd8248079ea1ef8219e0e3663217f069e1db41fd06ecb07a696",
+      "stderr_sha256": "2cc04dc91dedd04ecda78f46fa39e61fa032186feaad8cb9495499eb4cd75904"
+    }
+  ],
+  "preparation": {
+    "atoms": 16609,
+    "waters": 5412,
+    "box_nm": [
+      5.5852,
+      5.5852,
+      5.5852
+    ],
+    "net_charge_e": -2.4695016618420107e-08,
+    "max_mass_error_da": 0.0,
+    "max_charge_error_e": 2.195112647207509e-09,
+    "openmm_version": "8.6.1.dev-b399af4",
+    "parmed_version": "4.3.1"
+  },
+  "energies_kj_mol": {
+    "gumol": -122158.16549226658,
+    "reference": -122158.23105482903
+  },
+  "energy_error": 0.065562562449486,
+  "energy_limit": 1.2315823105482904,
+  "reference_energy_error": 5.1083043217659e-07,
+  "reference_energy_limit": 0.012225823105482902,
+  "force": {
+    "max_error_kj_mol_nm": 0.0032457907364005223,
+    "rms_error_kj_mol_nm": 0.00044137290027211206,
+    "components_over_limit": 0
+  },
+  "reference_force": {
+    "max_error_kj_mol_nm": 4.827234079129994e-06,
+    "rms_error_kj_mol_nm": 8.310679469746462e-07,
+    "components_over_limit": 0
+  },
+  "charge_control": {
+    "max_error_kj_mol_nm": 2947.0721287626525,
+    "rms_error_kj_mol_nm": 425.83217376181,
+    "components_over_limit": 49825
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/prepare.stdout": "cf9f7c89c26f71680ec0d18649b07235db8cab6f04e8d97e99eb83b620370639",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/solvated.pdb": "4a6dda632bd2d01a46c7d45f4a6bab14928cccd98bfc434ca272571e6f28ae9e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.prmtop": "d92a42cb4a981b8fde651d6c8c2fef1a092af4ab5fcf4b8adb970dee360ce53b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/walp23-water.inpcrd": "ce68c86645bd479fc00850e084a787a099f9adb540c363b79caae20fcde05259",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-9.stdout": "249c4b5e1e51847cb9c4df4dc4233d673ae43998193cea4c16de7f6879b77ec8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-9.npz": "bc911561215645228a00e8a6c9a4cb698f49d9060b730dade8fe16d5b1398e78",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-10.stdout": "75c7ddad45a5fc92051b66af66715f2545e5834e924796eee553f3cf042dfbb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-10.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-1e-10.npz": "2e1eb5fa61720bd3100f91ffda056d280cc570dcc0e49532e65f85aa589893c9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-control.stdout": "e4819f5f1775319298ebd832fd10d5d68e668d4f7f91e81467f84ac91505c959",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-control.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/reference-control.npz": "91d1f9fe8f3ba3480613e1cc101bc3a7cb42962abe4ec55175149857ff4fe0ab",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/gumol.stdout": "5015b27b1729cdd8248079ea1ef8219e0e3663217f069e1db41fd06ecb07a696",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-water-xml-amber-20261108/gumol.stderr": "2cc04dc91dedd04ecda78f46fa39e61fa032186feaad8cb9495499eb4cd75904"
+  }
+}

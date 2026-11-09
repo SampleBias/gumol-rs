@@ -285,6 +285,11 @@ impl Interactions {
         self.lj_scales.get(&key).copied()
     }
 
+    /// Atom-index pairs with an explicit Lennard-Jones scale.
+    pub fn lj_scale_pairs(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.lj_scales.keys().copied()
+    }
+
     /// Largest configured pair cutoff, or zero when there are no pair interactions.
     pub(crate) fn maximum_pair_cutoff(&self) -> f64 {
         self.pairs.values().map(|p| p.cutoff()).fold(0.0, f64::max)

@@ -248,3 +248,14 @@ fn pme_real_plus_mesh_matches_cpu() {
         .set_coulomb_potential(Box::new(gumol::SharedPme::new(gumol::Pme::new(8.0, 1.0, 4, None))));
     assert_solver_matches(gpu, &system);
 }
+
+#[cfg(feature = "pme")]
+#[test]
+fn pme_order_six_scaled_fragment_matches_cpu_on_device() {
+    let Some(gpu) = accelerator() else { return };
+    let mut system = chain();
+    let mut pme = gumol::Pme::new(10.0, 0.5, 6, Some(0.4));
+    pme.set_restriction(PairRestriction::Scale14(0.5));
+    system.set_coulomb_potential(Box::new(gumol::SharedPme::new(pme)));
+    assert_solver_matches(gpu, &system);
+}

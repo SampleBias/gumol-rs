@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_popc_gpu.py": "c062c07e9de9e0b2c55bbe452d9006fb27e13310a5ca0d245260b11802469245",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_GPU_STATIC_PROTOCOL.md": "4317afed0456694551f95dd2c6cecc8883860880bf5e8173c0aaff19723f181e",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-static-reference.json": "2f41afe26dec9e9e37f9d5b5d908bf48207e467fef1845e7cdebb0be7c2e3be9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_popc_static.py": "f7a32a14b1e585d5275ae3edf5de5b238746186949331fd2c6150bbc198b731a",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_popc_gpu_reference": "e13d6c776487a3929c582b6cd572f52e999cf50215c829d686b5365d2e46ba53",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_walp23_popc_gpu_reference.rs": "68205586239ccb41dcc075dad73cf64ccbd1edd99388976365f3a26ddafb2b38",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/reference-1e-10.npz": "5a410019d95e041e483a8dec70a03a6a051945772153a40b0b7cd6a4a4d22199",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-static-reference-20261108/gumol.stdout": "febe3573029414a1ea2a9b84a1ed64167b0a83562462167f8816960fa17fd3d1",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/coulomb.rs": "748ffca36d84d266d9fdf003f5602c510bfd602cd720d987d07f2063d9959763",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "timeout_seconds": 240,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_popc_gpu_reference",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 53.21933981199982,
+    "peak_rss_kib": 1521964,
+    "stdout_sha256": "df8ae4996d422d92327c5f430b00374f7c5c3e2ec8c2a385f18b6c9df7220397",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": "",
+  "measurements": {
+    "atoms": 30976,
+    "coulomb_energy_difference_internal": 3.097966327914037e-12,
+    "coulomb_stats": [
+      1,
+      0,
+      0
+    ],
+    "max_coulomb_force_difference_internal": 2.220446049250313e-16,
+    "max_coulomb_virial_difference_internal": 4.135358722123783e-12,
+    "pair_stats": [
+      1,
+      0,
+      0
+    ]
+  },
+  "against_cpu": {
+    "max_error_kj_mol_nm": 9.410666734765982e-08,
+    "rms_error_kj_mol_nm": 5.091759321823483e-09,
+    "components_over_limit": 0
+  },
+  "against_openmm": {
+    "max_error_kj_mol_nm": 0.00327032058282839,
+    "rms_error_kj_mol_nm": 0.00030430998673038653,
+    "components_over_limit": 0
+  }
+}

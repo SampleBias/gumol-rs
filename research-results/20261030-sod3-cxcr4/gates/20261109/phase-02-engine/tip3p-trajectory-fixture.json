@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/build_tip3p_trajectory_fixture.py": "dedd32fa74670eace9ca43792dca953595100677c33ed609a46fa645aad05f98",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_TRAJECTORY_PROTOCOL.md": "61ecf2fc456d7808dd2a393d218e3dc72d80ca714fb959df5f496d11fdb0236f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "atoms": 342,
+  "waters": 114,
+  "charge_e": 0.0,
+  "max_position_difference_nm": 0.0,
+  "excluded_pairs": 342,
+  "openmm_version": "8.6.1.dev-b399af4",
+  "parmed_version": "4.3.1",
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-trajectory-fixture-20261109/tip3p.pdb": "87f4841609bafa3d37dec6c0b410f4fc64e2e0115ec6c369cd32438fb79d232c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-trajectory-fixture-20261109/tip3p.prmtop": "df23fa2f5244adac6b659bb931b9e715cb17a2480609149d6a894b1ccc57da7a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-trajectory-fixture-20261109/tip3p.inpcrd": "3268b1ae84368b38fbd901749ebafe7506f9594b1812c9ab2bdfa37400d5ec38"
+  }
+}

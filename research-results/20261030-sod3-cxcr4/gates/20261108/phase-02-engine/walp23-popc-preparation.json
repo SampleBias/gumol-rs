@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/minimize_walp23_popc.py": "525e38f039cb3280a698cd826f327ea04e42f764c25189b7054fa6f63c6a37bc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_PROTOCOL.md": "f705361305cc243919050123df6b8ecd6849c8390f78f1e4d2e1f2e93b995977",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-static-reference.json": "2f41afe26dec9e9e37f9d5b5d908bf48207e467fef1845e7cdebb0be7c2e3be9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-xml-bonded-audit.json": "85375f5324d277a0377a7305673e71309dc1854a0dec5ceb01972b5e05874166",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.inpcrd": "8f11edf529bdca45642f7453d1c71b96e776abd4e52954b9207e8844c9da8103"
+  },
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/minimize_walp23_popc.py",
+      "child"
+    ],
+    "directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-preparation-20261108",
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_seconds": 4.313563887997589,
+    "peak_rss_kib": 1094236,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "a75ca9b990716ae639ab1f9a28ce14c626c0b017e1894d1b91d0991c7d1d8e83"
+  },
+  "failure": "minimization failed or exceeded the resource limit; see retained stderr"
+}

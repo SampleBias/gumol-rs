@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_nve.py": "0086e8a3c3ac182ebe1878a916ebda77fc40c7c2dfcf402e85d34aa48bbcf088",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_trajectory.py": "198b22619c0b541ce6af27d4259d7a7a934a46c1ae5c6caedf8bc687b7aef779",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_NVE_PROTOCOL.md": "7e2865059da590537c728ca7957549c815b36d4ea55e4122aeeac3fc43658b17",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-nve-capture-2fs.json": "6968b5c9bb19c69dd30b92ce4edf81b0c1e3a12bf43b6105d619d69a870a3dd6",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-nve-capture-20261109/2fs.json": "73f23e60da9dab9835a9d6f44274caa715c48aac4e2d6fa4893732e46ae4f946",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+  },
+  "timestep_fs": 2,
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_nve.py",
+      "--worker",
+      "2"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 3.0087705529949744,
+    "peak_rss_kib": 104784,
+    "stdout_sha256": "89bd8095a7b9c3e51a9f0878c8a2433885077e62655f6a481c053d6d2c03436e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "passed": true,
+    "steps": 5000,
+    "samples": 501,
+    "maximum_raw_energy_deviation_kj_mol": 4.499202676334789,
+    "maximum_shifted_energy_deviation_kj_mol": 3.7739641802736514,
+    "shifted_energy_limit_kj_mol": 5.7,
+    "initial_energy_kj_mol": -4565.7006353622655,
+    "final_raw_energy_change_kj_mol": 2.9341278337878975,
+    "final_shifted_energy_change_kj_mol": 2.9341053396265124,
+    "force_components_over_limit": 0,
+    "potential_change_failures": 0,
+    "maximum_force_component_error_kj_mol_nm": 0.0009598358777793692,
+    "first_failed_step": {},
+    "checkpoints": [
+      {
+        "step": 0,
+        "reference_energy_change_kj_mol": 0.0,
+        "potential_change_error_kj_mol": 0.0,
+        "potential_change_limit_kj_mol": 0.01,
+        "max_force_component_error_kj_mol_nm": 0.0008934928644066531,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.7529223721224
+      },
+      {
+        "step": 500,
+        "reference_energy_change_kj_mol": 374.73998635403404,
+        "potential_change_error_kj_mol": 0.00020219814996380592,
+        "potential_change_limit_kj_mol": 0.01374739986354034,
+        "max_force_component_error_kj_mol_nm": 0.0008599570301157655,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.144610986630006
+      },
+      {
+        "step": 1000,
+        "reference_energy_change_kj_mol": 329.9076986223299,
+        "potential_change_error_kj_mol": 0.00016164224234671565,
+        "potential_change_limit_kj_mol": 0.0132990769862233,
+        "max_force_component_error_kj_mol_nm": 0.0008642075935085813,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.83686490059361
+      },
+      {
+        "step": 1500,
+        "reference_energy_change_kj_mol": 358.06801642301434,
+        "potential_change_error_kj_mol": 0.00012840922045143088,
+        "potential_change_limit_kj_mol": 0.013580680164230145,
+        "max_force_component_error_kj_mol_nm": 0.0009384170542716674,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.50119197846307
+      },
+      {
+        "step": 2000,
+        "reference_energy_change_kj_mol": 353.5437026608852,
+        "potential_change_error_kj_mol": 0.00017696588838589378,
+        "potential_change_limit_kj_mol": 0.013535437026608851,
+        "max_force_component_error_kj_mol_nm": 0.0008696429863448429,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 52.172525090179924
+      },
+      {
+        "step": 2500,
+        "reference_energy_change_kj_mol": 311.6419532606378,
+        "potential_change_error_kj_mol": 0.0001602402635398903,
+        "potential_change_limit_kj_mol": 0.013116419532606378,
+        "max_force_component_error_kj_mol_nm": 0.0009216356575052487,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.186567184021605
+      },
+      {
+        "step": 3000,
+        "reference_energy_change_kj_mol": 316.2424591241288,
+        "potential_change_error_kj_mol": 0.00016753495947341435,
+        "potential_change_limit_kj_mol": 0.013162424591241288,
+        "max_force_component_error_kj_mol_nm": 0.0009598358777793692,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.29144664262893
+      },
+      {
+        "step": 3500,
+        "reference_energy_change_kj_mol": 299.9343815592729,
+        "potential_change_error_kj_mol": 0.00016920818870858056,
+        "potential_change_limit_kj_mol": 0.012999343815592729,
+        "max_force_component_error_kj_mol_nm": 0.0008518950103280076,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 50.93480835434682
+      },
+      {
+        "step": 4000,
+        "reference_energy_change_kj_mol": 300.28049241045665,
+        "potential_change_error_kj_mol": 0.00012722096653305925,
+        "potential_change_limit_kj_mol": 0.013002804924104567,
+        "max_force_component_error_kj_mol_nm": 0.0008323315321376867,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.459223897363515
+      },
+      {
+        "step": 4500,
+        "reference_energy_change_kj_mol": 318.6084809683016,
+        "potential_change_error_kj_mol": 0.00018407885545457248,
+        "potential_change_limit_kj_mol": 0.013186084809683016,
+        "max_force_component_error_kj_mol_nm": 0.0008090602664196922,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.39629681638452
+      },
+      {
+        "step": 5000,
+        "reference_energy_change_kj_mol": 322.24542380817,
+        "potential_change_error_kj_mol": 0.00017092212601710344,
+        "potential_change_limit_kj_mol": 0.0132224542380817,
+        "max_force_component_error_kj_mol_nm": 0.0007576437155876192,
+        "force_components_over_limit": 0,
+        "cutoff_shift_kj_mol": 51.75289987796092
+      }
+    ]
+  }
+}

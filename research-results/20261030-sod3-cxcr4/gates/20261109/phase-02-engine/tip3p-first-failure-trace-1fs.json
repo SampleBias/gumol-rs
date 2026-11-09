@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/trace_tip3p_first_failure.py": "6f99a825d040d4331d311fda0c67c92157921a1debc224b80852520dbd71c3f6",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_finer_trajectory.py": "92445f17d53b9802f198a6dbeedc89bf3f506379c927296ae8beccde0d5fc1c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_FIRST_FAILURE_TRACE_PROTOCOL.md": "708162bd9d7a59892242f52e8cb4848f036d26d7d054303321a76427210d70d8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-finer-independent-reference-1fs.json": "95b1fd7f1f746ba9b61c4c997bcd2a59c7dada3e0f8f0bea0cdd41d10dcf217f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-finer-trajectories.json": "7d339854f8a95472059e80d7db0e963e27b2e798a66535d0d7c7ecdae3f05390",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-finer-trajectories-20261109/1fs.json": "7dd554ddb6ccb164f6c900f233e2cd30bd59f912a3e89da368658236f05e17bd"
+  },
+  "timestep_fs": 1,
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/trace_tip3p_first_failure.py",
+      "--worker",
+      "1"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 113.79369301100087,
+    "peak_rss_kib": 189056,
+    "stdout_sha256": "c3fd0e28d0023f609b593c94b9f48244a905976e62e0f902fb90c4e9e0e3f588",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "reproduced_step": 308,
+    "expected_step": 308,
+    "force_components_over_limit": 1,
+    "failed_indices": [
+      [
+        228,
+        1
+      ]
+    ],
+    "maximum_force_error_kj_mol_nm": 0.01212166881146004,
+    "maximum_periodic_position_difference_nm": 1.1561727314424175e-06,
+    "cutoff_membership_mismatch_count": 0,
+    "cutoff_membership_mismatches": [],
+    "nearest_pairs_for_failed_atoms": [
+      {
+        "atoms": [
+          9,
+          228
+        ],
+        "reference_nm": 0.7005014151120301,
+        "gumol_nm": 0.7005012661857979,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          323
+        ],
+        "reference_nm": 0.7005843840835375,
+        "gumol_nm": 0.700584305355984,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          267
+        ],
+        "reference_nm": 0.6992695404520034,
+        "gumol_nm": 0.6992694919324114,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          186,
+          228
+        ],
+        "reference_nm": 0.6989102649340101,
+        "gumol_nm": 0.6989102492468605,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          260
+        ],
+        "reference_nm": 0.7015546643713136,
+        "gumol_nm": 0.7015547319619565,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          142,
+          228
+        ],
+        "reference_nm": 0.6980264936221601,
+        "gumol_nm": 0.698026400516775,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          119,
+          228
+        ],
+        "reference_nm": 0.7040942344898655,
+        "gumol_nm": 0.7040942262674305,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          41,
+          228
+        ],
+        "reference_nm": 0.7045459520063823,
+        "gumol_nm": 0.7045456986778997,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          297
+        ],
+        "reference_nm": 0.7051817647230015,
+        "gumol_nm": 0.7051817694053487,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          256
+        ],
+        "reference_nm": 0.7057923316247116,
+        "gumol_nm": 0.7057924738220922,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          34,
+          228
+        ],
+        "reference_nm": 0.6937311511766364,
+        "gumol_nm": 0.693731290788334,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          220,
+          228
+        ],
+        "reference_nm": 0.7064122373824914,
+        "gumol_nm": 0.706412158290984,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          188,
+          228
+        ],
+        "reference_nm": 0.6932245699094313,
+        "gumol_nm": 0.693224592230323,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          322
+        ],
+        "reference_nm": 0.6909064549454841,
+        "gumol_nm": 0.6909066446630939,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          245
+        ],
+        "reference_nm": 0.7092830860183018,
+        "gumol_nm": 0.7092833047179231,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          141,
+          228
+        ],
+        "reference_nm": 0.7103598256358598,
+        "gumol_nm": 0.7103597023163816,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          11,
+          228
+        ],
+        "reference_nm": 0.7104284930001333,
+        "gumol_nm": 0.7104283123257701,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          42,
+          228
+        ],
+        "reference_nm": 0.7106500614201547,
+        "gumol_nm": 0.7106501814935697,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          228,
+          255
+        ],
+        "reference_nm": 0.7112472963913332,
+        "gumol_nm": 0.7112473348417813,
+        "membership_differs": false
+      },
+      {
+        "atoms": [
+          72,
+          228
+        ],
+        "reference_nm": 0.7124188345218938,
+        "gumol_nm": 0.7124185888577443,
+        "membership_differs": false
+      }
+    ],
+    "same_state_max_force_error_kj_mol_nm": 0.0008590280039015852,
+    "same_state_force_components_over_limit": 0
+  }
+}

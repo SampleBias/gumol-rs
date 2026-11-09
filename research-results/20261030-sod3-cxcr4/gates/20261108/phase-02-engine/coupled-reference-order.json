@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "kind": "coupled-reference-order-probe",
+  "status": "complete",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/COUPLED_REFERENCE_ORDER_PROTOCOL.md": "6a73283f0e75e7a234870657bab9152e45a7c33af1db880e1e6d02e6951682c0",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/coupled-projection-followup.json": "e56046c0b593d7de811b252ecd91a8456805781e722c2cccdd0ed4c1444f0dea",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/probe_coupled_reference_order.py": "8a120149aea3715fa2632ea95c00d44d28903270d28083967aff3b188842410a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/diagnose_coupled_projection.py": "04f95c40e0dfaebde6fa4d8827394fb5795ff83f1e2d7e14d4c895ca2741250a",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_coupled_constraint_pressure.py": "aa6769f810d23dbd181cd328306d3500a5ddf02047a6c28c81c71cfd509ed78d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/fullstep_pressure_reference.py": "b223bcf5cd46572f94d1800d9a041f26cbaa218258a52743c5719fd89f16ca70",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/_openmm.cpython-312-x86_64-linux-gnu.so": "5f3ac4b18dd9f51b5a81fff0310321c6c88397fe561ee3aeef47a4ec2acab9ac"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "available_platforms": [
+    "Reference",
+    "CPU"
+  ],
+  "platforms": [
+    {
+      "name": "Reference",
+      "available": true,
+      "cases": [
+        {
+          "constraint_order": [
+            0,
+            1,
+            2
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.4143195364202,
+            "constraint_residual": 272.54963943673937,
+            "net_projection_impulse_or_shift": 1.7053025658242404e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            0,
+            2,
+            1
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536406,
+            "constraint_residual": 272.54963943673596,
+            "net_projection_impulse_or_shift": 2.8421709430404007e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            1,
+            0,
+            2
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536421,
+            "constraint_residual": 272.54963943673965,
+            "net_projection_impulse_or_shift": 4.547473508864641e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            1,
+            2,
+            0
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536418,
+            "constraint_residual": 272.5496394367388,
+            "net_projection_impulse_or_shift": 5.115907697472721e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            2,
+            0,
+            1
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536413,
+            "constraint_residual": 272.5496394367376,
+            "net_projection_impulse_or_shift": 3.979039320256561e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            2,
+            1,
+            0
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536418,
+            "constraint_residual": 272.54963943673886,
+            "net_projection_impulse_or_shift": 3.979039320256561e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CPU",
+      "available": true,
+      "cases": [
+        {
+          "constraint_order": [
+            0,
+            1,
+            2
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.4143195364202,
+            "constraint_residual": 272.54963943673937,
+            "net_projection_impulse_or_shift": 1.7053025658242404e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            0,
+            2,
+            1
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536406,
+            "constraint_residual": 272.54963943673596,
+            "net_projection_impulse_or_shift": 2.8421709430404007e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            1,
+            0,
+            2
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536421,
+            "constraint_residual": 272.54963943673965,
+            "net_projection_impulse_or_shift": 4.547473508864641e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            1,
+            2,
+            0
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536418,
+            "constraint_residual": 272.5496394367388,
+            "net_projection_impulse_or_shift": 5.115907697472721e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            2,
+            0,
+            1
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536413,
+            "constraint_residual": 272.5496394367376,
+            "net_projection_impulse_or_shift": 3.979039320256561e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        },
+        {
+          "constraint_order": [
+            2,
+            1,
+            0
+          ],
+          "first_velocity": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 1112.414319536418,
+            "constraint_residual": 272.54963943673886,
+            "net_projection_impulse_or_shift": 3.979039320256561e-13,
+            "passed": false
+          },
+          "drift_position": {
+            "finite": true,
+            "bounded": true,
+            "max_difference": 0.0724016809993282,
+            "constraint_residual": 0.09584394390745893,
+            "net_projection_impulse_or_shift": 1.3766765505351941e-14,
+            "passed": false
+          }
+        }
+      ]
+    }
+  ],
+  "failure": null,
+  "limitations": "Matched single stages only; no pressure, ensemble or production validation."
+}

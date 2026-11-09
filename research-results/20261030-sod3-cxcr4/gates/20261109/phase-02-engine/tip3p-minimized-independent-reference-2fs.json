@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": "one or more prospective comparison or sensitivity limits failed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_trajectory.py": "198b22619c0b541ce6af27d4259d7a7a934a46c1ae5c6caedf8bc687b7aef779",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_lj_baseline_correction.py": "a0b42c4ff78b900a0c28b162ed5a19f67b67e2078184d85e6ad9c9e8c398e8f1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_TRAJECTORY_PROTOCOL.md": "61ecf2fc456d7808dd2a393d218e3dc72d80ca714fb959df5f496d11fdb0236f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_MINIMIZED_TRAJECTORY_FOLLOWUP.md": "0ecb06a1c3d23cf05592e77959ac271edddce4a962b7284b442dc9b22f55e4d8",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-independent-reference-2fs.json": "258517da9f19e2246ac98b6d39bd764bf1552f0db953fda8be612f1ecd25677f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-trajectories.json": "2586f30a31ebd4d4d16d78b0e26cef3dd90503080d7c061d3fd2763af4c65680",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-trajectories-20261109/2fs.json": "93f430da31bb792a916ef75bd91ec0db373fde017835a46269e359323d942efd",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179"
+  },
+  "timestep_fs": 2,
+  "openmm_version": "8.6.1.dev-b399af4",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+      "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_trajectory.py",
+      "--worker",
+      "2"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 192.3026410829989,
+    "peak_rss_kib": 189648,
+    "stdout_sha256": "5f21c5237e50a4f273e6d7d617b7f26344226a2bb204a31ee4f75983a2d81d16",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": {
+    "passed": false,
+    "steps_compared": 500,
+    "maximum": {
+      "position_nm": 0.005395945264354496,
+      "velocity_nm_ps": 0.2990372231740892,
+      "box_nm": 1.3670430577761294e-05,
+      "temperature_k": 0.5445669316831356,
+      "pressure_bar": 58.76459177859533,
+      "force_kj_mol_nm": 61.38221466995765,
+      "constraint_relative_error": 3.084771660333274e-08
+    },
+    "final_state_errors": {
+      "position_nm": 0.002555483445456197,
+      "velocity_nm_ps": 0.18671238725968053,
+      "box_nm": 1.1934479857922398e-05,
+      "temperature_k": 0.09884008838341174,
+      "constraint_relative_error": 3.084771527106511e-08
+    },
+    "first_failed_step": {
+      "force": 28,
+      "pressure": 94,
+      "position_nm": 258,
+      "velocity_nm_ps": 265,
+      "box_nm": 286,
+      "temperature_k": 372
+    },
+    "sensitivity": {
+      "max_displacement_nm": 0.3349544646436115,
+      "max_scale_change": 6.461827935189124e-05,
+      "max_thermostat_change": 0.0011598731558115638,
+      "cutoff_crossings": 711
+    },
+    "checkpoints": [
+      {
+        "step": 0,
+        "errors": {
+          "position_nm": 6.938893903907228e-18,
+          "velocity_nm_ps": 0.0,
+          "box_nm": 0.0,
+          "temperature_k": 5.684341886080802e-14,
+          "pressure_bar": 0.16301043970906903,
+          "force_kj_mol_nm": 0.009661918785809576,
+          "constraint_relative_error": 1.617667888531571e-09
+        },
+        "temperature_k": 303.02890627008645,
+        "reference_pressure_bar": [
+          -1457.1631234514846,
+          -2774.277086511573,
+          -3752.727231792187
+        ],
+        "cutoff_crossings": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "step": 100,
+        "errors": {
+          "position_nm": 2.3269803757219876e-05,
+          "velocity_nm_ps": 0.000801477760232927,
+          "box_nm": 2.767145688142847e-07,
+          "temperature_k": 0.0009914194031921397,
+          "pressure_bar": 0.18891611985327472,
+          "force_kj_mol_nm": 0.19610119459650832,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 166.14214723805023,
+        "reference_pressure_bar": [
+          -2846.7606344851615,
+          -2413.917854586938,
+          -2675.5519366805365
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "step": 200,
+        "errors": {
+          "position_nm": 3.7881449969190406e-05,
+          "velocity_nm_ps": 0.0022771390308746753,
+          "box_nm": 5.425020457305862e-07,
+          "temperature_k": 0.005518451764231713,
+          "pressure_bar": 0.4072672923041978,
+          "force_kj_mol_nm": 0.4592406572664345,
+          "constraint_relative_error": 3.084771549310972e-08
+        },
+        "temperature_k": 187.73181882381064,
+        "reference_pressure_bar": [
+          -207.8669693292821,
+          -1400.4959428098996,
+          -1624.951128227179
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "step": 300,
+        "errors": {
+          "position_nm": 0.00031691736309058527,
+          "velocity_nm_ps": 0.01042539645296614,
+          "box_nm": 1.399454809369871e-06,
+          "temperature_k": 0.004284768462440525,
+          "pressure_bar": 2.2935498616615746,
+          "force_kj_mol_nm": 1.9344729653550985,
+          "constraint_relative_error": 3.0847715826176625e-08
+        },
+        "temperature_k": 190.8875633669762,
+        "reference_pressure_bar": [
+          319.0419608573125,
+          358.4062403760573,
+          -1580.7925468425885
+        ],
+        "cutoff_crossings": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "step": 400,
+        "errors": {
+          "position_nm": 0.0007678770705434879,
+          "velocity_nm_ps": 0.06710235727323033,
+          "box_nm": 1.1841112896870953e-06,
+          "temperature_k": 0.03617935012931639,
+          "pressure_bar": 4.283242188111558,
+          "force_kj_mol_nm": 8.050758834875523,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 210.71531963267202,
+        "reference_pressure_bar": [
+          -1002.9976961587538,
+          -676.5311162801754,
+          -1192.274957853663
+        ],
+        "cutoff_crossings": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "step": 499,
+        "errors": {
+          "position_nm": 0.002748456732403759,
+          "velocity_nm_ps": 0.16719225449535746,
+          "box_nm": 1.2246433550577862e-05,
+          "temperature_k": 0.09371342684698902,
+          "pressure_bar": 24.470936290466398,
+          "force_kj_mol_nm": 37.33583335471229,
+          "constraint_relative_error": 3.084771560413202e-08
+        },
+        "temperature_k": 219.02743767294731,
+        "reference_pressure_bar": [
+          2405.912035652374,
+          1236.657808726196,
+          584.1630137771284
+        ],
+        "cutoff_crossings": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

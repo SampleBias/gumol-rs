@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_gpu_finer.py": "b91aed8c5391d32da6a81636c477cbd519b5aac90b8a71a215199625d7bfae90",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_GPU_FINER_PROTOCOL.md": "17b27727f414b3cc0f0367303e2218b4f10d459ffbc081392e77c06c025efc3f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-gpu-trajectory-1fs.json": "84d08b5809fa35407ab70481e289d889f9c9c66103ef79780ec08c56e029c1f5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_GPU_TRAJECTORY_PROTOCOL.md": "5040915a18a494c45f23dfa4ac1f44052fbb763b8c596e84ee081ce78aa5d742",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-finer-trajectories.json": "7d339854f8a95472059e80d7db0e963e27b2e798a66535d0d7c7ecdae3f05390",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-finer-trajectories-20261109/2fs.json": "d8ee01347d9fb4ff6763cfb54a8f0619461fb1e87994d901043ae01eaaeec00f",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_gpu_finer": "93d5143f2f0f6ba0feb4a09cad05aca7852b44dd9cc6573cfa71b43d8bb83d10",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_tip3p_molecular_trajectory_gpu_finer.rs": "506c2e58ea6ccef8a235a1a75e22536d1563a751d03088ed1624271bc68bd37e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232"
+  },
+  "timestep_fs": 2,
+  "timeout_seconds": 300,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_gpu_finer",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd",
+      "2"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 28.266705753005226,
+    "peak_rss_kib": 432112,
+    "stdout_sha256": "1e1bdf4ab51b95100634f658e010df77c62ca443c7fd39fd2b06424c74795485",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "comparison": {
+    "maximum": {
+      "position_nm": 7.802969381742741e-11,
+      "velocity_nm_ps": 4.396426112052154e-09,
+      "box_nm": 3.299582829185965e-13,
+      "temperature_k": 7.902229981482378e-09,
+      "pressure_bar": 6.790664883737918e-07,
+      "force_kj_mol_nm": 6.693678642477607e-07
+    },
+    "first_failed_step": {},
+    "states_compared": 501,
+    "pair_stats": [
+      1001,
+      0,
+      0
+    ],
+    "coulomb_stats": [
+      1001,
+      0,
+      0
+    ]
+  }
+}

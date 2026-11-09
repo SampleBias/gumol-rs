@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_full_popc_gpu_pressure.py": "5b77f07e4b067ebc7f18e8424fb7b8d67fe3e1d995174985eca02e26e5a1eac7",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_GPU_PRESSURE_WATER_FOLLOWUP.md": "a9b49aa4fdc8a213862ed332086a2a910817b84a65466d349221ac44f36b50bc",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-full-gpu-gromacs.json": "117a224f53eb6a1c9efc058dc70e288abb41f4e8f6f67778b713f6bc5ac9e541",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/full-popc-gpu-pressure-20261109.json": "c8a55b20dbde913ad965ce98054b96bee385adcb0336e30f94eb24f48c0aa6c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/rigid-water-audit-serialization-followup-20261109.json": "2e0a8bc670d4cd06d8676f4964b5fd666ea17dcd79097f9ff4cfc71657306126",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_full_popc_gpu_pressure": "f6cd1b42b4f2ac71426dc0c39d4ff43d84dbc42aba697823373c8ede7be78a87",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_full_popc_gpu_pressure.rs": "5109183b9c23a37ce3a765bf3f47f86967c496206401ed8fabe23d08237cda7b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop": "4242f42cf9795a37ec6c37c31ff6b3c7060f6fb290834d37b02ff9405218f398",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd": "26e96c7216e69f8850091403346761df0976f0a02014da300c47c1f23a839524",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "failure": null,
+  "timeout_seconds": 300,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_full_popc_gpu_pressure",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/popc-patch-smoke-20261108/source-full.inpcrd"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 82.5619752599996,
+    "peak_rss_kib": 1782020,
+    "stdout_sha256": "e906f7c405ad3b4cab06f848b0a8bd614bc299fec32be7c2442b07d9efcf7aa3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": "",
+  "measurements": {
+    "atoms": 32512,
+    "cell_nm": [
+      6.203601715979632,
+      6.234291724468802,
+      7.944752028903332
+    ],
+    "completed_steps": 1,
+    "constraints": 25856,
+    "coulomb_stats": [
+      2,
+      0,
+      0
+    ],
+    "final_temperature_k": 303.314391983457,
+    "initial_cell_nm": [
+      6.2036,
+      6.23429,
+      7.944750000000001
+    ],
+    "initial_temperature_k": 303.1926723242975,
+    "molecules": 5248,
+    "pair_stats": [
+      2,
+      0,
+      0
+    ],
+    "pressure_bar": [
+      278.0213150346369,
+      461.60614117804266,
+      341.5021482802333
+    ],
+    "scale": [
+      1.000000276610296,
+      1.000000276610296,
+      1.0000002553766112
+    ],
+    "schema_version": 1,
+    "seconds": 77.652621061
+  }
+}

@@ -147,6 +147,15 @@ impl Potential for LennardJonesAB {
 }
 
 impl PairPotential for LennardJonesAB {
+    fn gpu_params(&self, cutoff: f64) -> Option<[f64; 24]> {
+        let mut params = [0.0; 24];
+        params[0] = 3.0; // POT_LJ_AB
+        params[1] = cutoff;
+        params[2] = self.a;
+        params[3] = self.b;
+        Some(params)
+    }
+
     fn tail_energy(&self, cutoff: f64) -> f64 {
         let rc2 = cutoff * cutoff;
         let rc3 = rc2 * cutoff;

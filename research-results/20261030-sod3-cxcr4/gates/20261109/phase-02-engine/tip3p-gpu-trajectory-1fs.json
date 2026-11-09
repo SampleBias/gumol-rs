@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "failure": "GPU run failed: \nthread 'main' (181070) panicked at gumol-gpu/src/lib.rs:539:21:\nGPU required but force computation fell back: Too few atoms (342 < 500)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_gpu_trajectory.py": "051f92a8918b4348b779256d6a3174a67c626d4bec6ca8c4b51190b8f7ff4ce5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_GPU_TRAJECTORY_PROTOCOL.md": "5040915a18a494c45f23dfa4ac1f44052fbb763b8c596e84ee081ce78aa5d742",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-trajectories.json": "2586f30a31ebd4d4d16d78b0e26cef3dd90503080d7c061d3fd2763af4c65680",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-trajectories-20261109/1fs.json": "7a9357cc74ccab5b523c65b32ab006295104be810db2d147a7512a1a1c8ce266",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_gpu": "884ee236dc4cf8394ba15eab7fd71cb3abcbb40e4b665b74bf60b4061446f949",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_tip3p_molecular_trajectory_gpu.rs": "f7bc2023616abd1885f9756dc6c91b4b0e0454c1b4889f066568c8161012e632",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232"
+  },
+  "timestep_fs": 1,
+  "timeout_seconds": 300,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_tip3p_molecular_trajectory_gpu",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.inpcrd",
+      "1"
+    ],
+    "exit_code": 101,
+    "timed_out": false,
+    "wall_seconds": 0.25137842999538407,
+    "peak_rss_kib": 214060,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "c2381b2df6520f8a1973c224c43a4bb0a238f96aa385983b00df2dc66709c898"
+  }
+}

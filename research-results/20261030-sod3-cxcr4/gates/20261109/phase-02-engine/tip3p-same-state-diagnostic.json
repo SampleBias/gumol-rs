@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "failure": null,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/diagnose_tip3p_same_state.py": "a1c06708bda94ad867a86be4c88b99bc704fa129feb71a1870d53e8d425717c5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_tip3p_trajectory.py": "198b22619c0b541ce6af27d4259d7a7a934a46c1ae5c6caedf8bc687b7aef779",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_SAME_STATE_DIAGNOSTIC_PROTOCOL.md": "44190c4522c8b50f5ca81f6b0f18a41737971099a05d37c362eb4bcb0040e6bd",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-trajectories.json": "2586f30a31ebd4d4d16d78b0e26cef3dd90503080d7c061d3fd2763af4c65680",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-fixture.json": "b64b3ed11474177f7d2160b7ebf79b37d7fb108a55443e5d0cf6c5aec3115885",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-fixture-20261109/tip3p.pdb": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-independent-reference-1fs.json": "670f2b084ba0000d0c4db04df7995accc68e3fabdfc3a6e51eebcc11cd146568",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-trajectories-20261109/1fs.json": "7a9357cc74ccab5b523c65b32ab006295104be810db2d147a7512a1a1c8ce266",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/tip3p-minimized-independent-reference-2fs.json": "8cf74ddca45b2f2217ad841189ba4d327a5bc48a78c7e67aacfb1c59b531bc0e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/tip3p-minimized-trajectories-20261109/2fs.json": "93f430da31bb792a916ef75bd91ec0db373fde017835a46269e359323d942efd"
+  },
+  "cases": [
+    {
+      "timestep_fs": 1,
+      "step": 0,
+      "max_force_error_kj_mol_nm": 0.009661918785809576,
+      "max_force_error_index": [
+        153,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.16076899101835807,
+        0.1409221756025545,
+        0.16301043962675976
+      ],
+      "pressure_limit_bar": [
+        0.3956853653356791,
+        0.5274032347282023,
+        0.6252573168316597
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 25,
+      "max_force_error_kj_mol_nm": 0.008715090159512329,
+      "max_force_error_index": [
+        300,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.1719464698023785,
+        0.16616817100202752,
+        0.17350435821958854
+      ],
+      "pressure_limit_bar": [
+        0.3986605823585864,
+        0.37626505821010015,
+        0.2970448485364425
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 50,
+      "max_force_error_kj_mol_nm": 0.008877218463339887,
+      "max_force_error_index": [
+        279,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.1712034511525644,
+        0.1744028005665541,
+        0.16333768144841088
+      ],
+      "pressure_limit_bar": [
+        0.27809398539267555,
+        0.33416721998951066,
+        0.31745690840382745
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 100,
+      "max_force_error_kj_mol_nm": 0.008585284704849983,
+      "max_force_error_index": [
+        300,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.15563877177828545,
+        0.16238315436703488,
+        0.16500615108952843
+      ],
+      "pressure_limit_bar": [
+        0.5084170178885459,
+        0.4413407327176848,
+        0.6212704155480688
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 200,
+      "max_force_error_kj_mol_nm": 0.00827678642747287,
+      "max_force_error_index": [
+        51,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.15754038825843963,
+        0.16011207336123334,
+        0.16463328586496573
+      ],
+      "pressure_limit_bar": [
+        0.5364611433142896,
+        0.4925052234596278,
+        0.5197045026790419
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 300,
+      "max_force_error_kj_mol_nm": 0.009277046119336774,
+      "max_force_error_index": [
+        186,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.14003298837428702,
+        0.16397307608258416,
+        0.16457021367205016
+      ],
+      "pressure_limit_bar": [
+        0.39343847627528433,
+        0.3981069600835034,
+        0.5465720543838721
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 400,
+      "max_force_error_kj_mol_nm": 0.008503669697233818,
+      "max_force_error_index": [
+        81,
+        1
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.1711188535067265,
+        0.15733126692225596,
+        0.1791033585320747
+      ],
+      "pressure_limit_bar": [
+        0.271604498343263,
+        0.3826549731028005,
+        0.4089887064206955
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 1,
+      "step": 499,
+      "max_force_error_kj_mol_nm": 0.008834724909547731,
+      "max_force_error_index": [
+        96,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.14912415445644456,
+        0.15681341341570487,
+        0.15265799024609805
+      ],
+      "pressure_limit_bar": [
+        0.31648125405993704,
+        0.28813360807657284,
+        0.5898697761286944
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 0,
+      "max_force_error_kj_mol_nm": 0.009661918785809576,
+      "max_force_error_index": [
+        153,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.16076899118866095,
+        0.14092217573488597,
+        0.16301043970906903
+      ],
+      "pressure_limit_bar": [
+        0.3957163123451485,
+        0.5274277086511574,
+        0.6252727231792188
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 25,
+      "max_force_error_kj_mol_nm": 0.008873397425418261,
+      "max_force_error_index": [
+        279,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.17111200826701634,
+        0.17442792884560276,
+        0.16319805169712254
+      ],
+      "pressure_limit_bar": [
+        0.2771797905135639,
+        0.33536523430597065,
+        0.31627292857886413
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 50,
+      "max_force_error_kj_mol_nm": 0.008579293583579783,
+      "max_force_error_index": [
+        300,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.15554971995197775,
+        0.162514925947562,
+        0.1648929229636451
+      ],
+      "pressure_limit_bar": [
+        0.5084236407890221,
+        0.44041372824513475,
+        0.6200118624149862
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 100,
+      "max_force_error_kj_mol_nm": 0.008252259175492327,
+      "max_force_error_index": [
+        51,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.15779893934995926,
+        0.16023273303108,
+        0.16500841123706778
+      ],
+      "pressure_limit_bar": [
+        0.5346799098835131,
+        0.4914074324626911,
+        0.5175528028971921
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 200,
+      "max_force_error_kj_mol_nm": 0.008378350337352458,
+      "max_force_error_index": [
+        309,
+        2
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.1716093841938573,
+        0.15763818567484122,
+        0.1797288908246628
+      ],
+      "pressure_limit_bar": [
+        0.2707631311421172,
+        0.3900670905157498,
+        0.4124770764664711
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        2,
+        0,
+        2
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 300,
+      "max_force_error_kj_mol_nm": 0.010410678912649018,
+      "max_force_error_index": [
+        186,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.12411459587821128,
+        0.16172932000182527,
+        0.16802165035801409
+      ],
+      "pressure_limit_bar": [
+        0.28188663080708226,
+        0.2860538060917717,
+        0.4080733316066929
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 400,
+      "max_force_error_kj_mol_nm": 0.009066327666687357,
+      "max_force_error_index": [
+        186,
+        0
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.15358573116577645,
+        0.15961752546627395,
+        0.1760903082411005
+      ],
+      "pressure_limit_bar": [
+        0.3498868039701808,
+        0.31792780540996707,
+        0.3688683464836244
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "timestep_fs": 2,
+      "step": 499,
+      "max_force_error_kj_mol_nm": 0.00889078971181334,
+      "max_force_error_index": [
+        261,
+        1
+      ],
+      "force_components_over_limit": 0,
+      "pressure_error_bar": [
+        0.1438911571585777,
+        0.15691324379145044,
+        0.16545405353770093
+      ],
+      "pressure_limit_bar": [
+        0.4881297208204749,
+        0.37339337339758805,
+        0.3063860048956554
+      ],
+      "pressure_components_over_limit": 0,
+      "cutoff_crossings": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

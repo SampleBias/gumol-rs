@@ -1,0 +1,47 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -1075,7 +1075,7 @@
+     }
+ 
+     /// Research-only uniform neutralizing background for charged cells.
+-    fn background_energy(&self, configuration: &Configuration) -> f64 {
++    pub(crate) fn background_energy(&self, configuration: &Configuration) -> f64 {
+         let q = configuration.particles().charge.iter().sum::<f64>();
+         -PI * q * q / (2.0 * self.alpha * self.alpha * configuration.cell.volume() * FOUR_PI_EPSILON_0)
+     }
+--- a/gumol-core/src/energy/global/pme.rs
++++ b/gumol-core/src/energy/global/pme.rs
+@@ -730,7 +730,7 @@
+         let real = pme.ewald.real_space_energy(configuration);
+         let self_energy = pme.ewald.self_energy(configuration);
+         let reciprocal = pme.reciprocal_energy(configuration);
+-        real + self_energy + reciprocal
++        real + self_energy + reciprocal + pme.ewald.background_energy(configuration)
+     }
+ 
+     fn forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+@@ -748,7 +748,7 @@
+         let real = pme.ewald.real_space_atomic_virial(configuration);
+         // No self virial.
+         let reciprocal = pme.reciprocal_atomic_virial(configuration);
+-        real + reciprocal
++        real + reciprocal + pme.ewald.background_energy(configuration) * Matrix3::one()
+     }
+ }
+ 
+@@ -791,13 +791,13 @@
+     fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
+         let mut pme = self.write();
+         pme.prepare(&configuration.cell);
+-        pme.ewald.self_energy(configuration) + pme.reciprocal_energy(configuration)
++        pme.ewald.self_energy(configuration) + pme.reciprocal_energy(configuration) + pme.ewald.background_energy(configuration)
+     }
+ 
+     fn reciprocal_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+         let mut pme = self.write();
+         pme.prepare(&configuration.cell);
+-        pme.reciprocal_atomic_virial(configuration)
++        pme.reciprocal_atomic_virial(configuration) + pme.ewald.background_energy(configuration) * Matrix3::one()
+     }
+ }
+ 

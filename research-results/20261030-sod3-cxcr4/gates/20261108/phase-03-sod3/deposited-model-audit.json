@@ -1,0 +1,1530 @@
+{
+  "audit_script_sha256": "f72990d09e3683701f8cc736ebe41a0b75f1738edefefdf8f4f847c5cc988b33",
+  "candidate_mature_sequence_sha256": "d7fedde5791e731913fbf646bb80a1817c1286108a44a351af4f8433a41f4ce0",
+  "candidate_sequences_json_sha256": "6f638bdee39283cabc7e3d76636c1a38c4f684c3cfe10f9763574755ce9ed569",
+  "chains": {
+    "A": {
+      "atom_inventory_issues": [
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 72,
+          "residue": "ARG",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "OE1",
+            "OE2"
+          ],
+          "position": 82,
+          "residue": "GLU",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "OG"
+          ],
+          "position": 137,
+          "residue": "SER",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 142,
+          "residue": "ARG",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 171,
+          "residue": "ARG",
+          "unexpected": []
+        }
+      ],
+      "missing_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ],
+      "observed_residue_count": 168,
+      "sequence_mismatches": [
+        {
+          "actual": "THR",
+          "expected": "ALA",
+          "position": 40
+        }
+      ]
+    },
+    "B": {
+      "atom_inventory_issues": [
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "NE2",
+            "OE1"
+          ],
+          "position": 48,
+          "residue": "GLN",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 59,
+          "residue": "ARG",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CG2",
+            "OG1"
+          ],
+          "position": 61,
+          "residue": "THR",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 72,
+          "residue": "ARG",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 185,
+          "residue": "ARG",
+          "unexpected": []
+        }
+      ],
+      "missing_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        146,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ],
+      "observed_residue_count": 165,
+      "sequence_mismatches": [
+        {
+          "actual": "THR",
+          "expected": "ALA",
+          "position": 40
+        }
+      ]
+    },
+    "C": {
+      "atom_inventory_issues": [
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "NE2",
+            "OE1"
+          ],
+          "position": 48,
+          "residue": "GLN",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "OE1",
+            "OE2"
+          ],
+          "position": 82,
+          "residue": "GLU",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "OG"
+          ],
+          "position": 137,
+          "residue": "SER",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "CZ",
+            "NE",
+            "NH1",
+            "NH2"
+          ],
+          "position": 185,
+          "residue": "ARG",
+          "unexpected": []
+        }
+      ],
+      "missing_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        52,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ],
+      "observed_residue_count": 166,
+      "sequence_mismatches": [
+        {
+          "actual": "THR",
+          "expected": "ALA",
+          "position": 40
+        }
+      ]
+    },
+    "D": {
+      "atom_inventory_issues": [
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CG",
+            "OD1",
+            "OD2"
+          ],
+          "position": 54,
+          "residue": "ASP",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CE",
+            "CG",
+            "NZ"
+          ],
+          "position": 74,
+          "residue": "LYS",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "NE2",
+            "OE1"
+          ],
+          "position": 105,
+          "residue": "GLN",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "CA",
+            "CB",
+            "CD",
+            "CG",
+            "OE1",
+            "OE2"
+          ],
+          "position": 201,
+          "residue": "GLU",
+          "unexpected": []
+        }
+      ],
+      "missing_positions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ],
+      "observed_residue_count": 169,
+      "sequence_mismatches": [
+        {
+          "actual": "THR",
+          "expected": "ALA",
+          "position": 40
+        }
+      ]
+    }
+  },
+  "construct": "SOD3_reference",
+  "errors": [
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1346
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1347
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1350
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1351
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1352
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1353
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1354
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1355
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1356
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1357
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1358
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1359
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1360
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1361
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1362
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1363
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1435
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1436
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1439
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1440
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1441
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1442
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1443
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1444
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1445
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1446
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1447
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1448
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1858
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1859
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1862
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1863
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1864
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1865
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1912
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1913
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1916
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1917
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1918
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1919
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1920
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1921
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1922
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1923
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1924
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1925
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1926
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1927
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1928
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 1929
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2116
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2117
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2120
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2121
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2122
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2123
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2124
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2125
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2126
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2127
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2128
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2129
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2130
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2131
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2132
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2133
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2438
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2439
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2442
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2443
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2444
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2445
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2446
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2447
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2448
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2449
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2450
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2451
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2520
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2521
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2524
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2525
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2526
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2527
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2528
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2529
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2530
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2531
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2532
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2533
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2534
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2535
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2536
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2537
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2546
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2547
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2550
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2551
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2552
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2553
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2554
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2555
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2634
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2635
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2638
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2639
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2640
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2641
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2642
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2643
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2644
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2645
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2646
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2647
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2648
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2649
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2650
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 2651
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3218
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3219
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3220
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3221
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3222
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3223
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3224
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3225
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3226
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3227
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3484
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3485
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3488
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3489
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3490
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3491
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3492
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3493
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3494
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3495
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3496
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3497
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3498
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3499
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3500
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3501
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3711
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3712
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3715
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3716
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3717
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3718
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3719
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3720
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3721
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3722
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3723
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3724
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3743
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3744
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3745
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3746
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3747
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3748
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3749
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3750
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3751
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3752
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3753
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3754
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3755
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3756
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3983
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3984
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3987
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3988
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3989
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3990
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3991
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3992
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3993
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3994
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3995
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 3996
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4406
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4407
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4410
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4411
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4412
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4413
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4748
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4749
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4752
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4753
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4754
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4755
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4756
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4757
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4758
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4759
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4760
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4761
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4762
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4763
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4764
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 4765
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5025
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5026
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5029
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5030
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5031
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5032
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5033
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5034
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5035
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5036
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5182
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5183
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5186
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5187
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5188
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5189
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5190
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5191
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5192
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5193
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5194
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5195
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5430
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5431
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5434
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5435
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5436
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5437
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5438
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5439
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5440
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5441
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5442
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 5443
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6130
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6131
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6134
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6135
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6136
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6137
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6138
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6139
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6140
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6141
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6142
+    },
+    {
+      "error": "unexpected chain, alternate location, or insertion code",
+      "line": 6143
+    }
+  ],
+  "ignored_hetatm_count": 913,
+  "input_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "scope": "Only protein residue identities, coordinates present, and standard heavy-atom names; not geometry, topology, chemistry, alternate processing, or scientific validation",
+  "status": "fail",
+  "target_generator_sha256": "e8912234a7cdaba2aa2bef3196dc442079391e66e797bec457f75cbf5ec7bc02"
+}

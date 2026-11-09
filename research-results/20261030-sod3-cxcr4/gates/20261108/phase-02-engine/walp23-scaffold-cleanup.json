@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/relax_walp23_scaffold.py": "f0f8d396d56ca4eea3d3cd4204489cf7d074cc7bd3007364a1d8e7ab1fb6d6be",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_RESTRAINED_CLEANUP_PROTOCOL.md": "c8312f00b7055e2a8f12405ade22ede3936a48c147d836d8a528a52c89aea3d4",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-scaffold-amide-followup.json": "3daa32a4ff057a8109fb92d059255a94891939e9ebadbda2ca277d694c962af6",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-amide-followup-20261108/walp23-capped-scaffold.pdb": "0f24b07d98e2f05c17da3201a008c494eb4e2eb9bd7987d96a8ad03e8dd12192",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8"
+  },
+  "failure": null,
+  "timeout_seconds": 120,
+  "exit_code": 0,
+  "result": {
+    "atoms": 373,
+    "restrained_atoms": 96,
+    "initial_physical_energy_kj_mol": 20616.19695105591,
+    "final_physical_energy_kj_mol": -770.9177054661977,
+    "final_restraint_energy_kj_mol": 17.734147698101452,
+    "total_force_rms_kj_mol_nm": 0.5787820311433635,
+    "physical_force_max_kj_mol_nm": 60.482000068459016,
+    "max_restrained_displacement_nm": 0.06279806850873582,
+    "heavy_displacement_rms_nm": 0.10930532411027619,
+    "closest_unbonded_heavy_atom_angstrom": 2.2149389416364533,
+    "openmm_version": "8.6.1.dev-b399af4"
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-cleanup-20261108/walp23-cleaned-scaffold.pdb": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-cleanup-20261108/stdout.txt": "259f9bd1b5baabeddea17b5935aa04584921e75eab544a0bd74a847e7f9df21a",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-scaffold-cleanup-20261108/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

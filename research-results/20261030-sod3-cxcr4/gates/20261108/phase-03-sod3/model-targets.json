@@ -1,0 +1,95 @@
+{
+  "candidate_sequences_json_sha256": "6f638bdee39283cabc7e3d76636c1a38c4f684c3cfe10f9763574755ce9ed569",
+  "caveats": [
+    "mature cleavage and terminal processing remain open",
+    "chain labels specify targets, not established tetramer placement",
+    "chemical states, glycans, metal parameters and disulfide links remain open"
+  ],
+  "generator_sha256": "e8912234a7cdaba2aa2bef3196dc442079391e66e797bec457f75cbf5ec7bc02",
+  "numbering": "mature positions 1-222 map to P08294 precursor positions 19-240",
+  "reference_fasta_sha256": "17ba3c1db7e6521d9bbb03fc8e3b58e2af5e519a0821708133461d2108256610",
+  "schema_version": 1,
+  "scope": "Sequence-only working targets; not structures, topology, or biological approval",
+  "sequence_audit_script_sha256": "dd51b0b9d1bc58ae86ee58234f1cf387826b142eafbd0ac889d60a2cd10ead07",
+  "targets": {
+    "SOD3_C195S_mature": {
+      "candidate_mature_sequence": "WTGEDSAEPNSDSAEWIRDMYAKVTEIWQEVMQRRDDDGALHAACQVQPSATLDAAQPRVTGVVLFRQLAPRAKLDAFFALEGFPTEPNSSSRAIHVHQFGDLSQGCESTGPHYNPLAVPHPQHPGDFGNFAVRDGSLWRYRAGLAASLAGPHSIVGRAVVVHAGEDDLGRGGNQASVENGNAGRRLACCVVGVSGPGLWERQAREHSERKKRRRESECKAA",
+      "candidate_mature_sequence_sha256": "e55669912adf52ab31d1e6088e41e5c84663cc0f531933a7754008d580e9e028",
+      "chain_ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "length_per_chain": 222,
+      "role": "candidate",
+      "substitutions": [
+        {
+          "from": "C",
+          "mature": 195,
+          "precursor": 213,
+          "to": "S"
+        }
+      ]
+    },
+    "SOD3_N180A_R186A_mature": {
+      "candidate_mature_sequence": "WTGEDSAEPNSDSAEWIRDMYAKVTEIWQEVMQRRDDDGALHAACQVQPSATLDAAQPRVTGVVLFRQLAPRAKLDAFFALEGFPTEPNSSSRAIHVHQFGDLSQGCESTGPHYNPLAVPHPQHPGDFGNFAVRDGSLWRYRAGLAASLAGPHSIVGRAVVVHAGEDDLGRGGNQASVEAGNAGRALACCVVGVCGPGLWERQAREHSERKKRRRESECKAA",
+      "candidate_mature_sequence_sha256": "f256e82fa16ecc8ca9c6ac291f350e62abe7018855afd1f6fbca1c7c404c6aeb",
+      "chain_ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "length_per_chain": 222,
+      "role": "unranked_control",
+      "substitutions": [
+        {
+          "from": "N",
+          "mature": 180,
+          "precursor": 198,
+          "to": "A"
+        },
+        {
+          "from": "R",
+          "mature": 186,
+          "precursor": 204,
+          "to": "A"
+        }
+      ]
+    },
+    "SOD3_R213G_mature": {
+      "candidate_mature_sequence": "WTGEDSAEPNSDSAEWIRDMYAKVTEIWQEVMQRRDDDGALHAACQVQPSATLDAAQPRVTGVVLFRQLAPRAKLDAFFALEGFPTEPNSSSRAIHVHQFGDLSQGCESTGPHYNPLAVPHPQHPGDFGNFAVRDGSLWRYRAGLAASLAGPHSIVGRAVVVHAGEDDLGRGGNQASVENGNAGRRLACCVVGVCGPGLWERQAREHSERKKGRRESECKAA",
+      "candidate_mature_sequence_sha256": "fd85ace8b27e096193bd11831cb1b92a05d3a45d3c1bcbe65e40891d8a57cb53",
+      "chain_ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "length_per_chain": 222,
+      "role": "candidate",
+      "substitutions": [
+        {
+          "from": "R",
+          "mature": 213,
+          "precursor": 231,
+          "to": "G"
+        }
+      ]
+    },
+    "SOD3_reference": {
+      "candidate_mature_sequence": "WTGEDSAEPNSDSAEWIRDMYAKVTEIWQEVMQRRDDDGALHAACQVQPSATLDAAQPRVTGVVLFRQLAPRAKLDAFFALEGFPTEPNSSSRAIHVHQFGDLSQGCESTGPHYNPLAVPHPQHPGDFGNFAVRDGSLWRYRAGLAASLAGPHSIVGRAVVVHAGEDDLGRGGNQASVENGNAGRRLACCVVGVCGPGLWERQAREHSERKKRRRESECKAA",
+      "candidate_mature_sequence_sha256": "d7fedde5791e731913fbf646bb80a1817c1286108a44a351af4f8433a41f4ce0",
+      "chain_ids": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "length_per_chain": 222,
+      "role": "reference",
+      "substitutions": []
+    }
+  }
+}

@@ -4,6 +4,9 @@
 
 Existing unit tests and small diagnostics provide a starting point, not
 validation of the prepared proteins, force fields or production settings.
+The [remaining-work inventory](phase-02-remaining-work.md) groups the open
+engine and acceptance work and notes the dependencies on concurrent Phase 3
+model preparation.
 
 ## Development progress
 
@@ -220,6 +223,97 @@ validation of the prepared proteins, force fields or production settings.
   in the tested state and records passing related-POPC and synthetic checks.
   Original regression failures remain recorded; adapted tests pass only in a
   separate research tree. Production acceptance and Phase 2 remain open.
+- [x] Measure the revised Ewald candidate under bounded resources on a reused
+  POPC state. Both initial runs met the time and RSS limits but failed the
+  exact-output hash requirement. A separately specified numerical follow-up
+  passed its narrow repeatability and reference checks; the original failure
+  remains. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_RESOURCE_PROBE_RESULT.md)
+  records measurements and limits. Study-scale resources and scientific
+  validation remain open.
+- [x] Investigate charged Ewald energy and diagonal virial against OpenMM and
+  test a uniform-background research candidate. A held-out synthetic direct
+  Ewald check and device-required Ewald/PME interface checks passed. The
+  order-4 PME comparison failed; separate higher-order synthetic checks
+  passed. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/CHARGED_EWALD_PME_RESULT.md)
+  preserves failures, scope and limitations. Neither candidate is integrated
+  into production, and representative and ensemble validation remain open.
+- [x] Compare a research-only order-6 Amber PME import against GROMACS and
+  OpenMM on the synthetic exclusion and scaled-pair fixture, and against OpenMM
+  on three related cropped POPC snapshots. A device-required imported-pair
+  interface test also passed. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_AMBER_IMPORT_RESULT.md)
+  records the settings, controls and limits. The production importer remains
+  unchanged; larger independent systems, pressure and membrane gates remain open.
+- [x] Audit affine-strain cutoff crossings in the reused POPC snapshot before
+  using energy differences as a virial reference. The [audit](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-strain-cutoff-audit.json)
+  found hundreds of active pairs crossing the cutoff at the tested strain
+  sizes; it does not calculate the associated energy jumps or validate virial.
+- [x] Expose an explicit bounded Amber PME interpolation order without changing
+  its default, and compare the actual repository path on the related POPC
+  states. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_CONFIGURED_ROOT_RESULT.md)
+  records an accuracy-1e-5 failure and separate passing 1e-9 and 1e-10
+  follow-ups. Neither validates production pressure or membrane behavior.
+- [x] Investigate a pressure-coupled sequence with chain and branched
+  constraints, then isolate the branched projection failure against a
+  high-precision solver and mass controls. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/COUPLED_CONSTRAINT_PRESSURE_RESULT.md)
+  preserves the failed and incomplete trajectory comparison. The projection
+  arithmetic checks pass but the physical pressure convention, barostat and
+  longer trajectories remain unvalidated.
+- [x] Compare a heavy-center, three-hydrogen branch over 2,000 synthetic
+  steps at 1 and 2 fs in fixed and scaled cells. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/HYDROGEN_BRANCH_LONG_RESULT.md)
+  passes the prescribed projection comparisons, with one position maximum
+  close to its limit. It uses a shared research pressure formula, not an
+  actual Gumol trajectory, and does not close any production pressure gate.
+- [x] Compare actual Gumol fixed-cell constrained NVE dynamics with an
+  independently integrated OpenMM Reference on a small interacting
+  hydrogen-branch system. All four 2,000-step cases met the specified
+  position, velocity, force, energy, bond and drift limits. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/HYDROGEN_BRANCH_GUMOL_NVE_RESULT.md)
+  documents its narrow scope; production ensemble, thermostat, pressure and
+  membrane gates remain open.
+- [x] Compare experimental pressure timing for a three-hydrogen branch
+  against double-precision GROMACS and add an opt-in monitor for saved
+  postscale constraint geometry. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/HYDROGEN_BRANCH_GMX_PRESSURE_RESULT.md)
+  records matched pressure comparisons but also a 2 fs saved-bond error
+  beyond the existing monitor tolerance. Pressure, geometry, thermostat and
+  production-ensemble gates remain open.
+- [x] Add an opt-in experimental molecular-scaling pressure path and compare
+  small synthetic systems against OpenMM pressure, geometry and integrated
+  constraints, including 3,000-step thermostat-timing cases. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/MOLECULAR_BAROSTAT_RESULT.md)
+  retains the initial failures and follow-up limits. Representative systems,
+  ensemble sampling, force-field and membrane validation remain open.
+- [x] Exercise one bounded CPU step of the molecular-scaling candidate on the
+  retained cropped POPC Amber fixture. The [compatibility result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_MOLECULAR_COMPATIBILITY_RESULT.md)
+  records finite outputs and resource use; it does not validate pressure,
+  membrane behavior or the fixture's physical preparation.
+- [x] Compare energies and forces at the prepared post-constraint coordinates
+  of three related cropped POPC snapshots against converged OpenMM Reference
+  direct Ewald. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_POSTCONSTRAINT_REFERENCE_RESULT.md)
+  passes those static limits but uses the same Amber topology and does not
+  establish independent conversion, pressure or membrane validation.
+- [x] Audit molecular-centroid finite-strain cutoff crossings on those three
+  saved states. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_MOLECULAR_STRAIN_AUDIT_RESULT.md)
+  finds crossings down to 1e-7 strain in two states and no endpoint crossings
+  at 1e-8; the audit itself does not establish pressure convergence.
+- [x] Compare all three diagonal molecular pressures on one post-constraint
+  cropped POPC state with an OpenMM Reference finite-strain calculation,
+  including single-sided cutoff checks and two strain sizes. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_MOLECULAR_PRESSURE_REFERENCE_RESULT.md)
+  passes its static criteria but does not validate equilibrated membrane
+  dynamics, independent parameter conversion or production sampling.
+- [x] Test smaller strain sizes on two related cropped POPC states. The
+  [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_RELATED_PRESSURE_FOLLOWUP_RESULT.md)
+  records three failed component checks and a separately tested correction
+  strategy; the failed pressure comparisons remain open.
+- [x] Compare molecular pressures on all three related cropped POPC states
+  using a baseline-aware cutoff correction, and check the optimized pair
+  enumeration exhaustively on one state. The [result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_BASELINE_CUTOFF_PRESSURE_RESULT.md)
+  passes its post-hoc static criteria without erasing the small-strain
+  failures; independent conversion and membrane/ensemble validation remain open.
+- [x] Compare the corrected molecular pressure on one cropped POPC state at
+  two OpenMM Ewald accuracies. The [sensitivity result](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_PRESSURE_EWALD_CONVERGENCE_RESULT.md)
+  passes its three component checks for that state and strain; broader
+  Ewald convergence and membrane validation remain open.
 
 These are small static fixtures. The Amber LJ check covers a single LJ type,
 exclusions and two 1–4 scales; the direct-Ewald checks cover charge conversion
@@ -227,6 +321,40 @@ and a single charged pattern with exclusions and two 1–4 scales. The repair
 tests cover specific PME and GPU exception cases. They do not validate the
 full PME mesh, water, constraints, pressure, realistic systems, or independent
 validation of the completed application. The broader Phase 2 tasks remain open.
+
+Recent follow-ups add an [independent XML-to-Amber protein/water comparison](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_RESULT.md)
+and [constrained-thermostat safeguards](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/THERMOSTAT_DEGREES_RESULT.md).
+A [bounded POPC GPU pressure/thermostat check](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_GPU_THERMOSTAT_RESULT.md)
+also records a corrected initialization and a duplicate-virial optimization.
+The full Lipid21 POPC source topology has since passed static CPU and GPU
+force checks against a [converged GROMACS reference](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_SOURCE_GROMACS_RESULT.md),
+after retaining a failed coarser-mesh convergence check.
+A capped WALP23 scaffold and its separate [water-only CPU/GPU force check](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_WATER_REFERENCE_RESULT.md)
+are available for subsequent membrane preparation; they do not pass the
+WALP23-in-POPC gate.
+An exploratory WALP23/POPC assembly subsequently passed a [static CPU/GPU
+comparison and bonded-term audit](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_STATIC_RESULT.md)
+after a failed exception export was repaired. The single static comparison
+used an unminimized state. A subsequent bounded [restrained preparation](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_PREPARATION_RESULT.md)
+passed coarse screens, not minimizer convergence, membrane equilibration or
+production-ensemble validation. A later audit found the preparation's OpenMM
+system omitted water H–H constraints, so its restart is not accepted as a
+rigid-water preparation.
+The corrected [rigid-water diagnostic checkpoint](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_RIGID_WATER_RESULT.md)
+passes serialized constraint geometry only; two corrected cleanup attempts
+failed their raw-force screen. A [full POPC GPU step and source-topology
+pressure comparison](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/FULL_POPC_PRESSURE_RESULT.md)
+passed on one state, with a normal-axis finite-strain cross-check. These do
+not establish longer trajectories or physical membrane behavior.
+Subsequent [interacting TIP3P trajectories](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_TRAJECTORY_RESULT.md)
+failed the independent replay limits at 1 and 2 fs despite passing sampled
+same-state checks and GPU/CPU agreement. A failure-driven finer-mesh follow-up
+also failed uninterrupted replay, while independently reconstructed local
+steps passed at both timesteps.
+Separate [fixed-volume TIP3P trajectories](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-engine/TIP3P_NVE_RESULT.md)
+passed sampled energy and independent force checks over 5 and 10 ps; the
+pressure-coupled replay failures remain open.
+These remain development checks; the acceptance gates below are still open.
 
 ## Tasks
 

@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "input_sha256": {
+    "/tmp/gumol-phase2-charge-virial-target/release/examples/phase2_ewald_virial": "0ee22a669d60522347252ae17ff6e20bc0e6c11bb70b8d802ea910d15bb7ce6d",
+    "/tmp/gumol-phase2-charge-virial-20261108/gumol-core/src/energy/global/ewald.rs": "f8b5e0bb74cf13dfcc5667cfe338b63d5aa8ef6862ef1729d06aaff88af8e021",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_ewald_virial.rs": "63564469d4f3ef5a521fe8b064b56b934986b92eeab2968e267afd23ed3b0c1d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-charge-virial.json": "8262236c836d87c0b971537a5aedb24c57776f863abd3a4001c5fb794db31aaa",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_charge_virial.py": "7b98ba9cc3b71cb080ec6bf7f719aaf4706ac70b1a4cca2cfce91029293d973d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_reciprocal_rule.py": "9bf0fe60ab08860f83be16273b25d20805ad8d609afd0d3fb2ff8ed2d4a6be74",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_background_followup.py": "532e29dea575d85e2c9de0ab2a45b20859f88c23136c9b2633d3c8aa1b3c41aa",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/EWALD_BACKGROUND_FOLLOWUP_PROTOCOL.md": "2fddd922119591c8de54e29ce3f786605a1ec8148a2869007f71c781c5eda3a8"
+  },
+  "openmm_version": "8.6.1.dev-b399af4",
+  "box_angstrom": [
+    41.0,
+    48.0,
+    83.0
+  ],
+  "coordinates_angstrom": [
+    [
+      8.2,
+      7.2,
+      16.6
+    ],
+    [
+      18.1,
+      7.2,
+      16.6
+    ],
+    [
+      27.06,
+      32.64,
+      59.76
+    ],
+    [
+      27.06,
+      42.74,
+      59.76
+    ],
+    [
+      4.1,
+      39.36,
+      39.84
+    ],
+    [
+      18.86,
+      43.68,
+      68.89
+    ]
+  ],
+  "cases": [
+    {
+      "charges_e": [
+        0.9,
+        -0.9,
+        0.5,
+        -0.5,
+        0.2,
+        -0.2
+      ],
+      "net_charge_e": 0.0,
+      "topology_sha256": "6c9986c434d3308d2f41254cd2efe9752b0e8a835156247ad00e5ce04518d299",
+      "coordinates_sha256": "176d3d9e36a3641248439a991966367261709633d5aa181ef0b11bd0238dc484",
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax": 45,
+      "energy_kj_mol": -151.3404728308424,
+      "reference_energy_kj_mol": -151.34053940950375,
+      "energy_delta_kj_mol": 6.657866134673895e-05,
+      "forces_kj_mol_nm": [
+        [
+          106.6572997303637,
+          0.192889702696426,
+          -5.508799228610326
+        ],
+        [
+          -106.61880490036381,
+          0.08017994704338,
+          5.267608718463677
+        ],
+        [
+          -2.223062261143566,
+          35.12741180675482,
+          5.436650347705916
+        ],
+        [
+          5.697864991170421,
+          -33.494088998371836,
+          -9.50517234688559
+        ],
+        [
+          0.0919076759692,
+          0.431626490276648,
+          1.074642769430063
+        ],
+        [
+          -3.605205235997433,
+          -2.338018948399461,
+          3.235069739896273
+        ]
+      ],
+      "reference_forces_kj_mol_nm": [
+        [
+          106.65734643025195,
+          0.19288978715323607,
+          -5.508801640632712
+        ],
+        [
+          -106.6188515833966,
+          0.0801799821497141,
+          5.267611024880642
+        ],
+        [
+          -2.223063234509119,
+          35.1274387644173,
+          5.436652728137753
+        ],
+        [
+          5.6978674868411225,
+          -33.49411524098669,
+          -9.505176509680695
+        ],
+        [
+          0.09190771621088614,
+          0.43162667926386505,
+          1.0746432399613386
+        ],
+        [
+          -3.605206815399467,
+          -2.3380199719993215,
+          3.2350711573333784
+        ]
+      ],
+      "virial_kj_mol": [
+        [
+          -115.27030260243691,
+          1.665018005576266,
+          -2.681766552052929
+        ],
+        [
+          1.665018005576266,
+          -37.64983889249143,
+          -3.618008729026467
+        ],
+        [
+          -2.681766552052929,
+          -3.618008729026467,
+          1.579680923087258
+        ]
+      ],
+      "reference_diagonal_virial_kj_mol": [
+        -115.27035331340585,
+        -37.64986706471518,
+        1.5796808818890895
+      ],
+      "diagonal_virial_delta_kj_mol": [
+        5.071096893516369e-05,
+        2.817222375028905e-05,
+        4.1198168432288185e-08
+      ],
+      "background_kj_mol": -0.0,
+      "background_energy_residual_kj_mol": 6.657866134673895e-05,
+      "background_virial_residual_kj_mol": [
+        5.071096893516369e-05,
+        2.817222375028905e-05,
+        4.1198168432288185e-08
+      ],
+      "max_reference_energy_difference_kj_mol": 4.950294396621757e-09,
+      "strain_step_differences_kj_mol": [
+        7.973710580699844e-07,
+        2.9899638320785016e-07,
+        7.787548383930698e-08
+      ],
+      "checks": {
+        "reference_energy_converged": true,
+        "strain_step_converged": true,
+        "forces": true,
+        "energy_background_hypothesis": 

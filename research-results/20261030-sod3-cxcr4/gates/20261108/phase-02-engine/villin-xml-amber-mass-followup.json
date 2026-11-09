@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "inputs_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py": "15a39fcd6bf5bc9e88875979f544508363646be330673e9057ce1e100345e9f4",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_MASS_FOLLOWUP_PROTOCOL.md": "063a87bb1411f0cfdf6095f32cc6f5e2499c5d93d322f2a026838393af847325",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/VILLIN_XML_AMBER_INDEPENDENT_PROTOCOL.md": "d8acbacf48f5c65970eee4d0263a7117d97b0fabe1c7f3df7d076bee14563743",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-xml-amber.json": "c6fa56dd3770b58da056eb369e6441a30605c2587f9c89366b4048069bcd6631",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/villin-before-mass-correction.py.txt": "0280d81b61e19c543889bd37080328288cdccb2f5bc9ea369abc34b6a41112d2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/test.pdb": "28063e62f8686dc0ec27c723a9d39bf29327874fcf4fd990090d22dc5f925470",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14-all.xml": "96d635545c36ce248e37d23ea82fa05ce4d2e1a6a42cd6d0ec5db3cfe30ca44c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/data/amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "989d191614667cb35acf3512eea07ee502d5463c3dbd2881f132a3cb3e21ca9d",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_configured_virial.rs": "fc797d9fa431b3997ddf2e9a65c5326057cc631063d53e65e33ae61f1e46d34e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "runs": [
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "prepare"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 2.7593666440006928,
+      "peak_rss_kib": 159320,
+      "stdout_sha256": "477b67bbc654eab7a8762d233d324e007b0e32ba85e6197221777c27e8c47ba9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/bin/python",
+        "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py",
+        "reference",
+        "0",
+        "1e-9"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "seconds": 0.8045245279972733,
+      "peak_rss_kib": 95344,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "75ad0efdb8014d45379ad9fa14c1555b8214ea45d7aa323d507453a57ce1e18a"
+    }
+  ],
+  "cases": [],
+  "seeds": [
+    null,
+    41123,
+    41137
+  ],
+  "preparation": {
+    "atoms": 8867,
+    "residues": 2798,
+    "total_charge_e": -2.359745946984692e-08,
+    "max_mass_difference_dalton": 0.0,
+    "max_charge_difference_e": 2.195112647207509e-09,
+    "force_types": [
+      "HarmonicBondForce",
+      "NonbondedForce",
+      "PeriodicTorsionForce",
+      "HarmonicAngleForce"
+    ],
+    "openmm_version": "8.6.1.dev-b399af4",
+    "parmed_version": "4.3.1"
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "message": "reference-0-1e-9 failed: Traceback (most recent call last):\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py\", line 221, in <module>\n    reference(int(sys.argv[2]), sys.argv[3], len(sys.argv) == 5 and sys.argv[4] == 'control')\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py\", line 79, in reference\n    _, system, nb = xml_system(accuracy)\n                    ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_villin_xml_amber.py\", line 35, in xml_system\n    system = ff.createSystem(pdb.topology, nonbondedMethod=app.Ewald,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/forcefield.py\", line 1477, in createSystem\n    force.createForce(sys, data, nonbondedMethod, nonbondedCutoff, args)\n  File \"/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/app/forcefield.py\", line 2820, in createForce\n    force.setEwaldErrorTolerance(args['ewaldErrorTolerance'])\n  File \"/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-axis-convention-20261108/python-environment/lib/python3.12/site-packages/openmm/openmm.py\", line 17880, in setEwaldErrorTolerance\n    return _openmm.NonbondedForce_setEwaldErrorTolerance(self, tol)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: in method NonbondedForce_setEwaldErrorTolerance, argument 2 could not be converted to type double\n"
+  },
+  "output_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/prepare.stdout": "477b67bbc654eab7a8762d233d324e007b0e32ba85e6197221777c27e8c47ba9",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/villin.prmtop": "6e925beb122c565fdefd3e990c3c1a7bd5f9ccd45ae0f513ca76c42905b8808f",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/frame0.inpcrd": "993680fe22e55f987e0772b465dc9939d1a2c804e41a9833fc24607d0d426689",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/frame1.inpcrd": "200ada819a24ba6e2a5f3857679579d2db23c6283b11bdc50dbcf1f654c1df8e",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/frame2.inpcrd": "6b76085019c38471e172c1fa4ab1226056e4e2dd2baaa3b8de2709956877b5c7",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/reference-0-1e-9.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/villin-xml-amber-mass-followup-20261108/reference-0-1e-9.stderr": "75ad0efdb8014d45379ad9fa14c1555b8214ea45d7aa323d507453a57ce1e18a"
+  }
+}

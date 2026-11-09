@@ -485,6 +485,7 @@ impl System {
     /// restriction. Amber 1–4 interactions use `1/SCNB` (default `1/2`).
     pub fn set_lennard_jones_scale(&mut self, i: usize, j: usize, scale: f64) {
         self.interactions.set_lj_scale(i, j, scale);
+        self.pair_revision = NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Scale applied to the Lennard-Jones interaction of atoms `i` and `j`.

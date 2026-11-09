@@ -1,0 +1,25 @@
+{
+  "interface_report_sha256": "1d048a065ae52c5194ef70b12a1909bd83e124562dbe7e4327944f99071a6e1d",
+  "pairs": {
+    "A": {
+      "AB": "pass",
+      "AC": "pass",
+      "AD": "pass",
+      "BC": "pass",
+      "BD": "pass",
+      "CD": "pass"
+    },
+    "B": {
+      "AB": "pass",
+      "AC": "pass",
+      "AD": "pass",
+      "BC": "pass",
+      "BD": "pass",
+      "CD": "pass"
+    }
+  },
+  "scope": "Scalar cross-check of the same deposited coordinates and cutoff definitions; not independent biological validation",
+  "script_sha256": "0687cfbd929652d970a1497a2a6561868b479258967df44e9e8dac160a9731db",
+  "source_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "status": "pass"
+}

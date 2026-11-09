@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "peptide_types": 9,
+  "environment_types": 16,
+  "type_pairs_checked": 144,
+  "max_absolute_coefficient_difference_amber_units": 0.00482748681679368,
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/audit_walp23_popc_cross_lj.py": "d23ebd3f67279a683a4a3eef3395a71e8376d1c4191dc2fb34401d467448056b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_POPC_CROSS_LJ_PROTOCOL.md": "57d8049e5010d6586c8a6decace20d4dd264673cb057ecc53e642700294a8bfb",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-popc-exception-repair.json": "d6615a106ca3d7afd041922989ea9c6cc41db303de8e6cb656955bfdd5a6f9ec",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b"
+  },
+  "limitations": "Cross-mixing parameter audit only; no physical membrane validation."
+}

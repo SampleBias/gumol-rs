@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "repository-pme-post-refactor-reproduction",
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial": "e2b81d5727c3a77305611fef384b996282f5cace1cccdae616773af1c3c49532",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13061/reference-1e-10.txt": "f56a894c61e041eea1fd66e7b882cad58ae60f81ec7cb82e9bce105fee0eb474",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/pme-configured-root-popc.json": "2fdc453c050a1678a12b3d6bd856231c1c35b03d64f455b32a4fa1c9c47fce8c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/pme-configured-root-tight.json": "95b5d8aa7c2db507e9fe728fd3e3997276f632f6c1ee83bc538db77604a0127d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_CONFIGURED_ROOT_REFACTOR_PROTOCOL.md": "c36875865aee6605a62ec677837e0e1792064eb47d973e808f68cde80162c0ac",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/pme-configured-root-popc-20261108/13061.stdout": "7cc524ac65d7bbb45e7b547e8e68d7d666b5cfe43b6b96b22102a1ecb6744c40",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/pme-configured-root-tight-20261108/13061-1e-9.stdout": "ccf1d0d572db9d4c6ae0246f3512e2cb5e135ba361643b574696328591fd7e6f",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_pme_configured_root_refactor.py": "d0e8560f238b7bfa8be58206f4de424d32c7a2388c43fb60835bbc072cd50303",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_pme_amber_popc_reference.py": "980c44473c045c6573a292c8b078a8ed0d0570d4d510a6847c17befb8da0f4ba",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_configured_virial.rs": "fc797d9fa431b3997ddf2e9a65c5326057cc631063d53e65e33ae61f1e46d34e",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/amber.rs": "b702cc141c106aa5f84ffcd8c68495f5f3189a098e11f53a64dd8779c0dcc5e3",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-input/src/simulations/system.rs": "ad1f8dce724a1268c1ce160f70fa6ef2b749b6ed55a3d66d14dcc6c66c920005",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/ewald.rs": "50569530499c6c54a24fd347dae1a6bb1f0761037130bb346c319ca63b0a4285",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863"
+  },
+  "cases": [
+    {
+      "accuracy": "1e-5",
+      "run": {
+        "command": [
+          "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd",
+          "1e-5"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 14.83401618300013,
+        "peak_rss_kib": 212892,
+        "stdout_sha256": "ceb2ea39b55e46074b97eb43692aff014d81a85ee728389a5fe9434da6b69e6c",
+        "stderr_sha256": "98dc9268c28445cfe6d9c56d21d8e2a3fc619eacbc63ea3ac2921f0870c2807e"
+      },
+      "energy_difference_from_prior_kj_mol": 0.0,
+      "max_force_difference_from_prior_kj_mol_nm": 3.89910326248355e-13,
+      "reference_energy_error_kj_mol": 2.0180634156276938,
+      "reference_energy_limit_kj_mol": 0.9999356508876769,
+      "reference_forces": {
+        "passed": false,
+        "components_over_limit": 15778,
+        "max_absolute_error_kj_mol_nm": 3.5406135699173547,
+        "max_error_atom_zero_based": 5648,
+        "max_error_axis_zero_based": 2,
+        "rms_error_kj_mol_nm": 0.44450129046516884
+      },
+      "reference_passed": false,
+      "passed": true
+    },
+    {
+      "accuracy": "1e-9",
+      "run": {
+        "command": [
+          "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_pme_configured_virial",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop",
+          "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd",
+          "1e-9"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "wall_seconds": 15.63254357400001,
+        "peak_rss_kib": 212900,
+        "stdout_sha256": "9f54cc47988e50acb9537b5bf4f2273d0fe6b7a269dbc8b55c682b1e50bc7034",
+        "stderr_sha256": "7fa4a3d5dd9846a98ee81f3a4d378f76b4c0ace362cc63cb298b1eeb0888f71c"
+      },
+      "energy_difference_from_prior_kj_mol": 0.0,
+      "max_force_difference_from_prior_kj_mol_nm": 3.481659405224491e-13,
+      "reference_energy_error_kj_mol": 0.04200008408224676,
+      "reference_energy_limit_kj_mol": 0.9999356508876769,
+      "reference_forces": {
+        "passed": true,
+        "components_over_limit": 0,
+        "max_absolute_error_kj_mol_nm": 0.0030817779217144903,
+        "max_error_atom_zero_based": 3676,
+        "max_error_axis_zero_based": 1,
+        "rms_error_kj_mol_nm": 0.0002859525653341151
+      },
+      "reference_passed": true,
+      "passed": true
+    }
+  ],
+  "failure": null,
+  "raw_output_directory": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/pme-configured-root-refactor-20261108",
+  "limitations": "One reused state; no independent production validation."
+}

@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "status": "failed",
+  "input_sha256": {
+    "/tmp/gumol-phase2-pme-corrected-target/release/examples/phase2_pme_spacing_virial": "9fa422ab999337698515219e253faaf11664effde3b49fc8a13528541fdf69aa",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_pme_spacing_virial.rs": "991c276eef943e30eb9ccff728e64e07ce069b0bfe1e81a14ce604df50077ab4",
+    "/tmp/gumol-phase2-pme-background-20261108/gumol-core/src/energy/global/pme.rs": "ded05e026b606f2a580301e849be91485c1decc594883c4e9729c98919fc6c76",
+    "/tmp/gumol-phase2-pme-background-20261108/gumol-core/src/energy/global/ewald.rs": "3bf604876102ad1920d454b41e04733e70aeae2d405e5a3492df7fb8bbfaf60b",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/pme-background-candidate.json": "dd20d4a83d365c250707defc594c7e63c2d802673cb8f6ab61c0b54c35bbeec1",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/ewald-background-candidate.json": "2f48202e5619cb0277a43b9da45f0dad0c86b9661be93ada2df3619150830ed5",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_SPACING_FOLLOWUP_PROTOCOL.md": "f0ab7d36814cfb7f18fb29d4626dafb7f4c55f5cf96346d168241945fd433722",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_pme_spacing_followup.py": "10b33abd3debfea9a7682f78ad43ed952a1209dbbda268cc8ef9dd33430a479c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_ewald_charge_virial.py": "7b98ba9cc3b71cb080ec6bf7f719aaf4706ac70b1a4cca2cfce91029293d973d",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_reciprocal_rule.py": "9bf0fe60ab08860f83be16273b25d20805ad8d609afd0d3fb2ff8ed2d4a6be74"
+  },
+  "limits": {
+    "address_space_bytes": 2147483648,
+    "wall_seconds": 90
+  },
+  "cases": [
+    {
+      "spacing_angstrom": 0.5,
+      "wall_seconds": 0.07888412200009043,
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 39,
+      "energy_kj_mol": -283.08193127512385,
+      "forces_kj_mol_nm": [
+        [
+          363.1292437979723,
+          111.93079210934371,
+          -2.092405117135065
+        ],
+        [
+          -362.67066745531434,
+          -112.13662647959698,
+          3.328471613905831
+        ],
+        [
+          58.60340927908136,
+          78.07659793002536,
+          57.762064884702255
+        ],
+        [
+          -58.77441938409343,
+          -78.11448544980045,
+          -59.22942295541644
+        ],
+        [
+          11.32631017838176,
+          7.411459945664277,
+          -5.583308125451109
+        ],
+        [
+          -11.404535675754762,
+          -7.508369445187837,
+          5.379569123392598
+        ]
+      ],
+      "virial_kj_mol": [
+        [
+          -211.61876197095447,
+          -83.51632457152846,
+          -14.80217756965751
+        ],
+        [
+          -83.51632457152846,
+          -49.83916968779355,
+          -21.040783170494816
+        ],
+        [
+          -14.80217756965751,
+          -21.040783170494816,
+          -21.48854609780485
+        ]
+      ],
+      "energy_error_kj_mol": 0.026205510531099208,
+      "max_force_error_kj_mol_nm": 0.30692431617431737,
+      "max_diagonal_virial_error_kj_mol": 0.04254873221710653,
+      "max_difference_from_original_0_5": 0.0,
+      "checks": {
+        "energy": false,
+        "forces": false,
+        "virial_diagonal": false
+      }
+    },
+    {
+      "spacing_angstrom": 0.35,
+      "wall_seconds": 0.2648124759998609,
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 39,
+      "energy_kj_mol": -283.06017040492924,
+      "forces_kj_mol_nm": [
+        [
+          363.2893799502786,
+          112.0124583198126,
+          -1.813236868180723
+        ],
+        [
+          -363.03708007365645,
+          -111.7350489295537,
+          3.607659936971646
+        ],
+        [
+          58.500193736033836,
+          78.19091636008993,
+          57.66664487967967
+        ],
+        [
+          -58.721597977228,
+          -78.2288071729332,
+          -59.10495948085695
+        ],
+        [
+          11.33444367853288,
+          7.390376075347336,
+          -5.577141340597143
+        ],
+        [
+          -11.396862469464116,
+          -7.490714844145947,
+          5.363482238549176
+        ]
+      ],
+      "virial_kj_mol": [
+        [
+          -211.6398990097977,
+          -83.51813419129931,
+          -14.802188081962163
+        ],
+        [
+          -83.51813419129931,
+          -49.87341378874748,
+          -21.04063245565743
+        ],
+        [
+          -14.802188081962163,
+          -21.04063245565743,
+          -21.52463568805935
+        ]
+      ],
+      "energy_error_kj_mol": 0.004444640336487282,
+      "max_force_error_kj_mol_nm": 0.1029265602278997,
+      "max_diagonal_virial_error_kj_mol": 0.008304631263179374,
+      "max_difference_from_original_0_5": 0.4015775500432852,
+      "checks": {
+        "energy": true,
+        "forces": false,
+        "virial_diagonal": true
+      }
+    },
+    {
+      "spacing_angstrom": 0.25,
+      "wall_seconds": 0.6575357890001214,
+      "alpha_per_angstrom": 0.40147348170157293,
+      "kmax_diagnostic": 39,
+      "energy_kj_mol": -283.0569536964551,
+      "forces_kj_mol_nm": [
+        [
+          363.2714972141465,
+          111.97863700695625,
+          -1.85069905830896
+        ],
+        [
+          -362.89568844854006,
+          -111.83361208988389,
+          3.570196102943719
+        ],
+        [
+          58.50633605911265,
+          78.17875344567567,
+          57.70701192700213
+        ],
+        [
+          -58.74521264375358,
+          -78.2166440856995,
+          -59.13956601995293
+        ],
+        [
+          11.330612692945627,
+          7.39542427238923,
+          -5.580816017932698
+        ],
+        [
+          -11.397790989242454,
+          -7.492534650144044,
+          5.364472092016801
+        ]
+      ],
+      "virial_kj_mol": [
+        [
+          -211.6456006649763,
+          -83.5181295253277,
+          -14.802159957027088
+        ],
+        [
+          -83.5181295253277,
+          -49.87955472077331,
+          -21.040578048844075
+        ],
+        [
+          -14.802159957027088,
+          -21.040578048844075,
+          -21.52504093426601
+        ]
+      ],
+      "energy_error_kj_mol": 0.0012279318623313884,
+      "max_force_error_kj_mol_nm": 0.038465064888498546,
+      "max_diagonal_virial_error_kj_mol": 0.0021636992373501585,
+      "max_difference_from_original_0_5": 0.30301438971309835,
+      "checks": {
+        "energy": true,
+        "forces": false,
+        "virial_diagonal": true
+      }
+    }
+  ],
+  "failure": null,
+  "limitations": "One neutral static fixture, research-only mesh, not production validation.",
+  "reproduces_original": true,
+  "force_errors_strictly_decrease": true,
+  "virial_errors_strictly_decrease": true,
+  "finest_meets_bounds": false
+}

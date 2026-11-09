@@ -109,6 +109,24 @@ pub fn read_amber(prmtop: &str, inpcrd: &str, options: &AmberOptions) -> Result<
     read_amber_with_dispersion(prmtop, inpcrd, options, false)
 }
 
+/// Read an Amber system with an explicit PME interpolation order.
+///
+/// This requires [`AmberCoulomb::Pme`] and an even order between 2 and 8.
+/// The order is a numerical setting, not an accuracy guarantee; validate the
+/// resulting mesh against the system and observables being studied.
+#[cfg(feature = "pme")]
+pub fn read_amber_with_pme_order(
+    prmtop: &str,
+    inpcrd: &str,
+    options: &AmberOptions,
+    order: usize,
+) -> Result<System, Error> {
+    if options.coulomb != AmberCoulomb::Pme {
+        return Err(Error::from("an explicit Amber PME order requires the PME Coulomb solver"));
+    }
+    read_amber_with_dispersion_and_pme_order(prmtop, inpcrd, options, false, order)
+}
+
 /// Reject non-finite numeric input in the restricted recovery reconstruction path.
 pub(crate) fn validate_recovery_amber_finite(prmtop: &str, inpcrd: &str) -> Result<(), Error> {
     let flags = parse_flags(prmtop)?;
@@ -139,12 +157,30 @@ pub(crate) fn read_amber_with_dispersion(
     options: &AmberOptions,
     dispersion_correction: bool,
 ) -> Result<System, Error> {
+    read_amber_with_dispersion_and_pme_order(prmtop, inpcrd, options, dispersion_correction, 4)
+}
+
+fn validate_amber_options(options: &AmberOptions, pme_order: usize) -> Result<(), Error> {
+    if !(2..=8).contains(&pme_order) || !pme_order.is_multiple_of(2) {
+        return Err(Error::from("Amber PME order must be an even integer from 2 to 8"));
+    }
     if options.ewald_accuracy <= 0.0 {
         return Err(Error::from("Amber Ewald accuracy must be positive"));
     }
     if !options.pme_spacing.is_finite() || options.pme_spacing <= 0.0 {
         return Err(Error::from("Amber PME spacing must be finite and positive"));
     }
+    Ok(())
+}
+
+pub(crate) fn read_amber_with_dispersion_and_pme_order(
+    prmtop: &str,
+    inpcrd: &str,
+    options: &AmberOptions,
+    dispersion_correction: bool,
+    pme_order: usize,
+) -> Result<System, Error> {
+    validate_amber_options(options, pme_order)?;
     let flags = parse_flags(prmtop)?;
     let natom = flag_floats(&flags, "CHARGE")?.len();
     if natom == 0 {
@@ -239,7 +275,7 @@ pub(crate) fn read_amber_with_dispersion(
     }
     if has_charge {
         let cutoff = options.cutoff.expect("cutoff checked above");
-        add_coulomb(&mut system, options, cutoff, coulomb_scales);
+        add_coulomb(&mut system, options, cutoff, coulomb_scales, pme_order);
     }
     warn_missing_bonded(&system);
     attach_labels(&mut system, &flags, natom)?;
@@ -549,7 +585,10 @@ fn add_coulomb(
     options: &AmberOptions,
     cutoff: f64,
     scales: HashMap<(usize, usize), f64>,
+    pme_order: usize,
 ) {
+    #[cfg(not(feature = "pme"))]
+    let _ = pme_order;
     match options.coulomb {
         AmberCoulomb::Ewald => {
             let mut ewald = Ewald::with_accuracy(cutoff, options.ewald_accuracy, system);
@@ -560,7 +599,8 @@ fn add_coulomb(
         #[cfg(feature = "pme")]
         AmberCoulomb::Pme => {
             let ewald = Ewald::with_accuracy(cutoff, options.ewald_accuracy, system);
-            let mut pme = gumol_core::Pme::new(cutoff, options.pme_spacing, 4, Some(ewald.alpha));
+            let mut pme =
+                gumol_core::Pme::new(cutoff, options.pme_spacing, pme_order, Some(ewald.alpha));
             pme.set_restriction(PairRestriction::Exclude13);
             pme.set_coulomb_pair_scales(scales);
             system.set_coulomb_potential(Box::new(gumol_core::SharedPme::new(pme)));
@@ -1758,12 +1798,51 @@ charges
         assert!(amber.atom_labels().is_empty());
 
         #[cfg(feature = "pme")]
-        for spacing in [0.7, 2.2] {
+        for (spacing, order) in [(0.7, 4), (2.2, 4), (0.7, 6), (0.7, 8)] {
             options.coulomb = AmberCoulomb::Pme;
             options.pme_spacing = spacing;
-            let imported = read_amber(&prmtop, inpcrd, &options).expect("Amber PME");
+            let imported =
+                read_amber_with_pme_order(&prmtop, inpcrd, &options, order).expect("Amber PME");
+            if order == 6 {
+                let directory = tempfile::tempdir().unwrap();
+                std::fs::write(directory.path().join("fixture.prmtop"), &prmtop).unwrap();
+                std::fs::write(directory.path().join("fixture.inpcrd"), inpcrd).unwrap();
+                let config = "\
+[input]
+version = 1
+[[systems]]
+amber_prmtop = 'fixture.prmtop'
+amber_inpcrd = 'fixture.inpcrd'
+amber_cutoff = '8 A'
+amber_coulomb = 'pme'
+amber_pme_spacing = '0.7 A'
+amber_pme_order = 6
+";
+                let path = directory.path().join("input.toml");
+                let from_toml = crate::Input::from_str(path.clone(), config)
+                    .unwrap()
+                    .read_system()
+                    .expect("Amber PME order from TOML");
+                assert_eq!(
+                    EnergyEvaluator::new(&from_toml).coulomb(),
+                    EnergyEvaluator::new(&imported).coulomb()
+                );
+                let ewald_config =
+                    config.replace("amber_coulomb = 'pme'", "amber_coulomb = 'ewald'");
+                let error = crate::Input::from_str(path, &ewald_config)
+                    .unwrap()
+                    .read_system()
+                    .err()
+                    .expect("order on Ewald must fail");
+                assert!(error.to_string().contains("requires amber_coulomb"));
+            }
+            if order == 4 {
+                let default = read_amber(&prmtop, inpcrd, &options).expect("default Amber PME");
+                let explicit = EnergyEvaluator::new(&imported).coulomb();
+                assert_eq!(explicit, EnergyEvaluator::new(&default).coulomb());
+            }
             let alpha = Ewald::with_accuracy(8.0, options.ewald_accuracy, &reference).alpha;
-            let mut pme = gumol_core::Pme::new(8.0, spacing, 4, Some(alpha));
+            let mut pme = gumol_core::Pme::new(8.0, spacing, order, Some(alpha));
             pme.set_restriction(PairRestriction::Exclude13);
             let mut scales = HashMap::new();
             let _ = scales.insert((0, 3), 1.0 / 1.2);
@@ -1772,6 +1851,28 @@ charges
             let actual = EnergyEvaluator::new(&imported).coulomb();
             let expected = EnergyEvaluator::new(&reference).coulomb();
             assert!((actual - expected).abs() <= 1e-12 * expected.abs().max(1.0));
+            let mut actual_forces = vec![gumol_core::Vector3D::zero(); imported.size()];
+            let mut expected_forces = vec![gumol_core::Vector3D::zero(); reference.size()];
+            imported.coulomb_potential().unwrap().forces(&imported, &mut actual_forces);
+            reference.coulomb_potential().unwrap().forces(&reference, &mut expected_forces);
+            for (actual, expected) in actual_forces.iter().zip(expected_forces.iter()) {
+                for axis in 0..3 {
+                    assert!((actual[axis] - expected[axis]).abs() <= 1e-12);
+                }
+            }
+        }
+    }
+
+    #[cfg(feature = "pme")]
+    #[test]
+    fn explicit_pme_order_requires_pme_and_a_supported_even_order() {
+        let mut options = AmberOptions::default();
+        let error = read_amber_with_pme_order("", "", &options, 6).err().unwrap();
+        assert!(error.to_string().contains("requires the PME"));
+        options.coulomb = AmberCoulomb::Pme;
+        for order in [0, 1, 3, 9, 10, usize::MAX] {
+            let error = read_amber_with_pme_order("", "", &options, order).err().unwrap();
+            assert!(error.to_string().contains("order"));
         }
     }
 

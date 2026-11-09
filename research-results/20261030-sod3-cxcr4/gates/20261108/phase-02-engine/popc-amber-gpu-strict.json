@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "cases": [
+    {
+      "seed": 13061,
+      "exit_code": 0,
+      "stdout": "{\"atoms\":8273,\"coulomb_energy_difference_internal\":5.293543381412746e-13,\"coulomb_stats\":[1,0,0],\"max_coulomb_force_difference_internal\":1.196959198423997e-16,\"max_coulomb_virial_difference_internal\":3.3217872896784684e-13,\"max_total_force_cpu_kj_mol_nm\":6.770071081518836e-8,\"max_total_force_openmm_kj_mol_nm\":0.003081774866931397,\"pair_stats\":[1,0,0]}\n",
+      "stderr": "",
+      "elapsed_seconds": 6.140853335000429,
+      "measurements": {
+        "atoms": 8273,
+        "coulomb_energy_difference_internal": 5.293543381412746e-13,
+        "coulomb_stats": [
+          1,
+          0,
+          0
+        ],
+        "max_coulomb_force_difference_internal": 1.196959198423997e-16,
+        "max_coulomb_virial_difference_internal": 3.3217872896784684e-13,
+        "max_total_force_cpu_kj_mol_nm": 6.770071081518836e-08,
+        "max_total_force_openmm_kj_mol_nm": 0.003081774866931397,
+        "pair_stats": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 13079,
+      "exit_code": 0,
+      "stdout": "{\"atoms\":8273,\"coulomb_energy_difference_internal\":1.042721464727947e-12,\"coulomb_stats\":[1,0,0],\"max_coulomb_force_difference_internal\":1.249000902703301e-16,\"max_coulomb_virial_difference_internal\":4.2543746303636e-13,\"max_total_force_cpu_kj_mol_nm\":5.560674409821331e-8,\"max_total_force_openmm_kj_mol_nm\":0.003114254669325689,\"pair_stats\":[1,0,0]}\n",
+      "stderr": "",
+      "elapsed_seconds": 6.098474447000626,
+      "measurements": {
+        "atoms": 8273,
+        "coulomb_energy_difference_internal": 1.042721464727947e-12,
+        "coulomb_stats": [
+          1,
+          0,
+          0
+        ],
+        "max_coulomb_force_difference_internal": 1.249000902703301e-16,
+        "max_coulomb_virial_difference_internal": 4.2543746303636e-13,
+        "max_total_force_cpu_kj_mol_nm": 5.560674409821331e-08,
+        "max_total_force_openmm_kj_mol_nm": 0.003114254669325689,
+        "pair_stats": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 13093,
+      "exit_code": 0,
+      "stdout": "{\"atoms\":8273,\"coulomb_energy_difference_internal\":1.2150280781497713e-12,\"coulomb_stats\":[1,0,0],\"max_coulomb_force_difference_internal\":1.457167719820518e-16,\"max_coulomb_virial_difference_internal\":3.907985046680551e-13,\"max_total_force_cpu_kj_mol_nm\":5.863133623051908e-8,\"max_total_force_openmm_kj_mol_nm\":0.0031062267624992757,\"pair_stats\":[1,0,0]}\n",
+      "stderr": "",
+      "elapsed_seconds": 6.493299350997404,
+      "measurements": {
+        "atoms": 8273,
+        "coulomb_energy_difference_internal": 1.2150280781497713e-12,
+        "coulomb_stats": [
+          1,
+          0,
+          0
+        ],
+        "max_coulomb_force_difference_internal": 1.457167719820518e-16,
+        "max_coulomb_virial_difference_internal": 3.907985046680551e-13,
+        "max_total_force_cpu_kj_mol_nm": 5.863133623051908e-08,
+        "max_total_force_openmm_kj_mol_nm": 0.0031062267624992757,
+        "pair_stats": [
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "inputs_sha256": {
+    "target/release/examples/phase2_popc_amber_gpu": "a74d9d6057ccb3ab32df7bfbf22a9fd554dc3c933d189950ab2d8ab385c0c8f6",
+    "gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-amber-gpu-corrected.json": "be55de42e48ecae9d5719b7c098d99fe639e430c9372a00d4ad31bdd2b25290d",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/popc-amber-gpu-related.json": "5fa91bc1eea086bb76a43f0c3736a56310f62f9458be79ea9c7dc09f3e4a40d2",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/POPC_AMBER_GPU_STRICT_PROTOCOL.md": "ad801e4d8f336640e889cdfd1c2bcda0084e18bfe9865aa44008b587e5d65c71",
+    "research-results/20261030-sod3-cxcr4/validate_popc_amber_gpu_strict.py": "2e005484278a7049f3b3100ddd46d13b4d9d4006661f3b2c1c1b548b928b00c1",
+    "dev_archive/generated/phase2-popc-gpu-before-strict-20261108/phase2_popc_amber_gpu": "d09cc9405470123f37730df6a23d734043627462fa0b5a2925ad35b2241edb18",
+    "dev_archive/generated/phase2-popc-gpu-before-strict-20261108/gpu-lib.rs": "246765dc70f994439f5c65f836c60f2ed758e46163b946df625b5d13d00f3fa4",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13061/popc-smoke.inpcrd": "86c6cf845fa170c5df8eaeb74a1c2c21e0f9268e2edaa35c8c22924dba7c2b50",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13061/reference-1e-10.txt": "f56a894c61e041eea1fd66e7b882cad58ae60f81ec7cb82e9bce105fee0eb474",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13079/popc-smoke.inpcrd": "6a0aa21dc8b9050b10e20a453e8af8c7e3c150cb02e76ddb3341e3fc9a86ce12",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13079/reference-1e-10.txt": "ae800700ff82f48e1dc13b1df47c01e54a1d3d38935c88aea642c09c00841f14",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.prmtop": "8ec9a2f18b858e98ee333f587dbf232663f4facbba3bc63ed1e4c7fb46d12fb2",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-unseen-states-20261108/13093/popc-smoke.inpcrd": "331ef106b12fb210a3997aeaf88f09a2e1ad5d40766e7bedabcd83420e85cc06",
+    "dev_archive/generated/ewald-revised-rule-20261108/gumol-ewald-revised-heldout-20261108/13093/reference-1e-10.txt": "b8b66fecea9af1dc22d8c9f70caa4f91ac031a86397ebbd577dd538d72030e39"
+  },
+  "max_child_rss_kib": 648372
+}

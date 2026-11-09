@@ -13,6 +13,7 @@ import numpy as np
 import openmm as mm
 from openmm import app, unit
 import parmed
+import rigid_water_constraints as rigid
 
 
 def sha(path):
@@ -34,6 +35,22 @@ def minimum_heavy_distance(xyz, groups, masses, box):
             best = float(d2[index])
             pair = [int(selected[start + index[0]]), int(selected[index[1]])]
     return best**0.5, pair
+
+
+def maximum_constraint_error(system, xyz, box):
+    """Check every in-memory or serialized constrained distance in Å."""
+    if not np.isfinite(xyz).all() or not np.isfinite(box).all() or np.min(box) <= 0:
+        raise ValueError('nonfinite positions or invalid cell')
+    worst = 0.0
+    for i in range(system.getNumConstraints()):
+        a, b, target = system.getConstraintParameters(i)
+        delta = xyz[a] - xyz[b]
+        delta -= box * np.rint(delta / box)
+        distance = target.value_in_unit(unit.angstrom)
+        if not np.isfinite(distance) or distance <= 0:
+            raise ValueError('invalid constraint target')
+        worst = max(worst, abs(float(np.linalg.norm(delta)) / distance - 1.0))
+    return worst
 
 
 def parameter_snapshot(top):
@@ -145,9 +162,16 @@ def main():
         raise ValueError(f'retained exception parameters changed: {max_delta}')
     # The crop creates artificial seam clashes. Resolve them with an explicit,
     # finite OpenMM minimization at fixed cell before attempting dynamics.
-    system = app.AmberPrmtopFile(str(top)).createSystem(
+    amber = app.AmberPrmtopFile(str(top))
+    system = amber.createSystem(
         nonbondedMethod=app.PME, nonbondedCutoff=1.0 * unit.nanometer,
         constraints=app.HBonds, rigidWater=True)
+    # This converted Amber topology has O-H bonds and an H-O-H angle but no
+    # H-H bond. OpenMM's Amber reader does not add H-H constraints here even
+    # with rigidWater=True, so reconstruct them explicitly and audit them.
+    water_constraints, _ = rigid.ensure_rigid_water(system, amber.topology)
+    if water_constraints['waters'] != len(water_groups):
+        raise ValueError('water constraint count differs from selected water molecules')
     integrator = mm.VerletIntegrator(0.001 * unit.picoseconds)
     context = mm.Context(system, integrator, mm.Platform.getPlatformByName('CPU'), {'Threads': '1'})
     restart = app.AmberInpcrdFile(str(crd))
@@ -161,14 +185,25 @@ def main():
     energy_after = state.getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)
     force = np.asarray(state.getForces(asNumpy=True).value_in_unit(unit.kilojoule_per_mole / unit.nanometer))
     relaxed = np.asarray(state.getPositions(asNumpy=True).value_in_unit(unit.angstrom))
+    constraint_error = maximum_constraint_error(system, relaxed, box)
     maximum_force = float(np.max(np.linalg.norm(force, axis=1)))
     relaxed_minimum, relaxed_closest = minimum_heavy_distance(relaxed, selected_owner, masses, box)
     if not np.isfinite(energy_before) or not np.isfinite(energy_after) or not np.all(np.isfinite(force)) or energy_after >= energy_before:
         raise ValueError('minimization produced non-finite or non-decreasing energy')
     if relaxed_minimum < 2.0 or maximum_force > 5000:
         raise ValueError(f'relaxed fixture fails geometric/force screen: min {relaxed_minimum:.4f} A; max force {maximum_force:.1f} kJ/mol/nm')
+    if constraint_error > 1e-4:
+        raise ValueError(f'relaxed fixture exceeds constraint tolerance: {constraint_error}')
     patch.coordinates = relaxed
     patch.save(str(crd), overwrite=True)
+    saved = app.AmberInpcrdFile(str(crd))
+    saved_positions = np.asarray(saved.positions.value_in_unit(unit.angstrom))
+    saved_box = np.diag(np.asarray(saved.boxVectors.value_in_unit(unit.angstrom)))
+    if saved_positions.shape != relaxed.shape or not np.allclose(saved_box, box, rtol=0, atol=1e-7):
+        raise ValueError('serialized fixture has an invalid coordinate shape or cell')
+    serialized_constraint_error = maximum_constraint_error(system, saved_positions, saved_box)
+    if serialized_constraint_error > 1e-4:
+        raise ValueError(f'serialized fixture exceeds constraint tolerance: {serialized_constraint_error}')
     result = {'schema_version': 1, 'status': 'prepared', 'kind': 'popc-engineering-smoke-patch',
               'source_topology_sha256': args.topology_sha256, 'source_coordinates_sha256': args.coordinates_sha256,
               'selection': 'source-cell lower x/y half; complete lipid and water molecules by P/O anchors',
@@ -183,7 +218,10 @@ def main():
                                'method': 'PME fixed cell, hydrogen bond constraints and rigid water',
                                'cutoff_nm': 1.0, 'max_iterations': 1000, 'tolerance_kj_mol_nm': 10.0,
                                'duration_seconds': elapsed, 'initial_energy_kj_mol': energy_before,
-                               'final_energy_kj_mol': energy_after, 'maximum_force_kj_mol_nm': maximum_force},
+                               'final_energy_kj_mol': energy_after, 'maximum_force_kj_mol_nm': maximum_force,
+                               'water_constraints': water_constraints,
+                               'maximum_relative_constraint_error': constraint_error,
+                               'serialized_maximum_relative_constraint_error': serialized_constraint_error},
               'retained_nonbonded_exceptions': len(expected),
               'exception_max_parameter_difference': max_delta,
               'topology_sha256': sha(top), 'coordinates_sha256': sha(crd),

@@ -5,8 +5,8 @@
 
 use gumol::gpu::{GpuAccelerator, GpuForceProvider};
 use gumol::{
-    ForceProvider, LennardJones, Molecule, PairInteraction, PairRestriction, Particle,
-    PotentialSpline, System, UnitCell, Vector3D, ZBL,
+    ForceProvider, LennardJones, LennardJonesAB, Molecule, PairInteraction, PairRestriction,
+    Particle, PotentialSpline, System, UnitCell, Vector3D, ZBL,
 };
 
 fn accelerator() -> Option<GpuAccelerator> {
@@ -27,6 +27,123 @@ fn accelerator() -> Option<GpuAccelerator> {
             None
         }
     }
+}
+
+#[test]
+fn amber_ab_pairs_match_cpu_with_and_without_neighbor_list_and_exclusions() {
+    let Some(gpu) = accelerator() else {
+        return;
+    };
+    let provider = GpuForceProvider::new(gpu).with_strict_mode(true);
+    for neighbor_list in [false, true] {
+        for restriction in [
+            PairRestriction::None,
+            PairRestriction::Exclude14,
+            PairRestriction::Scale14(0.5),
+        ] {
+            let mut system = system(true, 4);
+            for i in 0..6 {
+                let _ = system.add_bond(i, i + 1);
+            }
+            // Include a repulsive-only pair and arbitrary, independently specified cross coefficients.
+            for (names, a, b) in [
+                (("Ar", "Ar"), 900_000.0, 1000.0),
+                (("Ar", "Ne"), 700_000.0, 0.0),
+                (("Ne", "Ne"), 0.0, 0.0),
+            ] {
+                let mut pair = PairInteraction::new(Box::new(LennardJonesAB { a, b }), 5.0);
+                pair.set_restriction(restriction);
+                system.set_pair_potential(names, pair);
+            }
+            if neighbor_list {
+                system.enable_neighbor_list();
+            }
+            compare(&provider.forces(&system), &reference(&system));
+        }
+    }
+    assert_eq!(provider.stats().snapshot(), (6, 0, 0));
+}
+
+#[test]
+fn indexed_lj_scales_override_bond_path_and_refresh_the_correction_cache() {
+    let Some(gpu) = accelerator() else {
+        return;
+    };
+    let provider = GpuForceProvider::new(gpu).with_strict_mode(true);
+    for neighbor_list in [false, true] {
+        let mut system = system(false, 4);
+        for i in 0..4 {
+            let _ = system.add_bond(i, i + 1);
+        }
+        system.particles_mut().position[3] = Vector3D::new(3.0, 1.0, 0.0);
+        let mut pair = PairInteraction::new(
+            Box::new(LennardJonesAB {
+                a: 900_000.0,
+                b: 1000.0,
+            }),
+            5.0,
+        );
+        pair.set_restriction(PairRestriction::Scale14(0.5));
+        system.set_pair_potential(("Ar", "Ar"), pair);
+        if neighbor_list {
+            system.enable_neighbor_list();
+        }
+        compare(&provider.forces(&system), &reference(&system));
+        // 0-1 keeps the bonded exclusion, while a nonbonded pair is explicitly excluded.
+        system.set_lennard_jones_scale(0, 1, 0.7);
+        system.set_lennard_jones_scale(0, 3, 0.8);
+        system.set_lennard_jones_scale(0, 4, 0.0);
+        compare(&provider.forces(&system), &reference(&system));
+        // Change an existing override after the correction cache has been built.
+        system.set_lennard_jones_scale(0, 4, 0.3);
+        compare(&provider.forces(&system), &reference(&system));
+    }
+    assert_eq!(provider.stats().snapshot(), (6, 0, 0));
+}
+
+#[test]
+fn strict_mode_rejects_a_host_only_coulomb_solver() {
+    #[derive(Clone)]
+    struct HostOnlyCoulomb;
+    impl gumol::GlobalCache for HostOnlyCoulomb {
+        fn move_molecule_cost(&self, _: &gumol::Configuration, _: usize, _: &[Vector3D]) -> f64 {
+            0.0
+        }
+        fn update(&self) {}
+    }
+    impl gumol::GlobalPotential for HostOnlyCoulomb {
+        fn cutoff(&self) -> Option<f64> {
+            None
+        }
+        fn energy(&self, _: &gumol::Configuration) -> f64 {
+            0.0
+        }
+        fn forces(&self, _: &gumol::Configuration, forces: &mut [Vector3D]) {
+            for force in forces {
+                force[0] += 0.1;
+            }
+        }
+        fn atomic_virial(&self, _: &gumol::Configuration) -> gumol::Matrix3 {
+            gumol::Matrix3::zero()
+        }
+    }
+    impl gumol::CoulombicPotential for HostOnlyCoulomb {
+        fn set_restriction(&mut self, _: PairRestriction) {}
+    }
+    let Some(gpu) = accelerator() else {
+        return;
+    };
+    let mut system = system(false, 4);
+    system.set_coulomb_potential(Box::new(HostOnlyCoulomb));
+    let provider = GpuForceProvider::new(gpu);
+    compare(&provider.forces(&system), &reference(&system));
+    assert_eq!(provider.stats().snapshot(), (1, 0, 0));
+    assert_eq!(provider.stats().coulomb_snapshot(), (0, 1, 0));
+    let strict = provider.with_strict_mode(true);
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| strict.forces(&system)));
+    assert!(failed.is_err());
+    assert_eq!(strict.stats().snapshot(), (2, 0, 0));
+    assert_eq!(strict.stats().coulomb_snapshot(), (0, 2, 0));
 }
 
 fn system(mixed: bool, side: usize) -> System {

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "input_sha256": {
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/validate_walp23_rigid_gpu_step.py": "439ba0929a2ef60df09b6bf2eb6a506fc6726d508fe49584a4b8b5130ea94e64",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/WALP23_RIGID_GPU_STEP_PROTOCOL.md": "a642f5cded65e8a797425c6103013109f2e169cba7e323e15ed31e5fa966ae91",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-rigid-diagnostic-checkpoint-20261109.json": "0f379291321240eb1fd04a89b4476da607c2631120d5dac73c5f6e2f2266a94c",
+    "/home/s4mpl3bi4s/gumol-rs/research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-rigid-checkpoint-readback-20261109.json": "ddb2b3bba0bacd32e0b3ab759b58bcfb162f277ee16bc2c01e66e23d3c488dbc",
+    "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_rigid_gpu_pressure": "81f83ebd069a8385559b748b691f661583a9fd76fef30a399917d626d144e8ac",
+    "/home/s4mpl3bi4s/gumol-rs/examples/phase2_walp23_rigid_gpu_pressure.rs": "f410e2db90cdf42fa59d9460474521d8845b38ef978ed6f83ca5be90f7c4e20c",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop": "48f92b2e112357483c8265c9eda2864f263003b3a0f48dc85d33554fb10d890b",
+    "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-rigid-diagnostic-checkpoint-20261109/diagnostic-only.inpcrd": "f975c9782d67e06e415b2c796b753c773dda21588059cb0ac17f3e9856a0f617",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/synchronized_experimental.rs": "2a1f2d4d9b9c57ee1ed0f97b4108f7a2f09c9d686ec6fc772e0f47e2bc644a76",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/constraints.rs": "5798e2e4a85ac86b2ef1e8712d7bf1e4dbd1515db5da1fed9e329f5657fc251f",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-sim/src/md/molecular_scaling.rs": "31ee7d6734b176cfbed582fbc0958abdfe307e222c6c7e04c0cbdba353566232",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/lib.rs": "2ab4dc1156b8666e3d447219dd86eddcd3fcfc5799ebb8db3ecfcee4a974512b",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-gpu/src/kernels.rs": "07d41c784d407800f0e626d41d72c7810fbfb33738596bd1420e0c044ee9f3f2",
+    "/home/s4mpl3bi4s/gumol-rs/gumol-core/src/energy/global/pme.rs": "1682a4e4189bc6c6cf137a009be4eb81d1db15302bcc975435396edc143c2863",
+    "/home/s4mpl3bi4s/gumol-rs/Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075"
+  },
+  "failure": null,
+  "timeout_seconds": 300,
+  "address_space_limit": null,
+  "gpu": "NVIDIA GeForce GTX 1650, 615.78.08, 4096 MiB, 7.5",
+  "run": {
+    "command": [
+      "/home/s4mpl3bi4s/gumol-rs/target/release/examples/phase2_walp23_rigid_gpu_pressure",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-popc-exception-repair-20261108/walp23-popc.prmtop",
+      "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/walp23-rigid-diagnostic-checkpoint-20261109/diagnostic-only.inpcrd"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_seconds": 55.021685362000426,
+    "peak_rss_kib": 1678280,
+    "stdout_sha256": "90fad89418bb3d244225fad6aa54faa8a806359b7ba879942b0bed0b67ccde64",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": "",
+  "measurements": {
+    "atoms": 30976,
+    "cell_nm": [
+      6.203582396381703,
+      6.23427230929436,
+      7.944725893650829
+    ],
+    "completed_steps": 1,
+    "constraints": 24867,
+    "coulomb_stats": [
+      2,
+      0,
+      0
+    ],
+    "final_temperature_k": 303.0715909977978,
+    "initial_cell_nm": [
+      6.2036,
+      6.23429,
+      7.944750000000001
+    ],
+    "initial_temperature_k": 303.14808852992724,
+    "molecules": 5224,
+    "pair_stats": [
+      2,
+      0,
+      0
+    ],
+    "pressure_bar": [
+      -3759.7151306012042,
+      -3805.3398251803746,
+      -4044.6652374194814
+    ],
+    "scale": [
+      0.9999971623543916,
+      0.9999971623543916,
+      0.9999969657510719
+    ],
+    "schema_version": 1,
+    "seconds": 50.288448239
+  }
+}

@@ -1,0 +1,11 @@
+--- a/gumol-input/src/amber.rs
++++ b/gumol-input/src/amber.rs
+@@ -560,7 +560,7 @@
+         #[cfg(feature = "pme")]
+         AmberCoulomb::Pme => {
+             let ewald = Ewald::with_accuracy(cutoff, options.ewald_accuracy, system);
+-            let mut pme = gumol_core::Pme::new(cutoff, options.pme_spacing, 4, Some(ewald.alpha));
++            let mut pme = gumol_core::Pme::new(cutoff, options.pme_spacing, 6, Some(ewald.alpha));
+             pme.set_restriction(PairRestriction::Exclude13);
+             pme.set_coulomb_pair_scales(scales);
+             system.set_coulomb_potential(Box::new(gumol_core::SharedPme::new(pme)));

@@ -1,0 +1,58 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -1074,6 +1074,12 @@
+         }
+     }
+ 
++    /// Research-only uniform neutralizing background for charged cells.
++    fn background_energy(&self, configuration: &Configuration) -> f64 {
++        let q = configuration.particles().charge.iter().sum::<f64>();
++        -PI * q * q / (2.0 * self.alpha * self.alpha * configuration.cell.volume() * FOUR_PI_EPSILON_0)
++    }
++
+     /// k-space contribution to the energy
+     fn k_space_energy(&mut self, configuration: &Configuration) -> f64 {
+         self.eik_dot_r(configuration);
+@@ -1297,7 +1303,7 @@
+         let real = ewald.real_space_energy(configuration);
+         let self_e = ewald.self_energy(configuration);
+         let k_space = ewald.k_space_energy(configuration);
+-        return real + self_e + k_space;
++        return real + self_e + k_space + ewald.background_energy(configuration);
+     }
+ 
+     fn forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
+@@ -1316,7 +1322,7 @@
+         let real = ewald.real_space_atomic_virial(configuration);
+         // No self virial
+         let k_space = ewald.k_space_atomic_virial(configuration);
+-        return real + k_space;
++        return real + k_space + ewald.background_energy(configuration) * Matrix3::one();
+     }
+ 
+     fn molecular_virial(&self, configuration: &Configuration) -> Matrix3 {
+@@ -1325,7 +1331,7 @@
+         let real = ewald.real_space_molecular_virial(configuration);
+         // No self virial
+         let k_space = ewald.k_space_molecular_virial(configuration);
+-        return real + k_space;
++        return real + k_space + ewald.background_energy(configuration) * Matrix3::one();
+     }
+ }
+ 
+@@ -1368,13 +1374,13 @@
+     fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
+         let mut ewald = self.write();
+         ewald.prepare(&configuration.cell);
+-        ewald.self_energy(configuration) + ewald.k_space_energy(configuration)
++        ewald.self_energy(configuration) + ewald.k_space_energy(configuration) + ewald.background_energy(configuration)
+     }
+ 
+     fn reciprocal_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
+         let mut ewald = self.write();
+         ewald.prepare(&configuration.cell);
+-        ewald.k_space_atomic_virial(configuration)
++        ewald.k_space_atomic_virial(configuration) + ewald.background_energy(configuration) * Matrix3::one()
+     }
+ }
+ 

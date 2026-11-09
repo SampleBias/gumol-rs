@@ -59,6 +59,11 @@ not run simulations, validate the models or close the protocol gates.
   differ. This is an audit of deposited residues, not a reconstructed tetramer;
   reproduce using `python3 audit_sod3_assembly_sequences.py source/2jlp.pdb
   source/P08294.fasta` from the study directory.
+- The [Phase 3 source audit](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/README.md)
+  preserves the pinned bytes and flags an unresolved placement question: the
+  PDB has four chains but specifies two separate PISA dimers as biological
+  assemblies. The four-chain asymmetric unit must not be presumed to establish
+  the intended full-length tetramer geometry.
 - Assess the N-linked glycan at Asn89 in the mature-numbered model and
   document the biological source and glycoform; omission requires a justified
   model decision ([experimental report](https://pmc.ncbi.nlm.nih.gov/articles/PMC2100054/)).

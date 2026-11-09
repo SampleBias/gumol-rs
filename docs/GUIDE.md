@@ -44,21 +44,34 @@ See the [Chemfiles 0.10.4 unit documentation](https://chemfiles.org/chemfiles/0.
 
 Amber topologies can set the PME grid target spacing explicitly. Build with
 `cargo build --release --features pme` and add these fields to a `[[systems]]`
-table containing `amber_prmtop` and `amber_inpcrd`:
+table containing `amber_prmtop` and `amber_inpcrd`. This example illustrates
+the configuration syntax; it is not a validated scientific profile:
 
 ```toml
 amber_cutoff = "10 A"
 amber_coulomb = "pme"
 amber_ewald_accuracy = 1e-7
 amber_pme_spacing = "0.5 A"
+amber_pme_order = 6
 ```
 
-The default spacing is 1 Å and the interpolation order is 4. The requested
+The default spacing is 1 Å and the interpolation order is 4. An explicit
+`amber_pme_order` accepts even integers from 2 through 8 and requires the PME
+solver. The requested
 spacing is a target: grid dimensions are rounded to FFT-friendly sizes. The
 accuracy value controls the Ewald splitting estimate; it is not a guarantee of
 the PME mesh error. Check convergence of both settings for the system being
 studied. In the Rust API the corresponding `AmberOptions` field is
 `pme_spacing`, in Å; struct literals must include it or use `..Default::default()`.
+Use `read_amber_with_pme_order` for an explicit Rust API override. The
+version-1 verified Amber recovery recipe continues to use order 4 and does not
+record this override; controlled diagnostics reject the new TOML field. The
+order-6 comparison in the study-readiness work used an experimental solver
+and does not establish that an order or spacing is production-ready.
+In a later [repository PME comparison](../research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/PME_CONFIGURED_ROOT_RESULT.md),
+order 6 and 0.5 Å spacing failed the force and energy limits at requested
+accuracy `1e-5` on three related POPC snapshots. Tighter requested values
+passed those specific checks, which do not validate production use.
 
 ### Optional Amber dispersion correction
 

@@ -5,7 +5,8 @@
 
 use gumol_core::{units, CellShape, DegreesOfFreedom, Matrix3, System, Trajectory};
 use gumol_sim::md::{
-    CSVRThermostat, ExperimentalSynchronizedBarostat, Integrator, Thermostat, VelocityVerlet,
+    CSVRThermostat, ConstraintPolicy, ExperimentalSynchronizedBarostat, Integrator, Thermostat,
+    VelocityVerlet,
 };
 use gumol_sim::recovery::UnconstrainedMdBundle;
 use gumol_sim::{BoltzmannVelocities, InitVelocities};
@@ -533,12 +534,17 @@ impl VerifiedAmberSystem {
             system.simulated_temperature(None);
             system.check();
             system.update_neighbor_list();
-            integrator.setup(&mut system)?;
-            let frozen = integrator.constrained_degrees_of_freedom(&system);
+            let frozen = VelocityVerlet::new(settings.timestep_fs)
+                .with_constraint_policy(ConstraintPolicy::HydrogenBonds)
+                .constrained_degrees_of_freedom(&system);
             if frozen == 0 || frozen >= 3 * system.size() {
                 return Err("invalid experimental constrained degrees of freedom".to_owned());
             }
             system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(frozen);
+            integrator.setup(&mut system)?;
+            if integrator.constrained_degrees_of_freedom(&system) != frozen {
+                return Err("experimental constraint count changed during setup".to_owned());
+            }
             Ok::<(), String>(())
         }))
         .map_err(|_| Error::from("experimental Amber setup panicked"))?;

@@ -1,0 +1,10 @@
+{
+  "build_script_sha256": "cf9b9680065ff124bc2fd2fba0cd725d6640e9b6e47ba7a52b3eb956301b8cc4",
+  "core_sha256": "f57f95539afc8743dfb225a574602a7e3bf287d7865d5ed99c9c8f371619de4c",
+  "removed_thr40_sidechain_atom_records": 8,
+  "retained_protein_atom_records": 4946,
+  "scope": "Record-level comparison only; not a physical or chemical validation",
+  "source_pdb_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "status": "pass",
+  "verification_script_sha256": "4ba5c568fde503e9fb2e85e075c9fa3225be8bdd741fc6e5e95c7dae5a20be6f"
+}
