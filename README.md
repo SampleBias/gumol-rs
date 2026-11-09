@@ -29,21 +29,24 @@ The simulation engine and analysis tools are usable for configured test and
 exploratory workflows. The planned SOD3/CXCR4 study is **not ready for
 production simulations or candidate ranking**.
 
-- **Working foundation:** CPU molecular dynamics, optional GPU acceleration,
+- **Foundation:** CPU molecular dynamics, optional GPU acceleration,
   radiation models, and a non-interactive CLI for simulations and automation.
-- **Recent progress:** small controlled Amber runs can record trajectories,
-  check their file integrity and analyze selected atoms. RMSD, RMSF and radius
-  of gyration have been checked against NumPy and compared with GROMACS on
-  limited synthetic cases, with documented differences. This diagnostic
-  workflow is limited to systems of at most 128 atoms; it is not a production
-  study runner.
-- **Next for the study:** prepare and validate the SOD3 and CXCR4 models and
-  force fields, resolve membrane and constrained-pressure validation, complete
-  run recovery and study execution, and agree on analysis methods and pilot
-  criteria. No study production results or candidate rankings are available.
+- **Engine validation (Phase 2):** Full POPC and exploratory WALP23/POPC
+  systems have passed static CPU and GPU force comparisons with reference
+  engines. Short water trajectories and pressure checks also provide useful
+  evidence. Longer pressure-coupled trajectories, membrane behavior and
+  production settings still need validation.
+- **SOD3 models (Phase 3):** Source and sequence audits and initial model
+  preparation are underway alongside engine validation. Complete models and
+  metal-site parameters remain open.
+- **Analysis and study runs:** Small controlled Amber runs can record and check
+  trajectories and analyze selected atoms. That diagnostic capture is limited
+  to 128 atoms and is not a production study runner. No production study
+  results or candidate rankings are available.
 
 Radiation models are exploratory and need application-specific validation.
 See the [study readiness plan](docs/study-readiness/README.md),
+[Phase 2 remaining work](docs/study-readiness/phase-02-remaining-work.md),
 [validation guide](doc/VALIDATION.md), [study decisions](docs/STUDY_DECISION_RECORD.md)
 and [open research gates](docs/FINAL_PUSH_GATE_LEDGER.md) for details.
 
