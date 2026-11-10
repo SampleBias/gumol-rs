@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_continuation_after_timeout",
+  "prior_manifest_sha256": "1274d7208f0503897e25622d38e91c14f1cc5c9f9d3124509d054173291dc0c2",
+  "resume_stage": 1,
+  "resume_coordinate_sha256": "17ce233ff2537675b147ba0e95dc2007b45ff44dc90862a571066e677ed231f1",
+  "trigger": "The first local POPC continuous-optimizer refinement reached its fixed 900-second wall limit during the second stage. Its optimizer-force preflight passed, and its completed first stage retained a zero-restraint geometry/contact checkpoint, but the original force screens remained open. Preserve the timeout and do not relabel it as passed.",
+  "preflight": "Verify the closed timeout manifest, exact recorded topology, stage-1 record and coordinate hashes, zero restraints, relative in-memory and serialized constraint errors <=1e-4, and minimum intermolecular heavy distance >=0.2 nm. Resume no partial stage-2 outputs.",
+  "method": "Repeat the existing membrane-continuous-optimizer-followup-v1 procedure from that complete stage-1 geometry: two unrestrained stages of up to 1000 iterations, tolerance 0.1 kJ/mol/nm, optimizer constraint tolerance 1e-6, coordinate projection tolerance 1e-9, and 96x96x128 coarse PME. Independently recheck every optimizer-only shifted-LJ force against the original model before minimizing. Restore the unshifted original LJ and dispersion before the final 240x240x308 fine-grid force screen.",
+  "acceptance": "The unchanged original contact, serialized geometry, tangent component RMS <=10, maximum atom force <=100 and maximum residue RMS <=25 kJ/mol/nm must all pass, with the force bounds repeated on the restored original-model fine grid; otherwise the new attempt remains unresolved.",
+  "bounds": "One new attempt only, two CPU threads, one BLAS thread, 4 GiB worker virtual-address-space cap and a new 900-second wall limit. The separately specified water investigation may overlap after the first local membrane attempts close; timings are not standalone throughput. No partial stage is accepted.",
+  "interpretation": "Continuation of fixed-cell geometry optimization from a completed zero-restraint stage. No heating, equilibration, pressure, ensemble or physical membrane acceptance."
+}

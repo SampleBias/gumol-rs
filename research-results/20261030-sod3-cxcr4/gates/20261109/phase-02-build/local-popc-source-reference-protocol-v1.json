@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "prospective_fresh_conversion_reference_check",
+  "conversion_manifest_sha256": "c67b33c940aea409953d0db32ac831db2c42743744c4acc5d78a9259fc66cc09",
+  "source_topology_sha256": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+  "source_coordinates_sha256": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+  "gromacs_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "system": "The original 32512-atom POPC/water source topology and coordinates, compared against the freshly reconstructed normalized Amber topology and coordinates, flexible water, unshifted Lennard-Jones, 1 nm cutoff, no dispersion correction, CPU, one thread.",
+  "reference": "Reconstruct two double-precision GROMACS 2024.5 CPU PME reruns of the original source topology, using the existing MDP and 0.03 and 0.025 nm target mesh spacings. Require full force-component and energy reference convergence before comparing Gumol. Reuse only the archived executable and library, recording current host dependencies; this is a new run and not a claim that the other machine's environment was restored.",
+  "gumol": "Use the current pme-feature phase2_pme_configured_virial example with 1e-9 Ewald accuracy, 0.5 A PME spacing and order 6 on the new converted Amber input. Check all 97536 components and absolute potential energy against the finer reference.",
+  "limits": {"coordinates_cell_nm": 1e-7, "reference_force": "0.001 + 1e-5 * abs(fine)", "reference_energy_kj_mol": "0.001 + 1e-6 * abs(fine)", "gumol_force": "0.01 + 1e-4 * abs(fine)", "gumol_energy_kj_mol": "0.01 + 1e-5 * abs(fine)"},
+  "bounds": "One thread, 180 seconds per GROMACS command and 600 seconds for the Gumol evaluation. Retain commands, source and output hashes, diagnostics, errors and actual limits; no prospective GPU claim.",
+  "interpretation": "One static configuration and two independently configured reference meshes. Passing does not validate pressure, constraint dynamics, equilibration, ensembles or physical membrane observables. Prior missing-pair negative control is historical, not rerun here."
+}

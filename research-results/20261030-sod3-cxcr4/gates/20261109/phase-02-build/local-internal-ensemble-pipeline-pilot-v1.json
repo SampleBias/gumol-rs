@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_pipeline_pilot",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "preflight_manifest_sha256": "d6f4b49da9697462a629fe9f8fd1f9975821ac005079d8fb318369e62fc9f51d",
+  "pilot_manifest_sha256": "2b37306624977f227600f6d51bbfb1d4a65fa2fe077eb31f3f2a1d3ea78f76b1",
+  "reference_checkpoint_pilot_sha256": "e7752b3f5dcf1440276d88ee9c33a961209c8fd638972088043390c01f7a6531",
+  "scope": "Exercise the exact native/reference worker, checkpoint validation, 681-degree statistics and process controller for one new short case before the separately specified six-case investigation.",
+  "cases": {"timestep_fs": [1], "warmup_ps": 0, "analyzed_ps": 1, "sample_interval_ps": 0.05,
+    "seed_triplets": [[20261211, 20261212, 20261213]]},
+  "parallel_workers": 1,
+  "case_wall_seconds": 600,
+  "settings": "Use the native, reference, COM fraction, checkpoint and numerical settings in local-internal-dof-ensemble-protocol-v1.json with the shorter schedule above and a 4 GiB worker virtual-address-space cap.",
+  "interpretation": "One unpaired 1 ps case and 20 analyzed samples only; no replica interval or ensemble qualification. A pass checks the bounded software pipeline, not its long-time accuracy or statistical validity. Preserve any failure."
+}

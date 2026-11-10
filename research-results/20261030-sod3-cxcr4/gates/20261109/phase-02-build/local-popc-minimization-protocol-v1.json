@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_local_preparation",
+  "kind": "popc",
+  "conversion_manifest_sha256": "c67b33c940aea409953d0db32ac831db2c42743744c4acc5d78a9259fc66cc09",
+  "reference_manifest_sha256": "d700b35269cb915c74fa94d15bd5d43b3b4a8496640e30cfe59d21b0a9599671",
+  "input": "The freshly reconstructed normalized POPC topology and coordinates after their independent fixed-state source-topology comparison. This is a new attempt and does not reproduce the missing historical checkpoint by assertion.",
+  "method": "Run the existing phase2_membranes.minimize using membrane-preparation-protocol-v1.json with the explicit membrane-pme-resource-followup-v1 and membrane-minimizer-resource-followup-v1: OpenMM CPU, unshifted LJ, original dispersion correction, 1 nm cutoff, rigid-water correction, 96x96x128 coarse PME grid, zero POPC restraints, original 250/250/500/1000 iteration schedule. Retain each completed stage and all failures.",
+  "final_screen": "A coarse candidate is accepted only after all original tangent-force, contact and serialized constraint criteria pass again on the original-model fine 240x240x308 grid. A completed or unresolved coarse attempt is not an accepted checkpoint.",
+  "bounds": "Two CPU threads, one BLAS thread, 4 GiB worker virtual address-space limit, 900-second wall limit; do not change those bounds after seeing outcomes.",
+  "interpretation": "Fixed-cell geometry preparation only. No heating, physical equilibration, pressure, ensemble or benchmark acceptance follows. Preserve unresolved historical attempts and do not overwrite them."
+}

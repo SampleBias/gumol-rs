@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_analysis_of_retained_checkpoints",
+  "native_manifest_sha256": "ac75f9b3338e28c65b21f61c69177b6e7ec4a2dab4ff1e2d5aa34302a3409f20",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "scope": "Analyze all five retained checkpoints from each of the six fixed preflight trajectories: 30 previously generated states, not a new ensemble or prospective trajectory dataset.",
+  "reference": "OpenMM 8.6.1 XML TIP3P with shifted LJ, no dispersion correction, compare CPU PME at alpha 6.393/nm and 96x96x96 mesh with the independent Reference-platform direct Ewald setup using existing scripts/phase2_ensemble.py numerical_checks(compare_cpu=True). One CPU thread; preserve both native-vs-direct and CPU-PME-vs-direct results.",
+  "limits": "Unchanged component-force tolerance 0.01 + 1e-4*abs(reference) kJ/mol/nm and potential-energy-change tolerance 0.01 + 1e-5*abs(reference change) kJ/mol, each with the first saved state per trajectory as energy baseline. All 30 native and CPU PME checks must pass.",
+  "interpretation": "A pass supports use of this reference mesh only for these saved states and settings. It does not demonstrate convergence at unseen states, sampling adequacy, thermodynamic equivalence, membrane physics or a production configuration. Historical failures and the earlier frozen continuation remain separate."
+}

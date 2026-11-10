@@ -10,6 +10,56 @@ under the [build policy](BUILD_VALIDATION_POLICY.md).
 
 ## Immediate engine work
 
+**Local reference continuation:** The pinned Python reference packages are
+installed locally and a fresh water fixture passed preparation, bounded
+independent fixed-state comparisons and semi-isotropic trial checks at 1 and
+2 fs, including required GTX 1650 execution for the bounded trial checks. See the
+[result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/LOCAL_WATER_REFERENCE_RESULT.md)
+for provenance and limitations. This provides a local starting point, not the
+missing long-ensemble evidence, momentum qualification or membrane acceptance.
+
+The locally reconstructed full POPC conversion passed a separate fixed-state
+force and energy comparison against the original GROMACS source topology;
+the reference meshes also converged. Its topology bytes differ from the
+missing 9 Nov input, and no accepted local minimized membrane checkpoint was
+produced: the bounded optimizer continuation timed out after a stage that
+still exceeded the force screens. See
+the [local POPC result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/LOCAL_POPC_RECONSTRUCTION_RESULT.md).
+The new local WALP23/POPC assembly passed its parameter audit and independent
+static force reference; a subsequent checkpoint passed local constrained
+minimization screens but still needs independent prepared-state comparisons
+and equilibration. See the
+[assembly result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/LOCAL_WALP_ASSEMBLY_RESULT.md).
+
+**Momentum observation:** A short native-water diagnostic now records total
+momentum and its kinetic contribution. Its original byte-identical logging
+control failed; two further uninstrumented processes also differed from the
+original control. An isolated constraint-order candidate produced matching
+repeat outputs and passed a separate logged/unlogged control on one case; it
+has not been adopted or independently qualified. The
+[result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MOMENTUM_OBSERVATION_RESULT.md)
+retains the failure, bounded measurements and follow-ups. The general cause of
+cross-process differences, an independent matched momentum reference and full
+ensemble qualification remain open. The earlier continuation artifacts
+are on another machine and must be recovered before their outcomes are claimed;
+see the [other-machine handoff](phase-02-other-machine-handoff.md).
+
+**Momentum convention follow-up:** An explicit 681-degree native diagnostic
+and an independent OpenMM reference were observed on the fresh fixture. A
+remover-only reference retained sampled COM motion; a separate per-step
+projection follow-up produced near-zero sampled COM motion while native COM
+motion remained very small. See the
+[result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/LOCAL_MOMENTUM_CONVENTION_RESULT.md).
+The native and reference momentum handling and thermostat algorithms still
+differ; longer replicated, adequately sampled ensemble comparisons remain open.
+All six short three-seed/two-timestep preflight cases subsequently completed
+their geometry and independent fixed-state checks; see the
+[multi-seed result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/LOCAL_MOMENTUM_MULTISEED_RESULT.md).
+The subsequent local six-case investigation completed all numerical checks,
+but its temperature intervals and volume effective-sample-size screens leave
+both timestep comparisons unresolved. It does not replace the unavailable
+longer historical cases.
+
 **Prepared membrane references and pressure moves:** The
 [conditional membrane comparison](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-conditional-reference-result.json)
 now passes on the freshly minimized WALP23/POPC and pure POPC systems.
@@ -22,14 +72,15 @@ follow-up passes convergence after retaining the initial convergence failures.
 These checks validate conditional trial arithmetic; constrained virial,
 legacy barostats, long ensembles and physical membrane behavior remain open.
 
-**Active longer sampling and heating:** Six CPU water cases are collecting
-20 ps warmup plus 200 ps analysis each under the unchanged statistical
-screens. A faster 64³ reference mesh was rejected after three of 30 extra
+**Previously recorded longer sampling and heating:** The last committed
+status recorded six CPU water cases collecting 20 ps warmup plus 200 ps
+analysis each under the unchanged statistical screens. Their current status
+on the other device is unknown. A faster 64³ reference mesh was rejected after three of 30 extra
 frozen states failed component-force tolerances; its partial samples are
 excluded. The 96³ replacement passes all 30 frozen states before sampling
-and reuses the unchanged native trajectories. Both minimized membranes are
-also running a bounded 2 ps required-GPU fixed-cell heating/hold protocol.
-Results remain pending. This short thermal preparation cannot establish
+and was to reuse the unchanged native trajectories. The same status recorded
+bounded 2 ps required-GPU fixed-cell heating/hold runs for both minimized
+membranes. Their outcomes are not available here. This short thermal preparation cannot establish
 structural equilibration or authorize the five 50 ns physical benchmarks.
 
 Measured contention required an explicit six-hour allowance per native and
@@ -131,8 +182,9 @@ Its final force evaluation uses the original unshifted LJ plus dispersion
 potential on the saved coordinates. A separate continuous-energy optimizer
 was force-checked before use and removed before final screening; earlier
 failed/unresolved preparations remain retained. Both minimized membrane
-systems now pass the conditional reference comparison above; heating is
-underway, while equilibration and the prespecified physical observables remain open.
+systems now pass the conditional reference comparison above; the last recorded
+heating status was running, while equilibration and the prespecified physical
+observables remain open.
 Pure POPC also completed a [ten-step CPU capacity check](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-cpu-capacity-result.json)
 from that checkpoint with all 25,856 distances checked each step, averaging
 3.81 s/step after preparation workers closed. This CPU-only follow-up adds no

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_unrestrained_refinement",
+  "kind": "popc",
+  "prior_manifest_sha256": "135682ee9ef50bf3789c97bb8a9b8c61ba205f2036fdf976d61e26c4fdb57457",
+  "resume_stage": 4,
+  "resume_coordinate_sha256": "408bfc4bdf97851779917a3491252162d7726a776f7169f8e16e1a141b8c3ef8",
+  "preflight": "Require the closed local unresolved preparation, exact recorded topology and stage-4 bytes, zero restraints, in-memory and serialized relative constraint errors <=1e-4, and minimum intermolecular heavy distance >=0.2 nm. Preserve the original unresolved force screens.",
+  "method": "Use existing phase2_membranes.minimize with membrane-continuous-optimizer-followup-v1.json on this new stage-4 checkpoint: two unrestrained 1000-iteration stages with tolerance 0.1 kJ/mol/nm, optimizer constraint tolerance 1e-6 and coordinate projection tolerance 1e-9, coarse 96x96x128 PME and 1e-6 preparation accuracy. The optimizer-only shifted-LJ force must first match every original-model component; restore unshifted LJ and dispersion before final fine-grid screening. Preserve every stage and earlier failures.",
+  "acceptance": "Original contact, serialized geometry, tangent force component RMS <=10, maximum atom force <=100 and maximum residue RMS <=25 kJ/mol/nm must all pass, then repeat the force checks on the restored original-model 240x240x308 fine grid. Otherwise retain an unresolved attempt.",
+  "bounds": "Two CPU threads, one BLAS thread, 4 GiB worker virtual-address-space cap and 900-second wall limit. The separately bounded WALP refinement may overlap; timings are not standalone throughput.",
+  "interpretation": "Fixed-cell optimizer follow-up on a new local checkpoint; shifted LJ is an explicitly declared optimizer-only energy convention. No heating, equilibration, pressure, ensemble or physical membrane acceptance."
+}

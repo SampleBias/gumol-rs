@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_unrestrained_refinement",
+  "kind": "walp",
+  "prior_manifest_sha256": "84a4ea49340f724cc956cc3913da57a3afca4ccf89b962c179f730bdfd3fed98",
+  "resume_stage": 4,
+  "resume_coordinate_sha256": "7caf839f81278cdeab10b56e2a6d2538004fcdfeea0f0e54bc4b25a7ebea4c3d",
+  "preflight": "Require the closed local unresolved preparation, exact recorded topology and stage-4 bytes, zero restraints, in-memory and serialized relative constraint errors <=1e-4, and minimum intermolecular heavy distance >=0.2 nm. Preserve the original unresolved force screens.",
+  "method": "Use the existing phase2_membranes.minimize with settings from membrane-force-refinement-v1.json: two unrestrained stages of 500 and 1000 iterations, minimizer tolerance 1 kJ/mol/nm, coarse 96x96x128 PME and 1e-6 preparation accuracy. Original unshifted LJ, dispersion, constraints and cutoff remain in force. Preserve every stage.",
+  "acceptance": "Original contact, serialized geometry, tangent force component RMS <=10, maximum atom force <=100 and maximum residue RMS <=25 kJ/mol/nm must all pass, then repeat the force checks on the original-model 240x240x308 fine grid. Otherwise retain an unresolved attempt.",
+  "bounds": "Two CPU threads, one BLAS thread, 4 GiB worker virtual-address-space cap and 900-second wall limit. The separately bounded POPC refinement may overlap; timings are not standalone throughput.",
+  "interpretation": "Fixed-cell refinement of a new local checkpoint only; no heating, equilibration, pressure, ensemble or physical membrane acceptance."
+}

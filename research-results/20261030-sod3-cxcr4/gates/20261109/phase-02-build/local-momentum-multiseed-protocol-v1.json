@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_multiseed_pipeline_check",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "cases": {"timestep_fs": [1, 2], "steps_per_case": 1000, "sample_interval_steps": 50,
+    "seed_triplets": [[20261211, 20261212, 20261213], [20261221, 20261222, 20261223], [20261231, 20261232, 20261233]]},
+  "native": "CPU example phase2_ensemble --internal-dof-momentum; Frozen(345), no MD controls or per-step native momentum projection; isotropic molecular Monte Carlo and CSVR. Temperature 303.15 K, pressure 1 bar, velocity/thermostat/barostat seeds in listed order, CSVR 100 fs, trial interval 25, maximum volume change 100 A^3, PME spacing 0.25 A and order 6, shifted LJ, no dispersion correction.",
+  "reference": "OpenMM 8.6.1 Reference direct Ewald, independently constructed XML water, LangevinMiddle 10/ps and isotropic pressure, CMMotionRemover(1) plus explicit mass-weighted COM-velocity projection after each step; initial COM projection; same listed seed numbers assigned to initialization, thermostat and barostat. Reference proposal amplitude and random streams need not match native. Compute internal kinetic temperature from sampled velocities and 681 degrees.",
+  "checks": "Run all six cases without selecting or replacing seeds. Retain each exit and complete native 342-constraint every-step history, all native samples and five force checkpoints, 21 native and 21 reference momentum samples, 1000 reference projections, sampled reference constraints and independent OpenMM direct-Ewald force and energy-change checks under the limits in phase-02-validation-profile-v1.json. Record pre- and post-projection reference COM energy and native COM energy, including all failures.",
+  "interpretation": "Short multi-seed preflight only. One to two picoseconds is too short for ensemble equivalence, stationarity or uncertainty qualification. Stochastic algorithms and exact momentum handling differ; no physical membrane, pressure estimator or production gate is closed. Do not pool with, rerun selectively, or change the criteria of the historical 684-degree continuation."
+}

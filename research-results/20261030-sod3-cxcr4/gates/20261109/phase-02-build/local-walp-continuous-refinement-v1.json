@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_optimizer_followup",
+  "kind": "walp",
+  "prior_manifest_sha256": "5fb61da7d6019006a15c1bab1bc90a3db4d8c362bdd7e6e5057b28d3e7e60020",
+  "resume_stage": 2,
+  "resume_coordinate_sha256": "7b30f4fbd1ec50d6c9433a22b3074bc2b02d04f0310aa741fcea1a7ecdd9ef87",
+  "trigger": "The first local unrestrained WALP refinement completed but exceeded both original local tangent-force screens. Its energy decrease does not establish acceptance or explain the high forces.",
+  "preflight": "Require that closed unresolved refinement, exact recorded topology and stage-2 bytes, zero restraints, in-memory and serialized relative constraint errors <=1e-4, and minimum intermolecular heavy distance >=0.2 nm. Preserve its unresolved force results.",
+  "method": "Apply the existing membrane-continuous-optimizer-followup-v1 force-preserving approach to the WALP assembly as a new experiment: 1000/1000 unrestrained coarse-grid iterations, optimizer tolerance 0.1 kJ/mol/nm, optimizer constraint tolerance 1e-6 and coordinate projection tolerance 1e-9. Before minimizing, require the optimizer-only shifted-LJ force to match every original force component within the existing limits; otherwise stop. Exceptions remain unchanged. Restore unshifted LJ and dispersion before the final fine-grid screen.",
+  "acceptance": "Original contact, serialized geometry, tangent force component RMS <=10, maximum atom force <=100 and maximum residue RMS <=25 kJ/mol/nm must all pass, then repeat the force checks on the restored original-model 240x240x308 fine grid. Otherwise retain an unresolved attempt.",
+  "bounds": "Two CPU threads, one BLAS thread, 4 GiB worker virtual-address-space cap and 900-second wall limit. The separately bounded POPC refinement may overlap; timings are not standalone throughput.",
+  "interpretation": "A new fixed-cell optimizer-only energy convention on the local WALP checkpoint; no production default is changed. A pass would be a geometry screen, not heating, equilibration, pressure, ensemble or physical membrane acceptance."
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_required_device_fresh_fixture_check",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "scope": "Repeat the two bounded fresh-fixture semi-isotropic molecular trial cases with required GPU pair and Coulomb execution on the local GTX 1650, with the same unshifted-LJ physics, trial seeds and independent OpenMM reference as local-water-molecular-trials-protocol-v1.json.",
+  "native": "GPU feature build of examples/phase2_molecular_npt.rs, explicit --gpu, strict mode and 342-atom diagnostic threshold override; 1000 steps at each of 1 and 2 fs, one Rayon thread.",
+  "device_checks": "Record GPU name, driver, compute capability, NVRTC version and supported architectures. Require the requested GPU, supported architecture, both pair and Coulomb counters equal to 1 setup + 1000 integration steps + accepted volume moves + 40 saved force checkpoints, zero fallback, zero device errors, plus complete constraint histories.",
+  "reference_and_limits": "OpenMM 8.6.1 Reference direct Ewald and unchanged force, trial-energy, cost, decision and geometry criteria in molecular-mc-protocol.json; retain all attempts.",
+  "interpretation": "Bounded required-device and conditional trial checks on one small water fixture; they do not validate membrane throughput, longer sampling, production GPU precision or an equilibrium ensemble."
+}

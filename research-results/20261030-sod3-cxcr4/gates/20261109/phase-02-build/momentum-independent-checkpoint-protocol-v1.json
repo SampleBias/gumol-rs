@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "prospective_analysis_of_existing_fixed_checkpoints",
+  "scope": "Independently compare the five already saved 200-step interval checkpoints in each of the 1 fs and 2 fs momentum observations. This analysis was specified after those trajectories were collected and is not a new ensemble experiment.",
+  "native_attempt": "phase2-momentum-observation-20261109-1",
+  "native_attempt_manifest_sha256": "019eb860245548e0bff9eaa57e60f6d6ed8b025043edd9a6cf936bdbd42e182d",
+  "reference_fixture_pdb_sha256": "82d3153c432e81a606afc9b828c3173a95dc123cab6009e02f8fec24a34207b1",
+  "reference": "OpenMM 8.6.1 Reference platform direct Ewald with independently constructed amber14/tip3p.xml, rigidWater=false, shifted Lennard-Jones and no dispersion correction, evaluated at the captured native positions and cells via scripts/phase2_ensemble.py numerical_checks.",
+  "force_component_tolerance_kj_mol_nm": {"absolute": 0.01, "relative_to_reference": 0.0001},
+  "energy_change_tolerance_kj_mol": {"absolute": 0.01, "relative_to_reference_change": 0.00001},
+  "energy_baseline": "The first captured checkpoint of each trajectory; the first energy-change comparison is zero by construction.",
+  "interpretation": "Passing confirms only the compared fixed-state force components and energy changes at these ten captured configurations. It does not validate momentum conventions, trajectories, pressure coupling, or equilibrium sampling; it does not replace the missing later fixture or frozen continuation."
+}

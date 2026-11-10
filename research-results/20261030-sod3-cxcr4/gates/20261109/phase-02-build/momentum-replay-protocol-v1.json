@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "status": "prospective_followup_to_failed_byte_identity",
+  "purpose": "Test whether separate processes without momentum logging reproduce the original uninstrumented control byte for byte, using the same executable, inputs, settings and one-thread environment.",
+  "attempts": 2,
+  "source_attempt": "phase2-momentum-observation-20261109-1/1fs-control",
+  "comparisons": ["samples.jsonl", "constraints.jsonl", "capture.json"],
+  "interpretation": "Byte differences between uninstrumented runs establish that the original byte comparison cannot isolate logging as their cause. They do not prove the logger has no numerical effect or qualify the ensemble. Preserve the original failed control."
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "status": "prospective_isolated_hypothesis_test",
+  "hypothesis": "HashSet iteration changes constraint ordering and can contribute to cross-process differences. Sorting light bonds before constraint construction may reduce them.",
+  "candidate": "In an isolated copy only, sort the filtered light bonds by (i,j) in ConstraintModel::add_molecule. No change to the working-tree engine or scientific settings.",
+  "fixture_settings": "Use the same pinned fixture and 1 fs settings as the original uninstrumented momentum control, including seeds and one Rayon thread.",
+  "procedure": "Build the isolated release PME example and run two fresh uninstrumented 1000-step cases; check complete constraint histories, compare output bytes between them, and quantify sampled differences relative to the original control.",
+  "interpretation": "Identical outputs support this hypothesis only for this fixture and build. Differences leave other causes possible. Neither outcome validates the candidate for production or authorizes changing scientific defaults; retain all results."
+}

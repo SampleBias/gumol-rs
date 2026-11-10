@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "prospective_local_unminimized_reference",
+  "assembly_manifest_sha256": "c7c97bd223ce43bef4866171ca16184cefb7c9b3bdcc1dfa27209f3886065d73",
+  "conversion_manifest_sha256": "c67b33c940aea409953d0db32ac831db2c42743744c4acc5d78a9259fc66cc09",
+  "popc_reference_manifest_sha256": "d700b35269cb915c74fa94d15bd5d43b3b4a8496640e30cfe59d21b0a9599671",
+  "scope": "Compare the new unminimized 30976-atom WALP23/POPC assembly against an independently reconstructed reference assembled from the pinned peptide XML and the source POPC Amber parameters, rather than reading the combined topology as the reference.",
+  "reference": "Use validate_walp23_popc_static.reference with the new audited assembly and POPC inputs, OpenMM 8.6.1 Reference platform, direct Ewald at 1e-9 and 1e-10; flexible water, unshifted LJ, 1 nm cutoff and no dispersion. Require coordinate/mapping identity and reference convergence before comparison.",
+  "native": "Current CPU phase2_pme_configured_virial example, PME order 6, 0.5 A spacing and 1e-9 requested accuracy, one Rayon thread. Compare all 92928 force components and absolute energy with the tighter independent reference.",
+  "limits": {"reference_force": "1e-5 + 1e-7 * abs(tight)", "reference_energy_kj_mol": "1e-5 + 1e-7 * abs(tight)", "native_force": "0.01 + 1e-4 * abs(reference)", "native_energy_kj_mol": "0.01 + 1e-5 * abs(reference)"},
+  "bounds": "One thread, 2 GiB worker address-space limit, 240 seconds per reference calculation and 600 seconds for Gumol; preserve all attempts and measured resource use.",
+  "interpretation": "One unminimized assembly and one configuration. It does not establish physical minimization, pressure, membrane equilibration, ensemble behavior or production readiness. Historical minimized states remain unavailable."
+}

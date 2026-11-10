@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "status": "prospective_isolated_logging_control",
+  "scope": "Repeat the 1 fs 1000-step water case with --momentum on the isolated constraint-order candidate executable and compare its existing uninstrumented candidate control byte for byte.",
+  "checks": "Require a complete 342-constraint history, 21 momentum rows at steps 0 through 1000 in increments of 50, and compare samples.jsonl, constraints.jsonl and capture.json hashes with the pinned candidate control.",
+  "interpretation": "A byte match is a narrow observation for this fixture, executable and case, not general proof of deterministic dynamics or production readiness. The original unmodified-engine comparison remains failed and is not replaced."
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "prospective_local_assembly_audit",
+  "conversion_manifest_sha256": "c67b33c940aea409953d0db32ac831db2c42743744c4acc5d78a9259fc66cc09",
+  "popc_reference_manifest_sha256": "d700b35269cb915c74fa94d15bd5d43b3b4a8496640e30cfe59d21b0a9599671",
+  "scaffold_sha256": "b611fdf473bbfce32eb0b847fcf8e0c631e7c0fad5eda7ec80a4e8d6995cbecf",
+  "method": "Use the existing phase2_membranes.assembly and assemble_walp23_popc.prepare logic with the newly reconstructed POPC input and pinned capped WALP23 scaffold; retain the original placement, inclusion, parameter, exception, bonded and coefficient audits.",
+  "preflight": "Require the new POPC fixed-state source-topology comparison to have passed, verify both manifests and all referenced input hashes, and use the pinned OpenMM, ParmEd and NumPy versions.",
+  "bounds": "One thread, 4 GiB address-space limit in the assembly worker and 240-second wall limit, following membrane-preparation-protocol-v1.json; retain failed attempts and raw output.",
+  "checks": "Require 373 peptide atoms, 114 lipids, 5109 waters and 30976 total atoms, symmetric seven-per-leaflet lipid removal, minimum peptide/environment heavy-atom separation at least 2.5 A and successful existing mass, charge, exception, bonded-term and Lennard-Jones coefficient audits.",
+  "interpretation": "New unminimized exploratory assembly only; not the missing historical assembly or minimized checkpoints, and not a pressure, equilibration, ensemble, independent force or physical membrane acceptance."
+}

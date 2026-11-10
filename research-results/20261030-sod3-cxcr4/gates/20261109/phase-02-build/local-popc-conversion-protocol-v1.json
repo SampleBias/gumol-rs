@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_local_reconstruction",
+  "source_topology_sha256": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+  "source_coordinates_sha256": "5ec34d5a49f208af18b20eaeb97276bd5737e3c8bf6ef265f20fde3718b3e702",
+  "converter_sha256": "035c3f96dc1900ef9915afb9590220438df982cbeebf4e300653e563aa92bd02",
+  "procedure": "Run the existing convert_popc_pairs.py under the pinned Python reference packages in a new local directory, with a 600-second wall limit, restoring source pair exceptions and applying the converter's existing checks. Retain source, script, dependencies, stdout, stderr, result and output hashes.",
+  "comparison": "Compare output hashes against full-popc-conversion-reconstruction.json. A topology or coordinate that differs byte for byte is a new input and must not be substituted into a hash-locked historical preparation without independent evaluation or a separately specified protocol.",
+  "interpretation": "The source-exception reconstruction is an engineering preparation, not a force-field, minimization, independent-reference, ensemble or membrane-physics acceptance. Do not launch long physical benchmarks from it."
+}

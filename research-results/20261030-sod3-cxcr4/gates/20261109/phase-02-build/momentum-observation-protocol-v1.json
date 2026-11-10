@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_diagnostic",
+  "purpose": "Measure total momentum and center-of-mass kinetic energy in native constrained water; this is not an ensemble qualification.",
+  "fixture": {
+    "source": "Previously generated tip3p-minimized-fixture-20261109; this is not the later rigid-tip3p-preparation fixture.",
+    "topology_sha256": "978beab06494971033038e09ac546c3730efdfc9ff5051701e28cedfcb208179",
+    "coordinates_sha256": "4addb79d8121ee88ae23c8a665a1a765fcb12cce19db5067ec414d8052156d97",
+    "atoms": 342,
+    "waters": 114
+  },
+  "cases": {"timestep_fs": [1.0, 2.0], "steps_each": 1000, "sample_interval_steps": 50},
+  "instrumentation_control": "Repeat the 1 fs case without --momentum using identical inputs and compare samples, constraint history and capture byte for byte.",
+  "temperature_k": 303.15,
+  "pressure_bar": 1.0,
+  "thermostat": "CSVR with 100 fs relaxation",
+  "pressure_route": "experimental isotropic molecular Monte Carlo, interval 25 steps, maximum volume change 100 angstrom^3",
+  "seeds": {"velocity": 20261211, "thermostat": 20261212, "barostat": 20261213},
+  "electrostatics": {"pme_spacing_angstrom": 0.25, "pme_order": 6, "ewald_accuracy": 1e-9, "cutoff_angstrom": 7.0},
+  "lj_energy_shift": true,
+  "dispersion_correction": false,
+  "backend": "CPU, one Rayon thread",
+  "measurements": "After setup and every 50 completed steps, record sum(m*v), sum(m), COM kinetic energy P^2/(2M), total and internal kinetic energy, and temperatures using 681 internal and 684 reported degrees of freedom. Record every completed-step constraint history and run status.",
+  "interpretation": "Exploratory measurement only: no prospective pass threshold, no matched independent reference and no inference about stationary distributions, production ensembles, the later prepared fixture, or the earlier frozen comparison. Preserve unsuccessful attempts."
+}

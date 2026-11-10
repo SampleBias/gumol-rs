@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_reference_pilot",
+  "preflight_manifest_sha256": "d6f4b49da9697462a629fe9f8fd1f9975821ac005079d8fb318369e62fc9f51d",
+  "native_manifest_sha256": "ac75f9b3338e28c65b21f61c69177b6e7ec4a2dab4ff1e2d5aa34302a3409f20",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "reference": "OpenMM 8.6.1 CPU PME with the preflighted alpha 6.393/nm and 96^3 mesh, shifted LJ, no dispersion, 303.15 K, 1 bar, LangevinMiddle 10/ps and isotropic MC barostat interval 25. Retain CMMotionRemover(1), project mass-weighted COM velocity after each completed step, and calculate internal temperature with 681 degrees.",
+  "case": "1000 steps at 1 fs, seed triplet 20261211/20261212/20261213, one CPU thread, 21 samples and 1000 projections. Compare momentum and internal-temperature observations to the retained matching-seed native preflight; do not interpret trajectories as paired or deterministic.",
+  "checks": "Require the retained 30-state mesh preflight to have passed, verify fixture and prior native hashes, finite complete reference samples and sampled constraints, record measured elapsed time, all raw samples and source hashes. Report failures instead of selecting replacement seeds.",
+  "interpretation": "This short single-case CPU-reference capacity and mechanism pilot is not a production benchmark or ensemble-equivalence check. The 96^3 mesh was checked only on retained states; future sampled states still require independent checkpoint comparisons. Timing may be affected by overlapping membrane preparations."
+}

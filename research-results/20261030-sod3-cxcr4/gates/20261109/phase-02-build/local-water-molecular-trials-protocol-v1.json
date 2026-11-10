@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_fresh_fixture_trial_check",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "scope": "Independently check semi-isotropic molecular Monte Carlo trial arithmetic and completed-step constraint histories on the fresh local fixture. This extends local fixture coverage; it does not reuse the missing historical attempt.",
+  "native": "Use examples/phase2_molecular_npt.rs on CPU for 1000 steps each at 1 and 2 fs. Same settings and seeds as molecular-mc-protocol.json, including unshifted LJ, no dispersion correction, 25-step proposal interval and 10 angstrom^3 maximum change. One Rayon thread.",
+  "reference": "Use scripts/phase2_molecular_npt.py reference() and OpenMM 8.6.1 Reference direct Ewald at 1e-10. Reconstruct all 40 trials per case and check their force components, trial energy changes, dimensionless costs, acceptance decisions, water geometry, both accepted/rejected moves, and both normal/lateral proposals.",
+  "limits": "The unchanged numerical and geometry limits in molecular-mc-protocol.json; complete 342-distance history over 1000 steps; 600-second wall limit per capture. No fixed virtual-address-space cap is applied for the independent reference process.",
+  "interpretation": "Conditional same-state checks on one fresh system and one seed per timestep; a pass does not establish a pressure estimator, momentum convention, ensemble equivalence, membrane behavior or production readiness. Preserve failures."
+}

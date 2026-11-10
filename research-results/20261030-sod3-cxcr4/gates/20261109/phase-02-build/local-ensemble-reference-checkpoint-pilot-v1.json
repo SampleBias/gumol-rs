@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "prospective_reference_checkpoint_pipeline_pilot",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "native_manifest_sha256": "ac75f9b3338e28c65b21f61c69177b6e7ec4a2dab4ff1e2d5aa34302a3409f20",
+  "cpu96_preflight_sha256": "d6f4b49da9697462a629fe9f8fd1f9975821ac005079d8fb318369e62fc9f51d",
+  "scope": "Validate the reference checkpoint capture and independent direct-Ewald checks before a longer multiseed ensemble investigation.",
+  "case": "New one-thread OpenMM 8.6.1 CPU PME 96^3 projected-momentum reference with the existing 1 fs first seed triplet and physical settings from local-internal-dof-ensemble-protocol-v1.json; 1000 steps, sample every 50, save positions/forces/energy at steps 200,400,600,800,1000. Retained matching-seed native data provide context only.",
+  "checks": "Require complete finite samples, 1000 post-step COM projections, sampled constraint errors <= 1e-4, and all five saved CPU reference force components and energy changes to satisfy the unchanged direct-Ewald limits. First saved reference frame is the energy-change baseline. Record runtime and retain failures.",
+  "interpretation": "This validates a bounded data-capture path on one case only. It does not establish longer-state mesh convergence, ensemble equivalence or production readiness; reference and native trajectories are not paired."
+}

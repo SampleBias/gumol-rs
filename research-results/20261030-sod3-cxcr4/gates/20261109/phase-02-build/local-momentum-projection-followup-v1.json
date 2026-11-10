@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_followup_to_sampled_reference_momentum",
+  "purpose": "Measure an independently reconstructed reference with total translational momentum explicitly projected after every completed reference step; compare its sampled momentum and 681-degree internal kinetic temperature with the retained native internal-DOF observation.",
+  "native_attempt": "phase2-momentum-convention-20261109-1, with its manifest and momentum histories verified by hash; do not rerun or alter the native cases.",
+  "native_manifest_sha256": "2460eb0ae81740a87ba425d20e869a330d3c33287ca19aa27f3044df458f7fc1",
+  "reference": "Use the same fixture, OpenMM Reference Ewald, rigid constraints, LangevinMiddle, isotropic pressure method, seeds, two timesteps and other settings as local-momentum-convention-protocol-v1.json. Retain CMMotionRemover(1) and explicitly subtract the mass-weighted COM velocity after initialization and after each single integration step, before any sampled measurements. Uniform translation removal preserves pair relative velocities; retain the sampled geometry and OpenMM-reported kinetic energy as separate diagnostics.",
+  "measurements": "1000 steps per timestep; record the initial state and every 50 completed steps, velocities, COM kinetic contribution, internal kinetic temperature using 681 degrees, OpenMM reported kinetic energy and sampled constraint geometry. Check completeness, finite values and geometry; retain all failures.",
+  "interpretation": "The reference uses an explicit per-step projection while the native route relies on near-conservation without a control. This aligns the sampled zero-momentum convention approximately, not the integrator algorithms or their exact stochastic dynamics. One seed and 1–2 ps are not sufficient to qualify the thermostat, stationary ensemble, physical pressure or membrane behavior."
+}

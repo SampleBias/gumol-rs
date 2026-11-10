@@ -1,6 +1,99 @@
 // Gumol — BSD license
 //! Stream bounded ensemble diagnostics from an explicit JSON configuration.
 
+#[cfg(feature = "pme")]
+fn momentum_record(
+    system: &gumol_core::System,
+    step: u64,
+    reported_dof: usize,
+) -> serde_json::Value {
+    use gumol_core::{consts::K_BOLTZMANN, units, Vector3D};
+
+    let particles = system.particles();
+    let mut momentum = Vector3D::zero();
+    let mut mass = 0.0;
+    for (&m, v) in particles.mass.iter().zip(particles.velocity.iter()) {
+        assert!(m.is_finite() && m > 0.0 && v.iter().all(|x| x.is_finite()));
+        mass += m;
+        momentum += m * *v;
+    }
+    assert!(mass.is_finite() && mass > 0.0);
+    let translational_energy = momentum.norm2() / (2.0 * mass);
+    let kinetic = system.kinetic_energy();
+    let internal = kinetic - translational_energy;
+    assert!(internal.is_finite() && internal >= 0.0);
+    assert!([681, 684].contains(&reported_dof));
+    let mut record = serde_json::json!({
+        "step": step,
+        "momentum_da_angstrom_per_fs": [momentum[0], momentum[1], momentum[2]],
+        "total_mass_da": mass,
+        "translation_kinetic_kj_mol": units::to(translational_energy, "kJ/mol").unwrap(),
+        "total_kinetic_kj_mol": units::to(kinetic, "kJ/mol").unwrap(),
+        "internal_kinetic_kj_mol": units::to(internal, "kJ/mol").unwrap(),
+        "internal_temperature_681_dof_k": 2.0 * internal / (681.0 * K_BOLTZMANN)
+    });
+    let field = if reported_dof == 681 {
+        "reported_temperature_681_dof_k"
+    } else {
+        "reported_temperature_684_dof_k"
+    };
+    record[field] = serde_json::json!(system.temperature());
+    record
+}
+
+#[cfg(all(test, feature = "pme"))]
+mod momentum_tests {
+    use super::momentum_record;
+    use gumol_core::{DegreesOfFreedom, Molecule, Particle, System, Vector3D};
+
+    #[test]
+    fn translation_energy_and_internal_energy_are_mass_weighted() {
+        let mut system = System::new();
+        for (mass, velocity) in [(2.0, 3.0), (1.0, -3.0)] {
+            let mut particle = Particle::new("H");
+            particle.mass = mass;
+            particle.velocity = Vector3D::new(velocity, 0.0, 0.0);
+            system.add_molecule(Molecule::new(particle));
+        }
+        let first = momentum_record(&system, 7, 684);
+        assert_eq!(first["step"], 7);
+        assert_eq!(first["momentum_da_angstrom_per_fs"], serde_json::json!([3.0, 0.0, 0.0]));
+        let translation = first["translation_kinetic_kj_mol"].as_f64().unwrap();
+        let expected = gumol_core::units::to(1.5, "kJ/mol").unwrap();
+        assert!((translation - expected).abs() < 1e-10);
+        for velocity in system.particles_mut().velocity {
+            velocity[0] += 2.0;
+        }
+        let shifted = momentum_record(&system, 8, 684);
+        assert_eq!(shifted["momentum_da_angstrom_per_fs"], serde_json::json!([9.0, 0.0, 0.0]));
+        let a = first["internal_kinetic_kj_mol"].as_f64().unwrap();
+        let b = shifted["internal_kinetic_kj_mol"].as_f64().unwrap();
+        assert!((a - b).abs() < 1e-8);
+    }
+
+    #[test]
+    fn reports_the_selected_water_degrees_and_removes_bulk_kinetic_energy() {
+        let mut system = System::new();
+        for _ in 0..342 {
+            let mut particle = Particle::new("H");
+            particle.mass = 1.0;
+            particle.velocity = Vector3D::new(1.0, 0.0, 0.0);
+            system.add_molecule(Molecule::new(particle));
+        }
+        system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(345);
+        assert_eq!(system.degrees_of_freedom(), 681);
+        let record = momentum_record(&system, 0, 681);
+        assert_eq!(record["internal_kinetic_kj_mol"], 0.0);
+        assert_eq!(record["internal_temperature_681_dof_k"], 0.0);
+        assert!(record.get("reported_temperature_681_dof_k").is_some());
+        assert!(record.get("reported_temperature_684_dof_k").is_none());
+        system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(342);
+        let record = momentum_record(&system, 0, 684);
+        assert!(record.get("reported_temperature_684_dof_k").is_some());
+        assert!(record.get("reported_temperature_681_dof_k").is_none());
+    }
+}
+
 #[cfg(not(feature = "pme"))]
 fn main() {
     panic!("requires pme");
@@ -46,9 +139,11 @@ fn main() {
     }
     let args: Vec<_> = env::args().collect();
     assert!(
-        args.len() == 5 || (args.len() == 6 && args[5] == "--static"),
-        "expected topology, coordinates, settings JSON, output directory and optional --static"
+        args.len() == 5 || (args.len() == 6 && ["--static", "--momentum", "--internal-dof-momentum"].contains(&args[5].as_str())),
+        "expected topology, coordinates, settings JSON, output directory and optional --static, --momentum or --internal-dof-momentum"
     );
+    let internal_dof = args.get(5).is_some_and(|arg| arg == "--internal-dof-momentum");
+    let reported_dof = if internal_dof { 681 } else { 684 };
     let c: Settings = serde_json::from_str(&fs::read_to_string(&args[3]).unwrap()).unwrap();
     assert!([1.0, 2.0].contains(&c.timestep_fs));
     assert!(c.sample_steps > 0 && c.warmup_steps + c.sample_steps <= 1_000_000);
@@ -82,7 +177,9 @@ fn main() {
     .unwrap();
     assert_eq!(system.size(), 342);
     assert_eq!(system.molecules().count(), 114);
-    system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(342);
+    system.simulated_degrees_of_freedom =
+        DegreesOfFreedom::Frozen(if internal_dof { 345 } else { 342 });
+    assert_eq!(system.degrees_of_freedom(), reported_dof);
     let mut initial = BoltzmannVelocities::new(c.temperature_k);
     initial.seed(c.velocity_seed);
     initial.init(&mut system);
@@ -104,7 +201,7 @@ fn main() {
     } else {
         None
     };
-    if args.len() == 6 {
+    if args.get(5).is_some_and(|arg| arg == "--static") {
         let positions: Vec<[f64; 3]> = system
             .particles()
             .position
@@ -149,10 +246,24 @@ fn main() {
     )
     .unwrap();
     md.setup(&mut system);
+    assert_eq!(system.degrees_of_freedom(), reported_dof);
     let factor = (c.temperature_k / system.temperature()).sqrt();
     for velocity in system.particles_mut().velocity {
         *velocity *= factor;
     }
+    let mut momentum = if internal_dof || args.get(5).is_some_and(|arg| arg == "--momentum") {
+        let mut file = BufWriter::new(
+            OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(out.join("momentum.jsonl"))
+                .unwrap(),
+        );
+        writeln!(file, "{}", momentum_record(&system, 0, reported_dof)).unwrap();
+        Some(file)
+    } else {
+        None
+    };
     let mut history = ConstraintHistoryOutput::new(out.join("constraints.jsonl")).unwrap();
     history.setup(&system);
     let mut samples = BufWriter::new(
@@ -170,6 +281,11 @@ fn main() {
         system.step = step;
         md.propagate(&mut system);
         history.write(&system);
+        if step.is_multiple_of(c.sample_interval) {
+            if let Some(file) = momentum.as_mut() {
+                writeln!(file, "{}", momentum_record(&system, step, reported_dof)).unwrap();
+            }
+        }
         if let Some(trial) = md.molecular_volume_trial() {
             trials += 1;
             accepted += u64::from(trial.accepted);
@@ -201,12 +317,16 @@ fn main() {
     history.finish(&system);
     samples.flush().unwrap();
     samples.get_ref().sync_all().unwrap();
+    if let Some(file) = momentum.as_mut() {
+        file.flush().unwrap();
+        file.get_ref().sync_all().unwrap();
+    }
     #[cfg(feature = "gpu")]
     let device = gpu_stats.map(|s| json!({"pair":s.snapshot(),"coulomb":s.coulomb_snapshot(),"minimum_atoms_override":342}));
     #[cfg(not(feature = "gpu"))]
     let device: Option<serde_json::Value> = None;
     let report = json!({"schema_version":1,"completed_steps":total,"samples":count,"trial_count":trials,"accepted_trials":accepted,
-        "degrees_of_freedom":684,"checkpoint_count":checkpoints.len(),"device":device,"checkpoints":checkpoints});
+        "degrees_of_freedom":reported_dof,"checkpoint_count":checkpoints.len(),"device":device,"checkpoints":checkpoints});
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)

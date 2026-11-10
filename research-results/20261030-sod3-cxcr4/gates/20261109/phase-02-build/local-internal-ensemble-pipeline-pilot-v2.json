@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "status": "prospective_bounded_pipeline_pilot_after_guard_change",
+  "previous_pilot_manifest_sha256": "28cbf728c966736e037f71813cc7ad5b9ad2bd2ca41649afffa9bd8117f1f2b7",
+  "fixture_manifest_sha256": "a0aa1fec0cae0f07e681ef3b21169e23cb893c27ab2a8d08cfa9ced04f30e04b",
+  "preflight_manifest_sha256": "d6f4b49da9697462a629fe9f8fd1f9975821ac005079d8fb318369e62fc9f51d",
+  "pilot_manifest_sha256": "2b37306624977f227600f6d51bbfb1d4a65fa2fe077eb31f3f2a1d3ea78f76b1",
+  "reference_checkpoint_pilot_sha256": "e7752b3f5dcf1440276d88ee9c33a961209c8fd638972088043390c01f7a6531",
+  "scope": "Repeat the one-case bounded worker and controller pilot after adding mandatory pilot and closed-refinement prerequisites to the longer-run controller. The original pilot is retained; this is a software check, not a replacement scientific result.",
+  "cases": {"timestep_fs": [1], "warmup_ps": 0, "analyzed_ps": 1, "sample_interval_ps": 0.05,
+    "seed_triplets": [[20261211, 20261212, 20261213]]},
+  "parallel_workers": 1,
+  "case_wall_seconds": 600,
+  "settings": "Use native, reference, COM-fraction, checkpoint and numerical settings from local-internal-dof-ensemble-protocol-v1.json, with the short schedule above and a 4 GiB worker virtual-address-space cap.",
+  "interpretation": "One unpaired 1 ps case and 20 analyzed samples only; no replica interval or ensemble qualification. Passing checks this exact software path, not long-time accuracy or statistical validity. Preserve any failure."
+}

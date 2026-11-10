@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_local_preparation",
+  "kind": "walp",
+  "assembly_manifest_sha256": "c7c97bd223ce43bef4866171ca16184cefb7c9b3bdcc1dfa27209f3886065d73",
+  "reference_manifest_sha256": "f7a03fe6d740a41d603ea5a5d03dbc9c96c708fda786a19f9c0a2f443aa79b79",
+  "input": "The newly assembled WALP23/POPC topology and coordinates after their independent fixed-state reference comparison. This is a new attempt and does not recover the missing historical minimized checkpoint.",
+  "method": "Run the existing phase2_membranes.minimize using membrane-preparation-protocol-v1.json with the explicit membrane-pme-resource-followup-v1 and membrane-minimizer-resource-followup-v1: OpenMM CPU, unshifted LJ, original dispersion correction, 1 nm cutoff, rigid-water correction, 96x96x128 coarse PME grid, peptide restraint schedule 1000/100/0/0 kJ/mol/nm² and 250/250/500/1000 iteration schedule. Retain each completed stage and all failures.",
+  "final_screen": "A coarse zero-restraint candidate is accepted only after all original tangent-force, contact and serialized constraint criteria pass again on the original-model fine 240x240x308 grid. A completed or unresolved coarse attempt is not an accepted checkpoint.",
+  "bounds": "Two CPU threads, one BLAS thread, 4 GiB worker virtual address-space limit, 900-second wall limit; do not change those bounds after seeing outcomes. The separately bounded POPC minimization may run concurrently; record the overlap and do not interpret these timings as standalone throughput.",
+  "interpretation": "Fixed-cell geometry preparation only. No heating, physical equilibration, pressure, ensemble or benchmark acceptance follows. Preserve unresolved historical attempts and do not overwrite them."
+}
