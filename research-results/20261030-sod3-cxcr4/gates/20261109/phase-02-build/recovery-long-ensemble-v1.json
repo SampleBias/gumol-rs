@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "mode": "investigation",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "pme_preflight_manifest_sha256": "f157e79fd2e17e39d8c06285c5aea4dec0674706244cee7af3cbea93d9f3df22",
+  "internal_pilot_manifest_sha256": "6545bc4571c97aa7b9d758a862aea9e36f254a6d50a2873d3183779c3ad703a0",
+  "controller_pilot_manifest_sha256": "7c18ea9bd22263f93220f4d634d355f33622370f0fd235f571a8e7ba6190c7ee",
+  "cases": {
+    "timestep_fs": [1, 2],
+    "warmup_ps": 20,
+    "analyzed_ps": 200,
+    "sample_interval_ps": 0.05,
+    "seed_triplets": [[20261211, 20261212, 20261213], [20261221, 20261222, 20261223], [20261231, 20261232, 20261233]]
+  },
+  "parallel_workers": 3,
+  "case_wall_seconds": 43200,
+  "scope": "Six independent 220 ps recovery investigations, three fixed seed triplets at 1 fs then 2 fs, with both native and reference trajectories per case. New fixture, no pooling with historical or prior local investigations. At most three single-thread CPU workers; bounded GPU membrane heating may overlap, so elapsed times are not standalone capacity measurements.",
+  "native": "Existing 681-degree velocity Verlet, CSVR and experimental isotropic molecular Monte Carlo worker; explicit shifted LJ, constrained TIP3P, one CPU thread and no native per-step COM removal.",
+  "reference": "Existing independently constructed OpenMM 8.6.1 CPU 96^3 PME reference, LangevinMiddle and MonteCarloBarostat, with per-step mass-weighted COM projection. Native and reference thermostat algorithms and momentum handling differ.",
+  "monitoring": "Every native constraint step; native and reference momentum samples; all reference per-step projections; five native and five reference checkpoints per case independently compared against direct Ewald. Sampled COM kinetic fraction must be at most 1e-6 for both engines.",
+  "statistics": "Existing phase2_ensemble.compare_replicas screens: three replica means per engine and timestep, conservative Student-t multiplier 4.302652729911275, temperature margin 5 K, potential margin 0.5 kJ/mol per water, volume margin 2% of reference mean, effective sample size >= 20 in each replica and observable, and first-vs-last-half stationarity. The entire difference interval must lie strictly inside its margin; insufficient or failed screens are unresolved.",
+  "resources": "Each worker has a 4 GiB virtual-address-space cap and a 12-hour total controller wall limit; the native subprocess is also capped by the same duration. Three cases run concurrently per timestep. Preserve exits, elapsed time, partial histories and failures; do not replace failed replicas or combine with other attempts.",
+  "interpretation": "This is a prospective bounded engineering investigation. The statistical screens may remain unresolved, and even a pass does not establish full momentum-convention, timestep, pressure, membrane or production qualification."
+}

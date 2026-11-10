@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "prospective_resource_followup",
+  "prior_failure_manifest_sha256": "9117d939fdf166f0699e5366266ae23c7d2595585e4132343de5a345517ca41b",
+  "steps": 100,
+  "cpu_address_space_limit_bytes": 4294967296,
+  "wall_limit_seconds_per_backend": 1200,
+  "backend_order": ["gpu", "cpu"],
+  "scope": "Repeat the frozen 100-step fixed-cell POPC capacity checks after the retained CPU allocation failure, raising only the CPU address-space and per-backend wall limits. Run the required GPU capture first so its separate timing survives a later CPU failure. Retain both failures and all 100 timings; do not claim CPU/GPU consistency without both complete captures.",
+  "interpretation": "A resource follow-up, not proof of the cause of the previous allocation failure, a physical membrane benchmark, or production acceptance."
+}

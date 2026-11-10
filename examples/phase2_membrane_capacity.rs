@@ -22,10 +22,10 @@ fn main() {
     let args: Vec<_> = env::args().collect();
     assert!(
         args.len() == 5 || (args.len() == 6 && args[5] == "--gpu"),
-        "expected topology coordinates output-directory steps[0 or 10] [--gpu]"
+        "expected topology coordinates output-directory steps[0, 10, or 100] [--gpu]"
     );
     let steps: u64 = args[4].parse().unwrap();
-    assert!([0, 10].contains(&steps));
+    assert!([0, 10, 100].contains(&steps));
     let gpu = args.len() == 6;
     let out = Path::new(&args[3]);
     let start = Instant::now();
@@ -124,7 +124,7 @@ fn main() {
     let result = json!({"schema_version":1,"status":"capacity_measurement_only", "atoms":system.size(),"steps":steps,"constraints":constraints,
         "import_seconds":import_seconds,"first_force_seconds":first_force_seconds,"force_seconds":force_seconds,"step_seconds":step_seconds,
         "energy_kj_mol":energy,"forces_kj_mol_nm":forces,"positions_nm":positions,"box_nm":std::array::from_fn::<_,3,_>(|i| system.cell.lengths()[i]/10.0),"device":counters,
-        "limitations":"No barostat, equilibration or physical membrane acceptance; 10 steps at 1 fs only when preparation screens pass"});
+        "limitations":"No barostat, equilibration or physical membrane acceptance; bounded steps at 1 fs only when preparation screens pass"});
     let mut file = OpenOptions::new()
         .create_new(true)
         .write(true)

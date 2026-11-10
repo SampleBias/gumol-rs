@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_recovery_pipeline_pilot",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "pme_preflight_manifest_sha256": "f157e79fd2e17e39d8c06285c5aea4dec0674706244cee7af3cbea93d9f3df22",
+  "cases": {
+    "warmup_ps": 0,
+    "analyzed_ps": 1,
+    "sample_interval_ps": 0.05,
+    "seed_triplets": [[20261211, 20261212, 20261213]]
+  },
+  "case_wall_seconds": 3600,
+  "scope": "One 1 fs, 1000-step CPU pilot using the existing 681-degree internal-ensemble worker, COM-projected CPU PME reference, and native/reference direct-Ewald checkpoint checks. This is a new recovery fixture and does not replace earlier results.",
+  "criteria": "One completed case, 1000 native constraint records and reference projections, required sample and checkpoint schedules, sampled COM kinetic fraction <= 1e-6 for both engines, and all native and reference checkpoint force and energy-change comparisons passing existing limits.",
+  "resources": "One CPU thread, 4 GiB address-space cap and one-hour native subprocess wall limit. Reference work has no separate hard wall limit. May overlap bounded GPU membrane heating; timings are not standalone capacity measurements.",
+  "interpretation": "A bounded end-to-end engineering pilot. It does not establish ensemble equivalence, pressure, 2 fs behavior, structural equilibration or production readiness."
+}

@@ -22,6 +22,18 @@ PROTOCOL = DURABLE / 'membrane-pressure-protocol-v1.json'
 CONVERSION = 16.60538783
 
 
+def recovery_ensemble_completed(report):
+    """Require every recovery worker to complete; unresolved statistics are allowed."""
+    cases = report.get('cases', [])
+    expected = {(dt, replica) for dt in (1, 2) for replica in (1, 2, 3)}
+    return (report.get('status') in ('engineering_screens_passed_qualification_open',
+                                     'completed_engineering_investigation_ensemble_unresolved')
+            and len(cases) == 6
+            and {(case.get('timestep_fs'), case.get('replica')) for case in cases} == expected
+            and all(case.get('status') == 'completed' and case.get('worker_exit_code') == 0
+                    and case.get('worker_timed_out') is False for case in cases))
+
+
 def pair_energy(r, charge_i, charge_j, sigma_i, sigma_j, epsilon_i, epsilon_j):
     sigma = (sigma_i + sigma_j) / 2
     s6 = (sigma / r)**6
@@ -166,10 +178,25 @@ def main():
     parser.add_argument('--worker', choices=['coarse', 'fine'])
     parser.add_argument('--kind', choices=['popc', 'walp'])
     parser.add_argument('--capture', type=Path)
-    parser.add_argument('--after-native', type=Path, required=True)
+    gate = parser.add_mutually_exclusive_group(required=True)
+    gate.add_argument('--after-native', type=Path)
+    gate.add_argument('--after-recovery-ensemble', type=Path)
+    parser.add_argument('--popc-heating', type=Path, default=BASE/'popc-heating-1')
+    parser.add_argument('--walp-heating', type=Path, default=BASE/'walp-heating-1')
+    parser.add_argument('--protocol', type=Path, default=PROTOCOL)
     args = parser.parse_args()
     args.output = args.output.resolve()
-    protocol = phase2.load_json(PROTOCOL.read_text())
+    args.protocol = args.protocol.resolve()
+    protocol = phase2.load_json(args.protocol.read_text())
+    baseline = phase2.load_json(PROTOCOL.read_text())
+    for key in baseline:
+        if key != 'resource' and protocol.get(key) != baseline[key]:
+            raise ValueError(f'protocol {key} differs from implemented pressure baseline')
+    for key, value in baseline['resource'].items():
+        if key not in ('queue_wall_limit_seconds', 'start_gate') and protocol['resource'].get(key) != value:
+            raise ValueError(f'protocol resource {key} differs from implemented pressure baseline')
+    if protocol['resource']['queue_wall_limit_seconds'] <= 0:
+        raise ValueError('queue wall limit must be positive')
     if args.worker:
         resource.setrlimit(resource.RLIMIT_AS, (protocol['resource']['address_limit_bytes'],)*2)
         result, forces = reference(args.kind, phase2.load_json(args.capture.read_text()), protocol['reference_grids'][args.worker], protocol)
@@ -177,37 +204,61 @@ def main():
         print(json.dumps(result, allow_nan=False))
         return 0
     args.binary = args.binary.resolve()
-    args.after_native = args.after_native.resolve()
+    if args.after_native is not None:
+        args.after_native = args.after_native.resolve()
+    if args.after_recovery_ensemble is not None:
+        args.after_recovery_ensemble = args.after_recovery_ensemble.resolve()
+    heating_dirs = [args.popc_heating.resolve(), args.walp_heating.resolve()]
     args.output.mkdir(parents=True, exist_ok=False)
     report = {'schema_version': 1, 'status': 'failed', 'failure': None, 'cases': [], 'scope': protocol['scope']}
     try:
+        from openmm import app
+        early_files = [Path(__file__).resolve(), Path(phase2.__file__).resolve(), Path(geometry.__file__).resolve(),
+                       ROOT/'scripts/phase2_membrane_reference.py', ROOT/'examples/phase2_membrane_pressure.rs',
+                       PROTOCOL, args.protocol, args.binary, ROOT/'Cargo.lock',
+                       BASE/'full-popc-source/popc-pairs-normalized.prmtop', BASE/'walp-assembly-1/walp23-popc.prmtop',
+                       BASE/'walp-assembly-1/mapping.json',
+                       ROOT/'research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb',
+                       Path(app.__file__).resolve().parent/'data/amber14/protein.ff14SB.xml']
+        for kind in ('popc', 'walp'):
+            prep = BASE/('full-popc-continuous-9' if kind == 'popc' else 'walp-refine-5')
+            early_files.extend([prep/'manifest.json', prep/'stage-2.inpcrd'])
+        for crate in ('gumol-core', 'gumol-input', 'gumol-sim'):
+            early_files.extend(sorted((ROOT/crate/'src').rglob('*.rs')))
+        early_pins = phase2.snapshot_sources(list(dict.fromkeys(early_files)), args.output)
+        phase2.write_json(args.output/'queue-source-lock.json', {'source_sha256': early_pins})
         start = time.monotonic()
         phase2.write_json(args.output/'queue.json', {'status': 'queued', 'gate': protocol['resource']['start_gate']})
         while True:
-            heating = [BASE/(kind+'-heating-1')/'manifest.json' for kind in ('popc', 'walp')]
-            native = [args.after_native/f'{dt}fs-{i}'/'capture-process.json' for dt in (1, 2) for i in (1, 2, 3)]
+            heating = [directory/'manifest.json' for directory in heating_dirs]
+            native = ([args.after_native/f'{dt}fs-{i}'/'capture-process.json' for dt in (1, 2) for i in (1, 2, 3)]
+                      if args.after_native else [args.after_recovery_ensemble/'manifest.json'])
+            if any(p.exists() and phase2.load_json(p.read_text())['status'] != 'passed_bounded_heating_checks' for p in heating):
+                raise ValueError('heating prerequisite has not passed')
+            if args.after_recovery_ensemble and native[0].exists() and not recovery_ensemble_completed(phase2.load_json(native[0].read_text())):
+                raise ValueError('recovery ensemble prerequisite did not complete successfully')
             if all(p.exists() for p in heating+native):
-                if any(phase2.load_json(p.read_text())['status'] != 'passed_bounded_heating_checks' for p in heating):
-                    raise ValueError('heating prerequisite has not passed')
-                if any(phase2.load_json(p.read_text())['exit_code'] != 0 for p in native):
-                    raise ValueError('native water prerequisite did not complete successfully')
+                if args.after_native:
+                    if any(phase2.load_json(p.read_text())['exit_code'] != 0 for p in native):
+                        raise ValueError('native water prerequisite did not complete successfully')
                 break
             if time.monotonic()-start > protocol['resource']['queue_wall_limit_seconds']:
                 raise TimeoutError('resource queue limit exceeded')
             time.sleep(10)
         report['queue_seconds'] = time.monotonic()-start
+        if any(phase2.sha(path) != digest for path, digest in early_pins.items()):
+            raise ValueError('queued pressure sources or ingredients changed')
         phase2.write_json(args.output/'queue.json', {'status': 'running', 'queue_seconds': report['queue_seconds']})
-        from openmm import app
         import openmm as mm
         report['reference_versions'] = {'openmm': mm.version.version, 'numpy': np.__version__, 'platform': 'Reference'}
         files = [Path(__file__).resolve(), Path(phase2.__file__).resolve(), Path(geometry.__file__).resolve(),
                  ROOT/'scripts/phase2_membrane_reference.py', ROOT/'examples/phase2_membrane_pressure.rs',
-                 PROTOCOL, args.binary, ROOT/'gumol-sim/src/md/molecular_scaling.rs',
-                 ROOT/'gumol-sim/src/md/synchronized_experimental.rs', *heating]
+                 PROTOCOL, args.protocol, args.binary, ROOT/'gumol-sim/src/md/molecular_scaling.rs',
+                 ROOT/'gumol-sim/src/md/synchronized_experimental.rs', *heating, *native]
         # Pin all producer sources and physical ingredients after the queue gate.
         for kind in ('popc', 'walp'):
             prep = BASE/('full-popc-continuous-9' if kind == 'popc' else 'walp-refine-5')
-            files.extend([prep/'manifest.json', prep/'stage-2.inpcrd', BASE/(kind+'-heating-1')/'state-2000.json'])
+            files.extend([prep/'manifest.json', prep/'stage-2.inpcrd', heating_dirs[('popc', 'walp').index(kind)]/'state-2000.json'])
         files.extend([BASE/'full-popc-source/popc-pairs-normalized.prmtop', BASE/'walp-assembly-1/walp23-popc.prmtop',
                       BASE/'walp-assembly-1/mapping.json', ROOT/'research-results/20261030-sod3-cxcr4/gates/20261108/phase-02-engine/walp23-cleaned-scaffold.pdb'])
         files.extend([ROOT/'Cargo.lock', Path(app.__file__).resolve().parent/'data/amber14/protein.ff14SB.xml'])
@@ -249,7 +300,7 @@ def main():
                 raise ValueError(f'{directory.name} calculation failed; retained stderr has details')
             return phase2.load_json((directory/'stdout').read_text())
 
-        for kind in ('popc', 'walp'):
+        for kind, heating_dir in zip(('popc', 'walp'), heating_dirs):
             top = BASE/('full-popc-source/popc-pairs-normalized.prmtop' if kind == 'popc' else 'walp-assembly-1/walp23-popc.prmtop')
             coords = BASE/('full-popc-continuous-9' if kind == 'popc' else 'walp-refine-5')/'stage-2.inpcrd'
             for state in ('minimized', 'heated'):
@@ -259,13 +310,16 @@ def main():
                 report['cases'].append(case)
                 command = [str(args.binary), str(top), str(coords)]
                 if state == 'heated':
-                    command.append(str(BASE/(kind+'-heating-1')/'state-2000.json'))
+                    command.append(str(heating_dir/'state-2000.json'))
                 capture = run(command, directory/'native', protocol['resource']['wall_limit_seconds_per_native'])
                 phase2.write_json(directory/'capture.json', capture)
                 refs = {}
                 for level in ('coarse', 'fine'):
+                    gate_option = '--after-native' if args.after_native else '--after-recovery-ensemble'
+                    gate_path = args.after_native if args.after_native else args.after_recovery_ensemble
                     command = [sys.executable, str(Path(__file__).resolve()), '--output', str(directory/level), '--worker', level,
-                               '--kind', kind, '--capture', str(directory/'capture.json'), '--after-native', str(args.after_native)]
+                               '--kind', kind, '--capture', str(directory/'capture.json'), gate_option, str(gate_path),
+                               '--protocol', str(args.protocol)]
                     refs[level] = run(command, directory/level, protocol['resource']['wall_limit_seconds_per_reference'])
                 coarse = np.load(directory/'coarse/forces.npy')
                 fine = np.load(directory/'fine/forces.npy')

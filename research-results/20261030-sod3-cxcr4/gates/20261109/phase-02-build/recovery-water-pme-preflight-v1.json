@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "prospective_analysis_of_retained_recovery_checkpoints",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "water_reference_manifest_sha256": "b5a358546a60458ee076573ff68ea232e3e38060e23f35dc1e133cbf04c56b12",
+  "scope": "Ten saved native checkpoints from the new bounded recovery comparison: five at each of 1 and 2 fs. These are previously generated states, not a new ensemble dataset.",
+  "reference": "OpenMM 8.6.1 XML TIP3P with shifted LJ and no dispersion correction. Compare CPU PME at alpha 6.393/nm and 96x96x96 mesh with independent OpenMM Reference direct Ewald, using the existing phase2_ensemble numerical checks. One CPU thread.",
+  "limits": "All ten native and CPU PME component-force and potential-energy-change comparisons must satisfy the existing 0.01 + 1e-4*abs(reference component) kJ/mol/nm and 0.01 + 1e-5*abs(reference change) kJ/mol limits. Each trajectory's first saved state is its energy baseline.",
+  "interpretation": "A pass supports these reference settings only on the retained states. Longer sampling must independently check new checkpoints. No ensemble, pressure, membrane or production acceptance follows."
+}

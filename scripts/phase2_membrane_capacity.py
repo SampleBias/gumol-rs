@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import threading
 import time
@@ -56,6 +57,8 @@ def main():
     for name in ('topology','coordinates','output','binary'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--preparation',type=Path)
     parser.add_argument('--backend',choices=('both','cpu'),default='both')
+    parser.add_argument('--steps',type=int,choices=(10,100),help='Explicit prepared-system measurement length; default 10')
+    parser.add_argument('--resource-followup',type=Path,help='Versioned 100-step resource follow-up protocol')
     parser.add_argument('--host-load-note',required=True)
     args=parser.parse_args()
     for name in ('topology','coordinates','output','binary'):setattr(args,name,getattr(args,name).resolve())
@@ -70,22 +73,47 @@ def main():
             ROOT/'gumol-core/src/energy/global/ewald.rs',ROOT/'gumol-core/src/energy/global/mod.rs',
             ROOT/'gumol-gpu/src/coulomb.rs']
         if args.backend=='cpu':files.append(PROTOCOL.with_name('membrane-cpu-capacity-followup-v1.json'))
+        if args.preparation is None and (args.steps is not None or args.resource_followup is not None):raise ValueError('step override requires an accepted preparation')
         if args.preparation is not None:
             prep_path=args.preparation.resolve();prep=phase2.load_json(prep_path.read_text())
             if prep['status']!='constrained_minimization_screens_passed':raise ValueError('preparation screens have not passed')
             measurements=prep['measurements']
             if measurements['candidate_coordinates_sha256']!=phase2.sha(args.coordinates):raise ValueError('coordinates differ from accepted geometry checkpoint')
             if prep['input_sha256'].get(str(args.topology))!=phase2.sha(args.topology):raise ValueError('preparation topology differs')
-            steps=protocol['steps_after_passed_preparation_only'];files.append(prep_path)
+            steps=args.steps if args.steps is not None else protocol['steps_after_passed_preparation_only'];files.append(prep_path)
+            if steps==100:
+                followup=PROTOCOL.with_name('membrane-capacity-100-step-protocol-v1.json')
+                if phase2.load_json(followup.read_text())['steps']!=100:raise ValueError('100-step protocol differs')
+                files.append(followup)
+        resource_followup=None
+        if args.resource_followup is not None:
+            resource_path=args.resource_followup.resolve();resource_followup=phase2.load_json(resource_path.read_text())
+            previous=ROOT/'dev_archive/generated/phase2-hf-capacity-100-20261110/output/capacity/manifest.json'
+            if (steps!=100 or args.backend!='both' or resource_followup.get('steps')!=100 or
+                resource_followup.get('cpu_address_space_limit_bytes')!=4*1024**3 or
+                resource_followup.get('wall_limit_seconds_per_backend')!=1200 or
+                resource_followup.get('backend_order')!=['gpu','cpu'] or
+                phase2.sha(previous)!=resource_followup['prior_failure_manifest_sha256']):
+                raise ValueError('resource follow-up differs from the frozen 100-step protocol or prior failure')
+            prior=phase2.load_json(previous.read_text())
+            if prior['status']!='failed' or prior['backends']['cpu']['exit_code']!=-6:
+                raise ValueError('prior memory-allocation failure differs')
+            prlimit=shutil.which('prlimit')
+            if not prlimit:raise ValueError('resource follow-up requires prlimit')
+            files.extend([resource_path,previous,Path(prlimit).resolve()])
+            report['resource_followup']={'protocol_sha256':phase2.sha(resource_path),
+                'prior_failure_manifest_sha256':phase2.sha(previous),'cpu_address_space_limit_bytes':4*1024**3,
+                'wall_limit_seconds_per_backend':1200,'backend_order':['gpu','cpu']}
         pins=phase2.snapshot_sources(files,args.output);report['input_sha256']=pins
         env=dict(os.environ,RAYON_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')
         captures={}
-        selected=('cpu','gpu') if args.backend=='both' else ('cpu',)
+        selected=(('gpu','cpu') if resource_followup is not None else ('cpu','gpu')) if args.backend=='both' else ('cpu',)
         report['selected_backends']=list(selected)
         for backend in selected:
             path=args.output/backend;path.mkdir()
             command=[str(args.binary),str(args.topology),str(args.coordinates),str(path),str(steps)]
             if backend=='gpu':command.append('--gpu')
+            elif resource_followup is not None:command=[prlimit,'--as=4294967296','--',*command]
             start=time.monotonic()
             gpu_memory={'scope':'Device-wide memory used, including desktop/other applications; not exclusive child VRAM'}
             stop=threading.Event();monitor=None
@@ -93,7 +121,8 @@ def main():
                 monitor=threading.Thread(target=monitor_gpu,args=(stop,gpu_memory));monitor.start()
             try:
                 with (path/'capture.stdout').open('x') as out,(path/'capture.stderr').open('x') as err:
-                    code,rss=capture_process(command,out,err,env,protocol['wall_limit_seconds_per_backend'],backend=='gpu')
+                    limit=resource_followup['wall_limit_seconds_per_backend'] if resource_followup else protocol['wall_limit_seconds_per_backend']
+                    code,rss=capture_process(command,out,err,env,limit,backend=='gpu',apply_cpu_address_limit=resource_followup is None)
             finally:
                 stop.set()
                 if monitor is not None:monitor.join()
@@ -117,7 +146,7 @@ def main():
                     'days_without_equilibration':250*seconds/.0864,'audit_bytes_per_step':row_bytes,
                     'audit_bytes_at_1fs':round(250_000_000*row_bytes),
                     'float64_position_bytes_at_10ps':capture['atoms']*3*8*25000,
-                    'limits':'Ten steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation.'}
+                    'limits':f'{steps} fixed-cell steps only; no barostat or trajectory I/O. Host contention and long-run effects are not modeled; this is not an approved allocation.'}
             record['output_sha256']={p.name:phase2.sha(p) for p in path.iterdir() if p.is_file()}
         if args.backend=='both':
             a,b=captures['gpu'],captures['cpu']

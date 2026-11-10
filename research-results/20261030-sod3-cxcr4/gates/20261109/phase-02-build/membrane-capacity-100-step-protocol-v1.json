@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_capacity_followup",
+  "base_protocol": "membrane-capacity-protocol-v1.json",
+  "steps": 100,
+  "scope": "Measure 100 consecutive 1 fs fixed-cell CPU and required-GPU steps on the same passed minimized POPC preparation. All force-field settings, initial seeds, thread count, CPU/GPU comparison limits, backend resource limits and monitoring remain as in the base protocol.",
+  "checks": "Record every step time, completed-step constraints, all device counters, peak host RSS, sampled device-wide GPU memory, and final CPU/GPU force and energy agreement. Preserve all 100 timing observations, including slow events.",
+  "interpretation": "A 100-step timing and numerical comparison is not a physical membrane benchmark, structural equilibration, NPT acceptance, a long-time performance guarantee or a validated prediction of membrane observables. Pressure moves, production I/O, restart and sustained throughput still require representative measurement."
+}

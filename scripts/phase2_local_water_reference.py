@@ -18,9 +18,16 @@ def main():
     parser.add_argument('--binary', type=Path, required=True)
     parser.add_argument('--fixture', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--protocol', type=Path, default=PROTOCOL,
+                        help='Prospective protocol containing the fixture manifest hash')
     args = parser.parse_args()
     binary, fixture, output = (p.resolve() for p in (args.binary, args.fixture, args.output))
-    protocol = phase2.load_json(PROTOCOL.read_text())
+    protocol_path = args.protocol.resolve()
+    protocol = phase2.load_json(protocol_path.read_text())
+    baseline = phase2.load_json(PROTOCOL.read_text())
+    for key in ('schema_version', 'native', 'checks', 'limits'):
+        if protocol.get(key) != baseline.get(key):
+            raise ValueError(f'protocol {key} differs from the implemented baseline')
     if phase2.sha(fixture / 'manifest.json') != protocol['fixture_manifest_sha256']:
         raise ValueError('fresh fixture manifest differs')
     fixture_manifest = phase2.load_json((fixture / 'manifest.json').read_text())
@@ -37,7 +44,7 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     files = [Path(__file__).resolve(), ROOT / 'scripts/phase2.py', ROOT / 'scripts/phase2_ensemble.py',
              ROOT / 'scripts/phase2_molecular_npt.py', ROOT / 'scripts/phase2_nve.py',
-             ROOT / 'examples/phase2_ensemble.rs', PROTOCOL, phase2.PROFILE, binary, xml,
+             ROOT / 'examples/phase2_ensemble.rs', protocol_path, PROTOCOL, phase2.PROFILE, binary, xml,
              fixture / 'manifest.json', fixture / 'tip3p.prmtop', fixture / 'tip3p.inpcrd', fixture / 'tip3p.pdb']
     pins = phase2.snapshot_sources(files, output)
     git = lambda *args: subprocess.check_output(['git', '-C', str(ROOT), *args])

@@ -10,6 +10,33 @@ under the [build policy](BUILD_VALIDATION_POLICY.md).
 
 ## Immediate engine work
 
+**10 Nov recovery:** Historical membrane preparation and conditional-reference
+artifacts were found locally and checked. The recorded longer water and heating
+attempts have partial histories without final manifests; their original water
+worker PIDs are absent. A new reference environment and water fixture were
+prepared, and bounded independent fixed-state checks passed at 1 and 2 fs.
+See the [recovery result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/RECOVERY_20261110_RESULT.md).
+The newer developer's raw directories remain unavailable here; neither the
+historical partial attempts nor the new short checks close ensemble or membrane
+acceptance.
+
+**Cloud capacity preparation:** A private, hash-verified POPC input/source
+bundle was synced to private Jobs storage. An initial submission was rejected
+for insufficient credits; after the user added credits, a one-hour bounded L4
+capacity job was submitted. The [draft](phase-02-cloud-capacity-draft.md)
+records its ID, hardware, limits and billing assumptions. The job subsequently
+completed its fixed-cell ten-step POPC check; the [result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CLOUD_POPC_CAPACITY_RESULT.md)
+records CPU/GPU agreement and an L4 mean of 1.003 s/step. This capacity check
+cannot establish equilibration or authorize the 250 ns run. A subsequent
+100-step [RTX follow-up](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CLOUD_RTX_POPC_CAPACITY_RESULT.md)
+passed its CPU/GPU screens at a 0.6702 s/step GPU mean; the run length and
+compiler differ, and neither measurement establishes production throughput.
+The subsequent [1,000-step L4 POPC pilot](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CLOUD_L4_POPC_PILOT.md)
+completed its fixed-cell NVT checks with no reported GPU fallback and all
+constraint histories passing. Its loop averaged 1.388 s/step including
+diagnostic output; the brief run does not establish equilibration or the
+throughput of an NPT production workflow.
+
 **Local reference continuation:** The pinned Python reference packages are
 installed locally and a fresh water fixture passed preparation, bounded
 independent fixed-state comparisons and semi-isotropic trial checks at 1 and

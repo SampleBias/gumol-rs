@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "status": "prospective_bounded_recovery_fixture_check",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "fixture": "New 10 November 2026 rigid TIP3P fixture; retain its own files and manifest. Do not substitute it for previous hash-locked fixtures.",
+  "reference_environment_preflight_sha256": "41b912653fb26514b6fe6a77248dff55e08c51909a991fcb9d0dc71425a05ef9",
+  "native": "CPU velocity Verlet, hydrogen-bond constraints, CSVR, experimental isotropic molecular MC pressure, shifted LJ, no dispersion correction; 1 and 2 fs, 1000 steps each, same numeric settings and seed triplet as momentum-observation-protocol-v1.json, one Rayon thread, without momentum logging.",
+  "checks": "Each case must have a complete 342-distance every-step constraint history. Independently reconstruct OpenMM 8.6.1 Reference direct-Ewald forces at the initial static state and native steps 200, 400, 600, 800 and 1000, with the same XML water model and shifted LJ. Compare all force components and energy changes to the initial state.",
+  "limits": {"force_kj_mol_nm": "0.01 + 1e-4 * abs(reference component)", "energy_change_kj_mol": "0.01 + 1e-5 * abs(reference change)", "maximum_relative_constraint_error": 0.0001},
+  "interpretation": "Bounded recovery and independent fixed-state engineering checks on one new system and one seed. A pass does not establish trajectory identity, pressure, equilibrium, timestep qualification, physical membranes or production settings. Previous results remain separate."
+}

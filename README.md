@@ -80,7 +80,7 @@ Gumol extends Lumol with:
 - **Standard structures** — PDB, XYZ, and other Chemfiles-supported formats (`System::from_file`, input TOML).
 - **Full Lumol-style physics** — Pair potentials (LJ, Buckingham, Mie, Morse, ZBL, splines), bonded terms, Ewald/Wolf electrostatics (CPU), periodic boundaries.
 - **Hybrid CPU/GPU** — Optional CUDA kernels for supported pair forces and real-space Wolf/Ewald/PME Coulomb; bonded terms and reciprocal-space electrostatics remain on the CPU.
-- **O(N) neighbor lists** — Cell-linked lists for forces, energy, and virial.
+- **Cell-linked neighbor lists** — Available for supported force, energy, and virial paths.
 - **Force capping** — Stability during violent collision / cascade dynamics (TOML `[force_capping]` or Rust API).
 
 ### Radiation environment
@@ -113,6 +113,85 @@ Gumol extends Lumol with:
 | `gumol-sim` | MD, MC, minimization, **radiation** submodule (cascade, tracks, environment, radicals) |
 | `gumol-input` | TOML-driven simulations |
 | `gumol-gpu` | CUDA acceleration, profiles, memory |
+
+---
+
+## How the membrane force calculation works
+
+In a molecular dynamics simulation, the program repeatedly calculates forces on
+atoms and uses those forces to move them forward by a small time step. One part
+of that work is the electric interaction between charged atoms. The following
+equations describe the GPU **real-space Ewald/PME Coulomb kernel** used for the
+orthorhombic membrane benchmark, rather than every force in the simulation.
+
+For atom positions $\mathbf r_i$, charges $q_i$, and box lengths $\mathbf L$,
+the kernel uses the nearest periodic image:
+
+$$
+\mathbf x_{ij}=\mathbf r_i-\mathbf r_j
+  -\mathbf L\operatorname{round}\left((\mathbf r_i-\mathbf r_j)/\mathbf L\right),
+\qquad r_{ij}=\lVert\mathbf x_{ij}\rVert .
+$$
+
+The division, multiplication, and rounding are componentwise. Let $A_i$ contain
+atoms $j\ne i$ with $q_iq_j\ne0$ and
+$10^{-24}\le r_{ij}^{2}\le r_c^2$, using the kernel's internal units. Here
+$r_c$ is the cutoff, $\alpha$ is the Ewald screening parameter, and
+$C=1/(4\pi\epsilon_0)$ is the electrostatic conversion factor. The kernel
+computes
+
+$$
+U_{\mathrm{real}}=\frac{C}{2}\sum_{i=1}^{N}\sum_{j\in A_i}
+q_iq_j\frac{\operatorname{erfc}(\alpha r_{ij})}{r_{ij}},
+$$
+
+$$
+\mathbf F_{i,\mathrm{real}}=C\sum_{j\in A_i}q_iq_j
+\left[
+\frac{\operatorname{erfc}(\alpha r_{ij})}{r_{ij}^{3}}
++\frac{2\alpha}{\sqrt{\pi}}
+\frac{e^{-\alpha^{2}r_{ij}^{2}}}{r_{ij}^{2}}
+\right]\mathbf x_{ij}.
+$$
+
+The factor of one half in the energy accounts for visiting each pair in both
+directions. Away from the cutoff and excluded zero-distance region, differentiating
+the energy with respect to $\mathbf r_i$ and reversing the sign gives the force
+above. This describes the uncorrected GPU real-space contribution: the CPU adds
+reciprocal-space electrostatics and corrections for exclusions and special pair
+scaling, along with other applicable forces.
+
+For an unconstrained velocity-Verlet step, the resulting total force moves each
+atom according to
+
+$$
+\mathbf v_i^{n+1/2}=\mathbf v_i^n+\frac{\Delta t}{2m_i}\mathbf F_i^n,\quad
+\mathbf r_i^{n+1}=\mathbf r_i^n+\Delta t\,\mathbf v_i^{n+1/2},\quad
+\mathbf v_i^{n+1}=\mathbf v_i^{n+1/2}
++\frac{\Delta t}{2m_i}\mathbf F_i^{n+1}.
+$$
+
+The membrane configuration also applies bond constraints and a thermostat, so
+these three equations alone do not describe its complete step.
+
+### Why this kernel does substantial work
+
+The [kernel](gumol-gpu/src/kernels.rs) assigns one thread to each atom and loops
+over all $N$ atoms in each thread. Therefore the source-level loop has exactly
+$N^2$ iterations, including $N$ self checks; $N(N-1)$ directed candidates remain
+after those self checks. Charge and distance checks skip many candidates before
+the full force calculation. This establishes $\Theta(N^2)$ loop work for this
+kernel; doubling $N$ quadruples its loop count, though GPU parallelism and other
+parts of the simulation affect elapsed time.
+
+For the prepared membrane's $N=32{,}512$ atoms, that is 1,057,030,144 loop
+iterations and 1,056,997,632 directed candidates per kernel invocation, not
+that many full force evaluations. The [GPU host code](gumol-gpu/src/coulomb.rs)
+and [integrator](gumol-sim/src/md/integrators.rs) show how this contribution
+fits into the simulation. The equations and work count establish what this
+implementation computes and how this loop scales; they do not by themselves
+prove physical accuracy, identify the measured runtime bottleneck, or establish
+the cost of a long membrane simulation. Those require validation and benchmarks.
 
 ---
 

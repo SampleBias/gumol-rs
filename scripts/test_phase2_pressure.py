@@ -3,10 +3,22 @@ import math
 import unittest
 
 import numpy as np
-from phase2_membrane_pressure import baseline_adjustment, corrections, pair_energy
+from phase2_membrane_pressure import baseline_adjustment, corrections, pair_energy, recovery_ensemble_completed
 
 
 class PressureCutoffTests(unittest.TestCase):
+    def test_recovery_gate_requires_every_successful_worker(self):
+        cases = [{'timestep_fs': dt, 'replica': replica, 'status': 'completed',
+                  'worker_exit_code': 0, 'worker_timed_out': False}
+                 for dt in (1, 2) for replica in (1, 2, 3)]
+        report = {'status': 'completed_engineering_investigation_ensemble_unresolved', 'cases': cases}
+        self.assertTrue(recovery_ensemble_completed(report))
+        self.assertFalse(recovery_ensemble_completed({**report, 'cases': cases[:-1]}))
+        self.assertFalse(recovery_ensemble_completed({**report, 'cases': cases[:-1] + [cases[0]]}))
+        for changed in ({'status': 'failed_or_incomplete'}, {'worker_exit_code': 1}, {'worker_timed_out': True}):
+            self.assertFalse(recovery_ensemble_completed({**report, 'cases': [{**cases[0], **changed}, *cases[1:]]}))
+        self.assertFalse(recovery_ensemble_completed({**report, 'status': 'failed_or_incomplete'}))
+
     def test_crossing_derivative_matches_analytic_pair_force(self):
         params = np.array([[.5, .3, .4], [-.5, .3, .4]])
         box = np.full(3, 4.)

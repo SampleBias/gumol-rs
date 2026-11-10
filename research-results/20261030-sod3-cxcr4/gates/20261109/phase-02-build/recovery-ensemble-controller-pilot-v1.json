@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "mode": "pilot",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "pme_preflight_manifest_sha256": "f157e79fd2e17e39d8c06285c5aea4dec0674706244cee7af3cbea93d9f3df22",
+  "internal_pilot_manifest_sha256": "6545bc4571c97aa7b9d758a862aea9e36f254a6d50a2873d3183779c3ad703a0",
+  "cases": {"timestep_fs": [1], "warmup_ps": 0, "analyzed_ps": 1, "sample_interval_ps": 0.05, "seed_triplets": [[20261211, 20261212, 20261213]]},
+  "parallel_workers": 1,
+  "case_wall_seconds": 3600,
+  "scope": "Bounded end-to-end controller pilot using the 681-degree native worker and projected OpenMM CPU reference. It exercises one case only and does not assess an ensemble."
+}
