@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "scope": "Reconstruct three compressed published POPC frames and compare same-state forces with independent OpenMM Reference; not a production restart, equilibration, ensemble or Phase 2 acceptance.",
+  "frame_times_ps": [100000, 300000, 500000],
+  "geometry_audit_sha256": "59b92c8b7db9655380d9f952c65fbc7ed257cfa870d1c3ba599f967ebb8dd396",
+  "constraint_history_sha256": "694f5fbd2a076d488054ef1666faaa9ec9f749fcf724659196fda2bdd38acde9",
+  "topology_sha256": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328",
+  "atoms": 32512,
+  "constraints": 25856,
+  "projection": "Unwrap bonded molecules with minimum images, then use OpenMM Reference mass-weighted constraint projection with the original native distance targets and tolerance 1e-10. Preserve original frames.",
+  "geometry_limits": {
+    "maximum_relative_constraint_error": 0.0001,
+    "maximum_atom_displacement_nm": 0.005,
+    "rms_atom_displacement_nm": 0.001
+  },
+  "forces": {
+    "model": "Shared source-converted Amber topology, 1 nm unshifted LJ with dispersion; Gumol PME 0.5 Angstrom order 6 accuracy 1e-9; independent OpenMM Reference alpha 4.5/nm with two fixed meshes.",
+    "coarse_grid": [336, 336, 420],
+    "fine_grid": [384, 384, 480],
+    "component_absolute_kj_mol_nm": 0.01,
+    "component_relative": 0.0001,
+    "reference_convergence_absolute_kj_mol_nm": 0.001,
+    "reference_convergence_relative": 0.00001
+  },
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 900},
+  "interpretation": "OpenMM independently evaluates forces but shares the source-converted topology. Reconstructed coordinates are not original precision, do not restore velocities and do not prove equilibration or ensemble behavior."
+}

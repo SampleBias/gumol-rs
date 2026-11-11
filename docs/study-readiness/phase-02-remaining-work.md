@@ -10,6 +10,49 @@ under the [build policy](BUILD_VALIDATION_POLICY.md).
 
 ## Immediate engine work
 
+**11 Nov reference benchmark:** On the matched saved POPC state and native
+constraint targets, a ten-step local OpenMM Reference run passed the existing
+initial force-component screen and averaged 5.535 s/integrator step. A
+separate 100-step CPU-platform speed investigation averaged 0.919 s/step but
+its initial force screen failed on 21 components; it is not a validated
+reference path. The published Lipid21 POPC trajectory is now downloaded and
+checksum-verified, providing 4,001 frames from 100–500 ns. Three sampled
+frames failed the native constraint screen as stored, then passed geometry
+screens after separate documented constraint projection. All force components
+on the reconstructed states passed the independently evaluated OpenMM
+reference and mesh-convergence screens; both implementations use the same
+converted topology. A subsequent double-precision GROMACS comparison using
+the original source topology also passed all force and mesh screens across
+the three states; see the
+[original-topology result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PUBLISHED_POPC_GROMACS_FORCE_RESULT_20261111.md).
+See also the
+[reconstruction result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PUBLISHED_POPC_RECONSTRUCTION_RESULT_20261111.md)
+and the
+[local benchmark](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/OPENMM_POPC_LOCAL_BENCHMARK_20261111.md).
+
+**11 Nov inventory and continuation:** All six recovery water cases completed
+their 220 ps native and reference trajectories, including constraint histories
+and independent saved-state checks. The frozen ensemble assessment remains
+unresolved at 1 fs because a temperature stationarity screen fails and at
+2 fs because a volume stationarity screen fails. Both short membrane heating
+runs passed their engineering screens, but do not establish equilibration.
+The recovery pressure queue reached its gate and then failed before any pressure
+calculation because it attempted to create its existing queue status file a
+second time. That failure is retained. The queue transition is now fixed and
+a separate CPU reference attempt completed with the existing scientific
+settings and limits. All four states pass force, geometry and reference-mesh
+checks, but every pressure component fails: the native result is about 171 bar
+lower for POPC and 153 bar lower for WALP. A separate diagnostic traced these
+offsets to the force-virial and energy-derivative dispersion conventions;
+post-hoc residuals are at most 0.019 bar. A prospective check on related
+earlier heating frames passed its six component checks, with maximum error
+0.01691 bar. The original failed result remains recorded and broader
+pressure and ensemble acceptance remain open. See the
+[recovery assessment](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/RECOVERY_20261111_ASSESSMENT.md).
+The next gates remain longer, adequately sampled ensemble comparisons;
+full-membrane pressure validation; structural equilibration of both systems;
+and physical benchmarks on a feasible, measured compute allocation.
+
 **10 Nov recovery:** Historical membrane preparation and conditional-reference
 artifacts were found locally and checked. The recorded longer water and heating
 attempts have partial histories without final manifests; their original water
@@ -209,8 +252,8 @@ Its final force evaluation uses the original unshifted LJ plus dispersion
 potential on the saved coordinates. A separate continuous-energy optimizer
 was force-checked before use and removed before final screening; earlier
 failed/unresolved preparations remain retained. Both minimized membrane
-systems now pass the conditional reference comparison above; the last recorded
-heating status was running, while equilibration and the prespecified physical
+systems now pass the conditional reference comparison above; the later short
+heating attempts completed as recorded above, while equilibration and the prespecified physical
 observables remain open.
 Pure POPC also completed a [ten-step CPU capacity check](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/popc-cpu-capacity-result.json)
 from that checkpoint with all 25,856 distances checked each step, averaging

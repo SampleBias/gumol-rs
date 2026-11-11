@@ -17,7 +17,25 @@ fn main() {
     use std::{env, fs};
 
     let args: Vec<_> = env::args().collect();
-    assert!(args.len() == 3 || args.len() == 4, "expected topology coordinates [state-json]");
+    assert!(
+        args.len() >= 3 && args.len() <= 6,
+        "expected topology coordinates [state-json] [--no-dispersion] [--state-step=1000]"
+    );
+    let mut state = None;
+    let mut dispersion = true;
+    let mut expected_step = 2000_u64;
+    for arg in &args[3..] {
+        if arg == "--no-dispersion" {
+            assert!(dispersion, "duplicate --no-dispersion");
+            dispersion = false;
+        } else if arg == "--state-step=1000" {
+            assert_eq!(expected_step, 2000, "duplicate --state-step");
+            expected_step = 1000;
+        } else {
+            assert!(state.replace(arg).is_none(), "multiple state files");
+        }
+    }
+    assert!(state.is_some() || expected_step == 2000, "--state-step requires a state file");
     let mut system = read_amber_with_nonbonded_options(
         &fs::read_to_string(&args[1]).unwrap(),
         &fs::read_to_string(&args[2]).unwrap(),
@@ -29,16 +47,16 @@ fn main() {
         },
         &AmberNonbondedOptions {
             pme_order: 6,
-            dispersion_correction: true,
+            dispersion_correction: dispersion,
             lj_energy_shift: false,
         },
     )
     .unwrap();
     assert!([32512, 30976].contains(&system.size()));
-    if args.len() == 4 {
-        let frame: Value = serde_json::from_str(&fs::read_to_string(&args[3]).unwrap()).unwrap();
+    if let Some(state) = state {
+        let frame: Value = serde_json::from_str(&fs::read_to_string(state).unwrap()).unwrap();
         assert_eq!(frame["kind"], "geometry-frame-not-restart");
-        assert_eq!(frame["step"], 2000);
+        assert_eq!(frame["step"], expected_step);
         let q: Vec<[f64; 3]> = serde_json::from_value(frame["positions_nm"].clone()).unwrap();
         let v: Vec<[f64; 3]> = serde_json::from_value(frame["velocities_nm_ps"].clone()).unwrap();
         let cell: [f64; 3] = serde_json::from_value(frame["box_nm"].clone()).unwrap();
@@ -96,7 +114,7 @@ fn main() {
         "{}",
         json!({"schema_version":1,"atoms":system.size(),"molecules":system.molecules().count(),
         "positions_nm":q,"velocities_nm_ps":v,"forces_kj_mol_nm":forces,"box_nm":cell,
-        "energy_kj_mol":energy,"pressure_bar":pressure,"constraints":geometry.distances,
+        "energy_kj_mol":energy,"pressure_bar":pressure,"constraints":geometry.distances,"dispersion_correction":dispersion,
         "initial_geometry_error":initial_geometry.maximum_relative_error,"post_step_geometry_error":geometry.maximum_relative_error,
         "scope":"Pressure at saved setup state after the documented half-kick/velocity projection. One diagnostic step only; no thermostat, NPT ensemble or production pressure acceptance."})
     );

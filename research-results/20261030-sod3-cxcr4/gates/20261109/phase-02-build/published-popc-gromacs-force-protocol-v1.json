@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "scope": "Compare native forces on three constraint-projected published POPC frames against double-precision GROMACS using the original source topology. This is not dynamics or Phase 2 acceptance.",
+  "source_topology_sha256": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+  "reconstruction_manifest_sha256": "bb7680499a359718af752c58d8760cf89b027c7c747c4fcca65fc1ddd64361af",
+  "native_force_manifest_sha256": "61985a4e4d2185a1e37388d0e3b50dbe6d7f53a81cf17c29462ddfdc87e4408f",
+  "gromacs_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "frame_times_ps": [100000, 300000, 500000],
+  "reference": "GROMACS 2024.5 double precision CPU, original source topology, projected coordinates, 1 nm unshifted LJ and PME with order 6, 1e-9 Ewald tolerance, 0.03 and 0.025 nm requested Fourier spacings. Dispersion correction disabled because the compared force is unaffected; energies are not compared.",
+  "force_limits": {"absolute_kj_mol_nm": 0.01, "relative": 0.0001},
+  "mesh_convergence_limits": {"absolute_kj_mol_nm": 0.001, "relative": 0.00001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_command": 900},
+  "interpretation": "GROMACS reads the original source topology including explicit pairs independently of Amber conversion. The projected coordinates, related trajectory frames and fixed-cell force checks do not establish equilibrium or sampling."
+}

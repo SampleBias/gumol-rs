@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "reconstruction_protocol_sha256": "7fb97bc56194cd8e5ab93aaebbe2070af46e8c24e5879e9431b34eead8a11bc0",
+  "reconstruction_manifest_sha256": "bb7680499a359718af752c58d8760cf89b027c7c747c4fcca65fc1ddd64361af",
+  "scope": "Prospective same-state force comparison on the three constraint-projected published POPC frames. Independent force evaluation shares the Amber topology and is not a dynamics or equilibration test.",
+  "frames_ps": [100000, 300000, 500000],
+  "force_limits": {"absolute_kj_mol_nm": 0.01, "relative": 0.0001},
+  "mesh_convergence_limits": {"absolute_kj_mol_nm": 0.001, "relative": 0.00001},
+  "openmm_reference_alpha_per_nm": 4.5,
+  "coarse_grid": [336, 336, 420],
+  "fine_grid": [384, 384, 480],
+  "wall_limit_seconds_per_worker": 900,
+  "address_limit_bytes": 6442450944,
+  "note": "Preserve each frame and each comparison, including failures; report energies as diagnostic only."
+}

@@ -22,6 +22,14 @@ PROTOCOL = DURABLE / 'membrane-pressure-protocol-v1.json'
 CONVERSION = 16.60538783
 
 
+def record_queue_state(output, status, **details):
+    """Preserve each queue transition without overwriting earlier evidence."""
+    if status not in ('queued', 'running'):
+        raise ValueError('unsupported pressure queue state')
+    name = 'queue.json' if status == 'queued' else 'queue-running.json'
+    phase2.write_json(output / name, {'status': status, **details})
+
+
 def recovery_ensemble_completed(report):
     """Require every recovery worker to complete; unresolved statistics are allowed."""
     cases = report.get('cases', [])
@@ -228,7 +236,7 @@ def main():
         early_pins = phase2.snapshot_sources(list(dict.fromkeys(early_files)), args.output)
         phase2.write_json(args.output/'queue-source-lock.json', {'source_sha256': early_pins})
         start = time.monotonic()
-        phase2.write_json(args.output/'queue.json', {'status': 'queued', 'gate': protocol['resource']['start_gate']})
+        record_queue_state(args.output, 'queued', gate=protocol['resource']['start_gate'])
         while True:
             heating = [directory/'manifest.json' for directory in heating_dirs]
             native = ([args.after_native/f'{dt}fs-{i}'/'capture-process.json' for dt in (1, 2) for i in (1, 2, 3)]
@@ -248,7 +256,7 @@ def main():
         report['queue_seconds'] = time.monotonic()-start
         if any(phase2.sha(path) != digest for path, digest in early_pins.items()):
             raise ValueError('queued pressure sources or ingredients changed')
-        phase2.write_json(args.output/'queue.json', {'status': 'running', 'queue_seconds': report['queue_seconds']})
+        record_queue_state(args.output, 'running', queue_seconds=report['queue_seconds'])
         import openmm as mm
         report['reference_versions'] = {'openmm': mm.version.version, 'numpy': np.__version__, 'platform': 'Reference'}
         files = [Path(__file__).resolve(), Path(phase2.__file__).resolve(), Path(geometry.__file__).resolve(),

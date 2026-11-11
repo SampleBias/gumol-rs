@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scope": "Bounded CPU speed investigation following the retained 21-component force-screen failure; not a validated reference, equilibration or production benchmark.",
+  "capture_sha256": "37bd90cb8415128aee91687e131c6535c52535cf9e5971d111ee30e76cb3b1c4",
+  "constraint_history_sha256": "694f5fbd2a076d488054ef1666faaa9ec9f749fcf724659196fda2bdd38acde9",
+  "source_attempt_sha256": "d06cfbcdb5f34d237cb3cc04c77860f46bcbb7baa76fc60a857d042ecd701aff",
+  "platform": "CPU",
+  "allow_force_screen_failure": true,
+  "atoms": 32512,
+  "constraints": 25856,
+  "timestep_fs": 1,
+  "steps": 100,
+  "sample_interval_steps": 10,
+  "max_loop_seconds": 900,
+  "model": "Same initial POPC state and native constraint targets; 1 nm LJ, dispersion and PME alpha 4.5/nm with 336x336x420 grid.",
+  "limits": "Original force and geometry screens remain unchanged. The force failure is reported and does not stop this separate performance investigation.",
+  "interpretation": "CPU-platform integrator timing only. The retained force-screen failure means this does not validate the force path or establish physical or ensemble acceptance."
+}

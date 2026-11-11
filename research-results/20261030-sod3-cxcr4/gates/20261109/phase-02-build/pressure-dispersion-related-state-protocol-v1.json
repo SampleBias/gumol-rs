@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective pressure-convention check on previously generated 1000-step POPC and WALP heating frames; related states, not ensemble or Phase 2 acceptance.",
+  "audit_manifest_sha256": "fb73cd32589e65ee5fa1bb6bc97d10dbf59c15640124172d499bc1065a4253ba",
+  "frames": {
+    "popc": "76f19a7662589456da01d4f9a54a45d0d992c2b2b79aa5b7801e0f6f4612045a",
+    "walp": "7cce6d4ae4f56d2fe27d4d20a0a9ee42351d538f121c9c5030d8c214be9f9ea7"
+  },
+  "frame_step": 1000,
+  "reference": "Existing full-membrane cutoff-membership corrected OpenMM Reference PME calculation at both existing grids and strains; add independently computed analytic force-tail pressure minus OpenMM energy-tail pressure from the minimized-state audit, scaled by inverse volume squared.",
+  "limits": "Existing membrane-pressure-protocol-v1 force, geometry, component pressure, strain and mesh convergence limits remain unchanged.",
+  "resources": "Single worker, CPU, existing 6 GiB address-space and per-process time limits.",
+  "interpretation": "Preserve the failed original comparison; related heating frames do not establish pressure ensemble validity, independent physical equilibration, or production readiness."
+}

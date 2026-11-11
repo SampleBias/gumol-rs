@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scope": "Bounded local CPU engineering benchmark of the 32512-atom POPC system; not equilibration, ensemble validation or a GPU comparison.",
+  "capture_sha256": "37bd90cb8415128aee91687e131c6535c52535cf9e5971d111ee30e76cb3b1c4",
+  "constraint_history_sha256": "694f5fbd2a076d488054ef1666faaa9ec9f749fcf724659196fda2bdd38acde9",
+  "source_attempt_sha256": "d06cfbcdb5f34d237cb3cc04c77860f46bcbb7baa76fc60a857d042ecd701aff",
+  "atoms": 32512,
+  "constraints": 25856,
+  "timestep_fs": 1,
+  "steps": 100,
+  "sample_interval_steps": 10,
+  "max_loop_seconds": 900,
+  "model": "Original POPC source topology and prepared native saved state; fixed orthorhombic cell, 1 nm unshifted LJ with dispersion, PME alpha 4.5/nm and fixed 336x336x420 reference mesh, explicit native constraint targets. This mesh passed the related-state force convergence screen and is substantially different from the Gumol PME grid.",
+  "engine": "OpenMM CPU platform, one CPU thread, Verlet NVE, no thermostat or barostat; CPU implementation and PME interpolation order differ from the Gumol L4 NVT pilot.",
+  "limits": "Initial force components: 0.01 kJ/mol/nm + 1e-4 times absolute reference; distance-constraint relative tolerance 1e-4 at each sampled state.",
+  "interpretation": "Report actual context initialization, force validation and integrator-step timing separately; temperatures and energies are short-run diagnostics only. No equilibrium or production-rate claim."
+}

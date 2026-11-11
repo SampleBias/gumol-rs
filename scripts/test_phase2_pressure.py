@@ -1,12 +1,48 @@
 """Cutoff controls for the independent force-route pressure reference."""
 import math
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 import numpy as np
-from phase2_membrane_pressure import baseline_adjustment, corrections, pair_energy, recovery_ensemble_completed
+from phase2_membrane_pressure import baseline_adjustment, corrections, pair_energy, recovery_ensemble_completed, record_queue_state
+from phase2_pressure_dispersion_audit import mixture_force_tail, CONVERSION
+from phase2_pressure_dispersion_followup import scaled_convention_difference
 
 
 class PressureCutoffTests(unittest.TestCase):
+    def test_dispersion_pressure_difference_uses_inverse_volume_squared(self):
+        self.assertAlmostEqual(scaled_convention_difference(-100, 10, 20), -25)
+        with self.assertRaises(ValueError):
+            scaled_convention_difference(1, 10, 0)
+
+    def test_lj_tail_virial_differs_from_energy_derivative_by_cutoff_term(self):
+        # One species: independently differentiate the integrated tail energy
+        # and add the analytic cutoff boundary term.
+        n, sigma, epsilon, cutoff, volume = 20, 0.34, 0.8, 1.0, 12.0
+        a, b = 4 * epsilon * sigma**12, 4 * epsilon * sigma**6
+        coefficient = 2 * math.pi * n**2 * (a / (9 * cutoff**9) - b / (3 * cutoff**3))
+        h = 1e-4
+        energy_pressure = -(coefficient / (volume + h) - coefficient / (volume - h)) / (2 * h)
+        boundary = 2 * math.pi * n**2 * (a / cutoff**9 - b / cutoff**3) / (3 * volume**2)
+        expected_bar = (energy_pressure + boundary) * CONVERSION
+        self.assertAlmostEqual(mixture_force_tail({(sigma, epsilon): n}, volume, cutoff), expected_bar, places=8)
+
+    def test_queue_transition_preserves_both_states(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            record_queue_state(output, 'queued', gate='heating and water complete')
+            record_queue_state(output, 'running', queue_seconds=12.5)
+            queued = json.loads((output / 'queue.json').read_text())
+            running = json.loads((output / 'queue-running.json').read_text())
+            self.assertEqual(queued['status'], 'queued')
+            self.assertEqual(running, {'status': 'running', 'queue_seconds': 12.5})
+            with self.assertRaises(FileExistsError):
+                record_queue_state(output, 'running', queue_seconds=13)
+            with self.assertRaises(ValueError):
+                record_queue_state(output, 'finished')
+
     def test_recovery_gate_requires_every_successful_worker(self):
         cases = [{'timestep_fs': dt, 'replica': replica, 'status': 'completed',
                   'worker_exit_code': 0, 'worker_timed_out': False}

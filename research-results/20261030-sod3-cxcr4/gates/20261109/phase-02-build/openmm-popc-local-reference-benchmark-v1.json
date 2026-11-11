@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scope": "Bounded double-precision OpenMM Reference platform benchmark of the same POPC state; not equilibration or ensemble validation.",
+  "capture_sha256": "37bd90cb8415128aee91687e131c6535c52535cf9e5971d111ee30e76cb3b1c4",
+  "constraint_history_sha256": "694f5fbd2a076d488054ef1666faaa9ec9f749fcf724659196fda2bdd38acde9",
+  "source_attempt_sha256": "d06cfbcdb5f34d237cb3cc04c77860f46bcbb7baa76fc60a857d042ecd701aff",
+  "platform": "Reference",
+  "allow_force_screen_failure": false,
+  "atoms": 32512,
+  "constraints": 25856,
+  "timestep_fs": 1,
+  "steps": 10,
+  "sample_interval_steps": 5,
+  "max_loop_seconds": 900,
+  "model": "Same initial POPC state and native constraint targets; 1 nm LJ, dispersion and PME alpha 4.5/nm with 336x336x420 grid.",
+  "limits": "Initial force components: 0.01 kJ/mol/nm + 1e-4 times absolute reference; distance-constraint relative tolerance 1e-4 at each sampled state.",
+  "interpretation": "A ten-step fixed-cell NVE engineering benchmark; PME, constraints and timestep are configured, but thermostat and integrator implementation differ from the Gumol GPU NVT pilot."
+}

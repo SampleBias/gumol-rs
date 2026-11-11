@@ -158,7 +158,10 @@ An interim application of the existing three-replica assessment gives
 `unresolved`: the temperature difference interval is [-3.076, 1.469] K within
 the ±5 K engineering margin, but at least one temperature stationarity screen
 fails. Potential energy and volume meet their individual engineering screens.
-The 2 fs batch and full assessment remain pending. The separately retained
+At the time of this interim assessment, the 2 fs batch and full assessment
+were pending; both later completed, with unresolved statistical screens at
+each timestep. See the [11 November assessment](RECOVERY_20261111_ASSESSMENT.md).
+The separately retained
 `dev_archive/generated/phase2-recovery-20261110/interim-1fs-assessment.json`
 records the input hashes, SHA-256
 `c7825a28fe870d4e4f26978dfaf27144f87dca9487e6cad56385b19a68bc0bda`.
