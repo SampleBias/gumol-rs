@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scope": "Sequential repeated baseline/candidate pressure-coupled POPC and WALP CPU timing on matched saved states; engineering only.",
+  "baseline_native_manifest_sha256": "5bbd566d148e9f93533bea658905d31a786c34d2fc8a269fbe7971d731bf38fd",
+  "candidate_assessment_sha256": "f6730d05e6005e9a5783a44113a512a43004f64efd7d2f8d858cf0c9cc1e0807",
+  "baseline_binary_sha256": "5141d9bd7127fd03a2b698c55002e0719558b8d5bed58a0502bca3da0042e897",
+  "candidate_binary_sha256": "80ed7f106a33c52841e8e71e31ffc03318f780de015605103afabb11aa06fd79",
+  "example_sha256": "0e01663637e0141734734244381b342dd1e8df1f2939409f21734441025cd479",
+  "baseline_ewald_sha256": "1fbc6654ce8753edbe9a4dfea3e9864a61d3747d1f856b441a6053cdee7588d0",
+  "candidate_ewald_sha256": "b40f40bb5b277e1c080b0311dc2546db2ece2280c6bef2bb39141839ca4e6640",
+  "orders": {"popc": ["baseline", "candidate", "candidate", "baseline"], "walp": ["candidate", "baseline", "baseline", "candidate"]},
+  "steps_per_case": 8,
+  "timestep_fs": 1,
+  "trial_interval_steps": 4,
+  "limits": {"temperature_abs_k": 0.01, "volume_abs_nm3": 0.0000001, "energy_abs_kj_mol": 0.01, "energy_relative": 0.00001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_case": 600},
+  "limitations": "Runs are sequential with two observations of each binary per system on a machine shared with water simulations; there is no hardware isolation or random assignment. Eight steps and two pressure trials per observation cannot establish sustained throughput, statistical significance, production speedup or equilibration. The WALP and POPC cases have different system sizes; do not compare them as equivalent workloads."
+}

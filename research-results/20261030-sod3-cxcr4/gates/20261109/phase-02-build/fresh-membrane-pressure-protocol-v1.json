@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective fresh-state POPC and WALP saved-state molecular force-route pressure comparison; not pressure-coupled ensemble or equilibrium acceptance.",
+  "popc_acquisition_manifest_sha256": "d74f112818ff194efade3cca69cd3476e2ec3d4ce7e40ce962225a481bbfe224",
+  "popc_assessment_manifest_sha256": "d5e88f1cd81a1722b0cac902bd82c51b737c91a08ad0d5bdbf7c00330dd1ae2d",
+  "popc_step_1000_sha256": "0f117f34e73e5571f15d52dd8e79b6cb550533fb4880987b451bbd43c03eec2f",
+  "walp_heating_manifest_sha256": "9be5226eb078af4b5b4d89ca8a8f4fe323e119074f70df93bd57e94150a8d6e2",
+  "walp_heating_step_2000_sha256": "6168b1110de422e0875c7da2fd91b563138434388b31b9d75e4318e867506680",
+  "dispersion_audit_manifest_sha256": "fb73cd32589e65ee5fa1bb6bc97d10dbf59c15640124172d499bc1065a4253ba",
+  "prior_pressure_manifest_sha256": "798158d03d42568ab6f625f01cfa8a7141d54ec81183c27ebfb199079eff5e3f",
+  "reference_protocol_sha256": "422c60138d1917f3ec7ee3223b589214ec7c9813fadf9854a650e37ebed26139",
+  "walp_fresh_state": "Load the final heated geometry/velocities, perform constrained Verlet setup and ten 1 fs fixed-cell NVE steps, recording constraints on every step. The saved input lacks integrator state, so this is a new continuation, not an exact restart.",
+  "popc_fresh_state": "Use the saved final state of the separately completed published-frame 1000-step NVE pilot; mark the derived pressure-input geometry as not a restart.",
+  "reference": "Existing independent force-route OpenMM Reference calculation, two meshes and two strain sizes, plus the pre-existing analytic dispersion convention difference scaled by inverse volume squared. Retain unadjusted and adjusted results and apply unchanged force, geometry, pressure and convergence limits.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_native": 300, "wall_limit_seconds_per_reference": 1800},
+  "interpretation": "These states remain related to prior trajectories. Pressure setup applies its documented half-kick and constraint projection. Neither a corrected force-route comparison nor a short control establishes thermodynamic pressure of the unshifted cutoff, production NPT, equilibrium or Phase 2 acceptance."
+}

@@ -1,0 +1,1452 @@
+--- a/gumol-sim/src/md/integrators.rs
++++ b/gumol-sim/src/md/integrators.rs
+@@ -6,8 +6,10 @@
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ 
+-use super::constraints::{ConstraintImpulseDiagnostic, ConstraintPolicy, StepConstraints};
+-use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace};
++use super::constraints::{
++    ConstraintImpulseDiagnostic, ConstraintMonitor, ConstraintPolicy, StepConstraints,
++};
++use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace, OrthorhombicPhaseSpace};
+ 
+ /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
+ ///
+@@ -26,6 +28,77 @@
+     acceleration_bits: Vec<[String; 3]>,
+ }
+ 
++/// Constrained velocity-Verlet cache component, not a complete MD checkpoint.
++#[derive(Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct ConstrainedVelocityVerletState {
++    version: u8,
++    phase_sha256: String,
++    structure_sha256: String,
++    targets_sha256: String,
++    timestep_bits: String,
++    acceleration_bits: Vec<[String; 3]>,
++}
++
++fn constrained_targets_sha256(system: &System) -> Result<String, String> {
++    let monitor = ConstraintMonitor::hydrogen_bonds(system)?;
++    let geometry = monitor.inspect(system)?;
++    if geometry.distances == 0 || geometry.maximum_relative_error > geometry.tolerance {
++        return Err("constrained phase has invalid geometry or no constraints".into());
++    }
++    let mut hash = Sha256::new();
++    hash.update(b"gumol-constrained-targets-v1\0");
++    for (i, j, distance) in monitor.targets() {
++        hash.update((i as u64).to_le_bytes());
++        hash.update((j as u64).to_le_bytes());
++        hash.update(distance.to_bits().to_le_bytes());
++    }
++    Ok(format!("{:x}", hash.finalize()))
++}
++
++impl ConstrainedVelocityVerletState {
++    fn validate(&self) -> Result<(), String> {
++        let valid_hash = |v: &str| {
++            v.len() == 64 && v.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
++        };
++        if self.version != 1
++            || !valid_hash(&self.phase_sha256)
++            || !valid_hash(&self.structure_sha256)
++            || !valid_hash(&self.targets_sha256)
++            || read_saved_float(&self.timestep_bits)? <= 0.0
++            || self.acceleration_bits.is_empty()
++        {
++            return Err("invalid constrained velocity-Verlet state".into());
++        }
++        for value in self.acceleration_bits.iter().flatten() {
++            let _ = read_saved_float(value)?;
++        }
++        Ok(())
++    }
++
++    /// Encode this component, not a complete checkpoint.
++    pub fn to_json(&self) -> Result<String, String> {
++        self.validate()?;
++        serde_json::to_string(self).map_err(|e| e.to_string())
++    }
++
++    /// Parse a state without mutating an integrator or system.
++    pub fn from_json(text: &str) -> Result<Self, String> {
++        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
++        state.validate()?;
++        Ok(state)
++    }
++}
++
++fn orthorhombic_phase_sha256(
++    system: &System,
++    input_sha256: &str,
++    bundle_sha256: &str,
++) -> Result<String, String> {
++    let phase = OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?.to_json()?;
++    Ok(format!("{:x}", Sha256::digest(phase.as_bytes())))
++}
++
+ fn saved_float(value: f64) -> String {
+     format!("{:016x}", value.to_bits())
+ }
+@@ -105,6 +178,15 @@
+ /// An integrator is an algorithm responsible for propagating the equations of
+ /// motion in the system.
+ pub trait Integrator {
++    /// Capture a supported constrained cache component at a completed step.
++    fn capture_constrained_state(
++        &self,
++        _: &System,
++        _: &str,
++        _: &str,
++    ) -> Result<ConstrainedVelocityVerletState, String> {
++        Err("integrator does not expose a constrained velocity-Verlet state".into())
++    }
+     /// Whether accepted molecular volume trials can refresh this integrator's
+     /// cached forces without resetting constraints or projecting velocities.
+     fn supports_molecular_volume_moves(&self) -> bool {
+@@ -281,9 +363,91 @@
+         self.forces.clear();
+         Ok(())
+     }
++
++    /// Capture the constrained cache on a completed orthorhombic-cell step.
++    /// The caller must bind the force-field identity and all other state.
++    pub fn capture_constrained_state(
++        &self,
++        system: &System,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<ConstrainedVelocityVerletState, String> {
++        if !self.constraints.requested()
++            || self.constraints.impulse_diagnostic_enabled()
++            || system.size() == 0
++            || self.accelerations.len() != system.size()
++        {
++            return Err(
++                "constrained velocity-Verlet is not initialized or diagnostics are enabled".into(),
++            );
++        }
++        let state = ConstrainedVelocityVerletState {
++            version: 1,
++            phase_sha256: orthorhombic_phase_sha256(system, input_sha256, bundle_sha256)?,
++            structure_sha256: structural_fingerprint(system)?,
++            targets_sha256: constrained_targets_sha256(system)?,
++            timestep_bits: saved_float(self.timestep),
++            acceleration_bits: self
++                .accelerations
++                .iter()
++                .map(|v| std::array::from_fn(|i| saved_float(v[i])))
++                .collect(),
++        };
++        state.validate()?;
++        Ok(state)
++    }
++
++    /// Restore a checked cache without projecting coordinates or calling setup.
++    /// All other MD components, settings, output and input provenance remain the caller's responsibility.
++    pub fn restore_constrained_state(
++        &mut self,
++        state: &ConstrainedVelocityVerletState,
++        system: &System,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<(), String> {
++        state.validate()?;
++        if !self.constraints.requested()
++            || self.constraints.impulse_diagnostic_enabled()
++            || self.timestep.to_bits() != read_saved_float(&state.timestep_bits)?.to_bits()
++            || state.acceleration_bits.len() != system.size()
++            || state.phase_sha256 != orthorhombic_phase_sha256(system, input_sha256, bundle_sha256)?
++            || state.structure_sha256 != structural_fingerprint(system)?
++            || state.targets_sha256 != constrained_targets_sha256(system)?
++        {
++            return Err("constrained velocity-Verlet state does not match settings or phase".into());
++        }
++        let accelerations = state
++            .acceleration_bits
++            .iter()
++            .map(|row| {
++                Ok(Vector3D::new(
++                    read_saved_float(&row[0])?,
++                    read_saved_float(&row[1])?,
++                    read_saved_float(&row[2])?,
++                ))
++            })
++            .collect::<Result<Vec<_>, String>>()?;
++        let error = self.constraints.monitor_saved_positions(system)?;
++        if error > 1e-4 {
++            return Err("invalid restored constraint geometry".into());
++        }
++        self.accelerations = accelerations;
++        self.forces.clear();
++        self.impulse_diagnostic_ready = false;
++        Ok(())
++    }
+ }
+ 
+ impl Integrator for VelocityVerlet {
++    fn capture_constrained_state(
++        &self,
++        system: &System,
++        input: &str,
++        bundle: &str,
++    ) -> Result<ConstrainedVelocityVerletState, String> {
++        VelocityVerlet::capture_constrained_state(self, system, input, bundle)
++    }
+     fn supports_molecular_volume_moves(&self) -> bool {
+         true
+     }
+--- a/gumol-sim/src/md/mod.rs
++++ b/gumol-sim/src/md/mod.rs
+@@ -71,11 +71,12 @@
+ pub use self::constraints::ConstraintPolicy;
+ pub use self::constraints::{ConstraintGeometry, ConstraintMonitor};
+ pub use self::monte_carlo_barostat::{
+-    ExperimentalMolecularMonteCarloBarostat, MolecularVolumeCoupling, MolecularVolumeTrial,
++    ExperimentalMolecularMonteCarloBarostat, MolecularBarostatState, MolecularVolumeCoupling,
++    MolecularVolumeTrial,
+ };
+ 
+ mod integrators;
+-pub use self::integrators::Integrator;
++pub use self::integrators::{ConstrainedVelocityVerletState, Integrator};
+ 
+ mod synchronized_experimental;
+ pub use self::synchronized_experimental::{
+--- a/gumol-sim/src/md/molecular_dynamics.rs
++++ b/gumol-sim/src/md/molecular_dynamics.rs
+@@ -2,6 +2,7 @@
+ // Copyright (C) Gumol's contributors — BSD license
+ 
+ use crate::propagator::{Propagator, TemperatureStrategy};
++use crate::recovery::ExperimentalNptCheckpoint;
+ use gumol_core::{DegreesOfFreedom, System};
+ 
+ use super::VelocityVerlet;
+@@ -17,6 +18,7 @@
+     /// Control algorithms in the simulation.
+     controls: Vec<Box<dyn Control>>,
+     molecular_barostat: Option<ExperimentalMolecularMonteCarloBarostat>,
++    pending_npt_resume: Option<(ExperimentalNptCheckpoint, String, String)>,
+ }
+ 
+ impl MolecularDynamics {
+@@ -34,6 +36,7 @@
+             thermostat: None,
+             controls: Vec::new(),
+             molecular_barostat: None,
++            pending_npt_resume: None,
+         }
+     }
+ 
+@@ -54,6 +57,9 @@
+         &mut self,
+         barostat: ExperimentalMolecularMonteCarloBarostat,
+     ) -> Result<(), String> {
++        if self.pending_npt_resume.is_some() {
++            return Err("cannot change barostat before a pending NPT resume".into());
++        }
+         self.check_molecular_barostat(&barostat)?;
+         self.molecular_barostat = Some(barostat);
+         Ok(())
+@@ -88,6 +94,10 @@
+ 
+     /// Set the thermostat to use with this simulation
+     pub fn set_thermostat(&mut self, thermostat: Box<dyn Thermostat>) {
++        assert!(
++            self.pending_npt_resume.is_none(),
++            "cannot change thermostat before a pending NPT resume"
++        );
+         if let Some(barostat) = &self.molecular_barostat {
+             assert!(
+                 thermostat.canonical_temperature().is_some_and(|t| t.is_finite()
+@@ -108,15 +118,80 @@
+         &mut self,
+         state: &CSVRRandomState,
+     ) -> Result<(), &'static str> {
++        if self.pending_npt_resume.is_some() {
++            return Err("cannot change thermostat state before a pending NPT resume");
++        }
+         self.thermostat
+             .as_mut()
+             .ok_or("MD has no thermostat")?
+             .restore_csvr_random_state(state)
+     }
++
++    /// Capture an experimental constrained molecular-NPT checkpoint at a completed step.
++    /// The caller must verify the input digests and manage output continuity separately.
++    pub fn capture_experimental_npt_checkpoint(
++        &self,
++        system: &System,
++        input: &str,
++        bundle: &str,
++    ) -> Result<ExperimentalNptCheckpoint, String> {
++        if self.pending_npt_resume.is_some() || !self.controls.is_empty() {
++            return Err("NPT checkpoint requires initialized dynamics without controls".into());
++        }
++        let barostat = self.molecular_barostat.as_ref().ok_or("molecular barostat is absent")?;
++        self.check_molecular_barostat(barostat)?;
++        if system.simulated_degrees_of_freedom != self.degrees_of_freedom(system) {
++            return Err("system degrees of freedom differ from the integrator".into());
++        }
++        let thermostat = self.thermostat.as_ref().ok_or("thermostat is absent")?;
++        ExperimentalNptCheckpoint::capture_components(
++            system,
++            self.integrator.capture_constrained_state(system, input, bundle)?,
++            thermostat.csvr_random_state().map_err(str::to_owned)?,
++            barostat.capture_random_state(system)?,
++            input,
++            bundle,
++        )
++    }
++
++    /// Build a resume-ready MD and system from a checked experimental checkpoint.
++    /// Use fresh outputs; normal output setup is not append-safe for this API.
++    pub fn from_experimental_npt_checkpoint(
++        checkpoint: &ExperimentalNptCheckpoint,
++        system: System,
++        integrator: VelocityVerlet,
++        thermostat: super::CSVRThermostat,
++        barostat: ExperimentalMolecularMonteCarloBarostat,
++        input: &str,
++        bundle: &str,
++    ) -> Result<(Self, System), String> {
++        let (mut system, integrator, thermostat, barostat) = checkpoint
++            .restore_components(system, integrator, thermostat, barostat, input, bundle)?;
++        let md = Self {
++            integrator: Box::new(integrator),
++            thermostat: Some(Box::new(thermostat)),
++            controls: Vec::new(),
++            molecular_barostat: Some(barostat),
++            pending_npt_resume: Some((checkpoint.clone(), input.into(), bundle.into())),
++        };
++        system.simulated_degrees_of_freedom = md.degrees_of_freedom(&system);
++        Ok((md, system))
++    }
+ }
+ 
+ impl Propagator for MolecularDynamics {
++    fn capture_experimental_npt_checkpoint(
++        &self,
++        system: &System,
++        input: &str,
++        bundle: &str,
++    ) -> Result<ExperimentalNptCheckpoint, String> {
++        MolecularDynamics::capture_experimental_npt_checkpoint(self, system, input, bundle)
++    }
+     fn validate_system(&self, system: &System) -> Result<(), String> {
++        if let Some((checkpoint, input, bundle)) = &self.pending_npt_resume {
++            checkpoint.verify_restored_phase(system, input, bundle)?;
++        }
+         if let Some(barostat) = &self.molecular_barostat {
+             self.check_molecular_barostat(barostat)?;
+             ExperimentalMolecularMonteCarloBarostat::validate_system(system)?;
+@@ -161,6 +236,9 @@
+             self.check_molecular_barostat(barostat)
+                 .expect("experimental molecular NPT settings");
+         }
++        if self.pending_npt_resume.take().is_some() {
++            return;
++        }
+         self.integrator.setup(system);
+         if self.molecular_barostat.is_some() {
+             let kinetic = system.kinetic_energy();
+@@ -176,6 +254,10 @@
+     }
+ 
+     fn propagate(&mut self, system: &mut System) {
++        assert!(
++            self.pending_npt_resume.is_none(),
++            "NPT resume must pass setup before propagation"
++        );
+         self.integrator.integrate(system);
+ 
+         if let Some(ref mut thermostat) = self.thermostat {
+--- a/gumol-sim/src/md/monte_carlo_barostat.rs
++++ b/gumol-sim/src/md/monte_carlo_barostat.rs
+@@ -26,6 +26,107 @@
+     SemiIsotropic,
+ }
+ 
++/// Molecular barostat random stream and trial schedule only, not an MD checkpoint.
++#[derive(Clone)]
++pub struct MolecularBarostatState {
++    temperature: f64,
++    pressure: f64,
++    maximum_volume_change: f64,
++    interval: u64,
++    coupling: MolecularVolumeCoupling,
++    rng: XorShiftRng,
++    steps: u64,
++    structure: String,
++}
++
++impl MolecularBarostatState {
++    /// Versioned exact encoding of the component's generator, schedule and settings.
++    pub fn to_json(&self) -> serde_json::Value {
++        serde_json::json!({
++            "version": 1, "algorithm": "rand_xorshift-0.3.0",
++            "rng": self.rng, "steps": self.steps.to_string(), "interval": self.interval.to_string(),
++            "temperature_bits": format!("{:016x}", self.temperature.to_bits()),
++            "pressure_bits": format!("{:016x}", self.pressure.to_bits()),
++            "maximum_volume_change_bits": format!("{:016x}", self.maximum_volume_change.to_bits()),
++            "coupling": match self.coupling { MolecularVolumeCoupling::Isotropic => "isotropic",
++                MolecularVolumeCoupling::SemiIsotropic => "semi-isotropic" },
++            "structure_sha256": self.structure,
++        })
++    }
++
++    /// Decode and validate the component without mutating a barostat or system.
++    pub fn from_json(value: &serde_json::Value) -> Result<Self, String> {
++        let root = value.as_object().ok_or("barostat state must be an object")?;
++        if root.len() != 10
++            || root.get("version").and_then(|v| v.as_u64()) != Some(1)
++            || root.get("algorithm").and_then(|v| v.as_str()) != Some("rand_xorshift-0.3.0")
++        {
++            return Err("unsupported molecular barostat state".into());
++        }
++        let read_float = |key: &str| -> Result<f64, String> {
++            let text = root.get(key).and_then(|v| v.as_str()).ok_or("missing barostat setting")?;
++            if text.len() != 16 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
++                return Err("invalid barostat float bits".into());
++            }
++            let x = f64::from_bits(
++                u64::from_str_radix(text, 16).map_err(|_| "invalid barostat float bits")?,
++            );
++            if !x.is_finite() || x <= 0.0 {
++                return Err("invalid barostat setting".into());
++            }
++            Ok(x)
++        };
++        let read_u64 = |key: &str| -> Result<u64, String> {
++            let text = root.get(key).and_then(|v| v.as_str()).ok_or("missing barostat counter")?;
++            let value = text.parse::<u64>().map_err(|_| "invalid barostat counter")?;
++            if value.to_string() != text {
++                return Err("noncanonical barostat counter".into());
++            }
++            Ok(value)
++        };
++        let rng_obj = root.get("rng").and_then(|v| v.as_object()).ok_or("invalid barostat rng")?;
++        if rng_obj.len() != 4 {
++            return Err("invalid barostat rng".into());
++        }
++        let words: Option<Vec<u64>> = ["x", "y", "z", "w"]
++            .iter()
++            .map(|key| rng_obj.get(*key).and_then(|v| v.as_u64()))
++            .collect();
++        let words = words.ok_or("invalid barostat rng words")?;
++        if words.iter().all(|&x| x == 0) || words.iter().any(|&x| x > u64::from(u32::MAX)) {
++            return Err("invalid barostat rng words".into());
++        }
++        let structure = root
++            .get("structure_sha256")
++            .and_then(|v| v.as_str())
++            .ok_or("missing structure")?;
++        if structure.len() != 64
++            || !structure.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
++        {
++            return Err("invalid structure fingerprint".into());
++        }
++        let coupling = match root.get("coupling").and_then(|v| v.as_str()) {
++            Some("isotropic") => MolecularVolumeCoupling::Isotropic,
++            Some("semi-isotropic") => MolecularVolumeCoupling::SemiIsotropic,
++            _ => return Err("invalid barostat coupling".into()),
++        };
++        let interval = read_u64("interval")?;
++        if interval == 0 {
++            return Err("invalid barostat interval".into());
++        }
++        Ok(Self {
++            temperature: read_float("temperature_bits")?,
++            pressure: read_float("pressure_bits")?,
++            maximum_volume_change: read_float("maximum_volume_change_bits")?,
++            interval,
++            coupling,
++            rng: serde_json::from_value(root["rng"].clone()).map_err(|e| e.to_string())?,
++            steps: read_u64("steps")?,
++            structure: structure.into(),
++        })
++    }
++}
++
+ /// Recorded proposal and Metropolis decision for a single molecular volume trial.
+ #[derive(Clone, Debug)]
+ pub struct MolecularVolumeTrial {
+@@ -52,7 +153,8 @@
+ /// do not use an incomplete constrained atomic virial. This implementation is
+ /// not yet qualified for production or membrane ensembles. It requires fixed
+ /// topology/potentials, positive masses, orthorhombic cells, no force capping,
+-/// and a canonical thermostat at the same temperature. It has no restart API.
++/// and a canonical thermostat at the same temperature. Its random-state component
++/// alone is not a complete restart or a production checkpoint.
+ pub struct ExperimentalMolecularMonteCarloBarostat {
+     temperature: f64,
+     pressure: f64,
+@@ -111,6 +213,53 @@
+         self.last_trial.as_ref()
+     }
+ 
++    /// Capture the current random stream and trial counter on an initialized barostat.
++    /// The caller must bind this component to the same completed system and MD step.
++    pub fn capture_random_state(&self, system: &System) -> Result<MolecularBarostatState, String> {
++        if !self.ready
++            || self.structure.as_deref()
++                != Some(crate::recovery::structural_fingerprint(system)?.as_str())
++        {
++            return Err("barostat not initialized for this structure".into());
++        }
++        Ok(MolecularBarostatState {
++            temperature: self.temperature,
++            pressure: self.pressure,
++            maximum_volume_change: self.maximum_volume_change,
++            interval: self.interval,
++            coupling: self.coupling,
++            rng: self.rng.clone(),
++            steps: self.steps,
++            structure: self.structure.clone().ok_or("missing structure")?,
++        })
++    }
++
++    /// Restore only this component after `setup`, requiring identical settings and structure.
++    /// Positions, velocities, cell, integrator, thermostat, output and input identity
++    /// must be restored and verified separately; this is not a full MD resume API.
++    pub fn restore_random_state(
++        &mut self,
++        state: &MolecularBarostatState,
++        system: &System,
++    ) -> Result<(), String> {
++        let structure = crate::recovery::structural_fingerprint(system)?;
++        if !self.ready
++            || self.structure.as_deref() != Some(structure.as_str())
++            || state.structure != structure
++            || self.temperature.to_bits() != state.temperature.to_bits()
++            || self.pressure.to_bits() != state.pressure.to_bits()
++            || self.maximum_volume_change.to_bits() != state.maximum_volume_change.to_bits()
++            || self.interval != state.interval
++            || self.coupling != state.coupling
++        {
++            return Err("barostat state settings or system structure differ".into());
++        }
++        self.rng = state.rng.clone();
++        self.steps = state.steps;
++        self.last_trial = None;
++        Ok(())
++    }
++
+     pub(super) fn validate_system(system: &System) -> Result<(), String> {
+         if system.cell.shape() != CellShape::Orthorhombic
+             || system.molecules().count() == 0
+@@ -132,7 +281,7 @@
+         Ok(())
+     }
+ 
+-    pub(super) fn setup(&mut self, system: &System) -> Result<(), String> {
++    pub(crate) fn setup(&mut self, system: &System) -> Result<(), String> {
+         self.ready = false;
+         Self::validate_system(system)?;
+         self.structure = Some(crate::recovery::structural_fingerprint(system)?);
+@@ -294,6 +443,352 @@
+     }
+ 
+     #[test]
++    fn barostat_random_component_resumes_schedule_and_both_decisions() {
++        for split in [2, 3] {
++            let initial = dimer_system();
++            let pressure = K_BOLTZMANN * 300.0 / 50.0;
++            let create = |seed| {
++                ExperimentalMolecularMonteCarloBarostat::new(
++                    300.0,
++                    pressure,
++                    100.0,
++                    2,
++                    MolecularVolumeCoupling::SemiIsotropic,
++                    seed,
++                )
++                .unwrap()
++            };
++            let mut original = initial;
++            let mut sampler = create(17);
++            sampler.setup(&original).unwrap();
++            for _ in 0..split {
++                let _ = sampler.advance(&mut original).unwrap();
++            }
++            let encoded = sampler.capture_random_state(&original).unwrap().to_json();
++            let decoded = MolecularBarostatState::from_json(&encoded).unwrap();
++            let mut recovered = original.clone();
++            let mut resumed = create(99);
++            resumed.setup(&recovered).unwrap();
++            resumed.restore_random_state(&decoded, &recovered).unwrap();
++            let mut accepted = 0;
++            let mut rejected = 0;
++            for _ in 0..200 {
++                let a = sampler.advance(&mut original).unwrap();
++                let b = resumed.advance(&mut recovered).unwrap();
++                assert_eq!(a, b);
++                match (sampler.last_trial(), resumed.last_trial()) {
++                    (None, None) => {}
++                    (Some(a), Some(b)) => {
++                        assert_eq!(a.accepted, b.accepted);
++                        assert_eq!(a.old_volume, b.old_volume);
++                        assert_eq!(a.proposed_volume, b.proposed_volume);
++                        assert_eq!(a.acceptance_uniform, b.acceptance_uniform);
++                        assert_eq!(a.length_scale, b.length_scale);
++                        assert_eq!(a.energy_change, b.energy_change);
++                        assert_eq!(a.cost, b.cost);
++                        accepted += usize::from(a.accepted);
++                        rejected += usize::from(!a.accepted);
++                    }
++                    _ => panic!("proposal schedule changed"),
++                }
++                assert_eq!(original.cell, recovered.cell);
++                assert_eq!(original.particles().position, recovered.particles().position);
++                assert_eq!(original.particles().velocity, recovered.particles().velocity);
++            }
++            assert!(accepted > 0 && rejected > 0);
++            let mut wrong = ExperimentalMolecularMonteCarloBarostat::new(
++                300.0,
++                pressure,
++                100.0,
++                3,
++                MolecularVolumeCoupling::SemiIsotropic,
++                99,
++            )
++            .unwrap();
++            wrong.setup(&recovered).unwrap();
++            let before = wrong.capture_random_state(&recovered).unwrap().to_json();
++            assert!(wrong.restore_random_state(&decoded, &recovered).is_err());
++            assert_eq!(before, wrong.capture_random_state(&recovered).unwrap().to_json());
++            let mut corrupt = encoded.clone();
++            corrupt["rng"] = serde_json::json!({"x":0,"y":0,"z":0,"w":0});
++            assert!(MolecularBarostatState::from_json(&corrupt).is_err());
++            let mut corrupt = encoded.clone();
++            corrupt["interval"] = serde_json::json!("0");
++            assert!(MolecularBarostatState::from_json(&corrupt).is_err());
++        }
++    }
++
++    #[test]
++    fn constrained_npt_components_reproduce_split_trajectory() {
++        use crate::md::{
++            CSVRThermostat, ConstrainedVelocityVerletState, ConstraintMonitor, Thermostat,
++        };
++        use crate::recovery::{ExperimentalNptCheckpoint, OrthorhombicPhaseSpace};
++        use gumol_core::DegreesOfFreedom;
++        const INPUT: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
++        const BUNDLE: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
++
++        fn step(
++            system: &mut System,
++            integrator: &mut VelocityVerlet,
++            thermostat: &mut CSVRThermostat,
++            barostat: &mut ExperimentalMolecularMonteCarloBarostat,
++        ) {
++            integrator.integrate(system);
++            thermostat.apply(system);
++            if barostat.advance(system).unwrap() {
++                integrator.refresh_after_volume_move(system).unwrap();
++            }
++            system.step += 1;
++            system.set_simulation_time_fs(Some(system.simulation_time_fs().unwrap() + 1.0));
++        }
++        let (mut split_after_accept, mut split_after_reject, mut split_between_trials) =
++            (false, false, false);
++        for split in [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20] {
++            let mut initial = dimer_system();
++            initial.set_simulation_time_fs(Some(0.0));
++            initial.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(
++                ConstraintMonitor::hydrogen_bonds(&initial).unwrap().targets().len(),
++            );
++            let pressure = K_BOLTZMANN * 300.0 / 50.0;
++            let create_barostat = |seed| {
++                ExperimentalMolecularMonteCarloBarostat::new(
++                    300.0,
++                    pressure,
++                    100.0,
++                    2,
++                    MolecularVolumeCoupling::SemiIsotropic,
++                    seed,
++                )
++                .unwrap()
++            };
++            let create_integrator =
++                || VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
++            let mut original = initial.clone();
++            let mut integrator = create_integrator();
++            let mut thermostat = CSVRThermostat::with_seed(300.0, 100.0, 17);
++            let mut barostat = create_barostat(19);
++            integrator.setup(&mut original);
++            barostat.setup(&original).unwrap();
++            for _ in 0..split {
++                step(&mut original, &mut integrator, &mut thermostat, &mut barostat);
++            }
++            match barostat.last_trial() {
++                Some(trial) if trial.accepted => split_after_accept = true,
++                Some(_) => split_after_reject = true,
++                None => split_between_trials = true,
++            }
++            let phase = OrthorhombicPhaseSpace::from_json(
++                &OrthorhombicPhaseSpace::capture(&original, INPUT, BUNDLE)
++                    .unwrap()
++                    .to_json()
++                    .unwrap(),
++            )
++            .unwrap();
++            let vv = ConstrainedVelocityVerletState::from_json(
++                &integrator
++                    .capture_constrained_state(&original, INPUT, BUNDLE)
++                    .unwrap()
++                    .to_json()
++                    .unwrap(),
++            )
++            .unwrap();
++            let csvr = crate::md::CSVRRandomState::from_json(
++                &thermostat.random_state().unwrap().to_json(),
++            )
++            .unwrap();
++            let pressure_state = MolecularBarostatState::from_json(
++                &barostat.capture_random_state(&original).unwrap().to_json(),
++            )
++            .unwrap();
++            let checkpoint = ExperimentalNptCheckpoint::capture(
++                &original,
++                &integrator,
++                &thermostat,
++                &barostat,
++                INPUT,
++                BUNDLE,
++            )
++            .unwrap();
++            let directory = tempfile::tempdir().unwrap();
++            let file = directory.path().join("npt.json");
++            checkpoint.write_file_atomic(&file).unwrap();
++            let checkpoint = ExperimentalNptCheckpoint::read_file(&file).unwrap();
++            let mut corrupted: serde_json::Value =
++                serde_json::from_str(&checkpoint.to_json().unwrap()).unwrap();
++            corrupted["barostat"]["steps"] = serde_json::json!("999");
++            assert!(ExperimentalNptCheckpoint::from_json(&corrupted.to_string()).is_err());
++            assert!(checkpoint
++                .restore_components(
++                    initial.clone(),
++                    create_integrator(),
++                    CSVRThermostat::with_seed(301.0, 100.0, 999),
++                    create_barostat(999),
++                    INPUT,
++                    BUNDLE
++                )
++                .is_err());
++            let (
++                mut bundled_system,
++                mut bundled_integrator,
++                mut bundled_thermostat,
++                mut bundled_barostat,
++            ) = checkpoint
++                .restore_components(
++                    initial.clone(),
++                    create_integrator(),
++                    CSVRThermostat::with_seed(300.0, 100.0, 999),
++                    create_barostat(999),
++                    INPUT,
++                    BUNDLE,
++                )
++                .unwrap();
++            let mut resumed_system = initial;
++            phase.restore(&mut resumed_system, INPUT, BUNDLE).unwrap();
++            let mut resumed_integrator = create_integrator();
++            let mut wrong_timestep =
++                VelocityVerlet::new(2.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
++            assert!(wrong_timestep
++                .restore_constrained_state(&vv, &resumed_system, INPUT, BUNDLE)
++                .is_err());
++            let mut changed_targets = resumed_system.clone();
++            changed_targets.set_bond_potential(("C", "H"), Box::new(Harmonic { k: 0.0, x0: 0.8 }));
++            assert!(resumed_integrator
++                .restore_constrained_state(&vv, &changed_targets, INPUT, BUNDLE)
++                .is_err());
++            resumed_integrator
++                .restore_constrained_state(&vv, &resumed_system, INPUT, BUNDLE)
++                .unwrap();
++            let mut resumed_thermostat = CSVRThermostat::with_seed(300.0, 100.0, 999);
++            resumed_thermostat.restore_random_state(&csvr).unwrap();
++            let mut resumed_barostat = create_barostat(999);
++            resumed_barostat.setup(&resumed_system).unwrap();
++            resumed_barostat.restore_random_state(&pressure_state, &resumed_system).unwrap();
++            let monitor = ConstraintMonitor::hydrogen_bonds(&original).unwrap();
++            let (mut accepted, mut rejected) = (0, 0);
++            for _ in 0..100 {
++                step(&mut original, &mut integrator, &mut thermostat, &mut barostat);
++                step(
++                    &mut bundled_system,
++                    &mut bundled_integrator,
++                    &mut bundled_thermostat,
++                    &mut bundled_barostat,
++                );
++                step(
++                    &mut resumed_system,
++                    &mut resumed_integrator,
++                    &mut resumed_thermostat,
++                    &mut resumed_barostat,
++                );
++                assert_eq!(original.cell, resumed_system.cell);
++                assert_eq!(original.particles().position, resumed_system.particles().position);
++                assert_eq!(original.particles().velocity, resumed_system.particles().velocity);
++                assert_eq!(original.step, resumed_system.step);
++                assert_eq!(original.simulation_time_fs(), resumed_system.simulation_time_fs());
++                assert_eq!(original.cell, bundled_system.cell);
++                assert_eq!(original.particles().position, bundled_system.particles().position);
++                assert_eq!(original.particles().velocity, bundled_system.particles().velocity);
++                assert_eq!(original.step, bundled_system.step);
++                assert_eq!(original.simulation_time_fs(), bundled_system.simulation_time_fs());
++                assert_eq!(
++                    barostat.last_trial().map(|t| t.accepted),
++                    bundled_barostat.last_trial().map(|t| t.accepted)
++                );
++                assert!(monitor.inspect(&resumed_system).unwrap().maximum_relative_error <= 1e-4);
++                match (barostat.last_trial(), resumed_barostat.last_trial()) {
++                    (None, None) => {}
++                    (Some(a), Some(b)) => {
++                        assert_eq!(a.accepted, b.accepted);
++                        assert_eq!(a.acceptance_uniform, b.acceptance_uniform);
++                        assert_eq!(a.length_scale, b.length_scale);
++                        assert_eq!(a.cost, b.cost);
++                        accepted += usize::from(a.accepted);
++                        rejected += usize::from(!a.accepted);
++                    }
++                    _ => panic!("proposal schedule changed"),
++                }
++            }
++            assert!(accepted > 0 && rejected > 0);
++        }
++        assert!(split_after_accept && split_after_reject && split_between_trials);
++    }
++
++    #[test]
++    fn simulation_npt_checkpoint_resumes_without_setup_projection() {
++        use crate::md::{CSVRThermostat, MolecularDynamics};
++        use crate::{Propagator, Simulation};
++        const INPUT: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
++        const BUNDLE: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
++        let pressure = K_BOLTZMANN * 300.0 / 50.0;
++        let make_integrator =
++            || VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
++        let make_barostat = |seed| {
++            ExperimentalMolecularMonteCarloBarostat::new(
++                300.0,
++                pressure,
++                100.0,
++                2,
++                MolecularVolumeCoupling::SemiIsotropic,
++                seed,
++            )
++            .unwrap()
++        };
++        let make_md = || {
++            let mut md = MolecularDynamics::from_integrator(Box::new(make_integrator()));
++            md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, 17)));
++            md.set_experimental_molecular_barostat(make_barostat(19)).unwrap();
++            md
++        };
++        for split in [2, 3, 4, 5, 8, 10] {
++            let initial = dimer_system();
++            let mut expected_system = initial.clone();
++            let mut expected = Simulation::new(Box::new(make_md()));
++            expected.run(&mut expected_system, 40);
++            let expected_checkpoint = expected
++                .capture_experimental_npt_checkpoint(&expected_system, INPUT, BUNDLE)
++                .unwrap();
++
++            let mut partial_system = initial.clone();
++            let mut partial = Simulation::new(Box::new(make_md()));
++            partial.run(&mut partial_system, split);
++            let checkpoint = partial
++                .capture_experimental_npt_checkpoint(&partial_system, INPUT, BUNDLE)
++                .unwrap();
++            let directory = tempfile::tempdir().unwrap();
++            let path = directory.path().join("resume.json");
++            checkpoint.write_file_atomic(&path).unwrap();
++            let checkpoint = crate::recovery::ExperimentalNptCheckpoint::read_file(&path).unwrap();
++            let (md, mut resumed_system) = MolecularDynamics::from_experimental_npt_checkpoint(
++                &checkpoint,
++                initial,
++                make_integrator(),
++                CSVRThermostat::with_seed(300.0, 100.0, 999),
++                make_barostat(999),
++                INPUT,
++                BUNDLE,
++            )
++            .unwrap();
++            let mut changed = resumed_system.clone();
++            changed.particles_mut().position[0][0] += 0.001;
++            assert!(md.validate_system(&changed).is_err());
++            let mut resumed = Simulation::new(Box::new(md));
++            resumed.run(&mut resumed_system, 40 - split);
++            assert_eq!(resumed_system.cell, expected_system.cell);
++            assert_eq!(resumed_system.step, expected_system.step);
++            assert_eq!(resumed_system.simulation_time_fs(), expected_system.simulation_time_fs());
++            assert_eq!(resumed_system.particles().position, expected_system.particles().position);
++            assert_eq!(resumed_system.particles().velocity, expected_system.particles().velocity);
++            let resumed_checkpoint = resumed
++                .capture_experimental_npt_checkpoint(&resumed_system, INPUT, BUNDLE)
++                .unwrap();
++            assert_eq!(
++                resumed_checkpoint.to_json().unwrap(),
++                expected_checkpoint.to_json().unwrap()
++            );
++        }
++    }
++
++    #[test]
+     fn molecular_jacobian_detailed_balance_and_geometry_for_every_coupling() {
+         for (coupling, lateral) in [
+             (MolecularVolumeCoupling::Isotropic, true),
+--- a/gumol-sim/src/propagator.rs
++++ b/gumol-sim/src/propagator.rs
+@@ -22,6 +22,15 @@
+ /// which update the system. The main function here is `propagate`, which
+ /// should propagate the simulation for one step.
+ pub trait Propagator {
++    /// Capture a supported experimental molecular-NPT checkpoint.
++    fn capture_experimental_npt_checkpoint(
++        &self,
++        _: &System,
++        _: &str,
++        _: &str,
++    ) -> Result<crate::recovery::ExperimentalNptCheckpoint, String> {
++        Err("propagator does not support experimental molecular-NPT checkpoints".into())
++    }
+     /// Check supported system properties without modifying state or outputs.
+     fn validate_system(&self, _system: &System) -> Result<(), String> {
+         Ok(())
+--- a/gumol-sim/src/recovery.rs
++++ b/gumol-sim/src/recovery.rs
+@@ -4,8 +4,12 @@
+ //! Components for recovery. A phase-space snapshot alone is not a checkpoint:
+ //! integrator, thermostat, output and run provenance must also be restored.
+ 
+-use crate::md::{CSVRRandomState, CSVRThermostat, VelocityVerlet, VelocityVerletState};
+-use gumol_core::{CellShape, System, Vector3D};
++use crate::md::{
++    CSVRRandomState, CSVRThermostat, ConstrainedVelocityVerletState,
++    ExperimentalMolecularMonteCarloBarostat, MolecularBarostatState, Thermostat, VelocityVerlet,
++    VelocityVerletState,
++};
++use gumol_core::{CellShape, System, UnitCell, Vector3D};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::fs::{self, File, OpenOptions};
+@@ -356,6 +360,304 @@
+     }
+ }
+ 
++/// Variable orthorhombic-cell phase space only; not an NPT checkpoint.
++///
++/// Callers must separately restore the integrator, thermostat, barostat and
++/// outputs, and verify that the supplied digests describe the actual inputs.
++#[derive(Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct OrthorhombicPhaseSpace {
++    version: u8,
++    input_bundle_sha256: String,
++    structure_sha256: String,
++    phase: FixedCellPhaseSpace,
++    binding_sha256: String,
++}
++
++impl OrthorhombicPhaseSpace {
++    /// Capture the completed-step cell, particles and clock for a verified input.
++    pub fn capture(
++        system: &System,
++        input_sha256: &str,
++        input_bundle_sha256: &str,
++    ) -> Result<Self, String> {
++        let mut state = Self {
++            version: 1,
++            input_bundle_sha256: input_bundle_sha256.into(),
++            structure_sha256: structural_fingerprint(system)?,
++            phase: FixedCellPhaseSpace::capture(system, input_sha256)?,
++            binding_sha256: String::new(),
++        };
++        state.binding_sha256 = state.calculate_binding()?;
++        state.validate()?;
++        Ok(state)
++    }
++
++    fn calculate_binding(&self) -> Result<String, String> {
++        let mut hash = Sha256::new();
++        hash.update(b"gumol-orthorhombic-phase-space-v1\0");
++        for item in [
++            &self.input_bundle_sha256,
++            &self.structure_sha256,
++            &self.phase.to_json()?,
++        ] {
++            hash.update((item.len() as u64).to_le_bytes());
++            hash.update(item.as_bytes());
++        }
++        Ok(format!("{:x}", hash.finalize()))
++    }
++
++    fn validate(&self) -> Result<(), String> {
++        self.phase.validate()?;
++        if self.version != 1
++            || !valid_digest(&self.input_bundle_sha256)
++            || !valid_digest(&self.structure_sha256)
++            || !valid_digest(&self.binding_sha256)
++            || self.phase.cell_shape != "orthorhombic"
++        {
++            return Err("invalid orthorhombic phase-space header".into());
++        }
++        for i in 0..3 {
++            for j in 0..3 {
++                let x = number(&self.phase.cell_bits[i][j])?;
++                if (i == j && x <= 0.0) || (i != j && x.to_bits() != 0) {
++                    return Err("invalid orthorhombic cell matrix".into());
++                }
++            }
++        }
++        if self.binding_sha256 != self.calculate_binding()? {
++            return Err("orthorhombic phase-space binding mismatch".into());
++        }
++        Ok(())
++    }
++
++    /// Encode the component and its accidental-corruption binding.
++    pub fn to_json(&self) -> Result<String, String> {
++        self.validate()?;
++        serde_json::to_string(self).map_err(|e| e.to_string())
++    }
++
++    /// Parse and validate without mutating the target system.
++    pub fn from_json(text: &str) -> Result<Self, String> {
++        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
++        state.validate()?;
++        Ok(state)
++    }
++
++    /// Atomically store this component; durability and caller ownership match fixed-cell recovery.
++    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
++        write_envelope(path.as_ref(), "orthorhombic-phase-space", self.to_json()?)
++    }
++
++    /// Read and verify this component's envelope and binding.
++    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
++        Self::from_json(&read_envelope(path.as_ref(), "orthorhombic-phase-space")?)
++    }
++
++    /// Restore into a cloned, verified system and commit only on success.
++    pub fn restore(
++        &self,
++        system: &mut System,
++        input_sha256: &str,
++        input_bundle_sha256: &str,
++    ) -> Result<(), String> {
++        self.validate()?;
++        if input_bundle_sha256 != self.input_bundle_sha256
++            || structural_fingerprint(system)? != self.structure_sha256
++        {
++            return Err("input bundle or structure differs from saved state".into());
++        }
++        let mut target = system.clone();
++        target.cell = UnitCell::ortho(
++            number(&self.phase.cell_bits[0][0])?,
++            number(&self.phase.cell_bits[1][1])?,
++            number(&self.phase.cell_bits[2][2])?,
++        );
++        self.phase.restore(&mut target, input_sha256)?;
++        *system = target;
++        Ok(())
++    }
++}
++
++/// Experimental molecular-NPT component bundle, not a `Simulation` resume API.
++///
++/// Callers must supply matching completed-step components, independently verify
++/// the input and force-field digests, and manage output continuity. It does not
++/// establish ensemble validity or support additional controls and force providers.
++#[derive(Clone, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct ExperimentalNptCheckpoint {
++    version: u8,
++    phase: String,
++    integrator: String,
++    thermostat: serde_json::Value,
++    barostat: serde_json::Value,
++    binding_sha256: String,
++}
++
++/// Restored, owned component values. A separate driver must execute them in
++/// the same ordering as the molecular-NPT algorithm; `Simulation::run` setup
++/// is not resume-aware and must not be called on these components as-is.
++pub type ExperimentalNptComponents =
++    (System, VelocityVerlet, CSVRThermostat, ExperimentalMolecularMonteCarloBarostat);
++
++impl ExperimentalNptCheckpoint {
++    /// Capture all four components from the same completed step.
++    pub fn capture(
++        system: &System,
++        integrator: &VelocityVerlet,
++        thermostat: &CSVRThermostat,
++        barostat: &ExperimentalMolecularMonteCarloBarostat,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<Self, String> {
++        if !thermostat.canonical_temperature().is_some_and(|temperature| {
++            temperature.is_finite()
++                && (temperature - barostat.temperature()).abs() <= 1e-12 * barostat.temperature()
++        }) {
++            return Err("NPT thermostat and barostat temperatures differ".into());
++        }
++        Self::capture_components(
++            system,
++            integrator.capture_constrained_state(system, input_sha256, bundle_sha256)?,
++            thermostat.random_state().map_err(str::to_owned)?,
++            barostat.capture_random_state(system)?,
++            input_sha256,
++            bundle_sha256,
++        )
++    }
++
++    pub(crate) fn capture_components(
++        system: &System,
++        integrator: ConstrainedVelocityVerletState,
++        thermostat: CSVRRandomState,
++        barostat: MolecularBarostatState,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<Self, String> {
++        let count = crate::md::ConstraintMonitor::hydrogen_bonds(system)?.targets().len();
++        if count == 0
++            || system.simulated_degrees_of_freedom != gumol_core::DegreesOfFreedom::Frozen(count)
++        {
++            return Err("NPT system degrees of freedom do not match its constraints".into());
++        }
++        let mut state = Self {
++            version: 1,
++            phase: OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?
++                .to_json()?,
++            integrator: integrator.to_json()?,
++            thermostat: thermostat.to_json(),
++            barostat: barostat.to_json(),
++            binding_sha256: String::new(),
++        };
++        state.binding_sha256 = state.calculate_binding()?;
++        state.validate()?;
++        Ok(state)
++    }
++
++    pub(crate) fn verify_restored_phase(
++        &self,
++        system: &System,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<(), String> {
++        self.validate()?;
++        if self.phase
++            != OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?.to_json()?
++        {
++            return Err("restored phase changed before simulation setup".into());
++        }
++        Ok(())
++    }
++
++    fn calculate_binding(&self) -> Result<String, String> {
++        let csvr = CSVRRandomState::from_json(&self.thermostat)?.to_json().to_string();
++        let barostat = MolecularBarostatState::from_json(&self.barostat)?.to_json().to_string();
++        let mut hash = Sha256::new();
++        hash.update(b"gumol-experimental-molecular-npt-bundle-v1\0");
++        for item in [&self.phase, &self.integrator, &csvr, &barostat] {
++            hash.update((item.len() as u64).to_le_bytes());
++            hash.update(item.as_bytes());
++        }
++        Ok(format!("{:x}", hash.finalize()))
++    }
++
++    fn validate(&self) -> Result<(), String> {
++        if self.version != 1 || !valid_digest(&self.binding_sha256) {
++            return Err("invalid experimental NPT bundle header".into());
++        }
++        let _ = OrthorhombicPhaseSpace::from_json(&self.phase)?;
++        let _ = ConstrainedVelocityVerletState::from_json(&self.integrator)?;
++        let _ = CSVRRandomState::from_json(&self.thermostat)?;
++        let _ = MolecularBarostatState::from_json(&self.barostat)?;
++        if self.binding_sha256 != self.calculate_binding()? {
++            return Err("experimental NPT bundle binding mismatch".into());
++        }
++        Ok(())
++    }
++
++    /// Encode the component bundle; its digest detects accidental corruption only.
++    pub fn to_json(&self) -> Result<String, String> {
++        self.validate()?;
++        serde_json::to_string(self).map_err(|e| e.to_string())
++    }
++
++    /// Parse components and verify their bundle binding.
++    pub fn from_json(text: &str) -> Result<Self, String> {
++        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
++        state.validate()?;
++        Ok(state)
++    }
++
++    /// Atomically store the component bundle in a checked envelope.
++    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
++        write_envelope(path.as_ref(), "experimental-molecular-npt", self.to_json()?)
++    }
++
++    /// Read and verify the checked envelope and component bundle.
++    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
++        Self::from_json(&read_envelope(path.as_ref(), "experimental-molecular-npt")?)
++    }
++
++    /// Restore to owned components; failures cannot partially mutate caller-owned values.
++    /// Callers must verify force settings and avoid any later ordinary setup call.
++    pub fn restore_components(
++        &self,
++        mut system: System,
++        mut integrator: VelocityVerlet,
++        mut thermostat: CSVRThermostat,
++        mut barostat: ExperimentalMolecularMonteCarloBarostat,
++        input_sha256: &str,
++        bundle_sha256: &str,
++    ) -> Result<ExperimentalNptComponents, String> {
++        self.validate()?;
++        if !thermostat.canonical_temperature().is_some_and(|temperature| {
++            temperature.is_finite()
++                && (temperature - barostat.temperature()).abs() <= 1e-12 * barostat.temperature()
++        }) {
++            return Err("NPT thermostat and barostat temperatures differ".into());
++        }
++        OrthorhombicPhaseSpace::from_json(&self.phase)?.restore(
++            &mut system,
++            input_sha256,
++            bundle_sha256,
++        )?;
++        integrator.restore_constrained_state(
++            &ConstrainedVelocityVerletState::from_json(&self.integrator)?,
++            &system,
++            input_sha256,
++            bundle_sha256,
++        )?;
++        thermostat
++            .restore_random_state(&CSVRRandomState::from_json(&self.thermostat)?)
++            .map_err(str::to_owned)?;
++        barostat.setup(&system)?;
++        barostat
++            .restore_random_state(&MolecularBarostatState::from_json(&self.barostat)?, &system)?;
++        Ok((system, integrator, thermostat, barostat))
++    }
++}
++
+ /// A diagnostic bundle of fixed-cell phase space, unconstrained velocity-Verlet
+ /// accelerations and a built-in CSVR random stream.
+ ///
+@@ -547,6 +849,41 @@
+         Simulation::new(Box::new(md))
+     }
+ 
++    #[test]
++    fn orthorhombic_phase_space_restores_variable_cell_atomically() {
++        let mut source = system();
++        source.cell = UnitCell::ortho(26.0, 29.0, 33.0);
++        source.step = 17;
++        source.set_simulation_time_fs(Some(17.0));
++        source.particles_mut().position[0][0] = 2.345;
++        source.particles_mut().velocity[1][1] = -0.123;
++        let phase = OrthorhombicPhaseSpace::capture(&source, INPUT_HASH, BUNDLE_HASH).unwrap();
++        let directory = tempfile::tempdir().unwrap();
++        let path = directory.path().join("variable-cell.json");
++        phase.write_file_atomic(&path).unwrap();
++        let recovered = OrthorhombicPhaseSpace::read_file(&path).unwrap();
++        let mut target = system();
++        let before = target.clone();
++        assert!(recovered.restore(&mut target, INPUT_HASH, INPUT_HASH).is_err());
++        assert_eq!(target.cell, before.cell);
++        assert_eq!(target.particles().position, before.particles().position);
++        assert!(recovered.restore(&mut target, BUNDLE_HASH, BUNDLE_HASH).is_err());
++        assert_eq!(target.cell, before.cell);
++        assert_eq!(target.particles().position, before.particles().position);
++        recovered.restore(&mut target, INPUT_HASH, BUNDLE_HASH).unwrap();
++        assert_eq!(target.cell, source.cell);
++        assert_eq!(target.particles().position, source.particles().position);
++        assert_eq!(target.particles().velocity, source.particles().velocity);
++        assert_eq!(target.step, source.step);
++        assert_eq!(target.simulation_time_fs(), source.simulation_time_fs());
++        let mut corrupted: serde_json::Value =
++            serde_json::from_str(&phase.to_json().unwrap()).unwrap();
++        corrupted["phase"]["cell_bits"][0][0] = serde_json::json!("403f000000000000");
++        assert!(OrthorhombicPhaseSpace::from_json(&corrupted.to_string()).is_err());
++        source.cell = UnitCell::triclinic(26.0, 29.0, 33.0, 80.0, 90.0, 90.0);
++        assert!(OrthorhombicPhaseSpace::capture(&source, INPUT_HASH, BUNDLE_HASH).is_err());
++    }
++
+     fn diagnostic_bundle() -> (System, VelocityVerlet, CSVRThermostat, UnconstrainedMdBundle) {
+         let mut system = system();
+         system.set_simulation_time_fs(Some(0.0));
+--- a/gumol-sim/src/simulations.rs
++++ b/gumol-sim/src/simulations.rs
+@@ -172,6 +172,16 @@
+     pub fn completed_steps(&self) -> usize {
+         self.completed_steps
+     }
++    /// Capture a supported experimental molecular-NPT checkpoint after a completed run.
++    /// Input identity and output continuity remain the caller's responsibility.
++    pub fn capture_experimental_npt_checkpoint(
++        &self,
++        system: &System,
++        input: &str,
++        bundle: &str,
++    ) -> Result<crate::recovery::ExperimentalNptCheckpoint, String> {
++        self.propagator.capture_experimental_npt_checkpoint(system, input, bundle)
++    }
+     /// Physical time advanced during the last run, in fs; None for MC/minimization.
+     pub fn physical_time_fs(&self) -> Option<f64> {
+         self.physical_time_fs
+--- /dev/null
++++ b/examples/phase2_npt_restart_validation.rs
+@@ -0,0 +1,145 @@
++// Gumol — BSD license
++//! Bounded full-membrane experimental checkpoint continuation.
++
++#[cfg(not(feature = "pme"))]
++fn main() {
++    panic!("requires pme");
++}
++
++#[cfg(feature = "pme")]
++fn main() {
++    use gumol_core::{units, System, UnitCell, Vector3D};
++    use gumol_input::{
++        read_amber_with_nonbonded_options, AmberCoulomb, AmberNonbondedOptions, AmberOptions,
++    };
++    use gumol_sim::md::{
++        CSVRThermostat, ConstraintMonitor, ConstraintPolicy,
++        ExperimentalMolecularMonteCarloBarostat, MolecularDynamics, MolecularVolumeCoupling,
++        VelocityVerlet,
++    };
++    use gumol_sim::output::Output;
++    use gumol_sim::recovery::ExperimentalNptCheckpoint;
++    use gumol_sim::Simulation;
++    use serde_json::{json, Value};
++    use std::{cell::RefCell, env, fs, fs::OpenOptions, io::Write, path::Path, rc::Rc};
++
++    struct Saved(Rc<RefCell<Vec<Value>>>);
++    impl Output for Saved {
++        fn write(&mut self, system: &System) {
++            let geometry =
++                ConstraintMonitor::hydrogen_bonds(system).unwrap().inspect(system).unwrap();
++            assert!(geometry.maximum_relative_error <= geometry.tolerance);
++            let q: Vec<[f64; 3]> = system
++                .particles()
++                .position
++                .iter()
++                .map(|p| std::array::from_fn(|i| p[i] / 10.0))
++                .collect();
++            let v: Vec<[f64; 3]> = system
++                .particles()
++                .velocity
++                .iter()
++                .map(|p| std::array::from_fn(|i| p[i] * 100.0))
++                .collect();
++            let cell = system.cell.lengths();
++            self.0.borrow_mut().push(json!({"step":system.step,"positions_nm":q,"velocities_nm_ps":v,
++                "box_nm":[cell[0]/10.0,cell[1]/10.0,cell[2]/10.0],
++                "constraint_count":geometry.distances,"constraint_error":geometry.maximum_relative_error}));
++        }
++    }
++    let args: Vec<_> = env::args().collect();
++    assert_eq!(
++        args.len(),
++        8,
++        "topology coordinates frame expected-step output-directory input-digest bundle-digest"
++    );
++    let expected: u64 = args[4].parse().unwrap();
++    assert!([1000, 2010].contains(&expected));
++    let out = Path::new(&args[5]);
++    let mut system = read_amber_with_nonbonded_options(
++        &fs::read_to_string(&args[1]).unwrap(),
++        &fs::read_to_string(&args[2]).unwrap(),
++        &AmberOptions {
++            cutoff: Some(10.0),
++            coulomb: AmberCoulomb::Pme,
++            ewald_accuracy: 1e-9,
++            pme_spacing: 0.5,
++        },
++        &AmberNonbondedOptions {
++            pme_order: 6,
++            dispersion_correction: true,
++            lj_energy_shift: false,
++        },
++    )
++    .unwrap();
++    assert!([32512, 30976].contains(&system.size()));
++    let frame: Value = serde_json::from_str(&fs::read_to_string(&args[3]).unwrap()).unwrap();
++    assert_eq!(frame["kind"], "geometry-frame-not-restart");
++    assert_eq!(frame["step"], expected);
++    let q: Vec<[f64; 3]> = serde_json::from_value(frame["positions_nm"].clone()).unwrap();
++    let v: Vec<[f64; 3]> = serde_json::from_value(frame["velocities_nm_ps"].clone()).unwrap();
++    let cell: [f64; 3] = serde_json::from_value(frame["box_nm"].clone()).unwrap();
++    assert_eq!(q.len(), system.size());
++    assert_eq!(v.len(), system.size());
++    assert!(q.iter().chain(&v).flatten().all(|x| x.is_finite()));
++    assert!(cell.iter().all(|x| x.is_finite() && *x > 2.0));
++    system.cell = UnitCell::ortho(cell[0] * 10.0, cell[1] * 10.0, cell[2] * 10.0);
++    for (i, p) in system.particles_mut().position.iter_mut().enumerate() {
++        *p = Vector3D::new(q[i][0] * 10.0, q[i][1] * 10.0, q[i][2] * 10.0);
++    }
++    for (i, p) in system.particles_mut().velocity.iter_mut().enumerate() {
++        *p = Vector3D::new(v[i][0] / 100.0, v[i][1] / 100.0, v[i][2] / 100.0);
++    }
++    system.enable_neighbor_list();
++    let initial = system.clone();
++    let make_integrator =
++        || VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
++    let make_barostat = |seed| {
++        ExperimentalMolecularMonteCarloBarostat::new(
++            303.15,
++            units::from(1.0, "bar").unwrap(),
++            100.0,
++            1,
++            MolecularVolumeCoupling::SemiIsotropic,
++            seed,
++        )
++        .unwrap()
++    };
++    let mut md = MolecularDynamics::from_integrator(Box::new(make_integrator()));
++    md.set_thermostat(Box::new(CSVRThermostat::with_seed(303.15, 100.0, 20261202)));
++    md.set_experimental_molecular_barostat(make_barostat(20261111)).unwrap();
++    let saved = Rc::new(RefCell::new(Vec::new()));
++    let mut first = Simulation::new(Box::new(md));
++    first.add_output(Box::new(Saved(saved.clone())));
++    first.run(&mut system, 5);
++    assert_eq!(system.step, 5);
++    let input = &args[6];
++    let bundle = &args[7];
++    let checkpoint = first.capture_experimental_npt_checkpoint(&system, input, bundle).unwrap();
++    checkpoint.write_file_atomic(out.join("checkpoint.json")).unwrap();
++    let checkpoint = ExperimentalNptCheckpoint::read_file(out.join("checkpoint.json")).unwrap();
++    let (md, mut resumed) = MolecularDynamics::from_experimental_npt_checkpoint(
++        &checkpoint,
++        initial,
++        make_integrator(),
++        CSVRThermostat::with_seed(303.15, 100.0, 99),
++        make_barostat(99),
++        input,
++        bundle,
++    )
++    .unwrap();
++    let mut second = Simulation::new(Box::new(md));
++    second.add_output(Box::new(Saved(saved.clone())));
++    second.run(&mut resumed, 3);
++    assert_eq!(resumed.step, 8);
++    let values = saved.borrow();
++    assert_eq!(values.len(), 8);
++    let mut file = OpenOptions::new()
++        .write(true)
++        .create_new(true)
++        .open(out.join("capture.json"))
++        .unwrap();
++    writeln!(file,"{}",json!({"schema_version":1,"atoms":resumed.size(),"split_step":5,
++        "completed_steps":8,"states":*values,"scope":"Eight-step restart validation; not equilibration or production."})).unwrap();
++    file.sync_all().unwrap();
++}

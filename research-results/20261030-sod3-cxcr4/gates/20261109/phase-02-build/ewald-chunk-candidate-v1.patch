@@ -1,0 +1,42 @@
+--- a/gumol-core/src/energy/global/ewald.rs
++++ b/gumol-core/src/energy/global/ewald.rs
+@@ -792,23 +792,24 @@
+         let thread_local_forces = ThreadLocalVec::with_size(configuration.size());
+ 
+         self.with_neighbor_list(configuration, |neighbor_list| {
+-            neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
+-                let qi = charges[i];
+-                let qj = charges[j];
+-                if qi == 0.0 || qj == 0.0 {
+-                    return;
+-                }
+-
++            neighbor_list.pairs_slice().par_chunks(256).for_each(|pairs| {
+                 let mut forces = thread_local_forces.borrow_mut();
+-                let scale = self.coulomb_pair_scale(configuration, i, j);
+-
+-                let rij = configuration.nearest_image(i, j);
+-                if rij.norm() > self.rc {
+-                    return;
++                for &(i, j) in pairs {
++                    let qi = charges[i];
++                    let qj = charges[j];
++                    if qi == 0.0 || qj == 0.0 {
++                        continue;
++                    }
++                    let rij = configuration.nearest_image(i, j);
++                    let distance = rij.norm();
++                    if distance > self.rc {
++                        continue;
++                    }
++                    let scale = self.coulomb_pair_scale(configuration, i, j);
++                    let force = self.real_space_force_pair(scale, qi * qj, distance) * rij;
++                    forces[i] += force;
++                    forces[j] -= force;
+                 }
+-                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
+-                forces[i] += force;
+-                forces[j] -= force;
+             });
+         });
+ 

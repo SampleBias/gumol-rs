@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Short fixed-state CPU timing breakdown of full-POPC force and energy calls, for planning only; not molecular dynamics throughput or Phase 2 acceptance.",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "popc_capture_sha256": "ec5f136ed185f398d5a3bfc37194538792d15282b9edbe558fa6a2b8192df234",
+  "warmup_full_force_calls": 1,
+  "measured_repetitions": 3,
+  "order": ["full_force", "non_coulomb_force", "full_coulomb_force", "reciprocal_force", "potential_energy", "constraint_inspection"],
+  "force_component_absolute_kj_mol_nm": 0.00001,
+  "component_sum_absolute_kj_mol_nm": 0.00001,
+  "geometry_relative": 0.0001,
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds": 900},
+  "limitations": "All calls use the same coordinates and cell, so caches and fixed-state behavior can differ substantially from a moving trajectory. Component timings are separate calls, not strictly additive. The CPU is shared with the water investigation; do not infer GPU throughput, production runtime, physical stability, or the effect of an unmeasured optimization."
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "scope": "Eight pressure-coupled 1 fs POPC dynamics steps and separate component timings on each visited state; engineering diagnostic, not physical or ensemble acceptance.",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "input_frame_sha256": "926e818297d334691374221e6208c867446db72b45af2f71363b4f9ba8ddfff1",
+  "steps": 8,
+  "pressure_trial_interval": 4,
+  "component_sum_absolute_kj_mol_nm": 0.00001,
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds": 900},
+  "limitations": "Uses a saved non-restart frame, one shared CPU thread, eight steps and two proposals. Restores previous then current coordinates solely to invalidate the PME cache before reciprocal timing, and restores the exact propagated state before continuing. Component calls and constraint output alter cache state and wall load; times are not an unbiased production benchmark, are not strictly additive, and cannot establish equilibrium."
+}

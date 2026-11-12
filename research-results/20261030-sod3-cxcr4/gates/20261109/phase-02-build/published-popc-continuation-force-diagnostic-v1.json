@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "scope": "Post-observation same-state force diagnostic on the failed 100-step trajectory comparison. Does not replace the failed trajectory screen or authorize longer runs.",
+  "continuation_manifest_sha256": "3ee85043feef3a6f6aa173b7fd292647b77dc3f307025c01972e160c46858654",
+  "native_step": 100,
+  "reference_mesh_spacing_nm": [0.03, 0.025],
+  "force_limits": {"absolute_kj_mol_nm": 0.01, "relative": 0.0001},
+  "mesh_limits": {"absolute_kj_mol_nm": 0.001, "relative": 0.00001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_command": 900},
+  "interpretation": "Evaluate GROMACS on the exact saved Gumol coordinates, serialized to 0.000000001 nm; compare its original-topology forces to the saved native forces and check reference mesh convergence. Also compare reference forces from native and GROMACS trajectory coordinates to quantify coordinate sensitivity. This diagnostic was chosen after observing failure and is not independent confirmation or an equilibration test."
+}

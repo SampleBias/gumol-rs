@@ -10,6 +10,76 @@ under the [build policy](BUILD_VALIDATION_POLICY.md).
 
 ## Immediate engine work
 
+**12 Nov matched-momentum ensemble:** The new native and OpenMM water
+diagnostics both remove center-of-mass velocity after every step and use 681
+internal degrees of freedom. Both short timestep pilots passed force,
+constraint and momentum checks. The pilot measured indicative pressure
+trial/no-trial loop-time ratios of 1.023 at 1 fs and 1.101 at 2 fs on the
+342-atom water fixture. A separate 50-step full-POPC pair measured a 1.071
+pressure/no-trial loop-time ratio with two accepted pressure proposals; this
+short, load-dependent result is not production throughput. A separate
+six-case investigation with 50 ps warmup
+and 400 ps analysis per case is running; its statistical outcome remains
+pending. The thermostat and barostat algorithms still differ between engines.
+See the [matched water record](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MATCHED_WATER_ENSEMBLE_20261112.md).
+
+**12 Nov independently propagated pressure control:** New eight-step native
+POPC and WALP molecular-pressure trajectories completed their constraint
+checks, with seven acceptances and one rejection each. Independent OpenMM
+reference propagation using the recorded proposal and thermostat-multiplier
+schedule passed every position, velocity, cell, constraint and decision
+screen. This covers the rejected normal and accepted lateral trials, not all
+axis/decision combinations. It does not independently validate thermostat
+randomness or constitute long-time NPT acceptance. See the
+[trajectory record](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MATCHED_MEMBRANE_PRESSURE_TRAJECTORY_20261112.md).
+
+**12 Nov fresh membrane pressure:** Fresh POPC and WALP states passed all six
+force-route pressure components after the previously documented analytic
+dispersion-convention adjustment, as well as force, geometry and reference
+mesh checks. The unadjusted offsets and original failed pressure comparison
+remain recorded. A short conditional semi-isotropic pressure-trial control
+passed its numerical, independent decision, mesh and coverage screens on both
+systems; its thermostat and dynamics were not independently replayed. Neither
+saved-state checks nor that control establish NPT ensemble acceptance. See the
+[fresh pressure result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/FRESH_MEMBRANE_PRESSURE_20261112.md).
+
+**12 Nov longer same-state pilot:** One local 1,000-step fixed-cell POPC
+trajectory completed after a four-thread capacity check. Preliminary
+same-coordinate force and reference-mesh checks pass at steps 0, 100, 500 and
+1,000; sampled constraints pass on both engines. The trajectories diverged
+past the earlier position and velocity limits, principally in water atoms, so
+the separate-trajectory numerical screen remains unresolved. A local
+GROMACS-only control also diverged substantially from a tiny velocity
+perturbation; this suggests sensitivity but does not rule out engine or
+integration differences. The reused acquisition runner enforces a 7,200-second
+GROMACS worker timeout rather than the new protocol's stated 3,600 seconds; see
+the [in-progress record](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PUBLISHED_POPC_SAME_STATE_PILOT_20261112.md).
+This is not pressure-coupled dynamics or membrane acceptance.
+
+**12 Nov published structure and continuation:** A prespecified analysis of
+the published POPC trajectory sampled at 1 ns intervals reports mean area per
+lipid 0.63111 nm² and phosphorus-plane separation 3.7132 nm, with differences
+between the first and last 200 ns. The descriptive block uncertainties do not
+establish convergence. A 100-step Gumol–GROMACS fixed-cell continuation
+passed native per-step and sampled GROMACS geometry screens; all sampled
+positions and velocities passed, but 28 force components on separate
+trajectories exceeded their existing screen at step 100. A post-observation
+same-state original-topology GROMACS diagnostic passed force and mesh checks;
+GROMACS forces on the two trajectory coordinates also differed. The original
+failure is preserved and the remaining planned continuations are stopped by
+the frozen rule. This remains short-time numerical evidence, not membrane,
+ensemble, pressure or Phase 2 acceptance. See the
+[structure and continuation result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PUBLISHED_POPC_STRUCTURE_CONTINUATION_20261112.md).
+
+**12 Nov short POPC dynamics:** Three 10-step fixed-cell POPC comparisons
+against original-topology GROMACS initially failed because the saved
+step-zero velocity phases differed. A post-observation first-frame diagnostic
+identified the projected half-kick, and separate aligned follow-ups for all
+three frames passed the original sampled position, velocity, force and
+constraint screens. The initial unresolved result is retained. These are
+related, very short fixed-cell checks, not ensemble or membrane acceptance.
+See the [dynamics result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PUBLISHED_POPC_SHORT_DYNAMICS_20261112.md).
+
 **11 Nov reference benchmark:** On the matched saved POPC state and native
 constraint targets, a ten-step local OpenMM Reference run passed the existing
 initial force-component screen and averaged 5.535 s/integrator step. A
@@ -353,6 +423,29 @@ required before the planned long runs.
 
 ## Broader work needed for acceptance
 
+- The [membrane compute and equilibration plan](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_COMPUTE_AND_EQUILIBRATION_PLAN_20261112.md)
+  translates the short pressure-coupled POPC timing into an illustrative
+  allocation gap and records the remaining water, performance,
+  equilibration and physical-screen dependencies. Its fixed-state component
+  timings are not production throughput measurements. A subsequent
+  [moving-state profile and structural diagnostic](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MOVING_PROFILE_AND_STRUCTURE_20261112.md)
+  and [staged equilibration implementation specification](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_EQUILIBRATION_STAGES_20261112.md)
+  clarify the proposed speed and restart work; neither establishes membrane
+  equilibration or Phase 2 acceptance.
+- The [repeated paired membrane timing](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PAIRED_MEMBRANE_BENCHMARK_20261112.md)
+  provides a provisional, resource-capped pilot size. The
+  [experimental checkpoint candidate](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_RESTART_CANDIDATE_20261112.md)
+  is isolated while water inputs remain pinned. Its short POPC and WALP
+  split-run checks passed; output continuity and long-run qualification are
+  not yet accepted. A [revised output-safety candidate and segment audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_SEGMENT_SAFETY_20261112.md)
+  passed bounded restart, no-overwrite and small-system continuity checks;
+  neither establishes membrane equilibration or long-run sampling. A
+  [gated pilot driver](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_MEMBRANE_PILOT_PREPARATION_20261112.md)
+  passed an eight-step POPC workflow smoke; its 1 ps runs have not started.
+- The [WALP reference candidates](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/WALP_REFERENCE_CANDIDATES_20261112.md)
+  identify a qualitative same-lipid experimental comparison and limitations
+  of orientation results in other lipids. Peptide acceptance criteria remain
+  to be justified and specified before production analysis.
 - Select and version the intended backend, numerical precision, build features,
   target hardware, independent reference environments and applicable criteria.
 - Audit complete force-field import and conversions, including every intended

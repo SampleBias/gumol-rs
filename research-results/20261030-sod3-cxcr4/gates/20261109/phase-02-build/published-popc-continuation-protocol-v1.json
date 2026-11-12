@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective related-frame fixed-cell POPC NVE comparisons; no ensemble or equilibration acceptance.",
+  "base_protocol_sha256": "21dd47ce1e4020345def07533989ddbd4d8f7c53300993e7e281078e37ae7ca1",
+  "first_phase_followup_sha256": "56b57b4224d7f96745b75b26fe21b69fcb8a3f698e9de39a2d670acb3752240b",
+  "frames_ps": [100000, 300000, 500000],
+  "seeds": [202611121, 202611122, 202611123],
+  "stages": [100, 1000],
+  "comparison_steps": [0, 10, 50, 100, 500, 1000],
+  "output_interval_steps": 10,
+  "velocity_alignment": "Project native initial velocity minus 0.0005 ps times native force/mass using the reference constraint targets, following the previous phase diagnostic.",
+  "comparison_limits": {"position_max_abs_nm": 0.0001, "velocity_max_abs_nm_ps": 0.01, "constraint_relative": 0.0001, "force_component_absolute_kj_mol_nm": 0.01, "force_component_relative": 0.0001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 7200},
+  "stopping_rule": "Run 100 steps on 100 ns frame first; only proceed to other 100-step cases if it passes; only start 1000-step cases if all three 100-step cases pass. Any failure or incomplete stage stops progression.",
+  "interpretation": "Original-topology GROMACS; each case starts with newly generated, constraint-projected velocities, not a continuation of the published dynamical state. Original force screens on separate trajectories are strict numerical diagnostics, not same-state force comparisons. Native geometry is checked every step, GROMACS geometry every 10 steps. Fixed box cannot measure area relaxation. A passing short run cannot demonstrate membrane equilibrium."
+}

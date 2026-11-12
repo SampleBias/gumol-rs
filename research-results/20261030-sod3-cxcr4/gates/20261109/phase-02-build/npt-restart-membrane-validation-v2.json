@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "scope": "Eight-step split checkpoint continuation for POPC and WALP against retained native pressure controls, using the revised non-overwriting output safeguards; numerical diagnostic only.",
+  "baseline_native_manifest_sha256": "5bbd566d148e9f93533bea658905d31a786c34d2fc8a269fbe7971d731bf38fd",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "candidate_patch_sha256": "f9ef67c5032ef32d46da362f93cd005139cee89be90dcbdf5fd0c202946e285d",
+  "example_sha256": "3a8e516774eeae7087a257fb7b77eb9c613ea299621ff265a34dcf9d8ef8494a",
+  "binary_sha256": "a5ddd99f388ae6d2fd00fc2263b1d4a46931e38d58e00b8897d07330b10d5751",
+  "cases": ["popc", "walp"],
+  "steps": 8,
+  "split_after_step": 5,
+  "limits": {"position_max_abs_nm": 0.0001, "velocity_max_abs_nm_ps": 0.01, "box_max_abs_nm": 0.00000001, "constraint_relative": 0.0001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_case": 600},
+  "limitations": "Both trajectories use the same engine family and related inputs. Restart is split after the retained control's rejected fifth proposal. This checks a short continuation and recorded geometries, not independent ensemble validity, arbitrary custom output safety, long-run stability or membrane equilibration. The running water investigation still uses the unmodified original sources."
+}

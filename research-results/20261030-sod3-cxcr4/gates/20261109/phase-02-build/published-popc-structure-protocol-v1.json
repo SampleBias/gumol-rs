@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Exploratory physical description of the published POPC trajectory; not a Gumol simulation or equilibrium acceptance.",
+  "trajectory_sha256": "19732e0fe92a0e8ddd47144b35d3b953e80fe2c37751bd092d38d94af9aaf6e5",
+  "tpr_sha256": "38ff982940366d860209b20ccf965e16b51a1745c6e35e7ef48e5f8505c13902",
+  "box_series_sha256": "d4bcdd900a11e0557818bd5d86a69c436650e05654f5d55429d352af3ef389df",
+  "times_ps": {"first": 100000, "last": 500000, "interval": 1000},
+  "area": "Lx times Ly divided by 64 lipids per leaflet.",
+  "thickness": "Separation along box z of the circular mean phosphorus P31 positions of two fixed 64-lipid leaflets, initially split using the largest periodic gap and median position.",
+  "tail_order": "Signed mean (3 cos(theta)^2 - 1)/2 for the C-H bond relative to z, for carbon indices 4, 8, and 12 using C14/H4R, C18/H8R and C112/H12R in each of the PA and OL residues; minimum-image bond vectors. This is a small site-specific orientation summary, not a full NMR order profile.",
+  "blocks": "Eight non-overlapping 50 ns blocks, each 50 samples, starting 100 ns; exclude the 500 ns endpoint from block estimates. Report block means and their standard error as a descriptive heuristic, not an equilibrium or independence proof.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 1800},
+  "limitations": "Published trajectory frames are sampled every 1 ns here, from a single trajectory, and coordinates have 0.001 nm precision. Reference conditions differ from fixed-cell Gumol continuations. Block uncertainty may be optimistic if blocks are correlated; no convergence pass/fail threshold is claimed."
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Paired 50-step full-POPC CPU timing with and without scheduled molecular pressure trials. Engineering cost observation, not membrane equilibrium or a production benchmark.",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "input_frame_sha256": "926e818297d334691374221e6208c867446db72b45af2f71363b4f9ba8ddfff1",
+  "steps": 50,
+  "timestep_fs": 1,
+  "settings": {"temperature_k": 303.15, "pressure_bar": 1, "csvr_relaxation_fs": 100, "volume_change_angstrom3": 100, "thermostat_seed": 20261202, "barostat_seed": 20261111, "pressure_trial_interval_steps": 25, "no_pressure_trial_interval_steps": 51},
+  "run_order": ["pressure", "no-pressure"],
+  "measurements": "Record loop and process wall time, trial and acceptance counts, temperature/potential/cell samples at steps 25 and 50, and all-step constraints. Compare the same setup and logging; do not interpret a two-trial measurement as production throughput or pressure acceptance.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_run": 900},
+  "limitations": "Both cases start from a saved non-restart POPC frame and differ in pressure-trial scheduling. They run sequentially on a machine also doing water replicas; OS load, startup and only two proposed moves limit the precision of the ratio. No WALP, GPU, equilibration or Phase 2 acceptance is implied."
+}

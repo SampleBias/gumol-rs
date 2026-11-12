@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Post-observation, single-case check of a projected half-kick phase alignment in the 100 ns POPC dynamics comparison. Diagnostic only; original result is not replaced.",
+  "original_protocol_sha256": "21dd47ce1e4020345def07533989ddbd4d8f7c53300993e7e281078e37ae7ca1",
+  "original_case_sha256": "edd7238a86ddad1e3184c3386d1866fe621b831f55b4f6ed0c25c9ac32002764",
+  "original_native_state0_sha256": "73b1a5a19437eb4ef62b4906b2469ad3a0223e4d7e611a371eb0f4b6a6d7e5a2",
+  "original_gromacs_velocities_sha256": "8ed6907261e7b63523875c5f8ed27d95f0773ee6b550da7e59ab9aedeecf7c22",
+  "case_time_ps": 100000,
+  "method": "At the same positions, mass-project the native initial velocity minus half a femtosecond times native acceleration, write that as GROMACS input, and compare the GROMACS saved step-zero state and subsequent trajectory with the original native states.",
+  "initial_phase_diagnostic_max_velocity_error_nm_ps": 0.0001,
+  "limits": "Retain all position, velocity, force and constraint screens in published-popc-dynamics-protocol-v1.json.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 900},
+  "interpretation": "This follow-up was specified after seeing the original phase mismatch. Its result is not independent confirmation, a restart validation, an equilibrated membrane or Phase 2 acceptance."
+}

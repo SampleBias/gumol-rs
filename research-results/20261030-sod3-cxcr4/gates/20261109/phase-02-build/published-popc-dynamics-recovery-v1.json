@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "scope": "Recover the completed 100 ns native case after the controller was interrupted during its GROMACS run; rerun the reference in a separate directory and run the other cases normally.",
+  "original_protocol_sha256": "21dd47ce1e4020345def07533989ddbd4d8f7c53300993e7e281078e37ae7ca1",
+  "native_source_sha256": "56e49afe3556e4276ad810f39039dff98d9de3709ec516f0171080a0c8ba339e",
+  "native_binary_sha256": "0b33886bb928f5fe5574e7f2cb10556710d291151cd47e7da8482f6ed64eb55d",
+  "recovered_time_ps": 100000,
+  "native_files_sha256": {
+    "constraints.jsonl": "49261d7123598d533cfb206a31c0d96688cc12bf851e3b81d078598ab5e55d3c",
+    "native-process.json": "7f57ea115684729cadaf7f71656e686684b0c3c7fd1d95ef4d6d08d8daeb78ed",
+    "native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "state-0.json": "73b1a5a19437eb4ef62b4906b2469ad3a0223e4d7e611a371eb0f4b6a6d7e5a2",
+    "state-1.json": "939ed05552967543e34dda6a9218a3f56c769d4e9bfd34190c7716e2aec90094",
+    "state-5.json": "2ac146f8b4d6649594b8d079b556b6d72afcfa34e8500e8d463405e47972915c",
+    "state-10.json": "5c6d593a366da6258817baf02b1ac7736d2cfb62af6e56298f5f4b0a8b6554d4"
+  },
+  "interpretation": "The original GROMACS attempt has no recorded exit and is not counted. Recovered native output must pass all original geometry, identity and numerical screens."
+}

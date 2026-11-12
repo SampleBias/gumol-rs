@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "Prospective 114-water ensemble investigation with mass-weighted center-of-mass projection after every step in both engines. Three new replicas at each timestep; not membrane or production acceptance.",
+  "fixture_manifest_sha256": "c2460dd4fc163af37e282394fd0e1b0ca832371042bd708741bbd6c5b49baf3c",
+  "pme_preflight_manifest_sha256": "f157e79fd2e17e39d8c06285c5aea4dec0674706244cee7af3cbea93d9f3df22",
+  "prior_ensemble_manifest_sha256": "12efdaa07d3e5690643a5493355250f03175ffcb0919dc39a1443f0bd14b5e8c",
+  "reference_pme_grid": [96, 96, 96],
+  "reference_pme_alpha_per_nm": 6.393,
+  "timestep_fs": [1, 2],
+  "pilot": {"warmup_ps": 1, "analyzed_ps": 1, "sample_interval_ps": 0.05, "seed_triplets": [[20270101, 20270102, 20270103]], "parallel_workers": 2, "case_wall_seconds": 1800},
+  "investigation": {"warmup_ps": 50, "analyzed_ps": 400, "sample_interval_ps": 0.05, "seed_triplets": [[20270111, 20270112, 20270113], [20270121, 20270122, 20270123], [20270131, 20270132, 20270133]], "parallel_workers": 3, "case_wall_seconds": 43200},
+  "model": "342-atom TIP3P, 0.7 nm shifted Lennard-Jones, PME and rigid bonds. Native velocity Verlet, CSVR and isotropic molecular Metropolis; independent OpenMM CPU LangevinMiddle and isotropic MonteCarloBarostat. These thermostat and integration algorithms differ.",
+  "momentum": "Each engine mass-projects center-of-mass velocity after initialization and after every full integration/thermostat/pressure step; 681 internal degrees of freedom are used in both reported temperatures. The independent reference does not also install an OpenMM CMMotionRemover. Check all native constraint steps, sampled reference constraints and sampled COM-energy fraction <= 1e-6; measure and report maximum reference COM energy before projection.",
+  "pilot_cost_control": "For each timestep run a second native pilot from the same seeded setup with the pressure trial interval beyond the run length, otherwise identical logging and settings. Record loop and process timing, pressure trial counts and their ratio. Resource contention and the short sample limit make this an indicative cost, not production throughput.",
+  "analysis": "Use existing phase2_ensemble.compare_replicas without threshold changes: 3 replica means per engine/timestep, Student-t multiplier 4.302652729911275, temperature margin 5 K, potential margin 0.5 kJ/mol per water, volume margin 2% of reference mean, effective samples >= 20 per engine/replica/observable and first-versus-last-half stationarity. A full difference interval must be strictly inside the margin. Fixed warmup and all replicas are retained; no post-hoc filtering or pooling with previous studies.",
+  "checkpoint_checks": "Five native and five independent reference states per case; direct-Ewald force and energy-difference checks under existing numerical tolerances, plus CPU-mesh checks for native states.",
+  "resources": {"address_limit_bytes": 4294967296, "cpu_threads_per_worker": 1, "max_parallel_workers": 3},
+  "gating": "Run both 2 ps pipeline pilots first; launch the 450 ps per-case investigation only if both complete, all numerical/momentum screens pass, paired no-pressure benchmark completes and pinned inputs are unchanged. Preserve failure and incomplete outputs; do not treat pilot statistics as ensemble evidence.",
+  "interpretation": "The original 220 ps outcomes remain unresolved. Matching center-of-mass projection and internal temperature does not make the engines' thermostats, barostat algorithms or trajectory phases identical. Even a passing engineering screen cannot establish membrane structural equilibration, validated legacy pressure feedback, GPU or full Phase 2 acceptance."
+}

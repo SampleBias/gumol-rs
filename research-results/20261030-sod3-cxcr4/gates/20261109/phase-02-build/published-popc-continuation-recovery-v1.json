@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "failed_manifest_sha256": "3e988040889cac9046f846c5db911701d76ad61b3a7558b9c98d7c5e6c6f6f4a",
+  "time_ps": 100000,
+  "steps": 100,
+  "warning": "You are not using center of mass motion removal",
+  "maxwarn": 1,
+  "native_files_sha256": {
+    "native.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "constraints.jsonl": "6451c40efa11471b45caa887e26d18ac03108724515588265c2ffc44a18548b9",
+    "state-0.json": "091e030d0d1adf38fe4e11073b2fb24275126ca679aa90dea5a3fba79a6852f9",
+    "state-1.json": "2427774b0fc62c8f0148d517f5638e339361e18ecac7788340fbe3fe116f96a4",
+    "state-5.json": "0b007cec658118b9fc93e0e3008c6ce974e32e7454aa66f71a8346606779e140",
+    "state-10.json": "89b1923b51d31034d6b6078b3bfae5857103c495a970ec3dc5c3f6fe6e715cdf",
+    "state-50.json": "1d2e89f8bc708f8ef8b660d96e08d348f73387bcdfa368e0e13d9ce1d992bedd",
+    "state-100.json": "b7cc3ebe8500ac26bb2a9f047a93066cebf99df545d80e55f60b986355b5ddd8",
+    "native-process.json": "9a12b6412c6327778fb87d35a2fc6dee8eba57ddef33ea49f0a6b2bb60f6cc37"
+  },
+  "interpretation": "Recover the exact completed native calculation. Allow only the one observed and intentional GROMACS COM-removal warning, checking the full preprocessor stderr; retain the original failed setup and all numerical screens."
+}

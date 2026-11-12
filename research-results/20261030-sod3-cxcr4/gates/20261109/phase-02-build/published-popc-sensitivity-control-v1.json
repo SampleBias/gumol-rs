@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "Post-observation one-case GROMACS-only sensitivity control on the same POPC system; not a replacement for the Gumol trajectory failure or an equilibrium test.",
+  "original_acquisition_manifest_sha256": "d74f112818ff194efade3cca69cd3476e2ec3d4ce7e40ce962225a481bbfe224",
+  "divergence_diagnostic_sha256": "b0f4ca9c84805eb9fcae08a3cb47a780236c94d64f703c6ac6bdd80691acdf3b",
+  "steps": 1000,
+  "sample_stride_steps": 10,
+  "comparison_steps": [0, 100, 500, 1000],
+  "perturbation": {"kind": "independent uniform per input velocity component", "seed": 20261112, "maximum_absolute_nm_ps": 0.000001},
+  "initial_saved_velocity_max_difference_nm_ps": 0.00001,
+  "constraint_relative_limit": 0.0001,
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 1800},
+  "interpretation": "Use the original GROMACS topology, identical fixed-cell NVE settings and positions, and alter only the input velocities by a reproducible small amount. Compare same-engine atomwise separation, including water, with the prior Gumol–GROMACS separation. One perturbation is not a statistical estimate, cannot prove the cause of the discrepancy, and does not establish membrane equilibrium or pressure acceptance."
+}

@@ -2,6 +2,23 @@
 //! Stream bounded ensemble diagnostics from an explicit JSON configuration.
 
 #[cfg(feature = "pme")]
+fn remove_center_of_mass_velocity(system: &mut gumol_core::System) {
+    use gumol_core::Vector3D;
+    let mut momentum = Vector3D::zero();
+    let mut mass = 0.0;
+    for (&m, v) in system.particles().mass.iter().zip(system.particles().velocity.iter()) {
+        assert!(m.is_finite() && m > 0.0 && v.iter().all(|x| x.is_finite()));
+        mass += m;
+        momentum += m * *v;
+    }
+    assert!(mass.is_finite() && mass > 0.0);
+    let bulk = momentum / mass;
+    for v in system.particles_mut().velocity {
+        *v -= bulk;
+    }
+}
+
+#[cfg(feature = "pme")]
 fn momentum_record(
     system: &gumol_core::System,
     step: u64,
@@ -43,7 +60,7 @@ fn momentum_record(
 
 #[cfg(all(test, feature = "pme"))]
 mod momentum_tests {
-    use super::momentum_record;
+    use super::{momentum_record, remove_center_of_mass_velocity};
     use gumol_core::{DegreesOfFreedom, Molecule, Particle, System, Vector3D};
 
     #[test]
@@ -92,6 +109,24 @@ mod momentum_tests {
         assert!(record.get("reported_temperature_684_dof_k").is_some());
         assert!(record.get("reported_temperature_681_dof_k").is_none());
     }
+
+    #[test]
+    fn mass_weighted_projection_removes_bulk_motion_without_changing_relative_velocities() {
+        let mut system = System::new();
+        for (mass, velocity) in [(2.0, [3.0, -1.0, 4.0]), (1.0, [-3.0, 2.0, 1.0])] {
+            let mut particle = Particle::new("H");
+            particle.mass = mass;
+            particle.velocity = Vector3D::new(velocity[0], velocity[1], velocity[2]);
+            system.add_molecule(Molecule::new(particle));
+        }
+        let relative = system.particles().velocity[0] - system.particles().velocity[1];
+        remove_center_of_mass_velocity(&mut system);
+        let particles = system.particles();
+        let momentum =
+            particles.mass[0] * particles.velocity[0] + particles.mass[1] * particles.velocity[1];
+        assert!(momentum.norm() < 1e-12);
+        assert!((particles.velocity[0] - particles.velocity[1] - relative).norm() < 1e-12);
+    }
 }
 
 #[cfg(not(feature = "pme"))]
@@ -139,10 +174,12 @@ fn main() {
     }
     let args: Vec<_> = env::args().collect();
     assert!(
-        args.len() == 5 || (args.len() == 6 && ["--static", "--momentum", "--internal-dof-momentum"].contains(&args[5].as_str())),
-        "expected topology, coordinates, settings JSON, output directory and optional --static, --momentum or --internal-dof-momentum"
+        args.len() == 5 || (args.len() == 6 && ["--static", "--momentum", "--internal-dof-momentum", "--matched-com"].contains(&args[5].as_str())),
+        "expected topology, coordinates, settings JSON, output directory and optional --static, --momentum, --internal-dof-momentum or --matched-com"
     );
-    let internal_dof = args.get(5).is_some_and(|arg| arg == "--internal-dof-momentum");
+    let matched_com = args.get(5).is_some_and(|arg| arg == "--matched-com");
+    let internal_dof =
+        matched_com || args.get(5).is_some_and(|arg| arg == "--internal-dof-momentum");
     let reported_dof = if internal_dof { 681 } else { 684 };
     let c: Settings = serde_json::from_str(&fs::read_to_string(&args[3]).unwrap()).unwrap();
     assert!([1.0, 2.0].contains(&c.timestep_fs));
@@ -247,6 +284,9 @@ fn main() {
     .unwrap();
     md.setup(&mut system);
     assert_eq!(system.degrees_of_freedom(), reported_dof);
+    if matched_com {
+        remove_center_of_mass_velocity(&mut system);
+    }
     let factor = (c.temperature_k / system.temperature()).sqrt();
     for velocity in system.particles_mut().velocity {
         *velocity *= factor;
@@ -276,10 +316,14 @@ fn main() {
     let mut checkpoints = Vec::new();
     let (mut trials, mut accepted, mut count) = (0_u64, 0_u64, 0_u64);
     let total = c.warmup_steps + c.sample_steps;
+    let started = std::time::Instant::now();
     let checkpoint_interval = (total / 5).max(1);
     for step in 1..=total {
         system.step = step;
         md.propagate(&mut system);
+        if matched_com {
+            remove_center_of_mass_velocity(&mut system);
+        }
         history.write(&system);
         if step.is_multiple_of(c.sample_interval) {
             if let Some(file) = momentum.as_mut() {
@@ -326,7 +370,9 @@ fn main() {
     #[cfg(not(feature = "gpu"))]
     let device: Option<serde_json::Value> = None;
     let report = json!({"schema_version":1,"completed_steps":total,"samples":count,"trial_count":trials,"accepted_trials":accepted,
-        "degrees_of_freedom":reported_dof,"checkpoint_count":checkpoints.len(),"device":device,"checkpoints":checkpoints});
+        "degrees_of_freedom":reported_dof,"checkpoint_count":checkpoints.len(),"device":device,"checkpoints":checkpoints,
+        "momentum_projection":if matched_com {"mass-weighted-after-each-step"} else {"not-applied-after-each-step"},
+        "integration_loop_wall_seconds":started.elapsed().as_secs_f64()});
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)

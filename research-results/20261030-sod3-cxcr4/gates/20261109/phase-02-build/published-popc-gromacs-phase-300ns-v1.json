@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Apply the previously measured projected-half-kick alignment to the separately seeded 300 ns POPC case. A related-state diagnostic, not ensemble acceptance.",
+  "original_protocol_sha256": "21dd47ce1e4020345def07533989ddbd4d8f7c53300993e7e281078e37ae7ca1",
+  "first_followup_manifest_sha256": "56b57b4224d7f96745b75b26fe21b69fcb8a3f698e9de39a2d670acb3752240b",
+  "original_case_sha256": "18ab53752d249ea042d791c324d8d891e757f3ec29af046a1fb6c5a0f0ef0273",
+  "original_native_state0_sha256": "08e127b698280b7dce13f528d82a0e13a1a022fc0c0d2acf75fce93a1eb7ed49",
+  "original_gromacs_velocities_sha256": "a807ad324d1bab7482815a40532352a389872cd151eb01e2cb00588f18fbc330",
+  "case_time_ps": 300000,
+  "initial_phase_diagnostic_max_velocity_error_nm_ps": 0.0001,
+  "limits": "Retain all screens and resources in published-popc-dynamics-protocol-v1.json.",
+  "interpretation": "Phase alignment was inferred from the 100 ns case; the original unaligned results remain unresolved. This test does not validate equilibrium or pressure coupling."
+}

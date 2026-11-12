@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "scope": "One 1000-step fixed-cell POPC NVE pilot starting from the reconstructed 100 ns published frame. This is not equilibration, membrane acceptance, or an NPT benchmark.",
+  "prior_100_step_manifest_sha256": "3ee85043feef3a6f6aa173b7fd292647b77dc3f307025c01972e160c46858654",
+  "prior_same_state_diagnostic_sha256": "fe7ca1b9f1189b7cee6556c2420b51c0fe713ee698735f06b4ec0750d5108cb5",
+  "frame_time_ps": 100000,
+  "velocity_seed": 202611121,
+  "temperature_k": 303.15,
+  "timestep_fs": 1,
+  "steps": 1000,
+  "checkpoint_steps": [0, 100, 500, 1000],
+  "gromacs_geometry_stride_steps": 10,
+  "force_limits": {"absolute_kj_mol_nm": 0.01, "relative": 0.0001},
+  "mesh_convergence_limits": {"absolute_kj_mol_nm": 0.001, "relative": 0.00001},
+  "constraint_relative_limit": 0.0001,
+  "historical_trajectory_separation_limits": {"position_max_abs_nm": 0.0001, "velocity_max_abs_nm_ps": 0.01},
+  "trajectory_interpretation": "Report position and velocity separation independently, including whether historical short-trajectory limits were exceeded. The separate-coordinate component-force screen from the prior protocol is retained, reported, and not relabeled as passed. Long-time particlewise separation is not an equilibrium test and does not itself prove that the force model is wrong.",
+  "force_reference": "At each checkpoint independently evaluate original-topology double-precision GROMACS on the native positions using 0.03 and 0.025 nm requested PME grid spacings and evaluate all native/reference components and reference mesh convergence under the unchanged prior static limits.",
+  "thread_selection": "Run a bounded 10-step native measurement with four Rayon threads. Select four threads for the 1000-step native worker only if it is at least 20 percent faster per step than the previous 100-step native worker and if its initial force, positions and all-step constraint screens pass; otherwise use one thread. Timing is exploratory and may be affected by system load.",
+  "resources": {"native_max_wall_seconds": 7200, "reference_max_wall_seconds": 3600, "per_command_max_wall_seconds": 900, "address_limit_bytes": 6442450944, "max_native_threads": 4, "max_reference_threads": 1},
+  "completion_rule": "Run one case locally. Stop and retain all output on incomplete native/reference trajectories, nonfinite values, geometry violation, failed same-state force or failed reference mesh convergence. Do not convert a historical failed screen to a pass. No additional case or paid job is authorized by this protocol.",
+  "limitations": "One picosecond is a numerical diagnostic, not evidence of membrane stability or equilibration. The reference trajectory has no saved velocities. Neither fixed-cell NVE dynamics nor this pilot validate pressure, NPT, membrane structural equilibration, or WALP23."
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "scope": "Descriptive structural observations on two existing eight-step membrane controls; no equilibration or physical acceptance.",
+  "native_manifest_sha256": "5bbd566d148e9f93533bea658905d31a786c34d2fc8a269fbe7971d731bf38fd",
+  "cases": ["popc", "walp"],
+  "steps": 8,
+  "timestep_fs": 1,
+  "lipid_residue_names": ["PC", "PA", "OL"],
+  "phosphorus_atom": "P31",
+  "tail_sites": [["C14", "H4R"], ["C18", "H8R"], ["C112", "H12R"]],
+  "limitations": "Fixed initial equal-sized leaflet labels and orthorhombic periodic cells; one named C-H bond per site, not full experimental order profiles. WALP projected box area per lipid includes the peptide footprint. Eight femtoseconds is not evidence of stationarity, equilibration or physical agreement."
+}

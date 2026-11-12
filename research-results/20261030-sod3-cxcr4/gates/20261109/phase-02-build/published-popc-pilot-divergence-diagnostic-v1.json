@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "scope": "Post-observation description of trajectory separation by atom and residue class; does not determine the cause or replace any failed screen.",
+  "acquisition_manifest_sha256": "d74f112818ff194efade3cca69cd3476e2ec3d4ce7e40ce962225a481bbfe224",
+  "steps": [0, 100, 500, 1000],
+  "method": "Compare minimum-image per-atom Euclidean position differences and velocity-vector differences between stored Gumol and GROMACS states. Report all atoms and PA, PC, OL and WAT residue classes with percentiles and maximum. Atom-level measurements are correlated; this is a descriptive diagnostic, not an ensemble or equilibrium test.",
+  "interpretation": "This diagnostic was chosen after seeing the 1000-step result. It cannot distinguish ordinary sensitivity to initial conditions from model or integrator differences, and must not change the original outcomes or establish physical stability."
+}

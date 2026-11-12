@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "Eight-step POPC pilot-driver smoke with a four-step checkpoint split; engineering verification only.",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "paired_benchmark_manifest_sha256": "386466446e89d107ab6eb9d26f2814e46b3214c4b0e5a2acc6f59c3a1643b137",
+  "restart_validation_manifest_sha256": "769d0335dabc350d63ebb05d7105dda8e5e23a9fec7315c50308a9d7fc012cdd",
+  "candidate_patch_sha256": "f9ef67c5032ef32d46da362f93cd005139cee89be90dcbdf5fd0c202946e285d",
+  "pilot_source_sha256": "ec0b927fc878b72762b68b8dceb524ffbb280825477e095faf2bab6014245e2b",
+  "pilot_binary_sha256": "64a45dd033b1e7fb33fd1be0a3903308b1ee8c2fe39301159cbce44b03c3be46",
+  "inspector_binary_sha256": "368a05a18d32e34d6bd95009ae849f848c8dac4124b096a1406589a9bfd85f8f",
+  "auditor_sha256": "8541b9ccaec32a486459f5e22234ee577dc6a988eb05a63a98b91fb1ad86da94",
+  "steps": 8,
+  "split_step": 4,
+  "frame_interval_steps": 2,
+  "pressure_interval_steps": 4,
+  "temperature_limit_k": 0.01,
+  "volume_limit_nm3": 0.0000001,
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds": 600},
+  "limitations": "One related POPC starting state and eight simulated femtoseconds. Checkpoint, frame, constraint and trial artifacts are engineering evidence only, not an equilibration or ensemble test. The separately planned 1 ps pilot is gated on the water assessment and is not launched by this smoke protocol."
+}

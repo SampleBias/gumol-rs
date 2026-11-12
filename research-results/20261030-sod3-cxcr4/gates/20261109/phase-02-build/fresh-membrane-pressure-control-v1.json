@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Eight-step semi-isotropic molecular Monte Carlo pressure control on each fresh POPC and WALP state; independent conditional proposal checks, not a matched independent dynamics trajectory, ensemble or equilibrium acceptance.",
+  "pressure_prerequisite": "The prospective fresh-membrane-pressure-protocol-v1.json must complete and pass both POPC and WALP force, mesh, pressure, strain and geometry screens. Bind the pressure manifest and produced frame hashes before the control.",
+  "settings": {"steps": 8, "timestep_fs": 1, "temperature_k": 303.15, "pressure_bar": 1, "csvr_relaxation_fs": 100, "volume_change_angstrom3": 100, "thermostat_seed": 20261202, "barostat_seed": 20261111, "proposal_interval_steps": 1},
+  "initialization": "Use saved fresh coordinates and velocities after constrained MD setup; no exact-restart claim. No initial temperature rescaling.",
+  "reference": "Use separately assembled OpenMM Reference energy/force functions on each actual native post-trial state and reconstruct the corresponding old and proposed states, molecular Jacobian and Metropolis decision. The thermostat and propagation are not independently replayed.",
+  "reference_grids": {"coarse": [336, 336, 420], "fine": [384, 384, 480]},
+  "criteria": {"force_absolute_kj_mol_nm": 0.01, "force_relative": 0.0001, "energy_absolute_kj_mol": 0.01, "energy_relative": 0.00001, "cost_absolute": 0.001, "mesh_force_absolute_kj_mol_nm": 0.001, "mesh_force_relative": 0.00001, "mesh_energy_absolute_kj_mol": 0.001, "mesh_energy_relative": 0.000001, "constraint_relative": 0.0001},
+  "coverage": "All eight steps and trials per system, complete per-step constraint history, both proposal axes, and at least one accepted and one rejected trial per system; missing coverage is unresolved, not a numerical failure or automatic pass.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_native": 300, "wall_limit_seconds_per_reference": 1800},
+  "limitations": "The Metropolis route checks pressure-coupled conditional trial arithmetic and acceptance, not the legacy barostat, long-time NPT sampling, full independent dynamical matching, membrane stability or equilibrium. Existing failed force-route pressure comparisons remain recorded."
+}

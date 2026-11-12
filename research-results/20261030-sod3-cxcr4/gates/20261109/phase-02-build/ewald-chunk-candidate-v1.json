@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "scope": "Isolated CPU Ewald neighbor-loop candidate; bounded pressure-control regression and short, contended performance observation, not production or Phase 2 acceptance.",
+  "baseline_ewald_sha256": "1fbc6654ce8753edbe9a4dfea3e9864a61d3747d1f856b441a6053cdee7588d0",
+  "candidate_ewald_sha256": "b40f40bb5b277e1c080b0311dc2546db2ece2280c6bef2bb39141839ca4e6640",
+  "baseline_native_manifest_sha256": "5bbd566d148e9f93533bea658905d31a786c34d2fc8a269fbe7971d731bf38fd",
+  "baseline_moving_profile_manifest_sha256": "7caa305ded6fd2ad054ecd298f06cac92afd8f078c51f56cbea9207cc78bc5ba",
+  "cases": ["popc", "walp"],
+  "steps": 8,
+  "limits": {"force_abs_kj_mol_nm": 0.00001, "position_abs_nm": 0.0001, "velocity_abs_nm_ps": 0.01, "box_abs_nm": 0.00000001, "energy_change_abs_kj_mol": 0.01, "energy_change_relative": 0.00001, "cost_abs": 0.001, "constraint_relative": 0.0001},
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_case": 600},
+  "limitations": "Candidate changes only a separately copied Ewald source file. Pressure trajectory comparisons share the native RNG algorithms and initial states. Position, velocity, force, energy, decisions and constraint checks do not replace independent long-run ensemble checks. Short timings on a shared machine are noisy and do not establish target-hardware throughput."
+}

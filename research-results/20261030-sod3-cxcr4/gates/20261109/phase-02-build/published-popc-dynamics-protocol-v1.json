@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "scope": "Short, fixed-cell constrained NVE comparison between Gumol and original-topology double-precision GROMACS on three related projected POPC frames. Not an equilibration, ensemble or Phase 2 acceptance test.",
+  "reconstruction_manifest_sha256": "bb7680499a359718af752c58d8760cf89b027c7c747c4fcca65fc1ddd64361af",
+  "static_gromacs_manifest_sha256": "99fc5fcf1cb4cf173f56cf4e8d313f0f9d190ba49f59fec58e6ede75f4418510",
+  "source_topology_sha256": "fe563e68ad5a6759b1279c483ec4be77580bfdca570bac07d2322fa6d2a56959",
+  "gromacs_binary_sha256": "9725230332a602995e9acbadda5375c46cb39b869ffcaa2b4a6aa9b23dcea490",
+  "gromacs_library_sha256": "8fc2b8c3a1ca0898bfdc2389ad8cbe5f2374ca8a785797068158f2c00c5c8899",
+  "frames_ps": [100000, 300000, 500000],
+  "seeds": [202611121, 202611122, 202611123],
+  "initial_temperature_k": 303.15,
+  "timestep_fs": 1,
+  "steps": 10,
+  "comparison_steps": [0, 1, 5, 10],
+  "model": "1 nm unshifted LJ and PME, fixed cell, no thermostat or barostat. Gumol PME spacing 0.5 Angstrom order 6 accuracy 1e-9; GROMACS original topology order 6 accuracy 1e-9 and requested Fourier spacing 0.025 nm. Native dispersion enabled and reference dispersion disabled; the force is unchanged at fixed volume.",
+  "initialization": "Gumol generates seeded velocities and projects constrained positions and velocities; GROMACS receives the actual post-setup native positions and velocities. GROMACS uses md-vv, LINCS hydrogen bonds and SETTLE water.",
+  "comparison_limits": {
+    "position_max_abs_nm": 0.0001,
+    "velocity_max_abs_nm_ps": 0.01,
+    "constraint_relative": 0.0001,
+    "force_component_absolute_kj_mol_nm": 0.01,
+    "force_component_relative": 0.0001
+  },
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_worker": 900},
+  "interpretation": "Per-step trajectory differences are a numerical diagnostic, not same-state force error. Preserve all outcomes, including initial SETTLE target or velocity mismatches; no ensemble, stability or equilibrium acceptance follows."
+}

@@ -23,19 +23,21 @@ fn main() {
     );
     let mut state = None;
     let mut dispersion = true;
-    let mut expected_step = 2000_u64;
+    let mut expected_step = None;
     for arg in &args[3..] {
         if arg == "--no-dispersion" {
             assert!(dispersion, "duplicate --no-dispersion");
             dispersion = false;
-        } else if arg == "--state-step=1000" {
-            assert_eq!(expected_step, 2000, "duplicate --state-step");
-            expected_step = 1000;
+        } else if let Some(value) = arg.strip_prefix("--state-step=") {
+            assert!(
+                expected_step.replace(value.parse::<u64>().unwrap()).is_none(),
+                "duplicate --state-step"
+            );
         } else {
             assert!(state.replace(arg).is_none(), "multiple state files");
         }
     }
-    assert!(state.is_some() || expected_step == 2000, "--state-step requires a state file");
+    assert!(state.is_some() || expected_step.is_none(), "--state-step requires a state file");
     let mut system = read_amber_with_nonbonded_options(
         &fs::read_to_string(&args[1]).unwrap(),
         &fs::read_to_string(&args[2]).unwrap(),
@@ -56,7 +58,7 @@ fn main() {
     if let Some(state) = state {
         let frame: Value = serde_json::from_str(&fs::read_to_string(state).unwrap()).unwrap();
         assert_eq!(frame["kind"], "geometry-frame-not-restart");
-        assert_eq!(frame["step"], expected_step);
+        assert_eq!(frame["step"], expected_step.unwrap_or(2000));
         let q: Vec<[f64; 3]> = serde_json::from_value(frame["positions_nm"].clone()).unwrap();
         let v: Vec<[f64; 3]> = serde_json::from_value(frame["velocities_nm_ps"].clone()).unwrap();
         let cell: [f64; 3] = serde_json::from_value(frame["box_nm"].clone()).unwrap();

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "Eight-step independently propagated POPC and WALP/POPC semi-isotropic molecular pressure trajectories, sharing recorded pressure proposals, acceptance variates and native CSVR velocity multipliers. This is a bounded numerical control, not NPT ensemble acceptance.",
+  "fresh_pressure_manifest_sha256": "08b6dc991ad98e64e7e8121e27ce059277580ba4aca78e485c27675cfd367b41",
+  "conditional_control_manifest_sha256": "3fb1a41f5f4361d8413881bd1c37fdb4a98ed46b554f086bffbe3ade69a4faa7",
+  "steps": 8,
+  "timestep_fs": 1,
+  "temperature_k": 303.15,
+  "pressure_bar": 1,
+  "thermostat_relaxation_fs": 100,
+  "thermostat_seed": 20261202,
+  "barostat_seed": 20261111,
+  "maximum_volume_change_angstrom3": 100,
+  "proposal_interval_steps": 1,
+  "reference_meshes": {"coarse": [336, 336, 420], "fine": [384, 384, 480]},
+  "limits": {"position_max_abs_nm": 0.0001, "velocity_max_abs_nm_ps": 0.01, "box_max_abs_nm": 0.00000001, "constraint_relative": 0.0001, "same_state_force_absolute_kj_mol_nm": 0.01, "same_state_force_relative": 0.0001, "mesh_force_absolute_kj_mol_nm": 0.001, "mesh_force_relative": 0.00001, "energy_change_absolute_kj_mol": 0.01, "energy_change_relative": 0.00001, "cost_absolute": 0.001},
+  "method": "Start from the same native post-setup state, then propagate an independent OpenMM Reference velocity-Verlet constrained trajectory. At each step apply the actual native CSVR velocity multiplier, the recorded signed volume increment, the same lateral/normal axis and acceptance uniform. Independently compute reference energies, molecular Jacobian and acceptance decision on the reference trajectory. Compare position, velocity, box, energies and decisions at every step; check geometry on both. Compare native and two-mesh reference forces on the shared initial state.",
+  "resources": {"cpu_threads": 1, "address_limit_bytes": 6442450944, "wall_limit_seconds_per_native": 420, "wall_limit_seconds_per_reference": 1800},
+  "limitations": "The shared thermostat multiplier is measured from the native CSVR step, so independent CSVR random-number generation or its kinetic-energy-dependent response is not tested. Pressure proposals are recorded from the native run and replayed, so their generation is not independent. OpenMM and Gumol share a converted POPC ingredient. Two related starting states and eight steps cannot establish ensemble validity, structural equilibration, legacy virial/barostat correctness, long-time stability or Phase 2 acceptance. Preserve any failed comparisons."
+}
