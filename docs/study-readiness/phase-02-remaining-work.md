@@ -432,6 +432,10 @@ required before the planned long runs.
   and [staged equilibration implementation specification](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_EQUILIBRATION_STAGES_20261112.md)
   clarify the proposed speed and restart work; neither establishes membrane
   equilibration or Phase 2 acceptance.
+- The [matched-water recovery](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MATCHED_WATER_RECOVERY_20261113.md)
+  preserves the interrupted attempt and reuses its verified complete 1 fs
+  native outputs while restarting the reference runs. The original water
+  criteria remain pending; the recovery is not a completed assessment.
 - The [repeated paired membrane timing](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PAIRED_MEMBRANE_BENCHMARK_20261112.md)
   provides a provisional, resource-capped pilot size. The
   [experimental checkpoint candidate](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_RESTART_CANDIDATE_20261112.md)
@@ -442,10 +446,16 @@ required before the planned long runs.
   neither establishes membrane equilibration or long-run sampling. A
   [gated pilot driver](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_MEMBRANE_PILOT_PREPARATION_20261112.md)
   passed an eight-step POPC workflow smoke; its 1 ps runs have not started.
+  A separate [pilot assessment](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_PILOT_ASSESSMENT_20261113.md)
+  is prepared to check completed outputs, measure WALP geometry and estimate
+  illustrative costs. It has not been run on the unfinished pilots.
 - The [WALP reference candidates](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/WALP_REFERENCE_CANDIDATES_20261112.md)
   identify a qualitative same-lipid experimental comparison and limitations
   of orientation results in other lipids. Peptide acceptance criteria remain
-  to be justified and specified before production analysis.
+  to be justified and specified before production analysis. A separate
+  [WALP structural diagnostic](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/WALP_STRUCTURE_DIAGNOSTIC_20261113.md)
+  records tilt, backbone torsions and tryptophan positions and has been
+  exercised on the existing short control; it does not assess equilibration.
 - Select and version the intended backend, numerical precision, build features,
   target hardware, independent reference environments and applicable criteria.
 - Audit complete force-field import and conversions, including every intended
