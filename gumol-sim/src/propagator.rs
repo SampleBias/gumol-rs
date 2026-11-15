@@ -22,6 +22,19 @@ pub enum TemperatureStrategy {
 /// which update the system. The main function here is `propagate`, which
 /// should propagate the simulation for one step.
 pub trait Propagator {
+    /// True while awaiting the first setup of an experimental NPT resumed segment.
+    fn experimental_npt_resume_pending(&self) -> bool {
+        false
+    }
+    /// Capture a supported experimental molecular-NPT checkpoint.
+    fn capture_experimental_npt_checkpoint(
+        &self,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<crate::recovery::ExperimentalNptCheckpoint, String> {
+        Err("propagator does not support experimental molecular-NPT checkpoints".into())
+    }
     /// Check supported system properties without modifying state or outputs.
     fn validate_system(&self, _system: &System) -> Result<(), String> {
         Ok(())

@@ -38,6 +38,9 @@ impl OutputFrequency {
 }
 
 impl Output for OutputFrequency {
+    fn supports_experimental_npt_resume(&self) -> bool {
+        self.output.supports_experimental_npt_resume()
+    }
     fn setup(&mut self, system: &System) {
         self.output.setup(system);
     }
@@ -82,6 +85,13 @@ impl Simulation {
 
     /// Run the simulation on System for `nsteps` steps.
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
+        if self.propagator.experimental_npt_resume_pending() {
+            assert!(nsteps > 0, "a resumed NPT segment must have at least one step");
+            assert!(
+                self.outputs.iter().all(Output::supports_experimental_npt_resume),
+                "resumed NPT segments require fresh, non-overwriting outputs"
+            );
+        }
         self.propagator.validate_system(system).expect("unsupported simulation system");
         self.completed_steps = 0;
         self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
@@ -171,6 +181,16 @@ impl Simulation {
     /// Integration steps actually completed in the last run.
     pub fn completed_steps(&self) -> usize {
         self.completed_steps
+    }
+    /// Capture a supported experimental molecular-NPT checkpoint after a completed run.
+    /// Input identity and output continuity remain the caller's responsibility.
+    pub fn capture_experimental_npt_checkpoint(
+        &self,
+        system: &System,
+        input: &str,
+        bundle: &str,
+    ) -> Result<crate::recovery::ExperimentalNptCheckpoint, String> {
+        self.propagator.capture_experimental_npt_checkpoint(system, input, bundle)
     }
     /// Physical time advanced during the last run, in fs; None for MC/minimization.
     pub fn physical_time_fs(&self) -> Option<f64> {

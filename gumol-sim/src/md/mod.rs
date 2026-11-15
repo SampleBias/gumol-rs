@@ -71,11 +71,12 @@ pub use self::constraints::ConstraintImpulseDiagnostic;
 pub use self::constraints::ConstraintPolicy;
 pub use self::constraints::{ConstraintGeometry, ConstraintMonitor};
 pub use self::monte_carlo_barostat::{
-    ExperimentalMolecularMonteCarloBarostat, MolecularVolumeCoupling, MolecularVolumeTrial,
+    ExperimentalMolecularMonteCarloBarostat, MolecularBarostatState, MolecularVolumeCoupling,
+    MolecularVolumeTrial,
 };
 
 mod integrators;
-pub use self::integrators::Integrator;
+pub use self::integrators::{ConstrainedVelocityVerletState, Integrator};
 
 mod synchronized_experimental;
 pub use self::synchronized_experimental::{

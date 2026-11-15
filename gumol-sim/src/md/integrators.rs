@@ -6,8 +6,10 @@ use gumol_core::{Matrix3, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::constraints::{ConstraintImpulseDiagnostic, ConstraintPolicy, StepConstraints};
-use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace};
+use super::constraints::{
+    ConstraintImpulseDiagnostic, ConstraintMonitor, ConstraintPolicy, StepConstraints,
+};
+use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace, OrthorhombicPhaseSpace};
 
 /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
 ///
@@ -24,6 +26,77 @@ pub struct VelocityVerletState {
     structure_sha256: Option<String>,
     timestep_bits: String,
     acceleration_bits: Vec<[String; 3]>,
+}
+
+/// Constrained velocity-Verlet cache component, not a complete MD checkpoint.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConstrainedVelocityVerletState {
+    version: u8,
+    phase_sha256: String,
+    structure_sha256: String,
+    targets_sha256: String,
+    timestep_bits: String,
+    acceleration_bits: Vec<[String; 3]>,
+}
+
+fn constrained_targets_sha256(system: &System) -> Result<String, String> {
+    let monitor = ConstraintMonitor::hydrogen_bonds(system)?;
+    let geometry = monitor.inspect(system)?;
+    if geometry.distances == 0 || geometry.maximum_relative_error > geometry.tolerance {
+        return Err("constrained phase has invalid geometry or no constraints".into());
+    }
+    let mut hash = Sha256::new();
+    hash.update(b"gumol-constrained-targets-v1\0");
+    for (i, j, distance) in monitor.targets() {
+        hash.update((i as u64).to_le_bytes());
+        hash.update((j as u64).to_le_bytes());
+        hash.update(distance.to_bits().to_le_bytes());
+    }
+    Ok(format!("{:x}", hash.finalize()))
+}
+
+impl ConstrainedVelocityVerletState {
+    fn validate(&self) -> Result<(), String> {
+        let valid_hash = |v: &str| {
+            v.len() == 64 && v.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        };
+        if self.version != 1
+            || !valid_hash(&self.phase_sha256)
+            || !valid_hash(&self.structure_sha256)
+            || !valid_hash(&self.targets_sha256)
+            || read_saved_float(&self.timestep_bits)? <= 0.0
+            || self.acceleration_bits.is_empty()
+        {
+            return Err("invalid constrained velocity-Verlet state".into());
+        }
+        for value in self.acceleration_bits.iter().flatten() {
+            let _ = read_saved_float(value)?;
+        }
+        Ok(())
+    }
+
+    /// Encode this component, not a complete checkpoint.
+    pub fn to_json(&self) -> Result<String, String> {
+        self.validate()?;
+        serde_json::to_string(self).map_err(|e| e.to_string())
+    }
+
+    /// Parse a state without mutating an integrator or system.
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        state.validate()?;
+        Ok(state)
+    }
+}
+
+fn orthorhombic_phase_sha256(
+    system: &System,
+    input_sha256: &str,
+    bundle_sha256: &str,
+) -> Result<String, String> {
+    let phase = OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?.to_json()?;
+    Ok(format!("{:x}", Sha256::digest(phase.as_bytes())))
 }
 
 fn saved_float(value: f64) -> String {
@@ -105,6 +178,15 @@ impl VelocityVerletState {
 /// An integrator is an algorithm responsible for propagating the equations of
 /// motion in the system.
 pub trait Integrator {
+    /// Capture a supported constrained cache component at a completed step.
+    fn capture_constrained_state(
+        &self,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<ConstrainedVelocityVerletState, String> {
+        Err("integrator does not expose a constrained velocity-Verlet state".into())
+    }
     /// Whether accepted molecular volume trials can refresh this integrator's
     /// cached forces without resetting constraints or projecting velocities.
     fn supports_molecular_volume_moves(&self) -> bool {
@@ -281,9 +363,91 @@ impl VelocityVerlet {
         self.forces.clear();
         Ok(())
     }
+
+    /// Capture the constrained cache on a completed orthorhombic-cell step.
+    /// The caller must bind the force-field identity and all other state.
+    pub fn capture_constrained_state(
+        &self,
+        system: &System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<ConstrainedVelocityVerletState, String> {
+        if !self.constraints.requested()
+            || self.constraints.impulse_diagnostic_enabled()
+            || system.size() == 0
+            || self.accelerations.len() != system.size()
+        {
+            return Err(
+                "constrained velocity-Verlet is not initialized or diagnostics are enabled".into(),
+            );
+        }
+        let state = ConstrainedVelocityVerletState {
+            version: 1,
+            phase_sha256: orthorhombic_phase_sha256(system, input_sha256, bundle_sha256)?,
+            structure_sha256: structural_fingerprint(system)?,
+            targets_sha256: constrained_targets_sha256(system)?,
+            timestep_bits: saved_float(self.timestep),
+            acceleration_bits: self
+                .accelerations
+                .iter()
+                .map(|v| std::array::from_fn(|i| saved_float(v[i])))
+                .collect(),
+        };
+        state.validate()?;
+        Ok(state)
+    }
+
+    /// Restore a checked cache without projecting coordinates or calling setup.
+    /// All other MD components, settings, output and input provenance remain the caller's responsibility.
+    pub fn restore_constrained_state(
+        &mut self,
+        state: &ConstrainedVelocityVerletState,
+        system: &System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<(), String> {
+        state.validate()?;
+        if !self.constraints.requested()
+            || self.constraints.impulse_diagnostic_enabled()
+            || self.timestep.to_bits() != read_saved_float(&state.timestep_bits)?.to_bits()
+            || state.acceleration_bits.len() != system.size()
+            || state.phase_sha256 != orthorhombic_phase_sha256(system, input_sha256, bundle_sha256)?
+            || state.structure_sha256 != structural_fingerprint(system)?
+            || state.targets_sha256 != constrained_targets_sha256(system)?
+        {
+            return Err("constrained velocity-Verlet state does not match settings or phase".into());
+        }
+        let accelerations = state
+            .acceleration_bits
+            .iter()
+            .map(|row| {
+                Ok(Vector3D::new(
+                    read_saved_float(&row[0])?,
+                    read_saved_float(&row[1])?,
+                    read_saved_float(&row[2])?,
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let error = self.constraints.monitor_saved_positions(system)?;
+        if error > 1e-4 {
+            return Err("invalid restored constraint geometry".into());
+        }
+        self.accelerations = accelerations;
+        self.forces.clear();
+        self.impulse_diagnostic_ready = false;
+        Ok(())
+    }
 }
 
 impl Integrator for VelocityVerlet {
+    fn capture_constrained_state(
+        &self,
+        system: &System,
+        input: &str,
+        bundle: &str,
+    ) -> Result<ConstrainedVelocityVerletState, String> {
+        VelocityVerlet::capture_constrained_state(self, system, input, bundle)
+    }
     fn supports_molecular_volume_moves(&self) -> bool {
         true
     }

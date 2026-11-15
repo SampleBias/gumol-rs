@@ -4,8 +4,12 @@
 //! Components for recovery. A phase-space snapshot alone is not a checkpoint:
 //! integrator, thermostat, output and run provenance must also be restored.
 
-use crate::md::{CSVRRandomState, CSVRThermostat, VelocityVerlet, VelocityVerletState};
-use gumol_core::{CellShape, System, Vector3D};
+use crate::md::{
+    CSVRRandomState, CSVRThermostat, ConstrainedVelocityVerletState,
+    ExperimentalMolecularMonteCarloBarostat, MolecularBarostatState, Thermostat, VelocityVerlet,
+    VelocityVerletState,
+};
+use gumol_core::{CellShape, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
@@ -46,6 +50,41 @@ fn write_envelope(destination: &Path, component: &str, payload: String) -> Resul
     fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
         .map_err(|e| e.to_string())?;
     temporary.0 = None;
+    File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+// Publish a synced file without ever replacing an existing path. The hard link
+// and temporary file are on the same filesystem and the destination parent is
+// synchronized; unsupported filesystems return an error rather than falling
+// back to a clobbering rename.
+fn write_envelope_new(destination: &Path, component: &str, payload: String) -> Result<(), String> {
+    let parent = destination
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if destination.file_name().is_none() {
+        return Err("recovery destination must have a file name".into());
+    }
+    let envelope = RecoveryEnvelope {
+        version: 1,
+        component: component.into(),
+        sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
+        payload,
+    };
+    let (mut temporary, mut file) = create_temporary(parent, destination)?;
+    serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
+    file.write_all(b"\n").map_err(|e| e.to_string())?;
+    file.sync_all().map_err(|e| e.to_string())?;
+    drop(file);
+    fs::hard_link(temporary.0.as_ref().expect("owned temporary file"), destination)
+        .map_err(|e| e.to_string())?;
+    fs::remove_file(temporary.0.as_ref().expect("owned temporary file"))
+        .map_err(|e| e.to_string())?;
+    temporary.0 = None;
+    // The link exists even if cleanup or directory sync fails.
     File::open(parent)
         .and_then(|directory| directory.sync_all())
         .map_err(|e| e.to_string())?;
@@ -356,6 +395,311 @@ impl FixedCellPhaseSpace {
     }
 }
 
+/// Variable orthorhombic-cell phase space only; not an NPT checkpoint.
+///
+/// Callers must separately restore the integrator, thermostat, barostat and
+/// outputs, and verify that the supplied digests describe the actual inputs.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OrthorhombicPhaseSpace {
+    version: u8,
+    input_bundle_sha256: String,
+    structure_sha256: String,
+    phase: FixedCellPhaseSpace,
+    binding_sha256: String,
+}
+
+impl OrthorhombicPhaseSpace {
+    /// Capture the completed-step cell, particles and clock for a verified input.
+    pub fn capture(
+        system: &System,
+        input_sha256: &str,
+        input_bundle_sha256: &str,
+    ) -> Result<Self, String> {
+        let mut state = Self {
+            version: 1,
+            input_bundle_sha256: input_bundle_sha256.into(),
+            structure_sha256: structural_fingerprint(system)?,
+            phase: FixedCellPhaseSpace::capture(system, input_sha256)?,
+            binding_sha256: String::new(),
+        };
+        state.binding_sha256 = state.calculate_binding()?;
+        state.validate()?;
+        Ok(state)
+    }
+
+    fn calculate_binding(&self) -> Result<String, String> {
+        let mut hash = Sha256::new();
+        hash.update(b"gumol-orthorhombic-phase-space-v1\0");
+        for item in [
+            &self.input_bundle_sha256,
+            &self.structure_sha256,
+            &self.phase.to_json()?,
+        ] {
+            hash.update((item.len() as u64).to_le_bytes());
+            hash.update(item.as_bytes());
+        }
+        Ok(format!("{:x}", hash.finalize()))
+    }
+
+    fn validate(&self) -> Result<(), String> {
+        self.phase.validate()?;
+        if self.version != 1
+            || !valid_digest(&self.input_bundle_sha256)
+            || !valid_digest(&self.structure_sha256)
+            || !valid_digest(&self.binding_sha256)
+            || self.phase.cell_shape != "orthorhombic"
+        {
+            return Err("invalid orthorhombic phase-space header".into());
+        }
+        for i in 0..3 {
+            for j in 0..3 {
+                let x = number(&self.phase.cell_bits[i][j])?;
+                if (i == j && x <= 0.0) || (i != j && x.to_bits() != 0) {
+                    return Err("invalid orthorhombic cell matrix".into());
+                }
+            }
+        }
+        if self.binding_sha256 != self.calculate_binding()? {
+            return Err("orthorhombic phase-space binding mismatch".into());
+        }
+        Ok(())
+    }
+
+    /// Encode the component and its accidental-corruption binding.
+    pub fn to_json(&self) -> Result<String, String> {
+        self.validate()?;
+        serde_json::to_string(self).map_err(|e| e.to_string())
+    }
+
+    /// Parse and validate without mutating the target system.
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        state.validate()?;
+        Ok(state)
+    }
+
+    /// Atomically store this component; durability and caller ownership match fixed-cell recovery.
+    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        write_envelope(path.as_ref(), "orthorhombic-phase-space", self.to_json()?)
+    }
+
+    /// Read and verify this component's envelope and binding.
+    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        Self::from_json(&read_envelope(path.as_ref(), "orthorhombic-phase-space")?)
+    }
+
+    /// Restore into a cloned, verified system and commit only on success.
+    pub fn restore(
+        &self,
+        system: &mut System,
+        input_sha256: &str,
+        input_bundle_sha256: &str,
+    ) -> Result<(), String> {
+        self.validate()?;
+        if input_bundle_sha256 != self.input_bundle_sha256
+            || structural_fingerprint(system)? != self.structure_sha256
+        {
+            return Err("input bundle or structure differs from saved state".into());
+        }
+        let mut target = system.clone();
+        target.cell = UnitCell::ortho(
+            number(&self.phase.cell_bits[0][0])?,
+            number(&self.phase.cell_bits[1][1])?,
+            number(&self.phase.cell_bits[2][2])?,
+        );
+        self.phase.restore(&mut target, input_sha256)?;
+        *system = target;
+        Ok(())
+    }
+}
+
+/// Experimental molecular-NPT component bundle, not a `Simulation` resume API.
+///
+/// Callers must supply matching completed-step components, independently verify
+/// the input and force-field digests, and manage output continuity. It does not
+/// establish ensemble validity or support additional controls and force providers.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExperimentalNptCheckpoint {
+    version: u8,
+    phase: String,
+    integrator: String,
+    thermostat: serde_json::Value,
+    barostat: serde_json::Value,
+    binding_sha256: String,
+}
+
+/// Restored, owned component values. A separate driver must execute them in
+/// the same ordering as the molecular-NPT algorithm; `Simulation::run` setup
+/// is not resume-aware and must not be called on these components as-is.
+pub type ExperimentalNptComponents =
+    (System, VelocityVerlet, CSVRThermostat, ExperimentalMolecularMonteCarloBarostat);
+
+impl ExperimentalNptCheckpoint {
+    /// Capture all four components from the same completed step.
+    pub fn capture(
+        system: &System,
+        integrator: &VelocityVerlet,
+        thermostat: &CSVRThermostat,
+        barostat: &ExperimentalMolecularMonteCarloBarostat,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<Self, String> {
+        if !thermostat.canonical_temperature().is_some_and(|temperature| {
+            temperature.is_finite()
+                && (temperature - barostat.temperature()).abs() <= 1e-12 * barostat.temperature()
+        }) {
+            return Err("NPT thermostat and barostat temperatures differ".into());
+        }
+        Self::capture_components(
+            system,
+            &integrator.capture_constrained_state(system, input_sha256, bundle_sha256)?,
+            &thermostat.random_state().map_err(str::to_owned)?,
+            &barostat.capture_random_state(system)?,
+            input_sha256,
+            bundle_sha256,
+        )
+    }
+
+    pub(crate) fn capture_components(
+        system: &System,
+        integrator: &ConstrainedVelocityVerletState,
+        thermostat: &CSVRRandomState,
+        barostat: &MolecularBarostatState,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<Self, String> {
+        let count = crate::md::ConstraintMonitor::hydrogen_bonds(system)?.targets().len();
+        if count == 0
+            || system.simulated_degrees_of_freedom != gumol_core::DegreesOfFreedom::Frozen(count)
+        {
+            return Err("NPT system degrees of freedom do not match its constraints".into());
+        }
+        let mut state = Self {
+            version: 1,
+            phase: OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?
+                .to_json()?,
+            integrator: integrator.to_json()?,
+            thermostat: thermostat.to_json(),
+            barostat: barostat.to_json(),
+            binding_sha256: String::new(),
+        };
+        state.binding_sha256 = state.calculate_binding()?;
+        state.validate()?;
+        Ok(state)
+    }
+
+    pub(crate) fn verify_restored_phase(
+        &self,
+        system: &System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<(), String> {
+        self.validate()?;
+        if self.phase
+            != OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?.to_json()?
+        {
+            return Err("restored phase changed before simulation setup".into());
+        }
+        Ok(())
+    }
+
+    fn calculate_binding(&self) -> Result<String, String> {
+        let csvr = CSVRRandomState::from_json(&self.thermostat)?.to_json().to_string();
+        let barostat = MolecularBarostatState::from_json(&self.barostat)?.to_json().to_string();
+        let mut hash = Sha256::new();
+        hash.update(b"gumol-experimental-molecular-npt-bundle-v1\0");
+        for item in [&self.phase, &self.integrator, &csvr, &barostat] {
+            hash.update((item.len() as u64).to_le_bytes());
+            hash.update(item.as_bytes());
+        }
+        Ok(format!("{:x}", hash.finalize()))
+    }
+
+    fn validate(&self) -> Result<(), String> {
+        if self.version != 1 || !valid_digest(&self.binding_sha256) {
+            return Err("invalid experimental NPT bundle header".into());
+        }
+        let _ = OrthorhombicPhaseSpace::from_json(&self.phase)?;
+        let _ = ConstrainedVelocityVerletState::from_json(&self.integrator)?;
+        let _ = CSVRRandomState::from_json(&self.thermostat)?;
+        let _ = MolecularBarostatState::from_json(&self.barostat)?;
+        if self.binding_sha256 != self.calculate_binding()? {
+            return Err("experimental NPT bundle binding mismatch".into());
+        }
+        Ok(())
+    }
+
+    /// Encode the component bundle; its digest detects accidental corruption only.
+    pub fn to_json(&self) -> Result<String, String> {
+        self.validate()?;
+        serde_json::to_string(self).map_err(|e| e.to_string())
+    }
+
+    /// Parse components and verify their bundle binding.
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let state: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        state.validate()?;
+        Ok(state)
+    }
+
+    /// Atomically store the component bundle in a checked envelope.
+    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        write_envelope(path.as_ref(), "experimental-molecular-npt", self.to_json()?)
+    }
+
+    /// Atomically publish a new checkpoint without replacing an existing path.
+    /// The parent must support hard links and directory sync. If directory
+    /// an error occurs after publication, the destination can exist despite error.
+    pub fn write_file_new<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        write_envelope_new(path.as_ref(), "experimental-molecular-npt", self.to_json()?)
+    }
+
+    /// Read and verify the checked envelope and component bundle.
+    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        Self::from_json(&read_envelope(path.as_ref(), "experimental-molecular-npt")?)
+    }
+
+    /// Restore to owned components; failures cannot partially mutate caller-owned values.
+    /// Callers must verify force settings and avoid any later ordinary setup call.
+    pub fn restore_components(
+        &self,
+        mut system: System,
+        mut integrator: VelocityVerlet,
+        mut thermostat: CSVRThermostat,
+        mut barostat: ExperimentalMolecularMonteCarloBarostat,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<ExperimentalNptComponents, String> {
+        self.validate()?;
+        if !thermostat.canonical_temperature().is_some_and(|temperature| {
+            temperature.is_finite()
+                && (temperature - barostat.temperature()).abs() <= 1e-12 * barostat.temperature()
+        }) {
+            return Err("NPT thermostat and barostat temperatures differ".into());
+        }
+        OrthorhombicPhaseSpace::from_json(&self.phase)?.restore(
+            &mut system,
+            input_sha256,
+            bundle_sha256,
+        )?;
+        integrator.restore_constrained_state(
+            &ConstrainedVelocityVerletState::from_json(&self.integrator)?,
+            &system,
+            input_sha256,
+            bundle_sha256,
+        )?;
+        thermostat
+            .restore_random_state(&CSVRRandomState::from_json(&self.thermostat)?)
+            .map_err(str::to_owned)?;
+        barostat.setup(&system)?;
+        barostat
+            .restore_random_state(&MolecularBarostatState::from_json(&self.barostat)?, &system)?;
+        Ok((system, integrator, thermostat, barostat))
+    }
+}
+
 /// A diagnostic bundle of fixed-cell phase space, unconstrained velocity-Verlet
 /// accelerations and a built-in CSVR random stream.
 ///
@@ -545,6 +889,41 @@ mod tests {
         let mut md = MolecularDynamics::new(1.0);
         md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, seed)));
         Simulation::new(Box::new(md))
+    }
+
+    #[test]
+    fn orthorhombic_phase_space_restores_variable_cell_atomically() {
+        let mut source = system();
+        source.cell = UnitCell::ortho(26.0, 29.0, 33.0);
+        source.step = 17;
+        source.set_simulation_time_fs(Some(17.0));
+        source.particles_mut().position[0][0] = 2.345;
+        source.particles_mut().velocity[1][1] = -0.123;
+        let phase = OrthorhombicPhaseSpace::capture(&source, INPUT_HASH, BUNDLE_HASH).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("variable-cell.json");
+        phase.write_file_atomic(&path).unwrap();
+        let recovered = OrthorhombicPhaseSpace::read_file(&path).unwrap();
+        let mut target = system();
+        let before = target.clone();
+        assert!(recovered.restore(&mut target, INPUT_HASH, INPUT_HASH).is_err());
+        assert_eq!(target.cell, before.cell);
+        assert_eq!(target.particles().position, before.particles().position);
+        assert!(recovered.restore(&mut target, BUNDLE_HASH, BUNDLE_HASH).is_err());
+        assert_eq!(target.cell, before.cell);
+        assert_eq!(target.particles().position, before.particles().position);
+        recovered.restore(&mut target, INPUT_HASH, BUNDLE_HASH).unwrap();
+        assert_eq!(target.cell, source.cell);
+        assert_eq!(target.particles().position, source.particles().position);
+        assert_eq!(target.particles().velocity, source.particles().velocity);
+        assert_eq!(target.step, source.step);
+        assert_eq!(target.simulation_time_fs(), source.simulation_time_fs());
+        let mut corrupted: serde_json::Value =
+            serde_json::from_str(&phase.to_json().unwrap()).unwrap();
+        corrupted["phase"]["cell_bits"][0][0] = serde_json::json!("403f000000000000");
+        assert!(OrthorhombicPhaseSpace::from_json(&corrupted.to_string()).is_err());
+        source.cell = UnitCell::triclinic(26.0, 29.0, 33.0, 80.0, 90.0, 90.0);
+        assert!(OrthorhombicPhaseSpace::capture(&source, INPUT_HASH, BUNDLE_HASH).is_err());
     }
 
     fn diagnostic_bundle() -> (System, VelocityVerlet, CSVRThermostat, UnconstrainedMdBundle) {

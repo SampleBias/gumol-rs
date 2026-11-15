@@ -2,6 +2,7 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use crate::propagator::{Propagator, TemperatureStrategy};
+use crate::recovery::ExperimentalNptCheckpoint;
 use gumol_core::{DegreesOfFreedom, System};
 
 use super::VelocityVerlet;
@@ -17,6 +18,8 @@ pub struct MolecularDynamics {
     /// Control algorithms in the simulation.
     controls: Vec<Box<dyn Control>>,
     molecular_barostat: Option<ExperimentalMolecularMonteCarloBarostat>,
+    pending_npt_resume: Option<(ExperimentalNptCheckpoint, String, String)>,
+    resumed_npt_segment_consumed: bool,
 }
 
 impl MolecularDynamics {
@@ -34,6 +37,8 @@ impl MolecularDynamics {
             thermostat: None,
             controls: Vec::new(),
             molecular_barostat: None,
+            pending_npt_resume: None,
+            resumed_npt_segment_consumed: false,
         }
     }
 
@@ -54,6 +59,9 @@ impl MolecularDynamics {
         &mut self,
         barostat: ExperimentalMolecularMonteCarloBarostat,
     ) -> Result<(), String> {
+        if self.pending_npt_resume.is_some() {
+            return Err("cannot change barostat before a pending NPT resume".into());
+        }
         self.check_molecular_barostat(&barostat)?;
         self.molecular_barostat = Some(barostat);
         Ok(())
@@ -88,6 +96,10 @@ impl MolecularDynamics {
 
     /// Set the thermostat to use with this simulation
     pub fn set_thermostat(&mut self, thermostat: Box<dyn Thermostat>) {
+        assert!(
+            self.pending_npt_resume.is_none(),
+            "cannot change thermostat before a pending NPT resume"
+        );
         if let Some(barostat) = &self.molecular_barostat {
             assert!(
                 thermostat.canonical_temperature().is_some_and(|t| t.is_finite()
@@ -108,15 +120,87 @@ impl MolecularDynamics {
         &mut self,
         state: &CSVRRandomState,
     ) -> Result<(), &'static str> {
+        if self.pending_npt_resume.is_some() {
+            return Err("cannot change thermostat state before a pending NPT resume");
+        }
         self.thermostat
             .as_mut()
             .ok_or("MD has no thermostat")?
             .restore_csvr_random_state(state)
     }
+
+    /// Capture an experimental constrained molecular-NPT checkpoint at a completed step.
+    /// The caller must verify the input digests and manage output continuity separately.
+    pub fn capture_experimental_npt_checkpoint(
+        &self,
+        system: &System,
+        input: &str,
+        bundle: &str,
+    ) -> Result<ExperimentalNptCheckpoint, String> {
+        if self.pending_npt_resume.is_some() || !self.controls.is_empty() {
+            return Err("NPT checkpoint requires initialized dynamics without controls".into());
+        }
+        let barostat = self.molecular_barostat.as_ref().ok_or("molecular barostat is absent")?;
+        self.check_molecular_barostat(barostat)?;
+        if system.simulated_degrees_of_freedom != self.degrees_of_freedom(system) {
+            return Err("system degrees of freedom differ from the integrator".into());
+        }
+        let thermostat = self.thermostat.as_ref().ok_or("thermostat is absent")?;
+        ExperimentalNptCheckpoint::capture_components(
+            system,
+            &self.integrator.capture_constrained_state(system, input, bundle)?,
+            &thermostat.csvr_random_state().map_err(str::to_owned)?,
+            &barostat.capture_random_state(system)?,
+            input,
+            bundle,
+        )
+    }
+
+    /// Build a resume-ready MD and system from a checked experimental checkpoint.
+    /// Use fresh outputs; normal output setup is not append-safe for this API.
+    pub fn from_experimental_npt_checkpoint(
+        checkpoint: &ExperimentalNptCheckpoint,
+        system: System,
+        integrator: VelocityVerlet,
+        thermostat: super::CSVRThermostat,
+        barostat: ExperimentalMolecularMonteCarloBarostat,
+        input: &str,
+        bundle: &str,
+    ) -> Result<(Self, System), String> {
+        let (mut system, integrator, thermostat, barostat) = checkpoint
+            .restore_components(system, integrator, thermostat, barostat, input, bundle)?;
+        let md = Self {
+            integrator: Box::new(integrator),
+            thermostat: Some(Box::new(thermostat)),
+            controls: Vec::new(),
+            molecular_barostat: Some(barostat),
+            pending_npt_resume: Some((checkpoint.clone(), input.into(), bundle.into())),
+            resumed_npt_segment_consumed: false,
+        };
+        system.simulated_degrees_of_freedom = md.degrees_of_freedom(&system);
+        Ok((md, system))
+    }
 }
 
 impl Propagator for MolecularDynamics {
+    fn experimental_npt_resume_pending(&self) -> bool {
+        self.pending_npt_resume.is_some()
+    }
+    fn capture_experimental_npt_checkpoint(
+        &self,
+        system: &System,
+        input: &str,
+        bundle: &str,
+    ) -> Result<ExperimentalNptCheckpoint, String> {
+        MolecularDynamics::capture_experimental_npt_checkpoint(self, system, input, bundle)
+    }
     fn validate_system(&self, system: &System) -> Result<(), String> {
+        if self.resumed_npt_segment_consumed {
+            return Err("resumed NPT segment already ran; capture a checkpoint and create a fresh simulation".into());
+        }
+        if let Some((checkpoint, input, bundle)) = &self.pending_npt_resume {
+            checkpoint.verify_restored_phase(system, input, bundle)?;
+        }
         if let Some(barostat) = &self.molecular_barostat {
             self.check_molecular_barostat(barostat)?;
             ExperimentalMolecularMonteCarloBarostat::validate_system(system)?;
@@ -161,6 +245,10 @@ impl Propagator for MolecularDynamics {
             self.check_molecular_barostat(barostat)
                 .expect("experimental molecular NPT settings");
         }
+        if self.pending_npt_resume.take().is_some() {
+            self.resumed_npt_segment_consumed = true;
+            return;
+        }
         self.integrator.setup(system);
         if self.molecular_barostat.is_some() {
             let kinetic = system.kinetic_energy();
@@ -176,6 +264,10 @@ impl Propagator for MolecularDynamics {
     }
 
     fn propagate(&mut self, system: &mut System) {
+        assert!(
+            self.pending_npt_resume.is_none(),
+            "NPT resume must pass setup before propagation"
+        );
         self.integrator.integrate(system);
 
         if let Some(ref mut thermostat) = self.thermostat {

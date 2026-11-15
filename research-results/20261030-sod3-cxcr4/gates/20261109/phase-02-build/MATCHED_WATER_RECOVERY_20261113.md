@@ -62,3 +62,66 @@ Check the current attempt with:
 python3 scripts/phase2_matched_water_status.py --output \
   dev_archive/generated/phase2-recovery-20261110/matched-water-ensemble-recovery-v2
 ```
+
+## Third recovery after a further host restart
+
+On 14 November the host restarted while the v2 1 fs reference trajectories
+were at about 206,000 of 450,000 steps. They were interrupted and have no
+restart checkpoints; their incomplete reference output is retained without
+being combined into an assessment. The three original 1 fs native trajectories
+remain reusable under the same checks as before. A v3 attempt restarts the
+reference trajectories with the original seeds and retains the original
+statistical criteria and 2 fs cases. Its transient user service is
+`gumol-phase2-water-recovery-v3.service`; its supervisor also starts the
+independent finalizer, guarded pilot handoff and pilot assessment waiter.
+
+The v3 service is not a reboot-persistent service and the water references
+remain non-checkpointed. A reboot or user-manager shutdown will interrupt
+them again. Check status with:
+
+```bash
+python3 scripts/phase2_matched_water_status.py --output \
+  dev_archive/generated/phase2-recovery-20261110/matched-water-ensemble-recovery-v3
+```
+
+A preliminary [checkpoint probe](../../../../../scripts/phase2_water_checkpoint_probe.py)
+was run on the local OpenMM CPU water fixture to investigate a future
+restartable reference. After a checkpoint at step 100, positions, velocities
+and cell matched exactly on reload, but potential energy differed by
+`1.44e-5 kJ/mol` and the maximum force-component difference was
+`3.66e-4 kJ/mol/nm`. After a further 100 steps, the largest differences were
+`5.96e-8 nm` in position and `4.61e-6 nm/ps` in velocity. This is a single
+short control and **does not pass bitwise trajectory equality**; it has not
+been used to resume the v3 study or alter its criteria. The result file's
+SHA-256 is
+`b6199b0c54a94fd4a9767f243f7a94210ac02d5c7b9c796519b865f3b0a090f4`;
+the probe source SHA-256 is
+`8d0274e6bd60ab5a9c146fd34e6d3141ac765cdb536719c52ab0af1f5255df8f`.
+[OpenMM's checkpoint documentation](https://docs.openmm.org/latest/api-python/generated/openmm.openmm.Context.html)
+notes that exact continuation is not guaranteed and that checkpoints depend
+on the system, platform, hardware and software. Any checkpointed replacement
+needs a separately specified validation and continuity policy.
+
+## Completed water assessment and build-environment retry
+
+All six v3 cases completed. The independent finalizer verified 66 output
+files and recomputed the original comparisons. At both 1 fs and 2 fs, all
+temperature, potential-energy and volume intervals were inside the original
+engineering margins; effective-sample-size and first-versus-last-half
+stationarity screens were met. See the
+[complete water assessment](MATCHED_WATER_ENSEMBLE_RECOVERY_V3_20261114.md).
+The engineering result does not establish membrane equilibration, GPU
+qualification or overall Phase 2 acceptance.
+
+After the water finalizer completed, the guarded handoff applied the restart
+patch and passed formatting. Its simulation-library test command stopped
+during compilation because the service's PATH omitted the installed CMake;
+no simulation test failure was reported. The failed logs remain in
+`water-to-membrane-recovery-handoff-v3`. The integrated source was checked
+against the isolated candidate and the finalized water results were
+reverified. A separate [bounded retry](../../../../../scripts/phase2_resume_after_build_environment.py)
+provides the installed CMake path and reruns the original checks before the
+conditionally approved POPC and WALP pilots and assessment. Its status and
+logs are under `water-to-membrane-build-retry-v1`; the retry does not erase
+the first failure. Until the retry completes, the restart and pilots remain
+unqualified.

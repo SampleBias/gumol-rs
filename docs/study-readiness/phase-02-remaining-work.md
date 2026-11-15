@@ -434,21 +434,26 @@ required before the planned long runs.
   equilibration or Phase 2 acceptance.
 - The [matched-water recovery](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MATCHED_WATER_RECOVERY_20261113.md)
   preserves the interrupted attempt and reuses its verified complete 1 fs
-  native outputs while restarting the reference runs. The original water
-  criteria remain pending; the recovery is not a completed assessment.
+  native outputs while restarting the reference runs. All six recovered
+  cases completed and the original water engineering criteria passed at both
+  timesteps. The initial handoff stopped because CMake was missing from the
+  service PATH; the subsequent restart integration checks passed, while
+  membrane equilibration and qualification remain open.
 - The [repeated paired membrane timing](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/PAIRED_MEMBRANE_BENCHMARK_20261112.md)
   provides a provisional, resource-capped pilot size. The
   [experimental checkpoint candidate](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_RESTART_CANDIDATE_20261112.md)
-  is isolated while water inputs remain pinned. Its short POPC and WALP
-  split-run checks passed; output continuity and long-run qualification are
-  not yet accepted. A [revised output-safety candidate and segment audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_SEGMENT_SAFETY_20261112.md)
+  has now been integrated and retested. Its short POPC and WALP split-run
+  checks passed; long-run qualification remains open. A
+  [revised output-safety candidate and segment audit](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_SEGMENT_SAFETY_20261112.md)
   passed bounded restart, no-overwrite and small-system continuity checks;
   neither establishes membrane equilibration or long-run sampling. A
   [gated pilot driver](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/NPT_MEMBRANE_PILOT_PREPARATION_20261112.md)
-  passed an eight-step POPC workflow smoke; its 1 ps runs have not started.
+  passed an eight-step POPC workflow smoke and the two 1 ps engineering runs.
   A separate [pilot assessment](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_PILOT_ASSESSMENT_20261113.md)
-  is prepared to check completed outputs, measure WALP geometry and estimate
-  illustrative costs. It has not been run on the unfinished pilots.
+  checked completed outputs and measured WALP geometry and indicative rates.
+  The [1 ps pilot results](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/MEMBRANE_PILOT_RESULT_20261115.md)
+  passed their engineering checks; equilibration and physical acceptance
+  remain open and the measured local rates do not support production runs.
 - The [WALP reference candidates](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/WALP_REFERENCE_CANDIDATES_20261112.md)
   identify a qualitative same-lipid experimental comparison and limitations
   of orientation results in other lipids. Peptide acceptance criteria remain

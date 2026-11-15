@@ -1,5 +1,9 @@
 # Prepared membrane-pilot assessment
 
+**15 November update:** The pilots and assessment have completed through a
+build-environment retry. See [the results](MEMBRANE_PILOT_RESULT_20261115.md).
+The instructions and status below describe the earlier preparation.
+
 The [assessment script](../../../../../scripts/phase2_membrane_pilot_assessment.py)
 is prepared for the two 1 ps engineering pilots. It cannot run until both
 cases have finished successfully and their pilot manifest exists. It verifies

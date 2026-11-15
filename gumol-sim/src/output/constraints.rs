@@ -55,6 +55,9 @@ impl ConstraintHistoryOutput {
 }
 
 impl Output for ConstraintHistoryOutput {
+    fn supports_experimental_npt_resume(&self) -> bool {
+        true
+    }
     fn requires_every_step(&self) -> bool {
         true
     }

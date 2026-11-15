@@ -9,6 +9,12 @@ use gumol_core::System;
 /// the simulation during the run. An Output can be a text or a binary data
 /// file, an image, a text log, …
 pub trait Output {
+    /// Whether this output uses a fresh, non-overwriting destination for a resumed segment.
+    ///
+    /// Custom implementations returning true are responsible for that guarantee.
+    fn supports_experimental_npt_resume(&self) -> bool {
+        false
+    }
     /// Whether skipping integration steps would invalidate this output.
     fn requires_every_step(&self) -> bool {
         false
