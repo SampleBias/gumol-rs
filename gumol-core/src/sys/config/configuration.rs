@@ -219,7 +219,7 @@ impl Configuration {
             particle_j -= delta; // j moved
         } else {
             particle_i -= delta; // i moved
-        };
+        }
 
         assert_eq!(self.molecule_ids[particle_i], self.molecule_ids[particle_j]);
         self.bondings[self.molecule_ids[particle_i]].add_bond(particle_i, particle_j);
@@ -323,8 +323,7 @@ impl Configuration {
             }
         } else {
             // Move the particles close together
-            let mut new_index = new_mol.end();
-            for i in old_mol.indexes() {
+            for (new_index, i) in (new_mol.end()..).zip(old_mol.indexes()) {
                 // Remove particles from the old position, and insert it to the
                 // new one. The indexes are valid during the movement, because
                 // we insert a new particle for each particle removed.
@@ -334,8 +333,6 @@ impl Configuration {
                 // Update molecule_ids
                 let _ = self.molecule_ids.remove(i);
                 self.molecule_ids.insert(new_index, new_molid);
-
-                new_index += 1;
             }
         }
 
@@ -459,7 +456,7 @@ pub struct MoleculeIter<'a> {
     _marker: PhantomData<ParticleSlice<'a>>,
 }
 
-unsafe impl<'a> Send for MoleculeIter<'a> {}
+unsafe impl Send for MoleculeIter<'_> {}
 
 impl<'a> Iterator for MoleculeIter<'a> {
     type Item = MoleculeRef<'a>;
@@ -493,7 +490,7 @@ impl<'a> Iterator for MoleculeIter<'a> {
     }
 }
 
-impl<'a> DoubleEndedIterator for MoleculeIter<'a> {
+impl DoubleEndedIterator for MoleculeIter<'_> {
     #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         if let Some(bonding) = self.bondings.next_back() {
@@ -520,7 +517,7 @@ pub struct MoleculeIterMut<'a> {
     _marker: PhantomData<ParticleSliceMut<'a>>,
 }
 
-unsafe impl<'a> Send for MoleculeIterMut<'a> {}
+unsafe impl Send for MoleculeIterMut<'_> {}
 
 impl<'a> Iterator for MoleculeIterMut<'a> {
     type Item = MoleculeRefMut<'a>;
@@ -554,7 +551,7 @@ impl<'a> Iterator for MoleculeIterMut<'a> {
     }
 }
 
-impl<'a> DoubleEndedIterator for MoleculeIterMut<'a> {
+impl DoubleEndedIterator for MoleculeIterMut<'_> {
     #[inline]
     fn next_back(&mut self) -> Option<Self::Item> {
         if let Some(bonding) = self.bondings.next_back() {
@@ -580,15 +577,12 @@ mod tests {
     use crate::Vector3D;
     use crate::{Angle, Bond, Dihedral, Molecule, Particle};
 
-    use lazy_static::lazy_static;
-
     /// Create particles with intialized kind for the tests
     fn particle(name: &str) -> Particle {
         use std::collections::HashMap;
-        use std::sync::Mutex;
-        lazy_static! {
-            static ref KINDS: Mutex<HashMap<String, u32>> = Mutex::new(HashMap::new());
-        }
+        use std::sync::{LazyLock, Mutex};
+        static KINDS: LazyLock<Mutex<HashMap<String, u32>>> =
+            LazyLock::new(|| Mutex::new(HashMap::new()));
         let mut kind_map = KINDS.lock().unwrap();
         let nkinds = kind_map.len() as u32;
         let &mut kind = kind_map.entry(name.into()).or_insert(nkinds);

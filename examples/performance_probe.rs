@@ -97,7 +97,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if n < 27 || steps == 0 {
         return Err("require at least 27 atoms and one step".into());
     }
-    if workload == "charged" && n % 2 != 0 {
+    if workload == "charged" && !n.is_multiple_of(2) {
         return Err("charged probe requires an even atom count".into());
     }
     #[cfg(not(feature = "gpu"))]

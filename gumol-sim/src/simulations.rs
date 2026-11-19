@@ -46,13 +46,13 @@ impl Output for OutputFrequency {
     }
 
     fn write(&mut self, system: &System) {
-        if system.step % self.frequency == 0 {
+        if system.step.is_multiple_of(self.frequency) {
             self.output.write(system);
         }
     }
 
     fn write_with_time(&mut self, system: &System, time_fs: Option<f64>) {
-        if system.step % self.frequency == 0 {
+        if system.step.is_multiple_of(self.frequency) {
             self.output.write_with_time(system, time_fs);
         }
     }
@@ -85,6 +85,7 @@ impl Simulation {
 
     /// Run the simulation on System for `nsteps` steps.
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
+        const NEIGHBOR_LIST_AUTO_THRESHOLD: usize = 500;
         if self.propagator.experimental_npt_resume_pending() {
             assert!(nsteps > 0, "a resumed NPT segment must have at least one step");
             assert!(
@@ -113,9 +114,9 @@ impl Simulation {
         match system.simulated_degrees_of_freedom {
             DegreesOfFreedom::Molecules => info!("All molecules are treated as rigid bodies"),
             DegreesOfFreedom::Particles => {
-                info!("All particles are allowed to move in this simulation")
+                info!("All particles are allowed to move in this simulation");
             }
-            DegreesOfFreedom::Frozen(n) => info!("{} degrees of freedom are frozen", n),
+            DegreesOfFreedom::Frozen(n) => info!("{n} degrees of freedom are frozen"),
         }
 
         system.check();
@@ -123,7 +124,6 @@ impl Simulation {
         // Automatically enable a cell-list based neighbor list for large
         // systems when the propagator benefits from it (e.g. MD). This turns
         // the default O(N²) pair iteration into an O(N) one.
-        const NEIGHBOR_LIST_AUTO_THRESHOLD: usize = 500;
         if self.propagator.prefers_neighbor_list()
             && system.neighbor_list().is_none()
             && system.size() >= NEIGHBOR_LIST_AUTO_THRESHOLD

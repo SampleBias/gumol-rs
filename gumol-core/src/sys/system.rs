@@ -189,7 +189,7 @@ impl System {
     /// # Arguments
     ///
     /// * `max_force` - Maximum allowed force magnitude (in simulation units).
-    ///                Use None to disable force capping (default).
+    ///   Use None to disable force capping (default).
     ///
     /// # Examples
     ///
@@ -204,7 +204,7 @@ impl System {
     pub fn set_force_capping(&mut self, max_force: Option<f64>) {
         if let Some(force) = max_force {
             assert!(force > 0.0, "Force capping limit must be positive");
-            log::info!("Force capping enabled with maximum force: {}", force);
+            log::info!("Force capping enabled with maximum force: {force}");
         } else {
             log::info!("Force capping disabled");
         }

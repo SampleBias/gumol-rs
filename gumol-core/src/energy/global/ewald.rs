@@ -136,7 +136,7 @@ fn compute_ewald_factors(
         // triclinic loop is correct for orthorhombic geometry; defer until a
         // benchmark shows k-space setup as a measurable bottleneck.
         CellShape::Orthorhombic | CellShape::Triclinic => {
-            compute_ewald_factors_triclinic(factors, cell, parameters)
+            compute_ewald_factors_triclinic(factors, cell, parameters);
         }
     }
 }
@@ -383,8 +383,7 @@ impl Ewald {
         }
 
         info!(
-            "Setting Ewald summation parameters: cutoff = {}, alpha = {}, kmax = {}",
-            cutoff, alpha, kmax
+            "Setting Ewald summation parameters: cutoff = {cutoff}, alpha = {alpha}, kmax = {kmax}"
         );
 
         Ewald::new(cutoff, kmax, alpha)
@@ -523,7 +522,7 @@ impl Ewald {
         configuration.particles().charge.iter().filter(|&&q| q != 0.0).count()
     }
 
-    fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
+    fn uses_neighbor_list(configuration: &Configuration) -> bool {
         Self::n_charged(configuration) >= EWALD_CELL_LIST_THRESHOLD
     }
 
@@ -611,7 +610,7 @@ impl Ewald {
                 continue;
             }
             let scale = self.coulomb_pair_scale(configuration, i, j);
-            if scale == 1.0 {
+            if scale.to_bits() == 1.0_f64.to_bits() {
                 continue;
             }
             let rij = configuration.nearest_image(i, j);
@@ -645,7 +644,7 @@ impl Ewald {
 
     /// Real space contribution to the energy
     pub(crate) fn real_space_energy(&self, configuration: &Configuration) -> f64 {
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.real_space_energy_neighbor_list(configuration)
         } else {
             self.real_space_energy_all_pairs(configuration)
@@ -730,7 +729,7 @@ impl Ewald {
 
     /// Real space contribution to the forces
     pub(crate) fn real_space_forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.real_space_forces_neighbor_list(configuration, forces);
         } else {
             self.real_space_forces_all_pairs(configuration, forces);
@@ -841,7 +840,7 @@ impl Ewald {
 
     /// Real space contribution to the atomic virial
     pub(crate) fn real_space_atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.real_space_atomic_virial_neighbor_list(configuration)
         } else {
             self.real_space_atomic_virial_all_pairs(configuration)
@@ -1242,7 +1241,7 @@ impl Ewald {
 ///
 /// This wrapper allow to share a Ewald solver between threads (make it `Send
 /// + Sync`) while still using caching in Monte Carlo simulations (with
-/// interior mutability).
+///   interior mutability).
 pub struct SharedEwald(RwLock<Ewald>);
 
 impl SharedEwald {
@@ -1503,7 +1502,7 @@ mod tests {
         );
         assert!(system.add_bond(0, 1).is_empty());
         assert!(system.add_bond(0, 2).is_empty());
-        assert!(system.molecules().count() == 1);
+        assert_eq!(system.molecules().count(), 1);
 
         for particle in system.particles_mut() {
             if particle.name == "O" {
@@ -1540,50 +1539,54 @@ mod tests {
             solver
         }
 
+        fn analytic_cases() -> [([f64; 3], f64, f64, [f64; 3]); 4] {
+            [
+                (
+                    [12.0, 2.0, -1.0],
+                    0.0,
+                    0.002_731_686_878_882_335,
+                    [
+                        0.000_220_000_264_168_396_23,
+                        0.000_036_666_710_694_732_7,
+                        -0.000_018_333_355_347_366_35,
+                    ],
+                ),
+                (
+                    [12.0, 2.0, -1.0],
+                    0.4,
+                    0.001_639_011_883_319_564_5,
+                    [
+                        0.000_131_999_593_384_817_4,
+                        0.000_021_999_932_230_802_9,
+                        -0.000_010_999_966_115_401_45,
+                    ],
+                ),
+                (
+                    [15.0, 1.0, 1.0],
+                    0.0,
+                    0.002_213_151_881_274_717_7,
+                    [
+                        0.000_146_243_515_383_723_74,
+                        0.000_009_749_567_692_248_25,
+                        0.000_009_749_567_692_248_25,
+                    ],
+                ),
+                (
+                    [15.0, 1.0, 1.0],
+                    0.4,
+                    0.001_327_891_128_620_060_2,
+                    [
+                        0.000_087_746_108_820_640_69,
+                        0.000_005_849_740_588_042_712,
+                        0.000_005_849_740_588_042_712,
+                    ],
+                ),
+            ]
+        }
+
         #[test]
         fn analytic_pair_energy_force_and_atomic_virial() {
-            let cases = [
-                (
-                    [12.0, 2.0, -1.0],
-                    0.0,
-                    0.002731686878882335,
-                    [
-                        0.00022000026416839623,
-                        0.0000366667106947327,
-                        -0.00001833335534736635,
-                    ],
-                ),
-                (
-                    [12.0, 2.0, -1.0],
-                    0.4,
-                    0.0016390118833195645,
-                    [
-                        0.0001319995933848174,
-                        0.0000219999322308029,
-                        -0.00001099996611540145,
-                    ],
-                ),
-                (
-                    [15.0, 1.0, 1.0],
-                    0.0,
-                    0.0022131518812747177,
-                    [
-                        0.00014624351538372374,
-                        0.00000974956769224825,
-                        0.00000974956769224825,
-                    ],
-                ),
-                (
-                    [15.0, 1.0, 1.0],
-                    0.4,
-                    0.0013278911286200602,
-                    [
-                        0.00008774610882064069,
-                        0.000005849740588042712,
-                        0.000005849740588042712,
-                    ],
-                ),
-            ];
+            let cases = analytic_cases();
             for (vector, scale, expected_energy, expected_force) in cases {
                 let mut system = pair(vector);
                 let solver = solver(scale);
@@ -1740,7 +1743,7 @@ mod tests {
                 (0, EWALD_CELL_LIST_THRESHOLD - 1),
                 0.4,
             )]));
-            assert!(ewald.uses_neighbor_list(&system));
+            assert!(Ewald::uses_neighbor_list(&system));
             let energy = ewald.real_space_energy(&system);
             assert!(ewald.neighbor_list_generation().is_some());
             assert_abs_diff_eq!(energy, ewald.real_space_energy_direct(&system), epsilon = 1e-12);
@@ -2223,7 +2226,7 @@ mod tests {
         assert!(system.add_bond(1, 2).is_empty());
         assert!(system.add_bond(3, 4).is_empty());
         assert!(system.add_bond(4, 5).is_empty());
-        assert!(system.molecules().count() == 2);
+        assert_eq!(system.molecules().count(), 2);
 
         for particle in system.particles_mut() {
             if particle.name == "O" {

@@ -68,7 +68,7 @@ impl Input {
             config.electronic_stopping_threshold = v;
         }
         if let Some(v) =
-            optional_value_alias(t, &["ballistic_ke_threshold_ev", "ballistic_ke_threshold"])?
+            optional_value_alias(t, &["ballistic_ke_threshold_ev", "ballistic_ke_threshold"])
         {
             config.ballistic_ke_threshold_ev = read_energy_ev_value(v)?;
         }
@@ -250,13 +250,13 @@ fn optional_f64(t: &Table, key: &str) -> Result<Option<f64>, Error> {
     }
 }
 
-fn optional_value_alias(t: &Table, keys: &[&str]) -> Result<Option<Value>, Error> {
+fn optional_value_alias(t: &Table, keys: &[&str]) -> Option<Value> {
     for key in keys {
         if let Some(v) = t.get(*key) {
-            return Ok(Some(v.clone()));
+            return Some(v.clone());
         }
     }
-    Ok(None)
+    None
 }
 
 fn parse_usize(value: &Value, context: &str) -> Result<usize, Error> {

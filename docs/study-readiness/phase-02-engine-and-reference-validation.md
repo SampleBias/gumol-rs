@@ -1,15 +1,35 @@
 # Phase 2 — Engine and independent reference validation
 
-**Status:** In progress; constraint-impulse and pressure investigations underway · **Depends on:** Phase 1 criteria for each test · [Phase index](README.md)
+**Status:** Development complete under the [approved narrow scope](phase-02-development-closeout-decision-20261119.md); independent review and scientific validation deferred, original acceptance open · **Depends on:** Phase 1 criteria for each test · [Phase index](README.md)
 
 Existing unit tests and small diagnostics provide a starting point, not
 validation of the prepared proteins, force fields or production settings.
 The [remaining-work inventory](phase-02-remaining-work.md) groups the open
 engine and acceptance work and notes the dependencies on concurrent Phase 3
-model preparation.
+model preparation. The [closure plan](phase-02-closure-plan.md) orders the
+remaining gates and their evidence requirements.
 
 ## Development progress
 
+- [x] Audit the retained water and membrane pilot input/output hashes and
+  investigate short water reproducibility after restart integration. The
+  current-vs-historical 2 fs comparison failed; repeated runs of each same
+  binary also failed that limit. An isolated sorted-constraint candidate
+  passed bounded water repeats, ten independent static water force/energy
+  comparisons and 276 simulation-library tests (one ignored). The ordering
+  change was subsequently promoted with focused tests; ensemble and
+  production qualification remain open. See the [evidence matrix](phase-02-evidence-matrix-20261116.md)
+  and [candidate result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/WATER_CONSTRAINT_ORDER_CANDIDATE_RESULT_20261116.md).
+- [x] Compare the isolated ordering candidate with independent branched-water
+  dynamics and pressure references, and repeat bounded full POPC and WALP
+  conditional-trial, trajectory and rejected-proposal restart checks. The
+  synthetic synchronized pressure path still exceeds the 2 fs saved-geometry
+  guard. The [branch result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CONSTRAINT_ORDER_BRANCH_REFERENCE_RESULT_20261116.md)
+  and [membrane result](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CONSTRAINT_ORDER_MEMBRANE_PROGRESS_20261116.md)
+  retain these limits; the change and Phase 2 remain unqualified for longer
+  trajectories and production ensembles. A separate [force-route pressure
+  comparison](../../research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/CONSTRAINT_ORDER_MEMBRANE_PRESSURE_RESULT_20261116.md)
+  passed for one saved state per membrane.
 - [x] Replace the Ewald/PME GPU correction's all-pairs scan with complete,
   ordered bonded-exception candidates. Custom and molecule-wide restrictions
   retain the dense fallback. Candidate completeness, rings and overrides pass;
@@ -479,7 +499,8 @@ These remain development checks; the acceptance gates below are still open.
   both lateral and normal moves, including rejection restoration. Initial
   reference-convergence failures remain retained. This covers conditional
   trial arithmetic; virial, long-ensemble and physical membrane acceptance
-  remain open. Longer water sampling and bounded membrane heating are running.
+  remain open. Later water and membrane-pilot outcomes are recorded in the
+  [closure plan](phase-02-closure-plan.md).
 - [ ] Select and version the intended production backend, build features,
   precision, hardware classes and reference engines. Record an independent,
   reproducible environment and reviewed, predeclared tolerances.

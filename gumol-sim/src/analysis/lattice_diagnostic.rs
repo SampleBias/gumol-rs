@@ -84,7 +84,8 @@ fn exhaustive(cell: &UnitCell, displacement: Vector3D) -> f64 {
     for i in -8..=8 {
         for j in -8..=8 {
             for k in -8..=8 {
-                let shift = cell.cartesian(&Vector3D::new(i as f64, j as f64, k as f64));
+                let shift =
+                    cell.cartesian(&Vector3D::new(f64::from(i), f64::from(j), f64::from(k)));
                 best = best.min((displacement - shift).norm());
             }
         }
@@ -110,9 +111,9 @@ fn bounded_candidate_matches_independent_cartesian_enumeration() {
     for cell in cell_cases {
         for i in 0..24 {
             let f = Vector3D::new(
-                (i * 13 % 47) as f64 / 17.0 - 1.2,
-                (i * 19 % 53) as f64 / 23.0 - 0.9,
-                (i * 11 % 43) as f64 / 19.0 - 0.8,
+                f64::from(i * 13 % 47) / 17.0 - 1.2,
+                f64::from(i * 19 % 53) / 23.0 - 0.9,
+                f64::from(i * 11 % 43) / 19.0 - 0.8,
             );
             let displacement = cell.cartesian(&f);
             let actual = candidate(&cell, displacement).unwrap().norm();
@@ -121,7 +122,9 @@ fn bounded_candidate_matches_independent_cartesian_enumeration() {
         }
     }
     let displacement = skew.cartesian(&Vector3D::new(0.49, 0.49, 0.0));
-    assert!((candidate(&skew, displacement).unwrap().norm() - 2.0634194920083506).abs() < 1e-9);
+    assert!(
+        (candidate(&skew, displacement).unwrap().norm() - 2.063_419_492_008_350_6).abs() < 1e-9
+    );
 }
 
 #[test]

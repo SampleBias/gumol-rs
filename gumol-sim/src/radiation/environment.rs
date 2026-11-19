@@ -291,10 +291,10 @@ impl SpaceRadiationEnvironment {
             let n_points = 20;
             let log_min = e_min.ln();
             let log_max = e_max.ln();
-            let d_log = (log_max - log_min) / n_points as f64;
+            let d_log = (log_max - log_min) / f64::from(n_points);
 
             for i in 0..n_points {
-                let e = (log_min + (i as f64 + 0.5) * d_log).exp();
+                let e = (log_min + (f64::from(i) + 0.5) * d_log).exp();
                 let flux = spectrum.flux_at(e); // particles/cm²/s/MeV
                 let particle = comp.particle_at(e);
                 let let_val = particle.estimated_let_kev_per_um(); // keV/µm
@@ -655,7 +655,7 @@ mod tests {
             fluxes: vec![10.0, 10.0, 10.0],
         };
         let e = s.sample_energy(0.5);
-        assert!(e >= 1.0 && e <= 100.0);
+        assert!((1.0..=100.0).contains(&e));
     }
 
     #[test]
@@ -723,7 +723,7 @@ mod tests {
     #[test]
     fn environment_display() {
         let env = deep_space_gcr();
-        let s = format!("{}", env);
+        let s = format!("{env}");
         assert!(s.contains("Deep Space"));
         assert!(s.contains("GCR protons"));
     }
@@ -745,8 +745,8 @@ mod tests {
             }
 
             for i in 0..20 {
-                let u_c = (i as f64 + 0.5) / 20.0;
-                let u_e = (i as f64 * 0.37 + 0.1) % 1.0;
+                let u_c = (f64::from(i) + 0.5) / 20.0;
+                let u_e = (f64::from(i) * 0.37 + 0.1) % 1.0;
                 let particle = env
                     .sample_event(u_c, u_e)
                     .unwrap_or_else(|| panic!("{name}: sample_event returned None"));

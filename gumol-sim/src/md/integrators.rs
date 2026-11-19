@@ -1042,7 +1042,7 @@ impl Integrator for BerendsenBarostat {
                      of particles."
                 );
             }
-        };
+        }
 
         self.constraints.constrain_positions(system);
         self.constraints.correct_half_step_velocity(system, dt);
@@ -1346,7 +1346,7 @@ impl Integrator for AnisoBerendsenBarostat {
                      the number of particles."
                 );
             }
-        };
+        }
 
         self.constraints.constrain_positions(system);
         self.constraints.correct_half_step_velocity(system, dt);
@@ -1551,8 +1551,8 @@ mod tests {
     #[test]
     fn reference_linear_first_scale_matches_force_free_gromacs_reference() {
         for (dt, tau, reference) in [
-            (1.0, 1000.0, 0.99966666666675),
-            (2.0, 500.0, 0.99933333333325),
+            (1.0, 1000.0, 0.999_666_666_666_75),
+            (2.0, 500.0, 0.999_333_333_333_25),
         ] {
             let mut system = System::with_cell(UnitCell::cubic(40.0));
             let mut atom = Particle::new("Ar");

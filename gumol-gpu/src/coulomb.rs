@@ -95,7 +95,7 @@ pub(crate) fn evaluate(
         .iter()
         .flat_map(|position| [position[0], position[1], position[2]])
         .collect();
-    let charges: Vec<f64> = system.particles().charge.iter().copied().collect();
+    let charges: Vec<f64> = system.particles().charge.to_vec();
 
     let cached = match buffers {
         Some(cached) if cached.n == n => cached,

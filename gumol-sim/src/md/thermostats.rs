@@ -390,7 +390,7 @@ impl CSVRThermostat {
         }
 
         let rr = self.normal.sample(&mut self.rng);
-        if n % 2 == 0 {
+        if n.is_multiple_of(2) {
             let gamma = self.gamma_with_shape(n / 2);
             return (rr, 2.0 * gamma.sample(&mut self.rng));
         } else {

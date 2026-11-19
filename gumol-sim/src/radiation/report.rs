@@ -237,14 +237,7 @@ pub fn evaluate_radiation_report(
     }
 
     info!(
-        "radiation radiolysis summary: events={}, total_deposited={:.1} eV, •OH={:.1}, e⁻_aq={:.1}, H₂O₂={:.1}, O₂⁻•={:.2}, SOD3_PF(10µM,1µs)={:.1}x",
-        sampled_events,
-        total_deposited_ev,
-        hydroxyl_yield,
-        hydrated_electron_yield,
-        hydrogen_peroxide_yield,
-        superoxide_yield,
-        sod_protection_factor,
+        "radiation radiolysis summary: events={sampled_events}, total_deposited={total_deposited_ev:.1} eV, •OH={hydroxyl_yield:.1}, e⁻_aq={hydrated_electron_yield:.1}, H₂O₂={hydrogen_peroxide_yield:.1}, O₂⁻•={superoxide_yield:.2}, SOD3_PF(10µM,1µs)={sod_protection_factor:.1}x",
     );
 
     Ok(Some(RadiationReportSummary {
@@ -337,7 +330,6 @@ mod tests {
             sample_events: 4,
             seed: 99_001,
             cell_length_angstrom: Some(40.0),
-            ..Default::default()
         };
         let summary = evaluate_radiation_report(&settings, &system)
             .expect("mars + samples should run")

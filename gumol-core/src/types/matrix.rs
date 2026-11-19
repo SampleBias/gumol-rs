@@ -212,9 +212,13 @@ impl Matrix3 {
     pub fn inverse(&self) -> Matrix3 {
         let determinant = self.determinant();
         // Check for invertibility before attempting division to avoid SIGFPE
-        if determinant.abs() <= 1e-30 {
-            panic!("The matrix is not invertible! Determinant is {}", determinant);
-        }
+        assert!(
+            !matches!(
+                determinant.abs().partial_cmp(&1e-30),
+                Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+            ),
+            "The matrix is not invertible! Determinant is {determinant}"
+        );
         let inverse_determinant = 1.0 / determinant;
         let mut res = Matrix3::zero();
         res[0][0] = (self[1][1] * self[2][2] - self[2][1] * self[1][2]) * inverse_determinant;
@@ -705,6 +709,12 @@ mod tests {
         let a = Matrix3::new([[1.0, 2.0, 3.0], [2.0, 5.0, 3.0], [1.0, 3.0, 8.0]]);
         assert!(a.determinant() != 0.0);
         assert_eq!(one, a * a.inverse());
+    }
+
+    #[test]
+    fn inverse_nan_determinant_propagates_nan() {
+        let matrix = Matrix3::new([[f64::NAN, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+        assert!(matrix.inverse()[0][0].is_nan());
     }
 
     #[test]

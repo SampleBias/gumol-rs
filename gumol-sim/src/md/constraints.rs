@@ -178,11 +178,13 @@ impl ConstraintModel {
         angles: &std::collections::HashSet<Angle>,
         size: usize,
     ) {
-        let light_bonds: Vec<Bond> = bonds
+        let mut light_bonds: Vec<Bond> = bonds
             .iter()
             .copied()
             .filter(|bond| light_atom(system, bond.i(), bond.j()).is_some())
             .collect();
+        // HashSet iteration must not choose the SHAKE order or SETTLE hydrogen order.
+        light_bonds.sort_unstable_by_key(|bond| (bond.i(), bond.j()));
         if size == 3 && bonds.len() == 2 && light_bonds.len() == 2 {
             if let Some(site) = three_site(system, angles, light_bonds[0], light_bonds[1]) {
                 match site {
@@ -592,8 +594,9 @@ impl StepConstraints {
                     }
                 }
                 Err(error) => {
-                    diagnostic.error =
-                        Some(format!("constraint impulse diagnostic structure is invalid: {error}"))
+                    diagnostic.error = Some(format!(
+                        "constraint impulse diagnostic structure is invalid: {error}"
+                    ));
                 }
             }
             diagnostic.position = None;
@@ -1253,6 +1256,59 @@ mod tests {
     }
 
     #[test]
+    fn water_constraint_order_is_stable() {
+        for _ in 0..128 {
+            let mut system = one_water();
+            let model = ConstraintModel::hydrogen_bonds(&system);
+            assert_eq!(model.waters.len(), 1);
+            assert_eq!((model.waters[0].hydrogen_a, model.waters[0].hydrogen_b), (1, 2));
+
+            system.set_indexed_bond_potential(0, 1, Box::new(Harmonic { k: 1.0, x0: 0.95 }));
+            system.set_indexed_bond_potential(0, 2, Box::new(Harmonic { k: 1.0, x0: 1.05 }));
+            let model = ConstraintModel::hydrogen_bonds(&system);
+            let pairs: Vec<(usize, usize)> = model.bonds.iter().map(|b| (b.i, b.j)).collect();
+            assert_eq!(pairs, vec![(0, 1), (0, 2), (1, 2)]);
+        }
+    }
+
+    #[test]
+    fn branched_constraint_order_is_stable_across_bond_insertions() {
+        let permutations = [
+            [1, 2, 3],
+            [1, 3, 2],
+            [2, 1, 3],
+            [2, 3, 1],
+            [3, 1, 2],
+            [3, 2, 1],
+        ];
+        for order in permutations {
+            for _ in 0..32 {
+                let mut center = Particle::with_position("C", Vector3D::new(5.0, 5.0, 5.0));
+                center.mass = 12.0;
+                let mut molecule = Molecule::new(center);
+                for position in [
+                    Vector3D::new(6.09, 5.0, 5.0),
+                    Vector3D::new(5.0, 6.09, 5.0),
+                    Vector3D::new(5.0, 5.0, 6.09),
+                ] {
+                    let mut hydrogen = Particle::with_position("H", position);
+                    hydrogen.mass = 1.0;
+                    molecule.push_unbonded(hydrogen);
+                }
+                for hydrogen in order {
+                    molecule.add_bond(0, hydrogen);
+                }
+                let mut system = System::with_cell(UnitCell::cubic(20.0));
+                system.add_molecule(molecule);
+                system.set_bond_potential(("C", "H"), Box::new(Harmonic { k: 0.0, x0: 1.09 }));
+                let model = ConstraintModel::hydrogen_bonds(&system);
+                let pairs: Vec<(usize, usize)> = model.bonds.iter().map(|b| (b.i, b.j)).collect();
+                assert_eq!(pairs, vec![(0, 1), (0, 2), (0, 3)]);
+            }
+        }
+    }
+
+    #[test]
     fn position_monitor_checks_bond_tolerance_periodicity_and_finiteness() {
         use super::DistanceConstraint;
 
@@ -1313,6 +1369,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete independent reference comparison together"
+    )]
     fn actual_constraint_impulses_match_independent_dense_reference() {
         use super::super::Integrator;
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
@@ -1453,15 +1513,15 @@ mod tests {
                                 match field {
                                     "position_projection_virial_kj_mol" => {
                                         max_position_virial_error =
-                                            max_position_virial_error.max((actual - want).abs())
+                                            max_position_virial_error.max((actual - want).abs());
                                     }
                                     "velocity_projection_virial_kj_mol" => {
                                         max_velocity_virial_error =
-                                            max_velocity_virial_error.max((actual - want).abs())
+                                            max_velocity_virial_error.max((actual - want).abs());
                                     }
                                     _ => {
                                         max_total_virial_error =
-                                            max_total_virial_error.max((actual - want).abs())
+                                            max_total_virial_error.max((actual - want).abs());
                                     }
                                 }
                                 assert!((actual - want).abs() < 0.002, "{name} dt={dt} periodic={periodic} {field} {i}:{j}: {actual} vs {want}");
@@ -1490,7 +1550,7 @@ mod tests {
         assert!(integrator.constraint_impulse_diagnostic().unwrap().is_some());
         system.particles_mut().position[1][0] = f64::NAN;
         let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            integrator.integrate(&mut system)
+            integrator.integrate(&mut system);
         }));
         assert!(failed.is_err());
         assert!(integrator.constraint_impulse_diagnostic().unwrap().is_none());
@@ -1543,6 +1603,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete independent reference comparison together"
+    )]
     fn force_driven_constraint_impulses_match_independent_reference() {
         use super::super::Integrator;
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
@@ -1795,6 +1859,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete independent reference comparison together"
+    )]
     fn scaled_settle_projection_matches_independent_old_cell_reference() {
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
             "../../data/constraint_impulses/cell-scale-settle-fixture.json"
@@ -1902,6 +1970,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete independent reference comparison together"
+    )]
     fn anisotropic_barostat_trace_matches_prescribed_scaled_settle_reference() {
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
             "../../data/constraint_impulses/cell-scale-settle-fixture.json"
@@ -2087,7 +2159,7 @@ mod tests {
         }
         system.particles_mut().position[1][0] = f64::NAN;
         let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            diagnostic.integrate(&mut system)
+            diagnostic.integrate(&mut system);
         }));
         assert!(failed.is_err());
         assert!(diagnostic.step_diagnostic().unwrap().is_none());
@@ -2226,9 +2298,11 @@ mod tests {
 
     #[test]
     fn hydrogen_mass_limit_excludes_helium_and_includes_deuterium() {
-        assert!(1.008 <= HYDROGEN_MASS_LIMIT);
-        assert!(2.014 <= HYDROGEN_MASS_LIMIT);
-        assert!(4.0026 > HYDROGEN_MASS_LIMIT);
+        const {
+            assert!(1.008 <= HYDROGEN_MASS_LIMIT);
+            assert!(2.014 <= HYDROGEN_MASS_LIMIT);
+            assert!(4.0026 > HYDROGEN_MASS_LIMIT);
+        }
         let mut system = System::with_cell(UnitCell::cubic(20.0));
         let mut molecule =
             Molecule::new(Particle::with_position("C", Vector3D::new(0.0, 0.0, 0.0)));
@@ -2408,7 +2482,7 @@ mod tests {
     /// Manuscript Gate B: the 1 ps box for 1 ns. Ignored so CI stays at 1 ps.
     /// The relative bound was fixed from the 1 ps measurement before this run.
     #[test]
-    #[ignore]
+    #[ignore = "one-nanosecond run exceeds the CI 1 ps check"]
     fn tip3p_nve_drift_over_one_nanosecond() {
         const NANOSECOND_STEPS: usize = 500_000;
         let mut system = tip3p_box();

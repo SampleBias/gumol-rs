@@ -116,7 +116,7 @@ impl DamageAnalysis {
     /// * `system` - The system in its reference (undamaged) configuration
     pub fn new(system: &System) -> DamageAnalysis {
         let positions = system.particles().position.to_vec();
-        let species: Vec<String> = system.particles().name.iter().cloned().collect();
+        let species: Vec<String> = system.particles().name.to_vec();
         DamageAnalysis {
             reference_positions: positions,
             reference_species: species,
@@ -156,43 +156,7 @@ impl DamageAnalysis {
         let n_atoms = system.size();
         let n_sites = self.reference_positions.len();
         assert!(n_sites > 0 || n_atoms == 0, "damage analysis needs reference sites");
-        let site_index = super::site_index::SiteIndex::new(&self.reference_positions, &system.cell);
-        let triclinic_index = if system.cell.shape() == gumol_core::CellShape::Triclinic {
-            super::site_index::TriclinicSiteIndex::new(&self.reference_positions, &system.cell)
-        } else {
-            None
-        };
-
-        // For each atom, find the nearest reference site and the distance.
-        // Exact spatial queries run in parallel over atoms; unusual coordinates
-        // fall back to the exhaustive minimum-image search.
-        use rayon::prelude::*;
-        let atom_to_nearest_site: Vec<(usize, f64)> = (0..n_atoms)
-            .into_par_iter()
-            .map(|i| {
-                let pos = &system.particles().position[i];
-                if let Some(index) = &site_index {
-                    return index.nearest(*pos);
-                }
-                if let Some(result) = triclinic_index.as_ref().and_then(|index| index.nearest(*pos))
-                {
-                    return result;
-                }
-                let mut best_site = 0;
-                let mut best_dist2 = f64::MAX;
-
-                for s in 0..n_sites {
-                    let d = self.minimum_image_distance(system, pos, &self.reference_positions[s]);
-                    let dist2 = d.norm2();
-                    if dist2 < best_dist2 {
-                        best_dist2 = dist2;
-                        best_site = s;
-                    }
-                }
-
-                (best_site, best_dist2.sqrt())
-            })
-            .collect();
+        let atom_to_nearest_site = self.nearest_sites(system);
 
         // Assign atoms to sites using a greedy nearest-first strategy.
         // Sort atoms by distance to their nearest site (closest first).
@@ -283,7 +247,7 @@ impl DamageAnalysis {
         }
 
         let mean_displacement = if n_displaced > 0 {
-            total_displaced_dist / n_displaced as f64
+            total_displaced_dist / f64::from(n_displaced)
         } else {
             0.0
         };
@@ -306,14 +270,51 @@ impl DamageAnalysis {
         }
     }
 
+    fn nearest_sites(&self, system: &System) -> Vec<(usize, f64)> {
+        use rayon::prelude::*;
+        let n_atoms = system.size();
+        let n_sites = self.reference_positions.len();
+        let site_index = super::site_index::SiteIndex::new(&self.reference_positions, &system.cell);
+        let triclinic_index = if system.cell.shape() == gumol_core::CellShape::Triclinic {
+            super::site_index::TriclinicSiteIndex::new(&self.reference_positions, &system.cell)
+        } else {
+            None
+        };
+
+        // For each atom, find the nearest reference site and the distance.
+        // Exact spatial queries run in parallel over atoms; unusual coordinates
+        // fall back to the exhaustive minimum-image search.
+        (0..n_atoms)
+            .into_par_iter()
+            .map(|i| {
+                let pos = &system.particles().position[i];
+                if let Some(index) = &site_index {
+                    return index.nearest(*pos);
+                }
+                if let Some(result) = triclinic_index.as_ref().and_then(|index| index.nearest(*pos))
+                {
+                    return result;
+                }
+                let mut best_site = 0;
+                let mut best_dist2 = f64::MAX;
+
+                for s in 0..n_sites {
+                    let d = Self::minimum_image_distance(system, pos, &self.reference_positions[s]);
+                    let dist2 = d.norm2();
+                    if dist2 < best_dist2 {
+                        best_dist2 = dist2;
+                        best_site = s;
+                    }
+                }
+
+                (best_site, best_dist2.sqrt())
+            })
+            .collect()
+    }
+
     /// Compute minimum-image displacement vector between a position and
     /// a reference site.
-    fn minimum_image_distance(
-        &self,
-        system: &System,
-        pos: &Vector3D,
-        reference: &Vector3D,
-    ) -> Vector3D {
+    fn minimum_image_distance(system: &System, pos: &Vector3D, reference: &Vector3D) -> Vector3D {
         let mut d = *pos - *reference;
         system.cell.vector_image(&mut d);
         d
@@ -461,7 +462,7 @@ mod tests {
         let system = simple_lattice();
         let analysis = DamageAnalysis::new(&system);
         let report = analysis.analyze(&system);
-        let display = format!("{}", report);
+        let display = format!("{report}");
         assert!(display.contains("Frenkel pairs:    0"));
     }
 

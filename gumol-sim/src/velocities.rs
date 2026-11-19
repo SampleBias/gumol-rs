@@ -19,8 +19,7 @@ pub fn scale(system: &mut System, temperature: f64) {
     // Avoid SIGFPE (division by zero) if instant_temperature is near zero
     if instant_temperature < 1e-10 {
         warn!(
-            "Instant temperature is near zero ({}), skipping velocity scaling",
-            instant_temperature
+            "Instant temperature is near zero ({instant_temperature}), skipping velocity scaling"
         );
         return;
     }

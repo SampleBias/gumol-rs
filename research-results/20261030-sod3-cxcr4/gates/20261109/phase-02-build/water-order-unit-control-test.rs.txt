@@ -1,0 +1,16 @@
+    #[test]
+    fn phase2_water_constraint_order_control() {
+        for _ in 0..128 {
+            let mut system = one_water();
+            let model = ConstraintModel::hydrogen_bonds(&system);
+            assert_eq!(model.waters.len(), 1);
+            assert_eq!((model.waters[0].hydrogen_a, model.waters[0].hydrogen_b), (1, 2));
+
+            system.set_indexed_bond_potential(0, 1, Box::new(Harmonic { k: 1.0, x0: 0.95 }));
+            system.set_indexed_bond_potential(0, 2, Box::new(Harmonic { k: 1.0, x0: 1.05 }));
+            let model = ConstraintModel::hydrogen_bonds(&system);
+            let pairs: Vec<(usize, usize)> = model.bonds.iter().map(|b| (b.i, b.j)).collect();
+            assert_eq!(pairs, vec![(0, 1), (0, 2), (1, 2)]);
+        }
+    }
+

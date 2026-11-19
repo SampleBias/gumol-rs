@@ -1,0 +1,16 @@
+--- a/gumol-sim/src/md/constraints.rs
++++ b/gumol-sim/src/md/constraints.rs
+@@ -178,11 +178,12 @@
+         angles: &std::collections::HashSet<Angle>,
+         size: usize,
+     ) {
+-        let light_bonds: Vec<Bond> = bonds
++        let mut light_bonds: Vec<Bond> = bonds
+             .iter()
+             .copied()
+             .filter(|bond| light_atom(system, bond.i(), bond.j()).is_some())
+             .collect();
++        light_bonds.sort_unstable_by_key(|bond| (bond.i(), bond.j()));
+         if size == 3 && bonds.len() == 2 && light_bonds.len() == 2 {
+             if let Some(site) = three_site(system, angles, light_bonds[0], light_bonds[1]) {
+                 match site {

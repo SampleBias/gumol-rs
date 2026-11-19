@@ -68,11 +68,9 @@ impl RadicalSpecies {
     /// Approximate in dilute aqueous solution at physiological conditions.
     pub fn typical_lifetime(&self) -> f64 {
         match self {
-            RadicalSpecies::Hydroxyl => 1e-9,         // ~1 ns
-            RadicalSpecies::HydratedElectron => 1e-6, // ~1 µs
-            RadicalSpecies::HydrogenAtom => 1e-6,     // ~1 µs
-            RadicalSpecies::HydrogenPeroxide => 1e-3, // ~1 ms (enzymatic removal)
-            RadicalSpecies::Superoxide => 1e-3,       // ~1 ms (spontaneous dismutation at pH 7)
+            RadicalSpecies::Hydroxyl => 1e-9, // ~1 ns
+            RadicalSpecies::HydratedElectron | RadicalSpecies::HydrogenAtom => 1e-6, // ~1 µs
+            RadicalSpecies::HydrogenPeroxide | RadicalSpecies::Superoxide => 1e-3, // ~1 ms
             RadicalSpecies::MolecularHydrogen => 1.0, // stable
         }
     }
@@ -125,6 +123,24 @@ pub struct LocalizedRadical {
 pub struct RadicalInventory {
     /// All localized radicals.
     radicals: Vec<LocalizedRadical>,
+}
+
+impl<'a> IntoIterator for &'a RadicalInventory {
+    type Item = &'a LocalizedRadical;
+    type IntoIter = std::slice::Iter<'a, LocalizedRadical>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.radicals.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut RadicalInventory {
+    type Item = &'a mut LocalizedRadical;
+    type IntoIter = std::slice::IterMut<'a, LocalizedRadical>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.radicals.iter_mut()
+    }
 }
 
 impl RadicalInventory {
@@ -385,21 +401,21 @@ struct GValues {
 /// implicitly through the species diffusion coefficients and lifetimes.
 pub struct RadicalKinetics {
     /// SOD concentration (mol/L). Accelerates superoxide removal.
-    sod_concentration: f64,
+    concentration: f64,
     /// SOD catalytic turnover rate constant k_cat (s⁻¹). Default: 1×10⁶ s⁻¹.
-    sod_k_cat: f64,
+    k_cat: f64,
     /// SOD Michaelis constant K_m (mol/L). Default: 5×10⁻⁴ mol/L (0.5 mM),
     /// yielding diffusion-limited catalytic efficiency k_cat / K_m = 2×10⁹ M⁻¹s⁻¹.
-    sod_k_m: f64,
+    k_m: f64,
 }
 
 impl RadicalKinetics {
     /// Create kinetics with no SOD present.
     pub fn new() -> RadicalKinetics {
         RadicalKinetics {
-            sod_concentration: 0.0,
-            sod_k_cat: 1.0e6,
-            sod_k_m: 5.0e-4,
+            concentration: 0.0,
+            k_cat: 1.0e6,
+            k_m: 5.0e-4,
         }
     }
 
@@ -411,17 +427,17 @@ impl RadicalKinetics {
     pub fn with_sod(concentration_mol_per_l: f64) -> RadicalKinetics {
         assert!(concentration_mol_per_l >= 0.0);
         RadicalKinetics {
-            sod_concentration: concentration_mol_per_l,
-            sod_k_cat: 1.0e6,
-            sod_k_m: 5.0e-4,
+            concentration: concentration_mol_per_l,
+            k_cat: 1.0e6,
+            k_m: 5.0e-4,
         }
     }
 
     /// Set SOD kinetic parameters explicitly.
     pub fn set_sod_params(&mut self, k_cat: f64, k_m: f64) {
         assert!(k_cat > 0.0 && k_m > 0.0);
-        self.sod_k_cat = k_cat;
-        self.sod_k_m = k_m;
+        self.k_cat = k_cat;
+        self.k_m = k_m;
     }
 
     /// Advance the radical inventory by `dt` seconds.
@@ -433,7 +449,7 @@ impl RadicalKinetics {
             let decay_rate = 1.0 / radical.species.typical_lifetime();
 
             let extra_rate =
-                if radical.species == RadicalSpecies::Superoxide && self.sod_concentration > 0.0 {
+                if radical.species == RadicalSpecies::Superoxide && self.concentration > 0.0 {
                     self.sod_dismutation_rate(radical.count)
                 } else {
                     0.0
@@ -457,14 +473,14 @@ impl RadicalKinetics {
     /// Cu,Zn-SOD operates near the diffusion limit, with k_cat/K_m ≈
     /// 2×10⁹ M⁻¹s⁻¹. We use this second-order rate constant directly.
     fn sod_dismutation_rate(&self, _superoxide_count: f64) -> f64 {
-        let k2 = self.sod_k_cat / self.sod_k_m; // M⁻¹s⁻¹
-        k2 * self.sod_concentration
+        let k2 = self.k_cat / self.k_m; // M⁻¹s⁻¹
+        k2 * self.concentration
     }
 
     /// Protection factor: ratio of oxidant survival without SOD to
     /// survival with SOD, at the given time.
     pub fn protection_factor(&self, dt: f64) -> f64 {
-        if self.sod_concentration <= 0.0 {
+        if self.concentration <= 0.0 {
             return 1.0;
         }
 
@@ -487,9 +503,9 @@ impl RadicalKinetics {
 impl std::fmt::Display for RadicalKinetics {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, "=== Radical Kinetics ===")?;
-        writeln!(f, "SOD conc:  {:.2e} mol/L", self.sod_concentration)?;
-        writeln!(f, "SOD k_cat: {:.2e} s⁻¹", self.sod_k_cat)?;
-        writeln!(f, "SOD K_m:   {:.2e} mol/L", self.sod_k_m)?;
+        writeln!(f, "SOD conc:  {:.2e} mol/L", self.concentration)?;
+        writeln!(f, "SOD k_cat: {:.2e} s⁻¹", self.k_cat)?;
+        writeln!(f, "SOD K_m:   {:.2e} mol/L", self.k_m)?;
         Ok(())
     }
 }
@@ -532,7 +548,7 @@ mod tests {
             .filter(|r| r.species == RadicalSpecies::Hydroxyl)
             .map(|r| r.count)
             .sum();
-        assert!(oh_count > 20.0 && oh_count < 30.0, "OH count: {}", oh_count);
+        assert!(oh_count > 20.0 && oh_count < 30.0, "OH count: {oh_count}");
     }
 
     #[test]
@@ -640,6 +656,22 @@ mod tests {
     }
 
     #[test]
+    fn inventory_supports_borrowed_iteration() {
+        let mut inventory = RadicalInventory::new();
+        inventory.add(LocalizedRadical {
+            species: RadicalSpecies::Hydroxyl,
+            position: Vector3D::zero(),
+            count: 2.0,
+            remaining_lifetime: 1e-9,
+        });
+        assert_eq!((&inventory).into_iter().count(), 1);
+        for radical in &mut inventory {
+            radical.count *= 2.0;
+        }
+        assert_relative_eq!(inventory.total_count(RadicalSpecies::Hydroxyl), 4.0);
+    }
+
+    #[test]
     fn inventory_within_radius() {
         let mut inv = RadicalInventory::new();
         inv.add(LocalizedRadical {
@@ -674,7 +706,7 @@ mod tests {
         kinetics.advance(&mut inv, 10.0 * 1e-9);
 
         let remaining = inv.total_count(RadicalSpecies::Hydroxyl);
-        assert!(remaining < 1.0, "Should be nearly zero after 10 lifetimes, got {}", remaining);
+        assert!(remaining < 1.0, "Should be nearly zero after 10 lifetimes, got {remaining}");
     }
 
     #[test]
@@ -707,9 +739,7 @@ mod tests {
 
         assert!(
             remaining_sod < remaining_no,
-            "SOD should reduce O₂⁻• faster: no_sod={:.2}, with_sod={:.2}",
-            remaining_no,
-            remaining_sod
+            "SOD should reduce O₂⁻• faster: no_sod={remaining_no:.2}, with_sod={remaining_sod:.2}"
         );
     }
 
@@ -786,14 +816,14 @@ mod tests {
     #[test]
     fn inventory_display() {
         let inv = RadicalInventory::new();
-        let s = format!("{}", inv);
+        let s = format!("{inv}");
         assert!(s.contains("Radical Inventory"));
     }
 
     #[test]
     fn kinetics_display() {
         let k = RadicalKinetics::with_sod(1.0e-6);
-        let s = format!("{}", k);
+        let s = format!("{k}");
         assert!(s.contains("SOD conc"));
     }
 }

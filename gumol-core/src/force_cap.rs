@@ -9,10 +9,10 @@
 //! # Example
 //!
 //! ```
-//! use gumol_core::{System, Vector3D};
+//! use gumol_core::System;
 //! use gumol_core::force_cap::ForceCap;
 //!
-//! let mut system = System::new();
+//! let system = System::new();
 //! // ... setup system ...
 //!
 //! // Create force cap component
@@ -88,7 +88,7 @@ impl ForceCap {
     /// # Arguments
     ///
     /// * `max_force` - Maximum allowed force magnitude (in simulation units).
-    ///                 Use None to disable force capping.
+    ///   Use None to disable force capping.
     ///
     /// # Examples
     ///
@@ -170,7 +170,7 @@ impl ForceCap {
     pub fn set_max_force(&mut self, max_force: Option<f64>) {
         if let Some(force) = max_force {
             assert!(force > 0.0, "Force cap must be positive");
-            log::info!("ForceCap: Set maximum force to {}", force);
+            log::info!("ForceCap: Set maximum force to {force}");
         } else {
             log::info!("ForceCap: Force capping disabled");
         }
@@ -273,11 +273,7 @@ impl ForceCap {
         // Log summary if forces were capped
         let capped = self.capped_count.load(Ordering::Relaxed);
         if capped > 0 {
-            log::warn!(
-                "ForceCap: Capped {} forces exceeding maximum magnitude {}",
-                capped,
-                max_force
-            );
+            log::warn!("ForceCap: Capped {capped} forces exceeding maximum magnitude {max_force}");
         }
     }
 

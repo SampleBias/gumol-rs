@@ -984,11 +984,23 @@ mod tests {
     }
 
     fn floats(values: &[f64]) -> String {
-        format!("{}\n", values.iter().map(|value| format!("{value:16.8E}")).collect::<String>())
+        use std::fmt::Write as _;
+        let mut output = String::new();
+        for value in values {
+            write!(&mut output, "{value:16.8E}").unwrap();
+        }
+        output.push('\n');
+        output
     }
 
     fn ints(values: &[i64]) -> String {
-        format!("{}\n", values.iter().map(|value| format!("{value:8}")).collect::<String>())
+        use std::fmt::Write as _;
+        let mut output = String::new();
+        for value in values {
+            write!(&mut output, "{value:8}").unwrap();
+        }
+        output.push('\n');
+        output
     }
 
     fn topology(bond_strength: f64) -> Vec<u8> {
@@ -1048,8 +1060,10 @@ mod tests {
         let mut modified = coord.clone();
         modified.push(b' ');
         assert!(restored.reconstruct(&top, &modified).is_err());
-        let mut options = AmberOptions::default();
-        options.cutoff = Some(5.0);
+        let options = AmberOptions {
+            cutoff: Some(5.0),
+            ..AmberOptions::default()
+        };
         let other = AmberSystemRecipe::from_sources(&top, &coord, &options, false).unwrap();
         assert_ne!(recipe.sha256().unwrap(), other.sha256().unwrap());
     }
@@ -1076,8 +1090,10 @@ mod tests {
         let mut missing: serde_json::Value = serde_json::from_str(&encoded).unwrap();
         let _ = missing.as_object_mut().unwrap().remove("cutoff_bits");
         assert!(AmberSystemRecipe::from_json(&missing.to_string()).is_err());
-        let mut options = AmberOptions::default();
-        options.ewald_accuracy = f64::NAN;
+        let mut options = AmberOptions {
+            ewald_accuracy: f64::NAN,
+            ..AmberOptions::default()
+        };
         assert!(AmberSystemRecipe::from_sources(&top, &coord, &options, false).is_err());
         options.ewald_accuracy = 1e-5;
         options.cutoff = Some(f64::INFINITY);
@@ -1152,6 +1168,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::float_cmp,
+        reason = "verify exact preservation of the recorded numeric state"
+    )]
     fn verifies_diagnostic_bundle_against_fresh_recipe_without_mutation() {
         let top = topology(100.0);
         let coord = coordinates();
@@ -1199,6 +1219,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::float_cmp,
+        reason = "verify exact preservation of the recorded numeric state"
+    )]
     fn caller_can_mislabel_a_modified_source_so_recovery_is_not_yet_trusted() {
         let top = topology(100.0);
         let coord = coordinates();
@@ -1239,6 +1263,14 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::float_cmp,
+        reason = "verify exact preservation of the recorded numeric state"
+    )]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete controlled-session comparison together"
+    )]
     fn controlled_session_matches_md_and_captures_its_owned_system() {
         use gumol_sim::md::MolecularDynamics;
         use gumol_sim::Simulation;

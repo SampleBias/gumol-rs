@@ -62,12 +62,11 @@ impl Forces {
             // re-borrowing the outer calculation's buffers.
             let mut cached = scratch.try_borrow_mut().ok();
             let mut nested;
-            let scratch = match cached.as_deref_mut() {
-                Some(scratch) => scratch,
-                None => {
-                    nested = ThreadLocalVec::with_size(0);
-                    &mut nested
-                }
+            let scratch = if let Some(scratch) = cached.as_deref_mut() {
+                scratch
+            } else {
+                nested = ThreadLocalVec::with_size(0);
+                &mut nested
             };
             scratch.reset(natoms);
             let thread_local_forces = &*scratch;
@@ -226,11 +225,7 @@ impl Forces {
 
             let total_capped = capped_count.load(Ordering::Relaxed);
             if total_capped > 0 {
-                log::warn!(
-                    "Capped {} forces exceeding maximum magnitude {}",
-                    total_capped,
-                    max_force
-                );
+                log::warn!("Capped {total_capped} forces exceeding maximum magnitude {max_force}");
             }
         }
     }

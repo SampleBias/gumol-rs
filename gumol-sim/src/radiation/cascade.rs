@@ -251,9 +251,7 @@ impl CascadeSimulation {
         self.counts = [0; 4];
         self.time_fs = 0.0;
         self.output_time_origin_fs =
-            system
-                .simulation_time_fs()
-                .or_else(|| if system.step == 0 { Some(0.0) } else { None });
+            system.simulation_time_fs().or(if system.step == 0 { Some(0.0) } else { None });
         system.set_simulation_time_fs(self.output_time_origin_fs);
         self.last_dt = 0.0;
         self.injected = false;
@@ -430,9 +428,9 @@ mod tests {
             for j in 0..4 {
                 for k in 0..4 {
                     let pos = Vector3D::new(
-                        i as f64 * 3.0 + 1.5,
-                        j as f64 * 3.0 + 1.5,
-                        k as f64 * 3.0 + 1.5,
+                        f64::from(i) * 3.0 + 1.5,
+                        f64::from(j) * 3.0 + 1.5,
+                        f64::from(k) * 3.0 + 1.5,
                     );
                     let p = Particle::with_position("Si", pos);
                     system.add_molecule(Molecule::new(p));

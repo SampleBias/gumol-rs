@@ -51,11 +51,12 @@ fn main() {
         }
     }
     let args: Vec<_> = env::args().collect();
-    assert_eq!(
-        args.len(),
-        8,
-        "topology coordinates frame expected-step output-directory input-digest bundle-digest"
+    assert!(
+        args.len() == 8 || args.len() == 9,
+        "topology coordinates frame expected-step output-directory input-digest bundle-digest [split-step]"
     );
+    let split: usize = args.get(8).map_or(5, |value| value.parse().unwrap());
+    assert!((1..8).contains(&split));
     let expected: u64 = args[4].parse().unwrap();
     assert!([1000, 2010].contains(&expected));
     let out = Path::new(&args[5]);
@@ -114,8 +115,8 @@ fn main() {
     let saved = Rc::new(RefCell::new(Vec::new()));
     let mut first = Simulation::new(Box::new(md));
     first.add_output(Box::new(Saved(saved.clone())));
-    first.run(&mut system, 5);
-    assert_eq!(system.step, 5);
+    first.run(&mut system, split);
+    assert_eq!(system.step, split as u64);
     let input = &args[6];
     let bundle = &args[7];
     let checkpoint = first.capture_experimental_npt_checkpoint(&system, input, bundle).unwrap();
@@ -133,7 +134,7 @@ fn main() {
     .unwrap();
     let mut second = Simulation::new(Box::new(md));
     second.add_output(Box::new(Saved(saved.clone())));
-    second.run(&mut resumed, 3);
+    second.run(&mut resumed, 8 - split);
     assert_eq!(resumed.step, 8);
     let values = saved.borrow();
     assert_eq!(values.len(), 8);
@@ -142,7 +143,7 @@ fn main() {
         .create_new(true)
         .open(out.join("capture.json"))
         .unwrap();
-    writeln!(file,"{}",json!({"schema_version":1,"atoms":resumed.size(),"split_step":5,
+    writeln!(file,"{}",json!({"schema_version":1,"atoms":resumed.size(),"split_step":split,
         "completed_steps":8,"states":*values,"scope":"Eight-step restart validation; not equilibration or production."})).unwrap();
     file.sync_all().unwrap();
 }

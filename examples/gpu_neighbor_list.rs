@@ -6,8 +6,6 @@
 //! Run with: `cargo run --example gpu_neighbor_list --features gpu`
 //! Requires CUDA toolkit and NVIDIA GPU.
 
-use gumol_core::{LennardJones, Molecule, PairInteraction, Particle, System, UnitCell, Vector3D};
-
 #[cfg(feature = "gpu")]
 use gumol_gpu::{GpuAccelerator, GpuForceProvider};
 
@@ -16,7 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         eprintln!("Error: GPU feature not enabled");
         eprintln!("Run with: cargo run --example gpu_neighbor_list --features gpu");
-        return Err("GPU feature required".into());
+        Err("GPU feature required".into())
     }
 
     #[cfg(feature = "gpu")]

@@ -1,6 +1,6 @@
 # SOD3/CXCR4 study readiness plan
 
-**Status: plan approved; Phase 1 planning complete; Phases 2 and 3 in progress.** This plan covers
+**Status: plan approved; Phase 1 planning complete; Phase 2 development complete with validation deferred; Phase 3 in progress.** This plan covers
 the work needed to become ready to begin the study's production runs. Approval
 does not authorize production or claim that a scientific gate has passed; the
 final production launch still requires the explicit go decision in Phase 8.
@@ -29,6 +29,21 @@ proposes that a 100 ns lead run includes its 20 ns screen; the [v0.3 criteria](p
 and its [user approval](phase-01-approval-v0.3.md) set a provisional selection
 rule. Scientific review and production validation remain open.
 
+The [Phase 2 development closeout](phase-02-development-closeout-decision-20261119.md)
+records the user-approved narrow milestone. The [Phase 2 closure plan](phase-02-closure-plan.md)
+retains the original open engine, compute, sampling and physical-validation
+gates. The current [local candidate](phase-02-candidate-20261116.md),
+[scoped evidence package](phase-02-local-evidence-package-20261116.md) and
+[compute assessment](phase-02-compute-assessment-20261116.md) record recent
+work and its outstanding limits.
+
+The [19 November GPU pilot](phase-02-gpu-pilot-20261119-completed.md) completed
+1,000 moving pressure-coupled POPC steps and its scoped engineering checks
+within the one-hour limit. The user has [tabled independent review, further
+scientific validation and further automated VERS runs](phase-02-development-deferrals-20261119.md)
+and approved the development closeout. Equilibration and the original scientific
+acceptance gates remain open.
+
 ## Phases and progress
 
 Prior work is evidence to review; it does not automatically complete a gate.
@@ -37,7 +52,7 @@ Follow the links for tasks, acceptance criteria and evidence fields.
 | Phase | Work | Status | Dependency for acceptance |
 | --- | --- | --- | --- |
 | [1](phase-01-protocol-and-decisions.md) | Define the study protocol, decisions and review criteria | Planning complete; scientific review deferred | None |
-| [2](phase-02-engine-and-reference-validation.md) | Validate engine, force-field import and membrane physics | In progress; short pressure and bounded-thermostat checks pass, production and membrane gates remain open | Phase 1 criteria for affected tests |
+| [2](phase-02-engine-and-reference-validation.md) | Engine development and reference validation | Development complete; independent review and scientific validation deferred | Original scientific and production gates remain open |
 | [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | In progress; source and sequence audit started | Phase 1; relevant Phase 2 checks |
 | [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Not started | Phase 1; relevant Phase 2 checks |
 | [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Not started | Phase 1; chosen backend from Phase 2 |

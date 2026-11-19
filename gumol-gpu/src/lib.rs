@@ -152,10 +152,17 @@ pub struct GpuAccelerator {
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
 }
 
+fn open_cuda_device() -> Result<Arc<cudarc::driver::CudaDevice>, GpuError> {
+    // cudarc 0.9 unwraps these two calls inside CudaDevice::new.
+    cudarc::driver::result::init().map_err(GpuError::from_device_init)?;
+    cudarc::driver::result::device::get(0).map_err(GpuError::from_device_init)?;
+    cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)
+}
+
 impl GpuAccelerator {
     /// Create an accelerator using the actual device compute capability.
     pub fn new() -> Result<Self, GpuError> {
-        let device = cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)?;
+        let device = open_cuda_device()?;
         use cudarc::driver::sys::CUdevice_attribute::*;
         let major = device
             .attribute(CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR)
@@ -177,7 +184,7 @@ impl GpuAccelerator {
         if profile.block_size == 0 || profile.block_size > 1024 {
             return Err(GpuError::DeviceNotSupported);
         }
-        let device = cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)?;
+        let device = open_cuda_device()?;
 
         Ok(GpuAccelerator {
             device,
@@ -202,7 +209,7 @@ impl GpuAccelerator {
 
     /// Check if GPU acceleration is available on this system
     pub fn is_available() -> bool {
-        cudarc::driver::CudaDevice::new(0).is_ok()
+        open_cuda_device().is_ok()
     }
 
     /// Get device information
@@ -733,6 +740,9 @@ mod tests {
 
     #[test]
     fn test_gpu_availability() {
+        if !GpuAccelerator::is_available() {
+            assert!(GpuAccelerator::with_profile(GpuProfile::default()).is_err());
+        }
         match GpuAccelerator::new() {
             Ok(accel) => assert!(!accel.device_info().is_empty()),
             Err(error) => {

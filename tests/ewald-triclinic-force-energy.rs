@@ -37,13 +37,13 @@ fn triclinic_real_space_energy_force_geometry() {
     ewald.real_space_forces_direct(&system, &mut forces);
 
     let eps = 1e-8;
-    for atom in 0..system.size() {
-        for dim in 0..3 {
+    for (atom, force) in forces.iter().enumerate() {
+        for (dim, component) in force.iter().enumerate() {
             let mut perturbed = system.clone();
             perturbed.particles_mut().position[atom][dim] += eps;
             let e1 = ewald.real_space_energy_direct(&perturbed);
             let force_component = -(e1 - energy) / eps;
-            assert_relative_eq!(forces[atom][dim], force_component, epsilon = 1e-5);
+            assert_relative_eq!(*component, force_component, epsilon = 1e-5);
         }
     }
 }

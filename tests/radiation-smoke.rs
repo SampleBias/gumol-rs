@@ -64,7 +64,6 @@ fn enabled_report_samples_tracks_deterministically() {
         sample_events: 4,
         seed: 99_001,
         cell_length_angstrom: Some(40.0),
-        ..RadiationTomlSettings::default()
     };
 
     let summary = format_radiation_settings(&settings);

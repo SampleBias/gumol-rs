@@ -30,32 +30,29 @@ fn count_pdb_atom_records(path: &Path) -> usize {
 fn pdb_output_round_trip_via_toml() {
     START.call_once(::env_logger::init);
 
-    let fixture_dir = Path::new(file!()).parent().unwrap().join("data/pdb-output");
-    let pdb_path = fixture_dir.join("trajectory.pdb");
+    let fixture_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data");
+    let temp = tempfile::tempdir().unwrap();
+    fs::copy(fixture_dir.join("md-helium/helium.xyz"), temp.path().join("helium.xyz")).unwrap();
+    let pdb_path = temp.path().join("trajectory.pdb");
+    let output = toml::Value::String(pdb_path.to_string_lossy().into_owned()).to_string();
+    let source = fs::read_to_string(fixture_dir.join("pdb-output/nve-helium.toml")).unwrap();
+    assert!(source.contains("file = \"../md-helium/helium.xyz\""));
+    assert!(source.contains("file = \"trajectory.pdb\""));
+    let input = source
+        .replace("file = \"../md-helium/helium.xyz\"", "file = \"helium.xyz\"")
+        .replace("file = \"trajectory.pdb\"", &format!("file = {output}"));
+    let input_path = temp.path().join("nve-helium.toml");
+    fs::write(&input_path, input).unwrap();
 
-    let _ = fs::remove_file(&pdb_path);
-
-    let cwd = std::env::current_dir().unwrap();
-    std::env::set_current_dir(&fixture_dir).unwrap();
-
-    let run_result = (|| {
-        let mut config = Input::new("nve-helium.toml").unwrap().read().unwrap();
-        let n_atoms = config.system.size();
-        assert!(n_atoms > 0);
-
-        config.simulation.run(&mut config.system, config.nsteps);
-
-        let atom_records = count_pdb_atom_records(Path::new("trajectory.pdb"));
-        assert_eq!(
-            atom_records,
-            n_atoms * config.nsteps as usize,
-            "expected one PDB frame per MD step at frequency=1"
-        );
-    })();
-
-    let _ = fs::remove_file(&pdb_path);
-    std::env::set_current_dir(cwd).unwrap();
-    let () = run_result;
+    let mut config = Input::new(input_path).unwrap().read().unwrap();
+    let n_atoms = config.system.size();
+    assert!(n_atoms > 0);
+    config.simulation.run(&mut config.system, config.nsteps);
+    assert_eq!(
+        count_pdb_atom_records(&pdb_path),
+        n_atoms * config.nsteps,
+        "expected one PDB frame per MD step at frequency=1"
+    );
 }
 
 /// Short argon MD with trajectory + energy outputs (historical SIGFPE reproducer scope).

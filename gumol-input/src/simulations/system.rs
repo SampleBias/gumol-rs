@@ -40,7 +40,7 @@ impl Input {
         }
         let mut trajectory = TrajectoryBuilder::new().open(file)?;
 
-        let with_cell = self.read_cell()?.map_or(false, |cell| {
+        let with_cell = self.read_cell()?.is_some_and(|cell| {
             trajectory.set_cell(&cell);
             true
         });
@@ -346,6 +346,17 @@ fn read_amber_dispersion_correction(config: &Table) -> Result<bool, Error> {
     }
 }
 
+#[allow(clippy::option_if_let_else)]
+fn get_cell_number(value: &Value) -> Result<f64, Error> {
+    if let Some(value) = value.as_integer() {
+        Ok(value as f64)
+    } else if let Some(value) = value.as_float() {
+        Ok(value)
+    } else {
+        Err(Error::from("values must be numbers in 'cell' array"))
+    }
+}
+
 #[cfg(test)]
 mod amber_pme_spacing_tests {
     use super::{read_amber_dispersion_correction, read_amber_pme_order, read_amber_pme_spacing};
@@ -421,16 +432,5 @@ amber_pme_order = 6
         }
         let table: Table = toml::from_str("amber_dispersion_correction = 'true'").unwrap();
         assert!(read_amber_dispersion_correction(&table).is_err());
-    }
-}
-
-#[allow(clippy::option_if_let_else)]
-fn get_cell_number(value: &Value) -> Result<f64, Error> {
-    if let Some(value) = value.as_integer() {
-        Ok(value as f64)
-    } else if let Some(value) = value.as_float() {
-        Ok(value)
-    } else {
-        Err(Error::from("values must be numbers in 'cell' array"))
     }
 }

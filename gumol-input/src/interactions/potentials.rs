@@ -50,9 +50,9 @@ impl FromToml for Mie {
 
         if m < 3.0 {
             warn!("'m' is smaller than 3. Tail corrections for Mie potential are set to zero.");
-        };
+        }
 
-        Ok(Mie::new(units::from_str(sigma)?, units::from_str(epsilon)?, n as f64, m as f64))
+        Ok(Mie::new(units::from_str(sigma)?, units::from_str(epsilon)?, n, m))
     }
 }
 
@@ -171,7 +171,7 @@ impl FromToml for ZBL {
     fn from_toml(table: &Table) -> Result<ZBL, Error> {
         let z1 = extract::uint("z1", table, "ZBL potential")?;
         let z2 = extract::uint("z2", table, "ZBL potential")?;
-        if z1 == 0 || z2 == 0 || z1 > u32::MAX as u64 || z2 > u32::MAX as u64 {
+        if z1 == 0 || z2 == 0 || z1 > u64::from(u32::MAX) || z2 > u64::from(u32::MAX) {
             return Err(Error::from(
                 "'z1' and 'z2' must be positive atomic numbers in ZBL potential",
             ));

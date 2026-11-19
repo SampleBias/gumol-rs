@@ -165,6 +165,8 @@ impl_box_clone!(GlobalPotential, BoxCloneGlobal, box_clone_gobal);
 ///         // function is a no-op.
 ///     }
 /// }
+/// let cache = ShiftAll { delta: 1.0 };
+/// cache.update();
 /// ```
 pub trait GlobalCache {
     /// Get the cost of moving a rigid molecule in the system.

@@ -307,6 +307,29 @@ impl ExperimentalSynchronizedBarostat {
         self.advance(system, Some(ExperimentalThermostat::Csvr(thermostat)))
     }
 
+    fn apply_thermostat(
+        system: &mut System,
+        thermostat: Option<ExperimentalThermostat<'_>>,
+    ) -> Result<(), String> {
+        if let Some(thermostat) = thermostat {
+            let temperature = system.temperature();
+            if !temperature.is_finite() || temperature < 1e-10 {
+                return Err("experimental thermostat requires a finite positive temperature".into());
+            }
+            match thermostat {
+                ExperimentalThermostat::Berendsen(thermostat, true) => {
+                    thermostat.apply_reference_bounded(system)?;
+                }
+                ExperimentalThermostat::Berendsen(thermostat, false) => thermostat.apply(system),
+                ExperimentalThermostat::Csvr(thermostat) => thermostat.apply(system),
+            }
+            if system.particles().velocity.iter().any(|v| (0..3).any(|i| !v[i].is_finite())) {
+                return Err("experimental thermostat produced non-finite velocities".into());
+            }
+        }
+        Ok(())
+    }
+
     fn advance(
         &mut self,
         system: &mut System,
@@ -340,22 +363,7 @@ impl ExperimentalSynchronizedBarostat {
             (kinetic, system.virial(), None)
         };
         self.constraints.save_positions(system);
-        if let Some(thermostat) = thermostat {
-            let temperature = system.temperature();
-            if !temperature.is_finite() || temperature < 1e-10 {
-                return Err("experimental thermostat requires a finite positive temperature".into());
-            }
-            match thermostat {
-                ExperimentalThermostat::Berendsen(thermostat, true) => {
-                    thermostat.apply_reference_bounded(system)?;
-                }
-                ExperimentalThermostat::Berendsen(thermostat, false) => thermostat.apply(system),
-                ExperimentalThermostat::Csvr(thermostat) => thermostat.apply(system),
-            }
-            if system.particles().velocity.iter().any(|v| (0..3).any(|i| !v[i].is_finite())) {
-                return Err("experimental thermostat produced non-finite velocities".into());
-            }
-        }
+        Self::apply_thermostat(system, thermostat)?;
         self.half_kick(system)?;
         for (position, velocity) in soa_zip!(system.particles_mut(), [mut position, velocity]) {
             *position += self.timestep * (*velocity);
@@ -364,7 +372,7 @@ impl ExperimentalSynchronizedBarostat {
         self.constraints.correct_half_step_velocity(system, self.timestep);
         let position_virial = self.constraints.position_impulse_virial(self.timestep)?;
         let pressure = molecular_stress
-            .map_or_else(|| kinetic + physical_virial + 2.0 * position_virial, |stress| stress)
+            .unwrap_or_else(|| kinetic + physical_virial + 2.0 * position_virial)
             / volume;
         if (0..3).any(|i| (0..3).any(|j| !pressure[i][j].is_finite())) {
             return Err("non-finite experimental pressure".into());

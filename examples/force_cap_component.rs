@@ -4,7 +4,6 @@
 
 use gumol_core::force_cap::ForceCap;
 use gumol_core::*;
-use gumol_sim::md::Integrator;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize logger

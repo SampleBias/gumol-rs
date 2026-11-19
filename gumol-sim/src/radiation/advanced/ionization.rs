@@ -1057,6 +1057,10 @@ mod tests {
     use crate::pdb::{read_pdb, ReadOptions};
     use crate::radiation::track::TrackSegment;
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "fixture arguments represent the individual PDB fields"
+    )]
     fn atom_line(
         serial: i32,
         name: &str,
@@ -1136,7 +1140,7 @@ mod tests {
         let outcome = assign_tracks(
             &structure.system,
             &structure.topology,
-            &[track.clone()],
+            std::slice::from_ref(&track),
             &deterministic(true),
         )
         .expect("assign");
@@ -1201,9 +1205,13 @@ mod tests {
                 w_ev: 30.0,
                 ..deterministic(false)
             };
-            let outcome =
-                assign_tracks(&structure.system, &structure.topology, &[track.clone()], &settings)
-                    .expect("assign");
+            let outcome = assign_tracks(
+                &structure.system,
+                &structure.topology,
+                std::slice::from_ref(&track),
+                &settings,
+            )
+            .expect("assign");
             for hit in &outcome.hits {
                 match hit.atom_name.as_str() {
                     "CB" => carbon += 1,
@@ -1271,9 +1279,13 @@ mod tests {
             deterministic: false,
             ..deterministic(true)
         };
-        let first =
-            assign_tracks(&structure.system, &structure.topology, &[track.clone()], &settings)
-                .expect("first");
+        let first = assign_tracks(
+            &structure.system,
+            &structure.topology,
+            std::slice::from_ref(&track),
+            &settings,
+        )
+        .expect("first");
         let second = assign_tracks(&structure.system, &structure.topology, &[track], &settings)
             .expect("second");
         assert_eq!(first.hits, second.hits);
@@ -1330,7 +1342,7 @@ mod tests {
             for atom in &residue.atoms {
                 assert!((atom.occupancy - 1.0).abs() < 1e-9);
                 let code = atom.b_factor.round() as i32;
-                assert!(matches!(code, 0 | 1 | 2 | 3), "b-factor {}", atom.b_factor);
+                assert!(matches!(code, 0..=3), "b-factor {}", atom.b_factor);
                 assert!((atom.b_factor - f64::from(code)).abs() < 1e-9);
             }
         }

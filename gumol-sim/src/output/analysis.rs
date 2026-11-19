@@ -241,7 +241,7 @@ impl AnalysisOutput {
             block.samples += 1;
             for (index, value) in values.iter().enumerate() {
                 block.sums[index] += value;
-                if *value == 1.0 {
+                if value.to_bits() == 1.0_f64.to_bits() {
                     self.present[index] += 1;
                 }
             }
@@ -358,6 +358,18 @@ fn scalar_name(column: &ResolvedScalar) -> &str {
     }
 }
 
+fn label_of(system: &System, index: usize) -> (String, String, usize) {
+    if let Some(label) = system.atom_labels().get(index) {
+        let atom = if label.atom.is_empty() {
+            system.particles().name[index].clone()
+        } else {
+            label.atom.clone()
+        };
+        return (atom, label.residue.clone(), label.residue_number);
+    }
+    (system.particles().name[index].clone(), String::new(), 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -370,7 +382,7 @@ mod tests {
         let mut accumulator = FluctuationAccumulator::default();
         let mut frames = Vec::new();
         for step in 0..1000 {
-            let t = step as f64 * 0.013;
+            let t = f64::from(step) * 0.013;
             let frame = vec![
                 Vector3D::new(10_000.0 + t.sin(), -20_000.0 + t.cos(), 3.0 + t / 10.0),
                 Vector3D::new(t.cos(), 2.0 * t.sin(), -t.cos()),
@@ -657,16 +669,4 @@ mod tests {
         assert!(text.contains("# blocks"), "{text}");
         assert!(text.ends_with("# gumol analysis end\n"), "{text}");
     }
-}
-
-fn label_of(system: &System, index: usize) -> (String, String, usize) {
-    if let Some(label) = system.atom_labels().get(index) {
-        let atom = if label.atom.is_empty() {
-            system.particles().name[index].clone()
-        } else {
-            label.atom.clone()
-        };
-        return (atom, label.residue.clone(), label.residue_number);
-    }
-    (system.particles().name[index].clone(), String::new(), 0)
 }

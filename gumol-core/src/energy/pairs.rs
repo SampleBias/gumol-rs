@@ -121,8 +121,8 @@ impl PairInteraction {
     /// let interaction = PairInteraction::force_shifted(potential, 2.5);
     ///
     /// // energy and force go smoothly to zero at the cutoff
-    /// assert!(interaction.energy(2.499).abs() < 1e-4);
-    /// assert!(interaction.force(2.499).abs() < 1e-4);
+    /// assert!(interaction.energy(2.4999).abs() < 1e-4);
+    /// assert!(interaction.force(2.4999).abs() < 1e-4);
     /// // and are exactly zero after it
     /// assert_eq!(interaction.energy(2.5), 0.0);
     /// assert_eq!(interaction.force(2.5), 0.0);

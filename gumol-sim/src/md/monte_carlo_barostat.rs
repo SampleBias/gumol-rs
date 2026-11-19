@@ -519,6 +519,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete restart lifecycle test together"
+    )]
     fn constrained_npt_components_reproduce_split_trajectory() {
         use crate::md::{
             CSVRThermostat, ConstrainedVelocityVerletState, ConstraintMonitor, Thermostat,
@@ -789,6 +793,10 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete restart lifecycle test together"
+    )]
     fn resumed_npt_segments_use_fresh_contiguous_constraint_histories() {
         use crate::md::{CSVRThermostat, MolecularDynamics};
         use crate::output::{ConstraintHistoryOutput, Output};
@@ -991,11 +999,11 @@ mod tests {
     fn ideal_gas_volume_distribution_uses_molecule_count_and_pressure_work() {
         // Prospective regression: p(V) proportional to V^4 exp(-V/10),
         // Gamma(shape=5, scale=10). Broad fixed limits account for correlation.
-        for seed in [1729, 104729] {
+        for seed in [1729, 104_729] {
             let mut system = System::with_cell(UnitCell::cubic(50.0_f64.cbrt()));
             for i in 0..4 {
                 let mut atom =
-                    Particle::with_position("Ar", Vector3D::new(i as f64 * 0.5, 0.1, 0.1));
+                    Particle::with_position("Ar", Vector3D::new(f64::from(i) * 0.5, 0.1, 0.1));
                 atom.mass = 40.0;
                 system.add_molecule(Molecule::new(atom));
             }

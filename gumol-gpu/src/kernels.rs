@@ -369,6 +369,14 @@ fn load_lj_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), 
 }
 
 /// Launch the legacy LJ forces kernel (O(N^2) naive version).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve the existing public GPU interface"
+)]
+#[expect(
+    clippy::manual_div_ceil,
+    reason = "preserve existing GPU launch overflow behavior until device qualification"
+)]
 pub fn launch_lj_forces(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -419,6 +427,10 @@ pub fn launch_lj_forces(
 
 /// Deprecated cell-linked API; uses an O(N²) fallback for correctness.
 #[deprecated(note = "Cell-linked lists cannot validate motion; use GpuAccelerator's CSR path")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve the existing public GPU interface"
+)]
 pub fn launch_lj_forces_neighbor(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -516,6 +528,14 @@ pub fn launch_general_forces_csr(
 ///
 /// Supports LJ, ZBL, and spline potentials with per-pair-type parameters.
 /// Uses shared memory tiling to reuse positions within each block.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve the existing public GPU interface"
+)]
+#[expect(
+    clippy::manual_div_ceil,
+    reason = "preserve existing GPU launch overflow behavior until device qualification"
+)]
 pub fn launch_general_forces_tiled(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -540,7 +560,7 @@ pub fn launch_general_forces_tiled(
     let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
 
     // Shared memory: 128 * 3 * 8 (positions) + 128 * 4 (types) = 3584 bytes
-    let shared_mem = (block_size as u32) * 3 * 8 + (block_size as u32) * 4;
+    let shared_mem = block_size * 3 * 8 + block_size * 4;
 
     let cfg = LaunchConfig {
         grid_dim: (grid_size, 1, 1),
@@ -573,6 +593,10 @@ pub fn launch_general_forces_tiled(
 ///
 /// Supports LJ, ZBL, and spline potentials with per-pair-type parameters.
 #[deprecated(note = "Cell-linked lists cannot validate motion; use GpuAccelerator's CSR path")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve the existing public GPU interface"
+)]
 pub fn launch_general_forces_neighbor(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -645,6 +669,10 @@ impl GpuPairParams {
     }
 
     /// Create spline (ZBL -> LJ) pair parameters.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "preserve the existing public GPU interface"
+    )]
     pub fn spline_zbl_lj(
         r_inner: f64,
         r_outer: f64,
@@ -823,6 +851,14 @@ fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
 /// `mode` is 0 for Wolf and 1 for the Ewald/PME erfc sum. `params` is
 /// alpha, cutoff, energy shift, force shift, 1/(4 pi epsilon0), 2/sqrt(pi),
 /// and the three orthorhombic cell lengths. Non-finite lengths disable wrapping.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "preserve the existing public GPU interface"
+)]
+#[expect(
+    clippy::manual_div_ceil,
+    reason = "preserve existing GPU launch overflow behavior until device qualification"
+)]
 pub fn launch_coulomb_real_space(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,

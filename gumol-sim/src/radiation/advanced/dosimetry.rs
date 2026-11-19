@@ -16,7 +16,7 @@ use crate::radiation::environment_from_preset;
 const FAMILY: &str = "advanced-radiation";
 const SECONDS_PER_DAY: f64 = 86_400.0;
 /// 1 MeV/g = 1.602176634e-10 Gy.
-const MEV_PER_G_TO_GY: f64 = 1.602176634e-10;
+const MEV_PER_G_TO_GY: f64 = 1.602_176_634e-10;
 /// (MeV/cm) → keV/µm.
 const MEV_PER_CM_TO_KEV_PER_UM: f64 = 0.1;
 
@@ -260,9 +260,8 @@ pub fn compute(query: &DoseQuery) -> Result<DoseReport, DoseFailure> {
     let spectrum = load_spectrum(spectrum_path)?;
     let (table, assurance, version) = if let Some(path) = &query.user_table {
         let table = load_user_table(path)?;
-        let version = read_lock()
-            .map(|lock| lock.table_set_version)
-            .unwrap_or_else(|_| "unverified".into());
+        let version =
+            read_lock().map_or_else(|_| "unverified".into(), |lock| lock.table_set_version);
         (table, Assurance::UserTable, version)
     } else {
         let (table, version) = load_builtin(&spectrum.particle, material)?;
@@ -462,13 +461,11 @@ fn exploratory_report(
         .preset
         .as_deref()
         .ok_or_else(|| DoseFailure::Input("--estimator exploratory requires --preset".into()))?;
-    let version = read_lock()
-        .map(|lock| lock.table_set_version)
-        .unwrap_or_else(|_| "unverified".into());
+    let version = read_lock().map_or_else(|_| "unverified".into(), |lock| lock.table_set_version);
     let (per_day, particle) = if query.validate_only {
         (None, preset.to_string())
     } else {
-        let environment = environment_from_preset(preset).map_err(|err| DoseFailure::Input(err))?;
+        let environment = environment_from_preset(preset).map_err(DoseFailure::Input)?;
         (Some(environment.estimated_dose_rate_gy_per_day()), environment.name)
     };
     Ok(DoseReport {
@@ -855,6 +852,7 @@ fn sha256_hex(bytes: &[u8]) -> String {
 }
 
 fn json_string(value: &str) -> String {
+    use std::fmt::Write as _;
     let mut escaped = String::from("\"");
     for character in value.chars() {
         match character {
@@ -863,7 +861,8 @@ fn json_string(value: &str) -> String {
             '\n' => escaped.push_str("\\n"),
             '\r' => escaped.push_str("\\r"),
             '\t' => escaped.push_str("\\t"),
-            other if other.is_control() => escaped.push_str(&format!("\\u{:04x}", other as u32)),
+            other if other.is_control() => write!(&mut escaped, "\\u{:04x}", other as u32)
+                .expect("writing to a String cannot fail"),
             other => escaped.push(other),
         }
     }
@@ -918,7 +917,7 @@ mod tests {
             validate_only: false,
         })
         .expect("dose");
-        let expected = 1.6730841366635913e-08;
+        let expected = 1.673_084_136_663_591_3e-08;
         let got = report.absorbed_dose_rate_gy_per_s.expect("computed");
         let relative = (got - expected).abs() / expected;
         assert!(relative < 1e-6, "relative error {relative}");

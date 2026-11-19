@@ -16,6 +16,10 @@ use toml::{value::Table, Value};
 
 #[path = "run_record/diagnostic.rs"]
 mod diagnostic;
+#[cfg_attr(
+    test,
+    allow(unused_imports, reason = "reexports are used by the CLI binary")
+)]
 pub use self::diagnostic::{
     analysis_command, analysis_run, capture_command, capture_run, verified_cell_series_command,
     verified_cell_series_run, verified_large_variable_cell_series_command,

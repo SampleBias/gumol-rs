@@ -452,10 +452,10 @@ impl Trajectory {
         let cached = self.write_frame.as_mut().expect("frame was just initialized");
         cached.update(system);
         if let Some(time_fs) = time_fs {
-            let time_ps = time_fs / FS_PER_PS;
-            cached.frame.set("time", time_ps);
+            let time_picoseconds = time_fs / FS_PER_PS;
+            cached.frame.set("time", time_picoseconds);
             if self.gro {
-                let title = format!("Gumol t= {time_ps:.8}");
+                let title = format!("Gumol t= {time_picoseconds:.8}");
                 cached.frame.set("name", title.as_str());
             }
         }
@@ -528,7 +528,7 @@ static REDIRECT_CHEMFILES_WARNING: Once = Once::new();
 
 fn redirect_chemfiles_warnings() {
     fn warning_callback(message: &str) {
-        warn!("[chemfiles] {}", message);
+        warn!("[chemfiles] {message}");
     }
 
     REDIRECT_CHEMFILES_WARNING.call_once(|| {
@@ -670,7 +670,6 @@ mod tests {
             system
                 .add_molecule(Molecule::new(Particle::with_position("He", [4.0, 5.0, 6.0].into())));
             write(&system);
-            drop(write);
             drop(cached);
             drop(fresh);
             assert_eq!(

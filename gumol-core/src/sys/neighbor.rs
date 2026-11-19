@@ -397,7 +397,7 @@ impl NeighborList {
                         let mut j = self.head[neighbor];
                         while j >= 0 {
                             if (center != neighbor || i < j)
-                                && self.distance2(
+                                && Self::distance2(
                                     system,
                                     system.position(i as usize),
                                     system.position(j as usize),
@@ -449,7 +449,7 @@ impl NeighborList {
     }
 
     /// Calculate squared distance between two positions with PBC
-    fn distance2<T>(&self, system: &T, pos_i: &Vector3D, pos_j: &Vector3D) -> f64
+    fn distance2<T>(system: &T, pos_i: &Vector3D, pos_j: &Vector3D) -> f64
     where
         T: NeighborListSource,
     {
@@ -592,8 +592,6 @@ impl NeighborListSource for Configuration {
 }
 
 #[cfg(test)]
-
-// Implement NeighborListSource for System
 mod tests {
     use super::*;
 
@@ -653,9 +651,9 @@ mod tests {
             let mut system = System::with_cell(cell);
             for i in 0..300 {
                 let fractional = Vector3D::new(
-                    (i as f64 * 0.61803398875).fract(),
-                    (i as f64 * 0.41421356237).fract(),
-                    (i as f64 * 0.73205080757).fract(),
+                    (f64::from(i) * 0.618_033_988_75).fract(),
+                    (f64::from(i) * 0.414_213_562_37).fract(),
+                    (f64::from(i) * 0.732_050_807_57).fract(),
                 );
                 system.add_molecule(crate::Molecule::new(crate::Particle::with_position(
                     "Ar",
@@ -694,7 +692,7 @@ mod tests {
     fn test_neighbor_list_update_frequency() {
         let mut system = TestSystem::new();
         for i in 0..10 {
-            system.add_atom(Vector3D::new(i as f64, 0.0, 0.0));
+            system.add_atom(Vector3D::new(f64::from(i), 0.0, 0.0));
         }
 
         let mut nl = NeighborList::with_update_frequency(10.0, 5);

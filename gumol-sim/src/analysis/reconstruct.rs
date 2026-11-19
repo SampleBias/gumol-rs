@@ -277,7 +277,7 @@ mod tests {
             indices: indices.clone(),
         };
         let resolved = ResolvedAnalysis {
-            selections: Default::default(),
+            selections: std::collections::BTreeMap::default(),
             scalars: vec![
                 ResolvedScalar::Rmsd {
                     name: "rmsd".into(),

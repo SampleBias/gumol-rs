@@ -122,7 +122,7 @@ impl Wolf {
         configuration.particles().charge.iter().filter(|&&q| q != 0.0).count()
     }
 
-    fn uses_neighbor_list(&self, configuration: &Configuration) -> bool {
+    fn uses_neighbor_list(configuration: &Configuration) -> bool {
         Self::n_charged(configuration) >= WOLF_CELL_LIST_THRESHOLD
     }
 
@@ -472,7 +472,7 @@ impl GlobalPotential for Wolf {
     }
 
     fn energy(&self, configuration: &Configuration) -> f64 {
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.energy_neighbor_list(configuration)
         } else {
             self.energy_all_pairs(configuration)
@@ -482,7 +482,7 @@ impl GlobalPotential for Wolf {
     fn forces(&self, configuration: &Configuration, forces: &mut [Vector3D]) {
         assert_eq!(forces.len(), configuration.size());
 
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.forces_neighbor_list(configuration, forces);
         } else {
             self.forces_all_pairs(configuration, forces);
@@ -490,7 +490,7 @@ impl GlobalPotential for Wolf {
     }
 
     fn atomic_virial(&self, configuration: &Configuration) -> Matrix3 {
-        if self.uses_neighbor_list(configuration) {
+        if Self::uses_neighbor_list(configuration) {
             self.atomic_virial_neighbor_list(configuration)
         } else {
             self.atomic_virial_all_pairs(configuration)
@@ -732,7 +732,7 @@ mod tests {
             assert!(system.add_bond(0, 2).is_empty());
             assert!(system.add_bond(3, 4).is_empty());
             assert!(system.add_bond(3, 5).is_empty());
-            assert!(system.molecules().count() == 2);
+            assert_eq!(system.molecules().count(), 2);
 
             for particle in system.particles_mut() {
                 if particle.name == "O" {

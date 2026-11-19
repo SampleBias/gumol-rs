@@ -38,7 +38,7 @@ fn rigid_motion_has_zero_fitted_rmsd_and_a_large_unfitted_distance() {
 #[test]
 fn collinear_fit_preserves_distances_under_rotation() {
     for i in 1..=40 {
-        let t = i as f64;
+        let t = f64::from(i);
         let axis = Vector3D::new((t * 1.2).sin(), (t * 0.7).cos(), (t * 0.9).sin());
         let reference = vec![-axis, Vector3D::zero(), axis];
         let rotation = Matrix3::rotation(&Vector3D::new(0.2, 0.7, 0.1), t * 0.23);

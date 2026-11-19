@@ -84,11 +84,10 @@ impl RadiationParticle {
     /// Effective charge number used in Bethe-Bloch stopping.
     pub fn charge_number(&self) -> f64 {
         match *self {
-            RadiationParticle::Proton { .. } => 1.0,
+            RadiationParticle::Proton { .. } | RadiationParticle::Electron { .. } => 1.0,
             RadiationParticle::Alpha { .. } => 2.0,
             RadiationParticle::Gamma { .. } => 0.0,
-            RadiationParticle::HeavyIon { atomic_number, .. } => atomic_number as f64,
-            RadiationParticle::Electron { .. } => 1.0,
+            RadiationParticle::HeavyIon { atomic_number, .. } => f64::from(atomic_number),
         }
     }
 
@@ -98,7 +97,7 @@ impl RadiationParticle {
             RadiationParticle::Proton { .. } => 1.007_276,
             RadiationParticle::Alpha { .. } => 4.002_602,
             RadiationParticle::Gamma { .. } => 0.0,
-            RadiationParticle::HeavyIon { mass_number, .. } => mass_number as f64,
+            RadiationParticle::HeavyIon { mass_number, .. } => f64::from(mass_number),
             RadiationParticle::Electron { .. } => 5.485_799e-4,
         }
     }
@@ -135,27 +134,23 @@ impl std::fmt::Display for RadiationParticle {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RadiationParticle::Proton { energy_mev } => {
-                write!(f, "Proton ({:.2} MeV)", energy_mev)
+                write!(f, "Proton ({energy_mev:.2} MeV)")
             }
             RadiationParticle::Alpha { energy_mev } => {
-                write!(f, "Alpha ({:.2} MeV)", energy_mev)
+                write!(f, "Alpha ({energy_mev:.2} MeV)")
             }
             RadiationParticle::Gamma { energy_mev } => {
-                write!(f, "Gamma ({:.2} MeV)", energy_mev)
+                write!(f, "Gamma ({energy_mev:.2} MeV)")
             }
             RadiationParticle::HeavyIon {
                 atomic_number,
                 mass_number,
                 energy_mev,
             } => {
-                write!(
-                    f,
-                    "HeavyIon (Z={}, A={}, {:.2} MeV)",
-                    atomic_number, mass_number, energy_mev
-                )
+                write!(f, "HeavyIon (Z={atomic_number}, A={mass_number}, {energy_mev:.2} MeV)")
             }
             RadiationParticle::Electron { energy_mev } => {
-                write!(f, "Electron ({:.2} MeV)", energy_mev)
+                write!(f, "Electron ({energy_mev:.2} MeV)")
             }
         }
     }
@@ -591,6 +586,10 @@ impl TrackGenerator {
     }
 
     /// Fraction of `step_size` that stays inside the cell along `dir`.
+    #[expect(
+        clippy::manual_clamp,
+        reason = "preserve f64 min/max NaN and signed-zero semantics"
+    )]
     fn clip_fraction(&self, pos: &Vector3D, dir: &Vector3D) -> f64 {
         let mut t_min = f64::MAX;
         for axis in 0..3 {
@@ -887,7 +886,7 @@ mod tests {
     #[test]
     fn display_formatting() {
         let p = RadiationParticle::Proton { energy_mev: 150.0 };
-        let s = format!("{}", p);
+        let s = format!("{p}");
         assert!(s.contains("Proton"));
         assert!(s.contains("150.00"));
     }
@@ -895,7 +894,7 @@ mod tests {
     #[test]
     fn bethe_bloch_positive_for_proton() {
         let let_val = bethe_bloch_let(1.0, 1.007, 100.0);
-        assert!(let_val > 0.0, "LET should be positive, got {}", let_val);
+        assert!(let_val > 0.0, "LET should be positive, got {let_val}");
     }
 
     #[test]
@@ -976,7 +975,7 @@ mod tests {
         let gen = TrackGenerator::new(30.0);
         let p = RadiationParticle::Proton { energy_mev: 5.0 };
         let track = gen.generate(p, Vector3D::new(0.0, 15.0, 15.0), Vector3D::new(1.0, 0.0, 0.0));
-        let s = format!("{}", track);
+        let s = format!("{track}");
         assert!(s.contains("Radiation Track"));
         assert!(s.contains("Proton"));
     }
@@ -1012,30 +1011,28 @@ mod tests {
     #[test]
     fn angular_straggling_is_3d_isotropic_not_coplanar() {
         let dir = Vector3D::new(1.0, 0.0, 0.0);
-        let mut sum_y = 0.0;
-        let mut sum_z = 0.0;
-        let mut sum_y2 = 0.0;
-        let mut sum_z2 = 0.0;
+        let mut sum = [0.0, 0.0];
+        let mut sum_squared = [0.0, 0.0];
         let n = 200;
         for seg in 0..n {
             let deflected =
                 apply_angular_straggling_seeded(dir, 10.0, 1.0, 1.007, 1.0, 36.08, 42, seg);
-            sum_y += deflected[1];
-            sum_z += deflected[2];
-            sum_y2 += deflected[1] * deflected[1];
-            sum_z2 += deflected[2] * deflected[2];
+            sum[0] += deflected[1];
+            sum[1] += deflected[2];
+            sum_squared[0] += deflected[1] * deflected[1];
+            sum_squared[1] += deflected[2] * deflected[2];
         }
         // Both transverse axes (y and z) must be excited (not confined to a single plane)
-        assert!(sum_y2 > 0.0 && sum_z2 > 0.0);
-        let ratio = sum_y2 / sum_z2;
+        assert!(sum_squared[0] > 0.0 && sum_squared[1] > 0.0);
+        let ratio = sum_squared[0] / sum_squared[1];
         assert!(
             ratio > 0.5 && ratio < 2.0,
             "Transverse variance ratio y^2/z^2 should be ~1, got {ratio}"
         );
         // Mean transverse deflection should be much smaller than RMS deflection
-        let rms = ((sum_y2 + sum_z2) / n as f64).sqrt();
-        assert!((sum_y / n as f64).abs() < 0.25 * rms);
-        assert!((sum_z / n as f64).abs() < 0.25 * rms);
+        let rms = ((sum_squared[0] + sum_squared[1]) / n as f64).sqrt();
+        assert!((sum[0] / n as f64).abs() < 0.25 * rms);
+        assert!((sum[1] / n as f64).abs() < 0.25 * rms);
     }
 
     #[test]

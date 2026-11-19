@@ -234,7 +234,7 @@ mod tests {
         assert!(system.add_bond(4, 5).is_empty());
         assert!(system.add_bond(4, 6).is_empty());
         assert!(system.add_bond(5, 7).is_empty());
-        assert!(system.molecules().count() == 2);
+        assert_eq!(system.molecules().count(), 2);
 
         system.set_pair_potential(
             ("H", "H"),
@@ -325,9 +325,9 @@ mod tests {
                 system.add_molecule(crate::Molecule::new(crate::Particle::with_position(
                     "Ar",
                     Vector3D::new(
-                        (i % 5) as f64 * 4.0,
-                        (i / 5 % 5) as f64 * 4.0,
-                        (i / 25) as f64 * 4.0,
+                        f64::from(i % 5) * 4.0,
+                        f64::from(i / 5 % 5) * 4.0,
+                        f64::from(i / 25) * 4.0,
                     ),
                 )));
             }

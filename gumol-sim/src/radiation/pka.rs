@@ -152,9 +152,9 @@ mod tests {
     fn silicon_system() -> System {
         let mut system = System::with_cell(UnitCell::cubic(50.0));
         for i in 0..8 {
-            let x = (i % 2) as f64 * 2.715;
-            let y = ((i / 2) % 2) as f64 * 2.715;
-            let z = (i / 4) as f64 * 2.715;
+            let x = f64::from(i % 2) * 2.715;
+            let y = f64::from((i / 2) % 2) * 2.715;
+            let z = f64::from(i / 4) * 2.715;
             let p = Particle::with_position("Si", Vector3D::new(x, y, z));
             system.add_molecule(Molecule::new(p));
         }

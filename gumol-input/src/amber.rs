@@ -223,12 +223,10 @@ pub fn read_amber_with_nonbonded_options(
     options: &AmberOptions,
     nonbonded: &AmberNonbondedOptions,
 ) -> Result<System, Error> {
-    let pme_order = nonbonded.pme_order;
-    let dispersion_correction = nonbonded.dispersion_correction;
-    if nonbonded.lj_energy_shift && dispersion_correction {
+    if nonbonded.lj_energy_shift && nonbonded.dispersion_correction {
         return Err(Error::from("Amber LJ energy shifting with dispersion correction is not supported; specify the intended potential explicitly"));
     }
-    validate_amber_options(options, pme_order)?;
+    validate_amber_options(options, nonbonded.pme_order)?;
     let flags = parse_flags(prmtop)?;
     let natom = flag_floats(&flags, "CHARGE")?.len();
     if natom == 0 {
@@ -290,7 +288,7 @@ pub fn read_amber_with_nonbonded_options(
     }
 
     let mut system = System::with_cell(cell_from_inpcrd(coordinates.cell)?);
-    if dispersion_correction && system.cell.is_infinite() {
+    if nonbonded.dispersion_correction && system.cell.is_infinite() {
         return Err(Error::from("Amber dispersion correction requires a periodic cell"));
     }
     add_molecules(
@@ -308,23 +306,14 @@ pub fn read_amber_with_nonbonded_options(
     add_bonded_potentials(&mut system, &bonds, &angles, &dihedrals);
     if has_lj {
         let cutoff = options.cutoff.expect("cutoff checked above");
-        add_lennard_jones(
-            &mut system,
-            &type_names,
-            &lj_index,
-            &acoef,
-            &bcoef,
-            cutoff,
-            dispersion_correction,
-            nonbonded.lj_energy_shift,
-        )?;
+        add_lennard_jones(&mut system, &type_names, &lj_index, &acoef, &bcoef, cutoff, nonbonded)?;
         for (&(i, j), &scale) in &lj_scales {
             system.set_lennard_jones_scale(i, j, scale);
         }
     }
     if has_charge {
         let cutoff = options.cutoff.expect("cutoff checked above");
-        add_coulomb(&mut system, options, cutoff, coulomb_scales, pme_order);
+        add_coulomb(&mut system, options, cutoff, coulomb_scales, nonbonded.pme_order);
     }
     warn_missing_bonded(&system);
     attach_labels(&mut system, &flags, natom)?;
@@ -584,8 +573,7 @@ fn add_lennard_jones(
     acoef: &[f64],
     bcoef: &[f64],
     cutoff: f64,
-    dispersion_correction: bool,
-    energy_shift: bool,
+    nonbonded: &AmberNonbondedOptions,
 ) -> Result<(), Error> {
     let ntypes = type_names.len();
     for type_i in 0..ntypes {
@@ -603,13 +591,13 @@ fn add_lennard_jones(
                 continue;
             }
             let potential = Box::new(LennardJonesAB { a, b });
-            let mut interaction = if energy_shift {
+            let mut interaction = if nonbonded.lj_energy_shift {
                 PairInteraction::shifted(potential, cutoff)
             } else {
                 PairInteraction::new(potential, cutoff)
             };
             interaction.set_restriction(PairRestriction::Exclude13);
-            if dispersion_correction {
+            if nonbonded.dispersion_correction {
                 interaction.enable_tail_corrections();
             }
             system.set_pair_potential((&type_names[type_i], &type_names[type_j]), interaction);
@@ -1307,6 +1295,7 @@ mod tests {
     use gumol_core::units;
     use gumol_core::{EnergyEvaluator, Potential};
     use std::f64::consts::PI;
+    use std::fmt::Write as _;
 
     fn format_integers(values: &[i64]) -> String {
         let mut text = String::new();
@@ -1314,7 +1303,7 @@ mod tests {
             if index > 0 && index % 10 == 0 {
                 text.push('\n');
             }
-            text.push_str(&format!("{value:8}"));
+            write!(&mut text, "{value:8}").unwrap();
         }
         text.push('\n');
         text
@@ -1326,7 +1315,7 @@ mod tests {
             if index > 0 && index % 5 == 0 {
                 text.push('\n');
             }
-            text.push_str(&format!("{value:16.8E}"));
+            write!(&mut text, "{value:16.8E}").unwrap();
         }
         text.push('\n');
         text
@@ -1338,7 +1327,7 @@ mod tests {
             if index > 0 && index % 20 == 0 {
                 text.push('\n');
             }
-            text.push_str(&format!("{value:<4}"));
+            write!(&mut text, "{value:<4}").unwrap();
         }
         text.push('\n');
         text
@@ -1442,6 +1431,14 @@ bond
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "retain the complete Amber reference fixture and checks together"
+    )]
+    #[expect(
+        clippy::float_cmp,
+        reason = "the fixture requires exact zero and deterministic energy comparisons"
+    )]
     fn dihedral_phase_and_lennard_jones_14_scale() {
         let half_pi = PI / 2.0;
         let prmtop = format!(
@@ -1544,8 +1541,10 @@ dihedral
    1.0000000   0.0000000   0.0000000   1.0000000   0.0000000   1.0000000
   30.0000000  30.0000000  30.0000000  90.0000000  90.0000000  90.0000000
 ";
-        let mut options = AmberOptions::default();
-        options.cutoff = Some(8.0);
+        let options = AmberOptions {
+            cutoff: Some(8.0),
+            ..AmberOptions::default()
+        };
         let system = read_amber(&prmtop, inpcrd, &options).expect("amber read");
         let evaluator = EnergyEvaluator::new(&system);
 
@@ -1775,6 +1774,17 @@ order
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "retain the complete Amber reference fixture and checks together"
+    )]
+    #[cfg_attr(
+        feature = "pme",
+        expect(
+            clippy::float_cmp,
+            reason = "verify exact agreement between equivalent PME configurations"
+        )
+    )]
     fn coulomb_14_scale_matches_explicit_ewald_scale() {
         let prmtop = format!(
             "\
@@ -1858,8 +1868,10 @@ charges
    3.0000000   0.0000000   0.0000000   4.5000000   0.0000000   0.0000000
   30.0000000  30.0000000  30.0000000  90.0000000  90.0000000  90.0000000
 ";
-        let mut options = AmberOptions::default();
-        options.cutoff = Some(8.0);
+        let options = AmberOptions {
+            cutoff: Some(8.0),
+            ..AmberOptions::default()
+        };
         let amber = read_amber(&prmtop, inpcrd, &options).expect("amber read");
 
         let mut reference = System::with_cell(UnitCell::ortho(30.0, 30.0, 30.0));
@@ -1886,8 +1898,11 @@ charges
 
         #[cfg(feature = "pme")]
         for (spacing, order) in [(0.7, 4), (2.2, 4), (0.7, 6), (0.7, 8)] {
-            options.coulomb = AmberCoulomb::Pme;
-            options.pme_spacing = spacing;
+            let options = AmberOptions {
+                coulomb: AmberCoulomb::Pme,
+                pme_spacing: spacing,
+                ..options.clone()
+            };
             let imported =
                 read_amber_with_pme_order(&prmtop, inpcrd, &options, order).expect("Amber PME");
             if order == 6 {

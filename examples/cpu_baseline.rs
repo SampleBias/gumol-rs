@@ -10,7 +10,7 @@ fn main() {
     let workload = args.get(1).map_or("mc", String::as_str);
     let n: usize = args.get(2).map_or(2000, |s| s.parse().unwrap());
     let iterations: usize = args.get(3).map_or(100, |s| s.parse().unwrap());
-    assert!(n >= 64 && iterations > 0 && n % 2 == 0);
+    assert!(n >= 64 && iterations > 0 && n.is_multiple_of(2));
     let side = (n as f64).cbrt().ceil() as usize;
     let length = side as f64 * 3.5;
     let cell = match workload {

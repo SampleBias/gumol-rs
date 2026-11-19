@@ -495,7 +495,7 @@ impl PairPotential for BornMayerHuggins {
 
 /// Morse potential
 ///
-/// $$ V(x) = \text{depth} * \left( 1 - \exp(a (x_0 - x))^2 \right)$$
+/// $$ V(x) = \text{depth} * \left( 1 - \exp(a (x_0 - x)) \right)^2 $$
 ///
 /// where the parameters are $x_0$ for the equilibrium value, `depth` for the
 /// well depth, and $a$ for the well width.
@@ -507,7 +507,7 @@ impl PairPotential for BornMayerHuggins {
 /// # use gumol_core::energy::Morse;
 /// let potential = Morse { a: 2.0, x0: 1.3, depth: 4.0 };
 /// assert_eq!(potential.energy(1.0), 2.703517287822119);
-/// assert_eq!(potential.force(1.0), -37.12187076378477);
+/// assert!((potential.force(1.0) - 23.96796995753662).abs() < 1e-12);
 /// ```
 #[derive(Clone, Copy)]
 pub struct Morse {
@@ -659,8 +659,8 @@ impl ZBL {
     /// * `z2` - Atomic number of the second species
     pub fn new(z1: u32, z2: u32) -> ZBL {
         assert!(z1 > 0 && z2 > 0, "Atomic numbers must be positive");
-        let z1f = z1 as f64;
-        let z2f = z2 as f64;
+        let z1f = f64::from(z1);
+        let z2f = f64::from(z2);
         let screening_length =
             0.8854 * crate::consts::BOHR_RADIUS / (z1f.powf(0.23) + z2f.powf(0.23));
         let coulomb_prefactor = z1f * z2f / crate::consts::FOUR_PI_EPSILON_0;
@@ -739,7 +739,7 @@ impl PairPotential for ZBL {
 ///     Box::new(zbl), Box::new(lj), 0.5, 2.0,
 /// );
 /// // Below r_inner: pure ZBL
-/// assert!(spline.energy(0.3) > 100.0);
+/// assert!((spline.energy(0.3) - zbl.energy(0.3)).abs() < 1e-10);
 /// // Above r_outer: pure LJ
 /// let e_spline = spline.energy(3.0);
 /// let e_lj = lj.energy(3.0);
@@ -973,7 +973,7 @@ impl PairPotential for Mie {
     fn tail_energy(&self, cutoff: f64) -> f64 {
         if self.m <= 3.0 {
             return 0.0;
-        };
+        }
         let sigma_rc = self.sigma / cutoff;
         let n_3 = self.n - 3.0;
         let m_3 = self.m - 3.0;
@@ -985,7 +985,7 @@ impl PairPotential for Mie {
     fn tail_virial(&self, cutoff: f64) -> f64 {
         if self.m <= 3.0 {
             return 0.0;
-        };
+        }
         let sigma_rc = self.sigma / cutoff;
         let n_3 = self.n - 3.0;
         let m_3 = self.m - 3.0;

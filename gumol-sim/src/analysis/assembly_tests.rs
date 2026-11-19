@@ -33,7 +33,7 @@ fn brute_nearest(first: Vector3D, second: Vector3D) -> Vector3D {
         for j in -1..=1 {
             for k in -1..=1 {
                 let v = second - first
-                    + Vector3D::new(i as f64 * 20.0, j as f64 * 20.0, k as f64 * 20.0);
+                    + Vector3D::new(f64::from(i) * 20.0, f64::from(j) * 20.0, f64::from(k) * 20.0);
                 if best.as_ref().is_none_or(|old: &Vector3D| v.norm2() < old.norm2()) {
                     best = Some(v);
                 }

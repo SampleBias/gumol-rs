@@ -173,7 +173,7 @@ impl<'a> MoleculeRef<'a> {
     }
 }
 
-impl<'a> Deref for MoleculeRef<'a> {
+impl Deref for MoleculeRef<'_> {
     type Target = Bonding;
 
     fn deref(&self) -> &Self::Target {
@@ -236,7 +236,7 @@ impl<'a> MoleculeRefMut<'a> {
     }
 }
 
-impl<'a> Deref for MoleculeRefMut<'a> {
+impl Deref for MoleculeRefMut<'_> {
     type Target = Bonding;
 
     fn deref(&self) -> &Self::Target {
@@ -307,15 +307,12 @@ mod tests {
     use super::*;
     use crate::ParticleKind;
 
-    use lazy_static::lazy_static;
-
     /// Create particles with intialized kind for the tests
     fn particle(name: &str) -> Particle {
         use std::collections::HashMap;
-        use std::sync::Mutex;
-        lazy_static! {
-            static ref KINDS: Mutex<HashMap<String, u32>> = Mutex::new(HashMap::new());
-        }
+        use std::sync::{LazyLock, Mutex};
+        static KINDS: LazyLock<Mutex<HashMap<String, u32>>> =
+            LazyLock::new(|| Mutex::new(HashMap::new()));
         let mut kind_map = KINDS.lock().unwrap();
         let nkinds = kind_map.len() as u32;
         let &mut kind = kind_map.entry(name.into()).or_insert(nkinds);

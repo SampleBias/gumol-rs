@@ -4,6 +4,12 @@ Approved model-selection direction and outstanding review decisions are recorded
 in [STUDY_DECISION_RECORD.md](STUDY_DECISION_RECORD.md). This does not close the
 protocol or scientific gates.
 
+**Phase 2 development:** complete under the user-approved
+[narrow closeout](study-readiness/phase-02-development-closeout-decision-20261119.md);
+independent review, further scientific validation and further automated VERS
+runs are deferred. The scientific and production gates in this ledger remain
+open and are not converted to passes by that development status.
+
 Baseline revision: `a8a272f9daee81d449f717d5c9f637a634fc0ddd`. The [Final Push Plan](../dev_archive/docs/FINAL_PUSH_PLAN.md) was approved for execution. This ledger distinguishes completed checks from scientific gates; all scientific gates are open until their prospective criteria and supporting evidence are reviewed. Dates describe the execution environment, not independent certification.
 
 | Gate | Status | Evidence and next action |

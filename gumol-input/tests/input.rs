@@ -147,9 +147,8 @@ fn run_interactions_bad(root: &str) {
             let message = get_error_message(test_case);
 
             let mut system = System::new();
-            let result = InteractionsInput::from_str(test_case)
-                .and_then(|input| input.read(&mut system))
-                .map_err(|err| err);
+            let result =
+                InteractionsInput::from_str(test_case).and_then(|input| input.read(&mut system));
 
             match result {
                 Err(Error::Config(reason)) => {

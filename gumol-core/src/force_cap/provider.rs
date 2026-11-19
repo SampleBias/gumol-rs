@@ -9,19 +9,23 @@
 //! # Example
 //!
 //! ```
-//! use gumol_core::{System, ForceCap};
-//! use gumol_core::force_cap::ForceProviderWithCap;
-//! use gumol_core::ForceProvider;
+//! use gumol_core::{System, ForceCap, ForceProvider, Vector3D};
+//! use gumol_core::force_cap::provider::ForceProviderWithCap;
 //! use std::sync::Arc;
 //!
-//! let mut system = System::new();
-//! // ... setup system ...
+//! struct ExampleProvider;
+//! impl ForceProvider for ExampleProvider {
+//!     fn forces(&self, _: &System) -> Vec<Vector3D> {
+//!         vec![Vector3D::new(1000.0, 0.0, 0.0)]
+//!     }
+//! }
+//! let system = System::new();
 //!
 //! // Create force cap
 //! let force_cap = ForceCap::new(Some(500.0));
 //!
-//! // Get existing force provider (e.g., GPU)
-//! let existing_provider = system.get_force_provider();
+//! // Use an existing force provider (e.g., GPU)
+//! let existing_provider = Arc::new(ExampleProvider);
 //!
 //! // Wrap with force cap
 //! let capped_provider = ForceProviderWithCap::new(
@@ -29,8 +33,7 @@
 //!     force_cap
 //! );
 //!
-//! // Set as force provider
-//! system.set_force_provider(Arc::new(capped_provider));
+//! assert_eq!(capped_provider.forces(&system)[0].norm(), 500.0);
 //! ```
 
 use std::sync::Arc;
@@ -47,14 +50,14 @@ use crate::{ForceProvider, System, Vector3D};
 /// # Example
 ///
 /// ```
-/// # use gumol_core::{System, ForceCap, Vector3D};
-/// # use gumol_core::force_cap::ForceProviderWithCap;
+/// # use gumol_core::{System, ForceCap, ForceProvider, Vector3D};
+/// # use gumol_core::force_cap::provider::ForceProviderWithCap;
 /// # use std::sync::Arc;
 ///
 /// struct CustomForceProvider;
 ///
 /// impl ForceProvider for CustomForceProvider {
-///     fn forces(&self, system: &System) -> Vec<Vector3D> {
+///     fn forces(&self, _system: &System) -> Vec<Vector3D> {
 ///         // Custom force computation
 ///         vec![]
 ///     }
@@ -97,7 +100,7 @@ impl ForceProviderWithCap {
     ///
     /// ```
     /// # use gumol_core::{System, ForceCap};
-    /// # use gumol_core::force_cap::ForceProviderWithCap;
+    /// # use gumol_core::force_cap::provider::ForceProviderWithCap;
     /// # use gumol_core::ForceProvider;
     /// # use std::sync::Arc;
     /// # struct DummyProvider;

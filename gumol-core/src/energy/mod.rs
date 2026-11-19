@@ -42,6 +42,7 @@
 //!     # fn tail_virial(&self, cutoff: f64) -> f64 {0.0}
 //! }
 //! impl DihedralPotential for OnePotential {}
+//! assert_eq!(OnePotential.energy(1.0), 1.0);
 //! ```
 //!
 //! # Global and Coulombic potentials
@@ -94,6 +95,7 @@ use crate::{Matrix3, Vector3D};
 ///         0.0
 ///     }
 /// }
+/// assert!(HardSphere { r: 1.0 }.energy(0.5).is_infinite());
 /// ```
 pub trait Potential: Sync + Send {
     /// Get the energy corresponding to the variable `x`
@@ -138,6 +140,7 @@ pub trait Potential: Sync + Send {
 ///         return 0.0;
 ///     }
 /// }
+/// assert_eq!(Null.energy(1.0), 0.0);
 /// ```
 pub trait PairPotential: Potential + BoxClonePair {
     /// Compute the virial contribution corresponding to the distance `r`
@@ -229,6 +232,7 @@ impl_box_clone!(PairPotential, BoxClonePair, box_clone_pair);
 ///
 /// // Now we can use the Null potential for bonds
 /// impl BondPotential for Null {}
+/// assert_eq!(Null.energy(1.0), 0.0);
 /// ```
 pub trait BondPotential: Potential + BoxCloneBond {
     /// Compute the virial contribution corresponding to the distance `r`
@@ -263,6 +267,7 @@ impl_box_clone!(BondPotential, BoxCloneBond, box_clone_bond);
 ///
 /// // Now we can use the Null potential for angles
 /// impl AnglePotential for Null {}
+/// assert_eq!(Null.energy(1.0), 0.0);
 /// ```
 pub trait AnglePotential: Potential + BoxCloneAngle {}
 impl_box_clone!(AnglePotential, BoxCloneAngle, box_clone_angle);
@@ -285,6 +290,7 @@ impl_box_clone!(AnglePotential, BoxCloneAngle, box_clone_angle);
 ///
 /// // Now we can use the Null potential for dihedral angles
 /// impl DihedralPotential for Null {}
+/// assert_eq!(Null.energy(1.0), 0.0);
 /// ```
 pub trait DihedralPotential: Potential + BoxCloneDihedral {}
 impl_box_clone!(DihedralPotential, BoxCloneDihedral, box_clone_dihedral);

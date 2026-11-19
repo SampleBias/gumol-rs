@@ -15,6 +15,10 @@
 //! Other units are derived from these primitives units. For examples, the
 //! internal unit for energy is 1e-4 kJ/mol.
 #![allow(clippy::unreadable_literal)]
+#![expect(
+    clippy::non_std_lazy_statics,
+    reason = "preserve the public static's concrete type"
+)]
 
 use std::collections::BTreeMap;
 use std::error::Error;

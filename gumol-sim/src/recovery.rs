@@ -125,7 +125,7 @@ fn create_temporary(parent: &Path, destination: &Path) -> Result<(TemporaryFile,
         }
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(file) => return Ok((TemporaryFile(Some(path)), file)),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(error) => return Err(format!("cannot create phase-space temporary file: {error}")),
         }
     }
@@ -950,7 +950,12 @@ mod tests {
     }
 
     #[test]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "keep the complete checkpoint compatibility test together"
+    )]
     fn diagnostic_bundle_checks_compatibility_without_mutation() {
+        use rand::SeedableRng;
         let (system, integrator, thermostat, bundle) = diagnostic_bundle();
         let encoded = bundle.to_json().unwrap();
         let decoded = UnconstrainedMdBundle::from_json(&encoded).unwrap();
@@ -1019,7 +1024,6 @@ mod tests {
                 BUNDLE_HASH
             )
             .is_err());
-        use rand::SeedableRng;
         let external =
             CSVRThermostat::from_rng(300.0, 100.0, Box::new(rand::rngs::StdRng::seed_from_u64(17)));
         assert!(decoded
@@ -1306,6 +1310,13 @@ mod tests {
     fn constrained_water_restart_is_only_a_small_diagnostic() {
         use crate::md::{ConstraintPolicy, Integrator, VelocityVerlet};
         use gumol_core::Harmonic;
+        fn constrained(seed: u64) -> Simulation {
+            let integrator =
+                VelocityVerlet::new(2.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+            let mut md = MolecularDynamics::from_integrator(Box::new(integrator));
+            md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, seed)));
+            Simulation::new(Box::new(md))
+        }
         let mut initial = System::with_cell(UnitCell::cubic(20.0));
         let angle = 104.52_f64.to_radians();
         let mut oxygen = Particle::with_position("O", [10.0, 10.0, 10.0].into());
@@ -1328,13 +1339,6 @@ mod tests {
         initial.add_molecule(water);
         initial.set_bond_potential(("O", "H"), Box::new(Harmonic { k: 1.0, x0: 0.9572 }));
         initial.set_angle_potential(("H", "O", "H"), Box::new(Harmonic { k: 1.0, x0: angle }));
-        fn constrained(seed: u64) -> Simulation {
-            let integrator =
-                VelocityVerlet::new(2.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds);
-            let mut md = MolecularDynamics::from_integrator(Box::new(integrator));
-            md.set_thermostat(Box::new(CSVRThermostat::with_seed(300.0, 100.0, seed)));
-            Simulation::new(Box::new(md))
-        }
         let mut uninterrupted = initial.clone();
         let mut partial = initial.clone();
         constrained(17).run(&mut uninterrupted, 100);

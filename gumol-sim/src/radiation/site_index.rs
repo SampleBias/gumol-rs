@@ -79,7 +79,9 @@ impl<'a> TriclinicSiteIndex<'a> {
         let mut delta = point - self.sites[node.site];
         self.cell.vector_image(&mut delta);
         let d2 = delta.norm2();
-        if d2 < best.1 || (d2 == best.1 && node.site < best.0) {
+        if d2 < best.1
+            || (d2.partial_cmp(&best.1) == Some(std::cmp::Ordering::Equal) && node.site < best.0)
+        {
             *best = (node.site, d2);
         }
         let bounds = node.children.each_ref().map(|child| {
@@ -238,7 +240,9 @@ impl Node {
             }
         }
         let d2 = delta.norm2();
-        if d2 < best.1 || (d2 == best.1 && self.site < best.0) {
+        if d2 < best.1
+            || (d2.partial_cmp(&best.1) == Some(std::cmp::Ordering::Equal) && self.site < best.0)
+        {
             *best = (self.site, d2);
         }
         let bounds = self
@@ -276,18 +280,18 @@ mod tests {
             let sites: Vec<_> = (0..257)
                 .map(|i| {
                     cell.cartesian(&Vector3D::new(
-                        (i * 17 % 101) as f64 / 31.0 - 1.0,
-                        (i * 29 % 113) as f64 / 37.0 - 1.0,
-                        (i * 43 % 127) as f64 / 41.0 - 1.0,
+                        f64::from(i * 17 % 101) / 31.0 - 1.0,
+                        f64::from(i * 29 % 113) / 37.0 - 1.0,
+                        f64::from(i * 43 % 127) / 41.0 - 1.0,
                     ))
                 })
                 .collect();
             let index = TriclinicSiteIndex::new(&sites, &cell).unwrap();
             for i in 0..400 {
                 let point = cell.cartesian(&Vector3D::new(
-                    (i * 19 % 151) as f64 / 29.0 - 2.0,
-                    (i * 31 % 157) as f64 / 33.0 - 2.0,
-                    (i * 47 % 163) as f64 / 39.0 - 2.0,
+                    f64::from(i * 19 % 151) / 29.0 - 2.0,
+                    f64::from(i * 31 % 157) / 33.0 - 2.0,
+                    f64::from(i * 47 % 163) / 39.0 - 2.0,
                 ));
                 let expected = sites
                     .iter()
@@ -322,17 +326,20 @@ mod tests {
         let sites: Vec<_> = (0..257)
             .map(|i| {
                 Vector3D::new(
-                    (i * 17 % 101) as f64 / 5.0,
-                    (i * 29 % 113) as f64 / 7.0,
-                    (i * 43 % 127) as f64 / 9.0,
+                    f64::from(i * 17 % 101) / 5.0,
+                    f64::from(i * 29 % 113) / 7.0,
+                    f64::from(i * 43 % 127) / 9.0,
                 )
             })
             .collect();
         for cell in [UnitCell::ortho(23.0, 19.0, 17.0), UnitCell::infinite()] {
             let tree = SiteIndex::new(&sites, &cell).unwrap();
             for i in 0..173 {
-                let p =
-                    Vector3D::new(i as f64 * 0.73 - 42.0, i as f64 * 0.31 - 23.0, i as f64 * 0.17);
+                let p = Vector3D::new(
+                    f64::from(i) * 0.73 - 42.0,
+                    f64::from(i) * 0.31 - 23.0,
+                    f64::from(i) * 0.17,
+                );
                 let expected = sites
                     .iter()
                     .enumerate()
@@ -362,16 +369,20 @@ mod tests {
         let sites: Vec<_> = (0..257)
             .map(|i| {
                 Vector3D::new(
-                    (i * 17 % 101) as f64 / 5.0,
-                    (i * 29 % 113) as f64 / 7.0,
-                    (i * 43 % 127) as f64 / 9.0,
+                    f64::from(i * 17 % 101) / 5.0,
+                    f64::from(i * 29 % 113) / 7.0,
+                    f64::from(i * 43 % 127) / 9.0,
                 )
             })
             .collect();
         for cell in [UnitCell::infinite(), UnitCell::ortho(23.0, 19.0, 17.0)] {
             let tree = SiteIndex::new(&sites, &cell).unwrap();
             for i in 0..100 {
-                let point = Vector3D::new(i as f64 * 0.73 - 20.0, i as f64 * 0.31, i as f64 * 0.17);
+                let point = Vector3D::new(
+                    f64::from(i) * 0.73 - 20.0,
+                    f64::from(i) * 0.31,
+                    f64::from(i) * 0.17,
+                );
                 for radius in [0.0, 1.0, 3.0, 20.0] {
                     let expected: Vec<_> = sites
                         .iter()
