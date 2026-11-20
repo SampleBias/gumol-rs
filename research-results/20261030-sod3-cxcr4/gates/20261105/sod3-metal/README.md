@@ -1,8 +1,6 @@
 # SOD3 copper–zinc model preparation
 
-Status: **starting cluster geometries and model hypotheses only**. No metal-site
-force field, QM calculation, complete protein construct or production-ready
-topology has been produced. The candidate variants have not been ranked.
+This 5 November record preserves the starting geometries and metal-state hypotheses. The [Phase 3 calculations](../../20261108/phase-03-sod3/METAL_CLUSTER.md) extend this work with electronic geometry optimizations, curvature and control-environment checks. Metal force-field fitting and production topology remain open.
 
 ## Structural evidence
 
@@ -32,7 +30,7 @@ alternates, are unresolved. Other chains show distinct distances. Geometry and
 occupancy alone do **not** establish the oxidation state, protonation, bond
 orders, or simultaneous solvent occupancy.
 
-The [SOD3 QM/MM study by Luo et al.](https://doi.org/10.1021/acs.jpcb.7b03589)
+The [SOD3 QM/MM study by Lintuluoto et al.](https://doi.org/10.1021/acs.jpcb.7b03589)
 describes a His113 bridge in the Cu(II)/Zn(II) resting state and a protonation
 change associated with reduction to Cu(I). That motivates considering at
 least an oxidized bridged state and a reduced, protonated, unbridged state as

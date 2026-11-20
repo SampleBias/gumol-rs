@@ -1,0 +1,610 @@
+{
+  "source_fragments": {
+    "3c2s": "fb1bbe2b68aed79d1aedcd977e4cc30ca57469bfa9fb34522f49f56e946e5476",
+    "4q6y": "10b4e95d02df85a97a1ce28cd10b5d9b3553934bf512d6534ac9885e19c1f841"
+  },
+  "constructs": {
+    "SOD3_reference": {
+      "source_sha256": "c273cd125d1c52463fea8508c55e62f9038687ac362eb169da661e6a5ad43969",
+      "chains": {
+        "A": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": -15,
+          "minimum_external_nonlinked_A": 2.2002168074987525,
+          "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+          "ND2_C1_A": 1.442679798153422
+        },
+        "B": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 90,
+          "ND2_C1_twist_deg": 30,
+          "minimum_external_nonlinked_A": 2.200831433799507,
+          "minimum_sugar_to_rest_of_structure_A": 2.631398487496711,
+          "ND2_C1_A": 1.4427900055101552
+        },
+        "C": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": -60,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.200524937372896,
+          "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+          "ND2_C1_A": 1.443172200397443
+        },
+        "D": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.2000118181500743,
+          "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+          "ND2_C1_A": 1.4422638454873677
+        }
+      },
+      "template": {
+        "internal_link_lengths_A": [
+          1.4489948240073174,
+          1.3941929565164233,
+          1.434304361005709,
+          1.4342395197455713,
+          1.4406738006918856,
+          1.4330247729889383,
+          1.4424461861712556,
+          1.4541812129167386,
+          1.4424461861712556,
+          1.4500000000000013,
+          1.4500000000000033
+        ],
+        "closest_nonlinked_interresidue_pair": [
+          [
+            1,
+            "C6"
+          ],
+          [
+            9,
+            "C1"
+          ]
+        ],
+        "closest_nonlinked_interresidue_A": 2.2573743597374367,
+        "terminal_O6_C2_rotations_deg": [
+          0,
+          90
+        ]
+      },
+      "glycan_heavy_atoms_per_site": 161,
+      "interresidue_LINK_records": 48,
+      "product_sha256": "33ded04b521b61e515917e3883aee473e78447d5c4a41172c6aefd1608a2a70c",
+      "OpenMM_readback": {
+        "residues": {
+          "A": 222,
+          "B": 222,
+          "C": 222,
+          "D": 222,
+          "E": 12,
+          "F": 12,
+          "G": 12,
+          "H": 12
+        },
+        "LINK_edges": 48,
+        "sugar_intraresidue_bonds": {
+          "E": 161,
+          "F": 161,
+          "G": 161,
+          "H": 161
+        }
+      },
+      "combined_metal_views": {
+        "Cu-A/water-include": {
+          "product_sha256": "03268a3cb1cf2157387b9ebb979e71959ded2e68a596d99d54b222aa73339fdf",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-A/water-omit": {
+          "product_sha256": "3d3f628f64127de8659e8c49c18c3ad4a89cab8b46c9fdb35b6efe6179e69420",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        },
+        "Cu-B/water-include": {
+          "product_sha256": "77cb240f035832f2d1a42cf0f904a347dde5c4d3e33ccc6b2c010e24288145e8",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-B/water-omit": {
+          "product_sha256": "7328a214d8170cdedc25ed13978bf378d27790cb4f712f10aefd3cfca8b2ee41",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        }
+      }
+    },
+    "SOD3_C195S_mature": {
+      "source_sha256": "f62571be8b1136dcdaae1259b6d6de68e8ebf8589b68bda2fcce1ef5d66f235a",
+      "chains": {
+        "A": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": -15,
+          "minimum_external_nonlinked_A": 2.2002168074987525,
+          "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+          "ND2_C1_A": 1.442679798153422
+        },
+        "B": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 90,
+          "ND2_C1_twist_deg": 30,
+          "minimum_external_nonlinked_A": 2.200831433799507,
+          "minimum_sugar_to_rest_of_structure_A": 2.631398487496711,
+          "ND2_C1_A": 1.4427900055101552
+        },
+        "C": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": -60,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.200524937372896,
+          "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+          "ND2_C1_A": 1.443172200397443
+        },
+        "D": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.2000118181500743,
+          "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+          "ND2_C1_A": 1.4422638454873677
+        }
+      },
+      "template": {
+        "internal_link_lengths_A": [
+          1.4489948240073174,
+          1.3941929565164233,
+          1.434304361005709,
+          1.4342395197455713,
+          1.4406738006918856,
+          1.4330247729889383,
+          1.4424461861712556,
+          1.4541812129167386,
+          1.4424461861712556,
+          1.4500000000000013,
+          1.4500000000000033
+        ],
+        "closest_nonlinked_interresidue_pair": [
+          [
+            1,
+            "C6"
+          ],
+          [
+            9,
+            "C1"
+          ]
+        ],
+        "closest_nonlinked_interresidue_A": 2.2573743597374367,
+        "terminal_O6_C2_rotations_deg": [
+          0,
+          90
+        ]
+      },
+      "glycan_heavy_atoms_per_site": 161,
+      "interresidue_LINK_records": 48,
+      "product_sha256": "bc539ef2d13004a04d346ba98c8e3c4cab9a857dd8f207b98a80eb9f864c9c62",
+      "OpenMM_readback": {
+        "residues": {
+          "A": 222,
+          "B": 222,
+          "C": 222,
+          "D": 222,
+          "E": 12,
+          "F": 12,
+          "G": 12,
+          "H": 12
+        },
+        "LINK_edges": 48,
+        "sugar_intraresidue_bonds": {
+          "E": 161,
+          "F": 161,
+          "G": 161,
+          "H": 161
+        }
+      },
+      "combined_metal_views": {
+        "Cu-A/water-include": {
+          "product_sha256": "e23767f08d73a988da7faa8285a0d2d4ab8870455643cad2e4865f9a5fdc9081",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-A/water-omit": {
+          "product_sha256": "1b0c1d6675890ff8fb5d1b3b7a37fb5e026a3ee305c52b745a79955655d01077",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        },
+        "Cu-B/water-include": {
+          "product_sha256": "68545c024f0c93bd3c722e0d75a1a891de041005d3893e3dd0208ae81b47404f",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-B/water-omit": {
+          "product_sha256": "ebde78635cd780c644a2914e269809f8c0f60e653b9e6bdca30c7e13306a868c",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        }
+      }
+    },
+    "SOD3_R213G_mature": {
+      "source_sha256": "38822fcdc1cfe86d4b19510e7ba6d54559b9bb6cf8fb813658cca28df25aea40",
+      "chains": {
+        "A": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": -15,
+          "minimum_external_nonlinked_A": 2.2002168074987525,
+          "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+          "ND2_C1_A": 1.442679798153422
+        },
+        "B": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 90,
+          "ND2_C1_twist_deg": 30,
+          "minimum_external_nonlinked_A": 2.200831433799507,
+          "minimum_sugar_to_rest_of_structure_A": 2.631398487496711,
+          "ND2_C1_A": 1.4427900055101552
+        },
+        "C": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": -60,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.200524937372896,
+          "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+          "ND2_C1_A": 1.443172200397443
+        },
+        "D": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.2000118181500743,
+          "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+          "ND2_C1_A": 1.4422638454873677
+        }
+      },
+      "template": {
+        "internal_link_lengths_A": [
+          1.4489948240073174,
+          1.3941929565164233,
+          1.434304361005709,
+          1.4342395197455713,
+          1.4406738006918856,
+          1.4330247729889383,
+          1.4424461861712556,
+          1.4541812129167386,
+          1.4424461861712556,
+          1.4500000000000013,
+          1.4500000000000033
+        ],
+        "closest_nonlinked_interresidue_pair": [
+          [
+            1,
+            "C6"
+          ],
+          [
+            9,
+            "C1"
+          ]
+        ],
+        "closest_nonlinked_interresidue_A": 2.2573743597374367,
+        "terminal_O6_C2_rotations_deg": [
+          0,
+          90
+        ]
+      },
+      "glycan_heavy_atoms_per_site": 161,
+      "interresidue_LINK_records": 48,
+      "product_sha256": "89551013ec00f6875c74e270f108193e827a4ad8ad69ddf5e98905f5d6ccbd74",
+      "OpenMM_readback": {
+        "residues": {
+          "A": 222,
+          "B": 222,
+          "C": 222,
+          "D": 222,
+          "E": 12,
+          "F": 12,
+          "G": 12,
+          "H": 12
+        },
+        "LINK_edges": 48,
+        "sugar_intraresidue_bonds": {
+          "E": 161,
+          "F": 161,
+          "G": 161,
+          "H": 161
+        }
+      },
+      "combined_metal_views": {
+        "Cu-A/water-include": {
+          "product_sha256": "919ee9e4e7e9be780436b9b031a77856bea60326e8ce094d216e1a020bdc6282",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-A/water-omit": {
+          "product_sha256": "c0f4be0ca2b00e69d40f7e02544e80fabf4f894e3fc71749e22198cd5124d745",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        },
+        "Cu-B/water-include": {
+          "product_sha256": "a52407bacb4362275ff991f46a5ee2649d31342c46943780fb2107f44b57c31d",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-B/water-omit": {
+          "product_sha256": "747fd06f077a222eccfde7ae7e1a71b0f8df108c7ee6868c4550a685e2d45f2f",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        }
+      }
+    },
+    "SOD3_N180A_R186A_mature": {
+      "source_sha256": "eae275acd58b3c533e6b80150a54221298893608364ab561ae910b85780dd0de",
+      "chains": {
+        "A": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": -15,
+          "minimum_external_nonlinked_A": 2.2002168074987525,
+          "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+          "ND2_C1_A": 1.442679798153422
+        },
+        "B": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 90,
+          "ND2_C1_twist_deg": 30,
+          "minimum_external_nonlinked_A": 2.200831433799507,
+          "minimum_sugar_to_rest_of_structure_A": 2.631398487496711,
+          "ND2_C1_A": 1.4427900055101552
+        },
+        "C": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": -60,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.200524937372896,
+          "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+          "ND2_C1_A": 1.443172200397443
+        },
+        "D": {
+          "chi1_delta_deg": 0,
+          "chi2_delta_deg": 0,
+          "ND2_C1_twist_deg": 0,
+          "minimum_external_nonlinked_A": 2.2000118181500743,
+          "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+          "ND2_C1_A": 1.4422638454873677
+        }
+      },
+      "template": {
+        "internal_link_lengths_A": [
+          1.4489948240073174,
+          1.3941929565164233,
+          1.434304361005709,
+          1.4342395197455713,
+          1.4406738006918856,
+          1.4330247729889383,
+          1.4424461861712556,
+          1.4541812129167386,
+          1.4424461861712556,
+          1.4500000000000013,
+          1.4500000000000033
+        ],
+        "closest_nonlinked_interresidue_pair": [
+          [
+            1,
+            "C6"
+          ],
+          [
+            9,
+            "C1"
+          ]
+        ],
+        "closest_nonlinked_interresidue_A": 2.2573743597374367,
+        "terminal_O6_C2_rotations_deg": [
+          0,
+          90
+        ]
+      },
+      "glycan_heavy_atoms_per_site": 161,
+      "interresidue_LINK_records": 48,
+      "product_sha256": "ae5b57604e6595979dc459f8c13b80651004887c4ee300f93d168cfb216f9ba5",
+      "OpenMM_readback": {
+        "residues": {
+          "A": 222,
+          "B": 222,
+          "C": 222,
+          "D": 222,
+          "E": 12,
+          "F": 12,
+          "G": 12,
+          "H": 12
+        },
+        "LINK_edges": 48,
+        "sugar_intraresidue_bonds": {
+          "E": 161,
+          "F": 161,
+          "G": 161,
+          "H": 161
+        }
+      },
+      "combined_metal_views": {
+        "Cu-A/water-include": {
+          "product_sha256": "3dc9058331222f77038d33c5720277b1a40b9f73363e3ff12831195d8c54e821",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-A/water-omit": {
+          "product_sha256": "5b1efc50094596c751b9d1f3339fa5701fadd61ece1dd9399f5e0967c79dfc52",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        },
+        "Cu-B/water-include": {
+          "product_sha256": "73d3f2d0813fa33b2296eedb825815861bbe412d312df97fe153cac6796b361a",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 10,
+          "sugar_links": 48
+        },
+        "Cu-B/water-omit": {
+          "product_sha256": "e3043f744dda206a9dc0e80a59237bef203b6afad372f8dc4bf8e348b13d5eb5",
+          "protein_selection_rows_checked": 2708,
+          "metal_and_water_positions": 8,
+          "sugar_links": 48
+        }
+      }
+    }
+  },
+  "reference_glycopeptides": {
+    "A": {
+      "pdb_sha256": "33ded04b521b61e515917e3883aee473e78447d5c4a41172c6aefd1608a2a70c",
+      "protein_chain": "A",
+      "glycan_chain": "E",
+      "openmm": "8.6.1.dev-b399af4",
+      "force_fields_sha256": {
+        "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+        "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f"
+      },
+      "templates": [
+        "ACE",
+        "NLN",
+        "NME",
+        "UYB",
+        "4YB",
+        "VMB",
+        "2MA",
+        "4YB",
+        "6LB",
+        "2MA",
+        "4YB",
+        "0fA",
+        "6LB",
+        "0SA",
+        "0SA"
+      ],
+      "charge_e": -1.9999999999999998,
+      "particles": 331,
+      "heavy_atoms": 174,
+      "glycan_links": 12,
+      "glycan_edges_matching_force_field": 173,
+      "bonds": 342,
+      "H_relaxed_energy_kJ_mol": 6828.516135584805,
+      "max_H_force_kJ_mol_nm": 13.497255428488097
+    },
+    "B": {
+      "pdb_sha256": "33ded04b521b61e515917e3883aee473e78447d5c4a41172c6aefd1608a2a70c",
+      "protein_chain": "B",
+      "glycan_chain": "F",
+      "openmm": "8.6.1.dev-b399af4",
+      "force_fields_sha256": {
+        "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+        "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f"
+      },
+      "templates": [
+        "ACE",
+        "NLN",
+        "NME",
+        "UYB",
+        "4YB",
+        "VMB",
+        "2MA",
+        "4YB",
+        "6LB",
+        "2MA",
+        "4YB",
+        "0fA",
+        "6LB",
+        "0SA",
+        "0SA"
+      ],
+      "charge_e": -1.9999999999999998,
+      "particles": 331,
+      "heavy_atoms": 174,
+      "glycan_links": 12,
+      "glycan_edges_matching_force_field": 173,
+      "bonds": 342,
+      "H_relaxed_energy_kJ_mol": 6896.9431428266125,
+      "max_H_force_kJ_mol_nm": 9.866197667093207
+    },
+    "C": {
+      "pdb_sha256": "33ded04b521b61e515917e3883aee473e78447d5c4a41172c6aefd1608a2a70c",
+      "protein_chain": "C",
+      "glycan_chain": "G",
+      "openmm": "8.6.1.dev-b399af4",
+      "force_fields_sha256": {
+        "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+        "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f"
+      },
+      "templates": [
+        "ACE",
+        "NLN",
+        "NME",
+        "UYB",
+        "4YB",
+        "VMB",
+        "2MA",
+        "4YB",
+        "6LB",
+        "2MA",
+        "4YB",
+        "0fA",
+        "6LB",
+        "0SA",
+        "0SA"
+      ],
+      "charge_e": -1.9999999999999998,
+      "particles": 331,
+      "heavy_atoms": 174,
+      "glycan_links": 12,
+      "glycan_edges_matching_force_field": 173,
+      "bonds": 342,
+      "H_relaxed_energy_kJ_mol": 6950.5513784252935,
+      "max_H_force_kJ_mol_nm": 6.154617839954753
+    },
+    "D": {
+      "pdb_sha256": "33ded04b521b61e515917e3883aee473e78447d5c4a41172c6aefd1608a2a70c",
+      "protein_chain": "D",
+      "glycan_chain": "H",
+      "openmm": "8.6.1.dev-b399af4",
+      "force_fields_sha256": {
+        "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+        "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f"
+      },
+      "templates": [
+        "ACE",
+        "NLN",
+        "NME",
+        "UYB",
+        "4YB",
+        "VMB",
+        "2MA",
+        "4YB",
+        "6LB",
+        "2MA",
+        "4YB",
+        "0fA",
+        "6LB",
+        "0SA",
+        "0SA"
+      ],
+      "charge_e": -1.9999999999999998,
+      "particles": 331,
+      "heavy_atoms": 174,
+      "glycan_links": 12,
+      "glycan_edges_matching_force_field": 173,
+      "bonds": 342,
+      "H_relaxed_energy_kJ_mol": 6815.90469939992,
+      "max_H_force_kJ_mol_nm": 11.275960221300709
+    }
+  }
+}

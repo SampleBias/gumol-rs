@@ -1,0 +1,509 @@
+{
+  "units": "angstrom",
+  "distance_shell_cutoff_A": 2.6,
+  "scope": "Heavy N/O/S atoms within a descriptive radius. No bond or oxidation-state assignment.",
+  "literature_doi": "10.1021/acs.jpcb.7b03589.s001",
+  "literature_pdf_sha256": "6b881f939dd733e17ea4f48ad466d75f338e1de1e0ae3e63e7eb877dbf1ae95f",
+  "pdb_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "qmmm": {
+    "oxidized_bridged": {
+      "Cu": [
+        {
+          "atom": 213,
+          "element": "N",
+          "distance_A": 1.98
+        },
+        {
+          "atom": 63,
+          "element": "N",
+          "distance_A": 2.004
+        },
+        {
+          "atom": 100,
+          "element": "N",
+          "distance_A": 2.013
+        },
+        {
+          "atom": 523,
+          "element": "N",
+          "distance_A": 2.052
+        }
+      ],
+      "Zn": [
+        {
+          "atom": 210,
+          "element": "N",
+          "distance_A": 2.04
+        },
+        {
+          "atom": 382,
+          "element": "N",
+          "distance_A": 2.121
+        },
+        {
+          "atom": 334,
+          "element": "N",
+          "distance_A": 2.124
+        },
+        {
+          "atom": 420,
+          "element": "O",
+          "distance_A": 2.15
+        },
+        {
+          "atom": 421,
+          "element": "O",
+          "distance_A": 2.158
+        }
+      ],
+      "Cu_Zn_A": 5.837,
+      "table": "S1",
+      "atoms": 840,
+      "carbon_near_both_Zn_oxygens": [
+        {
+          "row": 419,
+          "C_O_lengths_A": [
+            1.266,
+            1.276
+          ]
+        }
+      ]
+    },
+    "reduced_protonated": {
+      "Cu": [
+        {
+          "atom": 100,
+          "element": "N",
+          "distance_A": 1.946
+        },
+        {
+          "atom": 63,
+          "element": "N",
+          "distance_A": 1.95
+        },
+        {
+          "atom": 524,
+          "element": "N",
+          "distance_A": 2.099
+        }
+      ],
+      "Zn": [
+        {
+          "atom": 210,
+          "element": "N",
+          "distance_A": 2.078
+        },
+        {
+          "atom": 422,
+          "element": "O",
+          "distance_A": 2.09
+        },
+        {
+          "atom": 383,
+          "element": "N",
+          "distance_A": 2.119
+        },
+        {
+          "atom": 335,
+          "element": "N",
+          "distance_A": 2.132
+        },
+        {
+          "atom": 421,
+          "element": "O",
+          "distance_A": 2.205
+        }
+      ],
+      "Cu_Zn_A": 6.854,
+      "table": "S2",
+      "atoms": 841,
+      "carbon_near_both_Zn_oxygens": [
+        {
+          "row": 420,
+          "C_O_lengths_A": [
+            1.272,
+            1.276
+          ]
+        }
+      ]
+    }
+  },
+  "crystal": {
+    "A/Cu-A": {
+      "Cu": [
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.029
+        },
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.077
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.165
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 1.993
+        },
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.006
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.057
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.144
+        }
+      ],
+      "Cu_Zn_A": 6.654
+    },
+    "A/Cu-B": {
+      "Cu": [
+        {
+          "atom": "HIS113.NE2",
+          "element": "N",
+          "distance_A": 2.25
+        },
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.265
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.296
+        },
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.364
+        },
+        {
+          "atom": "HOH2128.O",
+          "element": "O",
+          "distance_A": 2.392
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 1.993
+        },
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.006
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.057
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.144
+        }
+      ],
+      "Cu_Zn_A": 6.104
+    },
+    "B/Cu-A": {
+      "Cu": [
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.022
+        },
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.063
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.074
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 1.973
+        },
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.011
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 2.012
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.131
+        }
+      ],
+      "Cu_Zn_A": 6.964
+    },
+    "B/Cu-B": {
+      "Cu": [
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.04
+        },
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.056
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.299
+        },
+        {
+          "atom": "SCN227.S",
+          "element": "S",
+          "distance_A": 2.395
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 1.973
+        },
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.011
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 2.012
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.131
+        }
+      ],
+      "Cu_Zn_A": 6.81
+    },
+    "C/Cu-A": {
+      "Cu": [
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 1.991
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.037
+        },
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.047
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.008
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 2.045
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.059
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.106
+        },
+        {
+          "atom": "ASP127.OD2",
+          "element": "O",
+          "distance_A": 2.589
+        }
+      ],
+      "Cu_Zn_A": 7.019
+    },
+    "C/Cu-B": {
+      "Cu": [
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 1.993
+        },
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.035
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.286
+        },
+        {
+          "atom": "SCN227.S",
+          "element": "S",
+          "distance_A": 2.337
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 2.008
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 2.045
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.059
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.106
+        },
+        {
+          "atom": "ASP127.OD2",
+          "element": "O",
+          "distance_A": 2.589
+        }
+      ],
+      "Cu_Zn_A": 6.847
+    },
+    "D/Cu-A": {
+      "Cu": [
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.039
+        },
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.12
+        },
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.138
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 1.977
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 1.989
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.054
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.148
+        }
+      ],
+      "Cu_Zn_A": 6.675
+    },
+    "D/Cu-B": {
+      "Cu": [
+        {
+          "atom": "HIS98.NE2",
+          "element": "N",
+          "distance_A": 2.066
+        },
+        {
+          "atom": "HIS163.NE2",
+          "element": "N",
+          "distance_A": 2.259
+        },
+        {
+          "atom": "HIS96.ND1",
+          "element": "N",
+          "distance_A": 2.419
+        },
+        {
+          "atom": "HIS113.NE2",
+          "element": "N",
+          "distance_A": 2.535
+        },
+        {
+          "atom": "HOH2114.O",
+          "element": "O",
+          "distance_A": 2.572
+        }
+      ],
+      "Zn": [
+        {
+          "atom": "HIS113.ND1",
+          "element": "N",
+          "distance_A": 1.977
+        },
+        {
+          "atom": "HIS124.ND1",
+          "element": "N",
+          "distance_A": 1.989
+        },
+        {
+          "atom": "ASP127.OD1",
+          "element": "O",
+          "distance_A": 2.054
+        },
+        {
+          "atom": "HIS121.ND1",
+          "element": "N",
+          "distance_A": 2.148
+        }
+      ],
+      "Cu_Zn_A": 6.333
+    }
+  }
+}

@@ -1,11 +1,8 @@
 # Phase 3 — SOD3 models and metal-site validation
 
-**Status:** In progress; source and panel sequence audit started · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
+**Status:** In progress · Four intact models, glycan alternatives and first-shell metal calculations built; production inputs open · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
 
-The existing structures are inspection scaffolds, not complete validated
-production models. The working panel is defined in the
-[study decision record](../STUDY_DECISION_RECORD.md); preserve mature/PDB versus
-precursor numbering and identify the unranked control.
+The [intact coordinate panel](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/INTACT_PANEL.md) covers all 888 mature residue positions in each of the four planned constructs. The [study decision record](../STUDY_DECISION_RECORD.md) defines the working panel and unranked control. Phase 3 acceptance still requires a justified chemical state, complete topology and independent validation.
 
 ## Development progress
 
@@ -15,9 +12,17 @@ precursor numbering and identify the unranked control.
   records hashes, all mutation mappings, sequence discrepancies and gaps.
   This completes a source-sequence audit, not a complete model or the broader
   source, cleavage, assembly and independent model-audit tasks below.
-- [ ] Resolve the full-length tetramer placement. 2JLP has four deposited
-  chains but lists two separate PISA dimers; do not assume that the deposited
-  four-chain arrangement establishes the desired biological tetramer.
+- [x] Select the published 2JLP asymmetric-unit placement for the working
+  crystal core and distinguish it from the two dimers in the pinned PISA export.
+  Build and screen the canonical reference template and map the four intact
+  targets and two processed alternatives onto it. The
+  [20 November build record](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/WORKING_REFERENCE.md)
+  identifies each modeled residue, rejected transfer and remaining gap.
+- [x] Build and sequence-check the intact reference, C195S, R213G and unranked N180A/R186A tetramers. Produce a matched 2,624-atom backbone selection, two processed coordinate alternatives, and alternate-specific metal and water coordinate views.
+- [x] Compare two terminal builds and all three Cys219 pairings. One A–D/B–C geometry passes the stated steric and local geometry screens. The native pairing and terminal populations remain open.
+- [x] Compare all four deposited metal sites with SOD3-specific oxidized and reduced QM/MM coordinates and identify the second Zn–carboxylate oxygen as a parameterization decision. [Build record and reproducible inputs](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/INTACT_PANEL.md)
+- [x] Relax eight chain A Cu/Zn first-shell hypotheses across two redox states, two Asp127 starts and two water treatments. Check all mobile-coordinate curvatures for the two dry crystal-start models, compare metal geometry with published SOD3 QM/MM data and measure the effect of second-shell residues on water placement. [Metal-site calculations](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/METAL_CLUSTER.md)
+- [x] Build an Asn89 glycan alternative on every subunit of all four intact constructs. Check local ff14SB/GLYCAM parameters and read back the protein selections, glycans, metals and optional waters in all 16 combined coordinate files. Study-specific glycoform and occupancy remain open. [Glycan coordinates and checks](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/ASN89_GLYCAN.md)
 - [x] Inspect pairwise contacts in the deposited asymmetric unit with two
   alternate-coordinate selections, and cross-check the calculations using a
   separate scalar implementation. The [contact audit](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/ASSEMBLY_CONTACT_AUDIT.md)
@@ -71,5 +76,6 @@ See also the [model-preparation record](../../research-results/20261030-sod3-cxc
 
 **Owner:** Not yet assigned. **Reviewer selection:** Deferred.
 
-**Blockers:** Biological tetramer placement, processed termini, SOD3-specific
-metal parameters, complete models and scientific validation remain open.
+**Open work:** Terminal-state populations and interchain disulfide assignment,
+study-specific processing and glycosylation, Cu/Zn parameters, complete
+construct inputs and scientific validation.

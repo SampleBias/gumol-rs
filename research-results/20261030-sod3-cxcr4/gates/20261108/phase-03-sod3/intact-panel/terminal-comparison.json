@@ -1,0 +1,141 @@
+{
+  "open_74191": {
+    "ordered_atom_identity_and_xyz_sha256": "be496af55c271ab721c7c45a204fdd72a143d4f561dc7a7c8ee5c131a4338460",
+    "pair_targets": {},
+    "Cys219_SG_pair_distances_A": {
+      "AB": 105.946,
+      "AC": 91.746,
+      "AD": 50.381,
+      "BC": 34.968,
+      "BD": 86.359,
+      "CD": 68.78
+    },
+    "terminal_CA_RMSD_to_open_74191_A": {
+      "N_1_36": 0.0,
+      "C_206_222": 0.0
+    },
+    "interresidue_pairs_below_2_A": 0,
+    "nonpositive_CA_chiral_volumes": 0,
+    "peptide_CN_outside_1.15_to_1.80_A": 0,
+    "new_peptide_abs_omega_below_150_deg": 0
+  },
+  "open_74192": {
+    "ordered_atom_identity_and_xyz_sha256": "08f1adafc28e3aaa06cd6551bd3cdddcb4287abe341c5d6da3fed8b3adf7b138",
+    "pair_targets": {},
+    "Cys219_SG_pair_distances_A": {
+      "AB": 60.154,
+      "AC": 73.173,
+      "AD": 33.303,
+      "BC": 58.023,
+      "BD": 59.456,
+      "CD": 64.446
+    },
+    "terminal_CA_RMSD_to_open_74191_A": {
+      "N_1_36": 45.541,
+      "C_206_222": 33.641
+    },
+    "interresidue_pairs_below_2_A": 0,
+    "nonpositive_CA_chiral_volumes": 0,
+    "peptide_CN_outside_1.15_to_1.80_A": 0,
+    "new_peptide_abs_omega_below_150_deg": 0
+  },
+  "AD-BC": {
+    "ordered_atom_identity_and_xyz_sha256": "1d97dbe17ebe1aea44fd5a159bd4ccaaf6ae8e08e03a511c5bc3e05bf30573de",
+    "pair_targets": {
+      "AD": {
+        "S_S_A": 2.028,
+        "C_S_S_deg": 104.4,
+        "S_S_C_deg": 104.53,
+        "chi3_deg": 88.19
+      },
+      "BC": {
+        "S_S_A": 2.029,
+        "C_S_S_deg": 104.02,
+        "S_S_C_deg": 104.1,
+        "chi3_deg": 89.79
+      }
+    },
+    "Cys219_SG_pair_distances_A": {
+      "AB": 90.364,
+      "AC": 89.438,
+      "AD": 2.028,
+      "BC": 2.029,
+      "BD": 88.836,
+      "CD": 87.924
+    },
+    "terminal_CA_RMSD_to_open_74191_A": {
+      "N_1_36": 0.0,
+      "C_206_222": 18.449
+    },
+    "interresidue_pairs_below_2_A": 0,
+    "nonpositive_CA_chiral_volumes": 0,
+    "peptide_CN_outside_1.15_to_1.80_A": 0,
+    "new_peptide_abs_omega_below_150_deg": 0
+  },
+  "AB-CD": {
+    "ordered_atom_identity_and_xyz_sha256": "aafb20119e29a8714ebb25a32ea76ccca25ba7f4827860eb84639df93126336c",
+    "pair_targets": {
+      "AB": {
+        "S_S_A": 2.008,
+        "C_S_S_deg": 102.09,
+        "S_S_C_deg": 102.26,
+        "chi3_deg": -123.35
+      },
+      "CD": {
+        "S_S_A": 2.925,
+        "C_S_S_deg": 115.47,
+        "S_S_C_deg": 131.91,
+        "chi3_deg": 169.89
+      }
+    },
+    "Cys219_SG_pair_distances_A": {
+      "AB": 2.008,
+      "AC": 36.611,
+      "AD": 35.802,
+      "BC": 35.168,
+      "BD": 34.304,
+      "CD": 2.925
+    },
+    "terminal_CA_RMSD_to_open_74191_A": {
+      "N_1_36": 0.0,
+      "C_206_222": 28.434
+    },
+    "interresidue_pairs_below_2_A": 18,
+    "nonpositive_CA_chiral_volumes": 0,
+    "peptide_CN_outside_1.15_to_1.80_A": 0,
+    "new_peptide_abs_omega_below_150_deg": 0
+  },
+  "AC-BD": {
+    "ordered_atom_identity_and_xyz_sha256": "d9e4f20bdb77c97b2adf6ac4470ab84980d2c828d6a19d2f286af44eddb1e31b",
+    "pair_targets": {
+      "AC": {
+        "S_S_A": 3.14,
+        "C_S_S_deg": 143.55,
+        "S_S_C_deg": 108.55,
+        "chi3_deg": -109.67
+      },
+      "BD": {
+        "S_S_A": 3.042,
+        "C_S_S_deg": 118.94,
+        "S_S_C_deg": 130.79,
+        "chi3_deg": 31.68
+      }
+    },
+    "Cys219_SG_pair_distances_A": {
+      "AB": 20.918,
+      "AC": 3.14,
+      "AD": 22.409,
+      "BC": 21.563,
+      "BD": 3.042,
+      "CD": 23.371
+    },
+    "terminal_CA_RMSD_to_open_74191_A": {
+      "N_1_36": 0.0,
+      "C_206_222": 29.954
+    },
+    "interresidue_pairs_below_2_A": 102,
+    "nonpositive_CA_chiral_volumes": 0,
+    "peptide_CN_outside_1.15_to_1.80_A": 0,
+    "new_peptide_abs_omega_below_150_deg": 0
+  }
+}

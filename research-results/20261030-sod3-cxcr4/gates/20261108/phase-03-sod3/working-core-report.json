@@ -1,0 +1,735 @@
+{
+  "scope": "Partial protein core in the published asymmetric-unit placement",
+  "source_pdb_sha256": "d15a1c5109d4264fbbd644e12d9eb169a851b2b732d8ceb20b2ca86c94cdbd40",
+  "canonical_core_sha256": "f57f95539afc8743dfb225a574602a7e3bf287d7865d5ed99c9c8f371619de4c",
+  "model_sha256": "dcb0c7eb10cc113691d6763f55c2b488b9d51b04aa5fd382907d0ff844cbac5c",
+  "script_sha256": "f51d3153c120aba7e821f19fee71f7375cf9629d01f85b9495e0f8d708d805de",
+  "intact_target_sequence_sha256": "d7fedde5791e731913fbf646bb80a1817c1286108a44a351af4f8433a41f4ce0",
+  "mature_span_inclusive_by_chain": {
+    "A": [
+      38,
+      205
+    ],
+    "B": [
+      39,
+      204
+    ],
+    "C": [
+      37,
+      204
+    ],
+    "D": [
+      37,
+      205
+    ]
+  },
+  "precursor_offset": 18,
+  "graft_trials": [
+    {
+      "chain": "A",
+      "position": 37,
+      "donor": "D",
+      "anchor": 38,
+      "retained": false
+    },
+    {
+      "chain": "B",
+      "position": 37,
+      "donor": "D",
+      "anchor": 39,
+      "retained": false
+    },
+    {
+      "chain": "B",
+      "position": 38,
+      "donor": "D",
+      "anchor": 39,
+      "retained": false
+    },
+    {
+      "chain": "B",
+      "position": 205,
+      "donor": "D",
+      "anchor": 204,
+      "retained": false
+    },
+    {
+      "chain": "C",
+      "position": 37,
+      "donor": "D",
+      "anchor": 38,
+      "retained": true
+    },
+    {
+      "chain": "C",
+      "position": 205,
+      "donor": "D",
+      "anchor": 204,
+      "retained": false
+    }
+  ],
+  "trial_junctions": [
+    {
+      "chain": "A",
+      "positions": [
+        37,
+        38
+      ],
+      "C_N_angstrom": 1.3403,
+      "omega_degrees": -179.998,
+      "omega_before_trans_adjustment_degrees": 138.217
+    },
+    {
+      "chain": "B",
+      "positions": [
+        38,
+        39
+      ],
+      "C_N_angstrom": 1.3394,
+      "omega_degrees": 179.984,
+      "omega_before_trans_adjustment_degrees": 163.873
+    },
+    {
+      "chain": "B",
+      "positions": [
+        204,
+        205
+      ],
+      "C_N_angstrom": 1.3367,
+      "omega_degrees": 179.978,
+      "omega_before_trans_adjustment_degrees": 174.824
+    },
+    {
+      "chain": "C",
+      "positions": [
+        37,
+        38
+      ],
+      "C_N_angstrom": 1.3403,
+      "omega_degrees": 179.979,
+      "omega_before_trans_adjustment_degrees": 138.217
+    },
+    {
+      "chain": "C",
+      "positions": [
+        204,
+        205
+      ],
+      "C_N_angstrom": 1.3367,
+      "omega_degrees": -179.99,
+      "omega_before_trans_adjustment_degrees": 174.824
+    }
+  ],
+  "trial_pairs_below_2A": [
+    {
+      "atoms": [
+        [
+          "A",
+          37,
+          "OD2"
+        ],
+        [
+          "A",
+          40,
+          "O"
+        ]
+      ],
+      "angstrom": 1.9558
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          37,
+          "N"
+        ],
+        [
+          "B",
+          70,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.8572
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          37,
+          "CA"
+        ],
+        [
+          "B",
+          70,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.6924
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          37,
+          "CB"
+        ],
+        [
+          "B",
+          70,
+          "CA"
+        ]
+      ],
+      "angstrom": 1.6823
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          37,
+          "CB"
+        ],
+        [
+          "B",
+          70,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.1841
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          37,
+          "CG"
+        ],
+        [
+          "B",
+          70,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.8823
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "C"
+        ],
+        [
+          "B",
+          141,
+          "CD1"
+        ]
+      ],
+      "angstrom": 1.8537
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CB"
+        ],
+        [
+          "B",
+          78,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.589
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CG"
+        ],
+        [
+          "B",
+          78,
+          "CB"
+        ]
+      ],
+      "angstrom": 0.9733
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CG"
+        ],
+        [
+          "B",
+          78,
+          "CG"
+        ]
+      ],
+      "angstrom": 0.6021
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CG"
+        ],
+        [
+          "B",
+          78,
+          "CD1"
+        ]
+      ],
+      "angstrom": 1.5767
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CG"
+        ],
+        [
+          "B",
+          78,
+          "CD2"
+        ]
+      ],
+      "angstrom": 1.9063
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CD"
+        ],
+        [
+          "B",
+          78,
+          "CA"
+        ]
+      ],
+      "angstrom": 1.4284
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CD"
+        ],
+        [
+          "B",
+          78,
+          "C"
+        ]
+      ],
+      "angstrom": 1.9066
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CD"
+        ],
+        [
+          "B",
+          78,
+          "CB"
+        ]
+      ],
+      "angstrom": 0.8985
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CD"
+        ],
+        [
+          "B",
+          78,
+          "CG"
+        ]
+      ],
+      "angstrom": 1.7668
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "NE"
+        ],
+        [
+          "B",
+          78,
+          "O"
+        ]
+      ],
+      "angstrom": 1.9972
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "NE"
+        ],
+        [
+          "B",
+          78,
+          "CD2"
+        ]
+      ],
+      "angstrom": 1.9736
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "CZ"
+        ],
+        [
+          "B",
+          65,
+          "N"
+        ]
+      ],
+      "angstrom": 1.8122
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "NH1"
+        ],
+        [
+          "B",
+          65,
+          "N"
+        ]
+      ],
+      "angstrom": 1.2476
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "NH1"
+        ],
+        [
+          "B",
+          65,
+          "CA"
+        ]
+      ],
+      "angstrom": 1.4932
+    },
+    {
+      "atoms": [
+        [
+          "B",
+          205,
+          "NH1"
+        ],
+        [
+          "B",
+          65,
+          "CB"
+        ]
+      ],
+      "angstrom": 1.908
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CB"
+        ],
+        [
+          "C",
+          199,
+          "CD2"
+        ]
+      ],
+      "angstrom": 1.824
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CG"
+        ],
+        [
+          "C",
+          202,
+          "CZ"
+        ]
+      ],
+      "angstrom": 1.7542
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CG"
+        ],
+        [
+          "C",
+          202,
+          "NH2"
+        ]
+      ],
+      "angstrom": 1.8354
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CD"
+        ],
+        [
+          "C",
+          202,
+          "NE"
+        ]
+      ],
+      "angstrom": 1.8078
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CD"
+        ],
+        [
+          "C",
+          202,
+          "CZ"
+        ]
+      ],
+      "angstrom": 0.9905
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CD"
+        ],
+        [
+          "C",
+          202,
+          "NH1"
+        ]
+      ],
+      "angstrom": 1.111
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CD"
+        ],
+        [
+          "C",
+          202,
+          "NH2"
+        ]
+      ],
+      "angstrom": 1.9353
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NE"
+        ],
+        [
+          "C",
+          202,
+          "CG"
+        ]
+      ],
+      "angstrom": 1.4962
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NE"
+        ],
+        [
+          "C",
+          202,
+          "CD"
+        ]
+      ],
+      "angstrom": 1.3784
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NE"
+        ],
+        [
+          "C",
+          202,
+          "NE"
+        ]
+      ],
+      "angstrom": 1.5664
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NE"
+        ],
+        [
+          "C",
+          202,
+          "CZ"
+        ]
+      ],
+      "angstrom": 1.8304
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NE"
+        ],
+        [
+          "C",
+          202,
+          "NH1"
+        ]
+      ],
+      "angstrom": 1.8334
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CZ"
+        ],
+        [
+          "C",
+          202,
+          "CG"
+        ]
+      ],
+      "angstrom": 1.6372
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "CZ"
+        ],
+        [
+          "C",
+          202,
+          "CD"
+        ]
+      ],
+      "angstrom": 1.9565
+    },
+    {
+      "atoms": [
+        [
+          "C",
+          205,
+          "NH2"
+        ],
+        [
+          "C",
+          202,
+          "CG"
+        ]
+      ],
+      "angstrom": 1.6418
+    }
+  ],
+  "trial_hetero_contacts_below_2A": [
+    {
+      "atom": [
+        "A",
+        37,
+        "CG"
+      ],
+      "source_hetatm_serial": 5127,
+      "residue": "HOH A2020",
+      "angstrom": 1.7535
+    },
+    {
+      "atom": [
+        "A",
+        37,
+        "OD1"
+      ],
+      "source_hetatm_serial": 5127,
+      "residue": "HOH A2020",
+      "angstrom": 1.8034
+    },
+    {
+      "atom": [
+        "C",
+        205,
+        "O"
+      ],
+      "source_hetatm_serial": 5786,
+      "residue": "HOH C2213",
+      "angstrom": 1.9311
+    },
+    {
+      "atom": [
+        "C",
+        205,
+        "CB"
+      ],
+      "source_hetatm_serial": 5784,
+      "residue": "HOH C2211",
+      "angstrom": 1.961
+    },
+    {
+      "atom": [
+        "C",
+        205,
+        "CG"
+      ],
+      "source_hetatm_serial": 5784,
+      "residue": "HOH C2211",
+      "angstrom": 1.4306
+    }
+  ],
+  "modeled_atom_count": 8,
+  "total_atom_count": 4954,
+  "full_target_sequence_check": "fail"
+}

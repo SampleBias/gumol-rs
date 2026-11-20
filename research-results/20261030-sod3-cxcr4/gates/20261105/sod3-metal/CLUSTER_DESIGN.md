@@ -4,6 +4,8 @@ Status: **chemical hypotheses and conditional bookkeeping, not QM inputs or
 force-field parameters**. Numbering is mature 2JLP chain A. The deposited
 coordinates contain neither the hydrogens nor caps described below.
 
+The later [Phase 3 calculations](../../20261108/phase-03-sod3/METAL_CLUSTER.md) implement these hypotheses on pinned small and large models and compare their local forces.
+
 ## Ligand protonation hypotheses
 
 These assignments leave the proposed donor nitrogen without a ring hydrogen.
@@ -28,7 +30,7 @@ histidine and carboxylate choices must be checked in the completed protein
 environment, including nearby charges and hydrogen bonds. The SOD3 QM/MM
 study reports a His113 bridge for Cu(II) and protonation at the epsilon
 nitrogen after reduction; it does not validate a particular crystallographic
-copper alternate for either state. [Luo et al.](https://doi.org/10.1021/acs.jpcb.7b03589)
+copper alternate for either state. [Lintuluoto et al.](https://doi.org/10.1021/acs.jpcb.7b03589)
 
 ## Conditional charge and spin starting points
 

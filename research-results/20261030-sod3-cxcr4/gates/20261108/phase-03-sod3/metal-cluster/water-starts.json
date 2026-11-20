@@ -1,0 +1,44 @@
+{
+  "oxidized": {
+    "source_file": "oxidized-bridged-water-present-steric-rotation.pdb",
+    "source_sha256": "70052ece55cebc7d09bd9220dea07e91fefde6d48900b29e05a1504d4ec597a0",
+    "xyz_A": {
+      "O": [
+        15.21,
+        2.704,
+        24.181
+      ],
+      "H1": [
+        14.871,
+        3.243,
+        23.467
+      ],
+      "H2": [
+        14.512,
+        2.707,
+        24.836
+      ]
+    }
+  },
+  "reduced": {
+    "source_file": "reduced-unbridged-water-present-steric-rotation.pdb",
+    "source_sha256": "c77e7dc8d623b78d40023ceb785f662af928f76885e7ea0d293195c9e89b0ce8",
+    "xyz_A": {
+      "O": [
+        15.21,
+        2.704,
+        24.181
+      ],
+      "H1": [
+        14.299,
+        2.498,
+        23.973
+      ],
+      "H2": [
+        15.158,
+        3.256,
+        24.962
+      ]
+    }
+  }
+}

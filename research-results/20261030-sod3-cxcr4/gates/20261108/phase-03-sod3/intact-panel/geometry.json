@@ -1,0 +1,442 @@
+{
+  "units": "angstrom and degrees",
+  "common_backbone_selection": "A/B/C/D mature 39-202, N CA C O",
+  "reference_repositioned_core_atoms": {
+    "A": {},
+    "B": {
+      "204": [
+        "N",
+        "CA",
+        "C",
+        "O",
+        "CB"
+      ]
+    },
+    "C": {
+      "204": [
+        "O"
+      ]
+    },
+    "D": {
+      "37": [
+        "N",
+        "CA",
+        "C",
+        "O",
+        "CB",
+        "CG",
+        "OD1",
+        "OD2"
+      ]
+    }
+  },
+  "positions_added_to_partial_template": {
+    "A": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222
+    ],
+    "B": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222
+    ],
+    "C": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222
+    ],
+    "D": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222
+    ]
+  },
+  "core_source_sha256": "dcb0c7eb10cc113691d6763f55c2b488b9d51b04aa5fd382907d0ff844cbac5c",
+  "models": {
+    "SOD3_reference": {
+      "sha256": "c273cd125d1c52463fea8508c55e62f9038687ac362eb169da661e6a5ad43969",
+      "role": "reference",
+      "substitutions": [],
+      "sequence_and_heavy_atom_inventory": "pass",
+      "residues_per_chain": 222,
+      "protein_atoms": 6796,
+      "Cys219_SG_pair_distances_A": {
+        "AB": 105.946,
+        "AC": 91.746,
+        "AD": 50.381,
+        "BC": 34.968,
+        "BD": 86.359,
+        "CD": 68.78
+      },
+      "intrachain_SG_pair_distances_A": {
+        "A": {
+          "45-190": 2.021,
+          "107-189": 2.179
+        },
+        "B": {
+          "45-190": 2.023,
+          "107-189": 2.604
+        },
+        "C": {
+          "45-190": 2.018,
+          "107-189": 2.513
+        },
+        "D": {
+          "45-190": 2.008,
+          "107-189": 2.179
+        }
+      },
+      "peptide_CN_outside_1.15_to_1.80_A": [],
+      "nonpositive_CA_chiral_volumes": [],
+      "new_peptide_abs_omega_below_150_deg": [],
+      "interresidue_pairs_below_2_A_except_peptide_CN": []
+    },
+    "SOD3_C195S_mature": {
+      "sha256": "f62571be8b1136dcdaae1259b6d6de68e8ebf8589b68bda2fcce1ef5d66f235a",
+      "role": "candidate",
+      "substitutions": [
+        {
+          "mature": 195,
+          "precursor": 213,
+          "from": "C",
+          "to": "S"
+        }
+      ],
+      "sequence_and_heavy_atom_inventory": "pass",
+      "residues_per_chain": 222,
+      "protein_atoms": 6796,
+      "Cys219_SG_pair_distances_A": {
+        "AB": 105.946,
+        "AC": 91.746,
+        "AD": 50.381,
+        "BC": 34.968,
+        "BD": 86.359,
+        "CD": 68.78
+      },
+      "intrachain_SG_pair_distances_A": {
+        "A": {
+          "45-190": 2.021,
+          "107-189": 2.179
+        },
+        "B": {
+          "45-190": 2.023,
+          "107-189": 2.604
+        },
+        "C": {
+          "45-190": 2.018,
+          "107-189": 2.513
+        },
+        "D": {
+          "45-190": 2.008,
+          "107-189": 2.179
+        }
+      },
+      "peptide_CN_outside_1.15_to_1.80_A": [],
+      "nonpositive_CA_chiral_volumes": [],
+      "new_peptide_abs_omega_below_150_deg": [],
+      "interresidue_pairs_below_2_A_except_peptide_CN": []
+    },
+    "SOD3_R213G_mature": {
+      "sha256": "38822fcdc1cfe86d4b19510e7ba6d54559b9bb6cf8fb813658cca28df25aea40",
+      "role": "candidate",
+      "substitutions": [
+        {
+          "mature": 213,
+          "precursor": 231,
+          "from": "R",
+          "to": "G"
+        }
+      ],
+      "sequence_and_heavy_atom_inventory": "pass",
+      "residues_per_chain": 222,
+      "protein_atoms": 6768,
+      "Cys219_SG_pair_distances_A": {
+        "AB": 105.946,
+        "AC": 91.746,
+        "AD": 50.381,
+        "BC": 34.968,
+        "BD": 86.359,
+        "CD": 68.78
+      },
+      "intrachain_SG_pair_distances_A": {
+        "A": {
+          "45-190": 2.021,
+          "107-189": 2.179
+        },
+        "B": {
+          "45-190": 2.023,
+          "107-189": 2.604
+        },
+        "C": {
+          "45-190": 2.018,
+          "107-189": 2.513
+        },
+        "D": {
+          "45-190": 2.008,
+          "107-189": 2.179
+        }
+      },
+      "peptide_CN_outside_1.15_to_1.80_A": [],
+      "nonpositive_CA_chiral_volumes": [],
+      "new_peptide_abs_omega_below_150_deg": [],
+      "interresidue_pairs_below_2_A_except_peptide_CN": []
+    },
+    "SOD3_N180A_R186A_mature": {
+      "sha256": "eae275acd58b3c533e6b80150a54221298893608364ab561ae910b85780dd0de",
+      "role": "unranked_control",
+      "substitutions": [
+        {
+          "mature": 180,
+          "precursor": 198,
+          "from": "N",
+          "to": "A"
+        },
+        {
+          "mature": 186,
+          "precursor": 204,
+          "from": "R",
+          "to": "A"
+        }
+      ],
+      "sequence_and_heavy_atom_inventory": "pass",
+      "residues_per_chain": 222,
+      "protein_atoms": 6760,
+      "Cys219_SG_pair_distances_A": {
+        "AB": 105.946,
+        "AC": 91.746,
+        "AD": 50.381,
+        "BC": 34.968,
+        "BD": 86.359,
+        "CD": 68.78
+      },
+      "intrachain_SG_pair_distances_A": {
+        "A": {
+          "45-190": 2.021,
+          "107-189": 2.179
+        },
+        "B": {
+          "45-190": 2.023,
+          "107-189": 2.604
+        },
+        "C": {
+          "45-190": 2.018,
+          "107-189": 2.513
+        },
+        "D": {
+          "45-190": 2.008,
+          "107-189": 2.179
+        }
+      },
+      "peptide_CN_outside_1.15_to_1.80_A": [],
+      "nonpositive_CA_chiral_volumes": [],
+      "new_peptide_abs_omega_below_150_deg": [],
+      "interresidue_pairs_below_2_A_except_peptide_CN": []
+    }
+  }
+}

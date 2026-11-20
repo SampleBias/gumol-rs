@@ -1,0 +1,19 @@
+{
+  "parent_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+  "matrix_sha256": "0d9be8cbfc09de2c5cbc63abdfd36b06a44de437644056a17124e6df09a652ee",
+  "step_bohr": 0.008,
+  "three_softest_modes": [
+    {
+      "eigenvalue_Eh_per_bohr2": 2.008966630277768e-05,
+      "directional_curvature_Eh_per_bohr2": 2.015632323784825e-05
+    },
+    {
+      "eigenvalue_Eh_per_bohr2": 0.00013502219445161716,
+      "directional_curvature_Eh_per_bohr2": 0.00013511685688523628
+    },
+    {
+      "eigenvalue_Eh_per_bohr2": 0.00037418509453284897,
+      "directional_curvature_Eh_per_bohr2": 0.00037423695456400993
+    }
+  ]
+}

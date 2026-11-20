@@ -1,0 +1,84 @@
+{
+  "source_doi": "10.1021/acs.jpcb.7b03589.s001",
+  "source_sha256": "6b881f939dd733e17ea4f48ad466d75f338e1de1e0ae3e63e7eb877dbf1ae95f",
+  "states": {
+    "oxidized_bridged": {
+      "ring_rows": [
+        209,
+        210,
+        211,
+        213,
+        214
+      ],
+      "ring_edges_A": [
+        1.383,
+        1.335,
+        1.35,
+        1.38,
+        1.371
+      ],
+      "Zn_to_N210_A": 2.04,
+      "Cu_to_N213_A": 1.98,
+      "N213_attached_H_rows": [],
+      "waters_recognized": 8,
+      "nearest_water": {
+        "Cu": {
+          "oxygen_row": 817,
+          "hydrogen_rows": [
+            818,
+            819
+          ],
+          "distance_A": 4.836
+        },
+        "Zn": {
+          "oxygen_row": 832,
+          "hydrogen_rows": [
+            833,
+            834
+          ],
+          "distance_A": 4.027
+        }
+      }
+    },
+    "reduced_protonated": {
+      "ring_rows": [
+        209,
+        210,
+        211,
+        213,
+        215
+      ],
+      "ring_edges_A": [
+        1.388,
+        1.333,
+        1.342,
+        1.372,
+        1.37
+      ],
+      "Zn_to_N210_A": 2.078,
+      "Cu_to_N213_A": 3.263,
+      "N213_attached_H_rows": [
+        214
+      ],
+      "waters_recognized": 8,
+      "nearest_water": {
+        "Cu": {
+          "oxygen_row": 818,
+          "hydrogen_rows": [
+            819,
+            820
+          ],
+          "distance_A": 3.457
+        },
+        "Zn": {
+          "oxygen_row": 833,
+          "hydrogen_rows": [
+            834,
+            835
+          ],
+          "distance_A": 4.094
+        }
+      }
+    }
+  }
+}
