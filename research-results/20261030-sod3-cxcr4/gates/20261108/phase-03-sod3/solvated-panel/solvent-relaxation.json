@@ -1,0 +1,162 @@
+{
+  "SOD3_reference": {
+    "construct": "SOD3_reference",
+    "fixed_solute_atoms": 14464,
+    "maximum_iterations": 60,
+    "input_sha256": {
+      "solute-atoms.tsv": "e86b4b8f63baf622a76355413a9d644c21cd7dbd8043991da81ce16614e04962",
+      "system.inpcrd": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+      "system.prmtop": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4"
+    },
+    "restart_sha256": "58ed2623b546557c2cb11d99b5df73ce7b4d418be8b64611fe2cd3dac70c8d5e",
+    "initial": {
+      "potential_kJ_mol": -2766031.606388662,
+      "solvent_force_RMS_component_kJ_mol_nm": 3041.9043085038184,
+      "solvent_max_force_kJ_mol_nm": 524915.6696960214,
+      "max_force_amber_index": 75203
+    },
+    "final": {
+      "potential_kJ_mol": -4555256.79944717,
+      "solvent_force_RMS_component_kJ_mol_nm": 56.408176070694715,
+      "solvent_max_force_kJ_mol_nm": 7677.350053300089,
+      "max_force_amber_index": 185699
+    },
+    "max_fixed_solute_displacement_A": 0.0,
+    "solvent_displacement_RMS_A": 0.3047828237607535,
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_reference/solvent-relaxed.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 309516,
+      "steps": 0,
+      "radiation": false
+    },
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.37057582312713766, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ]
+  },
+  "SOD3_C195S_mature": {
+    "construct": "SOD3_C195S_mature",
+    "fixed_solute_atoms": 14464,
+    "maximum_iterations": 60,
+    "input_sha256": {
+      "solute-atoms.tsv": "71c89237cc33ca7bd7df1571b591858cedd26773ad94d81cf19610ffc205349c",
+      "system.inpcrd": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+      "system.prmtop": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499"
+    },
+    "restart_sha256": "c21b7ac8d5bb9c3b2336b0b7256db1b8e115b301075b1726954045a2995f8415",
+    "initial": {
+      "potential_kJ_mol": -2795172.1880849125,
+      "solvent_force_RMS_component_kJ_mol_nm": 2861.102760652263,
+      "solvent_max_force_kJ_mol_nm": 208054.95040131191,
+      "max_force_amber_index": 259772
+    },
+    "final": {
+      "potential_kJ_mol": -4665738.077048387,
+      "solvent_force_RMS_component_kJ_mol_nm": 52.810306785608404,
+      "solvent_max_force_kJ_mol_nm": 16362.969943214584,
+      "max_force_amber_index": 294764
+    },
+    "max_fixed_solute_displacement_A": 0.0,
+    "solvent_displacement_RMS_A": 0.3910168244465036,
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_C195S_mature/solvent-relaxed.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 309528,
+      "steps": 0,
+      "radiation": false
+    },
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.3705763450174783, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ]
+  },
+  "SOD3_R213G_mature": {
+    "construct": "SOD3_R213G_mature",
+    "fixed_solute_atoms": 14396,
+    "maximum_iterations": 60,
+    "input_sha256": {
+      "solute-atoms.tsv": "a912a269305b2b0742c0a13c378970fd7e87b941e2d84d7c435632fc2f383020",
+      "system.inpcrd": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+      "system.prmtop": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac"
+    },
+    "restart_sha256": "649b2f930258cd2a1978e063c0c6451381d4f3bff9cfda82bcc918d74e481dca",
+    "initial": {
+      "potential_kJ_mol": -2018311.9840624034,
+      "solvent_force_RMS_component_kJ_mol_nm": 3163.8014258290973,
+      "solvent_max_force_kJ_mol_nm": 208838.12745115638,
+      "max_force_amber_index": 70059
+    },
+    "final": {
+      "potential_kJ_mol": -4595623.0687469635,
+      "solvent_force_RMS_component_kJ_mol_nm": 57.01104413435049,
+      "solvent_max_force_kJ_mol_nm": 10451.996145893645,
+      "max_force_amber_index": 291852
+    },
+    "max_fixed_solute_displacement_A": 0.0,
+    "solvent_displacement_RMS_A": 0.36267045292869016,
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_R213G_mature/solvent-relaxed.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 307539,
+      "steps": 0,
+      "radiation": false
+    },
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.3705867178164609, kmax = 54",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ]
+  },
+  "SOD3_N180A_R186A_mature": {
+    "construct": "SOD3_N180A_R186A_mature",
+    "fixed_solute_atoms": 14392,
+    "maximum_iterations": 60,
+    "input_sha256": {
+      "solute-atoms.tsv": "74c399c0517cdce884d8f3327d8e3a8e1df77cb98abd7faf7328042804cb38a4",
+      "system.inpcrd": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+      "system.prmtop": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70"
+    },
+    "restart_sha256": "d86e9f09b7fe23905b6054fbae4af3845ad64e70170fefe37bd9b1aeb5a6c92b",
+    "initial": {
+      "potential_kJ_mol": -2691891.8499792875,
+      "solvent_force_RMS_component_kJ_mol_nm": 2866.514640999065,
+      "solvent_max_force_kJ_mol_nm": 328887.2379078694,
+      "max_force_amber_index": 292058
+    },
+    "final": {
+      "potential_kJ_mol": -4592690.088129956,
+      "solvent_force_RMS_component_kJ_mol_nm": 58.841443554744785,
+      "solvent_max_force_kJ_mol_nm": 18408.309468299725,
+      "max_force_amber_index": 230927
+    },
+    "max_fixed_solute_displacement_A": 0.0,
+    "solvent_displacement_RMS_A": 0.327718520945603,
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_N180A_R186A_mature/solvent-relaxed.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 311606,
+      "steps": 0,
+      "radiation": false
+    },
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.37057000232652537, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ]
+  }
+}

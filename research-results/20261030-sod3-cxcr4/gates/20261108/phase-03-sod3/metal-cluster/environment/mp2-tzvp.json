@@ -1,0 +1,71 @@
+{
+  "reference_sha256": "1341356c8fcfa1b060de09d8d2979b494f56eb49d2ceb421e9d1c34b5d9d5518",
+  "parent_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+  "pyscf": "2.15.1",
+  "atoms": 35,
+  "charge": 1,
+  "unpaired": 0,
+  "method": "MP2",
+  "orbital_basis": "def2-tzvp",
+  "scf_auxbasis": {
+    "O": "def2-tzvp-jkfit",
+    "Zn": "def2-tzvp-jkfit",
+    "C": "def2-tzvp-jkfit",
+    "H": "def2-tzvp-jkfit",
+    "N": "def2-tzvp-jkfit"
+  },
+  "correlation_auxbasis": {
+    "O": "def2-tzvp-ri",
+    "Zn": "def2-tzvp-ri",
+    "C": "def2-tzvp-ri",
+    "H": "def2-tzvp-ri",
+    "N": "def2-tzvp-ri"
+  },
+  "direction": [
+    -0.15315182592047333,
+    0.14814314031710862,
+    0.9770353771456848
+  ],
+  "energy_records": [
+    {
+      "step_bohr": 0.004,
+      "SCF_energy_Eh": -2679.798608887097,
+      "gap_Eh": 0.4558467134405614,
+      "correlation_Eh": -4.048575947870617,
+      "frozen_orbitals": 24,
+      "total_Eh": -2683.8471848349677
+    },
+    {
+      "step_bohr": -0.004,
+      "SCF_energy_Eh": -2679.7985061539384,
+      "gap_Eh": 0.45579546667167986,
+      "correlation_Eh": -4.048544493470087,
+      "frozen_orbitals": 24,
+      "total_Eh": -2683.8470506474087
+    },
+    {
+      "step_bohr": 0.002,
+      "SCF_energy_Eh": -2679.798584328085,
+      "gap_Eh": 0.4558341501759391,
+      "correlation_Eh": -4.048568057095556,
+      "frozen_orbitals": 24,
+      "total_Eh": -2683.8471523851804
+    },
+    {
+      "step_bohr": -0.002,
+      "SCF_energy_Eh": -2679.798532963417,
+      "gap_Eh": 0.45580852410732653,
+      "correlation_Eh": -4.048552294573862,
+      "frozen_orbitals": 24,
+      "total_Eh": -2683.847085257991
+    }
+  ],
+  "force_by_step_Eh_per_bohr": {
+    "0.004": 0.01677344488371091,
+    "0.002": 0.016781797398834897
+  },
+  "archived_projection_Eh_per_bohr": {
+    "PBE": 0.019390716288792752,
+    "GFN2-xTB": -0.0015745952187819958
+  }
+}

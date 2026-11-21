@@ -1,0 +1,202 @@
+{
+  "oxidized-reference-dry": {
+    "record_sha256": "e73e8885471995993a9c8e5664f41e1e45bbd7f44cf9212b81677d43e1eba0a5",
+    "inputs_sha256": {
+      "first_shell": "00952496693a5c961995faa5d8b20309940ccf6b8ec4c12c527bc8f447a674d6",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5"
+    },
+    "fixed_atoms": 48,
+    "atoms": 135,
+    "iterations": 156,
+    "max_free_gradient_Eh_per_bohr": 0.0001786488182385469,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.068926582033884,
+      2.0675164474674177,
+      2.0114002733197567,
+      2.416676789619928
+    ],
+    "matched_reference_delta_A": [
+      0.23192658203388383,
+      0.08751644746741771,
+      -0.13859972668024323,
+      0.258676789619928
+    ],
+    "reference_screen_pass": false,
+    "Cu_water_O_A": null,
+    "Zn_water_O_A": null
+  },
+  "oxidized-reference-wet": {
+    "record_sha256": "e19624e718c8895892abae846d78e41a947801be4453d8255e8a7a202a3766f2",
+    "inputs_sha256": {
+      "first_shell": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5",
+      "relaxed_water_start": "2a8d0ea50d55c923a257a192d0a1312bd5795055480f4aec9767056ef9e01bfa"
+    },
+    "fixed_atoms": 48,
+    "atoms": 138,
+    "iterations": 63,
+    "max_free_gradient_Eh_per_bohr": 0.00014432900628954978,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.0695242521598125,
+      2.0597072324304286,
+      2.0164430050773285,
+      2.412110488080012
+    ],
+    "matched_reference_delta_A": [
+      0.23252425215981276,
+      0.07970723243042865,
+      -0.13355699492267137,
+      0.25411048808001224
+    ],
+    "reference_screen_pass": false,
+    "Cu_water_O_A": 2.2829063006358656,
+    "Zn_water_O_A": 6.757838147668248
+  },
+  "oxidized-control-dry": {
+    "record_sha256": "5203421368f1ac15dce0e1d3d5a4fc25c1f22d77fd3a301b77a64e54eeb0aefe",
+    "inputs_sha256": {
+      "first_shell": "00952496693a5c961995faa5d8b20309940ccf6b8ec4c12c527bc8f447a674d6",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5"
+    },
+    "fixed_atoms": 30,
+    "atoms": 117,
+    "iterations": 62,
+    "max_free_gradient_Eh_per_bohr": 0.00019476768699962493,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.088867913418474,
+      2.060773402494811,
+      2.0131884322025067,
+      2.4321538984555575
+    ],
+    "matched_reference_delta_A": null,
+    "reference_screen_pass": null,
+    "Cu_water_O_A": null,
+    "Zn_water_O_A": null
+  },
+  "oxidized-control-wet": {
+    "record_sha256": "92b1f432c1fdb5fcc811f3cd1f78812c2885ef502922e970b6d463c26ae38981",
+    "inputs_sha256": {
+      "first_shell": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5",
+      "relaxed_water_start": "2a8d0ea50d55c923a257a192d0a1312bd5795055480f4aec9767056ef9e01bfa"
+    },
+    "fixed_atoms": 30,
+    "atoms": 120,
+    "iterations": 63,
+    "max_free_gradient_Eh_per_bohr": 0.00017994533708857324,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.0638544028208194,
+      2.0492104746493336,
+      2.015717886414458,
+      2.4108795736934248
+    ],
+    "matched_reference_delta_A": null,
+    "reference_screen_pass": null,
+    "Cu_water_O_A": 2.22294786562413,
+    "Zn_water_O_A": 6.798632405882762
+  },
+  "reduced-reference-dry": {
+    "record_sha256": "020852f73e779f08fa8b487ac36a407ac295935cfe7df0b69ed67f7191ef0fb4",
+    "inputs_sha256": {
+      "first_shell": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5"
+    },
+    "fixed_atoms": 48,
+    "atoms": 136,
+    "iterations": 121,
+    "max_free_gradient_Eh_per_bohr": 0.0001835849027133321,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.956403448759884,
+      3.2553193339254385,
+      2.0237970754295542,
+      2.2845499776412965
+    ],
+    "matched_reference_delta_A": [
+      0.10240344875988416,
+      -0.007680666074561415,
+      -0.06620292457044563,
+      0.07954997764129645
+    ],
+    "reference_screen_pass": true,
+    "Cu_water_O_A": null,
+    "Zn_water_O_A": null
+  },
+  "reduced-reference-wet": {
+    "record_sha256": "0fe96ab09b8cb11309a3c61054ff69ea57624d74c92049f8d2bf7fafe4914ba5",
+    "inputs_sha256": {
+      "first_shell": "d7c803f3c1184b63bf5562093646d1d2c3175f7c9a5959d2e133050cad9e5fc9",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5",
+      "relaxed_water_start": "70f7be3763942a23f69fbbd0d47f810539937a49757adc43487a98590c5140e4"
+    },
+    "fixed_atoms": 48,
+    "atoms": 139,
+    "iterations": 116,
+    "max_free_gradient_Eh_per_bohr": 0.00013588150512823486,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.8826955202206,
+      3.228115142531707,
+      2.02358781974484,
+      2.290112195291942
+    ],
+    "matched_reference_delta_A": [
+      0.028695520220599846,
+      -0.03488485746829273,
+      -0.06641218025515983,
+      0.0851121952919418
+    ],
+    "reference_screen_pass": true,
+    "Cu_water_O_A": 5.823674737766457,
+    "Zn_water_O_A": 10.062946568285108
+  },
+  "reduced-control-dry": {
+    "record_sha256": "06addb1af31747c7c99982cbd6fa20c425cf50c74f5a6cbdf14bdfaf5bc3237c",
+    "inputs_sha256": {
+      "first_shell": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5"
+    },
+    "fixed_atoms": 30,
+    "atoms": 118,
+    "iterations": 92,
+    "max_free_gradient_Eh_per_bohr": 0.00018950192912822172,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.92398982776022,
+      3.209033996932725,
+      2.0192328069161234,
+      2.292175069984802
+    ],
+    "matched_reference_delta_A": null,
+    "reference_screen_pass": null,
+    "Cu_water_O_A": null,
+    "Zn_water_O_A": null
+  },
+  "reduced-control-wet": {
+    "record_sha256": "b237faf12f608d6917b2bf068c5625f5bdf60d6585148dcc68e49f8a05950080",
+    "inputs_sha256": {
+      "first_shell": "d7c803f3c1184b63bf5562093646d1d2c3175f7c9a5959d2e133050cad9e5fc9",
+      "second_shell": "cfcf7cfc9f7117203a5142f90c9ce5d9bb89f206082ef00c49bd9f8047e49ad5",
+      "relaxed_water_start": "70f7be3763942a23f69fbbd0d47f810539937a49757adc43487a98590c5140e4"
+    },
+    "fixed_atoms": 30,
+    "atoms": 121,
+    "iterations": 96,
+    "max_free_gradient_Eh_per_bohr": 0.0001579590126391352,
+    "hydrogen_changes": [],
+    "Cu_Zn_Cu_His_sorted_Zn_Asp_A": [
+      6.824597499961553,
+      3.1635601248111893,
+      2.0173415444961136,
+      2.3092808451596545
+    ],
+    "matched_reference_delta_A": null,
+    "reference_screen_pass": null,
+    "Cu_water_O_A": 2.485138231017906,
+    "Zn_water_O_A": 6.784831211097614
+  }
+}

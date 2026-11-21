@@ -2,6 +2,8 @@
 
 The subsequent [intact coordinate build](INTACT_PANEL.md) provides all four full-length working models, two processing alternatives and a Cys219 pairing sensitivity test. The [metal-site calculations](METAL_CLUSTER.md) and [Asn89 glycan alternative](ASN89_GLYCAN.md) extend those structures.
 
+All four intact constructs now have solvated Amber packages for the reduced Cu(I)/Zn(II) comparator. The package record links the per-construct checks and the metal-site transfer tests. [Solvated SOD3 panel](SOLVATED_PANEL.md) · [Three-model failure analysis and repair](METAL_REPAIR.md)
+
 **2026-11-08 · Author: Codex · Development audit, not model validation.**
 This record starts Phase 3. It pins the source files and checks the planned
 sequence panel and observed residue identities. It does not establish the

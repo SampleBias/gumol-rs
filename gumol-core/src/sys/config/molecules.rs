@@ -82,6 +82,25 @@ impl Molecule {
         }
     }
 
+    /// Construct a molecule in particle order, with zero-based bond endpoints.
+    ///
+    /// # Panics
+    /// Panics for an empty particle list, a self-bond or an out-of-range endpoint.
+    pub fn from_particles_and_bonds(
+        particles: Vec<Particle>,
+        bonds: impl IntoIterator<Item = (usize, usize)>,
+    ) -> Molecule {
+        let bonding = Bonding::from_bonds(particles.len(), bonds);
+        let mut storage = ParticleVec::with_capacity(particles.len());
+        for particle in particles {
+            storage.push(particle);
+        }
+        Molecule {
+            bonding,
+            particles: storage,
+        }
+    }
+
     /// Borrow `self` as a `MoleculeRef`.
     pub fn as_ref(&self) -> MoleculeRef<'_> {
         MoleculeRef {

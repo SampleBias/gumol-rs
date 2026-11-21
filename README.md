@@ -36,9 +36,9 @@ production simulations or candidate ranking**.
   engines. Short water trajectories and pressure checks also provide useful
   evidence. Longer pressure-coupled trajectories, membrane behavior and
   production settings still need validation.
-- **SOD3 models (Phase 3):** Source and sequence audits and initial model
-  preparation are underway alongside engine validation. Complete models and
-  metal-site parameters remain open.
+- **SOD3 models (Phase 3).** Development closed with four glycosylated, solvated
+  Amber tetramers for reduced-state static comparisons. The study gate remains
+  no-go on zinc forces. [Closeout and deferred validation](docs/study-readiness/phase-03-sod3-models.md)
 - **Analysis and study runs:** Small controlled Amber runs can record and check
   trajectories and analyze selected atoms. That diagnostic capture is limited
   to 128 atoms and is not a production study runner. No production study

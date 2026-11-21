@@ -1,0 +1,162 @@
+{
+  "charge_fit_sha256": "2cdde9a3d20d89c2d4d599637de232d805b33bb0b5ea051b380f6340fce18052",
+  "dry_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+  "wet_sha256": "d7c803f3c1184b63bf5562093646d1d2c3175f7c9a5959d2e133050cad9e5fc9",
+  "force_reference_sha256": {
+    "large-reduced-dry.json": "a3670a61a7c61fcf1392e177bd038a546f95ebd9fd3bc4fbea1e26143b9d109a",
+    "large-reduced-wet.json": "8283e9c66187f80e399434d42fbeea50025afb8214411347a61c462b88093b9a",
+    "full-dft-reduced.json": "830edc8c0e096f80ab56f9dee60bdd0dd843cb99cb5792e34dc0df8a8638e78d"
+  },
+  "aspartate_donors": "both",
+  "metal_order": [
+    "225.CU",
+    "226.ZN"
+  ],
+  "interaction": "additive distances; base nonbonded interactions preserved, no additional exclusions",
+  "spring_convention": "0.5*k*(r-r0)^2",
+  "springs": [
+    {
+      "metal": "225.CU",
+      "donor": "96.ND1",
+      "k_Eh_per_bohr2": 0.023445916441709316,
+      "equilibrium_A": 1.5381628617884147
+    },
+    {
+      "metal": "225.CU",
+      "donor": "98.NE2",
+      "k_Eh_per_bohr2": 0.030070663703300488,
+      "equilibrium_A": 1.5101678828130733
+    },
+    {
+      "metal": "225.CU",
+      "donor": "163.NE2",
+      "k_Eh_per_bohr2": 0.01898585155308163,
+      "equilibrium_A": 1.497316848629427
+    },
+    {
+      "metal": "226.ZN",
+      "donor": "113.ND1",
+      "k_Eh_per_bohr2": 0.024509494189122225,
+      "equilibrium_A": 2.0703964914524398
+    },
+    {
+      "metal": "226.ZN",
+      "donor": "121.ND1",
+      "k_Eh_per_bohr2": 0.011967638089290883,
+      "equilibrium_A": 2.1954622665921937
+    },
+    {
+      "metal": "226.ZN",
+      "donor": "124.ND1",
+      "k_Eh_per_bohr2": 7.555923394720226e-13,
+      "equilibrium_A": 2.555651364696993
+    },
+    {
+      "metal": "226.ZN",
+      "donor": "127.OD1",
+      "k_Eh_per_bohr2": 0.018262999484937415,
+      "equilibrium_A": 2.415067053818964
+    },
+    {
+      "metal": "226.ZN",
+      "donor": "127.OD2",
+      "k_Eh_per_bohr2": 0.014216661033890583,
+      "equilibrium_A": 2.085812311785272
+    }
+  ],
+  "relative_dry_metal_hessian_error": 0.06517405064065213,
+  "base_relative_hessian_error": 0.4339923637714698,
+  "forces": {
+    "dry_GFN2_training": {
+      "target_Eh_per_bohr": [
+        [
+          3.3488075737618416e-06,
+          -4.817768559266498e-05,
+          -2.8790686253086276e-05
+        ],
+        [
+          -5.504548206619735e-05,
+          8.916632592993582e-05,
+          6.62211663512947e-05
+        ]
+      ],
+      "predicted_Eh_per_bohr": [
+        [
+          0.0026218004339184325,
+          -0.002005151539286996,
+          -0.0016946713680263538
+        ],
+        [
+          -5.5045479333743364e-05,
+          8.916629039582534e-05,
+          6.622114082286898e-05
+        ]
+      ],
+      "metal_vector_errors_Eh_per_bohr": [
+        0.003668949990045606,
+        4.3838793697555965e-11
+      ]
+    },
+    "wet_GFN2_holdout": {
+      "target_Eh_per_bohr": [
+        [
+          5.839357303063213e-05,
+          6.26127670155248e-05,
+          4.791249713026707e-06
+        ],
+        [
+          -4.9597224166713464e-05,
+          -0.00010947670050196551,
+          -0.0001660541928409316
+        ]
+      ],
+      "predicted_Eh_per_bohr": [
+        [
+          0.001290348863892607,
+          -0.0016435328144894178,
+          0.00031397533793160964
+        ],
+        [
+          -0.0007845512752263279,
+          0.00021500558944791484,
+          -0.0005315912842260018
+        ]
+      ],
+      "metal_vector_errors_Eh_per_bohr": [
+        0.0021270264183547907,
+        0.0008826457833345796
+      ]
+    },
+    "dry_PBE_holdout": {
+      "target_Eh_per_bohr": [
+        [
+          0.001741536627448248,
+          0.002730406382461581,
+          0.00011567630597753009
+        ],
+        [
+          -0.0037977722813398174,
+          0.002437392081326095,
+          0.023840505112171506
+        ]
+      ],
+      "predicted_Eh_per_bohr": [
+        [
+          0.0026218004339184325,
+          -0.002005151539286996,
+          -0.0016946713680263538
+        ],
+        [
+          -5.5045479333743364e-05,
+          8.916629039582534e-05,
+          6.622114082286898e-05
+        ]
+      ],
+      "metal_vector_errors_Eh_per_bohr": [
+        0.005145651746862427,
+        0.024181371893049607
+      ]
+    }
+  },
+  "transfer_screen_pass": false
+}

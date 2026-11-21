@@ -1,6 +1,6 @@
 # SOD3/CXCR4 study readiness plan
 
-**Status: plan approved; Phase 1 planning complete; Phase 2 development complete with validation deferred; Phase 3 in progress.** This plan covers
+**Phase 1 planning and Phase 2 and 3 development are complete. Independent review and scientific qualification are deferred.** The approved plan covers
 the work needed to become ready to begin the study's production runs. Approval
 does not authorize production or claim that a scientific gate has passed; the
 final production launch still requires the explicit go decision in Phase 8.
@@ -53,7 +53,7 @@ Follow the links for tasks, acceptance criteria and evidence fields.
 | --- | --- | --- | --- |
 | [1](phase-01-protocol-and-decisions.md) | Define the study protocol, decisions and review criteria | Planning complete; scientific review deferred | None |
 | [2](phase-02-engine-and-reference-validation.md) | Engine development and reference validation | Development complete; independent review and scientific validation deferred | Original scientific and production gates remain open |
-| [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | Four intact tetramers and Asn89 glycan alternatives built. Metal-site calculations complete for eight starting models. Force-field fitting and solvated topologies open | Phase 1; relevant Phase 2 checks |
+| [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | Development closed. All 16 exported sites pass with the GFN2 refit. Scientific gate no-go on hydrated zinc forces even with protein and solvent charges. Independent review deferred. | Phase 1 and relevant Phase 2 checks |
 | [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Not started | Phase 1; relevant Phase 2 checks |
 | [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Not started | Phase 1; chosen backend from Phase 2 |
 | [6](phase-06-analysis-and-statistics.md) | Freeze and validate analysis, statistics and ranking | Not started | Phase 1; topology mappings from Phases 3–4 |

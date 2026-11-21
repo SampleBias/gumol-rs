@@ -433,8 +433,23 @@ fn add_molecules(
     topology: &AmberAtoms<'_>,
 ) -> Result<(), Error> {
     let pairs: Vec<(usize, usize)> = bonds.iter().map(|(i, j, _)| (*i, *j)).collect();
+    if pairs.iter().any(|&(i, j)| i == j || i >= natom || j >= natom) {
+        return Err(Error::from("invalid Amber bond endpoints"));
+    }
     let groups = contiguous_groups(natom, &pairs);
-    for group in groups {
+    let mut owner = vec![0; natom];
+    for (id, group) in groups.iter().enumerate() {
+        for &atom in group {
+            owner[atom] = id;
+        }
+    }
+    let mut local_bonds = vec![Vec::new(); groups.len()];
+    for (i, j) in pairs {
+        let id = owner[i];
+        let origin = groups[id][0];
+        local_bonds[id].push((i - origin, j - origin));
+    }
+    for (group, bonds) in groups.into_iter().zip(local_bonds) {
         let mut atoms = Vec::with_capacity(group.len());
         for &index in &group {
             let type_id = topology.type_index[index];
@@ -461,17 +476,7 @@ fn add_molecules(
             }
             atoms.push(particle);
         }
-        let mut molecule = Molecule::new(atoms.remove(0));
-        for particle in atoms {
-            molecule.push_unbonded(particle);
-        }
-        let origin = group[0];
-        for &(i, j, _) in bonds {
-            if group.binary_search(&i).is_ok() && group.binary_search(&j).is_ok() {
-                molecule.add_bond(i - origin, j - origin);
-            }
-        }
-        system.add_molecule(molecule);
+        system.add_molecule(Molecule::from_particles_and_bonds(atoms, bonds));
     }
     Ok(())
 }
@@ -905,8 +910,8 @@ fn read_dihedrals(flags: &BTreeMap<String, Flag>) -> Result<Vec<DihedralTerm>, E
                     atom_pointer(chunk[2])?,
                     atom_pointer(chunk[3])?,
                 ),
-                improper: chunk[2] < 0,
-                include_14: chunk[3] >= 0,
+                improper: chunk[3] < 0,
+                include_14: chunk[2] >= 0,
                 torsion: Torsion {
                     k: units::from(constants[parameter], "kcal/mol")?,
                     n: n as usize,
@@ -1524,8 +1529,8 @@ dihedral
             dihedral_n = format_floats(&[1.0, 2.0, 1.0]),
             dihedral_phase = format_floats(&[half_pi, 0.0, half_pi]),
             // Proper listed backwards so the canonical order reverses it,
-            // a second term with a negative fourth index, and one improper.
-            dihedrals = format_integers(&[9, 6, 3, 0, 1, 0, 3, 6, -9, 2, 3, 0, -6, -9, 3,]),
+            // a second term without another 1–4 interaction, and one improper.
+            dihedrals = format_integers(&[9, 6, 3, 0, 1, 0, 3, -6, 9, 2, 3, 0, 6, -9, 3,]),
             scee = format_floats(&[1.2, 1.2, 1.2]),
             scnb = format_floats(&[2.0, 2.0, 2.0]),
             lj_a = format_floats(&[0.4]),
@@ -1548,6 +1553,7 @@ dihedral
         let system = read_amber(&prmtop, inpcrd, &options).expect("amber read");
         let evaluator = EnergyEvaluator::new(&system);
 
+        assert_eq!(system.interactions().impropers().len(), 1);
         let phi = system.dihedral(3, 2, 1, 0);
         let k1 = units::from(2.0, "kcal/mol").unwrap();
         let k2 = units::from(1.0, "kcal/mol").unwrap();

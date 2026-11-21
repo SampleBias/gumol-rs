@@ -1,0 +1,18 @@
+{
+  "pyscf": "2.15.1",
+  "grid_level": 2,
+  "selected": [
+    "Cu",
+    "Zn"
+  ],
+  "steps_bohr": {
+    "0.0001": {
+      "max_abs_weight_derivative_error": 1.3666925298139176e-06,
+      "max_relative_L2": 8.65142834046252e-09
+    },
+    "5e-05": {
+      "max_abs_weight_derivative_error": 3.40775400786697e-07,
+      "max_relative_L2": 2.1627695813829105e-09
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "case": "wet-reference",
+  "vacuum_probe_sha256": "5049b6625b7eece85d541524a886583557fb92a1b6d155ce2f47a32a4905be3f",
+  "field_sha256": "2d62ce34c3d482ad57b7e0b04d182ccb85212c19b65cdec22d3c5973a777f3e1",
+  "pyscf": "2.15.1",
+  "xtb_version": "* xtb version 6.7.1 (edcfbbe) compiled by 'albert@albert-system' on 2024-07-22",
+  "xtb_binary_sha256": "debf27a9e0fa4bfb5ca75aafe4b90d8211f08ec2f4a482f375a4987212eaa12a",
+  "external_atoms": 400,
+  "nearest_QM_MM_A": 2.5055112275200186,
+  "charge": 2,
+  "unpaired": 0,
+  "metal_order": [
+    "225.CU",
+    "226.ZN"
+  ],
+  "xtb_MM_hardness_au": 99,
+  "PBE_SCF_energy_Eh": -5587.767835380782,
+  "PBE_SCF_cycles": 12,
+  "GFN2_vacuum_replay_error_Eh_per_bohr": [
+    3.9589208425814877e-07,
+    4.902368619645816e-07
+  ],
+  "PBE_embedded_force_Eh_per_bohr": [
+    [
+      0.0005476013198073559,
+      0.0009130089616178338,
+      0.0008628481120869225
+    ],
+    [
+      -0.010954232416238607,
+      -0.0006850292880251629,
+      0.02358419746146012
+    ]
+  ],
+  "GFN2_embedded_force_Eh_per_bohr": [
+    [
+      -0.0014873916020699,
+      -0.0016324319717775,
+      -0.00053375323357386
+    ],
+    [
+      -0.0077901960774209,
+      -0.0023668823786081,
+      0.0015141781090014
+    ]
+  ],
+  "PBE_environment_change_Eh_per_bohr": [
+    0.0018443866757737457,
+    0.008384012722805926
+  ],
+  "GFN2_environment_change_Eh_per_bohr": [
+    0.0023561101727149927,
+    0.008236384125457765
+  ],
+  "method_separation_Eh_per_bohr": [
+    0.003545555112559463,
+    0.022359014065686456
+  ],
+  "joint_error_lower_bound_Eh_per_bohr": [
+    0.0017727775562797316,
+    0.011179507032843228
+  ]
+}

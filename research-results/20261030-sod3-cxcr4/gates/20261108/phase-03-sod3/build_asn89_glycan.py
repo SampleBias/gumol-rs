@@ -168,8 +168,8 @@ def atom_line(row, serial, chain, number, point):
             + "".join(f"{v:8.3f}" for v in point) + "  1.00  0.00          "+row[76:78])
 
 
-def build(construct):
-    pdb = (PANEL/f"{construct}.pdb").read_bytes()
+def build(construct, *, protein_bytes=None):
+    pdb = (PANEL/f"{construct}.pdb").read_bytes() if protein_bytes is None else protein_bytes
     rows = pdb.decode("ascii").splitlines()
     protein = residues(pdb.decode("ascii"))
     native, labels, lines, coords, internal_bonds = template()

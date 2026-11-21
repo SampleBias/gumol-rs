@@ -1,0 +1,81 @@
+{
+  "selection_file_sha256": "9cf1d562a21c435d07f71c1c550c23748294e77adafe7ae5fb277afde840a55a",
+  "cases": {
+    "SOD3_reference": {
+      "files_sha256": {
+        "system.prmtop": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4",
+        "system.inpcrd": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+        "solvent-relaxed.inpcrd": "58ed2623b546557c2cb11d99b5df73ce7b4d418be8b64611fe2cd3dac70c8d5e"
+      },
+      "raw_amber_protein_chain_order": [
+        "A",
+        "D",
+        "B",
+        "C"
+      ],
+      "mature_sequence_sha256": "d7fedde5791e731913fbf646bb80a1817c1286108a44a351af4f8433a41f4ce0",
+      "residues_per_chain": 222,
+      "max_anchor_displacement_A": 0.0,
+      "verified_metal_indices": 8,
+      "common_backbone_atoms": 2624,
+      "selection_rows": 2716
+    },
+    "SOD3_C195S_mature": {
+      "files_sha256": {
+        "system.prmtop": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499",
+        "system.inpcrd": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+        "solvent-relaxed.inpcrd": "c21b7ac8d5bb9c3b2336b0b7256db1b8e115b301075b1726954045a2995f8415"
+      },
+      "raw_amber_protein_chain_order": [
+        "A",
+        "D",
+        "B",
+        "C"
+      ],
+      "mature_sequence_sha256": "e55669912adf52ab31d1e6088e41e5c84663cc0f531933a7754008d580e9e028",
+      "residues_per_chain": 222,
+      "max_anchor_displacement_A": 0.0,
+      "verified_metal_indices": 8,
+      "common_backbone_atoms": 2624,
+      "selection_rows": 2716
+    },
+    "SOD3_R213G_mature": {
+      "files_sha256": {
+        "system.prmtop": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac",
+        "system.inpcrd": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+        "solvent-relaxed.inpcrd": "649b2f930258cd2a1978e063c0c6451381d4f3bff9cfda82bcc918d74e481dca"
+      },
+      "raw_amber_protein_chain_order": [
+        "A",
+        "D",
+        "B",
+        "C"
+      ],
+      "mature_sequence_sha256": "fd85ace8b27e096193bd11831cb1b92a05d3a45d3c1bcbe65e40891d8a57cb53",
+      "residues_per_chain": 222,
+      "max_anchor_displacement_A": 0.0,
+      "verified_metal_indices": 8,
+      "common_backbone_atoms": 2624,
+      "selection_rows": 2716
+    },
+    "SOD3_N180A_R186A_mature": {
+      "files_sha256": {
+        "system.prmtop": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70",
+        "system.inpcrd": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+        "solvent-relaxed.inpcrd": "d86e9f09b7fe23905b6054fbae4af3845ad64e70170fefe37bd9b1aeb5a6c92b"
+      },
+      "raw_amber_protein_chain_order": [
+        "A",
+        "D",
+        "B",
+        "C"
+      ],
+      "mature_sequence_sha256": "f256e82fa16ecc8ca9c6ac291f350e62abe7018855afd1f6fbca1c7c404c6aeb",
+      "residues_per_chain": 222,
+      "max_anchor_displacement_A": 0.0,
+      "verified_metal_indices": 8,
+      "common_backbone_atoms": 2624,
+      "selection_rows": 2716
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "reference_sha256": "1341356c8fcfa1b060de09d8d2979b494f56eb49d2ceb421e9d1c34b5d9d5518",
+  "parent_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+  "pyscf": "2.15.1",
+  "atoms": 35,
+  "charge": 1,
+  "unpaired": 0,
+  "method": "PBE",
+  "orbital_basis": "def2-tzvp",
+  "scf_auxbasis": "def2-universal-jfit",
+  "correlation_auxbasis": null,
+  "direction": [
+    -0.15315182592047333,
+    0.14814314031710862,
+    0.9770353771456848
+  ],
+  "energy_records": [
+    {
+      "step_bohr": 0.004,
+      "SCF_energy_Eh": -2685.489468486317,
+      "gap_Eh": 0.15068231634052395,
+      "total_Eh": -2685.489468486317
+    },
+    {
+      "step_bohr": -0.004,
+      "SCF_energy_Eh": -2685.489309605565,
+      "gap_Eh": 0.15112719551816958,
+      "total_Eh": -2685.489309605565
+    },
+    {
+      "step_bohr": 0.002,
+      "SCF_energy_Eh": -2685.489429819848,
+      "gap_Eh": 0.15079466890031037,
+      "total_Eh": -2685.489429819848
+    },
+    {
+      "step_bohr": -0.002,
+      "SCF_energy_Eh": -2685.489350381236,
+      "gap_Eh": 0.1510171346465538,
+      "total_Eh": -2685.489350381236
+    }
+  ],
+  "force_by_step_Eh_per_bohr": {
+    "0.004": 0.01986009402799027,
+    "0.002": 0.01985965297990333
+  },
+  "archived_projection_Eh_per_bohr": {
+    "PBE": 0.019390716288792752,
+    "GFN2-xTB": -0.0015745952187819958
+  }
+}

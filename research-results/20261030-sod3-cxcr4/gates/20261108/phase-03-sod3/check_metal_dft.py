@@ -49,8 +49,8 @@ def dft_solver(mol):
     return solver
 
 
-def evaluate(path, seed=None):
-    from pyscf import __version__, gto
+def orbital_solution(path, seed=None, checkpoint=None):
+    from pyscf import gto
     from pyscf.scf import chkfile
 
     model, coords, digest = read_geometry(path)
@@ -60,6 +60,8 @@ def evaluate(path, seed=None):
     mol.verbose, mol.stdout, mol.max_memory = 4, sys.stderr, 2800
     mol.build()
     scf = dft_solver(mol)
+    if checkpoint is not None:
+        scf.chkfile = str(checkpoint)
     guess = None
     if seed is not None:
         earlier, _ = chkfile.load_scf(str(seed))
@@ -76,6 +78,12 @@ def evaluate(path, seed=None):
     energy = scf.kernel(dm0=guess)
     if not scf.converged or not np.isfinite(energy):
         raise ValueError("DFT SCF did not converge")
+    return model, digest, mol, scf, energy
+
+
+def evaluate(path, seed=None):
+    from pyscf import __version__
+    model, digest, mol, scf, energy = orbital_solution(path, seed)
     grad = scf.nuc_grad_method()
     grad.grid_response = True
     grad.auxbasis_response = True

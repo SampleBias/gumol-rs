@@ -1,0 +1,1230 @@
+{
+  "SOD3_reference": {
+    "package": {
+      "construct": "SOD3_reference",
+      "state": "reduced Cu(I)/Zn(II), nonbonded ion comparator",
+      "source": {
+        "paired_reference_sha256": "5e191dadbadf85fddcef4c999e8143005eaef2cd4bb45588a11357d2cde52f8b",
+        "grafted_pdb_sha256": "39fe2db29c9f2939308578592716fdeb883b78ad6741defa3f3cd5523cc5a99d",
+        "template_xml_sha256": {
+          "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+          "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f",
+          "amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+        },
+        "copper_xml_sha256": "103167ecc2a055dbe7d812fe1fcbdd615538cf406b05750f95a406b8df822f01",
+        "contacts": {
+          "A": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": -15,
+            "minimum_external_nonlinked_A": 2.2002168074987525,
+            "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+            "ND2_C1_A": 1.442679798153422
+          },
+          "B": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 90,
+            "ND2_C1_twist_deg": 15,
+            "minimum_external_nonlinked_A": 2.200316795372885,
+            "minimum_sugar_to_rest_of_structure_A": 2.6460330685764317,
+            "ND2_C1_A": 1.4427900055101552
+          },
+          "C": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": -60,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.200524937372896,
+            "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+            "ND2_C1_A": 1.443172200397443
+          },
+          "D": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.2000118181500743,
+            "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+            "ND2_C1_A": 1.4422638454873677
+          }
+        }
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "parmed": "4.3.1",
+      "solute_atoms": 14464,
+      "solute_residues": 944,
+      "particles": 309516,
+      "box_nm": [
+        12.3,
+        14.7,
+        17.9
+      ],
+      "net_charge_e": 3.376812718336453e-14,
+      "solvent_and_salt": {
+        "HOH": 98170,
+        "NA": 275,
+        "CL": 267
+      },
+      "files_sha256": {
+        "solute-atoms.tsv": "e86b4b8f63baf622a76355413a9d644c21cd7dbd8043991da81ce16614e04962",
+        "system.inpcrd": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+        "system.prmtop": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4"
+      }
+    },
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_reference/import.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 309516,
+      "steps": 0,
+      "radiation": false
+    },
+    "import_sha256": "068e3e40624ebcd6d7216c6b03d95861dd6cc701ccd53fbdcd2b818ed9d95b0b",
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.37057582312713766, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ],
+    "readback": {
+      "construct": "SOD3_reference",
+      "files_sha256": {
+        "solute-atoms.tsv": "e86b4b8f63baf622a76355413a9d644c21cd7dbd8043991da81ce16614e04962",
+        "system.inpcrd": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+        "system.prmtop": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4"
+      },
+      "particles": 309516,
+      "solute_atoms": 14464,
+      "solute_bonds": 14678,
+      "solvent_and_salt": {
+        "HOH": 98170,
+        "NA": 275,
+        "CL": 267
+      },
+      "box_nm": [
+        12.3,
+        14.7,
+        17.9
+      ],
+      "sequences_verified": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "disulfides": [
+        [
+          "A107",
+          "A189"
+        ],
+        [
+          "A190",
+          "A45"
+        ],
+        [
+          "A219",
+          "D219"
+        ],
+        [
+          "B107",
+          "B189"
+        ],
+        [
+          "B190",
+          "B45"
+        ],
+        [
+          "B219",
+          "C219"
+        ],
+        [
+          "C107",
+          "C189"
+        ],
+        [
+          "C190",
+          "C45"
+        ],
+        [
+          "D107",
+          "D189"
+        ],
+        [
+          "D190",
+          "D45"
+        ]
+      ],
+      "glycosylated_Asn89": 4,
+      "max_heavy_coordinate_error_A": 0.0,
+      "net_charge_e": -4.0609581652972793e-07,
+      "solute_max_charge_error_e": 2.7438907812538105e-09,
+      "source_exception_count": 79312,
+      "max_exception_errors_e2_nm_kJ_per_mol": [
+        2.0142901790975998e-09,
+        2.603391391353682e-10,
+        2.8264657281340533e-09
+      ],
+      "exception_mismatches": 0,
+      "first_exception_mismatches": [],
+      "max_particle_lj_errors_nm_kJ_mol": [
+        1.479135702808776e-10,
+        1.0405575290306501e-09
+      ],
+      "proper_paths_without_Amber_term": 104,
+      "absent_paths_with_active_source_torsion": 0,
+      "first_absent_active_atom_indices": [],
+      "forcefield_export_screen_pass": true
+    },
+    "single_point": {
+      "construct": "SOD3_reference",
+      "openmm": "8.6.1.dev-b399af4",
+      "matched_pme": {
+        "alpha_per_nm": 3.7057582312713766,
+        "grid": [
+          168,
+          196,
+          240
+        ]
+      },
+      "topology_sha256": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4",
+      "coordinates_sha256": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+      "gumol": {
+        "atoms": 309516,
+        "bonded_kJ_mol": 377446.6261126326,
+        "coulomb_kJ_mol": -4480228.38077341,
+        "lj_kJ_mol": 1336742.666246536,
+        "potential_kJ_mol": -2766039.0884142416
+      },
+      "openmm_potential_kJ_mol": -2766018.8236376047,
+      "openmm_bonded_kJ_mol": 377446.62611259555,
+      "delta_bonded_kJ_mol": 3.707828000187874e-08,
+      "delta_energy_kJ_mol_atom": -6.547246874748434e-05,
+      "rms_force_component_error_kJ_mol_nm": 0.08330744388836664,
+      "max_force_vector_error_kJ_mol_nm": 14.52369632281889,
+      "worst_amber_index": 248690,
+      "worst_solute_atom": null,
+      "max_reference_force_norm_kJ_mol_nm": 524915.6944593956,
+      "metal_force_vector_errors_kJ_mol_nm": [
+        0.09102328337262305,
+        0.38298650323843,
+        0.09602238647031451,
+        0.4694060988852746,
+        0.09328402235702879,
+        0.3884393947743044,
+        0.06689227164468083,
+        0.2804816296807989
+      ],
+      "screen_pass": true
+    },
+    "metal_sites": {
+      "A": {
+        "amber_indices": {
+          "225.CU": 14457,
+          "226.ZN": 14458
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.165231396410088,
+          "225.CU/98.NE2": 2.0287843650817132,
+          "225.CU/163.NE2": 2.077284044130701,
+          "226.ZN/113.ND1": 2.0058688890353733,
+          "226.ZN/121.ND1": 2.1435274665839956,
+          "226.ZN/124.ND1": 1.9926888869063326,
+          "226.ZN/127.OD1": 2.056678390026018,
+          "226.ZN/127.OD2": 2.7451316908301506,
+          "225.CU/113.NE2": 3.1518575475424004,
+          "225.CU/226.ZN": 6.653520421551285
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09102328337262305,
+          "226.ZN": 0.38298650323843
+        }
+      },
+      "B": {
+        "amber_indices": {
+          "225.CU": 14459,
+          "226.ZN": 14460
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.074437032064365,
+          "225.CU/98.NE2": 2.0634398464699606,
+          "225.CU/163.NE2": 2.0215370389879097,
+          "226.ZN/113.ND1": 2.0112443909182187,
+          "226.ZN/121.ND1": 2.131459124637394,
+          "226.ZN/124.ND1": 2.0118841914981123,
+          "226.ZN/127.OD1": 1.972921184436923,
+          "226.ZN/127.OD2": 2.639641831764302,
+          "225.CU/113.NE2": 3.5269878083146207,
+          "225.CU/226.ZN": 6.963592032852012
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09602238647031451,
+          "226.ZN": 0.4694060988852746
+        }
+      },
+      "C": {
+        "amber_indices": {
+          "225.CU": 14461,
+          "226.ZN": 14462
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.037449876684085,
+          "225.CU/98.NE2": 2.0467816200073723,
+          "225.CU/163.NE2": 1.9908412794595163,
+          "226.ZN/113.ND1": 2.0080328682568953,
+          "226.ZN/121.ND1": 2.105984805263327,
+          "226.ZN/124.ND1": 2.0449080663932007,
+          "226.ZN/127.OD1": 2.05932149020011,
+          "226.ZN/127.OD2": 2.589198524640396,
+          "225.CU/113.NE2": 3.5724252266492575,
+          "225.CU/226.ZN": 7.019338715292205
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09328402235702879,
+          "226.ZN": 0.3884393947743044
+        }
+      },
+      "D": {
+        "amber_indices": {
+          "225.CU": 14463,
+          "226.ZN": 14464
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.038906324478889,
+          "225.CU/98.NE2": 2.1376110497468854,
+          "225.CU/163.NE2": 2.119865561775091,
+          "226.ZN/113.ND1": 1.9766195890964995,
+          "226.ZN/121.ND1": 2.148297930921133,
+          "226.ZN/124.ND1": 1.9886902725160522,
+          "226.ZN/127.OD1": 2.0537762779816084,
+          "226.ZN/127.OD2": 2.7706872793586768,
+          "225.CU/113.NE2": 3.3089853429714684,
+          "225.CU/226.ZN": 6.67472373960152
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.06689227164468083,
+          "226.ZN": 0.2804816296807989
+        }
+      }
+    }
+  },
+  "SOD3_C195S_mature": {
+    "package": {
+      "construct": "SOD3_C195S_mature",
+      "state": "reduced Cu(I)/Zn(II), nonbonded ion comparator",
+      "source": {
+        "paired_reference_sha256": "5e191dadbadf85fddcef4c999e8143005eaef2cd4bb45588a11357d2cde52f8b",
+        "grafted_pdb_sha256": "d031aa93252a41e17e628f38ec5e060fd40117c88d763dd31cb655be75d5bf44",
+        "template_xml_sha256": {
+          "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+          "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f",
+          "amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+        },
+        "copper_xml_sha256": "103167ecc2a055dbe7d812fe1fcbdd615538cf406b05750f95a406b8df822f01",
+        "contacts": {
+          "A": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": -15,
+            "minimum_external_nonlinked_A": 2.2002168074987525,
+            "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+            "ND2_C1_A": 1.442679798153422
+          },
+          "B": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 90,
+            "ND2_C1_twist_deg": 15,
+            "minimum_external_nonlinked_A": 2.200316795372885,
+            "minimum_sugar_to_rest_of_structure_A": 2.6460330685764317,
+            "ND2_C1_A": 1.4427900055101552
+          },
+          "C": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": -60,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.200524937372896,
+            "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+            "ND2_C1_A": 1.443172200397443
+          },
+          "D": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.2000118181500743,
+            "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+            "ND2_C1_A": 1.4422638454873677
+          }
+        }
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "parmed": "4.3.1",
+      "solute_atoms": 14464,
+      "solute_residues": 944,
+      "particles": 309528,
+      "box_nm": [
+        12.3,
+        14.7,
+        17.9
+      ],
+      "net_charge_e": 3.401792736390519e-14,
+      "solvent_and_salt": {
+        "HOH": 98174,
+        "NA": 275,
+        "CL": 267
+      },
+      "files_sha256": {
+        "solute-atoms.tsv": "71c89237cc33ca7bd7df1571b591858cedd26773ad94d81cf19610ffc205349c",
+        "system.inpcrd": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+        "system.prmtop": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499"
+      }
+    },
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_C195S_mature/import.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 309528,
+      "steps": 0,
+      "radiation": false
+    },
+    "import_sha256": "068e3e40624ebcd6d7216c6b03d95861dd6cc701ccd53fbdcd2b818ed9d95b0b",
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.3705763450174783, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ],
+    "readback": {
+      "construct": "SOD3_C195S_mature",
+      "files_sha256": {
+        "solute-atoms.tsv": "71c89237cc33ca7bd7df1571b591858cedd26773ad94d81cf19610ffc205349c",
+        "system.inpcrd": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+        "system.prmtop": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499"
+      },
+      "particles": 309528,
+      "solute_atoms": 14464,
+      "solute_bonds": 14678,
+      "solvent_and_salt": {
+        "HOH": 98174,
+        "NA": 275,
+        "CL": 267
+      },
+      "box_nm": [
+        12.3,
+        14.7,
+        17.9
+      ],
+      "sequences_verified": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "disulfides": [
+        [
+          "A107",
+          "A189"
+        ],
+        [
+          "A190",
+          "A45"
+        ],
+        [
+          "A219",
+          "D219"
+        ],
+        [
+          "B107",
+          "B189"
+        ],
+        [
+          "B190",
+          "B45"
+        ],
+        [
+          "B219",
+          "C219"
+        ],
+        [
+          "C107",
+          "C189"
+        ],
+        [
+          "C190",
+          "C45"
+        ],
+        [
+          "D107",
+          "D189"
+        ],
+        [
+          "D190",
+          "D45"
+        ]
+      ],
+      "glycosylated_Asn89": 4,
+      "max_heavy_coordinate_error_A": 0.0,
+      "net_charge_e": -4.1048604160209834e-07,
+      "solute_max_charge_error_e": 2.7438907812538105e-09,
+      "source_exception_count": 79312,
+      "max_exception_errors_e2_nm_kJ_per_mol": [
+        2.0142901790975998e-09,
+        2.603391391353682e-10,
+        2.8264657281340533e-09
+      ],
+      "exception_mismatches": 0,
+      "first_exception_mismatches": [],
+      "max_particle_lj_errors_nm_kJ_mol": [
+        1.479135702808776e-10,
+        1.0405575290306501e-09
+      ],
+      "proper_paths_without_Amber_term": 104,
+      "absent_paths_with_active_source_torsion": 0,
+      "first_absent_active_atom_indices": [],
+      "forcefield_export_screen_pass": true
+    },
+    "single_point": {
+      "construct": "SOD3_C195S_mature",
+      "openmm": "8.6.1.dev-b399af4",
+      "matched_pme": {
+        "alpha_per_nm": 3.7057634501747834,
+        "grid": [
+          168,
+          196,
+          240
+        ]
+      },
+      "topology_sha256": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499",
+      "coordinates_sha256": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+      "gumol": {
+        "atoms": 309528,
+        "bonded_kJ_mol": 366936.8277162606,
+        "coulomb_kJ_mol": -4484511.244717734,
+        "lj_kJ_mol": 1322397.4218740365,
+        "potential_kJ_mol": -2795176.9951274367
+      },
+      "openmm_potential_kJ_mol": -2795161.507451256,
+      "openmm_bonded_kJ_mol": 366936.82771622227,
+      "delta_bonded_kJ_mol": 3.835884854197502e-08,
+      "delta_energy_kJ_mol_atom": -5.003643024508007e-05,
+      "rms_force_component_error_kJ_mol_nm": 0.07182902634214387,
+      "max_force_vector_error_kJ_mol_nm": 11.766689935654043,
+      "worst_amber_index": 248666,
+      "worst_solute_atom": null,
+      "max_reference_force_norm_kJ_mol_nm": 208054.90390244932,
+      "metal_force_vector_errors_kJ_mol_nm": [
+        0.09165951203534467,
+        0.383692197410559,
+        0.09599195175370516,
+        0.4665331672261857,
+        0.09015016650899879,
+        0.3897487495114957,
+        0.06779833367067982,
+        0.28403432886108404
+      ],
+      "screen_pass": true
+    },
+    "metal_sites": {
+      "A": {
+        "amber_indices": {
+          "225.CU": 14457,
+          "226.ZN": 14458
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.165231396410088,
+          "225.CU/98.NE2": 2.0287843650817132,
+          "225.CU/163.NE2": 2.077284044130701,
+          "226.ZN/113.ND1": 2.0058688890353733,
+          "226.ZN/121.ND1": 2.1435274665839956,
+          "226.ZN/124.ND1": 1.9926888869063326,
+          "226.ZN/127.OD1": 2.056678390026018,
+          "226.ZN/127.OD2": 2.7451316908301506,
+          "225.CU/113.NE2": 3.1518575475424004,
+          "225.CU/226.ZN": 6.653520421551285
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09165951203534467,
+          "226.ZN": 0.383692197410559
+        }
+      },
+      "B": {
+        "amber_indices": {
+          "225.CU": 14459,
+          "226.ZN": 14460
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.074437032064365,
+          "225.CU/98.NE2": 2.0634398464699606,
+          "225.CU/163.NE2": 2.0215370389879097,
+          "226.ZN/113.ND1": 2.0112443909182187,
+          "226.ZN/121.ND1": 2.131459124637394,
+          "226.ZN/124.ND1": 2.0118841914981123,
+          "226.ZN/127.OD1": 1.972921184436923,
+          "226.ZN/127.OD2": 2.639641831764302,
+          "225.CU/113.NE2": 3.5269878083146207,
+          "225.CU/226.ZN": 6.963592032852012
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09599195175370516,
+          "226.ZN": 0.4665331672261857
+        }
+      },
+      "C": {
+        "amber_indices": {
+          "225.CU": 14461,
+          "226.ZN": 14462
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.037449876684085,
+          "225.CU/98.NE2": 2.0467816200073723,
+          "225.CU/163.NE2": 1.9908412794595163,
+          "226.ZN/113.ND1": 2.0080328682568953,
+          "226.ZN/121.ND1": 2.105984805263327,
+          "226.ZN/124.ND1": 2.0449080663932007,
+          "226.ZN/127.OD1": 2.05932149020011,
+          "226.ZN/127.OD2": 2.589198524640396,
+          "225.CU/113.NE2": 3.5724252266492575,
+          "225.CU/226.ZN": 7.019338715292205
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09015016650899879,
+          "226.ZN": 0.3897487495114957
+        }
+      },
+      "D": {
+        "amber_indices": {
+          "225.CU": 14463,
+          "226.ZN": 14464
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.038906324478889,
+          "225.CU/98.NE2": 2.1376110497468854,
+          "225.CU/163.NE2": 2.119865561775091,
+          "226.ZN/113.ND1": 1.9766195890964995,
+          "226.ZN/121.ND1": 2.148297930921133,
+          "226.ZN/124.ND1": 1.9886902725160522,
+          "226.ZN/127.OD1": 2.0537762779816084,
+          "226.ZN/127.OD2": 2.7706872793586768,
+          "225.CU/113.NE2": 3.3089853429714684,
+          "225.CU/226.ZN": 6.67472373960152
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.06779833367067982,
+          "226.ZN": 0.28403432886108404
+        }
+      }
+    }
+  },
+  "SOD3_R213G_mature": {
+    "package": {
+      "construct": "SOD3_R213G_mature",
+      "state": "reduced Cu(I)/Zn(II), nonbonded ion comparator",
+      "source": {
+        "paired_reference_sha256": "5e191dadbadf85fddcef4c999e8143005eaef2cd4bb45588a11357d2cde52f8b",
+        "grafted_pdb_sha256": "89b9373f30c7e88b2ef42ab3f14d3cd8106f92a97ae7ab95e93d9ed92f09347d",
+        "template_xml_sha256": {
+          "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+          "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f",
+          "amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+        },
+        "copper_xml_sha256": "103167ecc2a055dbe7d812fe1fcbdd615538cf406b05750f95a406b8df822f01",
+        "contacts": {
+          "A": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": -15,
+            "minimum_external_nonlinked_A": 2.2002168074987525,
+            "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+            "ND2_C1_A": 1.442679798153422
+          },
+          "B": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 90,
+            "ND2_C1_twist_deg": 15,
+            "minimum_external_nonlinked_A": 2.200316795372885,
+            "minimum_sugar_to_rest_of_structure_A": 2.6460330685764317,
+            "ND2_C1_A": 1.4427900055101552
+          },
+          "C": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": -60,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.200524937372896,
+            "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+            "ND2_C1_A": 1.443172200397443
+          },
+          "D": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.2000118181500743,
+            "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+            "ND2_C1_A": 1.4422638454873677
+          }
+        }
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "parmed": "4.3.1",
+      "solute_atoms": 14396,
+      "solute_residues": 944,
+      "particles": 307539,
+      "box_nm": [
+        12.2,
+        14.7,
+        17.9
+      ],
+      "net_charge_e": 3.4603830217916354e-14,
+      "solvent_and_salt": {
+        "HOH": 97533,
+        "NA": 278,
+        "CL": 266
+      },
+      "files_sha256": {
+        "solute-atoms.tsv": "a912a269305b2b0742c0a13c378970fd7e87b941e2d84d7c435632fc2f383020",
+        "system.inpcrd": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+        "system.prmtop": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac"
+      }
+    },
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_R213G_mature/import.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 307539,
+      "steps": 0,
+      "radiation": false
+    },
+    "import_sha256": "068e3e40624ebcd6d7216c6b03d95861dd6cc701ccd53fbdcd2b818ed9d95b0b",
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.3705867178164609, kmax = 54",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ],
+    "readback": {
+      "construct": "SOD3_R213G_mature",
+      "files_sha256": {
+        "solute-atoms.tsv": "a912a269305b2b0742c0a13c378970fd7e87b941e2d84d7c435632fc2f383020",
+        "system.inpcrd": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+        "system.prmtop": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac"
+      },
+      "particles": 307539,
+      "solute_atoms": 14396,
+      "solute_bonds": 14610,
+      "solvent_and_salt": {
+        "HOH": 97533,
+        "NA": 278,
+        "CL": 266
+      },
+      "box_nm": [
+        12.2,
+        14.7,
+        17.9
+      ],
+      "sequences_verified": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "disulfides": [
+        [
+          "A107",
+          "A189"
+        ],
+        [
+          "A190",
+          "A45"
+        ],
+        [
+          "A219",
+          "D219"
+        ],
+        [
+          "B107",
+          "B189"
+        ],
+        [
+          "B190",
+          "B45"
+        ],
+        [
+          "B219",
+          "C219"
+        ],
+        [
+          "C107",
+          "C189"
+        ],
+        [
+          "C190",
+          "C45"
+        ],
+        [
+          "D107",
+          "D189"
+        ],
+        [
+          "D190",
+          "D45"
+        ]
+      ],
+      "glycosylated_Asn89": 4,
+      "max_heavy_coordinate_error_A": 0.0,
+      "net_charge_e": -4.170713818751892e-07,
+      "solute_max_charge_error_e": 2.7438907812538105e-09,
+      "source_exception_count": 78944,
+      "max_exception_errors_e2_nm_kJ_per_mol": [
+        2.0142901790975998e-09,
+        2.603391391353682e-10,
+        2.8264657281340533e-09
+      ],
+      "exception_mismatches": 0,
+      "first_exception_mismatches": [],
+      "max_particle_lj_errors_nm_kJ_mol": [
+        1.479135702808776e-10,
+        1.0405575290306501e-09
+      ],
+      "proper_paths_without_Amber_term": 104,
+      "absent_paths_with_active_source_torsion": 0,
+      "first_absent_active_atom_indices": [],
+      "forcefield_export_screen_pass": true
+    },
+    "single_point": {
+      "construct": "SOD3_R213G_mature",
+      "openmm": "8.6.1.dev-b399af4",
+      "matched_pme": {
+        "alpha_per_nm": 3.705867178164609,
+        "grid": [
+          168,
+          196,
+          240
+        ]
+      },
+      "topology_sha256": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac",
+      "coordinates_sha256": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+      "gumol": {
+        "atoms": 307539,
+        "bonded_kJ_mol": 361318.8688761764,
+        "coulomb_kJ_mol": -4481470.0230850065,
+        "lj_kJ_mol": 2101833.2695794553,
+        "potential_kJ_mol": -2018317.8846293748
+      },
+      "openmm_potential_kJ_mol": -2018299.603273917,
+      "openmm_bonded_kJ_mol": 361318.8688761393,
+      "delta_bonded_kJ_mol": 3.7136487662792206e-08,
+      "delta_energy_kJ_mol_atom": -5.944402322257039e-05,
+      "rms_force_component_error_kJ_mol_nm": 0.07081883964585572,
+      "max_force_vector_error_kJ_mol_nm": 11.963858242966001,
+      "worst_amber_index": 70059,
+      "worst_solute_atom": null,
+      "max_reference_force_norm_kJ_mol_nm": 208838.1582143294,
+      "metal_force_vector_errors_kJ_mol_nm": [
+        0.09184083653632913,
+        0.35265532566592517,
+        0.08963221610868687,
+        0.5005784078661836,
+        0.10816962723475498,
+        0.4321217969454553,
+        0.06147916463514493,
+        0.28410526053272545
+      ],
+      "screen_pass": true
+    },
+    "metal_sites": {
+      "A": {
+        "amber_indices": {
+          "225.CU": 14389,
+          "226.ZN": 14390
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.165231396410088,
+          "225.CU/98.NE2": 2.0287843650817132,
+          "225.CU/163.NE2": 2.077284044130701,
+          "226.ZN/113.ND1": 2.0058688890353733,
+          "226.ZN/121.ND1": 2.1435274665839956,
+          "226.ZN/124.ND1": 1.9926888869063326,
+          "226.ZN/127.OD1": 2.056678390026018,
+          "226.ZN/127.OD2": 2.7451316908301506,
+          "225.CU/113.NE2": 3.1518575475424004,
+          "225.CU/226.ZN": 6.653520421551285
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09184083653632913,
+          "226.ZN": 0.35265532566592517
+        }
+      },
+      "B": {
+        "amber_indices": {
+          "225.CU": 14391,
+          "226.ZN": 14392
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.074437032064365,
+          "225.CU/98.NE2": 2.0634398464699606,
+          "225.CU/163.NE2": 2.0215370389879097,
+          "226.ZN/113.ND1": 2.0112443909182187,
+          "226.ZN/121.ND1": 2.131459124637394,
+          "226.ZN/124.ND1": 2.0118841914981123,
+          "226.ZN/127.OD1": 1.972921184436923,
+          "226.ZN/127.OD2": 2.639641831764302,
+          "225.CU/113.NE2": 3.5269878083146207,
+          "225.CU/226.ZN": 6.963592032852012
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.08963221610868687,
+          "226.ZN": 0.5005784078661836
+        }
+      },
+      "C": {
+        "amber_indices": {
+          "225.CU": 14393,
+          "226.ZN": 14394
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.037449876684085,
+          "225.CU/98.NE2": 2.0467816200073723,
+          "225.CU/163.NE2": 1.9908412794595163,
+          "226.ZN/113.ND1": 2.0080328682568953,
+          "226.ZN/121.ND1": 2.105984805263327,
+          "226.ZN/124.ND1": 2.0449080663932007,
+          "226.ZN/127.OD1": 2.05932149020011,
+          "226.ZN/127.OD2": 2.589198524640396,
+          "225.CU/113.NE2": 3.5724252266492575,
+          "225.CU/226.ZN": 7.019338715292205
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.10816962723475498,
+          "226.ZN": 0.4321217969454553
+        }
+      },
+      "D": {
+        "amber_indices": {
+          "225.CU": 14395,
+          "226.ZN": 14396
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.038906324478889,
+          "225.CU/98.NE2": 2.1376110497468854,
+          "225.CU/163.NE2": 2.119865561775091,
+          "226.ZN/113.ND1": 1.9766195890964995,
+          "226.ZN/121.ND1": 2.148297930921133,
+          "226.ZN/124.ND1": 1.9886902725160522,
+          "226.ZN/127.OD1": 2.0537762779816084,
+          "226.ZN/127.OD2": 2.7706872793586768,
+          "225.CU/113.NE2": 3.3089853429714684,
+          "225.CU/226.ZN": 6.67472373960152
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.06147916463514493,
+          "226.ZN": 0.28410526053272545
+        }
+      }
+    }
+  },
+  "SOD3_N180A_R186A_mature": {
+    "package": {
+      "construct": "SOD3_N180A_R186A_mature",
+      "state": "reduced Cu(I)/Zn(II), nonbonded ion comparator",
+      "source": {
+        "paired_reference_sha256": "5e191dadbadf85fddcef4c999e8143005eaef2cd4bb45588a11357d2cde52f8b",
+        "grafted_pdb_sha256": "5cf93f96e30d8bb0daf5a4f33afd143be9009f20b21d3d4553b27265ac164547",
+        "template_xml_sha256": {
+          "amber14/protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+          "amber14/GLYCAM_06j-1.xml": "e8ae14c0bc3f20e91fe92e927d7e636a7639b210dc11aabf4a1e800e44b1a53f",
+          "amber14/tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+        },
+        "copper_xml_sha256": "103167ecc2a055dbe7d812fe1fcbdd615538cf406b05750f95a406b8df822f01",
+        "contacts": {
+          "A": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": -15,
+            "minimum_external_nonlinked_A": 2.2002168074987525,
+            "minimum_sugar_to_rest_of_structure_A": 2.251144819863884,
+            "ND2_C1_A": 1.442679798153422
+          },
+          "B": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 90,
+            "ND2_C1_twist_deg": 15,
+            "minimum_external_nonlinked_A": 2.200316795372885,
+            "minimum_sugar_to_rest_of_structure_A": 2.6460330685764317,
+            "ND2_C1_A": 1.4427900055101552
+          },
+          "C": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": -60,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.200524937372896,
+            "minimum_sugar_to_rest_of_structure_A": 2.7907638739241274,
+            "ND2_C1_A": 1.443172200397443
+          },
+          "D": {
+            "chi1_delta_deg": 0,
+            "chi2_delta_deg": 0,
+            "ND2_C1_twist_deg": 0,
+            "minimum_external_nonlinked_A": 2.2000118181500743,
+            "minimum_sugar_to_rest_of_structure_A": 3.2955128584182436,
+            "ND2_C1_A": 1.4422638454873677
+          }
+        }
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "parmed": "4.3.1",
+      "solute_atoms": 14392,
+      "solute_residues": 944,
+      "particles": 311606,
+      "box_nm": [
+        12.4,
+        14.7,
+        17.9
+      ],
+      "net_charge_e": 3.496465270091953e-14,
+      "solvent_and_salt": {
+        "HOH": 98888,
+        "NA": 281,
+        "CL": 269
+      },
+      "files_sha256": {
+        "solute-atoms.tsv": "74c399c0517cdce884d8f3327d8e3a8e1df77cb98abd7faf7328042804cb38a4",
+        "system.inpcrd": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+        "system.prmtop": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70"
+      }
+    },
+    "gumol_validate": {
+      "schema_version": 3,
+      "status": "ok",
+      "operation": "validate",
+      "input": "SOD3_N180A_R186A_mature/import.toml",
+      "version": "0.1.0-292e2b9",
+      "atoms": 311606,
+      "steps": 0,
+      "radiation": false
+    },
+    "import_sha256": "068e3e40624ebcd6d7216c6b03d95861dd6cc701ccd53fbdcd2b818ed9d95b0b",
+    "diagnostics": [
+      "Printing logs to the console as default.",
+      "Setting Ewald summation parameters: cutoff = 10, alpha = 0.37057000232652537, kmax = 55",
+      "[warning] 104 proper dihedrals have no prmtop parameters"
+    ],
+    "readback": {
+      "construct": "SOD3_N180A_R186A_mature",
+      "files_sha256": {
+        "solute-atoms.tsv": "74c399c0517cdce884d8f3327d8e3a8e1df77cb98abd7faf7328042804cb38a4",
+        "system.inpcrd": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+        "system.prmtop": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70"
+      },
+      "particles": 311606,
+      "solute_atoms": 14392,
+      "solute_bonds": 14606,
+      "solvent_and_salt": {
+        "HOH": 98888,
+        "NA": 281,
+        "CL": 269
+      },
+      "box_nm": [
+        12.4,
+        14.7,
+        17.9
+      ],
+      "sequences_verified": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "disulfides": [
+        [
+          "A107",
+          "A189"
+        ],
+        [
+          "A190",
+          "A45"
+        ],
+        [
+          "A219",
+          "D219"
+        ],
+        [
+          "B107",
+          "B189"
+        ],
+        [
+          "B190",
+          "B45"
+        ],
+        [
+          "B219",
+          "C219"
+        ],
+        [
+          "C107",
+          "C189"
+        ],
+        [
+          "C190",
+          "C45"
+        ],
+        [
+          "D107",
+          "D189"
+        ],
+        [
+          "D190",
+          "D45"
+        ]
+      ],
+      "glycosylated_Asn89": 4,
+      "max_heavy_coordinate_error_A": 0.0,
+      "net_charge_e": -4.302420535395868e-07,
+      "solute_max_charge_error_e": 2.7438907812538105e-09,
+      "source_exception_count": 78936,
+      "max_exception_errors_e2_nm_kJ_per_mol": [
+        2.0142901790975998e-09,
+        2.603391391353682e-10,
+        2.8264657281340533e-09
+      ],
+      "exception_mismatches": 0,
+      "first_exception_mismatches": [],
+      "max_particle_lj_errors_nm_kJ_mol": [
+        1.479135702808776e-10,
+        1.0405575290306501e-09
+      ],
+      "proper_paths_without_Amber_term": 104,
+      "absent_paths_with_active_source_torsion": 0,
+      "first_absent_active_atom_indices": [],
+      "forcefield_export_screen_pass": true
+    },
+    "single_point": {
+      "construct": "SOD3_N180A_R186A_mature",
+      "openmm": "8.6.1.dev-b399af4",
+      "matched_pme": {
+        "alpha_per_nm": 3.705700023265254,
+        "grid": [
+          168,
+          196,
+          240
+        ]
+      },
+      "topology_sha256": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70",
+      "coordinates_sha256": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+      "gumol": {
+        "atoms": 311606,
+        "bonded_kJ_mol": 375479.3660943041,
+        "coulomb_kJ_mol": -4488406.556781314,
+        "lj_kJ_mol": 1421029.8615960584,
+        "potential_kJ_mol": -2691897.329090952
+      },
+      "openmm_potential_kJ_mol": -2691880.319994519,
+      "openmm_bonded_kJ_mol": 375479.3660942613,
+      "delta_bonded_kJ_mol": 4.2782630771398544e-08,
+      "delta_energy_kJ_mol_atom": -5.4585266114718254e-05,
+      "rms_force_component_error_kJ_mol_nm": 0.06377035202876487,
+      "max_force_vector_error_kJ_mol_nm": 6.874096286102578,
+      "worst_amber_index": 164207,
+      "worst_solute_atom": null,
+      "max_reference_force_norm_kJ_mol_nm": 328887.4408860712,
+      "metal_force_vector_errors_kJ_mol_nm": [
+        0.10060063479900297,
+        0.29687129363052395,
+        0.09200876187479944,
+        0.44986293291813234,
+        0.09727009877053343,
+        0.34572554261323407,
+        0.0792699875757116,
+        0.3090690376239197
+      ],
+      "screen_pass": true
+    },
+    "metal_sites": {
+      "A": {
+        "amber_indices": {
+          "225.CU": 14385,
+          "226.ZN": 14386
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.165231396410088,
+          "225.CU/98.NE2": 2.0287843650817132,
+          "225.CU/163.NE2": 2.077284044130701,
+          "226.ZN/113.ND1": 2.0058688890353733,
+          "226.ZN/121.ND1": 2.1435274665839956,
+          "226.ZN/124.ND1": 1.9926888869063326,
+          "226.ZN/127.OD1": 2.056678390026018,
+          "226.ZN/127.OD2": 2.7451316908301506,
+          "225.CU/113.NE2": 3.1518575475424004,
+          "225.CU/226.ZN": 6.653520421551285
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.10060063479900297,
+          "226.ZN": 0.29687129363052395
+        }
+      },
+      "B": {
+        "amber_indices": {
+          "225.CU": 14387,
+          "226.ZN": 14388
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.074437032064365,
+          "225.CU/98.NE2": 2.0634398464699606,
+          "225.CU/163.NE2": 2.0215370389879097,
+          "226.ZN/113.ND1": 2.0112443909182187,
+          "226.ZN/121.ND1": 2.131459124637394,
+          "226.ZN/124.ND1": 2.0118841914981123,
+          "226.ZN/127.OD1": 1.972921184436923,
+          "226.ZN/127.OD2": 2.639641831764302,
+          "225.CU/113.NE2": 3.5269878083146207,
+          "225.CU/226.ZN": 6.963592032852012
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09200876187479944,
+          "226.ZN": 0.44986293291813234
+        }
+      },
+      "C": {
+        "amber_indices": {
+          "225.CU": 14389,
+          "226.ZN": 14390
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.037449876684085,
+          "225.CU/98.NE2": 2.0467816200073723,
+          "225.CU/163.NE2": 1.9908412794595163,
+          "226.ZN/113.ND1": 2.0080328682568953,
+          "226.ZN/121.ND1": 2.105984805263327,
+          "226.ZN/124.ND1": 2.0449080663932007,
+          "226.ZN/127.OD1": 2.05932149020011,
+          "226.ZN/127.OD2": 2.589198524640396,
+          "225.CU/113.NE2": 3.5724252266492575,
+          "225.CU/226.ZN": 7.019338715292205
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.09727009877053343,
+          "226.ZN": 0.34572554261323407
+        }
+      },
+      "D": {
+        "amber_indices": {
+          "225.CU": 14391,
+          "226.ZN": 14392
+        },
+        "distances_A": {
+          "225.CU/96.ND1": 2.038906324478889,
+          "225.CU/98.NE2": 2.1376110497468854,
+          "225.CU/163.NE2": 2.119865561775091,
+          "226.ZN/113.ND1": 1.9766195890964995,
+          "226.ZN/121.ND1": 2.148297930921133,
+          "226.ZN/124.ND1": 1.9886902725160522,
+          "226.ZN/127.OD1": 2.0537762779816084,
+          "226.ZN/127.OD2": 2.7706872793586768,
+          "225.CU/113.NE2": 3.3089853429714684,
+          "225.CU/226.ZN": 6.67472373960152
+        },
+        "force_vector_errors_kJ_mol_nm": {
+          "225.CU": 0.0792699875757116,
+          "226.ZN": 0.3090690376239197
+        }
+      }
+    }
+  }
+}

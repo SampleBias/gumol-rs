@@ -1,12 +1,46 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 
 use crate::Array2;
 use crate::{Angle, Bond, BondDistances, Dihedral};
+
+#[derive(Debug, Clone)]
+enum LocalPaths {
+    Dense(Array2<BondDistances>),
+    Sparse(HashMap<(usize, usize), BondDistances>),
+}
+
+impl LocalPaths {
+    fn new(atoms: usize) -> Self {
+        // Small molecules benefit from direct indexing; a protein has few short paths per atom.
+        if atoms <= 64 {
+            Self::Dense(Array2::default((atoms, atoms)))
+        } else {
+            Self::Sparse(HashMap::new())
+        }
+    }
+
+    fn insert(&mut self, i: usize, j: usize, distance: BondDistances) {
+        match self {
+            Self::Dense(table) => {
+                table[(i, j)] |= distance;
+                table[(j, i)] |= distance;
+            }
+            Self::Sparse(table) => *table.entry((i.min(j), i.max(j))).or_default() |= distance,
+        }
+    }
+
+    fn get(&self, i: usize, j: usize) -> BondDistances {
+        match self {
+            Self::Dense(table) => table[(i, j)],
+            Self::Sparse(table) => table.get(&(i.min(j), i.max(j))).copied().unwrap_or_default(),
+        }
+    }
+}
 
 /// The basic building block for a topology. A `Bonding` contains data about
 /// the connectivity (bonds, angles, dihedrals) between particles in a single
@@ -20,10 +54,8 @@ pub struct Bonding {
     /// All the dihedral angles in the molecule. Rebuilt as needed from the
     /// bond list.
     dihedrals: HashSet<Dihedral>,
-    /// Matrix of bond distances in the molecule. The item at index `i, j`
-    /// encode the bond distance between the particles `i + self.first` and
-    /// `j + self.first`
-    distances: Array2<BondDistances>,
+    /// Short bond paths indexed relative to the start of this molecule.
+    distances: LocalPaths,
     /// Range of atomic indexes in this molecule.
     range: Range<usize>,
 }
@@ -35,9 +67,21 @@ impl Bonding {
             bonds: HashSet::new(),
             angles: HashSet::new(),
             dihedrals: HashSet::new(),
-            distances: Array2::default((1, 1)),
+            distances: LocalPaths::new(1),
             range: i..i + 1,
         }
+    }
+
+    pub(crate) fn from_bonds(size: usize, bonds: impl IntoIterator<Item = (usize, usize)>) -> Self {
+        assert!(size > 0);
+        let mut bonding = Bonding::new(0);
+        bonding.range = 0..size;
+        for (i, j) in bonds {
+            assert!(i < size && j < size);
+            let _ = bonding.bonds.insert(Bond::new(i, j));
+        }
+        bonding.rebuild();
+        bonding
     }
 
     /// Get the number of atoms in the molecule
@@ -79,47 +123,30 @@ impl Bonding {
     fn rebuild(&mut self) {
         self.angles.clear();
         self.dihedrals.clear();
-        for bond1 in &self.bonds {
-            // Find angles
-            for bond2 in &self.bonds {
-                if bond1 == bond2 {
-                    continue;
+        let start = self.start();
+        let mut neighbors = vec![Vec::new(); self.size()];
+        for bond in &self.bonds {
+            neighbors[bond.i() - start].push(bond.j());
+            neighbors[bond.j() - start].push(bond.i());
+        }
+        for (center, adjacent) in neighbors.iter().enumerate() {
+            for (index, &i) in adjacent.iter().enumerate() {
+                for &k in &adjacent[..index] {
+                    let _ = self.angles.insert(Angle::new(i, center + start, k));
                 }
-
-                let angle = if bond1.i() == bond2.j() {
-                    Angle::new(bond2.i(), bond2.j(), bond1.j())
-                } else if bond1.j() == bond2.i() {
-                    Angle::new(bond1.i(), bond1.j(), bond2.j())
-                } else if bond1.j() == bond2.j() {
-                    Angle::new(bond1.i(), bond1.j(), bond2.i())
-                } else if bond1.i() == bond2.i() {
-                    Angle::new(bond1.j(), bond1.i(), bond2.j())
-                } else {
-                    // We will not find any dihedral angle from these bonds
-                    continue;
-                };
-                let _ = self.angles.insert(angle);
-
-                // Find dihedral angles
-                for bond3 in &self.bonds {
-                    if bond2 == bond3 {
-                        continue;
-                    }
-
-                    let dihedral = if angle.k() == bond3.i() && angle.j() != bond3.j() {
-                        Dihedral::new(angle.i(), angle.j(), angle.k(), bond3.j())
-                    } else if angle.k() == bond3.j() && angle.j() != bond3.i() {
-                        Dihedral::new(angle.i(), angle.j(), angle.k(), bond3.i())
-                    } else if angle.i() == bond3.j() && angle.j() != bond3.i() {
-                        Dihedral::new(bond3.i(), angle.i(), angle.j(), angle.k())
-                    } else if angle.i() == bond3.i() && angle.j() != bond3.j() {
-                        Dihedral::new(bond3.j(), angle.i(), angle.j(), angle.k())
-                    } else {
-                        // (angle.k == bond3.i || angle.k == bond3.j) is an
-                        // improper dihedral.
-                        continue;
-                    };
-                    let _ = self.dihedrals.insert(dihedral);
+            }
+        }
+        for angle in &self.angles {
+            let (i, j, k) = (angle.i(), angle.j(), angle.k());
+            for &m in &neighbors[k - start] {
+                if m != j {
+                    let _ = self.dihedrals.insert(Dihedral::new(i, j, k, m));
+                }
+            }
+            for &m in &neighbors[i - start] {
+                // A triangular ring's closing bond already extended the k end.
+                if m != j && m != k {
+                    let _ = self.dihedrals.insert(Dihedral::new(m, i, j, k));
                 }
             }
         }
@@ -129,29 +156,21 @@ impl Bonding {
     /// Recompute the connectivity matrix from the bonds, angles and dihedrals
     /// in the system.
     fn rebuild_connections(&mut self) {
-        let n = self.size();
-        self.distances = Array2::default((n, n));
-
+        self.distances = LocalPaths::new(self.size());
         let first = self.start();
         let distances = &mut self.distances;
-        let mut add_distance_term = |i, j, term| {
-            let old_distance = distances[(i - first, j - first)];
-            distances[(i - first, j - first)] = old_distance | term;
-        };
+        let mut add_distance_term = |i, j, term| distances.insert(i - first, j - first, term);
 
         for bond in &self.bonds {
             add_distance_term(bond.i(), bond.j(), BondDistances::ONE);
-            add_distance_term(bond.j(), bond.i(), BondDistances::ONE);
         }
 
         for angle in &self.angles {
             add_distance_term(angle.i(), angle.k(), BondDistances::TWO);
-            add_distance_term(angle.k(), angle.i(), BondDistances::TWO);
         }
 
         for dihedral in &self.dihedrals {
             add_distance_term(dihedral.i(), dihedral.m(), BondDistances::THREE);
-            add_distance_term(dihedral.m(), dihedral.i(), BondDistances::THREE);
         }
     }
 
@@ -275,7 +294,7 @@ impl Bonding {
     /// Get the all the possible bond paths the particles `i` and `j` in this molecule
     pub fn bond_distances(&self, i: usize, j: usize) -> BondDistances {
         assert!(self.contains(i) && self.contains(j));
-        return self.distances[(i - self.start(), j - self.start())];
+        self.distances.get(i - self.start(), j - self.start())
     }
 
     /// Get the indexes of the particles in this molecule. All atoms in the
@@ -435,6 +454,35 @@ mod test {
 
         assert!(bonding.angles.contains(&Angle::new(0, 3, 2)));
         assert!(bonding.angles.contains(&Angle::new(0, 1, 2)));
+    }
+
+    #[test]
+    fn bulk_ring_paths_and_sparse_translation() {
+        // A four-membered ring, a three-membered ring, a branch and isolated particles.
+        let edges = [
+            (0, 1),
+            (1, 2),
+            (2, 3),
+            (3, 0),
+            (1, 4),
+            (4, 2),
+            (2, 5),
+            (2, 5),
+        ];
+        for size in [6, 65, 10_000] {
+            let mut graph = Bonding::from_bonds(size, edges);
+            assert_eq!(graph.bonds().len(), 7);
+            assert!(graph.angles().contains(&Angle::new(3, 2, 5)));
+            assert!(graph.dihedrals().contains(&Dihedral::new(0, 3, 2, 5)));
+            assert!(graph.dihedrals().contains(&Dihedral::new(1, 2, 4, 1)));
+            graph.translate_by(20);
+            let paths = graph.bond_distances(21, 22);
+            assert!(paths.contains(BondDistances::ONE | BondDistances::TWO | BondDistances::THREE));
+            assert_eq!(paths.bits(), graph.bond_distances(22, 21).bits());
+            if size > 6 {
+                assert_eq!(graph.bond_distances(20, size + 19).bits(), BondDistances::FAR.bits());
+            }
+        }
     }
 
     #[test]

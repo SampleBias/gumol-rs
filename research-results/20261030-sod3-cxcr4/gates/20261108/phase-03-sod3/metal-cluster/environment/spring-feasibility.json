@@ -1,0 +1,484 @@
+{
+  "both": {
+    "finite_difference": {
+      "energy_difference_step_bohr": 1e-05,
+      "max_component_errors_Eh_per_bohr": {
+        "dry_PBE": 1.799318983061347e-11,
+        "wet_GFN2": 5.574360417703872e-12,
+        "SOD3_reference": 1.630711538025409e-11,
+        "SOD3_C195S_mature": 2.0910932707618457e-11,
+        "SOD3_R213G_mature": 2.0951297554500092e-11,
+        "SOD3_N180A_R186A_mature": 1.196244665824242e-11
+      }
+    },
+    "all_original_force_checks": {
+      "component_lower_bound_Eh_per_bohr": 0.010921177931613903,
+      "strict_certificate_checked_with_rational_arithmetic": true,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 2.2151825079114174e-09,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": 1,
+          "weight": 2.4725696942814177e-09
+        },
+        {
+          "component": "dry_PBE/226.ZN/x",
+          "sign": 1,
+          "weight": 0.00696079483862762
+        },
+        {
+          "component": "wet_GFN2/225.CU/z",
+          "sign": 1,
+          "weight": 8.973575459739121e-08
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.4892234334551558
+        },
+        {
+          "component": "SOD3_C195S_mature/225.CU/z",
+          "sign": 1,
+          "weight": 8.217276960920653e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/226.ZN/y",
+          "sign": 1,
+          "weight": 0.006636504484055417
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 9.535113370449222e-08
+        },
+        {
+          "component": "dry_PBE/226.ZN/z",
+          "sign": -1,
+          "weight": 0.472118637368911
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.02506042652666355
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/x",
+          "sign": -1,
+          "weight": 3.1777198632821773e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 3.3721316589589663e-09
+        }
+      ]
+    },
+    "dry_PBE_and_wet_GFN2_Zn": {
+      "component_lower_bound_Eh_per_bohr": 0.0,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 0.0,
+      "dual_certificate": []
+    },
+    "all_original_Cu": {
+      "component_lower_bound_Eh_per_bohr": 0.0022657420854898867,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 2.90132501357121e-16,
+      "primal_dual_gap": 6.5052130349130266e-18,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/x",
+          "sign": 1,
+          "weight": 0.32214614214665643
+        },
+        {
+          "component": "wet_GFN2/225.CU/x",
+          "sign": 1,
+          "weight": 0.08849624186842595
+        },
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": -1,
+          "weight": 0.28350803539186986
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 0.29208405694594397
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 0.013196958117749291
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/z",
+          "sign": -1,
+          "weight": 0.00056856552935447
+        }
+      ]
+    },
+    "GFN2_only": {
+      "component_lower_bound_Eh_per_bohr": 0.0007432252653308436,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 4.163336342344337e-17,
+      "primal_dual_gap": 5.421010862427522e-19,
+      "dual_certificate": [
+        {
+          "component": "wet_GFN2/226.ZN/x",
+          "sign": 1,
+          "weight": 0.25156773050966486
+        },
+        {
+          "component": "wet_GFN2/226.ZN/y",
+          "sign": 1,
+          "weight": 0.12695159142485332
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.09386632772307638
+        },
+        {
+          "component": "SOD3_reference/226.ZN/x",
+          "sign": -1,
+          "weight": 0.2539868274085216
+        },
+        {
+          "component": "SOD3_C195S_mature/226.ZN/y",
+          "sign": -1,
+          "weight": 0.1456775737310609
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.12794994920282282
+        }
+      ]
+    }
+  },
+  "OD1": {
+    "finite_difference": {
+      "energy_difference_step_bohr": 1e-05,
+      "max_component_errors_Eh_per_bohr": {
+        "dry_PBE": 1.6222647350623825e-11,
+        "wet_GFN2": 5.323028476333924e-12,
+        "SOD3_reference": 1.462388104491938e-11,
+        "SOD3_C195S_mature": 1.8084509584292974e-11,
+        "SOD3_R213G_mature": 2.1539549603568492e-11,
+        "SOD3_N180A_R186A_mature": 1.2550699195201798e-11
+      }
+    },
+    "all_original_force_checks": {
+      "component_lower_bound_Eh_per_bohr": 0.011541547574568696,
+      "strict_certificate_checked_with_rational_arithmetic": true,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 2.5765118042558877e-09,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": 1,
+          "weight": 2.4725696942815774e-09
+        },
+        {
+          "component": "dry_PBE/226.ZN/x",
+          "sign": 1,
+          "weight": 0.008256538128874598
+        },
+        {
+          "component": "wet_GFN2/225.CU/z",
+          "sign": 1,
+          "weight": 8.97357545973914e-08
+        },
+        {
+          "component": "wet_GFN2/226.ZN/y",
+          "sign": 1,
+          "weight": 0.0009427267243156285
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.48647885001192503
+        },
+        {
+          "component": "SOD3_C195S_mature/225.CU/z",
+          "sign": 1,
+          "weight": 8.217276960920643e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/226.ZN/y",
+          "sign": 1,
+          "weight": 0.006869026228060193
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 9.535113370449241e-08
+        },
+        {
+          "component": "dry_PBE/226.ZN/z",
+          "sign": -1,
+          "weight": 0.4867664983822208
+        },
+        {
+          "component": "SOD3_reference/226.ZN/x",
+          "sign": -1,
+          "weight": 0.0035174824396971382
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.0071686747583201114
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/x",
+          "sign": -1,
+          "weight": 3.1777198632821644e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 3.3721316589591437e-09
+        }
+      ]
+    },
+    "dry_PBE_and_wet_GFN2_Zn": {
+      "component_lower_bound_Eh_per_bohr": 0.0,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 0.0,
+      "dual_certificate": []
+    },
+    "all_original_Cu": {
+      "component_lower_bound_Eh_per_bohr": 0.0022657420854898867,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 2.90132501357121e-16,
+      "primal_dual_gap": 6.5052130349130266e-18,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/x",
+          "sign": 1,
+          "weight": 0.32214614214665643
+        },
+        {
+          "component": "wet_GFN2/225.CU/x",
+          "sign": 1,
+          "weight": 0.08849624186842595
+        },
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": -1,
+          "weight": 0.28350803539186986
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 0.29208405694594397
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 0.013196958117749291
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/z",
+          "sign": -1,
+          "weight": 0.00056856552935447
+        }
+      ]
+    },
+    "GFN2_only": {
+      "component_lower_bound_Eh_per_bohr": 0.001020377163892179,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 2.7755575615628914e-17,
+      "primal_dual_gap": 2.168404344971009e-19,
+      "dual_certificate": [
+        {
+          "component": "wet_GFN2/226.ZN/x",
+          "sign": 1,
+          "weight": 0.2824795174280307
+        },
+        {
+          "component": "wet_GFN2/226.ZN/y",
+          "sign": 1,
+          "weight": 0.11504671874119407
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.07894862767270465
+        },
+        {
+          "component": "SOD3_reference/226.ZN/x",
+          "sign": -1,
+          "weight": 0.2823192029503012
+        },
+        {
+          "component": "SOD3_C195S_mature/226.ZN/y",
+          "sign": -1,
+          "weight": 0.13450264577464535
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.10670328743312384
+        }
+      ]
+    }
+  },
+  "OD2": {
+    "finite_difference": {
+      "energy_difference_step_bohr": 1e-05,
+      "max_component_errors_Eh_per_bohr": {
+        "dry_PBE": 1.587664635177566e-11,
+        "wet_GFN2": 7.633164716622232e-12,
+        "SOD3_reference": 2.236642121511423e-11,
+        "SOD3_C195S_mature": 2.6970238542478597e-11,
+        "SOD3_R213G_mature": 1.9348404822761012e-11,
+        "SOD3_N180A_R186A_mature": 1.5342081771674287e-11
+      }
+    },
+    "all_original_force_checks": {
+      "component_lower_bound_Eh_per_bohr": 0.010939462216902654,
+      "strict_certificate_checked_with_rational_arithmetic": true,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 2.209308402889576e-09,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": 1,
+          "weight": 2.4725696942814177e-09
+        },
+        {
+          "component": "dry_PBE/226.ZN/x",
+          "sign": 1,
+          "weight": 0.007896683936289442
+        },
+        {
+          "component": "wet_GFN2/225.CU/z",
+          "sign": 1,
+          "weight": 8.973575459739121e-08
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.488388168850984
+        },
+        {
+          "component": "SOD3_C195S_mature/225.CU/z",
+          "sign": 1,
+          "weight": 8.217276960920653e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/226.ZN/y",
+          "sign": 1,
+          "weight": 0.004589169252873692
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 9.535113370449222e-08
+        },
+        {
+          "component": "dry_PBE/226.ZN/z",
+          "sign": -1,
+          "weight": 0.4715658944364473
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.02755988019681909
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/x",
+          "sign": -1,
+          "weight": 3.1777198632821773e-09
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 3.3721316589589663e-09
+        }
+      ]
+    },
+    "dry_PBE_and_wet_GFN2_Zn": {
+      "component_lower_bound_Eh_per_bohr": 0.0,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 0.0,
+      "primal_dual_gap": 0.0,
+      "dual_certificate": []
+    },
+    "all_original_Cu": {
+      "component_lower_bound_Eh_per_bohr": 0.0022657420854898867,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 2.90132501357121e-16,
+      "primal_dual_gap": 6.5052130349130266e-18,
+      "dual_certificate": [
+        {
+          "component": "dry_PBE/225.CU/x",
+          "sign": 1,
+          "weight": 0.32214614214665643
+        },
+        {
+          "component": "wet_GFN2/225.CU/x",
+          "sign": 1,
+          "weight": 0.08849624186842595
+        },
+        {
+          "component": "dry_PBE/225.CU/y",
+          "sign": -1,
+          "weight": 0.28350803539186986
+        },
+        {
+          "component": "dry_PBE/225.CU/z",
+          "sign": -1,
+          "weight": 0.29208405694594397
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/y",
+          "sign": -1,
+          "weight": 0.013196958117749291
+        },
+        {
+          "component": "SOD3_N180A_R186A_mature/225.CU/z",
+          "sign": -1,
+          "weight": 0.00056856552935447
+        }
+      ]
+    },
+    "GFN2_only": {
+      "component_lower_bound_Eh_per_bohr": 0.0014103255664602943,
+      "strict_certificate_checked_with_rational_arithmetic": false,
+      "max_dual_constraint_violation": 1.3877787807814457e-17,
+      "primal_dual_gap": 0.0,
+      "dual_certificate": [
+        {
+          "component": "wet_GFN2/226.ZN/x",
+          "sign": 1,
+          "weight": 0.46349443735580154
+        },
+        {
+          "component": "wet_GFN2/226.ZN/z",
+          "sign": 1,
+          "weight": 0.03540889679647073
+        },
+        {
+          "component": "SOD3_reference/226.ZN/x",
+          "sign": -1,
+          "weight": 0.40433731262456946
+        },
+        {
+          "component": "SOD3_C195S_mature/226.ZN/y",
+          "sign": -1,
+          "weight": 0.023957263997257953
+        },
+        {
+          "component": "SOD3_R213G_mature/226.ZN/z",
+          "sign": -1,
+          "weight": 0.07280208922590035
+        }
+      ]
+    }
+  }
+}
