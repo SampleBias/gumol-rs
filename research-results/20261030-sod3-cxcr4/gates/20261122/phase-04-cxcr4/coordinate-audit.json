@@ -1,0 +1,39 @@
+{
+  "retained_coordinate_atoms": 7764,
+  "max_scaffold_coordinate_error_A": 0.000857,
+  "between_reference_C_tail_ca_rmsd_in_fixed_core_frame_A": 16.474,
+  "models": {
+    "CXCR4_reference-41001": {
+      "minimum_interresidue_distance_A": 2.2494,
+      "max_trans_peptide_deviation_deg": 0.0495
+    },
+    "CXCR4_R334X-41001": {
+      "minimum_interresidue_distance_A": 2.2498,
+      "max_trans_peptide_deviation_deg": 0.0495
+    },
+    "CXCR4_E343K-41001": {
+      "minimum_interresidue_distance_A": 2.2494,
+      "max_trans_peptide_deviation_deg": 0.0495
+    },
+    "CXCR4_E343D-41001": {
+      "minimum_interresidue_distance_A": 2.2494,
+      "max_trans_peptide_deviation_deg": 0.0495
+    },
+    "CXCR4_reference-41002": {
+      "minimum_interresidue_distance_A": 2.2496,
+      "max_trans_peptide_deviation_deg": 0.0707
+    },
+    "CXCR4_R334X-41002": {
+      "minimum_interresidue_distance_A": 2.2496,
+      "max_trans_peptide_deviation_deg": 0.0557
+    },
+    "CXCR4_E343K-41002": {
+      "minimum_interresidue_distance_A": 2.2496,
+      "max_trans_peptide_deviation_deg": 0.0707
+    },
+    "CXCR4_E343D-41002": {
+      "minimum_interresidue_distance_A": 2.2496,
+      "max_trans_peptide_deviation_deg": 0.0707
+    }
+  }
+}

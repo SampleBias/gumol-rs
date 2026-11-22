@@ -71,7 +71,7 @@ def trial(anchor, torsion, forward, donor, phi, psi, end):
     return points
 
 
-def grow_chain(core, obstacles, chain, sequence, positions, pool, rng):
+def grow_chain(core, obstacles, chain, sequence, positions, pool, rng, *, allowed=None):
     if not positions:
         return {}
     step = 1 if positions[0] == max(core[chain]) + 1 else -1
@@ -107,7 +107,9 @@ def grow_chain(core, obstacles, chain, sequence, positions, pool, rng):
             phi = (-73 if resname == "PRO" else phi) + rng.uniform(-8, 8)
             psi += rng.uniform(-10, 10)
             t = rng.choice([-65., -85., -120., -145., -160.]) if torsion is None else torsion
-            points = trial(parent, t, step == 1, rng.choice(pool[resname]), phi, psi, i == 222)
+            points = trial(parent, t, step == 1, rng.choice(pool[resname]), phi, psi, i == len(sequence))
+            if allowed is not None and not allowed(points):
+                continue
             delta = np.array(list(points.values()))[:, None, :] - env
             sq = np.einsum("ijk,ijk->ij", delta, delta)
             sq[list(points).index(new_join_atom), own[0]] = np.inf

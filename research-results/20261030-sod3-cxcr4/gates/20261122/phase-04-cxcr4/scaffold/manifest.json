@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "scope": "Observed coordinate scaffold only",
+  "sources_uncompressed_sha256": {
+    "8k3z.cif": "1a46db86edcdb1a84b8194198652e769667aaafb78f16de0af4bc7143ffa7169",
+    "P61073.fasta": "bf8272d554fb8faa1159ffa93db85dcdb64063cfdc8b8ebf8965a9cd4df6372d"
+  },
+  "assembly": 1,
+  "omitted_auth_chains": [
+    "S"
+  ],
+  "retained": {
+    "A": {
+      "accession": "P61073",
+      "atoms": 2390
+    },
+    "B": {
+      "accession": "P62873",
+      "atoms": 2589
+    },
+    "C": {
+      "accession": "P63096",
+      "atoms": 1850
+    },
+    "D": {
+      "accession": "P48061",
+      "atoms": 510
+    },
+    "G": {
+      "accession": "P59768",
+      "atoms": 425
+    }
+  },
+  "author_numbered_disulfides": [
+    [
+      "A",
+      28,
+      274
+    ],
+    [
+      "A",
+      109,
+      186
+    ],
+    [
+      "D",
+      9,
+      34
+    ],
+    [
+      "D",
+      11,
+      50
+    ]
+  ],
+  "tm_backbone_atoms": 592,
+  "origin_deposited_angstrom": [
+    111.08601785714288,
+    128.89801785714286,
+    142.46048214285716
+  ],
+  "deposited_to_frame_rotation_rows": [
+    [
+      0.36684592263172455,
+      0.23910760632645328,
+      0.8990281539781235
+    ],
+    [
+      0.10932982603532511,
+      0.948625931872086,
+      -0.29691047559643585
+    ],
+    [
+      -0.9238349734598513,
+      0.2072109890344864,
+      0.3218579622066008
+    ]
+  ],
+  "leave_one_helix_out_tilt_degrees": [
+    4.4476,
+    3.1144,
+    5.3218,
+    1.2424,
+    2.9912,
+    3.2215,
+    3.5563
+  ],
+  "mean_ca_z_angstrom": {
+    "A": -1.4188,
+    "B": -50.2908,
+    "C": -48.1516,
+    "D": 35.9205,
+    "G": -52.8696
+  },
+  "artifacts_sha256": {
+    "deposition-map.tsv": "5f0b64069b4d344e2386fe579d1b9ad0304f5633a0406a372232a3b3c89d1fb4",
+    "observed-complex.pdb": "8a139938e8798516a05a78a3d267785e7b7b4746162c472239a2906ba1b3dd57",
+    "receptor-map.tsv": "1aff7908501ee617462dd403746388e98aae5a3963460a57246914cd4abff3af",
+    "tm-backbone.tsv": "0e4d3f04631dea8fba305ef0b8bf5fda5f4a059bb40f755ba41d1fed36cf8658"
+  }
+}

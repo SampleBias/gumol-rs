@@ -1,0 +1,353 @@
+P61073_pos	coordinate_status	helix	reference	R334X	E343K	E343D
+1	unresolved		M	M	M	M
+2	unresolved		E	E	E	E
+3	unresolved		G	G	G	G
+4	unresolved		I	I	I	I
+5	unresolved		S	S	S	S
+6	unresolved		I	I	I	I
+7	unresolved		Y	Y	Y	Y
+8	unresolved		T	T	T	T
+9	unresolved		S	S	S	S
+10	unresolved		D	D	D	D
+11	unresolved		N	N	N	N
+12	unresolved		Y	Y	Y	Y
+13	unresolved		T	T	T	T
+14	unresolved		E	E	E	E
+15	unresolved		E	E	E	E
+16	unresolved		M	M	M	M
+17	unresolved		G	G	G	G
+18	unresolved		S	S	S	S
+19	unresolved		G	G	G	G
+20	unresolved		D	D	D	D
+21	unresolved		Y	Y	Y	Y
+22	unresolved		D	D	D	D
+23	unresolved		S	S	S	S
+24	unresolved		M	M	M	M
+25	observed		K	K	K	K
+26	observed		E	E	E	E
+27	observed		P	P	P	P
+28	observed		C	C	C	C
+29	observed		F	F	F	F
+30	observed		R	R	R	R
+31	observed		E	E	E	E
+32	observed		E	E	E	E
+33	observed		N	N	N	N
+34	observed		A	A	A	A
+35	observed		N	N	N	N
+36	observed		F	F	F	F
+37	observed		N	N	N	N
+38	observed		K	K	K	K
+39	observed	TM1	I	I	I	I
+40	observed	TM1	F	F	F	F
+41	observed	TM1	L	L	L	L
+42	observed	TM1	P	P	P	P
+43	observed	TM1	T	T	T	T
+44	observed	TM1	I	I	I	I
+45	observed	TM1	Y	Y	Y	Y
+46	observed	TM1	S	S	S	S
+47	observed	TM1	I	I	I	I
+48	observed	TM1	I	I	I	I
+49	observed	TM1	F	F	F	F
+50	observed	TM1	L	L	L	L
+51	observed	TM1	T	T	T	T
+52	observed	TM1	G	G	G	G
+53	observed	TM1	I	I	I	I
+54	observed	TM1	V	V	V	V
+55	observed	TM1	G	G	G	G
+56	observed	TM1	N	N	N	N
+57	observed	TM1	G	G	G	G
+58	observed	TM1	L	L	L	L
+59	observed	TM1	V	V	V	V
+60	observed	TM1	I	I	I	I
+61	observed	TM1	L	L	L	L
+62	observed	TM1	V	V	V	V
+63	observed	TM1	M	M	M	M
+64	observed		G	G	G	G
+65	observed		Y	Y	Y	Y
+66	observed		Q	Q	Q	Q
+67	observed		K	K	K	K
+68	observed		K	K	K	K
+69	observed		L	L	L	L
+70	observed		R	R	R	R
+71	observed		S	S	S	S
+72	observed		M	M	M	M
+73	observed		T	T	T	T
+74	observed		D	D	D	D
+75	observed		K	K	K	K
+76	observed		Y	Y	Y	Y
+77	observed		R	R	R	R
+78	observed	TM2	L	L	L	L
+79	observed	TM2	H	H	H	H
+80	observed	TM2	L	L	L	L
+81	observed	TM2	S	S	S	S
+82	observed	TM2	V	V	V	V
+83	observed	TM2	A	A	A	A
+84	observed	TM2	D	D	D	D
+85	observed	TM2	L	L	L	L
+86	observed	TM2	L	L	L	L
+87	observed	TM2	F	F	F	F
+88	observed	TM2	V	V	V	V
+89	observed	TM2	I	I	I	I
+90	observed	TM2	T	T	T	T
+91	observed	TM2	L	L	L	L
+92	observed	TM2	P	P	P	P
+93	observed	TM2	F	F	F	F
+94	observed	TM2	W	W	W	W
+95	observed	TM2	A	A	A	A
+96	observed	TM2	V	V	V	V
+97	observed	TM2	D	D	D	D
+98	observed	TM2	A	A	A	A
+99	observed	TM2	V	V	V	V
+100	observed		A	A	A	A
+101	observed		N	N	N	N
+102	observed		W	W	W	W
+103	observed		Y	Y	Y	Y
+104	observed		F	F	F	F
+105	observed		G	G	G	G
+106	observed		N	N	N	N
+107	observed		F	F	F	F
+108	observed		L	L	L	L
+109	observed		C	C	C	C
+110	observed		K	K	K	K
+111	observed	TM3	A	A	A	A
+112	observed	TM3	V	V	V	V
+113	observed	TM3	H	H	H	H
+114	observed	TM3	V	V	V	V
+115	observed	TM3	I	I	I	I
+116	observed	TM3	Y	Y	Y	Y
+117	observed	TM3	T	T	T	T
+118	observed	TM3	V	V	V	V
+119	observed	TM3	N	N	N	N
+120	observed	TM3	L	L	L	L
+121	observed	TM3	Y	Y	Y	Y
+122	observed	TM3	S	S	S	S
+123	observed	TM3	S	S	S	S
+124	observed	TM3	V	V	V	V
+125	observed	TM3	L	L	L	L
+126	observed	TM3	I	I	I	I
+127	observed	TM3	L	L	L	L
+128	observed	TM3	A	A	A	A
+129	observed	TM3	F	F	F	F
+130	observed	TM3	I	I	I	I
+131	observed		S	S	S	S
+132	observed		L	L	L	L
+133	observed		D	D	D	D
+134	observed		R	R	R	R
+135	observed		Y	Y	Y	Y
+136	observed		L	L	L	L
+137	observed		A	A	A	A
+138	observed		I	I	I	I
+139	observed		V	V	V	V
+140	observed		H	H	H	H
+141	observed		A	A	A	A
+142	observed		T	T	T	T
+143	observed		N	N	N	N
+144	observed		S	S	S	S
+145	observed		Q	Q	Q	Q
+146	observed		R	R	R	R
+147	observed		P	P	P	P
+148	observed		R	R	R	R
+149	observed		K	K	K	K
+150	observed		L	L	L	L
+151	observed		L	L	L	L
+152	observed		A	A	A	A
+153	observed		E	E	E	E
+154	observed		K	K	K	K
+155	observed	TM4	V	V	V	V
+156	observed	TM4	V	V	V	V
+157	observed	TM4	Y	Y	Y	Y
+158	observed	TM4	V	V	V	V
+159	observed	TM4	G	G	G	G
+160	observed	TM4	V	V	V	V
+161	observed	TM4	W	W	W	W
+162	observed	TM4	I	I	I	I
+163	observed	TM4	P	P	P	P
+164	observed	TM4	A	A	A	A
+165	observed	TM4	L	L	L	L
+166	observed	TM4	L	L	L	L
+167	observed	TM4	L	L	L	L
+168	observed	TM4	T	T	T	T
+169	observed	TM4	I	I	I	I
+170	observed	TM4	P	P	P	P
+171	observed	TM4	D	D	D	D
+172	observed	TM4	F	F	F	F
+173	observed	TM4	I	I	I	I
+174	observed	TM4	F	F	F	F
+175	observed		A	A	A	A
+176	observed		N	N	N	N
+177	observed		V	V	V	V
+178	observed		S	S	S	S
+179	observed		E	E	E	E
+180	observed		A	A	A	A
+181	observed		D	D	D	D
+182	observed		D	D	D	D
+183	observed		R	R	R	R
+184	observed		Y	Y	Y	Y
+185	observed		I	I	I	I
+186	observed		C	C	C	C
+187	observed		D	D	D	D
+188	observed		R	R	R	R
+189	observed		F	F	F	F
+190	observed		Y	Y	Y	Y
+191	observed		P	P	P	P
+192	observed		N	N	N	N
+193	observed		D	D	D	D
+194	observed		L	L	L	L
+195	observed		W	W	W	W
+196	observed	TM5	V	V	V	V
+197	observed	TM5	V	V	V	V
+198	observed	TM5	V	V	V	V
+199	observed	TM5	F	F	F	F
+200	observed	TM5	Q	Q	Q	Q
+201	observed	TM5	F	F	F	F
+202	observed	TM5	Q	Q	Q	Q
+203	observed	TM5	H	H	H	H
+204	observed	TM5	I	I	I	I
+205	observed	TM5	M	M	M	M
+206	observed	TM5	V	V	V	V
+207	observed	TM5	G	G	G	G
+208	observed	TM5	L	L	L	L
+209	observed	TM5	I	I	I	I
+210	observed	TM5	L	L	L	L
+211	observed	TM5	P	P	P	P
+212	observed	TM5	G	G	G	G
+213	observed	TM5	I	I	I	I
+214	observed	TM5	V	V	V	V
+215	observed	TM5	I	I	I	I
+216	observed	TM5	L	L	L	L
+217	observed		S	S	S	S
+218	observed		C	C	C	C
+219	observed		Y	Y	Y	Y
+220	observed		C	C	C	C
+221	observed		I	I	I	I
+222	observed		I	I	I	I
+223	observed		I	I	I	I
+224	observed		S	S	S	S
+225	observed		K	K	K	K
+226	observed		L	L	L	L
+227	observed		S	S	S	S
+228	observed		H	H	H	H
+229	observed		S	S	S	S
+230	observed		K	K	K	K
+231	observed		G	G	G	G
+232	observed		H	H	H	H
+233	observed		Q	Q	Q	Q
+234	observed		K	K	K	K
+235	observed		R	R	R	R
+236	observed		K	K	K	K
+237	observed		A	A	A	A
+238	observed		L	L	L	L
+239	observed		K	K	K	K
+240	observed		T	T	T	T
+241	observed		T	T	T	T
+242	observed	TM6	V	V	V	V
+243	observed	TM6	I	I	I	I
+244	observed	TM6	L	L	L	L
+245	observed	TM6	I	I	I	I
+246	observed	TM6	L	L	L	L
+247	observed	TM6	A	A	A	A
+248	observed	TM6	F	F	F	F
+249	observed	TM6	F	F	F	F
+250	observed	TM6	A	A	A	A
+251	observed	TM6	C	C	C	C
+252	observed	TM6	W	W	W	W
+253	observed	TM6	L	L	L	L
+254	observed	TM6	P	P	P	P
+255	observed	TM6	Y	Y	Y	Y
+256	observed	TM6	Y	Y	Y	Y
+257	observed	TM6	I	I	I	I
+258	observed	TM6	G	G	G	G
+259	observed	TM6	I	I	I	I
+260	observed	TM6	S	S	S	S
+261	observed	TM6	I	I	I	I
+262	observed		D	D	D	D
+263	observed		S	S	S	S
+264	observed		F	F	F	F
+265	observed		I	I	I	I
+266	observed		L	L	L	L
+267	observed		L	L	L	L
+268	observed		E	E	E	E
+269	observed		I	I	I	I
+270	observed		I	I	I	I
+271	observed		K	K	K	K
+272	observed		Q	Q	Q	Q
+273	observed		G	G	G	G
+274	observed		C	C	C	C
+275	observed		E	E	E	E
+276	observed		F	F	F	F
+277	observed		E	E	E	E
+278	observed		N	N	N	N
+279	observed		T	T	T	T
+280	observed		V	V	V	V
+281	observed		H	H	H	H
+282	observed		K	K	K	K
+283	observed	TM7	W	W	W	W
+284	observed	TM7	I	I	I	I
+285	observed	TM7	S	S	S	S
+286	observed	TM7	I	I	I	I
+287	observed	TM7	T	T	T	T
+288	observed	TM7	E	E	E	E
+289	observed	TM7	A	A	A	A
+290	observed	TM7	L	L	L	L
+291	observed	TM7	A	A	A	A
+292	observed	TM7	F	F	F	F
+293	observed	TM7	F	F	F	F
+294	observed	TM7	H	H	H	H
+295	observed	TM7	C	C	C	C
+296	observed	TM7	C	C	C	C
+297	observed	TM7	L	L	L	L
+298	observed	TM7	N	N	N	N
+299	observed	TM7	P	P	P	P
+300	observed	TM7	I	I	I	I
+301	observed	TM7	L	L	L	L
+302	observed	TM7	Y	Y	Y	Y
+303	observed		A	A	A	A
+304	observed		F	F	F	F
+305	observed		L	L	L	L
+306	observed		G	G	G	G
+307	observed		A	A	A	A
+308	observed		K	K	K	K
+309	observed		F	F	F	F
+310	observed		K	K	K	K
+311	observed		T	T	T	T
+312	observed		S	S	S	S
+313	observed		A	A	A	A
+314	observed		Q	Q	Q	Q
+315	observed		H	H	H	H
+316	observed		A	A	A	A
+317	observed		L	L	L	L
+318	observed		T	T	T	T
+319	observed		S	S	S	S
+320	observed		V	V	V	V
+321	unresolved		S	S	S	S
+322	unresolved		R	R	R	R
+323	unresolved		G	G	G	G
+324	unresolved		S	S	S	S
+325	unresolved		S	S	S	S
+326	unresolved		L	L	L	L
+327	unresolved		K	K	K	K
+328	unresolved		I	I	I	I
+329	unresolved		L	L	L	L
+330	unresolved		S	S	S	S
+331	unresolved		K	K	K	K
+332	unresolved		G	G	G	G
+333	unresolved		K	K	K	K
+334	unresolved		R	-	R	R
+335	unresolved		G	-	G	G
+336	unresolved		G	-	G	G
+337	unresolved		H	-	H	H
+338	unresolved		S	-	S	S
+339	unresolved		S	-	S	S
+340	unresolved		V	-	V	V
+341	unresolved		S	-	S	S
+342	unresolved		T	-	T	T
+343	unresolved		E	-	K	D
+344	unresolved		S	-	S	S
+345	unresolved		E	-	E	E
+346	unresolved		S	-	S	S
+347	unresolved		S	-	S	S
+348	unresolved		S	-	S	S
+349	unresolved		F	-	F	F
+350	unresolved		H	-	H	H
+351	unresolved		S	-	S	S
+352	unresolved		S	-	S	S

@@ -1,0 +1,199 @@
+{
+  "soft_xml_sha256": "f3255082d46c050cb8163af73f11396091e8032d548183376d6e2c02664f7789",
+  "schema_version": 1,
+  "scope": "Static open-domain working coordinates",
+  "donors_sha256": {
+    "7L0Q": "8e865a4b6247b9b249536a043a9aae3dd91a92f9c6bfd8b2b357bd6b4c0f7919",
+    "2GTP": "a6d63c8de5ec00eea6dc08567c00b9b2e78561769f7f5300f9ca0f3bc51e23d0"
+  },
+  "scaffold_sha256": "8a139938e8798516a05a78a3d267785e7b7b4746162c472239a2906ba1b3dd57",
+  "insert_sha256": "83669ac11b120352fe485bf83fad76942c0325633ce4dc475528bdc9784e5079",
+  "alignment": {
+    "fit_CA_count": 148,
+    "fit_CA_RMSD_A": 0.8737
+  },
+  "geometry": {
+    "added_residues": 121,
+    "added_heavy_atoms": 957,
+    "peptide_CN_range_A": [
+      1.3329,
+      1.3381
+    ],
+    "max_trans_deviation_deg": 11.6848,
+    "backbone_angle_range_deg": [
+      99.5978,
+      133.6733
+    ],
+    "OCN_angle_range_deg": [
+      119.8287,
+      126.9733
+    ],
+    "minimum_chiral_volume_A3": 2.1769,
+    "minimum_interresidue_contact_A": 2.2225,
+    "central_CA_RMSD_from_placed_donor_A": 0.2939,
+    "hinge_phi_psi_deg": {
+      "58": [
+        -159.08,
+        167.25
+      ],
+      "59": [
+        57.3,
+        21.45
+      ],
+      "60": [
+        23.75,
+        -135.52
+      ],
+      "61": [
+        -135.08,
+        22.92
+      ],
+      "62": [
+        -110.37,
+        -152.04
+      ],
+      "63": [
+        -41.77,
+        172.49
+      ],
+      "64": [
+        -100.06,
+        165.44
+      ],
+      "65": [
+        -154.38,
+        28.98
+      ],
+      "66": [
+        -114.46,
+        -9.09
+      ],
+      "67": [
+        -49.06,
+        -9.54
+      ],
+      "68": [
+        -66.31,
+        -21.09
+      ],
+      "69": [
+        -107.39,
+        5.75
+      ],
+      "70": [
+        -43.25,
+        -38.0
+      ],
+      "168": [
+        -132.7,
+        124.55
+      ],
+      "169": [
+        -53.82,
+        170.41
+      ],
+      "170": [
+        -122.89,
+        -91.06
+      ],
+      "171": [
+        -171.8,
+        -6.03
+      ],
+      "172": [
+        -53.76,
+        -10.46
+      ],
+      "173": [
+        -74.8,
+        29.77
+      ],
+      "174": [
+        -115.13,
+        3.48
+      ],
+      "175": [
+        -45.06,
+        155.97
+      ],
+      "176": [
+        -167.07,
+        10.97
+      ],
+      "177": [
+        -114.85,
+        153.77
+      ],
+      "178": [
+        -172.49,
+        -25.93
+      ],
+      "179": [
+        -154.24,
+        -62.99
+      ],
+      "180": [
+        -26.45,
+        148.66
+      ]
+    }
+  },
+  "models": {
+    "CXCR4_reference-41001": {
+      "parent_sha256": "8d92736e484f813c1d24c268f56f5cb104fd2371fabe05900b2f64a69de873ec",
+      "sha256": "c1a9979984a8e1b6ecae1f9d1e620163bb71f417f1a1cc1dfe796082f8581f43",
+      "retained_parent_atoms": 7995,
+      "total_atoms": 8952,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_R334X-41001": {
+      "parent_sha256": "c9c223e0778140a9eadde7887e05589f546a443048caf2170cd9219d0d1dd409",
+      "sha256": "adceae8d6b158b1a6894a8b2738516a87ab24ecdfa28c3a556a022167851c86a",
+      "retained_parent_atoms": 7859,
+      "total_atoms": 8816,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_E343K-41001": {
+      "parent_sha256": "1b9d3f9aa1501d44adf59ac5ec51e741c8a39b98ba7aaf22fc254e5bddeb5b22",
+      "sha256": "7289990d86a3ea08441934766a8a7a949fb491f570a5480a36ea76eacbe3d344",
+      "retained_parent_atoms": 7995,
+      "total_atoms": 8952,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_E343D-41001": {
+      "parent_sha256": "d5d3229f938539edeba9e9465c5e42b1a72c153cc598639e6f7f4c9a0aee63e1",
+      "sha256": "f5c925c635c4c4511140f86fd10d305953ee6639c2e37a0cbbcfa88a6f677f41",
+      "retained_parent_atoms": 7994,
+      "total_atoms": 8951,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_reference-41002": {
+      "parent_sha256": "bb0eb84920248f86a013ef5e7e1fca17e4495351cf75c1d866818d78ed680657",
+      "sha256": "1967ec5ca331b2fc2c72bc421ec2335c7e0dabb5f536c7e89eba795b2e639e64",
+      "retained_parent_atoms": 7995,
+      "total_atoms": 8952,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_R334X-41002": {
+      "parent_sha256": "1e4838cc1d55682785a2766050fe9acefb050e5c7afb379c1af78c3056ffa8be",
+      "sha256": "b97290eac2ca0b8341600602f73d38d03e5893e0cf30ad8c4ee8dbc4cd802053",
+      "retained_parent_atoms": 7859,
+      "total_atoms": 8816,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_E343K-41002": {
+      "parent_sha256": "a0ddc315e4f8928cd30a32ac4649570772feb55e2ebc97daa73c8bdf9e5a0ead",
+      "sha256": "0a8d605db3558dba83b174753c88063714e8b37daea85dceb338e8454cea2ec1",
+      "retained_parent_atoms": 7995,
+      "total_atoms": 8952,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    },
+    "CXCR4_E343D-41002": {
+      "parent_sha256": "e52e8cf22c4aaaded94670df5a06c521ccfe6cd7ab6de2c2d325e2742315e914",
+      "sha256": "08f41ab384c88a9175160db89e20b9eed4808900aae7f695ef2ce4c0c1662081",
+      "retained_parent_atoms": 7994,
+      "total_atoms": 8951,
+      "minimum_insert_to_parent_distance_A": 2.2225
+    }
+  }
+}

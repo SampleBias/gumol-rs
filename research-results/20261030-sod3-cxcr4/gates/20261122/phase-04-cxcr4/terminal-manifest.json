@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "scaffold_sha256": "8a139938e8798516a05a78a3d267785e7b7b4746162c472239a2906ba1b3dd57",
+  "models": {
+    "CXCR4_reference-41001": {
+      "sha256": "8d92736e484f813c1d24c268f56f5cb104fd2371fabe05900b2f64a69de873ec",
+      "seed": 41001,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 231
+    },
+    "CXCR4_R334X-41001": {
+      "sha256": "c9c223e0778140a9eadde7887e05589f546a443048caf2170cd9219d0d1dd409",
+      "seed": 41001,
+      "matched_set_attempt": 1,
+      "modeled_residues": 13,
+      "modeled_heavy_atoms": 95
+    },
+    "CXCR4_E343K-41001": {
+      "sha256": "1b9d3f9aa1501d44adf59ac5ec51e741c8a39b98ba7aaf22fc254e5bddeb5b22",
+      "seed": 41001,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 231
+    },
+    "CXCR4_E343D-41001": {
+      "sha256": "d5d3229f938539edeba9e9465c5e42b1a72c153cc598639e6f7f4c9a0aee63e1",
+      "seed": 41001,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 230
+    },
+    "CXCR4_reference-41002": {
+      "sha256": "bb0eb84920248f86a013ef5e7e1fca17e4495351cf75c1d866818d78ed680657",
+      "seed": 41002,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 231
+    },
+    "CXCR4_R334X-41002": {
+      "sha256": "1e4838cc1d55682785a2766050fe9acefb050e5c7afb379c1af78c3056ffa8be",
+      "seed": 41002,
+      "matched_set_attempt": 1,
+      "modeled_residues": 13,
+      "modeled_heavy_atoms": 95
+    },
+    "CXCR4_E343K-41002": {
+      "sha256": "a0ddc315e4f8928cd30a32ac4649570772feb55e2ebc97daa73c8bdf9e5a0ead",
+      "seed": 41002,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 231
+    },
+    "CXCR4_E343D-41002": {
+      "sha256": "e52e8cf22c4aaaded94670df5a06c521ccfe6cd7ab6de2c2d325e2742315e914",
+      "seed": 41002,
+      "matched_set_attempt": 1,
+      "modeled_residues": 32,
+      "modeled_heavy_atoms": 230
+    }
+  }
+}
