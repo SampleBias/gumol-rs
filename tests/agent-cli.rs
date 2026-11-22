@@ -9,6 +9,22 @@ fn fixture() -> String {
 }
 
 #[test]
+fn cli_version_matches_the_build_checkout() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut expected = format!("gumol {}", env!("CARGO_PKG_VERSION"));
+    if root.join(".git").exists() {
+        let output = Command::new("git").current_dir(root).args(["describe", "--always"]).output();
+        if let Some(output) = output.ok().filter(|output| output.status.success()) {
+            expected.push('-');
+            expected.push_str(std::str::from_utf8(&output.stdout).unwrap().trim());
+        }
+    }
+    let version = Command::new(env!("CARGO_BIN_EXE_gumol")).arg("--version").output().unwrap();
+    assert!(version.status.success());
+    assert_eq!(String::from_utf8(version.stdout).unwrap().trim_end(), expected);
+}
+
+#[test]
 fn constraint_history_validation_preserves_outputs_and_run_records_all_steps() {
     let dir = tempfile::tempdir().unwrap();
     let input = amber_diagnostic_inputs(dir.path());
