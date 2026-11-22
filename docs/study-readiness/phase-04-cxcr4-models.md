@@ -6,7 +6,9 @@ On 22 November 2026 the first Phase 4 build produced two matched C-tail starting
 
 The second build adds a common 121-residue Giα domain to all eight models. The helical core comes from an open Gi complex, and the two hinges were reconstructed against the fixed 8K3Z ends. Both boundary peptide bonds and all 957 added heavy atoms are checked on readback. The model includes a provisional hinge conformation that needs further assessment. [Giα reconstruction and coordinates](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/GI_DOMAIN.md)
 
-The immediate structural work is the receptor N-terminus and the missing terminal regions and atoms of the partners. The experimental Giα construct also differs from the deposited identities at two positions. Chemistry and bilayer preparation depend on these choices. Phase 2's POPC pilot establishes a short engineering check for its own system. The CXCR4 complex still needs its own membrane and parameter validation.
+The third build restores all 38 deposition-listed missing atoms in the retained Gi residues and adds Giα’s terminal oxygen. The eight working models now have complete heavy-atom inventories within their represented residue ranges. The remaining missing mature residues are CXCR4 1–24, Gβ1 Ser2, CXCL12α 63–68 and Gγ2 2–8 and 64–68. Giα still retains deposited Met1. [Current coordinates, sequence inventory and checks](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/PARTNER_ATOMS.md)
+
+The immediate structural work is the missing terminal segments and the processing decisions for Gi. The experimental Giα construct also differs from the deposited identities at two positions. Chemistry and bilayer preparation depend on these choices. Phase 2's POPC pilot establishes a short engineering check for its own system. The CXCR4 complex still needs its own membrane and parameter validation.
 
 ## Tasks
 

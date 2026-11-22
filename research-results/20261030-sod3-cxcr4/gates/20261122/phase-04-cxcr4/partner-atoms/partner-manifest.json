@@ -1,0 +1,1487 @@
+{
+  "schema_version": 1,
+  "source_8k3z_sha256": "1a46db86edcdb1a84b8194198652e769667aaafb78f16de0af4bc7143ffa7169",
+  "sequence_files_sha256": {
+    "gi-reference.tsv": "94dde5eea68c2dc8b2fe094a97138a4e0f52961ed0b30f59e1d49794672ab164",
+    "P48061-2.fasta": "81ec8d820a62ed822cd573d3fc042074520a4a2a46374134f7bfa1ef9c9368b3"
+  },
+  "parent_manifest_sha256": "5155d73840b0e0f2c7d086de9853b09f5f46fcafc5519d72d993416b383b5689",
+  "amber_geometry_xml_sha256": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+  "placement_parent": "CXCR4_reference-41001",
+  "reported_missing_atoms": 38,
+  "additional_terminal_atom": "C354 OXT",
+  "models": {
+    "CXCR4_E343D-41001": {
+      "parent_sha256": "f5c925c635c4c4511140f86fd10d305953ee6639c2e37a0cbbcfa88a6f677f41",
+      "sha256": "366edc482becf21fde338cf787452f9e5137a029f1f6a6eed0c197c5d9c4cb2e",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 230,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8951,
+      "total_atoms": 8990
+    },
+    "CXCR4_E343D-41002": {
+      "parent_sha256": "08f41ab384c88a9175160db89e20b9eed4808900aae7f695ef2ce4c0c1662081",
+      "sha256": "22c3b9cff2dcf03ea5f60a57e4b2074c94c0d32d27ba2b0294d4bf2999d43f32",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 230,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8951,
+      "total_atoms": 8990
+    },
+    "CXCR4_E343K-41001": {
+      "parent_sha256": "7289990d86a3ea08441934766a8a7a949fb491f570a5480a36ea76eacbe3d344",
+      "sha256": "63ea4392f34ad4a7b86730b14ef2c59911473e206b5ea9aff6198003b1015fc9",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 231,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8952,
+      "total_atoms": 8991
+    },
+    "CXCR4_E343K-41002": {
+      "parent_sha256": "0a8d605db3558dba83b174753c88063714e8b37daea85dceb338e8454cea2ec1",
+      "sha256": "67ccd7f5f56596c349c06e66226c500b3303a46b29af31369b825c3900793845",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 231,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8952,
+      "total_atoms": 8991
+    },
+    "CXCR4_R334X-41001": {
+      "parent_sha256": "adceae8d6b158b1a6894a8b2738516a87ab24ecdfa28c3a556a022167851c86a",
+      "sha256": "9ec2399c257353cb14763a8e082018dc6e8c9e1f91aaac88e98923314c298a99",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              333
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 95,
+          "target_author_range": [
+            1,
+            333
+          ],
+          "coordinate_author_range": [
+            25,
+            333
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8816,
+      "total_atoms": 8855
+    },
+    "CXCR4_R334X-41002": {
+      "parent_sha256": "b97290eac2ca0b8341600602f73d38d03e5893e0cf30ad8c4ee8dbc4cd802053",
+      "sha256": "b231497153949e27176cddc7d1dcba55fff3a93c390d4b866cc7507dd5b78b94",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              333
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 95,
+          "target_author_range": [
+            1,
+            333
+          ],
+          "coordinate_author_range": [
+            25,
+            333
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8816,
+      "total_atoms": 8855
+    },
+    "CXCR4_reference-41001": {
+      "parent_sha256": "c1a9979984a8e1b6ecae1f9d1e620163bb71f417f1a1cc1dfe796082f8581f43",
+      "sha256": "6cf7c7f4e502ebd479224ede82b028b6492533143d970470bd13c72de46a1e2a",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 231,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8952,
+      "total_atoms": 8991
+    },
+    "CXCR4_reference-41002": {
+      "parent_sha256": "1967ec5ca331b2fc2c72bc421ec2335c7e0dabb5f536c7e89eba795b2e639e64",
+      "sha256": "6b2f08c1175384d04c3782c16a559fd55bb58024beae127ea015bf3388edd110",
+      "chains": {
+        "A": {
+          "reference": "P61073",
+          "observed_residue_ranges": [
+            [
+              25,
+              320
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              321,
+              352
+            ]
+          ],
+          "deposited_heavy_atoms": 2390,
+          "modeled_heavy_atoms": 231,
+          "target_author_range": [
+            1,
+            352
+          ],
+          "coordinate_author_range": [
+            25,
+            352
+          ],
+          "absent_in_target_range": [
+            [
+              1,
+              24
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "B": {
+          "reference": "P62873",
+          "observed_residue_ranges": [
+            [
+              3,
+              340
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 2589,
+          "modeled_heavy_atoms": 12,
+          "target_author_range": [
+            2,
+            340
+          ],
+          "coordinate_author_range": [
+            3,
+            340
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              2
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "C": {
+          "reference": "P63096",
+          "observed_residue_ranges": [
+            [
+              1,
+              58
+            ],
+            [
+              180,
+              354
+            ]
+          ],
+          "fully_modeled_residue_ranges": [
+            [
+              59,
+              179
+            ]
+          ],
+          "deposited_heavy_atoms": 1850,
+          "modeled_heavy_atoms": 982,
+          "target_author_range": [
+            2,
+            354
+          ],
+          "coordinate_author_range": [
+            1,
+            354
+          ],
+          "absent_in_target_range": [],
+          "retained_outside_target_range": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "D": {
+          "reference": "P48061-2",
+          "observed_residue_ranges": [
+            [
+              1,
+              62
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 510,
+          "modeled_heavy_atoms": 0,
+          "target_author_range": [
+            1,
+            68
+          ],
+          "coordinate_author_range": [
+            1,
+            62
+          ],
+          "absent_in_target_range": [
+            [
+              63,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        },
+        "G": {
+          "reference": "P59768",
+          "observed_residue_ranges": [
+            [
+              9,
+              63
+            ]
+          ],
+          "fully_modeled_residue_ranges": [],
+          "deposited_heavy_atoms": 425,
+          "modeled_heavy_atoms": 2,
+          "target_author_range": [
+            2,
+            68
+          ],
+          "coordinate_author_range": [
+            9,
+            63
+          ],
+          "absent_in_target_range": [
+            [
+              2,
+              8
+            ],
+            [
+              64,
+              68
+            ]
+          ],
+          "retained_outside_target_range": []
+        }
+      },
+      "max_bond_length_error_A": 0.0183,
+      "max_bond_angle_error_deg": 9.031,
+      "minimum_screened_contact_A": 2.4977,
+      "minimum_CA_chiral_volume_A3": 2.4095,
+      "parent_atoms": 8952,
+      "total_atoms": 8991
+    }
+  },
+  "donors": [
+    {
+      "chain": "B",
+      "position": 8,
+      "residue": "ARG",
+      "atoms": [
+        "CD",
+        "CG",
+        "CZ",
+        "NE",
+        "NH1",
+        "NH2"
+      ],
+      "donor_chain": "B",
+      "donor_position": 197
+    },
+    {
+      "chain": "B",
+      "position": 214,
+      "residue": "ARG",
+      "atoms": [
+        "CD",
+        "CG",
+        "CZ",
+        "NE",
+        "NH1",
+        "NH2"
+      ],
+      "donor_chain": "B",
+      "donor_position": 197
+    },
+    {
+      "chain": "C",
+      "position": 193,
+      "residue": "ASP",
+      "atoms": [
+        "CG",
+        "OD1",
+        "OD2"
+      ],
+      "donor_chain": "B",
+      "donor_position": 258
+    },
+    {
+      "chain": "C",
+      "position": 229,
+      "residue": "ASP",
+      "atoms": [
+        "CG",
+        "OD1",
+        "OD2"
+      ],
+      "donor_chain": "B",
+      "donor_position": 312
+    },
+    {
+      "chain": "C",
+      "position": 232,
+      "residue": "LEU",
+      "atoms": [
+        "CD1",
+        "CD2",
+        "CG"
+      ],
+      "donor_chain": "B",
+      "donor_position": 146
+    },
+    {
+      "chain": "C",
+      "position": 233,
+      "residue": "VAL",
+      "atoms": [
+        "CG1",
+        "CG2"
+      ],
+      "donor_chain": "B",
+      "donor_position": 200
+    },
+    {
+      "chain": "C",
+      "position": 272,
+      "residue": "ASP",
+      "atoms": [
+        "CG",
+        "OD1",
+        "OD2"
+      ],
+      "donor_chain": "C",
+      "donor_position": 9
+    },
+    {
+      "chain": "C",
+      "position": 280,
+      "residue": "LYS",
+      "atoms": [
+        "CD",
+        "CE",
+        "CG",
+        "NZ"
+      ],
+      "donor_chain": "C",
+      "donor_position": 29
+    },
+    {
+      "chain": "C",
+      "position": 289,
+      "residue": "GLU",
+      "atoms": [
+        "CD",
+        "CG",
+        "OE1",
+        "OE2"
+      ],
+      "donor_chain": "C",
+      "donor_position": 239
+    },
+    {
+      "chain": "C",
+      "position": 354,
+      "residue": "PHE",
+      "atoms": [
+        "C",
+        "O",
+        "OXT"
+      ],
+      "donor_chain": "C",
+      "donor_position": 191,
+      "backbone_phi_deg": -137.12,
+      "qualified_backbone_placements": 22,
+      "qualified_phi_range_deg": [
+        -138.14,
+        -134.26
+      ]
+    },
+    {
+      "chain": "G",
+      "position": 63,
+      "residue": "GLU",
+      "atoms": [
+        "C",
+        "O"
+      ],
+      "donor_chain": "B",
+      "donor_position": 215,
+      "backbone_phi_deg": 24.23,
+      "qualified_backbone_placements": 26,
+      "qualified_phi_range_deg": [
+        22.99,
+        24.49
+      ]
+    }
+  ]
+}

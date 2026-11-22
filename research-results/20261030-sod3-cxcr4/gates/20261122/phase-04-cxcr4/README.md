@@ -4,6 +4,8 @@ On 22 November 2026, the development build produced eight coordinate models of t
 
 A second build fills Giα residues 59–179 in each model. The first-build coordinates and checks below preserve the deposited gap for reproduction. [Giα build, coordinate archive and remaining limits](GI_DOMAIN.md)
 
+The third build restores 38 deposition-listed Gi atoms and a terminal oxygen. It records the missing mature residues and the retained initiator methionine. [Current working coordinates and coverage](PARTNER_ATOMS.md)
+
 ## What is in the scaffold
 
 8K3Z supplies the active, agonist-bound receptor and Gi in one experimental frame. Assembly 1 uses the identity transformation. The build retains the five human protein chains and omits the experimental scFv16 stabilizer (label F, author S). Removing the stabilizer is a working assumption about the intended system. Record its possible effect on Gi conformation when choosing partner models. The antagonist-bound 3ODU structure remains a separate inactive-state comparator with a receptor L125W substitution and a fusion. An isolated receptor can support sequence and core-geometry inspection. Partner contacts and the intended active complex require the retained chains. [8K3Z](https://www.rcsb.org/structure/8K3Z) · [3ODU](https://www.rcsb.org/structure/3ODU) · [Phase 1 protocol](../../../../../docs/study-readiness/phase-01-working-protocol-v0.2.md)
