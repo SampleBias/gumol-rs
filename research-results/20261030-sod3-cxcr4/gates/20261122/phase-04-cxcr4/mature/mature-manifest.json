@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "parent_manifest_sha256": "5d124a91886cbe358c6f0eed5ebc01a00963804032ccaf5110795f408c67b599",
+  "nmr_source_sha256": "2f9257ae84fb920694535201d8715bb15ed09fc9a536e3d75dc7e2c1548ddadb",
+  "removed_parent_residue": "C1 MET",
+  "models": {
+    "CXCR4_reference-41001": {
+      "sha256": "c1b11ad880b67094034c0c06b0f6908b7a3ee06a5dcc924c2c3bb206e9fa8c2f",
+      "parent_sha256": "6cf7c7f4e502ebd479224ede82b028b6492533143d970470bd13c72de46a1e2a",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9315,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_R334X-41001": {
+      "sha256": "4bad5ccaa2dcdae1d4af15ba61a551b780bc295194a1a9da5e5c263c9ef36a51",
+      "parent_sha256": "9ec2399c257353cb14763a8e082018dc6e8c9e1f91aaac88e98923314c298a99",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          333
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9179,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_E343K-41001": {
+      "sha256": "4d8015350e32da5f888875bb28117f6b8077b39950c9309be55378e9b82d100c",
+      "parent_sha256": "63ea4392f34ad4a7b86730b14ef2c59911473e206b5ea9aff6198003b1015fc9",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9315,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_E343D-41001": {
+      "sha256": "ee03bf612c628778b7e730c244a92fbc5c189a481589836ee6b703654203059c",
+      "parent_sha256": "366edc482becf21fde338cf787452f9e5137a029f1f6a6eed0c197c5d9c4cb2e",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9314,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_reference-41002": {
+      "sha256": "e52f805e9100192a7494f84915553acdeb099074575a2ad7de48f4311a33c74f",
+      "parent_sha256": "6b2f08c1175384d04c3782c16a559fd55bb58024beae127ea015bf3388edd110",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9315,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_R334X-41002": {
+      "sha256": "c962e8094b820f3409f9114a85ceffc7fc70bb3ba9730d657841ef202a466e44",
+      "parent_sha256": "b231497153949e27176cddc7d1dcba55fff3a93c390d4b866cc7507dd5b78b94",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          333
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9179,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_E343K-41002": {
+      "sha256": "f541364524d3c44b4e8ef8eb692f06957c67407ac360480214ec72cdfc3b537a",
+      "parent_sha256": "67ccd7f5f56596c349c06e66226c500b3303a46b29af31369b825c3900793845",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9315,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    },
+    "CXCR4_E343D-41002": {
+      "sha256": "d42afc58c4329a9a769379824ad076aeee3f675af4673d71c7af2a63d6ea065a",
+      "parent_sha256": "22c3b9cff2dcf03ea5f60a57e4b2074c94c0d32d27ba2b0294d4bf2999d43f32",
+      "rejected_nmr_models": {
+        "15": "new short contact at A21:O with ('A', 22, 'N')"
+      },
+      "G63_oxygen_rotation_deg": -60,
+      "receptor_nmr_model": 10,
+      "receptor_anchor_rotation_deg": 10,
+      "receptor_M24_rotation_deg": 80,
+      "initial_overlap_score_A2": 15.0308,
+      "chain_ranges": {
+        "A": [
+          1,
+          352
+        ],
+        "B": [
+          2,
+          340
+        ],
+        "C": [
+          2,
+          354
+        ],
+        "D": [
+          1,
+          68
+        ],
+        "G": [
+          2,
+          68
+        ]
+      },
+      "heavy_atoms": 9314,
+      "new_heavy_atoms": 332,
+      "max_new_bond_error_A": 0.0522,
+      "max_new_angle_error_deg": 8.767,
+      "new_residues": 43,
+      "min_new_contact_A": 2.2494,
+      "new_peptide_CN_range_A": [
+        1.3285,
+        1.3505
+      ],
+      "max_new_trans_deviation_deg": 5.58,
+      "new_peptide_angle_range_deg": [
+        113.22,
+        126.569
+      ],
+      "G63_phi_deg": 24.23
+    }
+  }
+}

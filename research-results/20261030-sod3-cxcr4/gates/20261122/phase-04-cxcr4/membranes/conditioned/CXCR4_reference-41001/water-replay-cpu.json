@@ -1,0 +1,413 @@
+{
+  "label": "CXCR4_reference-41001",
+  "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+  "coordinates_sha256": "d30831ec1350997deebc0c44d956983d507c071fa8857a218997352f8789aa4d",
+  "openmm": "8.6.1.dev-b399af4",
+  "preparation_grid": [
+    170,
+    179,
+    226
+  ],
+  "alpha_per_nm": 3.622480279781289,
+  "water_constraints": {
+    "waters": 63648,
+    "added_hh_constraints": 63648,
+    "total_constraints": 235151
+  },
+  "protocol_sha256": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+  "stages": [
+    {
+      "stage": 0,
+      "maximum_iterations": 0,
+      "restraint_k": 1000,
+      "energy_before_kJ_mol": -2370704.547761506,
+      "energy_after_kJ_mol": -2370704.547761506,
+      "constraint_relative_error_after_readback": 1.388073780361765e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 386.4300761963,
+      "max_atom_norm_kJ_mol_nm": 35262.200955771084,
+      "max_residue_rms_kJ_mol_nm": 5844.285383817509,
+      "max_force_amber_index": 17603,
+      "restart_sha256": "500481aef60b217af8196168404f6837f5cb83f762c2b1a826eae6f4b133fb31",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 1,
+      "maximum_iterations": 10,
+      "restraint_k": 1000,
+      "energy_before_kJ_mol": -2370704.547761506,
+      "energy_after_kJ_mol": -2414695.428102774,
+      "constraint_relative_error_after_readback": 1.5506915573837432e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 337.5182627157081,
+      "max_atom_norm_kJ_mol_nm": 9767.930097958339,
+      "max_residue_rms_kJ_mol_nm": 3906.0962896721544,
+      "max_force_amber_index": 6256,
+      "restart_sha256": "d231a4c8dc2144430771574aa141d002d8b559a0636a6ba3396baf51fc23581d",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 2,
+      "platform": "CUDA",
+      "maximum_iterations": 240,
+      "restraint_k": 1000,
+      "energy_before_kJ_mol": -2414692.612935886,
+      "energy_after_kJ_mol": -3643720.2551948614,
+      "constraint_relative_error_after_readback": 1.5694235400154355e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 18.280599909235406,
+      "max_atom_norm_kJ_mol_nm": 2476.7732255866576,
+      "max_residue_rms_kJ_mol_nm": 509.0097455635907,
+      "max_force_amber_index": 5677,
+      "restart_sha256": "2d9c21dd7c583e1ebf19c5e73a30b3a44cf8fe8c5daed0febd84fdfd7a86dc91",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 3,
+      "platform": "CUDA",
+      "maximum_iterations": 250,
+      "restraint_k": 100,
+      "energy_before_kJ_mol": -3647398.3405807503,
+      "energy_after_kJ_mol": -3772609.1261218674,
+      "constraint_relative_error_after_readback": 1.5137331599301973e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 15.729681613889188,
+      "max_atom_norm_kJ_mol_nm": 5572.580403241244,
+      "max_residue_rms_kJ_mol_nm": 1149.3077621383857,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "bf194dad42d0ee0d308142c0664b9102c1c4d9e0d2d6456c5412166ebe9bc34f",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 4,
+      "platform": "CUDA",
+      "maximum_iterations": 500,
+      "restraint_k": 0,
+      "energy_before_kJ_mol": -3773663.2593978606,
+      "energy_after_kJ_mol": -3859996.153427262,
+      "constraint_relative_error_after_readback": 1.5073881098892628e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 11.476322195335925,
+      "max_atom_norm_kJ_mol_nm": 4170.211877488554,
+      "max_residue_rms_kJ_mol_nm": 857.2562382888977,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "5fc1771b802f65927a73e07af2b42109cd2bc62bc39911b3704ac26e735ceb37",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 5,
+      "platform": "CUDA",
+      "maximum_iterations": 1000,
+      "restraint_k": 0,
+      "energy_before_kJ_mol": -3859996.1535951234,
+      "energy_after_kJ_mol": -3910298.2032792643,
+      "constraint_relative_error_after_readback": 1.5255428498228696e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 4.758757488007791,
+      "max_atom_norm_kJ_mol_nm": 790.590322802989,
+      "max_residue_rms_kJ_mol_nm": 160.99754857368188,
+      "max_force_amber_index": 2923,
+      "restart_sha256": "0a04b3b9ca26ca7f45d63ff092c062d0e72cacb49442c160d3311f616b11e194",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 6,
+      "platform": "CUDA",
+      "maximum_iterations": 1000,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 1.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3910298.2045144886,
+      "energy_after_kJ_mol": -3925484.6853689738,
+      "constraint_relative_error_after_readback": 1.641742107816313e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 2.144801005528021,
+      "max_atom_norm_kJ_mol_nm": 897.5222004125322,
+      "max_residue_rms_kJ_mol_nm": 183.84027492056273,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "2b51ce28904a9f0cdfd1e040969f8a4173d6d6745c5bf71e54460f6ca79a90ed",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "free_particle_minimization": {
+        "mobile_atoms": 8774,
+        "iterations": 26,
+        "evaluations": 39,
+        "solver_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+      },
+      "stage": 7,
+      "platform": "CUDA",
+      "maximum_iterations": 160,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 5.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925484.6609660443,
+      "energy_after_kJ_mol": -3925486.7588680293,
+      "constraint_relative_error_after_readback": 1.4088857591687542e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.386162717091583,
+      "max_atom_norm_kJ_mol_nm": 173.08483258671396,
+      "max_residue_rms_kJ_mol_nm": 33.03224526844714,
+      "max_force_amber_index": 12540,
+      "restart_sha256": "9a4e3c5a13bc5905cd0589d7498410c8b961ca0c585f5d66ebd8aa44abc30996",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "local_tangent_relaxation": {
+        "initial_outliers": 80,
+        "mobile_atoms": 4879,
+        "accepted_steps": 242
+      },
+      "stage": 8,
+      "platform": "CUDA",
+      "maximum_iterations": 250,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 35.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925486.761812946,
+      "energy_after_kJ_mol": -3925537.891152233,
+      "constraint_relative_error_after_readback": 1.1039736374840459e-05,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.574744356432245,
+      "max_atom_norm_kJ_mol_nm": 639.081001962193,
+      "max_residue_rms_kJ_mol_nm": 131.49771109870858,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "20443c2378e9f7350191e512f524b2372cfc71753eebd6b997260accc92e4775",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "free_particle_minimization": {
+        "mobile_atoms": 8774,
+        "iterations": 1,
+        "evaluations": 7,
+        "solver_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+      },
+      "stage": 9,
+      "platform": "CUDA",
+      "maximum_iterations": 160,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 5.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925537.8906118833,
+      "energy_after_kJ_mol": -3925537.893209638,
+      "constraint_relative_error_after_readback": 1.2336385646349868e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.574680066936419,
+      "max_atom_norm_kJ_mol_nm": 639.0043168491727,
+      "max_residue_rms_kJ_mol_nm": 131.48245664806277,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "d0e2a74dced156ed85135f8b1258e4d05b997f0ed4ca9b13bc0db142c86244a7",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "damped_relaxation": {
+        "steps": 20,
+        "step_ps": 0.0005,
+        "velocity_retention": 0.85,
+        "mobile_atoms": 18590
+      },
+      "stage": 10,
+      "platform": "CUDA",
+      "maximum_iterations": 20,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925537.889742829,
+      "energy_after_kJ_mol": -3925538.5114972275,
+      "constraint_relative_error_after_readback": 1.4373905554698752e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.265062103539529,
+      "max_atom_norm_kJ_mol_nm": 130.0201580978341,
+      "max_residue_rms_kJ_mol_nm": 29.854813645207937,
+      "max_force_amber_index": 11156,
+      "restart_sha256": "337c2be689041cdf36125be967ec6f4e623aaeebe96c25e3f5392c63e25660a2",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "damped_relaxation": {
+        "steps": 80,
+        "step_ps": 0.0005,
+        "velocity_retention": 0.85,
+        "mobile_atoms": 18590
+      },
+      "stage": 11,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925538.5121586304,
+      "energy_after_kJ_mol": -3925539.3296111133,
+      "constraint_relative_error_after_readback": 1.2705307617100203e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.2478110252549208,
+      "max_atom_norm_kJ_mol_nm": 79.52112029738502,
+      "max_residue_rms_kJ_mol_nm": 29.854874107700002,
+      "max_force_amber_index": 114440,
+      "restart_sha256": "223f30991f8da1012d1ed887e5117e9cbe147cd2e2bbf0fcd5b27e477ee51eb3",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 19,
+        "high": 5,
+        "tracked": 205,
+        "selected_fraction": 1.0,
+        "starting_peak": 1.1943896649293246,
+        "predicted_slack": 0.02021659695919291,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.019043026491999626,
+            1.1860837773249406
+          ],
+          [
+            0.0625,
+            -0.029560059309005737,
+            1.1778456216897368
+          ],
+          [
+            0.125,
+            -0.06974369287490845,
+            1.1612953323401647
+          ],
+          [
+            0.25,
+            -0.11872994713485241,
+            1.1282865029998488
+          ],
+          [
+            0.5,
+            -0.18984821252524853,
+            1.0627490308141363
+          ],
+          [
+            0.75,
+            -0.19968309998512268,
+            0.9977864002569278
+          ],
+          [
+            1.0,
+            -0.15720388293266296,
+            0.9333686943771141
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            109389,
+            109390,
+            109391
+          ],
+          [
+            109563,
+            109564,
+            109565
+          ],
+          [
+            109632,
+            109633,
+            109634
+          ],
+          [
+            110214,
+            110215,
+            110216
+          ],
+          [
+            114318,
+            114319,
+            114320
+          ],
+          [
+            114438,
+            114439,
+            114440
+          ],
+          [
+            114570,
+            114571,
+            114572
+          ],
+          [
+            114627,
+            114628,
+            114629
+          ],
+          [
+            115734,
+            115735,
+            115736
+          ],
+          [
+            115740,
+            115741,
+            115742
+          ],
+          [
+            156792,
+            156793,
+            156794
+          ],
+          [
+            156957,
+            156958,
+            156959
+          ],
+          [
+            191643,
+            191644,
+            191645
+          ],
+          [
+            191967,
+            191968,
+            191969
+          ],
+          [
+            192135,
+            192136,
+            192137
+          ],
+          [
+            192213,
+            192214,
+            192215
+          ],
+          [
+            234951,
+            234952,
+            234953
+          ],
+          [
+            234966,
+            234967,
+            234968
+          ],
+          [
+            235428,
+            235429,
+            235430
+          ]
+        ]
+      },
+      "stage": 12,
+      "platform": "CPU",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3925544.859881635,
+      "energy_after_kJ_mol": -3925545.017085516,
+      "constraint_relative_error_after_readback": 1.2655828207641662e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.2539888399620556,
+      "max_atom_norm_kJ_mol_nm": 66.88589889158585,
+      "max_residue_rms_kJ_mol_nm": 23.334253906818233,
+      "max_force_amber_index": 109390,
+      "restart_sha256": "2f3bd645ea11608aecc1b654ccb827ebc5d7137ac5f2a9d0218c033a675a334c",
+      "fixed_cell_screens_pass": true
+    }
+  ],
+  "resumed_from_sha256": "223f30991f8da1012d1ed887e5117e9cbe147cd2e2bbf0fcd5b27e477ee51eb3"
+}

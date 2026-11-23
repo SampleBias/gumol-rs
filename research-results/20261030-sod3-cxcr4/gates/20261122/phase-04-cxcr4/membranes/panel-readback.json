@@ -1,0 +1,674 @@
+{
+  "archives": {
+    "reference.tar.xz": "07261c9b28b91a0396399ec37d0df9a1a2ed1e024a64b4e9cb24620a4ee50d77",
+    "R334X.tar.xz": "8b3faff0beb4058b7a5af663bed316248338d7f248614bed49e612feeca86731",
+    "E343K.tar.xz": "064e0e43c0534eec920fca2f9c9c5d066edd9ad00920c657e4d1fc6679d46c0f",
+    "E343D.tar.xz": "1f697aa966da96566985e9ad25c449e461e5bcb257aafd11e839420053c76c57"
+  },
+  "models": {
+    "CXCR4_reference-41001": {
+      "pdb_readback": {
+        "atoms": 9315,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_reference-41001/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266965,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101495,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_reference-41001",
+        "system_atoms": 266965,
+        "solute_atoms": 18590,
+        "protein_charge_e": 1.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63648,
+          "NA": 173,
+          "CL": 174
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_reference-41001",
+        "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "coordinate_sha256": "d30831ec1350997deebc0c44d956983d507c071fa8857a218997352f8789aa4d",
+        "atoms": 266965,
+        "alpha_per_nm": 3.6734960282441147,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266965,
+          "bonded_kJ_mol": 752996.1108175041,
+          "coulomb_kJ_mol": -3209246.535640384,
+          "lj_kJ_mol": 357380.25667665206,
+          "potential_kJ_mol": -2098870.168146228
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2098861.6585384994,
+        "delta_bonded_kJ_mol": -8.149072527885437e-10,
+        "delta_potential_kJ_mol_per_atom": -3.187536841372727e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.013389032758605174,
+        "max_force_vector_difference_kJ_mol_nm": 1.116540473889879,
+        "worst_amber_index": 17603,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_reference-41002": {
+      "pdb_readback": {
+        "atoms": 9315,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_reference-41002/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266965,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101495,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_reference-41002",
+        "system_atoms": 266965,
+        "solute_atoms": 18590,
+        "protein_charge_e": 1.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63648,
+          "NA": 173,
+          "CL": 174
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_reference-41002",
+        "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "coordinate_sha256": "de0f79e99190be3731dbecf1e655affb27a327f3b881394b2582b04cf29c0ace",
+        "atoms": 266965,
+        "alpha_per_nm": 3.6734960282441147,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266965,
+          "bonded_kJ_mol": 802571.7421922361,
+          "coulomb_kJ_mol": -3210427.8259800365,
+          "lj_kJ_mol": 443839.8071616196,
+          "potential_kJ_mol": -1964016.2766261809
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -1964007.8382037696,
+        "delta_bonded_kJ_mol": 7.799826562404633e-09,
+        "delta_potential_kJ_mol_per_atom": -3.160872178455813e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.014058257710846447,
+        "max_force_vector_difference_kJ_mol_nm": 2.729458846576612,
+        "worst_amber_index": 5659,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_R334X-41001": {
+      "pdb_readback": {
+        "atoms": 9179,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_R334X-41001/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266712,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 100156,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_R334X-41001",
+        "system_atoms": 266712,
+        "solute_atoms": 18339,
+        "protein_charge_e": 2.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1155,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63647,
+          "NA": 173,
+          "CL": 175
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_R334X-41001",
+        "topology_sha256": "1c0b3da8bca7893ea3f832e0a3cd9ba33c391fd69cf149373da4bdf6c5861cd6",
+        "coordinate_sha256": "706e2ab30b5eb821f076d0548093c95b8f0243eb9660df75394010fe13480d4d",
+        "atoms": 266712,
+        "alpha_per_nm": 3.673496093999882,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266712,
+          "bonded_kJ_mol": 804425.374166229,
+          "coulomb_kJ_mol": -3209936.6067800624,
+          "lj_kJ_mol": 361744.80917088076,
+          "potential_kJ_mol": -2043766.4234429526
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2043758.3206535797,
+        "delta_bonded_kJ_mol": 1.3271346688270569e-08,
+        "delta_potential_kJ_mol_per_atom": -3.038029549815616e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.01324518811260395,
+        "max_force_vector_difference_kJ_mol_nm": 0.67401922712183,
+        "worst_amber_index": 266702,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_R334X-41002": {
+      "pdb_readback": {
+        "atoms": 9179,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_R334X-41002/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266712,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 100156,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_R334X-41002",
+        "system_atoms": 266712,
+        "solute_atoms": 18339,
+        "protein_charge_e": 2.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1155,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63647,
+          "NA": 173,
+          "CL": 175
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_R334X-41002",
+        "topology_sha256": "1c0b3da8bca7893ea3f832e0a3cd9ba33c391fd69cf149373da4bdf6c5861cd6",
+        "coordinate_sha256": "af80a7d4d0952931e035157a6c83d52ec6689a09b158029e1825d1cf78b6d4d5",
+        "atoms": 266712,
+        "alpha_per_nm": 3.673496093999882,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266712,
+          "bonded_kJ_mol": 781772.5370174377,
+          "coulomb_kJ_mol": -3209645.4286017497,
+          "lj_kJ_mol": 357666.21607983025,
+          "potential_kJ_mol": -2070206.6755044817
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2070198.5806558854,
+        "delta_bonded_kJ_mol": 1.3154931366443634e-08,
+        "delta_potential_kJ_mol_per_atom": -3.0350522647117824e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.013263943524021181,
+        "max_force_vector_difference_kJ_mol_nm": 0.6750956070210586,
+        "worst_amber_index": 266702,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_E343K-41001": {
+      "pdb_readback": {
+        "atoms": 9315,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_E343K-41001/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266968,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101538,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_E343K-41001",
+        "system_atoms": 266968,
+        "solute_atoms": 18597,
+        "protein_charge_e": 3.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63646,
+          "NA": 173,
+          "CL": 176
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_E343K-41001",
+        "topology_sha256": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+        "coordinate_sha256": "ee17fe16250699fe19aed9b2264b0a58986e909bc9cd3cb110ff04fafaf388a8",
+        "atoms": 266968,
+        "alpha_per_nm": 3.6734926658529368,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266968,
+          "bonded_kJ_mol": 756369.4780622717,
+          "coulomb_kJ_mol": -3208584.016074063,
+          "lj_kJ_mol": 355392.272511092,
+          "potential_kJ_mol": -2096822.2655006992
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2096813.8115537886,
+        "delta_bonded_kJ_mol": 1.7462298274040222e-09,
+        "delta_potential_kJ_mol_per_atom": -3.166651774956444e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.0132896767387144,
+        "max_force_vector_difference_kJ_mol_nm": 0.6760784378029563,
+        "worst_amber_index": 266957,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_E343K-41002": {
+      "pdb_readback": {
+        "atoms": 9315,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_E343K-41002/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266968,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101538,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_E343K-41002",
+        "system_atoms": 266968,
+        "solute_atoms": 18597,
+        "protein_charge_e": 3.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63646,
+          "NA": 173,
+          "CL": 176
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_E343K-41002",
+        "topology_sha256": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+        "coordinate_sha256": "0685126c34b712cd9ca5a83420cca5de8dc572787f66e15242e72b85e69e0b3f",
+        "atoms": 266968,
+        "alpha_per_nm": 3.6734926658529368,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266968,
+          "bonded_kJ_mol": 740431.4472587922,
+          "coulomb_kJ_mol": -3209014.8256097096,
+          "lj_kJ_mol": 355367.4611012974,
+          "potential_kJ_mol": -2113215.91724962
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2113207.4802530156,
+        "delta_bonded_kJ_mol": -3.1781382858753204e-08,
+        "delta_potential_kJ_mol_per_atom": -3.160302584697768e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.013301027381568513,
+        "max_force_vector_difference_kJ_mol_nm": 0.6754074520981513,
+        "worst_amber_index": 266957,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_E343D-41001": {
+      "pdb_readback": {
+        "atoms": 9314,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_E343D-41001/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266962,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101477,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_E343D-41001",
+        "system_atoms": 266962,
+        "solute_atoms": 18587,
+        "protein_charge_e": 1.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63648,
+          "NA": 173,
+          "CL": 174
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_E343D-41001",
+        "topology_sha256": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649",
+        "coordinate_sha256": "2d03658c360298de7b6014bc4892ea4417be2732d6bf306e351b703aaeaec22d",
+        "atoms": 266962,
+        "alpha_per_nm": 3.6734966483867155,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266962,
+          "bonded_kJ_mol": 786797.2432650756,
+          "coulomb_kJ_mol": -3210185.19461104,
+          "lj_kJ_mol": 361648.6926270041,
+          "potential_kJ_mol": -2061739.2587189602
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2061730.342933814,
+        "delta_bonded_kJ_mol": 6.51925802230835e-09,
+        "delta_potential_kJ_mol_per_atom": -3.339720689153766e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.013327163620671982,
+        "max_force_vector_difference_kJ_mol_nm": 0.6987474956345429,
+        "worst_amber_index": 12653,
+        "passes_static_comparison": true
+      }
+    },
+    "CXCR4_E343D-41002": {
+      "pdb_readback": {
+        "atoms": 9314,
+        "gaps": 0,
+        "chains": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "bonds": 4
+      },
+      "gumol_validation": {
+        "schema_version": 3,
+        "status": "ok",
+        "operation": "validate",
+        "input": "CXCR4_E343D-41002/import.toml",
+        "version": "0.1.0-736d23a",
+        "atoms": 266962,
+        "steps": 0,
+        "radiation": false
+      },
+      "amber_readback": {
+        "proper_solute_paths_without_Amber_term": 54,
+        "active_source_torsions_on_those_paths": 0,
+        "solute_exclusions": 101477,
+        "max_14_error_e2_nm_kJ_mol": [
+          2.0142901790975998e-09,
+          2.603391391353682e-10,
+          2.8264657281340533e-09
+        ],
+        "max_particle_errors_e_nm_kJ_mol_Da": [
+          2.2170637548057925e-09,
+          1.479135702808776e-10,
+          1.4583312335503251e-09,
+          0.0
+        ],
+        "label": "CXCR4_E343D-41002",
+        "system_atoms": 266962,
+        "solute_atoms": 18587,
+        "protein_charge_e": 1.0,
+        "net_charge_e": 4e-06,
+        "tm_indices": 592,
+        "peptide_bonds": 1174,
+        "disulfides": 4,
+        "protein_environment_min_A": 3.0002,
+        "max_mapped_heavy_atom_error_A": 3.8428474007872526e-14,
+        "environment": {
+          "POP": 426,
+          "HOH": 63648,
+          "NA": 173,
+          "CL": 174
+        }
+      },
+      "static_comparison": {
+        "label": "CXCR4_E343D-41002",
+        "topology_sha256": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649",
+        "coordinate_sha256": "ee839b0be8f15a6da59ce3200d6a248fef18bc689b94d518fbe9d0426620393f",
+        "atoms": 266962,
+        "alpha_per_nm": 3.6734966483867155,
+        "grid": [
+          180,
+          180,
+          240
+        ],
+        "gumol": {
+          "atoms": 266962,
+          "bonded_kJ_mol": 750842.826480824,
+          "coulomb_kJ_mol": -3209652.935599005,
+          "lj_kJ_mol": 355699.9691479949,
+          "potential_kJ_mol": -2103110.139970186
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "openmm_potential_kJ_mol": -2103101.2639901172,
+        "delta_bonded_kJ_mol": -1.6065314412117004e-08,
+        "delta_potential_kJ_mol_per_atom": -3.324810298443034e-05,
+        "force_rms_component_difference_kJ_mol_nm": 0.013295860442753002,
+        "max_force_vector_difference_kJ_mol_nm": 0.7647225398204428,
+        "worst_amber_index": 13470,
+        "passes_static_comparison": true
+      }
+    }
+  }
+}

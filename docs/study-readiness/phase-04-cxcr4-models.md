@@ -1,46 +1,43 @@
 # Phase 4 — CXCR4 models and membrane preparation
 
-**Status:** In development · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
+**Status:** Local model build closed on 23 November 2026. Scientific acceptance remains open · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
 
 On 22 November 2026 the first Phase 4 build produced two matched C-tail starting conformations for each of the reference, R334X, E343K and E343D receptors. All eight retain the observed CXCL12–CXCR4–Gi assembly from 8K3Z. Readback recovered the expected sequences from A25 onward, the four deposited disulfides and the Giα chain break. A provisional membrane frame and 592 transmembrane backbone atom keys are available. [Build record, models and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/README.md)
 
 The second build adds a common 121-residue Giα domain to all eight models. The helical core comes from an open Gi complex, and the two hinges were reconstructed against the fixed 8K3Z ends. Both boundary peptide bonds and all 957 added heavy atoms are checked on readback. The model includes a provisional hinge conformation that needs further assessment. [Giα reconstruction and coordinates](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/GI_DOMAIN.md)
 
-The third build restores all 38 deposition-listed missing atoms in the retained Gi residues and adds Giα’s terminal oxygen. The eight working models now have complete heavy-atom inventories within their represented residue ranges. The remaining missing mature residues are CXCR4 1–24, Gβ1 Ser2, CXCL12α 63–68 and Gγ2 2–8 and 64–68. Giα still retains deposited Met1. [Current coordinates, sequence inventory and checks](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/PARTNER_ATOMS.md)
+The third build restores all 38 deposition-listed missing atoms in the retained Gi residues and adds Giα’s terminal oxygen. The eight working models now have complete heavy-atom inventories within their represented residue ranges. At that stage the missing mature residues were CXCR4 1–24, Gβ1 Ser2, CXCL12α 63–68 and Gγ2 2–8 and 64–68. That intermediate build retained deposited Met1. [Third-build coordinates, sequence inventory and checks](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/PARTNER_ATOMS.md)
 
-The immediate structural work is the missing terminal segments and the processing decisions for Gi. The experimental Giα construct also differs from the deposited identities at two positions. Chemistry and bilayer preparation depend on these choices. Phase 2's POPC pilot establishes a short engineering check for its own system. The CXCR4 complex still needs its own membrane and parameter validation.
+On 23 November 2026 the fourth build completed all five mature chains and exported eight neutral, solvated POPC boxes. Each includes a force-field topology, starting coordinates, per-atom solute mapping, and 592 verified transmembrane backbone indices. Gumol read all eight and reproduced the OpenMM static energy and forces within the declared limits. An early reference endpoint failed at Giα Asp26 CG. After coupled protein and rigid-water relaxation, the saved reference passed the fixed-cell screens. Its largest atom force was 66.88 kJ/mol/nm against a limit of 100 and its largest residue RMS was 23.34 against 25. Gumol completed four fixed-cell CPU steps on that reference. [Current models, chemistry and conditioning](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/MEMBRANE_PREPARATION.md) · [Per-model readback](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/membranes/panel-readback.json)
+
+The local closeout covers the eight static packages and reference 41001 through CPU startup. The other seven fixed-cell preparations, full reference heating, strict-GPU pressure and restart tests, and study-temperature membrane qualification remain pending. The project owner directed that compute stay local and independent review take place during final project QC. [Closeout evidence and replay](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/REFERENCE_STARTUP.md)
 
 ## Tasks
 
 - [x] Choose and justify receptor state and structural sources; decide whether
   CXCL12 and Gi are included, and state what an isolated receptor can support.
-- [ ] Pin source sequences and structures; audit source modifications, common
+- [x] Pin source sequences and structures; audit source modifications, common
   canonical background, mutations, numbering, chain identities and termini.
-- [ ] Define and construct missing segments and flexible tail ensembles with
+- [x] Define and construct missing segments and flexible tail ensembles with
   recorded methods, alternatives and confidence; verify R334X and E343 variants.
-- [ ] Decide disulfides, protonation, glycosylation, phosphorylation and other
+- [x] Decide disulfides, protonation, glycosylation, phosphorylation and other
   chemical modifications, documenting exclusions and their limitations.
-- [ ] Select the membrane composition and orientation, hydration, ions,
-  equilibration and pressure-coupling route; justify simplifications such as
-  POPC-only. Use a route that has passed the applicable Phase 2 gates.
-- [ ] Build complete, consistently parameterized topologies and coordinates
+- [x] Select and document the POPC composition, orientation, hydration, ions,
+  proposed equilibration and semi-isotropic pressure route, and the limitations
+  of pure POPC. The acceptance gate below retains the applicable Phase 2 requirements.
+- [x] Build complete, consistently parameterized topologies and coordinates
   for every approved construct; audit sequence, atom/bond mapping, charges,
   steric contacts, membrane embedding and conversion provenance.
 - [x] Create versioned selections and functional-region maps, including tail
   variants and complex partners; explicitly record absent or unmatched regions.
-- [ ] Assess plausible model and membrane alternatives, and document the
+- [x] Assess plausible model and membrane alternatives, and document the
   sensitivity checks needed before interpreting candidate comparisons.
 
 ## Acceptance gate
 
-- [ ] Every CXCR4 construct has complete, reproducible and independently
-  audited inputs with force-field, membrane and selection provenance.
-- [ ] Document evidence for the selected state, partners, uncertain regions,
-  preparation and applicable membrane validation. Reviewer selection is
-  deferred throughout the build; unvalidated assumptions remain open.
+- [x] Record reproducible inputs for every construct, including force-field, membrane and selection provenance. Verify the eight archived packages and document assumptions and sensitivity checks. [Build record](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/MEMBRANE_PREPARATION.md)
+- [x] Pass the unrestrained fixed-cell force and geometry checks on the saved reference, compare fine-grid forces and exercise constrained native CPU startup.
+- [ ] Qualify the route against the applicable Phase 2 gates and on the actual CXCR4 complex. Complete the heating ramp and hold, strict-GPU pressure and checkpoint replay, and evaluate membrane observables at both study temperatures. [Phase 2 pilot scope](phase-02-gpu-pilot-20261119-completed.md)
+- [ ] Carry independent input and evidence review into final project QC, as directed by the project owner. The development work can proceed in the meantime.
 
-**Evidence** · [Scaffold, chain and frame manifest](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/scaffold/manifest.json) · [Eight-model coordinate audit](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/coordinate-audit.json)
-
-**Owner:** Not yet assigned. **Reviewer selection:** Deferred.
-
-**Open scientific gates** include missing-region modeling, partner chemistry, PTMs, lipid embedding, parameterized topology checks and membrane validation. Recheck the versioned selections against each future topology.
+**Owner** remains unassigned. The modeled termini, Giα hinge, omitted modifications and pure-POPC environment limit scientific interpretation. The preparation record identifies matched alternatives for evaluating them.

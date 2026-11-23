@@ -1,0 +1,41 @@
+{
+  "label": "CXCR4_reference-41001",
+  "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+  "coordinate_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+  "atoms": 266965,
+  "alpha_per_nm": 3.974563895890885,
+  "grid": [
+    256,
+    270,
+    350
+  ],
+  "gumol": {
+    "atoms": 266965,
+    "bonded_kJ_mol": 141218.6434764659,
+    "coulomb_kJ_mol": -4507037.367016778,
+    "lj_kJ_mol": 440270.8746844464,
+    "potential_kJ_mol": -3925547.848855866
+  },
+  "openmm": "8.6.1.dev-b399af4",
+  "openmm_potential_kJ_mol": -3925550.430905528,
+  "delta_bonded_kJ_mol": -2.176966518163681e-08,
+  "delta_potential_kJ_mol_per_atom": 9.67186583178184e-06,
+  "force_rms_component_difference_kJ_mol_nm": 0.006175459184765161,
+  "max_force_vector_difference_kJ_mol_nm": 0.0926909110202455,
+  "worst_amber_index": 249351,
+  "passes_static_comparison": true,
+  "projected_force_screens": {
+    "gumol": {
+      "component_rms_kJ_mol_nm": 1.2539819359750732,
+      "max_atom_norm_kJ_mol_nm": 66.8863532165534,
+      "max_residue_rms_kJ_mol_nm": 23.336578734289688,
+      "passed": true
+    },
+    "openmm": {
+      "component_rms_kJ_mol_nm": 1.2539923082797981,
+      "max_atom_norm_kJ_mol_nm": 66.88716258923911,
+      "max_residue_rms_kJ_mol_nm": 23.335229376370954,
+      "passed": true
+    }
+  }
+}

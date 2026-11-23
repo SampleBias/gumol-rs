@@ -1,0 +1,27 @@
+[input]
+version = 1
+
+[[systems]]
+amber_prmtop = "system.prmtop"
+amber_inpcrd = "conditioned.inpcrd"
+amber_cutoff = "10 A"
+amber_coulomb = "pme"
+amber_ewald_accuracy = 1e-9
+amber_pme_spacing = "0.5 A"
+amber_pme_order = 6
+amber_dispersion_correction = true
+amber_lj_energy_shift = false
+velocities = {init = "50 K", seed = 20261250}
+
+[[simulations]]
+nsteps = 4
+outputs = [
+    {type = "Constraints", file = "constraints.jsonl", frequency = 1},
+    {type = "Custom", file = "startup.dat", frequency = 1, template = "{step} {temperature} {volume}"},
+]
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {type = "VelocityVerlet", constraints = "hydrogen-bonds"}
+thermostat = {type = "CSVR", temperature = "50 K", timestep = 100, seed = 20261300}

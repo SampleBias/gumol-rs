@@ -1,10 +1,14 @@
 # Phase 4 · CXCR4 active-state starting coordinates
 
-On 22 November 2026, the development build produced eight coordinate models of the CXCL12–CXCR4–Gi complex. Each of the four study constructs has two matched C-terminal starting conformations. All 7,764 retained experimental atom positions come from the same 8K3Z assembly. Only the C-tail has new coordinates. The models support inspection of construct identity, partner geometry and sensitivity to starting coordinates. Comparing heat responses requires complete membrane systems and trajectories. [Coordinate archive](terminal-models.tar.xz) · [Model hashes](terminal-manifest.json) · [Coordinate audit](coordinate-audit.json)
+The current panel contains eight complete CXCL12–CXCR4–Gi complexes embedded in hydrated POPC. All eight Amber packages passed Gumol import and static force comparison with OpenMM. Reference 41001 also passed fixed-cell conditioning and completed four native CPU startup steps. The local model build is closed. [Closeout, remaining qualification and replay](REFERENCE_STARTUP.md) [Current packages, checks and reproduction](MEMBRANE_PREPARATION.md)
+
+## Coordinate build history
+
+On 22 November 2026, the first development build produced eight coordinate models of the CXCL12–CXCR4–Gi complex. Each of the four study constructs has two matched C-terminal starting conformations. All 7,764 retained experimental atom positions come from the same 8K3Z assembly. Only the C-tail has new coordinates. The models support inspection of construct identity, partner geometry and sensitivity to starting coordinates. Comparing heat responses requires complete membrane systems and trajectories. [Coordinate archive](terminal-models.tar.xz) · [Model hashes](terminal-manifest.json) · [Coordinate audit](coordinate-audit.json)
 
 A second build fills Giα residues 59–179 in each model. The first-build coordinates and checks below preserve the deposited gap for reproduction. [Giα build, coordinate archive and remaining limits](GI_DOMAIN.md)
 
-The third build restores 38 deposition-listed Gi atoms and a terminal oxygen. It records the missing mature residues and the retained initiator methionine. [Current working coordinates and coverage](PARTNER_ATOMS.md)
+The third build restores 38 deposition-listed Gi atoms and a terminal oxygen. It records the missing mature residues and the retained initiator methionine. [Third-build coordinates and coverage](PARTNER_ATOMS.md)
 
 ## What is in the scaffold
 
