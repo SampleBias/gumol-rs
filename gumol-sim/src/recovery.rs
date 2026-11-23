@@ -514,6 +514,77 @@ impl OrthorhombicPhaseSpace {
     }
 }
 
+/// Completed-step state for fixed-cell hydrogen-constrained velocity Verlet and seeded CSVR.
+/// The caller binds the Amber inputs, numerical settings and segment outputs separately.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConstrainedNvtCheckpoint {
+    version: u8,
+    phase: FixedCellPhaseSpace,
+    integrator: ConstrainedVelocityVerletState,
+    thermostat: serde_json::Value,
+}
+
+impl ConstrainedNvtCheckpoint {
+    /// Snapshot the cache and random stream without advancing or projecting the system.
+    pub fn capture(
+        system: &System,
+        integrator: &VelocityVerlet,
+        thermostat: &CSVRThermostat,
+        input: &str,
+        bundle: &str,
+    ) -> Result<Self, String> {
+        let count = crate::md::ConstraintMonitor::hydrogen_bonds(system)?.targets().len();
+        if count == 0
+            || system.simulated_degrees_of_freedom != gumol_core::DegreesOfFreedom::Frozen(count)
+        {
+            return Err(
+                "NVT checkpoint requires the configured constrained degrees of freedom".into()
+            );
+        }
+        Ok(Self {
+            version: 1,
+            phase: FixedCellPhaseSpace::capture(system, input)?,
+            integrator: integrator.capture_constrained_state(system, input, bundle)?,
+            thermostat: thermostat.random_state()?.to_json(),
+        })
+    }
+
+    /// Publish a new checksummed checkpoint and synchronize its directory.
+    pub fn write_file_new(&self, path: &Path) -> Result<(), String> {
+        write_envelope_new(
+            path,
+            "constrained-nvt",
+            serde_json::to_string(self).map_err(|e| e.to_string())?,
+        )
+    }
+
+    /// Restore into owned components. Continue with integration directly, without ordinary setup.
+    pub fn restore_file(
+        path: &Path,
+        mut system: System,
+        mut integrator: VelocityVerlet,
+        mut thermostat: CSVRThermostat,
+        input: &str,
+        bundle: &str,
+    ) -> Result<(System, VelocityVerlet, CSVRThermostat), String> {
+        let state: Self = serde_json::from_str(&read_envelope(path, "constrained-nvt")?)
+            .map_err(|e| e.to_string())?;
+        if state.version != 1 {
+            return Err("unsupported constrained NVT checkpoint version".into());
+        }
+        state.phase.restore(&mut system, input)?;
+        let count = crate::md::ConstraintMonitor::hydrogen_bonds(&system)?.targets().len();
+        if count == 0 {
+            return Err("NVT checkpoint has no active constraints".into());
+        }
+        system.simulated_degrees_of_freedom = gumol_core::DegreesOfFreedom::Frozen(count);
+        integrator.restore_constrained_state(&state.integrator, &system, input, bundle)?;
+        thermostat.restore_random_state(&CSVRRandomState::from_json(&state.thermostat)?)?;
+        Ok((system, integrator, thermostat))
+    }
+}
+
 /// Experimental molecular-NPT component bundle, not a `Simulation` resume API.
 ///
 /// Callers must supply matching completed-step components, independently verify

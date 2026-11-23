@@ -688,25 +688,21 @@ impl Ewald {
         let charges = configuration.particles().charge;
 
         let local: f64 = self.with_neighbor_list(configuration, |neighbor_list| {
-            neighbor_list
-                .pairs_slice()
-                .par_iter()
-                .map(|&(i, j)| {
-                    let qi = charges[i];
-                    let qj = charges[j];
-                    if qi == 0.0 || qj == 0.0 {
-                        return 0.0;
-                    }
+            neighbor_list.sum_pairs(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return 0.0;
+                }
 
-                    let scale = self.coulomb_pair_scale(configuration, i, j);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
-                    let r = configuration.nearest_image(i, j).norm();
-                    if r > self.rc {
-                        return 0.0;
-                    }
-                    self.real_space_energy_pair(scale, qi * qj, r)
-                })
-                .sum()
+                let r = configuration.nearest_image(i, j).norm();
+                if r > self.rc {
+                    return 0.0;
+                }
+                self.real_space_energy_pair(scale, qi * qj, r)
+            })
         });
         let mut outside = 0.0;
         self.outside_exceptions(configuration, |i, j, scale, rij| {
@@ -882,26 +878,22 @@ impl Ewald {
         let charges = configuration.particles().charge;
 
         let local: Matrix3 = self.with_neighbor_list(configuration, |neighbor_list| {
-            neighbor_list
-                .pairs_slice()
-                .par_iter()
-                .map(|&(i, j)| {
-                    let qi = charges[i];
-                    let qj = charges[j];
-                    if qi == 0.0 || qj == 0.0 {
-                        return Matrix3::zero();
-                    }
+            neighbor_list.sum_pairs(|&(i, j)| {
+                let qi = charges[i];
+                let qj = charges[j];
+                if qi == 0.0 || qj == 0.0 {
+                    return Matrix3::zero();
+                }
 
-                    let scale = self.coulomb_pair_scale(configuration, i, j);
+                let scale = self.coulomb_pair_scale(configuration, i, j);
 
-                    let rij = configuration.nearest_image(i, j);
-                    if rij.norm() > self.rc {
-                        return Matrix3::zero();
-                    }
-                    let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
-                    force.tensorial(&rij)
-                })
-                .sum()
+                let rij = configuration.nearest_image(i, j);
+                if rij.norm() > self.rc {
+                    return Matrix3::zero();
+                }
+                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
+                force.tensorial(&rij)
+            })
         });
         let mut outside = Matrix3::zero();
         self.outside_exceptions(configuration, |i, j, scale, rij| {

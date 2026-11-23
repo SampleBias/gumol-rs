@@ -237,6 +237,24 @@ pub fn read_study<P: AsRef<Path>>(path: P) -> Result<Study, Error> {
 }
 
 fn parse_study(text: &str, directory: &Path) -> Result<Study, Error> {
+    let study = parse_definition(text, directory)?;
+    for protein in &study.proteins {
+        if !resolve(directory, &protein.selections).is_file() {
+            return Err(Error::from(format!(
+                "protein {} selections file '{}' was not found",
+                protein.name, protein.selections
+            )));
+        }
+    }
+    Ok(study)
+}
+
+/// Expand a manifest from retained bytes. The caller resolves and verifies selected artifacts.
+pub fn study_cells_from_str(text: &str) -> Result<Vec<StudyCell>, Error> {
+    Ok(parse_definition(text, Path::new("."))?.cells())
+}
+
+fn parse_definition(text: &str, directory: &Path) -> Result<Study, Error> {
     let root: Table = toml::from_str(text).map_err(|err| Error::TOML(Box::new(err)))?;
     let study = table(&root, "study")?;
     let role = study_role(required_str(study, "role", "study")?)?;
@@ -244,7 +262,7 @@ fn parse_study(text: &str, directory: &Path) -> Result<Study, Error> {
     check_production(production, role)?;
     let seeds = seeds(production, role)?;
     let (screen_fs, lead_fs) = lengths(production, role)?;
-    let proteins = proteins(array(&root, "protein")?, directory)?;
+    let proteins = proteins(array(&root, "protein")?)?;
     Ok(Study {
         role,
         seeds,
@@ -320,7 +338,7 @@ fn lengths(production: &Table, role: StudyRole) -> Result<(f64, f64), Error> {
     Ok((screen, lead))
 }
 
-fn proteins(values: &[Value], directory: &Path) -> Result<Vec<ProteinSpec>, Error> {
+fn proteins(values: &[Value]) -> Result<Vec<ProteinSpec>, Error> {
     if values.is_empty() {
         return Err(Error::from("a study lists at least one protein"));
     }
@@ -330,7 +348,7 @@ fn proteins(values: &[Value], directory: &Path) -> Result<Vec<ProteinSpec>, Erro
         let table = value
             .as_table()
             .ok_or_else(|| Error::from("'protein' entries must be tables"))?;
-        let protein = protein(table, directory)?;
+        let protein = protein(table)?;
         if !names.insert(protein.name.clone()) {
             return Err(Error::from(format!("duplicate protein '{}'", protein.name)));
         }
@@ -339,7 +357,7 @@ fn proteins(values: &[Value], directory: &Path) -> Result<Vec<ProteinSpec>, Erro
     Ok(proteins)
 }
 
-fn protein(table: &Table, directory: &Path) -> Result<ProteinSpec, Error> {
+fn protein(table: &Table) -> Result<ProteinSpec, Error> {
     let name = required_str(table, "name", "protein")?.to_string();
     let context = format!("protein {name}");
     let family = optional_str(table, "family")?;
@@ -370,9 +388,6 @@ fn protein(table: &Table, directory: &Path) -> Result<ProteinSpec, Error> {
     let topology = required_str(table, "topology", &context)?.to_string();
     let coordinates = required_str(table, "coordinates", &context)?.to_string();
     let selections = required_str(table, "selections", &context)?;
-    if !resolve(directory, selections).is_file() {
-        return Err(Error::from(format!("{context} selections file '{selections}' was not found")));
-    }
     let bilayer = optional_str(table, "bilayer")?;
     let prerequisite = optional_str(table, "prerequisite")?;
     if bilayer.is_some() && prerequisite.is_none() {

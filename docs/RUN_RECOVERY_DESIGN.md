@@ -1,5 +1,7 @@
 # Study run and recovery contract: design draft
 
+The [Phase 5 local contract](study-readiness/phase-05-local-execution.md) records the implemented segmented engineering runner, including constrained NVT and molecular-NPT checkpoints. The diagnostic interfaces and the original production design below retain their earlier scopes.
+
 This is a proposed contract, not a production-readiness claim. A restricted
 CPU smoke runner and its version 1 attempt record are described in the
 [CLI contract](AGENT_CLI.md#isolated-seeded-md-smoke-attempt); they implement

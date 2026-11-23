@@ -72,7 +72,9 @@ pub use self::error::Error;
 pub use self::interactions::InteractionsInput;
 pub use self::simulations::{setup_agent_logger, setup_default_logger};
 pub use self::simulations::{Config, Input};
-pub use self::study::{read_study, ConditionKind, ConstructRole, Study, StudyCell, StudyRole};
+pub use self::study::{
+    read_study, study_cells_from_str, ConditionKind, ConstructRole, Study, StudyCell, StudyRole,
+};
 pub use self::verified_amber::{
     validate_amber_variable_smoke_budget, AmberDiagnosticCapture, AmberDiagnosticSession,
     AmberSystemRecipe, DiagnosticMdSettings, ExperimentalAmberVariableSession, VerifiedAmberSystem,

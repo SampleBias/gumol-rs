@@ -1,6 +1,6 @@
 # SOD3/CXCR4 study readiness plan
 
-**Phase 1 planning and Phase 2 and 3 development are complete. Phase 4 development is underway. Independent review and scientific qualification are deferred.** The approved plan covers
+**Phase 1 planning, Phase 2 and 3 development, and the Phase 4 local model build are complete. Phase 5 execution and recovery development is open. Independent review and scientific qualification are deferred.** The approved plan covers
 the work needed to become ready to begin the study's production runs. Approval
 does not authorize production or claim that a scientific gate has passed; the
 final production launch still requires the explicit go decision in Phase 8.
@@ -12,9 +12,8 @@ earlier reviewer-timing requirements in historical planning drafts.
 ## Where we are
 
 The engine, CLI and small controlled-run and offline-analysis diagnostics exist.
-Synthetic reference checks have been performed, but the current controlled
-Amber capture is limited to 128 atoms and 10,000 steps and has no restart.
-The actual study models, production-scale workflow, scientific validation,
+The older isolated Amber diagnostic has a 128-atom and 10,000-step limit. Phase 5 adds a separate segmented study engineering runner with constrained checkpoint recovery.
+Qualification of the study models, the production-scale workflow, scientific validation,
 reviewed endpoint protocol and pilots remain open. No study production results
 or candidate rankings are claimed.
 
@@ -54,8 +53,8 @@ Follow the links for tasks, acceptance criteria and evidence fields.
 | [1](phase-01-protocol-and-decisions.md) | Define the study protocol, decisions and review criteria | Planning complete; scientific review deferred | None |
 | [2](phase-02-engine-and-reference-validation.md) | Engine development and reference validation | Development complete; independent review and scientific validation deferred | Original scientific and production gates remain open |
 | [3](phase-03-sod3-models.md) | Prepare and validate SOD3 models and metal parameters | Development closed. All 16 exported sites pass with the GFN2 refit. Scientific gate no-go on hydrated zinc forces even with protein and solvent charges. Independent review deferred. | Phase 1 and relevant Phase 2 checks |
-| [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Eight models include the Giα domain and all 38 deposition-listed missing Gi atoms. Missing terminal residues, processing, chemistry and membrane validation remain open. | Phase 1; relevant Phase 2 checks |
-| [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Not started | Phase 1; chosen backend from Phase 2 |
+| [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Local model build closed. Eight inputs passed static checks. Reference 41001 passed fixed-cell checks and a native CPU startup. Full heating, strict-GPU pressure and restart, and study-temperature qualification remain open. Independent review moves to final project QC. | Phase 1 and relevant Phase 2 checks |
+| [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Open. Local CPU restart and backup checks passed on water, the 32,512-atom POPC control and the 266,965-atom reference. Fixed-cell 2 fs recovery passed on water and pure POPC at both planned temperatures. Strict-device and deployment qualification remain open. | Phase 1; chosen backend from Phase 2 |
 | [6](phase-06-analysis-and-statistics.md) | Freeze and validate analysis, statistics and ranking | Not started | Phase 1; topology mappings from Phases 3–4 |
 | [7](phase-07-pilots-and-capacity.md) | Run reviewed pilots and establish compute and storage capacity | Not started | Phases 1–6 accepted for pilot scope |
 | [8](phase-08-production-readiness.md) | Freeze inputs, review every gate and record the go/no-go | Not started | Phases 1–7 accepted |

@@ -4,6 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
+use std::sync::OnceLock;
 
 use crate::Array2;
 use crate::{Angle, Bond, BondDistances, Dihedral};
@@ -42,6 +43,13 @@ impl LocalPaths {
     }
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct OrderedTerms {
+    pub bonds: Vec<Bond>,
+    pub angles: Vec<Angle>,
+    pub dihedrals: Vec<Dihedral>,
+}
+
 /// The basic building block for a topology. A `Bonding` contains data about
 /// the connectivity (bonds, angles, dihedrals) between particles in a single
 /// molecule.
@@ -54,6 +62,7 @@ pub struct Bonding {
     /// All the dihedral angles in the molecule. Rebuilt as needed from the
     /// bond list.
     dihedrals: HashSet<Dihedral>,
+    ordered: OnceLock<OrderedTerms>,
     /// Short bond paths indexed relative to the start of this molecule.
     distances: LocalPaths,
     /// Range of atomic indexes in this molecule.
@@ -67,6 +76,7 @@ impl Bonding {
             bonds: HashSet::new(),
             angles: HashSet::new(),
             dihedrals: HashSet::new(),
+            ordered: OnceLock::new(),
             distances: LocalPaths::new(1),
             range: i..i + 1,
         }
@@ -156,6 +166,7 @@ impl Bonding {
     /// Recompute the connectivity matrix from the bonds, angles and dihedrals
     /// in the system.
     fn rebuild_connections(&mut self) {
+        self.ordered = OnceLock::new();
         self.distances = LocalPaths::new(self.size());
         let first = self.start();
         let distances = &mut self.distances;
@@ -198,6 +209,7 @@ impl Bonding {
 
     /// Translate all indexes in this molecule by `delta`.
     pub fn translate_by(&mut self, delta: isize) {
+        self.ordered = OnceLock::new();
         if delta < 0 {
             // We should not create negative indexes
             assert!(delta.unsigned_abs() < self.start());
@@ -276,6 +288,23 @@ impl Bonding {
         self.rebuild();
     }
 
+    /// Floating-point sums must visit the same terms after rebuilding a topology in a new process.
+    pub(crate) fn ordered_terms(&self) -> &OrderedTerms {
+        self.ordered.get_or_init(|| {
+            let mut bonds: Vec<_> = self.bonds.iter().copied().collect();
+            let mut angles: Vec<_> = self.angles.iter().copied().collect();
+            let mut dihedrals: Vec<_> = self.dihedrals.iter().copied().collect();
+            bonds.sort_unstable();
+            angles.sort_unstable_by_key(|a| (a.i(), a.j(), a.k()));
+            dihedrals.sort_unstable_by_key(|d| (d.i(), d.j(), d.k(), d.m()));
+            OrderedTerms {
+                bonds,
+                angles,
+                dihedrals,
+            }
+        })
+    }
+
     /// Get the internal list of bonds
     pub fn bonds(&self) -> &HashSet<Bond> {
         &self.bonds
@@ -308,6 +337,21 @@ impl Bonding {
 mod test {
     use super::*;
     use crate::{Angle, Bond, BondDistances, Dihedral};
+
+    #[test]
+    fn ordered_terms_follow_topology_edits() {
+        let mut mol = Bonding::from_bonds(4, [(2, 3), (0, 1), (1, 2)]);
+        assert_eq!(mol.ordered_terms().bonds, [Bond::new(0, 1), Bond::new(1, 2), Bond::new(2, 3)]);
+        assert_eq!(mol.ordered_terms().angles, [Angle::new(0, 1, 2), Angle::new(1, 2, 3)]);
+        assert_eq!(mol.ordered_terms().dihedrals, [Dihedral::new(0, 1, 2, 3)]);
+        mol.translate_by(2);
+        assert_eq!(mol.ordered_terms().dihedrals, [Dihedral::new(2, 3, 4, 5)]);
+        mol.remove_particle(5);
+        assert!(mol.ordered_terms().dihedrals.is_empty());
+        mol.merge_with(Bonding::new(5));
+        mol.add_bond(4, 5);
+        assert_eq!(mol.ordered_terms().dihedrals, [Dihedral::new(2, 3, 4, 5)]);
+    }
 
     #[test]
     fn translate_by() {

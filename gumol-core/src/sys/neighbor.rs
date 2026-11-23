@@ -4,7 +4,7 @@
 //! Cell-linked list algorithm for efficient neighbor searching.
 //!
 //! This module implements a cell-linked list data structure for O(N) neighbor
-//! list construction, replacing the O(N²) naive approach. The space is
+//! pair discovery, followed by sorting the candidate pairs. The space is
 //! divided into cells of size >= cutoff, and each particle is assigned to a
 //! cell. Neighbors are found by checking particles in adjacent cells only.
 
@@ -416,6 +416,8 @@ impl NeighborList {
         for pairs in cell_pairs {
             self.pairs.extend(pairs);
         }
+        // Rebuilding bins after a restart must preserve the accumulation order of active pairs.
+        self.pairs.par_sort_unstable();
     }
 
     fn build_adjacency(&mut self) {
@@ -467,6 +469,20 @@ impl NeighborList {
     #[inline]
     pub fn pairs_slice(&self) -> &[(usize, usize)] {
         &self.pairs
+    }
+
+    /// Sum pair terms in stable atom order on one thread. A fresh list can contain
+    /// different zero-energy skin pairs, which would change a parallel reduction tree.
+    pub(crate) fn sum_pairs<T, F>(&self, term: F) -> T
+    where
+        T: Send + std::iter::Sum,
+        F: Fn(&(usize, usize)) -> T + Send + Sync,
+    {
+        if rayon::current_num_threads() == 1 {
+            self.pairs.iter().map(term).sum()
+        } else {
+            self.pairs.par_iter().map(term).sum()
+        }
     }
 
     /// Get all neighbors of atom `i` (includes both j > i and j < i).
@@ -634,6 +650,24 @@ mod tests {
     }
 
     #[test]
+    fn single_thread_pair_sum_preserves_active_order_across_skin_changes() {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();
+        pool.install(|| {
+            let energy = |&(_, j): &(usize, usize)| match j {
+                1 => 1e16,
+                3 | 7 => 1.0,
+                5 => -1e16,
+                _ => 0.0,
+            };
+            let mut list = NeighborList::new(1.0);
+            list.pairs = vec![(0, 1), (0, 3), (0, 5), (0, 7)];
+            assert_eq!(list.sum_pairs(energy), 1.0);
+            list.pairs = (1..9).map(|j| (0, j)).collect();
+            assert_eq!(list.sum_pairs(energy), 1.0);
+        });
+    }
+
+    #[test]
     fn test_neighbor_list_creation() {
         let nl = NeighborList::new(10.0);
         assert_eq!(nl.cutoff(), 10.0);
@@ -666,6 +700,7 @@ mod tests {
                 .flat_map(|i| (i + 1..system.size()).map(move |j| (i, j)))
                 .filter(|&(i, j)| system.nearest_image(i, j).norm2() < 3.9_f64.powi(2))
                 .collect();
+            assert!(nl.pairs_slice().is_sorted());
             let actual: BTreeSet<_> = nl.pairs().copied().collect();
             assert_eq!(nl.npairs(), actual.len(), "duplicate pairs");
             assert_eq!(actual, expected);

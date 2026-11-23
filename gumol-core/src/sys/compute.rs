@@ -133,7 +133,7 @@ impl Forces {
     pub fn add_non_coulomb_forces(&self, system: &System, forces: &mut [Vector3D]) {
         assert_eq!(forces.len(), system.size());
         for molecule in system.molecules() {
-            for bond in molecule.bonds() {
+            for bond in &molecule.ordered_terms().bonds {
                 let (i, j) = (bond.i(), bond.j());
                 let d = system.nearest_image(i, j);
                 let r = d.norm();
@@ -146,7 +146,7 @@ impl Forces {
                 }
             }
 
-            for angle in molecule.angles() {
+            for angle in &molecule.ordered_terms().angles {
                 let (i, j, k) = (angle.i(), angle.j(), angle.k());
                 let (theta, d1, d2, d3) = system.angle_and_derivatives(i, j, k);
                 if let Some(potential) = system.angle_potential(i, j, k) {
@@ -157,7 +157,7 @@ impl Forces {
                 }
             }
 
-            for dihedral in molecule.dihedrals() {
+            for dihedral in &molecule.ordered_terms().dihedrals {
                 let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
                 let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
                 if let Some(potential) = system.dihedral_potential(i, j, k, m) {
@@ -395,7 +395,7 @@ fn dihedral_force_virial(
 fn angular_atomic_virial(system: &System) -> Matrix3 {
     let mut virial = Matrix3::zero();
     for molecule in system.molecules() {
-        for angle in molecule.angles() {
+        for angle in &molecule.ordered_terms().angles {
             let (i, j, k) = (angle.i(), angle.j(), angle.k());
             if let Some(potential) = system.angle_potential(i, j, k) {
                 let (theta, d1, _, d3) = system.angle_and_derivatives(i, j, k);
@@ -404,7 +404,7 @@ fn angular_atomic_virial(system: &System) -> Matrix3 {
                 virial += (scale * d3).tensorial(&system.nearest_image(k, j));
             }
         }
-        for dihedral in molecule.dihedrals() {
+        for dihedral in &molecule.ordered_terms().dihedrals {
             let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
             if let Some(potential) = system.dihedral_potential(i, j, k, m) {
                 let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
@@ -445,21 +445,17 @@ impl Compute for AtomicVirial {
         let mut virial: Matrix3 = if let Some(neighbor_list) = system.neighbor_list() {
             // O(N) approach using neighbor list, computed and reduced in
             // parallel without collecting an intermediate Vec
-            neighbor_list
-                .pairs_slice()
-                .par_iter()
-                .map(|&(i, j)| {
-                    let mut local_virial = Matrix3::zero();
-                    let path = system.bond_path(i, j);
-                    if let Some(potential) = system.pair_potential(i, j) {
-                        if let Some(scale) = system.pair_scale(i, j, path) {
-                            let d = system.nearest_image(i, j);
-                            local_virial += scale * potential.virial(&d);
-                        }
+            neighbor_list.sum_pairs(|&(i, j)| {
+                let mut local_virial = Matrix3::zero();
+                let path = system.bond_path(i, j);
+                if let Some(potential) = system.pair_potential(i, j) {
+                    if let Some(scale) = system.pair_scale(i, j, path) {
+                        let d = system.nearest_image(i, j);
+                        local_virial += scale * potential.virial(&d);
                     }
-                    local_virial
-                })
-                .sum()
+                }
+                local_virial
+            })
         } else {
             // Original O(N²) approach, parallel over the first atom
             (0..system.size())
@@ -494,7 +490,7 @@ impl Compute for AtomicVirial {
 
         // Bond potentials contributions
         for molecule in system.molecules() {
-            for bond in molecule.bonds() {
+            for bond in &molecule.ordered_terms().bonds {
                 let (i, j) = (bond.i(), bond.j());
                 let r = system.nearest_image(i, j);
                 if let Some(potential) = system.bond_potential(i, j) {
@@ -591,7 +587,7 @@ impl Compute for MolecularVirial {
 
         // Bond potentials contributions
         for molecule in system.molecules() {
-            for bond in molecule.bonds() {
+            for bond in &molecule.ordered_terms().bonds {
                 let (i, j) = (bond.i(), bond.j());
                 let r = system.nearest_image(i, j);
                 if let Some(potential) = system.bond_potential(i, j) {

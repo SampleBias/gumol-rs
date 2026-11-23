@@ -29,13 +29,13 @@ mesenchymal stromal cells. This screen uses heat as its stress proxy. Radiation
 exposure, cell function, and therapeutic effects are separate research
 questions. [Working protocol](docs/study-readiness/phase-01-working-protocol-v0.2.md) · [Planning criteria](docs/study-readiness/phase-01-criteria-proposal-v0.3.md)
 
-| Phase | Status as of 22 November 2026 |
+| Phase | Status as of 23 November 2026 |
 | --- | --- |
 | 1 · Study design | Planning is complete. The working panel, temperatures, replicate plan, and comparison criteria are recorded. Scientific review and the final protocol are pending. [Phase 1 record](docs/study-readiness/phase-01-protocol-and-decisions.md) |
 | 2 · Engine and reference checks | Development closed for the tested configuration. A 1,000-step pressure-coupled GPU pilot on a POPC lipid bilayer passed its CPU/GPU force checks and short restart replay. Equilibration and long-run sampling remain open. [Pilot evidence](docs/study-readiness/phase-02-gpu-pilot-20261119-completed.md) |
 | 3 · SOD3 models | Development closed with four glycosylated, solvated, reduced-state Amber tetramers. All four passed static Gumol/OpenMM energy and force comparisons. Two quantum methods disagree on hydrated zinc forces beyond the study tolerance, so selecting a study force field remains open. [Phase 3 closeout](docs/study-readiness/phase-03-sod3-models.md) |
-| 4 · CXCR4 models | Development underway. Four CXCR4 constructs each have two C-tail starting conformations on the observed CXCL12–Gi complex. All eight include a reconstructed Giα helical domain and all 38 Gi atoms listed as missing in observed residues. Terminal residues, chemical preparation and membrane validation remain open. [Phase 4 scope](docs/study-readiness/phase-04-cxcr4-models.md) |
-| 5–6 · Execution and analysis | Planned work includes running and recovering full study systems, verifying trajectory continuity, and testing the measurements and statistical comparisons across replicates. [Execution and recovery](docs/study-readiness/phase-05-execution-and-recovery.md) · [Analysis and statistics](docs/study-readiness/phase-06-analysis-and-statistics.md) |
+| 4 · CXCR4 models | Local model build closed. All eight solvated models passed Amber import and static force checks. The reference passed unrestrained fixed-cell checks and four native CPU startup steps. Full heating, strict-GPU pressure and restart, and membrane equilibration remain pending. [Phase 4 scope](docs/study-readiness/phase-04-cxcr4-models.md) |
+| 5–6 · Execution and analysis | Phase 5 is open. The local engineering runner passed exact CPU checkpoint, trajectory and backup checks on water, a POPC membrane and the full CXCR4 reference. Study backend qualification and Phase 6 analysis remain open. [Execution and recovery](docs/study-readiness/phase-05-execution-and-recovery.md) · [Analysis and statistics](docs/study-readiness/phase-06-analysis-and-statistics.md) |
 | 7–8 · Pilots and production decision | Representative pilots must establish compute, storage, and sampling requirements before the final review and explicit production decision. [Pilots and capacity](docs/study-readiness/phase-07-pilots-and-capacity.md) · [Production readiness](docs/study-readiness/phase-08-production-readiness.md) |
 
 **Study production is on hold.** The draft panel records the proposed runs.

@@ -1,0 +1,881 @@
+{
+  "after_ordering_before_sequential_single_thread_sums": {
+    "backup_restore": {
+      "end": 8,
+      "run_complete": true,
+      "segments": 3,
+      "status": "ok"
+    },
+    "comparisons": {
+      "checkpoint.json": {
+        "segmented_sha256": "6835e79b3306e48b9d28042ad9c40c7798a6df5dba5b208597698a32dbd94413",
+        "uninterrupted_sha256": "6835e79b3306e48b9d28042ad9c40c7798a6df5dba5b208597698a32dbd94413"
+      },
+      "samples.jsonl": {
+        "segmented_sha256": "abefeba0fa20a46cf931b36fac446cd303c32a8cc6f0e92f25ccda6bbd98a2b8",
+        "uninterrupted_sha256": "619c5be054161479458e1879001418caa0155901c63ad0e1366f05038528bf18"
+      },
+      "segment.trr": {
+        "segmented_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882",
+        "uninterrupted_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882"
+      }
+    },
+    "host": "x86_64",
+    "native": {
+      "atoms": 32512,
+      "build": {
+        "gpu": false,
+        "gumol": "0.1.0-736d23a",
+        "pme": true
+      },
+      "bundle_sha256": "14d9fb5cdcf779b574d87c942077536fcdec3c3488004ac6debccfad381cbd80",
+      "constraints": 25856,
+      "device": null,
+      "end": 8,
+      "frames": 8,
+      "runtime_libraries": {
+        "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+        "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+        "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+        "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+        "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+        "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+      },
+      "schema_version": 1,
+      "start": 0,
+      "time_fs": 8.0
+    },
+    "observed_max_constraint_error": 9.999963897293905e-11,
+    "passed": false,
+    "pressure_accepted": 1,
+    "pressure_rejected": 1,
+    "probe_sha256": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+    "resources": [
+      {
+        "exit_code": 0,
+        "peak_rss_KiB": 1523788,
+        "timed_out": false,
+        "wall_seconds": 73.65857216900258
+      },
+      {
+        "exit_code": 0,
+        "peak_rss_KiB": 1256416,
+        "timed_out": false,
+        "wall_seconds": 34.592326752997906
+      },
+      {
+        "exit_code": 0,
+        "peak_rss_KiB": 1539000,
+        "timed_out": false,
+        "wall_seconds": 68.44534039599966
+      },
+      {
+        "exit_code": 0,
+        "peak_rss_KiB": 1523892,
+        "timed_out": false,
+        "wall_seconds": 121.09235214300134
+      }
+    ],
+    "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+    "schema_version": 1,
+    "scope": "local engineering recovery",
+    "segment_pins": [
+      "3f3420944fd2af4614fbc883cfac59c39899bf657cea95d21ea1dfcf5c8b8fca",
+      "896706716d4c6aaafbc1eba6861fc23993c755a4efabe4b141ac406ce88a66f9",
+      "65b96a86b7e3c3141f920f6d9a442ed53eda5305eafcb62bb55b7d269bc0c109"
+    ],
+    "source_cell": {
+      "barostat_seed": 1952070698072240666,
+      "condition": "physiologic",
+      "coordinates": "stage-2.inpcrd",
+      "family": null,
+      "lead_fs": 100000000.0,
+      "planned_duration_ns": 20.0,
+      "protein": "POPC_control",
+      "replicate_seed": 1,
+      "role": "control",
+      "run_id": "17aa4813a423d0857913422dc99b2998beaeea9c47b9400239750e1827ce3b43",
+      "screen_fs": 20000000.0,
+      "selections": "popc-selection.txt",
+      "stage": "screen",
+      "temperature_k": 310.15,
+      "thermostat_seed": 137524256,
+      "topology": "popc-pairs-normalized.prmtop",
+      "velocity_seed": 1419568002
+    },
+    "spec_sha256": "db394967d5005af359530bcfdf058e22ebafe921857fe4aa5f9aa986d88d7a62",
+    "split_steps": [
+      4,
+      5
+    ],
+    "uninterrupted_pin": "c2e5e43faaac81647fa90cdcc2afd89d01f1963e0e31cef62632d6d5d5babc8d",
+    "worker_sha256": "c1875bd5e2890677da3c40d4c6c01caef21a5cddf15dc40669414e5976c74045"
+  },
+  "before_canonical_accumulation": {
+    "popc-npt": {
+      "comparisons": {
+        "checkpoint.json": {
+          "segmented_sha256": "dc49a1e863e1861143d337928828832efb66f09309b1144e8354cd6f6ecec7c8",
+          "uninterrupted_sha256": "a3c1d83f304d292a6b7d8792dce907b6061e8ba91eac4520a939d0fc7c1e27ec"
+        },
+        "samples.jsonl": {
+          "segmented_sha256": "adfa0c565b84f25fd643db940e3bad9f01c8a61967e9016dbb39c677be831c05",
+          "uninterrupted_sha256": "2185717054ad629b1e2e109c5783618a9f380f9da1c18ea35fa4afd4903cc9c7"
+        },
+        "segment.trr": {
+          "segmented_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882",
+          "uninterrupted_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882"
+        }
+      },
+      "passed": false,
+      "pressure_accepted": 1,
+      "pressure_rejected": 1,
+      "segment_pins": [
+        "659bccde83484ecd8a6617137d4668cc5c6e1f5e4f39a3c43ebc74d03f5128c7",
+        "64a92bd9d74815002bec4aea01a7f8dded63798869d109904342489cd2706f59",
+        "7d3e00dd936a9bf112574d07b6075da5aa6b867cd03af793620aeefd9b220d6f"
+      ],
+      "uninterrupted_pin": "650242d64292213103d20c975e58bf8e0c5f07e800d88d913b8b15b565397064",
+      "worker_sha256": "1d3a8b2a462a3d4ee1c6e99dd8c8792470ee96eb6f73a6e62aa0350c5e7c31e7"
+    },
+    "reference-nvt": {
+      "comparisons": {
+        "checkpoint.json": {
+          "segmented_sha256": "1010e988d6f53c123e805767c915d8ae541b10177e3d4b0ba5f83755daf6193f",
+          "uninterrupted_sha256": "9c236a75237458186f142921845ac3c6c554309984a4a26ed8580161fe83c6b6"
+        },
+        "samples.jsonl": {
+          "segmented_sha256": "217c953802c192615b16d38f1b72c7f6de4fd92242c4d9da885b3c5929f8f295",
+          "uninterrupted_sha256": "217c953802c192615b16d38f1b72c7f6de4fd92242c4d9da885b3c5929f8f295"
+        },
+        "segment.trr": {
+          "segmented_sha256": "4ddcc8582592f6c09fa3cc6d7194be89d088f8bb4d007551658cdb400ef78489",
+          "uninterrupted_sha256": "4ddcc8582592f6c09fa3cc6d7194be89d088f8bb4d007551658cdb400ef78489"
+        }
+      },
+      "passed": false,
+      "pressure_accepted": 0,
+      "pressure_rejected": 0,
+      "segment_pins": [
+        "df5014e798d524d6c48a031ad4f4bcb82feed0dfd2dbf975835553c856f8dff8",
+        "ff112828bbc4cc35db79ae0ff98a8acd2cabe8da9186af8957dc97135ab100ef"
+      ],
+      "uninterrupted_pin": "9031310ef9e8072b4d339481480a113e7dc1194a56d9aab8d7e7eec5ff63a431",
+      "worker_sha256": "1d3a8b2a462a3d4ee1c6e99dd8c8792470ee96eb6f73a6e62aa0350c5e7c31e7"
+    }
+  },
+  "cases": {
+    "popc-npt": {
+      "comparison_file_sha256": "902cc17ee7f0c4308f394f69be5656b484b596c497fe7026045f0c09ff35883e",
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "planning_inputs_text": {
+        "matrix": "stage,protein,construct,role,temperature_K,replicate,velocity_seed,velocity_counter,thermostat_seed,thermostat_counter,duration_ns\nscreen,POPC,control,control,310.15,1,1419568002,0,137524256,0,20\nscreen,POPC,control,control,310.15,2,1854629189,0,708713773,0,20\nscreen,POPC,control,control,310.15,3,726166032,0,552462383,0,20\nscreen,POPC,control,control,310.15,4,2012201522,0,957730533,0,20\nscreen,POPC,control,control,310.15,5,1231738838,0,634897935,0,20\nscreen,POPC,control,control,330.00,1,1085147036,0,1750885670,0,20\nscreen,POPC,control,control,330.00,2,482901121,0,1299657761,0,20\nscreen,POPC,control,control,330.00,3,23704891,0,1922071716,0,20\nscreen,POPC,control,control,330.00,4,258777746,0,1188120787,0,20\nscreen,POPC,control,control,330.00,5,1419855047,0,2140617436,0,20\n",
+        "selections": "all lipid phosphorus atoms, P\n",
+        "study": "# DRAFT MATRIX ONLY. This file describes the approved working panel; it is not\n# a production protocol, executable simulation input, or evidence of readiness.\n# All topology and coordinate paths intentionally name absent draft files.\n# The selection file contains placeholders and is not validated for these\n# constructs. Velocities and CSVR need separately recorded independent seeds.\n# The 100 ns lead accounting and selection criteria are not yet decided.\n\n[study]\nname = \"DRAFT-sod3-cxcr4-panel\"\nrole = \"manuscript\"\n\n[production]\nensemble = \"NVT\"\ntimestep = \"2 fs\"\nconstraints = \"hydrogen-bonds\"\nthermostat = \"CSVR\"\nbarostat = \"none\"\nsalt = \"0.15 mol/L\"\nseeds = [1, 2, 3, 4, 5]\nmanuscript_minimum_seeds = 3\nscreen = \"20 ns\"\nlead = \"100 ns\"\n\n[[protein]]\nname = \"POPC_control\"\nconstruct = \"Phase 2 pure POPC engineering input\"\ntopology = \"popc-pairs-normalized.prmtop\"\ncoordinates = \"stage-2.inpcrd\"\nselections = \"popc-selection.txt\"\n[[protein.condition]]\nkind = \"physiologic\"\ntemperature = \"310.15 K\"\n[[protein.condition]]\nkind = \"thermal\"\ntemperature = \"330 K\"\n"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643"
+      },
+      "report": {
+        "backup_restore": {
+          "end": 8,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "f3d0c8b8f5299fa0ed75947ebf7c9fb40d6ba2fb8c599acfb6ae57eca20ebd43",
+            "uninterrupted_sha256": "f3d0c8b8f5299fa0ed75947ebf7c9fb40d6ba2fb8c599acfb6ae57eca20ebd43"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "3bc5265902031baaa6d4af17e7f0eaa4d36eef1f0f0984168d7868195b3d1082",
+            "uninterrupted_sha256": "3bc5265902031baaa6d4af17e7f0eaa4d36eef1f0f0984168d7868195b3d1082"
+          },
+          "segment.trr": {
+            "segmented_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882",
+            "uninterrupted_sha256": "7383f88d859302ac043103eef57143dc2ff7af45b842aef506c23f4b3e4e6882"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 32512,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "b2bfff28c0aaa9800c4d94c2b078f2831adab1ce010be12ee9f0c5c3c39776d1",
+          "constraints": 25856,
+          "device": null,
+          "end": 8,
+          "frames": 8,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 8.0
+        },
+        "observed_max_constraint_error": 9.999963897293905e-11,
+        "passed": true,
+        "pressure_accepted": 1,
+        "pressure_rejected": 1,
+        "probe_sha256": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1519908,
+            "timed_out": false,
+            "wall_seconds": 70.41534428500017
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1256840,
+            "timed_out": false,
+            "wall_seconds": 20.42993074399783
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1540124,
+            "timed_out": false,
+            "wall_seconds": 49.06489006099946
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1498020,
+            "timed_out": false,
+            "wall_seconds": 98.31757055100024
+          }
+        ],
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "efedb8b21eac40330c1ce147ad7c4c56aec54237c09aee8da48bd37b825b6953",
+          "400d02fbc162f8560482242d67f7e42e3a106deafd4e1e0aa21620af254f1514",
+          "505d2bd3c85b2b2cf8943eae66e46e1333c38f453147c82618ac3cae8779e6dd"
+        ],
+        "source_cell": {
+          "barostat_seed": 1952070698072240666,
+          "condition": "physiologic",
+          "coordinates": "stage-2.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "POPC_control",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "17aa4813a423d0857913422dc99b2998beaeea9c47b9400239750e1827ce3b43",
+          "screen_fs": 20000000.0,
+          "selections": "popc-selection.txt",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 137524256,
+          "topology": "popc-pairs-normalized.prmtop",
+          "velocity_seed": 1419568002
+        },
+        "spec_sha256": "018ae1155b9ceebe982fae91bac3a76502343a48f16c5d5764099a1236266c58",
+        "split_steps": [
+          4,
+          5
+        ],
+        "uninterrupted_pin": "61d9693eaf2717ee6a3ae3808230e3896e3652e4d321fecc5783948cdcfe359a",
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      },
+      "specification": {
+        "address_space_mib": 6500,
+        "backend": "cpu",
+        "condition": "physiologic",
+        "ensemble": "npt",
+        "file_limit_mib": 300,
+        "frame_every": 1,
+        "inputs": {
+          "coordinates": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-continuous-9/stage-2.inpcrd",
+            "sha256": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec"
+          },
+          "matrix": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/qualified/popc-matrix.csv",
+            "sha256": "7258269496c563a4b251e1324c1e8f6deaca0d65a873fca9f93c06e7fa2ee6fd"
+          },
+          "selections": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/qualified/popc-selection.txt",
+            "sha256": "732fb28fdb97e44350b5dffde67169229f64f72b71334aae3ffdcfda93a29efa"
+          },
+          "study": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/qualified/popc.toml",
+            "sha256": "161976deff62e4649a584ee07587d218a5a010eda69af63a943a8b2ca7d51ea8"
+          },
+          "topology": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/full-popc-source/popc-pairs-normalized.prmtop",
+            "sha256": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328"
+          }
+        },
+        "profile": "phase5-engineering-1fs-v1",
+        "protein": "POPC_control",
+        "purpose": "engineering",
+        "replicate_seed": 1,
+        "stage": "screen",
+        "temperature_k": 303.15,
+        "total_steps": 8,
+        "version": 1,
+        "wall_seconds": 420,
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      }
+    },
+    "reference-nvt": {
+      "comparison_file_sha256": "34fdecc34f444b8bf8e710a7d8e613e27a2fd41b75fed3752c2986b88ef5aac2",
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643"
+      },
+      "report": {
+        "backup_restore": {
+          "end": 2,
+          "run_complete": true,
+          "segments": 2,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "0ee2cf10f815934972e31fe842c82d24b7e8d1ff01b00c4a1ad6a28965e6f400",
+            "uninterrupted_sha256": "0ee2cf10f815934972e31fe842c82d24b7e8d1ff01b00c4a1ad6a28965e6f400"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "217c953802c192615b16d38f1b72c7f6de4fd92242c4d9da885b3c5929f8f295",
+            "uninterrupted_sha256": "217c953802c192615b16d38f1b72c7f6de4fd92242c4d9da885b3c5929f8f295"
+          },
+          "segment.trr": {
+            "segmented_sha256": "4ddcc8582592f6c09fa3cc6d7194be89d088f8bb4d007551658cdb400ef78489",
+            "uninterrupted_sha256": "4ddcc8582592f6c09fa3cc6d7194be89d088f8bb4d007551658cdb400ef78489"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 266965,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "860769e5b93a5721fc6bd850ea9a45e476adde77c41937aafff78d1a2e87c842",
+          "constraints": 235151,
+          "device": null,
+          "end": 2,
+          "frames": 2,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 2.0
+        },
+        "observed_max_constraint_error": 9.999894305378447e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9317436,
+            "timed_out": false,
+            "wall_seconds": 144.9756628039977
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9325776,
+            "timed_out": false,
+            "wall_seconds": 142.4061158930017
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9315252,
+            "timed_out": false,
+            "wall_seconds": 184.79598409000027
+          }
+        ],
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "0eb1dec26a614183fad0e31afc58ffd29d643f77ac0edb6859604e4fb0ac62a9",
+          "3707eb65c1b1a6b5503637ca0fb5e5d17ca5bf49d45adbe5f8546903a2ba837a"
+        ],
+        "source_cell": {
+          "barostat_seed": 15181615743328802828,
+          "condition": "physiologic",
+          "coordinates": "draft-unprepared/cxcr4-reference.inpcrd",
+          "family": "CXCR4",
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "CXCR4_reference",
+          "replicate_seed": 1,
+          "role": "reference",
+          "run_id": "9838b786eb852e39ce801661ec2ad4c9544359af22312be9a8953d418a17eecf",
+          "screen_fs": 20000000.0,
+          "selections": "analysis_selections.toml",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 819434380,
+          "topology": "draft-unprepared/cxcr4-reference.prmtop",
+          "velocity_seed": 591499270
+        },
+        "spec_sha256": "d01789e8b35e1df24dba38fc86f12047299c201adfef3507d3ca550b44f887b3",
+        "split_steps": [
+          1
+        ],
+        "uninterrupted_pin": "63c4116e310c22c5c799b9b6a0ad5a8374050e1c3529dd6a36b0a0e00fed8878",
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      },
+      "specification": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "condition": "physiologic",
+        "ensemble": "nvt",
+        "file_limit_mib": 1600,
+        "frame_every": 1,
+        "inputs": {
+          "coordinates": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase4-qualification-3ihAw2dH/startup/conditioned.inpcrd",
+            "sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+          },
+          "matrix": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/docs/study-readiness/study-matrix-v0.1.csv",
+            "sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0"
+          },
+          "selections": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase4-preparation-K90p6k2K/reference/CXCR4_reference-41001/tm-amber-indices.txt",
+            "sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+          },
+          "study": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/examples/study_panel_draft.toml",
+            "sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          },
+          "topology": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase4-qualification-3ihAw2dH/startup/system.prmtop",
+            "sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc"
+          }
+        },
+        "profile": "phase5-engineering-1fs-v1",
+        "protein": "CXCR4_reference",
+        "purpose": "engineering",
+        "replicate_seed": 1,
+        "stage": "screen",
+        "temperature_k": 50.0,
+        "total_steps": 2,
+        "version": 1,
+        "wall_seconds": 900,
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      }
+    },
+    "water-npt": {
+      "comparison_file_sha256": "da6e3ec1b727367399c0fc2d46ab83a7c4aa51c39cec87ad88106b00d1a5be19",
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643"
+      },
+      "report": {
+        "backup_restore": {
+          "end": 128,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "f509dc62effcb929c887a5ef62d163a27c5330e9d0cde7628f2a86e12152437a",
+            "uninterrupted_sha256": "f509dc62effcb929c887a5ef62d163a27c5330e9d0cde7628f2a86e12152437a"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "99ee79e9a5497e59947e652bf0637c76052198b90b5486edc3f4f2401ee55790",
+            "uninterrupted_sha256": "99ee79e9a5497e59947e652bf0637c76052198b90b5486edc3f4f2401ee55790"
+          },
+          "segment.trr": {
+            "segmented_sha256": "e8f2719229872663d4c9e69a1cb6385dd25fa95cfa53fd27bb32ae69c49da87f",
+            "uninterrupted_sha256": "e8f2719229872663d4c9e69a1cb6385dd25fa95cfa53fd27bb32ae69c49da87f"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 342,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "12cfeea3d3ea7d3b93fb0c71835ea5f35f1ad126351e8c17d5e25292d6d3d7da",
+          "constraints": 342,
+          "device": null,
+          "end": 128,
+          "frames": 128,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 128.0
+        },
+        "observed_max_constraint_error": 9.997400595074494e-11,
+        "passed": true,
+        "pressure_accepted": 29,
+        "pressure_rejected": 3,
+        "probe_sha256": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 32004,
+            "timed_out": false,
+            "wall_seconds": 0.3024642650016176
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 33912,
+            "timed_out": false,
+            "wall_seconds": 0.403187390002131
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 46076,
+            "timed_out": false,
+            "wall_seconds": 4.908614297997701
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 43804,
+            "timed_out": false,
+            "wall_seconds": 5.512220319000335
+          }
+        ],
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "b5c9059a6544c2cc861eb75223f63fae2998b52d43668025437462e368baec5c",
+          "14f62aa296b0c32f82fd0e93edb3d75f7b197e160f2e6e639941cbf202d90263",
+          "822577d489e1542e553119c83f0162093d5b553e0176a4fa2eae1804c3d2e8c8"
+        ],
+        "source_cell": {
+          "barostat_seed": 4355220868155816181,
+          "condition": "physiologic",
+          "coordinates": "water.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "recovery_water",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "14f1bc80b6fa089cb195d751d6564a6c2133e0464813858b382eb3feab4b29df",
+          "screen_fs": 20000000.0,
+          "selections": "water-selection.txt",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 1863749275,
+          "topology": "tip3p.prmtop",
+          "velocity_seed": 1740704619
+        },
+        "spec_sha256": "6595152a738354110794a89f4de3c7035353514eb398d231dd0f0462514170f8",
+        "split_steps": [
+          4,
+          9
+        ],
+        "uninterrupted_pin": "28249b87a9dbe5393f0fe852dd846bb7595037374e1b77cd20c0fec4620c4362",
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      },
+      "specification": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "condition": "physiologic",
+        "ensemble": "npt",
+        "file_limit_mib": 1600,
+        "frame_every": 1,
+        "inputs": {
+          "coordinates": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water.inpcrd",
+            "sha256": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4"
+          },
+          "matrix": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/matrix.csv",
+            "sha256": "abc8d9fa8ae88ae26776a645193b8d6128771ad2f71f60409cb3180678773522"
+          },
+          "selections": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water-selection.txt",
+            "sha256": "a49023b286771aaecbdfc90deff3db7d98ec493127f526da9959b331fae4ed6f"
+          },
+          "study": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water.toml",
+            "sha256": "d9c90434ce3ef49e14d86e21f19821692503182a874cd5ac9d92c9ffcd49dd11"
+          },
+          "topology": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+            "sha256": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837"
+          }
+        },
+        "profile": "phase5-engineering-1fs-v1",
+        "protein": "recovery_water",
+        "purpose": "engineering",
+        "replicate_seed": 1,
+        "stage": "screen",
+        "temperature_k": 303.15,
+        "total_steps": 128,
+        "version": 1,
+        "wall_seconds": 900,
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      }
+    },
+    "water-nvt": {
+      "comparison_file_sha256": "a0fb2d08ea5e459d6e4ee4db83b4a4e70be19e1e257b91a85d3e527e977ecafa",
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643"
+      },
+      "report": {
+        "backup_restore": {
+          "end": 12,
+          "run_complete": true,
+          "segments": 2,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "efeb1b87e075336ae56f63c1bfd34f76773fec74c4050ca9f7c953d6da997bb0",
+            "uninterrupted_sha256": "efeb1b87e075336ae56f63c1bfd34f76773fec74c4050ca9f7c953d6da997bb0"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "cb06253e6ceaf588629e6687508ff7a7aff28a62a348c346199b32761d815ff2",
+            "uninterrupted_sha256": "cb06253e6ceaf588629e6687508ff7a7aff28a62a348c346199b32761d815ff2"
+          },
+          "segment.trr": {
+            "segmented_sha256": "fdea37a3fd50080c4b5a0c85928b72f9f16ae24ca0a0e4fc95e907777a2b7d6c",
+            "uninterrupted_sha256": "fdea37a3fd50080c4b5a0c85928b72f9f16ae24ca0a0e4fc95e907777a2b7d6c"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 342,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "961f4c253c56990eb57f8209c47fb03496fb7c4eb64704f0414614d8a6140684",
+          "constraints": 342,
+          "device": null,
+          "end": 12,
+          "frames": 12,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 12.0
+        },
+        "observed_max_constraint_error": 9.992819127306766e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30832,
+            "timed_out": false,
+            "wall_seconds": 0.4031103279994568
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30984,
+            "timed_out": false,
+            "wall_seconds": 0.4039213659998495
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 31176,
+            "timed_out": false,
+            "wall_seconds": 0.5030026260028535
+          }
+        ],
+        "runner_sha256": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "2d68c340cd1dd17e44553b58832652c53f93630048f9a380403ca6afd37979ec",
+          "1abe977ae886e7d2649bddfca5e75ccc7421a7b034ea27301bfc4f3615348cd1"
+        ],
+        "source_cell": {
+          "barostat_seed": 4355220868155816181,
+          "condition": "physiologic",
+          "coordinates": "water.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "recovery_water",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "14f1bc80b6fa089cb195d751d6564a6c2133e0464813858b382eb3feab4b29df",
+          "screen_fs": 20000000.0,
+          "selections": "water-selection.txt",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 1863749275,
+          "topology": "tip3p.prmtop",
+          "velocity_seed": 1740704619
+        },
+        "spec_sha256": "61e3964759ad85473e1760f9871c49d9515d67da8d269441a62db34dad519db8",
+        "split_steps": [
+          5
+        ],
+        "uninterrupted_pin": "01550ccf34faf3d7d18ac641bee838649c0e41f2715a67167c5007c281a26bbe",
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      },
+      "specification": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "condition": "physiologic",
+        "ensemble": "nvt",
+        "file_limit_mib": 1600,
+        "frame_every": 1,
+        "inputs": {
+          "coordinates": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water.inpcrd",
+            "sha256": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4"
+          },
+          "matrix": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/matrix.csv",
+            "sha256": "abc8d9fa8ae88ae26776a645193b8d6128771ad2f71f60409cb3180678773522"
+          },
+          "selections": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water-selection.txt",
+            "sha256": "a49023b286771aaecbdfc90deff3db7d98ec493127f526da9959b331fae4ed6f"
+          },
+          "study": {
+            "path": "/home/s4mpl3bi4s/.cache/rust-tmp/gumol-phase5-3DYePIgc/water.toml",
+            "sha256": "d9c90434ce3ef49e14d86e21f19821692503182a874cd5ac9d92c9ffcd49dd11"
+          },
+          "topology": {
+            "path": "/home/s4mpl3bi4s/gumol-rs/dev_archive/generated/phase2-build/water-attempt-1/tip3p.prmtop",
+            "sha256": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837"
+          }
+        },
+        "profile": "phase5-engineering-1fs-v1",
+        "protein": "recovery_water",
+        "purpose": "engineering",
+        "replicate_seed": 1,
+        "stage": "screen",
+        "temperature_k": 303.15,
+        "total_steps": 12,
+        "version": 1,
+        "wall_seconds": 900,
+        "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+      }
+    }
+  },
+  "date_utc": "2026-11-23",
+  "development_checks": {
+    "cargo test --offline --locked --release --features pme -p gumol-input -p gumol-sim -p gumol-core --lib": {
+      "failed": 0,
+      "ignored": 1,
+      "log_sha256": "75983c92b8639b0924a97ef21da0e04cd3a870b1655a0c77c0d92eabd6e64d32",
+      "passed": 614
+    },
+    "cargo test --offline --locked --release -p gumol --tests": {
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "45f6cfe32bc525e1a515b0cb4acbf19bc831ebe7d0cccf859c4e18041b7fc13a",
+      "passed": 161
+    },
+    "python3 -B -m unittest discover -s scripts -p test_study_attempt.py -v": {
+      "failed": 0,
+      "log_sha256": "81b43715a33e2c5371e48db177f9fd4079458e48a6127d66729baf35ff332296",
+      "passed": 11
+    }
+  },
+  "filesystem": "btrfs",
+  "format": "Native comparison receipts and issuing specifications. Absolute paths identify original local inputs.",
+  "revision": "736d23ae2c305ad4500617c4ce66a4ff78b5083a",
+  "schema_version": 1,
+  "scope": "Local single-thread CPU engineering. Every reported split must match the uninterrupted run byte for byte.",
+  "source_files_sha256": {
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "Cargo.toml": "b000ac7ee4138fbc6b737e693be4b0e0be12a4a23a17ebc068e47fe588287565",
+    "examples/study_segment.rs": "23105072089ae98a145d853f7c058c61ee5e1a12fb6893105e1acb44ae8126d0",
+    "gumol-core/src/energy/global/ewald.rs": "b5b8f0967db34107eb57f343a9cbf6a9046d76474e716b1e6a348ce6e4024bd6",
+    "gumol-core/src/sys/compute.rs": "8440fffbc8c245acbff46c09e7e4bef51d707a42e9aa4463d79a2a3fb69ada6b",
+    "gumol-core/src/sys/config/bonding.rs": "97402ca4848d3b49e425cf43905c17e3b7ff4fa1e2a58e97663f4feb2eadac59",
+    "gumol-core/src/sys/energy.rs": "2d4bfbea6c7835453f8c06b43f0b5abaa2cf7e5685723dbff8ac008226ed61b2",
+    "gumol-core/src/sys/neighbor.rs": "807c4bc17ee7516ae654cde2cc577089fda17f65ee2d1dced877adac744a7a95",
+    "gumol-input/src/lib.rs": "b1c138fd27a93c54a6446adecd179a548fc44fa1531467623e38626516380451",
+    "gumol-input/src/study.rs": "1220a642362d0ac83099c67e8137a14d7ca7ee1cc27e889e30059630c33e0d5d",
+    "gumol-sim/src/recovery.rs": "6f8e7834ad13d2b8240583b2d78cde98c60336ae120ee3b578d6e2af00a1cae1",
+    "scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "scripts/phase5_recovery_probe.py": "0b9892918371c4c6883714b5fe09aa089314c9f42b26322e6698c7c7c1ce3b57",
+    "scripts/study_attempt.py": "f2fca5a7a2184768e0133f5317012723b7c863d23649b8ebd008ec14b9463643",
+    "scripts/test_study_attempt.py": "33a4dfc9f16580109bb4e8decc154324530a5621b1179a063c71eea94dd3e6d8",
+    "tests/data/phase5-recovery/water.tar.xz": "89a7522623f941592eb52281c9875507a2f1ec709b898c1becd60e89c0cd0fe8"
+  }
+}

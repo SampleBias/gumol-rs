@@ -1,0 +1,719 @@
+{
+  "development_checks": {
+    "example_physical_clock": {
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "9f16099ebbcda4edf6ca4ae544c12456feab14210e2950f4d0313612c0f5eb76",
+      "passed": 1
+    },
+    "phase5_regressions": {
+      "log_sha256": "5c1500d388e56d53b294fbcab0a1bbd565c2197ce86f09e5cd5a2e2cd225dcc8",
+      "passed": 14
+    },
+    "release_integration": {
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "58ce43174487526e4500c5b20e4d7ac6b79ecd3f86a735874925502f8b871f19",
+      "passed": 161
+    }
+  },
+  "filesystem": "btrfs",
+  "original_evidence_sha256": "8236137832b1c5700de085e0cd91bb5f06a18a68d643eb735a6ed51915b8068d",
+  "restored_one_fs_cases": {
+    "popc-npt": {
+      "continued_terminal_sha256": "b79da499bfff2f3a78bb7a6c07f6bb168f747128d80abfe7236f05d66ba5d201",
+      "end_step": 8,
+      "exact_original_artifacts": {
+        "checkpoint.json": {
+          "sha256": "f3d0c8b8f5299fa0ed75947ebf7c9fb40d6ba2fb8c599acfb6ae57eca20ebd43",
+          "size": 7512563
+        },
+        "samples.jsonl": {
+          "sha256": "1bc9930a774e756e577be448c2b1b150236530fec24475574cd0b654e19cb9f7",
+          "size": 698
+        },
+        "segment.trr": {
+          "sha256": "2bd1828ca59c95d16c9587c5351cc938d3ca0888ab82f7e9b9a07371d0be4d43",
+          "size": 2341224
+        }
+      },
+      "native": {
+        "atoms": 32512,
+        "build": {
+          "gpu": false,
+          "gumol": "0.1.0-736d23a",
+          "pme": true
+        },
+        "bundle_sha256": "b2bfff28c0aaa9800c4d94c2b078f2831adab1ce010be12ee9f0c5c3c39776d1",
+        "constraints": 25856,
+        "device": null,
+        "end": 8,
+        "frames": 3,
+        "runtime_libraries": {
+          "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+          "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+          "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+          "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+          "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+          "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+        },
+        "schema_version": 1,
+        "start": 5,
+        "time_fs": 8.0
+      },
+      "original_terminal_sha256": "505d2bd3c85b2b2cf8943eae66e46e1333c38f453147c82618ac3cae8779e6dd",
+      "parent_sha256": "400d02fbc162f8560482242d67f7e42e3a106deafd4e1e0aa21620af254f1514",
+      "resource_use": {
+        "exit_code": 0,
+        "peak_rss_KiB": 1537624,
+        "timed_out": false,
+        "wall_seconds": 55.27408227999695
+      },
+      "schema_version": 1,
+      "source_case": "popc-npt",
+      "start_step": 5,
+      "verified_chain": {
+        "end": 8,
+        "run_complete": true,
+        "segments": 3,
+        "status": "ok"
+      },
+      "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+    },
+    "reference-nvt": {
+      "continued_terminal_sha256": "66ae217c3c46d9d3b329490d31b5a6de507da673910ff05e3478fc4f80b967d4",
+      "end_step": 2,
+      "exact_original_artifacts": {
+        "checkpoint.json": {
+          "sha256": "0ee2cf10f815934972e31fe842c82d24b7e8d1ff01b00c4a1ad6a28965e6f400",
+          "size": 52059464
+        },
+        "samples.jsonl": {
+          "sha256": "509e0dc882e84abf2b0700f61bf5e1a3fdc42134c13ce0a0ed8be76cf2fad2c5",
+          "size": 156
+        },
+        "segment.trr": {
+          "sha256": "e9045f70b1590168e46bbe5e6e8761195a3c01f9fd38e8ee7027d335fa350033",
+          "size": 6407280
+        }
+      },
+      "native": {
+        "atoms": 266965,
+        "build": {
+          "gpu": false,
+          "gumol": "0.1.0-736d23a",
+          "pme": true
+        },
+        "bundle_sha256": "860769e5b93a5721fc6bd850ea9a45e476adde77c41937aafff78d1a2e87c842",
+        "constraints": 235151,
+        "device": null,
+        "end": 2,
+        "frames": 1,
+        "runtime_libraries": {
+          "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+          "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+          "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+          "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+          "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+          "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+        },
+        "schema_version": 1,
+        "start": 1,
+        "time_fs": 2.0
+      },
+      "original_terminal_sha256": "3707eb65c1b1a6b5503637ca0fb5e5d17ca5bf49d45adbe5f8546903a2ba837a",
+      "parent_sha256": "0eb1dec26a614183fad0e31afc58ffd29d643f77ac0edb6859604e4fb0ac62a9",
+      "resource_use": {
+        "exit_code": 0,
+        "peak_rss_KiB": 9322416,
+        "timed_out": false,
+        "wall_seconds": 131.58020555399708
+      },
+      "schema_version": 1,
+      "source_case": "reference-nvt",
+      "start_step": 1,
+      "verified_chain": {
+        "end": 2,
+        "run_complete": true,
+        "segments": 2,
+        "status": "ok"
+      },
+      "worker_sha256": "b2c945ca3fa34405fd2253aa3e6a2346ae6d657d239a2b952d21bf091f6ae403"
+    }
+  },
+  "revision": "736d23ae2c305ad4500617c4ce66a4ff78b5083a",
+  "schema_version": 1,
+  "scope": "Linux single-thread CPU engineering, fixed-cell NVT at 2 fs and restart from retained inputs on the original host",
+  "source_files_sha256": {
+    "examples/study_segment.rs": "2c28526cd95c4c2af5fbfeb93fb5a5200219051c2220afd3f21c31a1f73809cd",
+    "scripts/phase5_recovery_probe.py": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+    "scripts/study_attempt.py": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+    "scripts/test_study_attempt.py": "3a91682b826584770af673be006c2c4bd82ae1ada5c5ee743a09bb1e67eddc34"
+  },
+  "two_fs_cases": {
+    "popc-physiologic": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 12,
+            "run_complete": true,
+            "segments": 3,
+            "status": "ok"
+          },
+          "parent_sha256": "167fa9b1a930c4632fb1cfeb3336b242b1a386c29d9abaaa9d57d5328eede139",
+          "record_sha256": "2c9821e711800239469ed076b4ff6cbd569ebaf409d0f386b18d519cab788f81"
+        },
+        "backup_restore": {
+          "end": 12,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "018aceecffec311780c18fa653e6743c6a737a1e2e671562a58876efd3660867",
+            "uninterrupted_sha256": "018aceecffec311780c18fa653e6743c6a737a1e2e671562a58876efd3660867"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "68bca84b012a2c4c518f6477e89d9b425f1013451cf43478774b34ba657215d2",
+            "uninterrupted_sha256": "68bca84b012a2c4c518f6477e89d9b425f1013451cf43478774b34ba657215d2"
+          },
+          "segment.trr": {
+            "segmented_sha256": "4597b14a9b2374ac11e25a5699e183e2e20b29b5c148898702ee57647a800974",
+            "uninterrupted_sha256": "4597b14a9b2374ac11e25a5699e183e2e20b29b5c148898702ee57647a800974"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 32512,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "c26da3c0f5535c6d2112aa741690679ac3231248da8c727f9bd298ef0d427617",
+          "constraints": 25856,
+          "device": null,
+          "end": 12,
+          "frames": 6,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 24.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 9.533589927278892e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1244516,
+            "timed_out": false,
+            "wall_seconds": 43.49739861600028
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1243664,
+            "timed_out": false,
+            "wall_seconds": 35.750837416999275
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1514972,
+            "timed_out": false,
+            "wall_seconds": 33.44601101099761
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1514380,
+            "timed_out": false,
+            "wall_seconds": 73.7836192729992
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "3213d5deef95bdff33cf257557365c913a718fa2e8c35d2cb6e4af3d15fc3d8d",
+          "167fa9b1a930c4632fb1cfeb3336b242b1a386c29d9abaaa9d57d5328eede139",
+          "7b50d45ecd36d08700ead3983b0f3a665ec875db8565c0f4cc585302a6ad72f4"
+        ],
+        "source_cell": {
+          "barostat_seed": 1952070698072240666,
+          "condition": "physiologic",
+          "coordinates": "stage-2.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "POPC_control",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "17aa4813a423d0857913422dc99b2998beaeea9c47b9400239750e1827ce3b43",
+          "screen_fs": 20000000.0,
+          "selections": "popc-selection.txt",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 137524256,
+          "topology": "popc-pairs-normalized.prmtop",
+          "velocity_seed": 1419568002
+        },
+        "spec_sha256": "5f23c0cabab610b645ca0a5271f6681d3498bd900f58f2fa7b3c20fc5e9a8bf8",
+        "split_steps": [
+          4,
+          8
+        ],
+        "uninterrupted_pin": "c1721651c794429842f4385e55fd750c501ca4c125dcf7fab354b143a9f9beb9",
+        "worker_sha256": "327d4e1198d9cc00b938d916ed802bb97d26635f632213b7eb51f67b5b7c6df7"
+      },
+      "frame_every_steps": 2,
+      "inputs_sha256": {
+        "coordinates": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+        "matrix": "7258269496c563a4b251e1324c1e8f6deaca0d65a873fca9f93c06e7fa2ee6fd",
+        "selections": "732fb28fdb97e44350b5dffde67169229f64f72b71334aae3ffdcfda93a29efa",
+        "study": "161976deff62e4649a584ee07587d218a5a010eda69af63a943a8b2ca7d51ea8",
+        "topology": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328"
+      },
+      "original_comparison_sha256": "c384bbb352b0b1d8aa799ae72265df3ae6e6a8451ff2d5a9e8b696cfbf76edb6",
+      "profile": "phase5-engineering-nvt-2fs-v1",
+      "target_temperature_K": 310.15
+    },
+    "popc-thermal": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 12,
+            "run_complete": true,
+            "segments": 3,
+            "status": "ok"
+          },
+          "parent_sha256": "ba016da81e0e2fbc5abd3a1eca6f3f8e82d21adf3f0c3572e451958923c70b24",
+          "record_sha256": "ba32401bee000b36d7fc6a78eb84412fa0bf503a179bc1e6bbb125b1bd69f72e"
+        },
+        "backup_restore": {
+          "end": 12,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "09c0b1b8c92724119925268191e07e7308a0c5ee538d99820438a0949a5e2fd2",
+            "uninterrupted_sha256": "09c0b1b8c92724119925268191e07e7308a0c5ee538d99820438a0949a5e2fd2"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "5f33f77fe9cae3e9537e3216839fbe95f438403c39ad8aff3ed8b2a431c3ede6",
+            "uninterrupted_sha256": "5f33f77fe9cae3e9537e3216839fbe95f438403c39ad8aff3ed8b2a431c3ede6"
+          },
+          "segment.trr": {
+            "segmented_sha256": "81c3d24d74323cac15d1046668d972fc07942c856a1e94fdfb2e2717bb5c992a",
+            "uninterrupted_sha256": "81c3d24d74323cac15d1046668d972fc07942c856a1e94fdfb2e2717bb5c992a"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 32512,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "d1d3444b9b4deee78faf93e2d0a94d2222e2621498298da23d76f21fea09a7c0",
+          "constraints": 25856,
+          "device": null,
+          "end": 12,
+          "frames": 6,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 24.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 9.439704339513616e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1242260,
+            "timed_out": false,
+            "wall_seconds": 41.66681301900098
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1241040,
+            "timed_out": false,
+            "wall_seconds": 34.259464853999816
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1487620,
+            "timed_out": false,
+            "wall_seconds": 32.941935624003236
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 1521276,
+            "timed_out": false,
+            "wall_seconds": 72.48638088099688
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "ebf8cf5c5268ee99a0bb056bc1d40d865b120a63679ef39997679ebbaffb368d",
+          "ba016da81e0e2fbc5abd3a1eca6f3f8e82d21adf3f0c3572e451958923c70b24",
+          "96a271869e7c9da34f29518d24c690f3d21ba18742023d7433565bac204efd8b"
+        ],
+        "source_cell": {
+          "barostat_seed": 2231013758033470465,
+          "condition": "thermal",
+          "coordinates": "stage-2.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "POPC_control",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "0c8c17441aa60b704e88fb718eae9edab56c4de011cab3c37df3895c312b6829",
+          "screen_fs": 20000000.0,
+          "selections": "popc-selection.txt",
+          "stage": "screen",
+          "temperature_k": 330.0,
+          "thermostat_seed": 1750885670,
+          "topology": "popc-pairs-normalized.prmtop",
+          "velocity_seed": 1085147036
+        },
+        "spec_sha256": "11aac2fe440ddfa0e6adf41aba45653072796c942397b59db290e8b118a172d4",
+        "split_steps": [
+          4,
+          8
+        ],
+        "uninterrupted_pin": "a19e6e3f736dc46c6e25da508a56fdeb857ffaa0a101b5699d7b4f9215f5c024",
+        "worker_sha256": "327d4e1198d9cc00b938d916ed802bb97d26635f632213b7eb51f67b5b7c6df7"
+      },
+      "frame_every_steps": 2,
+      "inputs_sha256": {
+        "coordinates": "1d51269bcb8cebb0e1b1f85235d797aea3edd09f0faef00d34596776584462ec",
+        "matrix": "7258269496c563a4b251e1324c1e8f6deaca0d65a873fca9f93c06e7fa2ee6fd",
+        "selections": "732fb28fdb97e44350b5dffde67169229f64f72b71334aae3ffdcfda93a29efa",
+        "study": "161976deff62e4649a584ee07587d218a5a010eda69af63a943a8b2ca7d51ea8",
+        "topology": "31a3028eae81a286b733f6b0f95ab387c33afada138e4d5b237d5875625a3328"
+      },
+      "original_comparison_sha256": "38059784440f902f629522425791d636ecc728d8c18ad3651de7b044477d4e91",
+      "profile": "phase5-engineering-nvt-2fs-v1",
+      "target_temperature_K": 330.0
+    },
+    "water-physiologic": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 48,
+            "run_complete": true,
+            "segments": 3,
+            "status": "ok"
+          },
+          "parent_sha256": "e6a0e4afef59ae4222372f298d0f13366ee3d8541fc64c3c5cd4ebfe1a1cb914",
+          "record_sha256": "0d72eaac5bb89a9d6bf2709743212c5753cd6652d2dcf7ae1b38c7fc033687aa"
+        },
+        "backup_restore": {
+          "end": 48,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "41fa406c483ffdb5552bb99adbdc60b8a737a21530edf9a0c0ec78cf37b57971",
+            "uninterrupted_sha256": "41fa406c483ffdb5552bb99adbdc60b8a737a21530edf9a0c0ec78cf37b57971"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "8a0fb830bf6ccc1774505c9f43bd632230f4200fdc3c5db7909f7b553945b3eb",
+            "uninterrupted_sha256": "8a0fb830bf6ccc1774505c9f43bd632230f4200fdc3c5db7909f7b553945b3eb"
+          },
+          "segment.trr": {
+            "segmented_sha256": "2148915a8ab560c5bfe9975ac1ffdf7440f42cc752cc5971ff5d67e47634b6df",
+            "uninterrupted_sha256": "2148915a8ab560c5bfe9975ac1ffdf7440f42cc752cc5971ff5d67e47634b6df"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 342,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "4a2f790b98aa9dfe642978347832dcd5f9782e4df6ede9486fb5544de61bd307",
+          "constraints": 342,
+          "device": null,
+          "end": 48,
+          "frames": 12,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 96.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 9.43689570931383e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30576,
+            "timed_out": false,
+            "wall_seconds": 0.707335167000565
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30564,
+            "timed_out": false,
+            "wall_seconds": 1.106679857999552
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30548,
+            "timed_out": false,
+            "wall_seconds": 0.910208451001381
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30528,
+            "timed_out": false,
+            "wall_seconds": 1.8055460010000388
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "99cd1d228cde0567ef8d0990fdbe898cab3d82e7c2194229afe5db93c1350787",
+          "e6a0e4afef59ae4222372f298d0f13366ee3d8541fc64c3c5cd4ebfe1a1cb914",
+          "d48c884989b48479af345ece9c2ff267c90fbbcaacd22af01bc6e4603df237b5"
+        ],
+        "source_cell": {
+          "barostat_seed": 4355220868155816181,
+          "condition": "physiologic",
+          "coordinates": "water.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "recovery_water",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "14f1bc80b6fa089cb195d751d6564a6c2133e0464813858b382eb3feab4b29df",
+          "screen_fs": 20000000.0,
+          "selections": "water-selection.txt",
+          "stage": "screen",
+          "temperature_k": 310.15,
+          "thermostat_seed": 1863749275,
+          "topology": "tip3p.prmtop",
+          "velocity_seed": 1740704619
+        },
+        "spec_sha256": "4b2e40656fdc0758c1867209e88e5c3739128455cf211564946ae8e5899b5a91",
+        "split_steps": [
+          12,
+          36
+        ],
+        "uninterrupted_pin": "75aa3dac3acf31d0c92f4397acfdb5b77c17ece31350eac37efd26d68d98cbe0",
+        "worker_sha256": "327d4e1198d9cc00b938d916ed802bb97d26635f632213b7eb51f67b5b7c6df7"
+      },
+      "frame_every_steps": 4,
+      "inputs_sha256": {
+        "coordinates": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4",
+        "matrix": "abc8d9fa8ae88ae26776a645193b8d6128771ad2f71f60409cb3180678773522",
+        "selections": "a49023b286771aaecbdfc90deff3db7d98ec493127f526da9959b331fae4ed6f",
+        "study": "d9c90434ce3ef49e14d86e21f19821692503182a874cd5ac9d92c9ffcd49dd11",
+        "topology": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837"
+      },
+      "original_comparison_sha256": "87ef7ec114a7f8d246c39a0c8338960f24d174b0df95699c95f3bbe1a5af29ce",
+      "profile": "phase5-engineering-nvt-2fs-v1",
+      "target_temperature_K": 310.15
+    },
+    "water-thermal": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 48,
+            "run_complete": true,
+            "segments": 3,
+            "status": "ok"
+          },
+          "parent_sha256": "c1769b1dbb9969cb90a8eed33a7668b5767cc7bdb59a934a37e2e7b0becd7e23",
+          "record_sha256": "f114927727e240df8ddccca1a7ae89e2815e2c5036d137b752e4cb1ded65eee6"
+        },
+        "backup_restore": {
+          "end": 48,
+          "run_complete": true,
+          "segments": 3,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "2d25031be0015df6d3493928e5890910d5fa4c9a0848d1f556f4bbe19c7b84a1",
+            "uninterrupted_sha256": "2d25031be0015df6d3493928e5890910d5fa4c9a0848d1f556f4bbe19c7b84a1"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "1fb5eaeb21dc69a228475889131b7d394b6d70d92cc4b6e53ba231e9d25f352e",
+            "uninterrupted_sha256": "1fb5eaeb21dc69a228475889131b7d394b6d70d92cc4b6e53ba231e9d25f352e"
+          },
+          "segment.trr": {
+            "segmented_sha256": "13b12df4329603ccbefc5e959d95f4d527fe63c0f50253ed0875cef4c182b8a2",
+            "uninterrupted_sha256": "13b12df4329603ccbefc5e959d95f4d527fe63c0f50253ed0875cef4c182b8a2"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 342,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-736d23a",
+            "pme": true
+          },
+          "bundle_sha256": "4eed9861f1781ac9a565fa7978a3002934a08db5f2ddc6b0255df0f75f556328",
+          "constraints": 342,
+          "device": null,
+          "end": 48,
+          "frames": 12,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 96.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 9.224988326740683e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30468,
+            "timed_out": false,
+            "wall_seconds": 0.7301859940016584
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30528,
+            "timed_out": false,
+            "wall_seconds": 1.106943949998822
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30248,
+            "timed_out": false,
+            "wall_seconds": 1.1067200369980128
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 30208,
+            "timed_out": false,
+            "wall_seconds": 1.805087041000661
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "a1e91747a2593f57313d7808f360d06588f33eecd97cee556febb943cc77071d",
+          "c1769b1dbb9969cb90a8eed33a7668b5767cc7bdb59a934a37e2e7b0becd7e23",
+          "31a5bcb62857991a38dc3cf8f64996f7f2600188a73c2a5a7db282b97680d769"
+        ],
+        "source_cell": {
+          "barostat_seed": 11257224996288317139,
+          "condition": "thermal",
+          "coordinates": "water.inpcrd",
+          "family": null,
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 20.0,
+          "protein": "recovery_water",
+          "replicate_seed": 1,
+          "role": "control",
+          "run_id": "8059ce2479e9d7f0353fb4e18089b80025b80494dbacfd8ed2424672e328ca14",
+          "screen_fs": 20000000.0,
+          "selections": "water-selection.txt",
+          "stage": "screen",
+          "temperature_k": 330.0,
+          "thermostat_seed": 667027488,
+          "topology": "tip3p.prmtop",
+          "velocity_seed": 953534667
+        },
+        "spec_sha256": "691cf45bf0cef3d440187193aa15b3e810ba76d781bafa3fc978418a3b957a8d",
+        "split_steps": [
+          12,
+          36
+        ],
+        "uninterrupted_pin": "7401824668eabbc75db29534235c1469f30bc8e4f1ab5c6a9f20c05700f2ac3b",
+        "worker_sha256": "327d4e1198d9cc00b938d916ed802bb97d26635f632213b7eb51f67b5b7c6df7"
+      },
+      "frame_every_steps": 4,
+      "inputs_sha256": {
+        "coordinates": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4",
+        "matrix": "abc8d9fa8ae88ae26776a645193b8d6128771ad2f71f60409cb3180678773522",
+        "selections": "a49023b286771aaecbdfc90deff3db7d98ec493127f526da9959b331fae4ed6f",
+        "study": "d9c90434ce3ef49e14d86e21f19821692503182a874cd5ac9d92c9ffcd49dd11",
+        "topology": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837"
+      },
+      "original_comparison_sha256": "608be9ab6ecf944995481190da20fce9e58fadc08c5f2f70720fa7f8d7917817",
+      "profile": "phase5-engineering-nvt-2fs-v1",
+      "target_temperature_K": 330.0
+    }
+  }
+}

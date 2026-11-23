@@ -45,15 +45,11 @@ impl EnergyEvaluator<'_> {
     /// falls back to the O(N²) approach.
     pub fn pairs(&self) -> f64 {
         if let Some(neighbor_list) = self.system.neighbor_list() {
-            let energies: f64 = neighbor_list
-                .pairs_slice()
-                .par_iter()
-                .map(|&(i, j)| {
-                    let r = self.system.nearest_image(i, j).norm();
-                    let path = self.system.bond_path(i, j);
-                    self.pair(path, r, i, j)
-                })
-                .sum();
+            let energies: f64 = neighbor_list.sum_pairs(|&(i, j)| {
+                let r = self.system.nearest_image(i, j).norm();
+                let path = self.system.bond_path(i, j);
+                self.pair(path, r, i, j)
+            });
             return energies;
         }
 
@@ -101,7 +97,7 @@ impl EnergyEvaluator<'_> {
     pub fn bonds(&self) -> f64 {
         let mut energy = 0.0;
         for molecule in self.system.molecules() {
-            for bond in molecule.bonds() {
+            for bond in &molecule.ordered_terms().bonds {
                 let (i, j) = (bond.i(), bond.j());
                 let r = self.system.nearest_image(i, j).norm();
                 energy += self.bond(r, i, j);
@@ -122,7 +118,7 @@ impl EnergyEvaluator<'_> {
     pub fn angles(&self) -> f64 {
         let mut energy = 0.0;
         for molecule in self.system.molecules() {
-            for angle in molecule.angles() {
+            for angle in &molecule.ordered_terms().angles {
                 let (i, j, k) = (angle.i(), angle.j(), angle.k());
                 let theta = self.system.angle(i, j, k);
                 energy += self.angle(theta, i, j, k);
@@ -144,7 +140,7 @@ impl EnergyEvaluator<'_> {
     pub fn dihedrals(&self) -> f64 {
         let mut energy = 0.0;
         for molecule in self.system.molecules() {
-            for dihedral in molecule.dihedrals() {
+            for dihedral in &molecule.ordered_terms().dihedrals {
                 let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
                 let phi = self.system.dihedral(i, j, k, m);
                 energy += self.dihedral(phi, i, j, k, m);
