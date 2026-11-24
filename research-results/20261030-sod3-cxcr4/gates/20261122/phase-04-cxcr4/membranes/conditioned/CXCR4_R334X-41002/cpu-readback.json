@@ -1,0 +1,3184 @@
+{
+  "label": "CXCR4_R334X-41002",
+  "topology_sha256": "1c0b3da8bca7893ea3f832e0a3cd9ba33c391fd69cf149373da4bdf6c5861cd6",
+  "coordinates_sha256": "af80a7d4d0952931e035157a6c83d52ec6689a09b158029e1825d1cf78b6d4d5",
+  "openmm": "8.6.1.dev-b399af4",
+  "preparation_grid": [
+    170,
+    179,
+    226
+  ],
+  "alpha_per_nm": 3.622480279781289,
+  "water_constraints": {
+    "waters": 63647,
+    "added_hh_constraints": 63647,
+    "total_constraints": 235033
+  },
+  "protocol_sha256": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+  "stages": [
+    {
+      "stage": 0,
+      "platform": "CUDA",
+      "maximum_iterations": 0,
+      "restraint_k": 1000,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -2351277.4896788746,
+      "energy_after_kJ_mol": -2351277.4896788746,
+      "constraint_relative_error_after_readback": 1.420676898344908e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 390.96388876025674,
+      "max_atom_norm_kJ_mol_nm": 13383.682148314285,
+      "max_residue_rms_kJ_mol_nm": 5692.681676670368,
+      "max_force_amber_index": 326,
+      "restart_sha256": "f16b392f6d56729faf1b75cb4e4ff878721e3796db397201c7be49e5ecf3d207",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 1,
+      "platform": "CUDA",
+      "maximum_iterations": 10,
+      "restraint_k": 1000,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -2351277.4864634685,
+      "energy_after_kJ_mol": -2601563.545829218,
+      "constraint_relative_error_after_readback": 1.534201969910498e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 271.08047280940224,
+      "max_atom_norm_kJ_mol_nm": 8997.297771333238,
+      "max_residue_rms_kJ_mol_nm": 2106.1059715107885,
+      "max_force_amber_index": 16357,
+      "restart_sha256": "4fc244c2dc5e813a17109bdd7d9631c8353d834323e5b81c3ea8be42761ea2f4",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 2,
+      "platform": "CUDA",
+      "maximum_iterations": 240,
+      "restraint_k": 1000,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -2601563.5459729433,
+      "energy_after_kJ_mol": -3661198.1408451796,
+      "constraint_relative_error_after_readback": 1.4742172849135926e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 27.46949320153199,
+      "max_atom_norm_kJ_mol_nm": 2461.4599952438807,
+      "max_residue_rms_kJ_mol_nm": 525.4485818024126,
+      "max_force_amber_index": 8518,
+      "restart_sha256": "bbeb1f256396f58b7367476d19d8be4a344efb4d4504caa43841a6ca80262334",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 3,
+      "platform": "CUDA",
+      "maximum_iterations": 250,
+      "restraint_k": 100,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3664896.94427336,
+      "energy_after_kJ_mol": -3701766.982276913,
+      "constraint_relative_error_after_readback": 1.4630642353186118e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 23.318970336265313,
+      "max_atom_norm_kJ_mol_nm": 4343.61209650449,
+      "max_residue_rms_kJ_mol_nm": 896.4895989051304,
+      "max_force_amber_index": 8518,
+      "restart_sha256": "0beb21bbcbaba64915c69074ffa20d717968e6c1b6165c2837d57fe5b9e99def",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 4,
+      "platform": "CUDA",
+      "maximum_iterations": 500,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3702366.981329348,
+      "energy_after_kJ_mol": -3837809.011973722,
+      "constraint_relative_error_after_readback": 1.5568739419880018e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 9.863845738135904,
+      "max_atom_norm_kJ_mol_nm": 1971.6560511141267,
+      "max_residue_rms_kJ_mol_nm": 499.4904982597679,
+      "max_force_amber_index": 2301,
+      "restart_sha256": "8ab06f0f35285b29bc67642f4662163ed8e75c1bbbc00e6f692ce891b1786f81",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 5,
+      "platform": "CUDA",
+      "maximum_iterations": 1000,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3837809.012555031,
+      "energy_after_kJ_mol": -3893953.1985728405,
+      "constraint_relative_error_after_readback": 1.4833898531740886e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 3.9054287380565396,
+      "max_atom_norm_kJ_mol_nm": 622.0459655207587,
+      "max_residue_rms_kJ_mol_nm": 131.49423773918653,
+      "max_force_amber_index": 2299,
+      "restart_sha256": "294d7b7a11b5a3df3ab16bd1f9d9d3bc9b21cb2a3d1135bacdfe9fd9fdc73a69",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "stage": 6,
+      "platform": "CUDA",
+      "maximum_iterations": 1000,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 1.0,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3893953.165554328,
+      "energy_after_kJ_mol": -3919812.0885995254,
+      "constraint_relative_error_after_readback": 1.554494186706279e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 2.604434435727936,
+      "max_atom_norm_kJ_mol_nm": 518.536036586186,
+      "max_residue_rms_kJ_mol_nm": 107.12370383093521,
+      "max_force_amber_index": 10797,
+      "max_rms_amber_residue": 691,
+      "restart_sha256": "87817aabf0dc1f327d489f1d5a9ff7c2ba92d7126247f1ed910d8232b30f626e",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "damped_relaxation": {
+        "steps": 20,
+        "step_ps": 0.0005,
+        "velocity_retention": 0.85,
+        "mobile_atoms": 18339,
+        "operation": "damp-solute"
+      },
+      "stage": 7,
+      "platform": "CUDA",
+      "maximum_iterations": 20,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919812.101199392,
+      "energy_after_kJ_mol": -3919813.685605159,
+      "constraint_relative_error_after_readback": 1.334642929506913e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.9005131971627272,
+      "max_atom_norm_kJ_mol_nm": 292.56339138286734,
+      "max_residue_rms_kJ_mol_nm": 37.61156171807864,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 5798,
+      "restart_sha256": "cb8f8aaa3fa2a9c50a6b93f43c8a26050f603bea4a2c2ecbd446f6af3a8b9b40",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 39,
+        "high": 11,
+        "tracked": 339,
+        "selected_fraction": 0.25,
+        "initial_energy_kJ_mol": -3919813.6864503715,
+        "starting_peak": 1.5044546279687512,
+        "predicted_slack": 0.22796022584920192,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.02053646743297577,
+            1.4921839111895716
+          ],
+          [
+            0.0625,
+            -0.036666421219706535,
+            1.4799719910303077
+          ],
+          [
+            0.125,
+            -0.05711011774837971,
+            1.4558093198536044
+          ],
+          [
+            0.25,
+            -0.07228212989866734,
+            1.408263378325667
+          ],
+          [
+            0.5,
+            0.041680505499243736,
+            1.3170100945002283
+          ],
+          [
+            0.75,
+            0.3123768661171198,
+            1.2314490638478879
+          ],
+          [
+            1.0,
+            0.7559731155633926,
+            1.176062999053956
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            157852,
+            157853,
+            157854
+          ],
+          [
+            158350,
+            158351,
+            158352
+          ],
+          [
+            158764,
+            158765,
+            158766
+          ],
+          [
+            158809,
+            158810,
+            158811
+          ],
+          [
+            180109,
+            180110,
+            180111
+          ],
+          [
+            180271,
+            180272,
+            180273
+          ],
+          [
+            181351,
+            181352,
+            181353
+          ],
+          [
+            181375,
+            181376,
+            181377
+          ],
+          [
+            181525,
+            181526,
+            181527
+          ],
+          [
+            181567,
+            181568,
+            181569
+          ],
+          [
+            181603,
+            181604,
+            181605
+          ],
+          [
+            181606,
+            181607,
+            181608
+          ],
+          [
+            182278,
+            182279,
+            182280
+          ],
+          [
+            182569,
+            182570,
+            182571
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ]
+        ]
+      },
+      "stage": 8,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919813.6864503715,
+      "energy_after_kJ_mol": -3919813.757838074,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.8985535176506896,
+      "max_atom_norm_kJ_mol_nm": 292.5634848814993,
+      "max_residue_rms_kJ_mol_nm": 35.20661856073343,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 5798,
+      "restart_sha256": "8b26a43078ecebe5683389388d7e929e12252642c3f7eef674f513904cca8119",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 39,
+        "high": 11,
+        "tracked": 339,
+        "selected_fraction": 0.5,
+        "initial_energy_kJ_mol": -3919813.758921858,
+        "starting_peak": 1.408263877772072,
+        "predicted_slack": 0.20053175255004502,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.018995659425854683,
+            1.3982896449815128
+          ],
+          [
+            0.0625,
+            -0.03440173529088497,
+            1.3882860382629465
+          ],
+          [
+            0.125,
+            -0.05515012890100479,
+            1.3685962408419516
+          ],
+          [
+            0.25,
+            -0.0781380943953991,
+            1.3298505544552046
+          ],
+          [
+            0.5,
+            -0.04187903739511967,
+            1.2556678631984095
+          ],
+          [
+            0.75,
+            0.1216841135174036,
+            1.1861747541174068
+          ],
+          [
+            1.0,
+            0.40692864917218685,
+            1.1331961970991808
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            157852,
+            157853,
+            157854
+          ],
+          [
+            158350,
+            158351,
+            158352
+          ],
+          [
+            158764,
+            158765,
+            158766
+          ],
+          [
+            158809,
+            158810,
+            158811
+          ],
+          [
+            180109,
+            180110,
+            180111
+          ],
+          [
+            180271,
+            180272,
+            180273
+          ],
+          [
+            181351,
+            181352,
+            181353
+          ],
+          [
+            181375,
+            181376,
+            181377
+          ],
+          [
+            181525,
+            181526,
+            181527
+          ],
+          [
+            181567,
+            181568,
+            181569
+          ],
+          [
+            181603,
+            181604,
+            181605
+          ],
+          [
+            181606,
+            181607,
+            181608
+          ],
+          [
+            182278,
+            182279,
+            182280
+          ],
+          [
+            182569,
+            182570,
+            182571
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ]
+        ]
+      },
+      "stage": 9,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919813.758921858,
+      "energy_after_kJ_mol": -3919813.8011646774,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.8982689957855519,
+      "max_atom_norm_kJ_mol_nm": 292.56361028915956,
+      "max_residue_rms_kJ_mol_nm": 33.71291061962259,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "152de24234193171fd05d33d59c98816a7488a9082add5b1d8de6d633919b167",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 28,
+        "high": 8,
+        "tracked": 272,
+        "selected_fraction": 1.0,
+        "initial_energy_kJ_mol": -3919813.801031867,
+        "starting_peak": 1.2556695810007097,
+        "predicted_slack": 0.15604132007163365,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.0235856082290411,
+            1.2492347676733417
+          ],
+          [
+            0.0625,
+            -0.04203221946954727,
+            1.2428417164711956
+          ],
+          [
+            0.125,
+            -0.07233437895774841,
+            1.2301946451478063
+          ],
+          [
+            0.25,
+            -0.12771947868168354,
+            1.205466686063804
+          ],
+          [
+            0.5,
+            -0.20020517520606518,
+            1.158216252630682
+          ],
+          [
+            0.75,
+            -0.2206832319498062,
+            1.1141163746861336
+          ],
+          [
+            1.0,
+            -0.19595146737992764,
+            1.0754414078699297
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            180109,
+            180110,
+            180111
+          ],
+          [
+            180271,
+            180272,
+            180273
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ]
+        ]
+      },
+      "stage": 10,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919813.801031867,
+      "energy_after_kJ_mol": -3919813.9974933825,
+      "constraint_relative_error_after_readback": 1.336058380596583e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.9069882700464926,
+      "max_atom_norm_kJ_mol_nm": 292.5617543791834,
+      "max_residue_rms_kJ_mol_nm": 33.69963347296662,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "2c4debb404c4c36078f1f2526263cb73bb566739480422b1ea5655a74514941d",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 38,
+        "high": 13,
+        "tracked": 307,
+        "selected_fraction": 0.5,
+        "initial_energy_kJ_mol": -3919813.99720848,
+        "starting_peak": 1.0754411445310357,
+        "predicted_slack": 0.05450113585990338,
+        "solver_message": "Positive directional derivative for linesearch",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.016037452965974808,
+            1.071563562272616
+          ],
+          [
+            0.0625,
+            -0.03524931147694588,
+            1.0677066708858909
+          ],
+          [
+            0.125,
+            -0.06601936928927898,
+            1.0601063066043475
+          ],
+          [
+            0.25,
+            -0.091468695551157,
+            1.0455752039080248
+          ],
+          [
+            0.5,
+            -0.08422628976404667,
+            1.0181647977760906
+          ],
+          [
+            0.75,
+            0.026999449357390404,
+            0.9935852923206486
+          ],
+          [
+            1.0,
+            0.2558945994824171,
+            0.9718113467871268
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            86911,
+            86912,
+            86913
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88351,
+            88352,
+            88353
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88810,
+            88811,
+            88812
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89020,
+            89021,
+            89022
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89176,
+            89177,
+            89178
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            211759,
+            211760,
+            211761
+          ],
+          [
+            212479,
+            212480,
+            212481
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            223384,
+            223385,
+            223386
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            258442,
+            258443,
+            258444
+          ],
+          [
+            258556,
+            258557,
+            258558
+          ]
+        ]
+      },
+      "stage": 11,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919813.99720848,
+      "energy_after_kJ_mol": -3919814.0828286577,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.9073647790198986,
+      "max_atom_norm_kJ_mol_nm": 292.56110473942755,
+      "max_residue_rms_kJ_mol_nm": 33.70055574682241,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "2efe1118fd6c2256d4ac7efdd61639d4cc053adb5b71f85476d5d6b7a98f3ac4",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 38,
+        "high": 13,
+        "tracked": 307,
+        "selected_fraction": 1.0,
+        "initial_energy_kJ_mol": -3919814.082478216,
+        "starting_peak": 1.0181655358025956,
+        "predicted_slack": 0.04346275244765772,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.01936819776892662,
+            1.0161350201186001
+          ],
+          [
+            0.0625,
+            -0.03847905993461609,
+            1.014103005968018
+          ],
+          [
+            0.125,
+            -0.06958883255720139,
+            1.0100385332680686
+          ],
+          [
+            0.25,
+            -0.13248132541775703,
+            1.0018873368186731
+          ],
+          [
+            0.5,
+            -0.22709369100630283,
+            0.9856352723420558
+          ],
+          [
+            0.75,
+            -0.2803161181509495,
+            0.9703139513268466
+          ],
+          [
+            1.0,
+            -0.29773823730647564,
+            0.9560286890926035
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            86911,
+            86912,
+            86913
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88351,
+            88352,
+            88353
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88810,
+            88811,
+            88812
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89020,
+            89021,
+            89022
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89176,
+            89177,
+            89178
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            211759,
+            211760,
+            211761
+          ],
+          [
+            212479,
+            212480,
+            212481
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            223384,
+            223385,
+            223386
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            258442,
+            258443,
+            258444
+          ],
+          [
+            258556,
+            258557,
+            258558
+          ]
+        ]
+      },
+      "stage": 12,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919814.082478216,
+      "energy_after_kJ_mol": -3919814.3798550293,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.915683939425741,
+      "max_atom_norm_kJ_mol_nm": 292.5600069784547,
+      "max_residue_rms_kJ_mol_nm": 33.70248613499114,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "25bef512262455006c0a91b45f169325dea9395b552a594cc31af40112743fae",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 44,
+        "high": 16,
+        "tracked": 333,
+        "selected_fraction": 1.0,
+        "initial_energy_kJ_mol": -3919814.3807527944,
+        "starting_peak": 0.9560294152245402,
+        "predicted_slack": 0.02194303071522569,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.021536555141210556,
+            0.9552821688435182
+          ],
+          [
+            0.0625,
+            -0.04249500669538975,
+            0.9545381483358836
+          ],
+          [
+            0.125,
+            -0.0796562097966671,
+            0.9529902728467525
+          ],
+          [
+            0.25,
+            -0.15490399114787579,
+            0.9499559099410665
+          ],
+          [
+            0.5,
+            -0.2911836113780737,
+            0.9439351556495517
+          ],
+          [
+            0.75,
+            -0.4245516210794449,
+            0.9379951471529608
+          ],
+          [
+            1.0,
+            -0.556090397760272,
+            0.9324625953118794
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            86911,
+            86912,
+            86913
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            87874,
+            87875,
+            87876
+          ],
+          [
+            88039,
+            88040,
+            88041
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88351,
+            88352,
+            88353
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88735,
+            88736,
+            88737
+          ],
+          [
+            88810,
+            88811,
+            88812
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89020,
+            89021,
+            89022
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89176,
+            89177,
+            89178
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            211759,
+            211760,
+            211761
+          ],
+          [
+            212479,
+            212480,
+            212481
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            223384,
+            223385,
+            223386
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            258394,
+            258395,
+            258396
+          ],
+          [
+            258433,
+            258434,
+            258435
+          ],
+          [
+            258442,
+            258443,
+            258444
+          ],
+          [
+            258520,
+            258521,
+            258522
+          ],
+          [
+            258556,
+            258557,
+            258558
+          ]
+        ]
+      },
+      "stage": 13,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919814.3807527944,
+      "energy_after_kJ_mol": -3919814.9369396213,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.9173417722511747,
+      "max_atom_norm_kJ_mol_nm": 292.5591637777306,
+      "max_residue_rms_kJ_mol_nm": 33.70381836656024,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "5faf361458be1f517f766f89af14f652d76be54950a25cfa21d8cff893c6302f",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 48,
+        "high": 17,
+        "tracked": 357,
+        "selected_fraction": 1.0,
+        "initial_energy_kJ_mol": -3919814.9369022604,
+        "starting_peak": 0.9324631058037024,
+        "predicted_slack": 0.009873459233253898,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.016602210700511932,
+            0.9320437858464247
+          ],
+          [
+            0.0625,
+            -0.03094729222357273,
+            0.9317931354894036
+          ],
+          [
+            0.125,
+            -0.07147733308374882,
+            0.9308006380392767
+          ],
+          [
+            0.25,
+            -0.14448782056570053,
+            0.9292998854480531
+          ],
+          [
+            0.5,
+            -0.29316296987235546,
+            0.9262163688994436
+          ],
+          [
+            0.75,
+            -0.43247040547430515,
+            0.9231126388115228
+          ],
+          [
+            1.0,
+            -0.5709374658763409,
+            0.9214313701040381
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            86911,
+            86912,
+            86913
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            87874,
+            87875,
+            87876
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88351,
+            88352,
+            88353
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88684,
+            88685,
+            88686
+          ],
+          [
+            88810,
+            88811,
+            88812
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89020,
+            89021,
+            89022
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89176,
+            89177,
+            89178
+          ],
+          [
+            89269,
+            89270,
+            89271
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92380,
+            92381,
+            92382
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            92644,
+            92645,
+            92646
+          ],
+          [
+            92662,
+            92663,
+            92664
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            93553,
+            93554,
+            93555
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            211759,
+            211760,
+            211761
+          ],
+          [
+            212479,
+            212480,
+            212481
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            223384,
+            223385,
+            223386
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            258394,
+            258395,
+            258396
+          ],
+          [
+            258433,
+            258434,
+            258435
+          ],
+          [
+            258442,
+            258443,
+            258444
+          ],
+          [
+            258520,
+            258521,
+            258522
+          ],
+          [
+            258556,
+            258557,
+            258558
+          ]
+        ]
+      },
+      "stage": 14,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919814.9369022604,
+      "energy_after_kJ_mol": -3919815.507091237,
+      "constraint_relative_error_after_readback": 1.4647046819860066e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.916805285315653,
+      "max_atom_norm_kJ_mol_nm": 292.55860405511083,
+      "max_residue_rms_kJ_mol_nm": 33.70452404658993,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "0309488a9d512aff393f51ee6a6a444d1d84de405a7c1e709631c017fcbf8dfe",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 45,
+        "high": 16,
+        "tracked": 344,
+        "selected_fraction": 0.75,
+        "initial_energy_kJ_mol": -3919815.507269511,
+        "starting_peak": 0.9214320984833557,
+        "predicted_slack": 0.007661157305349456,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.018477624282240868,
+            0.921125131522078
+          ],
+          [
+            0.0625,
+            -0.040735961869359016,
+            0.9208647471415804
+          ],
+          [
+            0.125,
+            -0.07620181329548359,
+            0.9203632718780617
+          ],
+          [
+            0.25,
+            -0.15128143690526485,
+            0.9196306859587828
+          ],
+          [
+            0.5,
+            -0.3001859225332737,
+            0.9188188509297568
+          ],
+          [
+            0.75,
+            -0.44318136386573315,
+            0.918234238727771
+          ],
+          [
+            1.0,
+            -0.5886190421879292,
+            0.9183022735449995
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            86911,
+            86912,
+            86913
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            87874,
+            87875,
+            87876
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88351,
+            88352,
+            88353
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88684,
+            88685,
+            88686
+          ],
+          [
+            88810,
+            88811,
+            88812
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89020,
+            89021,
+            89022
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89176,
+            89177,
+            89178
+          ],
+          [
+            89269,
+            89270,
+            89271
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92380,
+            92381,
+            92382
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            92644,
+            92645,
+            92646
+          ],
+          [
+            92662,
+            92663,
+            92664
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            93553,
+            93554,
+            93555
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            211759,
+            211760,
+            211761
+          ],
+          [
+            212479,
+            212480,
+            212481
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            223384,
+            223385,
+            223386
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            258394,
+            258395,
+            258396
+          ],
+          [
+            258433,
+            258434,
+            258435
+          ],
+          [
+            258442,
+            258443,
+            258444
+          ],
+          [
+            258520,
+            258521,
+            258522
+          ],
+          [
+            258556,
+            258557,
+            258558
+          ]
+        ]
+      },
+      "stage": 15,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919815.507269511,
+      "energy_after_kJ_mol": -3919815.9502563365,
+      "constraint_relative_error_after_readback": 1.275025391933582e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.9163299154774867,
+      "max_atom_norm_kJ_mol_nm": 292.5583728690705,
+      "max_residue_rms_kJ_mol_nm": 33.704904736567045,
+      "max_force_amber_index": 69156,
+      "max_rms_amber_residue": 65254,
+      "restart_sha256": "6f57d8bb25b80c380977d6a680683a19c32a7354144a24d05f174816bce690f4",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "damped_relaxation": {
+        "steps": 100,
+        "step_ps": 0.0005,
+        "velocity_retention": 0.85,
+        "mobile_atoms": 266712,
+        "operation": "damp"
+      },
+      "stage": 16,
+      "platform": "CUDA",
+      "maximum_iterations": 100,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919815.9506870694,
+      "energy_after_kJ_mol": -3919880.1860312615,
+      "constraint_relative_error_after_readback": 1.532696586314941e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.4618560631214348,
+      "max_atom_norm_kJ_mol_nm": 102.54630436003202,
+      "max_residue_rms_kJ_mol_nm": 34.58249784364779,
+      "max_force_amber_index": 167485,
+      "max_rms_amber_residue": 32274,
+      "restart_sha256": "54d45d161886463e8057047751d98e3d48c5134b08695260d48bda5862c52ae7",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 68,
+        "high": 18,
+        "tracked": 685,
+        "selected_fraction": 0.75,
+        "initial_energy_kJ_mol": -3919880.182657931,
+        "starting_peak": 1.3832973181074741,
+        "predicted_slack": 0.042635210836085805,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.049434492364525795,
+            1.3678798939129786
+          ],
+          [
+            0.0625,
+            -0.06500133872032166,
+            1.352696590782211
+          ],
+          [
+            0.125,
+            -0.09504715912044048,
+            1.3224203213577044
+          ],
+          [
+            0.25,
+            -0.1310102641582489,
+            1.2628935463724233
+          ],
+          [
+            0.5,
+            -0.12138934433460236,
+            1.1492163923163938
+          ],
+          [
+            0.75,
+            -0.021943671628832817,
+            1.0443862924469947
+          ],
+          [
+            1.0,
+            0.1820013616234064,
+            0.9609265242589459
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88684,
+            88685,
+            88686
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89269,
+            89270,
+            89271
+          ],
+          [
+            91783,
+            91784,
+            91785
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92071,
+            92072,
+            92073
+          ],
+          [
+            92119,
+            92120,
+            92121
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92464,
+            92465,
+            92466
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            92662,
+            92663,
+            92664
+          ],
+          [
+            92938,
+            92939,
+            92940
+          ],
+          [
+            93175,
+            93176,
+            93177
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            93313,
+            93314,
+            93315
+          ],
+          [
+            96067,
+            96068,
+            96069
+          ],
+          [
+            96625,
+            96626,
+            96627
+          ],
+          [
+            97696,
+            97697,
+            97698
+          ],
+          [
+            97729,
+            97730,
+            97731
+          ],
+          [
+            98482,
+            98483,
+            98484
+          ],
+          [
+            99343,
+            99344,
+            99345
+          ],
+          [
+            129676,
+            129677,
+            129678
+          ],
+          [
+            129682,
+            129683,
+            129684
+          ],
+          [
+            130015,
+            130016,
+            130017
+          ],
+          [
+            130852,
+            130853,
+            130854
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            167485,
+            167486,
+            167487
+          ],
+          [
+            167917,
+            167918,
+            167919
+          ],
+          [
+            167959,
+            167960,
+            167961
+          ],
+          [
+            176371,
+            176372,
+            176373
+          ],
+          [
+            176419,
+            176420,
+            176421
+          ],
+          [
+            176659,
+            176660,
+            176661
+          ],
+          [
+            192892,
+            192893,
+            192894
+          ],
+          [
+            193315,
+            193316,
+            193317
+          ],
+          [
+            193444,
+            193445,
+            193446
+          ],
+          [
+            193498,
+            193499,
+            193500
+          ],
+          [
+            196792,
+            196793,
+            196794
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            234694,
+            234695,
+            234696
+          ],
+          [
+            235024,
+            235025,
+            235026
+          ],
+          [
+            235135,
+            235136,
+            235137
+          ],
+          [
+            235660,
+            235661,
+            235662
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            244021,
+            244022,
+            244023
+          ],
+          [
+            244036,
+            244037,
+            244038
+          ],
+          [
+            244201,
+            244202,
+            244203
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            260074,
+            260075,
+            260076
+          ],
+          [
+            260248,
+            260249,
+            260250
+          ]
+        ]
+      },
+      "stage": 17,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919880.182657931,
+      "energy_after_kJ_mol": -3919880.205669975,
+      "constraint_relative_error_after_readback": 1.2067429644435634e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.461606860161437,
+      "max_atom_norm_kJ_mol_nm": 73.80005323918182,
+      "max_residue_rms_kJ_mol_nm": 26.10965881394833,
+      "max_force_amber_index": 167485,
+      "max_rms_amber_residue": 32274,
+      "restart_sha256": "16f0cb2438810c5443cc1197e85e370c13d3c2834fd96c0d6d05135b96978445",
+      "fixed_cell_screens_pass": false
+    },
+    {
+      "rigid_water_relaxation": {
+        "water_count": 70,
+        "high": 19,
+        "tracked": 690,
+        "selected_fraction": 1.0,
+        "initial_energy_kJ_mol": -3919880.2050706875,
+        "starting_peak": 1.0443875157233327,
+        "predicted_slack": 0.02557757908471172,
+        "solver_message": "Optimization terminated successfully",
+        "fraction_energy_change_normalized_peak": [
+          [
+            0.03125,
+            -0.02117203362286091,
+            1.0408007497281586
+          ],
+          [
+            0.0625,
+            -0.03471626155078411,
+            1.0371234774182847
+          ],
+          [
+            0.125,
+            -0.07028025016188622,
+            1.0301739144291473
+          ],
+          [
+            0.25,
+            -0.1423900816589594,
+            1.0162178781799431
+          ],
+          [
+            0.5,
+            -0.2749768905341625,
+            0.9884935148351931
+          ],
+          [
+            0.75,
+            -0.3938233461230993,
+            0.9616174431139022
+          ],
+          [
+            1.0,
+            -0.5037437677383423,
+            0.9369316617584148
+          ]
+        ],
+        "mobile_amber_indices": [
+          [
+            86650,
+            86651,
+            86652
+          ],
+          [
+            87751,
+            87752,
+            87753
+          ],
+          [
+            88057,
+            88058,
+            88059
+          ],
+          [
+            88438,
+            88439,
+            88440
+          ],
+          [
+            88651,
+            88652,
+            88653
+          ],
+          [
+            88684,
+            88685,
+            88686
+          ],
+          [
+            88903,
+            88904,
+            88905
+          ],
+          [
+            88927,
+            88928,
+            88929
+          ],
+          [
+            89011,
+            89012,
+            89013
+          ],
+          [
+            89158,
+            89159,
+            89160
+          ],
+          [
+            89269,
+            89270,
+            89271
+          ],
+          [
+            91783,
+            91784,
+            91785
+          ],
+          [
+            91981,
+            91982,
+            91983
+          ],
+          [
+            92071,
+            92072,
+            92073
+          ],
+          [
+            92119,
+            92120,
+            92121
+          ],
+          [
+            92149,
+            92150,
+            92151
+          ],
+          [
+            92464,
+            92465,
+            92466
+          ],
+          [
+            92536,
+            92537,
+            92538
+          ],
+          [
+            92662,
+            92663,
+            92664
+          ],
+          [
+            92938,
+            92939,
+            92940
+          ],
+          [
+            93175,
+            93176,
+            93177
+          ],
+          [
+            93295,
+            93296,
+            93297
+          ],
+          [
+            93313,
+            93314,
+            93315
+          ],
+          [
+            96067,
+            96068,
+            96069
+          ],
+          [
+            96625,
+            96626,
+            96627
+          ],
+          [
+            97696,
+            97697,
+            97698
+          ],
+          [
+            97729,
+            97730,
+            97731
+          ],
+          [
+            98482,
+            98483,
+            98484
+          ],
+          [
+            99343,
+            99344,
+            99345
+          ],
+          [
+            129676,
+            129677,
+            129678
+          ],
+          [
+            129682,
+            129683,
+            129684
+          ],
+          [
+            130015,
+            130016,
+            130017
+          ],
+          [
+            130852,
+            130853,
+            130854
+          ],
+          [
+            155350,
+            155351,
+            155352
+          ],
+          [
+            155386,
+            155387,
+            155388
+          ],
+          [
+            155476,
+            155477,
+            155478
+          ],
+          [
+            155851,
+            155852,
+            155853
+          ],
+          [
+            155962,
+            155963,
+            155964
+          ],
+          [
+            156325,
+            156326,
+            156327
+          ],
+          [
+            156343,
+            156344,
+            156345
+          ],
+          [
+            167485,
+            167486,
+            167487
+          ],
+          [
+            167917,
+            167918,
+            167919
+          ],
+          [
+            167959,
+            167960,
+            167961
+          ],
+          [
+            176371,
+            176372,
+            176373
+          ],
+          [
+            176419,
+            176420,
+            176421
+          ],
+          [
+            176659,
+            176660,
+            176661
+          ],
+          [
+            192892,
+            192893,
+            192894
+          ],
+          [
+            193315,
+            193316,
+            193317
+          ],
+          [
+            193444,
+            193445,
+            193446
+          ],
+          [
+            193498,
+            193499,
+            193500
+          ],
+          [
+            196792,
+            196793,
+            196794
+          ],
+          [
+            222775,
+            222776,
+            222777
+          ],
+          [
+            222796,
+            222797,
+            222798
+          ],
+          [
+            223297,
+            223298,
+            223299
+          ],
+          [
+            223336,
+            223337,
+            223338
+          ],
+          [
+            234694,
+            234695,
+            234696
+          ],
+          [
+            235024,
+            235025,
+            235026
+          ],
+          [
+            235135,
+            235136,
+            235137
+          ],
+          [
+            235660,
+            235661,
+            235662
+          ],
+          [
+            237910,
+            237911,
+            237912
+          ],
+          [
+            244021,
+            244022,
+            244023
+          ],
+          [
+            244036,
+            244037,
+            244038
+          ],
+          [
+            244201,
+            244202,
+            244203
+          ],
+          [
+            248077,
+            248078,
+            248079
+          ],
+          [
+            248101,
+            248102,
+            248103
+          ],
+          [
+            248221,
+            248222,
+            248223
+          ],
+          [
+            248314,
+            248315,
+            248316
+          ],
+          [
+            248326,
+            248327,
+            248328
+          ],
+          [
+            260074,
+            260075,
+            260076
+          ],
+          [
+            260248,
+            260249,
+            260250
+          ]
+        ]
+      },
+      "stage": 18,
+      "platform": "CUDA",
+      "maximum_iterations": 80,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": null,
+      "checkpoint_measurement_only": false,
+      "energy_before_kJ_mol": -3919880.2050706875,
+      "energy_after_kJ_mol": -3919880.70918197,
+      "constraint_relative_error_after_readback": 1.1909433539347702e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.4664863305026832,
+      "max_atom_norm_kJ_mol_nm": 69.05325010490638,
+      "max_residue_rms_kJ_mol_nm": 23.423287618603624,
+      "max_force_amber_index": 88904,
+      "max_rms_amber_residue": 7291,
+      "restart_sha256": "a2d64f5407d594389890c74c8e2c18298b2cf4034dc7f5117830d4c33c936de2",
+      "fixed_cell_screens_pass": true
+    },
+    {
+      "stage": 19,
+      "platform": "CPU",
+      "maximum_iterations": 0,
+      "restraint_k": 0,
+      "minimizer_tolerance_kJ_mol_nm": 10.0,
+      "checkpoint_measurement_only": true,
+      "energy_before_kJ_mol": -3919885.9511707546,
+      "energy_after_kJ_mol": -3919885.9511707546,
+      "constraint_relative_error_after_readback": 1.1909433539347702e-07,
+      "intermolecular_heavy_pairs_below_2A": 0,
+      "tangent_component_rms_kJ_mol_nm": 1.4661194857348945,
+      "max_atom_norm_kJ_mol_nm": 69.04869755472045,
+      "max_residue_rms_kJ_mol_nm": 23.42331079102412,
+      "max_force_amber_index": 88904,
+      "max_rms_amber_residue": 7291,
+      "restart_sha256": "a2d64f5407d594389890c74c8e2c18298b2cf4034dc7f5117830d4c33c936de2",
+      "fixed_cell_screens_pass": true
+    }
+  ],
+  "resumed_from_sha256": "a2d64f5407d594389890c74c8e2c18298b2cf4034dc7f5117830d4c33c936de2"
+}

@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "kind": "sod3-static-and-synthetic-imaging",
+  "screen_eligible": false,
+  "production_replicas": 0,
+  "numpy": "2.5.4",
+  "reader_sha256": "6e5c12f9a6f009d10b0a68e6b7c5f724184f11c47354de1c860aa71ca30aa10f",
+  "cases": {
+    "SOD3_reference": {
+      "atoms": 309516,
+      "selected_atoms": 2624,
+      "assembly": {
+        "a193_b101": [
+          2824,
+          8762
+        ],
+        "d193_c157": [
+          6438,
+          13176
+        ],
+        "dimer_amber_ranges_inclusive": [
+          [
+            1,
+            7228
+          ],
+          [
+            7229,
+            14456
+          ]
+        ],
+        "max_link_angstrom": 12.0
+      },
+      "original_static": {
+        "status": "rejected",
+        "trr_sha256": "22c402a48c72a8acce9db996b234053323196b507ee130db72ea9e39179fff05",
+        "reason": "bond is degenerate or exceeds the declared maximum",
+        "out_of_bounds_bonds": [
+          {
+            "amber_atoms": [
+              8842,
+              10007
+            ],
+            "identities": [
+              [
+                "B",
+                "107",
+                "SG"
+              ],
+              [
+                "B",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.603740578475513
+          },
+          {
+            "amber_atoms": [
+              12456,
+              13621
+            ],
+            "identities": [
+              [
+                "C",
+                "107",
+                "SG"
+              ],
+              [
+                "C",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.5128887758912066
+          }
+        ]
+      },
+      "synthetic_dimer_coordinate_scale": 0.8,
+      "synthetic_frames": [
+        {
+          "step": 1,
+          "time_ps": 0.0010000000474974513,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.2867690212459265e-15,
+          "synthetic_trr_sha256": "a30e2bd62f66a7625e9d2dc3e0618a4d952707b09d0deb49c51d813446d0fea8"
+        },
+        {
+          "step": 2,
+          "time_ps": 0.0020000000949949026,
+          "native_angstrom": 6.11571775221632e-06,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.115717745929551e-06,
+          "synthetic_trr_sha256": "4389090522b56bde97d0f5828d98b02ce3b94d8e83919351349d235aef56f73e"
+        },
+        {
+          "step": 3,
+          "time_ps": 0.003000000026077032,
+          "native_angstrom": 0.46183391935092044,
+          "reference_angstrom": 0.46183210278658904,
+          "absolute_error_angstrom": 1.816564331402759e-06,
+          "synthetic_trr_sha256": "ccaaf1164d8081fb95a8c01d286df1d07da5e2e6fc54389fafdd1bb821d1721c"
+        }
+      ],
+      "negative_controls": [
+        "assembly link is degenerate or exceeds its declared maximum",
+        "SOD3 selection must cover the two declared dimers equally"
+      ],
+      "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689",
+      "solute_map_sha256": "e86b4b8f63baf622a76355413a9d644c21cd7dbd8043991da81ce16614e04962",
+      "topology_sha256": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4",
+      "coordinates_sha256": "58ed2623b546557c2cb11d99b5df73ce7b4d418be8b64611fe2cd3dac70c8d5e"
+    },
+    "SOD3_C195S_mature": {
+      "atoms": 309528,
+      "selected_atoms": 2624,
+      "assembly": {
+        "a193_b101": [
+          2824,
+          8762
+        ],
+        "d193_c157": [
+          6438,
+          13176
+        ],
+        "dimer_amber_ranges_inclusive": [
+          [
+            1,
+            7228
+          ],
+          [
+            7229,
+            14456
+          ]
+        ],
+        "max_link_angstrom": 12.0
+      },
+      "original_static": {
+        "status": "rejected",
+        "trr_sha256": "a50097d784ccea0b2e58de8e8d1170ac0c510f83b6d0c50a84b22f2ef4614795",
+        "reason": "bond is degenerate or exceeds the declared maximum",
+        "out_of_bounds_bonds": [
+          {
+            "amber_atoms": [
+              8842,
+              10007
+            ],
+            "identities": [
+              [
+                "B",
+                "107",
+                "SG"
+              ],
+              [
+                "B",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.603740578475513
+          },
+          {
+            "amber_atoms": [
+              12456,
+              13621
+            ],
+            "identities": [
+              [
+                "C",
+                "107",
+                "SG"
+              ],
+              [
+                "C",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.5128887758912066
+          }
+        ]
+      },
+      "synthetic_dimer_coordinate_scale": 0.8,
+      "synthetic_frames": [
+        {
+          "step": 1,
+          "time_ps": 0.0010000000474974513,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.2867690212459265e-15,
+          "synthetic_trr_sha256": "f52e06ff3ceaa1d9a68d3cb016aedc6b44d9a2a5ef80b636efa808d9a12da4fc"
+        },
+        {
+          "step": 2,
+          "time_ps": 0.0020000000949949026,
+          "native_angstrom": 6.11571775221632e-06,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.115717745929551e-06,
+          "synthetic_trr_sha256": "aba35f377bd7fbf831038a4bf322f246c6db61642505dd3dd5394f90b0d45f63"
+        },
+        {
+          "step": 3,
+          "time_ps": 0.003000000026077032,
+          "native_angstrom": 0.46183391935092044,
+          "reference_angstrom": 0.46183210278658904,
+          "absolute_error_angstrom": 1.816564331402759e-06,
+          "synthetic_trr_sha256": "1ee329751eccb2b1f96d183d13f00b6ace32edfef570e79e72cd8be59f6b9438"
+        }
+      ],
+      "negative_controls": [
+        "assembly link is degenerate or exceeds its declared maximum",
+        "SOD3 selection must cover the two declared dimers equally"
+      ],
+      "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689",
+      "solute_map_sha256": "71c89237cc33ca7bd7df1571b591858cedd26773ad94d81cf19610ffc205349c",
+      "topology_sha256": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499",
+      "coordinates_sha256": "c21b7ac8d5bb9c3b2336b0b7256db1b8e115b301075b1726954045a2995f8415"
+    },
+    "SOD3_R213G_mature": {
+      "atoms": 307539,
+      "selected_atoms": 2624,
+      "assembly": {
+        "a193_b101": [
+          2824,
+          8728
+        ],
+        "d193_c157": [
+          6421,
+          13125
+        ],
+        "dimer_amber_ranges_inclusive": [
+          [
+            1,
+            7194
+          ],
+          [
+            7195,
+            14388
+          ]
+        ],
+        "max_link_angstrom": 12.0
+      },
+      "original_static": {
+        "status": "rejected",
+        "trr_sha256": "10c5fe25eb09df09d8c9320e2add9eeb2aa40e26060538ccbd6d08c22854be23",
+        "reason": "bond is degenerate or exceeds the declared maximum",
+        "out_of_bounds_bonds": [
+          {
+            "amber_atoms": [
+              8808,
+              9973
+            ],
+            "identities": [
+              [
+                "B",
+                "107",
+                "SG"
+              ],
+              [
+                "B",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.603740578475513
+          },
+          {
+            "amber_atoms": [
+              12405,
+              13570
+            ],
+            "identities": [
+              [
+                "C",
+                "107",
+                "SG"
+              ],
+              [
+                "C",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.5128887758912066
+          }
+        ]
+      },
+      "synthetic_dimer_coordinate_scale": 0.8,
+      "synthetic_frames": [
+        {
+          "step": 1,
+          "time_ps": 0.0010000000474974513,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.2867690212459265e-15,
+          "synthetic_trr_sha256": "ced958b23d349cf589b1c4d8825dbd752e86c6dfa7221c195d6c747bbcb1823a"
+        },
+        {
+          "step": 2,
+          "time_ps": 0.0020000000949949026,
+          "native_angstrom": 6.046955292446035e-06,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.046955286159266e-06,
+          "synthetic_trr_sha256": "c89f25afd06bba3c85214c9ba2d7a8ad2757f12b759c001379c9806b454d72d8"
+        },
+        {
+          "step": 3,
+          "time_ps": 0.003000000026077032,
+          "native_angstrom": 0.46183042576468974,
+          "reference_angstrom": 0.46183210278658904,
+          "absolute_error_angstrom": 1.6770218992934183e-06,
+          "synthetic_trr_sha256": "20559c1c8f5f605ea7b2bd36617cc5bc5e880e345b20e6a53da08359ab2886ec"
+        }
+      ],
+      "negative_controls": [
+        "assembly link is degenerate or exceeds its declared maximum",
+        "SOD3 selection must cover the two declared dimers equally"
+      ],
+      "selection_sha256": "97b0b498f331443a083765ef9bf26b02743c630b093c872e5c71110c252fcce1",
+      "solute_map_sha256": "a912a269305b2b0742c0a13c378970fd7e87b941e2d84d7c435632fc2f383020",
+      "topology_sha256": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac",
+      "coordinates_sha256": "649b2f930258cd2a1978e063c0c6451381d4f3bff9cfda82bcc918d74e481dca"
+    },
+    "SOD3_N180A_R186A_mature": {
+      "atoms": 311606,
+      "selected_atoms": 2624,
+      "assembly": {
+        "a193_b101": [
+          2806,
+          8726
+        ],
+        "d193_c157": [
+          6402,
+          13122
+        ],
+        "dimer_amber_ranges_inclusive": [
+          [
+            1,
+            7192
+          ],
+          [
+            7193,
+            14384
+          ]
+        ],
+        "max_link_angstrom": 12.0
+      },
+      "original_static": {
+        "status": "rejected",
+        "trr_sha256": "224fbf4d7be703368103fd124822894a5eb3d4caa7a74430e163a7181890964f",
+        "reason": "bond is degenerate or exceeds the declared maximum",
+        "out_of_bounds_bonds": [
+          {
+            "amber_atoms": [
+              8806,
+              9953
+            ],
+            "identities": [
+              [
+                "B",
+                "107",
+                "SG"
+              ],
+              [
+                "B",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.603740578475513
+          },
+          {
+            "amber_atoms": [
+              12402,
+              13549
+            ],
+            "identities": [
+              [
+                "C",
+                "107",
+                "SG"
+              ],
+              [
+                "C",
+                "189",
+                "SG"
+              ]
+            ],
+            "length_angstrom": 2.5128887758912066
+          }
+        ]
+      },
+      "synthetic_dimer_coordinate_scale": 0.8,
+      "synthetic_frames": [
+        {
+          "step": 1,
+          "time_ps": 0.0010000000474974513,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.2867690212459265e-15,
+          "synthetic_trr_sha256": "0ac469168bd2a20fbe3ede8048db8f7a9690abaaab1f3e20fa301fa11b5f3dca"
+        },
+        {
+          "step": 2,
+          "time_ps": 0.0020000000949949026,
+          "native_angstrom": 6.7863767884617295e-06,
+          "reference_angstrom": 6.2867690212459265e-15,
+          "absolute_error_angstrom": 6.78637678217496e-06,
+          "synthetic_trr_sha256": "c95249a7d02030f9811c9bd8b24eb07e9cbc13f185608db776ccf334df247527"
+        },
+        {
+          "step": 3,
+          "time_ps": 0.003000000026077032,
+          "native_angstrom": 0.46182864688742303,
+          "reference_angstrom": 0.46183210278658904,
+          "absolute_error_angstrom": 3.455899166004972e-06,
+          "synthetic_trr_sha256": "a1ac083edd315892a4097c8f719f3d6acf12ef3c26c627cd38b69c2799f7af86"
+        }
+      ],
+      "negative_controls": [
+        "assembly link is degenerate or exceeds its declared maximum",
+        "SOD3 selection must cover the two declared dimers equally"
+      ],
+      "selection_sha256": "5cff1ffabc849f076794284c8423024a69565f6b9f79b3aa7d775e9b13e64318",
+      "solute_map_sha256": "74c399c0517cdce884d8f3327d8e3a8e1df77cb98abd7faf7328042804cb38a4",
+      "topology_sha256": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70",
+      "coordinates_sha256": "d86e9f09b7fe23905b6054fbae4af3845ad64e70170fefe37bd9b1aeb5a6c92b"
+    }
+  },
+  "sources_sha256": {
+    "docs/study-readiness/phase-06-sod3-imaging-v1.md": "61ca3196af5099536fae5c6ecdaff62366f8f44942ad64bceae0e788cd5e527c",
+    "docs/study-readiness/phase-06-sod3-synthetic-control-v1.md": "23a3e420507a2b8e1948be0393bd15a5b31a72169876fee7ae1d759d83cda236",
+    "research-results/20261030-sod3-cxcr4/gates/20261124/phase-05-recovery/local-closeout.json": "7555015c2bef0292978fd295d3a7723d3ca8f0568709fc75028e29d9a446209a",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/solvated-panel/atom-selections.tsv": "9cf1d562a21c435d07f71c1c550c23748294e77adafe7ae5fb277afde840a55a",
+    "research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/solvated-panel/solvent-relaxation.json": "7995b867995185fef3cb6e8aea4f7a2f3e93c19bc8c4904522ef94d2bd4a7c73",
+    "research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/check_sod3_imaging.py": "cf19252a44af7cf0e08ea093ce707a070b82aeb8f4e1e1571e4f5fb7c8d97a4c",
+    "research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/check_primary.py": "b951c8a9163365b01dfb1a49fe33cbc21b87978f59d749985dff5709006a60e7",
+    "scripts/test_phase6_core.py": "9d830836b867dfbd910b09ca0cab595bee9f70a818a69ec81c975d29303c167c",
+    "scripts/study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+    "examples/study_core_rmsd.rs": "ae1d94894f48f5018a9a7bf699d18642d67a0165eaa8698f326c9fa50a93cd3b",
+    "gumol-sim/src/analysis/assembly.rs": "f48b7c1aa3a5613850ac2cbf064ed5b8bd7e9dcb769cd54d08df02053558dae4",
+    "gumol-sim/src/analysis/reconstruct.rs": "8cc9b165390a7b95f8a8d3f86b2c3e69778926d258dfd1d313c4ebf3746fea27"
+  }
+}

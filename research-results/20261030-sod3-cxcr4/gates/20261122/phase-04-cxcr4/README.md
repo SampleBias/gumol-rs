@@ -1,6 +1,6 @@
 # Phase 4 · CXCR4 active-state starting coordinates
 
-The current panel contains eight complete CXCL12–CXCR4–Gi complexes embedded in hydrated POPC. All eight Amber packages passed Gumol import and static force comparison with OpenMM. Reference 41001 also passed fixed-cell conditioning and completed four native CPU startup steps. The local model build is closed. [Closeout, remaining qualification and replay](REFERENCE_STARTUP.md) [Current packages, checks and reproduction](MEMBRANE_PREPARATION.md)
+The current panel contains eight complete CXCL12–CXCR4–Gi complexes embedded in hydrated POPC. All eight Amber packages passed Gumol import and static force comparison with OpenMM. Both seeds of every construct passed unrestrained fixed-cell conditioning, the fine-grid comparison and four native CPU startup steps. Local preparation closed on 24 November 2026. [Current panel results and remaining qualification](PANEL_CONDITIONING.md) · [First reference startup](REFERENCE_STARTUP.md) · [Current packages, checks and reproduction](MEMBRANE_PREPARATION.md)
 
 ## Coordinate build history
 

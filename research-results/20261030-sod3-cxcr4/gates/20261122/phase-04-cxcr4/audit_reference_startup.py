@@ -1,4 +1,4 @@
-"""Verify the native fixed-cell CPU startup against the archived CXCR4 reference."""
+"""Verify a native fixed-cell CPU startup against its archived CXCR4 model."""
 
 import argparse
 import json
@@ -14,9 +14,11 @@ RECORDS = HERE / "membranes" / "conditioned" / "CXCR4_reference-41001"
 CONFIG = HERE / "membranes" / "reference-cpu-startup.toml"
 
 
-def audit(run, stdout, binary):
-    cpu = load_json((RECORDS / "cpu-readback.json").read_text())
-    point = load_json((RECORDS / "fine-point.json").read_text())
+def audit(run, stdout, binary, records=RECORDS):
+    cpu = load_json((records / "cpu-readback.json").read_text())
+    point = load_json((records / "fine-point.json").read_text())
+    panel = load_json((CONFIG.parent / "panel-readback.json").read_text())
+    parent = panel["models"][cpu["label"]]["static_comparison"]
     receipt = cpu["stages"][-1]
     top = sha(run / "system.prmtop")
     coordinates = sha(run / "conditioned.inpcrd")
@@ -25,7 +27,8 @@ def audit(run, stdout, binary):
             and point["passes_static_comparison"] and point["label"] == cpu["label"]
             and all(point["projected_force_screens"][engine]["passed"] for engine in ("gumol", "openmm"))
             and point["coordinate_sha256"] == coordinates == receipt["restart_sha256"]
-            and point["topology_sha256"] == top == cpu["topology_sha256"]
+            and point["topology_sha256"] == top == cpu["topology_sha256"] == parent["topology_sha256"]
+            and cpu["coordinates_sha256"] == parent["coordinate_sha256"]
             and sha(CONFIG) == sha(run / "input.toml")):
         raise ValueError("startup inputs differ from the fixed-cell and fine-grid receipts")
     native = load_json(stdout.read_text())
@@ -76,5 +79,8 @@ if __name__ == "__main__":
     parser.add_argument("run_directory", type=Path)
     parser.add_argument("gumol_stdout", type=Path)
     parser.add_argument("gumol_binary", type=Path)
+    parser.add_argument("--records", type=Path, default=RECORDS,
+                        help="directory with the model's CPU readback and fine-grid comparison")
     args = parser.parse_args()
-    print(json.dumps(audit(args.run_directory, args.gumol_stdout, args.gumol_binary), indent=2, allow_nan=False))
+    print(json.dumps(audit(args.run_directory, args.gumol_stdout, args.gumol_binary, args.records),
+                     indent=2, allow_nan=False))

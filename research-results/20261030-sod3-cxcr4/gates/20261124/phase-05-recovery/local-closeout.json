@@ -1,0 +1,271 @@
+{
+  "checks": {
+    "cargo clippy --offline --locked -p gumol --example study_segment --features pme,gpu -- -D warnings": {
+      "exit_code": 0,
+      "log_sha256": "690790bb32a6485e493437b046d49944548c39c00116f9c2d793c69863ffdd2a"
+    },
+    "cargo test --locked --offline --release -p gumol --features pme --example study_segment": {
+      "exit_code": 0,
+      "log_sha256": "313b89e88c4ec5c7d281814bb5767d3db3aaada56fa5ab9d6a4f39635cd4bc18"
+    },
+    "python3 -B -m unittest discover -s scripts -p test_study_attempt.py -v": {
+      "exit_code": 0,
+      "log_sha256": "a8a992ba73faec03ef7d4f7ff89376516f621644377d9e284f1d34f034ceb6db"
+    }
+  },
+  "failed_attempt": {
+    "copied_record_sha256": "cbcee5f6aa5438ae10e222d491473ab9a5aa763d9942cdbdf68e0f6ee9f2c8b0",
+    "file_count": 9,
+    "record_sha256": "cbcee5f6aa5438ae10e222d491473ab9a5aa763d9942cdbdf68e0f6ee9f2c8b0",
+    "run_error": {
+      "error": "attempt record differs from supplied digest",
+      "status": "error"
+    },
+    "run_exit": 1,
+    "verification": {
+      "error": "attempt record differs from supplied digest",
+      "stage": "parent",
+      "state": "failed",
+      "status": "verified"
+    }
+  },
+  "git_head": "46c19210f3cdc21d29fa084ac8fb66f85040bbb9",
+  "prepared_comparator_evidence_sha256": "9d2058cfa87e896e1fb8e4af75df2acf12796a35088fc3e15d726c53a6fa4197",
+  "schema_version": 1,
+  "scope": "Single-host CPU engineering closeout, read-only SOD3 staging and verified local transfer; production qualification pending",
+  "sod3_static": {
+    "cases": {
+      "SOD3_C195S_mature": {
+        "atoms": 309528,
+        "common_backbone_atoms": 2624,
+        "direction": "static staging only",
+        "files_sha256": {
+          "solvent-relaxed.inpcrd": "c21b7ac8d5bb9c3b2336b0b7256db1b8e115b301075b1726954045a2995f8415",
+          "system.inpcrd": "7d703bf3a32c4cdd314f51eacfdb5e7673de455fc1eecbf64e1661fb3c6d4bcd",
+          "system.prmtop": "9d4135048bb060602698d19106dd5bbfd7569047709e1a708676f2cf331f4499"
+        },
+        "native_validation": {
+          "atoms": 309528,
+          "input": "dev_archive/generated/phase-03-sod3/20261120-reduced/SOD3_C195S_mature/solvent-relaxed.toml",
+          "operation": "validate",
+          "radiation": false,
+          "schema_version": 3,
+          "status": "ok",
+          "steps": 0,
+          "version": "0.1.0-46c1921"
+        },
+        "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689",
+        "specifications": {
+          "physiologic": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "e961e74ee40dabd9d23504448989caa390f10822c03a74939f7c4f3797ccc7f3",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          },
+          "thermal": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "4f0072e1bf2541976961b698a5aefc88a917d9a5465ef7a215edf2f0b13b1cc9",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          }
+        }
+      },
+      "SOD3_N180A_R186A_mature": {
+        "atoms": 311606,
+        "common_backbone_atoms": 2624,
+        "direction": "static staging only",
+        "files_sha256": {
+          "solvent-relaxed.inpcrd": "d86e9f09b7fe23905b6054fbae4af3845ad64e70170fefe37bd9b1aeb5a6c92b",
+          "system.inpcrd": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+          "system.prmtop": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70"
+        },
+        "native_validation": {
+          "atoms": 311606,
+          "input": "dev_archive/generated/phase-03-sod3/20261120-reduced/SOD3_N180A_R186A_mature/solvent-relaxed.toml",
+          "operation": "validate",
+          "radiation": false,
+          "schema_version": 3,
+          "status": "ok",
+          "steps": 0,
+          "version": "0.1.0-46c1921"
+        },
+        "selection_sha256": "5cff1ffabc849f076794284c8423024a69565f6b9f79b3aa7d775e9b13e64318",
+        "specifications": {
+          "physiologic": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "d983836320440c9e646dd4fdf9b7d08589eef7b9c172bb84e6ede1f5e8eee345",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          },
+          "thermal": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "37824fdc80619db9b4e228ba3c3a88c3c128f410fcb4919a38ac7e39d95e9be4",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          }
+        }
+      },
+      "SOD3_R213G_mature": {
+        "atoms": 307539,
+        "common_backbone_atoms": 2624,
+        "direction": "static staging only",
+        "files_sha256": {
+          "solvent-relaxed.inpcrd": "649b2f930258cd2a1978e063c0c6451381d4f3bff9cfda82bcc918d74e481dca",
+          "system.inpcrd": "887a30862f7ae309612b891456b32a33f36f1361977d24a79cc77cb4bff50b9e",
+          "system.prmtop": "c9bcf001cbc23fe0d57d7f7e4066722b5bab9566053e385277bdbb2c26462fac"
+        },
+        "native_validation": {
+          "atoms": 307539,
+          "input": "dev_archive/generated/phase-03-sod3/20261120-reduced/SOD3_R213G_mature/solvent-relaxed.toml",
+          "operation": "validate",
+          "radiation": false,
+          "schema_version": 3,
+          "status": "ok",
+          "steps": 0,
+          "version": "0.1.0-46c1921"
+        },
+        "selection_sha256": "97b0b498f331443a083765ef9bf26b02743c630b093c872e5c71110c252fcce1",
+        "specifications": {
+          "physiologic": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "db4cc3abafa52d8c0de2ae62d808636c258c1b6f110176018141e85ddbf715f8",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          },
+          "thermal": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "95e3c8375fe390705daa678d9444b653febff5ea90b742d980b7748aff9d434f",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          }
+        }
+      },
+      "SOD3_reference": {
+        "atoms": 309516,
+        "common_backbone_atoms": 2624,
+        "direction": "static staging only",
+        "files_sha256": {
+          "solvent-relaxed.inpcrd": "58ed2623b546557c2cb11d99b5df73ce7b4d418be8b64611fe2cd3dac70c8d5e",
+          "system.inpcrd": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+          "system.prmtop": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4"
+        },
+        "native_validation": {
+          "atoms": 309516,
+          "input": "dev_archive/generated/phase-03-sod3/20261120-reduced/SOD3_reference/solvent-relaxed.toml",
+          "operation": "validate",
+          "radiation": false,
+          "schema_version": 3,
+          "status": "ok",
+          "steps": 0,
+          "version": "0.1.0-46c1921"
+        },
+        "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689",
+        "specifications": {
+          "physiologic": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "26159f654e03b9b48afa612cba43ff778ebd4e59081937e60f861bd3c9da940d",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          },
+          "thermal": {
+            "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+            "spec_sha256": "7c8f1875fbdc1af1f7b13cd92d1ca6ae5d1031b2a84ae16fdd19e52391af66b7",
+            "study_sha256": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468"
+          }
+        }
+      }
+    },
+    "source_endpoint_readback_sha256": "c3af639b275860a2b9b1877f05073c5732aae856970d988f40edea090f79331b",
+    "source_selection_sha256": "9cf1d562a21c435d07f71c1c550c23748294e77adafe7ae5fb277afde840a55a",
+    "validation_binary_sha256": "77407ba1b3626f2662bd2a021068806f4e364d59210b2a698085426cc6f881ad",
+    "worker_sha256": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8"
+  },
+  "source_files_sha256": {
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "examples/study_segment.rs": "2c28526cd95c4c2af5fbfeb93fb5a5200219051c2220afd3f21c31a1f73809cd",
+    "scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "scripts/phase5_membrane_preflight.py": "31fdb0a1426ca85913cf22db198403d99f92660df368ba49dda3c9c50de4a1f6",
+    "scripts/phase5_recovery_probe.py": "99d9849de259d7263e449d6c07af518d86bca25f9f949fab3a797778390006b5",
+    "scripts/study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+    "scripts/study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5",
+    "scripts/test_study_attempt.py": "32b77b12639a7b45a01ac3c9c3d5ad71770d2f03d0672f42f4a33ef26e7a53da"
+  },
+  "storage": {
+    "restore": "btrfs",
+    "source": "btrfs",
+    "transfer": "tmpfs"
+  },
+  "transfers": {
+    "physiologic": {
+      "archived_comparison_sha256": "9158b7f8dda22d1b00007274488593e27adf16046f0d292f04fcf580c6dd5377",
+      "continued_chain": {
+        "end": 4,
+        "run_complete": true,
+        "segments": 2,
+        "status": "ok"
+      },
+      "continued_record_sha256": "71cacfa81b3b19c761040d997246f6b61e38ad773cc7e40a267a38e3a98912bf",
+      "copy_verification": {
+        "end": 4,
+        "run_complete": true,
+        "schema_version": 1,
+        "segments": 2,
+        "status": "ok",
+        "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+        "verification": "record-and-artifact-integrity"
+      },
+      "manifest_sha256": "c0a781dd99083167163efc7395b882eb152792526fd1b0de7daa4f26010b648b",
+      "native_verification": {
+        "end": 4,
+        "run_complete": true,
+        "segments": 2,
+        "status": "ok"
+      },
+      "parent_sha256": "73b90995a646b274b2eb3df1d490df2e4d154c48eb00aca9e9d655a80f5a56aa",
+      "resources": {
+        "exit_code": 0,
+        "peak_rss_KiB": 9326460,
+        "timed_out": false,
+        "wall_seconds": 131.07674586100075
+      },
+      "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+      "terminal_segment_files_sha256": {
+        "checkpoint.json": "564094ddcdd30e1e088ce9620b64d8f29f6a3c2b220b179e405f20f3f80ad1e0",
+        "samples.jsonl": "563e83f07a1fd4c048898cb2a456fd4004eb7c86b346ad238bf493afb0497519",
+        "segment.trr": "2787c2977cbacc8e61adce864b683f7abda7872a8621ed40b93cff7fffb181a7"
+      }
+    },
+    "thermal": {
+      "archived_comparison_sha256": "39d6a02afb06ffecbf96beb96e3e9aa227799ec49d0933fd79ab9267f87857db",
+      "continued_chain": {
+        "end": 4,
+        "run_complete": true,
+        "segments": 2,
+        "status": "ok"
+      },
+      "continued_record_sha256": "1d2e9b63529679373aa6b3e9ba026c626f241805df41a23746d8145257214801",
+      "copy_verification": {
+        "end": 4,
+        "run_complete": true,
+        "schema_version": 1,
+        "segments": 2,
+        "status": "ok",
+        "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+        "verification": "record-and-artifact-integrity"
+      },
+      "manifest_sha256": "f0b40a0801e5d3c50812d38a463887c1812b2655d4dc5aaea43bfaf7ffa1d5e5",
+      "native_verification": {
+        "end": 4,
+        "run_complete": true,
+        "segments": 2,
+        "status": "ok"
+      },
+      "parent_sha256": "fde209d6120a5486920a30e21eb8c463907b15eddbf823449b6f2c9c96f11ae0",
+      "resources": {
+        "exit_code": 0,
+        "peak_rss_KiB": 9324372,
+        "timed_out": false,
+        "wall_seconds": 127.27387858999828
+      },
+      "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+      "terminal_segment_files_sha256": {
+        "checkpoint.json": "9f8f96291ea84c31d6264454b6c040913bbd5358ed8f1efcfbb0cb7f00389ac5",
+        "samples.jsonl": "f972d1b037eb21498d3b0575bedd90c41d9c7b74e24bb1c02cdf56acde3525d9",
+        "segment.trr": "39340b1dd0c00f9f793f80f6e4cc2af214335e0b5585a3d85cc266f3cdc5d61f"
+      }
+    }
+  }
+}

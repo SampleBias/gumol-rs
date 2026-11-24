@@ -29,9 +29,13 @@ mod selection;
 mod lattice_diagnostic;
 
 pub use self::assembly::{AnchoredAssembly, AssemblyLink};
-pub use self::geometry::BlockMean;
+pub use self::geometry::{fitted_coordinates, fitted_rmsd, radius_of_gyration_at, BlockMean};
+pub use self::hbond::{
+    triplet_present as hbond_present, validate_triplet as validate_hbond_triplet,
+};
 pub use self::hbond::{MAX_DISTANCE as HBOND_MAX_DISTANCE, MIN_ANGLE_DEGREES as HBOND_MIN_ANGLE};
 pub use self::reconstruct::WholeMolecule;
+pub use self::sasa::periodic_site_area;
 pub use self::sasa::PROBE_RADIUS;
 pub use self::selection::SelectionQuery;
 
@@ -40,9 +44,7 @@ use std::fmt;
 
 use gumol_core::{System, Vector3D};
 
-use self::geometry::{
-    block_means, fitted_coordinates, fitted_rmsd, pair_distance, radius_of_gyration,
-};
+use self::geometry::{block_means, pair_distance, radius_of_gyration};
 use self::hbond::count as count_hbonds;
 use self::sasa::{area as sasa_area, SPHERE_POINTS};
 

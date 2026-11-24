@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-24",
+  "scope": "Single-host rehearsal of the receiving procedure for two existing engineering chains and one failed attempt.",
+  "archive": {
+    "local_path": "dev_archive/generated/phase5-deployment-restore-20261124/phase5-recovery.tar.gz",
+    "sha256": "9499d7946270175e24321d15447917ffa3d7021550b060108ca68450ff521d35",
+    "compressed_bytes": 252200710,
+    "payload_bytes": 813650293,
+    "regular_files": 78
+  },
+  "inputs": {
+    "local_closeout_sha256": "7555015c2bef0292978fd295d3a7723d3ca8f0568709fc75028e29d9a446209a",
+    "receiver_instructions_sha256": "7a8da74194221c7a4a1fc73b5e8bfb7b618da892ac326f32c86aa8158c332ab2",
+    "verifier_sha256": {
+      "phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+      "study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+      "study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5"
+    }
+  },
+  "local_checks": {
+    "portable_restore_and_verify_exit": 0,
+    "native_verify_exit": {
+      "physiologic": 0,
+      "thermal": 0
+    },
+    "receipts": {
+      "physiologic": {
+        "restore": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "verification": "record-and-artifact-integrity",
+          "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b"
+        },
+        "verify": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "verification": "record-and-artifact-integrity",
+          "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b"
+        },
+        "native": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true
+        }
+      },
+      "thermal": {
+        "restore": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "verification": "record-and-artifact-integrity",
+          "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671"
+        },
+        "verify": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "verification": "record-and-artifact-integrity",
+          "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671"
+        },
+        "native": {
+          "status": "ok",
+          "segments": 2,
+          "end": 4,
+          "run_complete": true
+        }
+      }
+    },
+    "failed_attempt_verification": {
+      "status": "verified",
+      "state": "failed",
+      "stage": "parent",
+      "error": "attempt record differs from supplied digest"
+    },
+    "wrong_archive_digest": {
+      "exit": 1,
+      "created_receiver_directory": false
+    },
+    "extracted_files_matching_original_sha256": 78
+  },
+  "deployment": {
+    "second_machine_tested": false,
+    "deployment_storage_tested": false,
+    "independent_digest_custody_established": false,
+    "full_system_strict_gpu_tested": false
+  }
+}

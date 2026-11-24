@@ -287,7 +287,7 @@ def completed_record(root, pin):
     return record
 
 
-def verify(root, pin, worker):
+def verify_artifacts(root, pin):
     record = completed_record(root, pin)
     files = record["files"]
     start, end = record["start"], record["end"]
@@ -295,7 +295,7 @@ def verify(root, pin, worker):
     require(set(files) == expected and all(identity(root/n) == files[n] for n in expected), "artifact identity mismatch")
     spec = read(root/"spec.json")
     check_spec(spec)
-    require(record["spec_sha256"] == files["spec.json"]["sha256"] and sha(worker) == spec["worker_sha256"]
+    require(record["spec_sha256"] == files["spec.json"]["sha256"] and spec["worker_sha256"]
             == files["worker"]["sha256"] and all(files[n]["sha256"] == spec["inputs"][r]["sha256"] for r,n in ROLES.items()),
             "specification and snapshot pins differ")
     cadence = spec["frame_every"]
@@ -305,11 +305,17 @@ def verify(root, pin, worker):
         require(record["parent"]["checkpoint_sha256"] == files["parent.checkpoint"]["sha256"], "parent checkpoint differs")
     else:
         require(record["parent"] is None, "unexpected parent")
+    return record, spec
+
+
+def verify(root, pin, worker):
+    record, spec = verify_artifacts(root, pin)
+    require(sha(worker) == spec["worker_sha256"], "verification worker differs from specification")
     row = select(worker, root/"study.toml", root/"matrix.csv", spec)
     cell, config = controls(spec, row, record["spec_sha256"])
     require(canonical(cell) == (root/"cell.json").read_bytes() and canonical(config) == (root/"control.json").read_bytes()
             and row["run_id"] == record["run_id"], "matrix or numerical controls differ")
-    check_outputs(root, spec, worker, start, end)
+    check_outputs(root, spec, worker, record["start"], record["end"])
     return record
 
 
@@ -472,14 +478,15 @@ def reconcile(root):
 
 
 def chain(roots, pin, worker):
+    require(roots, "empty segment chain")
     previous = None
     for root in reversed(roots):
-        record = verify(root, pin, worker)
+        record = verify_artifacts(root, pin)[0] if worker is None else verify(root, pin, worker)
         if previous:
-            require(previous["start"] == record["end"] and previous["spec_sha256"] == record["spec_sha256"]
+            require(previous["parent"] and previous["start"] == record["end"] and previous["spec_sha256"] == record["spec_sha256"]
                     and previous["host"] == record["host"] and previous["parent"]["checkpoint_sha256"] ==
                     record["files"]["checkpoint.json"]["sha256"], "segment lineage differs")
-        if root == roots[-1]:
+        else:
             end = record["end"]
         previous = record
         pin = record["parent"]["record_sha256"] if record["parent"] else None

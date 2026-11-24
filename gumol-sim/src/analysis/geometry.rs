@@ -14,18 +14,30 @@ use super::AnalysisError;
 /// unwrapped group, which is the radius of gyration of a molecule that has
 /// not been split across the cell.
 pub fn radius_of_gyration(system: &System, indices: &[usize]) -> Result<f64, AnalysisError> {
+    radius_of_gyration_at(system.particles().position, system.particles().mass, indices)
+}
+
+/// Mass-weighted radius in Å for explicitly imaged positions and Amber-order masses.
+pub fn radius_of_gyration_at(
+    positions: &[Vector3D],
+    masses: &[f64],
+    indices: &[usize],
+) -> Result<f64, AnalysisError> {
+    if positions.len() != masses.len() || indices.iter().any(|&i| i >= positions.len()) {
+        return Err(AnalysisError::new("inconsistent radius-of-gyration selection or masses"));
+    }
     if indices.is_empty() {
         return Err(AnalysisError::new("radius of gyration needs at least one atom"));
     }
     let mut weight = 0.0;
     let mut center = Vector3D::zero();
     for &index in indices {
-        let mass = system.particles().mass[index];
+        let mass = masses[index];
         if !mass.is_finite() || mass < 0.0 {
             return Err(AnalysisError::new(format!("atom {index} has an invalid mass")));
         }
         weight += mass;
-        center += system.particles().position[index] * mass;
+        center += positions[index] * mass;
     }
     if weight <= 0.0 {
         return Err(AnalysisError::new("radius of gyration needs a positive total mass"));
@@ -33,10 +45,14 @@ pub fn radius_of_gyration(system: &System, indices: &[usize]) -> Result<f64, Ana
     center /= weight;
     let mut second = 0.0;
     for &index in indices {
-        let mass = system.particles().mass[index];
-        second += mass * (system.particles().position[index] - center).norm2();
+        let mass = masses[index];
+        second += mass * (positions[index] - center).norm2();
     }
-    Ok((second / weight).sqrt())
+    let rg = (second / weight).sqrt();
+    if !rg.is_finite() {
+        return Err(AnalysisError::new("nonfinite radius of gyration"));
+    }
+    Ok(rg)
 }
 
 /// Minimum-image distance between two atoms, in Å.

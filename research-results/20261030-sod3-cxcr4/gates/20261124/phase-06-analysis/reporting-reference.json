@@ -1,0 +1,29 @@
+{
+  "kind": "phase6-development-report-check-v1",
+  "production_replicas": 0,
+  "synthetic_input_sha256": "8edfd1a3ec3453cac5a64136e5b9ba2146d4c17baa54373ee2a568103f5cdeb4",
+  "archived_contrasts_sha256": "dd33995f15d240773eb99a83652a14ac24990d1d5b598150698ee319bfdb49f8",
+  "synthetic_replicas": 80,
+  "verified_contrasts": 4,
+  "figure_sha256": "b09dcf058009387d3caa7a0105a5dacbf83bcbdbe1e61547970dbe7e1dad072d",
+  "rehearsal_replica_states": {
+    "unassessable": 1,
+    "failed": 1,
+    "missing": 78
+  },
+  "rehearsal_measurement_sha256": "8acaedb7b578060060e23a98a78b05143c26875034809b05a3ecc41584525586",
+  "rehearsal_manifest_sha256": "8a02bf4853a216b79dbaafe5c34ffc3bc4ec6c20a7b68f16f40e298d30736ff5",
+  "rehearsal_mean_angstrom": 0.009245061348759463,
+  "rehearsal_block_means_angstrom": [
+    0.009245061348759463,
+    0.009245061348759463,
+    0.009245061348759463,
+    0.009245061348759463,
+    0.009245061348759463
+  ],
+  "reporter_sha256": "8c7a47e52335ba007499ed6b8739521580ea308c31e1f74a1970cf1565a6a362",
+  "statistics_sha256": "2862eca6730f5592c12dc308d89c2f738f50411972a188fd08c69f204c9ffd66",
+  "check_sha256": "b7d44ca2dd21f542c62f4736d622808632a32c1c06154d8a6178a76c760665b7",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+}

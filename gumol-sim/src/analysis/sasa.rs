@@ -60,6 +60,47 @@ pub fn area(
     Ok(total)
 }
 
+/// Area in Å² of one atom with every system atom occluding under fixed orthorhombic images.
+/// The cell must permit one unique potentially overlapping image per neighbour.
+pub fn periodic_site_area(system: &System, site: usize) -> Result<f64, AnalysisError> {
+    if site >= system.size() || system.cell.shape() != gumol_core::CellShape::Orthorhombic {
+        return Err(AnalysisError::new(
+            "periodic site area requires a valid atom and orthorhombic cell",
+        ));
+    }
+    let radii = expanded_radii(system, PROBE_RADIUS);
+    let max_radius = radii.iter().copied().fold(0., f64::max);
+    if system
+        .cell
+        .lengths()
+        .iter()
+        .any(|&length| !length.is_finite() || length <= 4. * max_radius)
+    {
+        return Err(AnalysisError::new("cell is too small for unique occluding images"));
+    }
+    let positions = system.particles().position;
+    let radius = radii[site];
+    let mut nearby = Vec::new();
+    for (other, &other_radius) in radii.iter().enumerate() {
+        let mut offset = positions[other] - positions[site];
+        if !offset.iter().all(|v| v.is_finite()) {
+            return Err(AnalysisError::new("nonfinite site or occluder position"));
+        }
+        system.cell.vector_image(&mut offset);
+        if other != site && offset.norm2() < (radius + other_radius).powi(2) {
+            nearby.push((offset, other_radius.powi(2)));
+        }
+    }
+    let exposed = sphere_directions(SPHERE_POINTS)
+        .into_iter()
+        .filter(|direction| {
+            let point = *direction * radius;
+            nearby.iter().all(|&(center, r2)| (point - center).norm2() >= r2)
+        })
+        .count();
+    Ok(4. * std::f64::consts::PI * radius.powi(2) * expanded_count(exposed, SPHERE_POINTS))
+}
+
 fn expanded_count(exposed: usize, points: usize) -> f64 {
     exposed as f64 / points as f64
 }
@@ -144,5 +185,31 @@ impl Grid {
             }
         }
         false
+    }
+}
+
+#[cfg(test)]
+mod periodic_tests {
+    use super::*;
+    use gumol_core::{Molecule, Particle, UnitCell};
+
+    #[test]
+    fn site_area_matches_isolated_buried_and_periodic_spherical_cap() {
+        let mut system = System::with_cell(UnitCell::cubic(30.0));
+        system.add_molecule(Molecule::new(Particle::with_position("C", [0., 0., 0.].into())));
+        let r = 1.70 + PROBE_RADIUS;
+        let full = 4. * std::f64::consts::PI * r * r;
+        assert!((periodic_site_area(&system, 0).unwrap() - full).abs() < 1e-12);
+        system.add_molecule(Molecule::new(Particle::with_position("C", [28., 0., 0.].into())));
+        let cap = 2. * std::f64::consts::PI * r * (r - 1.);
+        let actual = periodic_site_area(&system, 0).unwrap();
+        assert!((actual - (full - cap)).abs() < 2.);
+        system.particles_mut().position[1][0] = -2.;
+        assert_eq!(periodic_site_area(&system, 0).unwrap(), actual);
+        system.particles_mut().position[1][0] = 0.;
+        system.particles_mut().name[1] = "S".into();
+        assert_eq!(periodic_site_area(&system, 0).unwrap(), 0.);
+        system.cell = UnitCell::cubic(10.);
+        assert!(periodic_site_area(&system, 0).is_err());
     }
 }

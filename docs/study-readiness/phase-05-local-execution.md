@@ -42,10 +42,13 @@ python3 -B scripts/study_attempt.py specification "$worker" examples/study_panel
     --stage screen --protein CXCR4_reference --condition physiologic --replicate-seed 1 \
     --ensemble nvt --backend cpu --temperature-k 50 --frame-every 1 --total-steps 2 \
     --wall-seconds 900 --address-space-mib 16000 --file-limit-mib 1600 > "$work/spec.json"
-pin=$(sha256sum "$work/spec.json" | cut -d' ' -f1)
+python3 -B scripts/phase5_membrane_preflight.py "$work/spec.json" --model-start 41001 > "$work/model-binding.json"
+pin=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["spec_sha256"])' "$work/model-binding.json")
 python3 -B scripts/phase5_recovery_probe.py "$worker" "$work/spec.json" "$work/live" "$work/backup" \
     --spec-sha256 "$pin" --splits 1
 ```
+
+The membrane preflight matches the construct named in the specification and its explicit Phase 4 coordinate seed to the archived topology, conditioned coordinates and transmembrane selection. Seeds 41001 and 41002 share a topology within each construct. Their conditioned coordinate hashes distinguish them. The model binding records the specification digest and the Phase 4 evidence digests, so it can also be checked on a restored specification after the original input paths are gone. The runner checks the bytes of its input snapshots against those specification pins. [Prepared-model preflight](../../scripts/phase5_membrane_preflight.py)
 
 The probe runs each segment in a separate process, verifies their chain, runs the uninterrupted control and compares concatenated TRR bytes, every sample and final checkpoint bytes exactly. It syncs a local backup, restores the segments preceding the final boundary, and uses the pinned parent to generate a new final segment. It compares that segment with the original, then restores the archived final segment and verifies the complete original chain. The pin in the example is calculated locally. Operational use requires an independent means of retaining the expected digest.
 
@@ -67,5 +70,21 @@ python3 -B scripts/phase5_recovery_probe.py "$worker" "$work/spec.json" "$work/l
 To advance from a backup after losing the original inputs, use `resume WORKER RESTORED_PARENT NEW_ATTEMPT --parent-sha256 PIN --end STEP`. The supervisor obtains the specification digest from the pinned parent record and reads the matrix, study definition, coordinates and other inputs from the restored directory. Use the worker whose digest the original specification records. The original host and runtime checks apply. The returned digest identifies the new child. Pass the restored prefix and new child to `verify-chain` to establish the new terminal boundary.
 
 For routine execution, `run WORKER SPEC ATTEMPT --spec-sha256 PIN --end STEP` publishes one segment. Add `--parent DIRECTORY --parent-sha256 PIN` to resume. Use `verify-chain WORKER FIRST [NEXT ...] --record-sha256 TERMINAL_PIN` in a separate process. Use `replay WORKER ORIGINAL NEW --record-sha256 PIN` to reproduce a segment entirely from its retained inputs, supplying the original parent and its pin for a continuation. Use `verify-failure DIRECTORY --record-sha256 PIN` to recheck a terminal failure. These commands return a single JSON result on stdout and exit nonzero on error. The runner lives alongside the existing diagnostic CLI and uses separate schemas.
+
+## Transfer and restore a published chain
+
+Supply the terminal record SHA-256 retained from the successful attempt and list the source segments in chronological order. The destination must be new. The following example uses a two-segment run. [Backup tool](../../scripts/study_backup.py)
+
+```sh
+python3 -B scripts/study_backup.py create "$backup" "$first" "$second" --record-sha256 "$terminal_pin"
+python3 -B scripts/study_backup.py verify "$backup" --record-sha256 "$terminal_pin"
+python3 -B scripts/study_backup.py restore "$backup" "$restored" --record-sha256 "$terminal_pin"
+python3 -B scripts/study_attempt.py verify-chain "$worker" "$restored/segment-1" "$restored/segment-2" \
+    --record-sha256 "$terminal_pin"
+```
+
+The first three commands need Python 3 on Linux and the repository scripts. They read the pinned records and artifact bytes without executing the archived worker. The last command uses the matching native worker to verify the matrix, physical clock, samples, trajectory and checkpoint. `resume` can then continue a restored prefix using the prefix's own pin. A prefix retains its actual end step and reports `run_complete: false`. A failed attempt can be transferred separately and checked with `verify-failure` using its failure-record digest.
+
+The backup writer syncs the files, segment directories and destination parent and publishes `chain.json` last. A copy interrupted before publication has no manifest. Retry in a fresh destination. A final directory-sync error can leave the manifest visible. The successful command receipt records the completed sync, and a later verification checks the currently readable bytes. Deployment still requires storage-specific durability evidence, independent custody of the expected pin and access from another machine.
 
 The water regressions use a 342-atom Phase 2 TIP3P fixture with an explicitly enlarged 32 Å cell for the 10 Å cutoff. The fixture is a numerical recovery control. The pressure probe crosses proposal boundaries and compares accepted and rejected decisions. [Fixture](../../tests/data/phase5-recovery/water.tar.xz) · [Fault and continuity tests](../../scripts/test_study_attempt.py) · [Recorded local results](../../research-results/20261030-sod3-cxcr4/gates/20261123/phase-05-recovery/README.md)

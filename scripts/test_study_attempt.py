@@ -15,6 +15,8 @@ import unittest
 from unittest.mock import patch
 
 import study_attempt as runner
+import study_backup as backup
+from phase5_membrane_preflight import MEMBRANES, preflight
 from phase5_recovery_probe import probe
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,6 +49,29 @@ class StudyAttemptTests(unittest.TestCase):
                          spec_sha256=runner.sha(self.spec_file), end=end, parent=parent,
                          parent_sha256=runner.sha(parent/"attempt.json") if parent else None)
 
+    def test_membrane_spec_binds_conditioned_seed_and_selection(self):
+        label = "CXCR4_E343D-41002"
+        self.spec["protein"] = "CXCR4_E343D"
+        startup = runner.read(MEMBRANES / "conditioned" / label / "cpu-startup.json")
+        inputs = self.spec["inputs"]
+        inputs["coordinates"]["sha256"] = startup["coordinate_sha256"]
+        inputs["topology"]["sha256"] = startup["topology_sha256"]
+        with tarfile.open(MEMBRANES / "E343D.tar.xz") as package:
+            build = json.load(package.extractfile(f"{label}/build.json"))
+        inputs["selections"]["sha256"] = build["files_sha256"]["tm-amber-indices.txt"]
+        self.spec_file.write_bytes(runner.canonical(self.spec))
+        checked = preflight(self.spec_file, 41002)
+        self.assertEqual(checked["spec_sha256"], runner.sha(self.spec_file))
+        self.assertEqual(checked["model"], label)
+        with self.assertRaisesRegex(ValueError, "coordinates hash differs"):
+            preflight(self.spec_file, 41001)
+        for role, pin in (("coordinates", build["files_sha256"]["system.inpcrd"]),
+                          ("selections", "0"*64), ("topology", "0"*64)):
+            with self.subTest(role=role), patch.dict(inputs[role], sha256=pin):
+                self.spec_file.write_bytes(runner.canonical(self.spec))
+                with self.assertRaisesRegex(ValueError, f"{role} hash differs"):
+                    preflight(self.spec_file, 41002)
+
     def test_approved_matrix_and_distinct_streams(self):
         rows = runner.matrix(WORKER, ROOT/"examples/study_panel_draft.toml", runner.DEFAULT_MATRIX)
         self.assertEqual((len(rows), sum(r["stage"]=="pilot" for r in rows)), (96,16))
@@ -61,6 +86,8 @@ class StudyAttemptTests(unittest.TestCase):
         args = self.arguments("unused", 4)
         result = probe(WORKER,self.spec_file,args.spec_sha256,[4,7],self.base/"live",self.base/"backup")
         self.assertTrue(result["passed"])
+        self.assertTrue(result["backup_integrity"]["run_complete"])
+        self.assertEqual(result["backup_integrity"]["terminal_record_sha256"], result["segment_pins"][-1])
         roots = [self.base/"live"/f"segment-{i}" for i in range(1,4)]
         with self.assertRaises(ValueError):
             runner.chain(roots[1:], result["segment_pins"][-1], WORKER)
@@ -71,6 +98,62 @@ class StudyAttemptTests(unittest.TestCase):
             runner.chain(roots, result["segment_pins"][-1], WORKER)
         restored = [self.base/"live"/"restore"/r.name for r in roots]
         self.assertTrue(runner.chain(restored,result["segment_pins"][-1],WORKER)["run_complete"])
+
+    def test_portable_backup_verifies_without_worker_and_restores_pinned_chain(self):
+        first = self.arguments("first", 4)
+        prefix_pin = runner.run(first)["attempt_sha256"]
+        second = self.arguments("second", 12, first.attempt)
+        terminal_pin = runner.run(second)["attempt_sha256"]
+        prefix = self.base / "prefix"
+        archive = self.base / "archive"
+        with patch("study_attempt.subprocess.run", side_effect=AssertionError("unexpected worker execution")):
+            self.assertFalse(backup.copy_chain([first.attempt], prefix, prefix_pin)["run_complete"])
+            self.assertFalse(backup.verify_backup(prefix, prefix_pin)["run_complete"])
+            receipt = backup.copy_chain([first.attempt, second.attempt], archive, terminal_pin)
+            self.assertEqual(backup.verify_backup(archive, terminal_pin), receipt)
+        restored = self.base / "restored"
+        cli = [sys.executable, "-B", ROOT / "scripts/study_backup.py", "restore", archive]
+        bad = subprocess.run([*cli, restored, "--record-sha256", prefix_pin], capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertEqual(json.loads(bad.stdout)["status"], "error")
+        self.assertFalse(restored.exists())
+        self.assertEqual(json.loads(subprocess.check_output([*cli, restored, "--record-sha256", terminal_pin])), receipt)
+        self.assertTrue(runner.chain([restored/"segment-1", restored/"segment-2"], terminal_pin, WORKER)["run_complete"])
+        with self.assertRaises(FileExistsError):
+            backup.copy_chain([first.attempt], restored, prefix_pin)
+        alias = self.base / "existing-link"
+        alias.symlink_to(self.base / "absent", target_is_directory=True)
+        with self.assertRaises(FileExistsError):
+            backup.copy_chain([first.attempt], alias, prefix_pin)
+        self.assertFalse((self.base / "absent").exists())
+        with self.assertRaisesRegex(ValueError, "source and destination"):
+            backup.copy_chain([first.attempt], first.attempt/"nested", prefix_pin)
+        (archive / "segment-1" / "surplus").touch()
+        with self.assertRaisesRegex(ValueError, "unexpected backup segment contents"):
+            backup.verify_backup(archive, terminal_pin)
+        (archive / "segment-1" / "surplus").unlink()
+        trajectory = archive / "segment-2" / "segment.trr"
+        trajectory.chmod(0o600)
+        trajectory.write_bytes(b"partial")
+        with self.assertRaisesRegex(ValueError, "artifact identity mismatch"):
+            backup.verify_backup(archive, terminal_pin)
+
+    def test_portable_backup_keeps_partial_copies_unpublished(self):
+        first = self.arguments("first", 4)
+        pin = runner.run(first)["attempt_sha256"]
+        destination = self.base / "failed-copy"
+        with patch("study_backup.sync_dir", side_effect=[None, OSError(errno.EIO, "simulated sync failure")]):
+            with self.assertRaises(OSError):
+                backup.copy_chain([first.attempt], destination, pin)
+        self.assertFalse((destination / "chain.json").exists())
+        with self.assertRaises(FileNotFoundError):
+            backup.verify_backup(destination, pin)
+        second = self.arguments("second", 12, first.attempt)
+        end_pin = runner.run(second)["attempt_sha256"]
+        incomplete = self.base / "missing-parent"
+        with self.assertRaisesRegex(ValueError, "missing initial segment"):
+            backup.copy_chain([second.attempt], incomplete, end_pin)
+        self.assertFalse((incomplete / "chain.json").exists())
 
     def test_replay_from_restored_inputs_with_original_sources_removed(self):
         args=self.arguments("first",6)

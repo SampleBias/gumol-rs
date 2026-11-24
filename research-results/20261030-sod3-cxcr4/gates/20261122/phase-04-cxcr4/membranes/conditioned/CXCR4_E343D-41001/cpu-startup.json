@@ -1,0 +1,74 @@
+{
+  "label": "CXCR4_E343D-41001",
+  "topology_sha256": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649",
+  "coordinate_sha256": "23879cee2cd5215f0819e9b43b85ca9e075a2fd18f8b9cfeb5dc300b75b50e67",
+  "config_sha256": "aa4e9cfb335a1762ff16dc82a2464e1a0c87fae268396d3dd8481759de2a95ee",
+  "binary_sha256": "77407ba1b3626f2662bd2a021068806f4e364d59210b2a698085426cc6f881ad",
+  "stdout_sha256": "3bc4d485dd6b9ae9ad28903b293448b27d29243968c9f0b497981ce4ba575658",
+  "samples_sha256": "d8460b5e3b4c0a459414297ba7a60091feaa0d22956cff0bd3ff46b538129077",
+  "native": {
+    "schema_version": 3,
+    "status": "ok",
+    "operation": "run",
+    "input": "input.toml",
+    "version": "0.1.0-46c1921",
+    "atoms": 266962,
+    "steps": 4,
+    "radiation": false,
+    "gpu_requested": false,
+    "gpu_active": false,
+    "gpu_force_calls": 0,
+    "gpu_fallback_calls": 0,
+    "gpu_errors": 0,
+    "gpu_coulomb_calls": 0,
+    "gpu_coulomb_fallback_calls": 0,
+    "gpu_coulomb_errors": 0,
+    "gpu_coulomb_active": false,
+    "elapsed_ms": 147779,
+    "completed_steps": 4,
+    "physical_time_fs": 4,
+    "cascade_report": null
+  },
+  "geometry": {
+    "status": "passed",
+    "completed_steps": 4,
+    "constraint_count": 235149,
+    "maximum_relative_error": 9.999987094599059e-11,
+    "sha256": "54194c105f54ad56fad9b324f0a5ff5862feb3619838f85dd9876596f325b9d1"
+  },
+  "initial_maximum_relative_error": 6.122818979542648e-11,
+  "samples": [
+    {
+      "constraint_count": 235149,
+      "kind": "step",
+      "maximum_relative_error": 9.999882706725871e-11,
+      "step": 1,
+      "temperature_K": 49.15431767266169,
+      "volume_A3": 2879719.8956239996
+    },
+    {
+      "constraint_count": 235149,
+      "kind": "step",
+      "maximum_relative_error": 9.99984791076814e-11,
+      "step": 2,
+      "temperature_K": 46.77535402796635,
+      "volume_A3": 2879719.8956239996
+    },
+    {
+      "constraint_count": 235149,
+      "kind": "step",
+      "maximum_relative_error": 9.999987094599059e-11,
+      "step": 3,
+      "temperature_K": 43.352526283780904,
+      "volume_A3": 2879719.8956239996
+    },
+    {
+      "constraint_count": 235149,
+      "kind": "step",
+      "maximum_relative_error": 9.999093998350666e-11,
+      "step": 4,
+      "temperature_K": 39.54003662357489,
+      "volume_A3": 2879719.8956239996
+    }
+  ]
+}

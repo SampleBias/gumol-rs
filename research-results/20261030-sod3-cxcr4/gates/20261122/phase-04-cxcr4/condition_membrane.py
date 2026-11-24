@@ -15,6 +15,7 @@ from openmm import app, unit
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from hydration_relaxation import relax_waters
+from hydrated_atoms import relax_hydrated_atoms
 
 from build_scaffold import STUDY, require
 
@@ -28,6 +29,10 @@ BASE = STUDY/"gates/20261109/phase-02-build/membrane-preparation-protocol-v1.jso
 def file_hash(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def energy_descended(before, after):
+    return bool(np.isfinite([before, after]).all() and after <= before + 1e-5)
 
 
 def damped_integrator():
@@ -120,7 +125,8 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
                               constraints=app.HBonds, rigidWater=True, removeCMMotion=False,
                               ewaldErrorTolerance=1e-6)
     water, _ = ensure_rigid_water(system,top.topology)
-    if operation == "relax-water":
+    water_correction = operation in ("relax-water", "relax-water-batches", "relax-hydrated-atoms")
+    if water_correction:
         water_atoms = np.array([[a.index for a in r.atoms()] for r in top.topology.residues() if r.name == "HOH"])
     require(water["waters"] == meta["water_molecules"], "rigid-water inventory differs")
     nb, = (f for f in system.getForces() if isinstance(f,mm.NonbondedForce))
@@ -171,6 +177,11 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
             require(0 <= resume_stage < len(history) and history[resume_stage]["stage"] == resume_stage,
                     "requested restart stage is unavailable")
             history = history[:resume_stage+1]
+        for stage in history:
+            before, after = stage["energy_before_kJ_mol"], stage["energy_after_kJ_mol"]
+            require(energy_descended(before, after)
+                    and stage["constraint_relative_error_after_readback"] <= protocol["maximum_constraint_relative_error"],
+                    f"cannot resume through stage {stage['stage']} because its descent or geometry check failed")
         last = history[-1]
         first_stage = last["stage"] + 1
         if operation == "refine":
@@ -187,11 +198,14 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
             require("free_particle_minimization" in last and not last["fixed_cell_screens_pass"],
                     "tangent relaxation requires the free-particle result with residual force peaks")
             schedule = [(250, 0, 35.)]
-        elif damping or operation == "relax-water":
+        elif damping or water_correction:
             require(last["restraint_k"] == 0 and not last["fixed_cell_screens_pass"],
                     "damped relaxation requires an unrestrained checkpoint with residual forces")
-            lengths = (20, 80, 400, 1000) if operation == "damp-solute" else (100, 400, 1000, 2000)
-            schedule = [(n, 0, None) for n in (lengths if damping else (80,)*8)]
+            if water_correction:
+                lengths = (100 if operation == "relax-hydrated-atoms" else 80,)*8
+            else:
+                lengths = (20, 80, 400, 1000) if operation == "damp-solute" else (100, 400, 1000, 2000)
+            schedule = [(n, 0, None) for n in lengths]
         elif operation == "measure":
             require(last["restraint_k"] == 0, "measure an unrestrained checkpoint")
             schedule = [(0, 0, tolerance)]
@@ -220,19 +234,27 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
     # Save an early checkpoint before attempting the longer Phase 2 preparation stages.
     for stage, (iterations,k,tolerance) in enumerate(schedule, start=first_stage):
         ctx.setParameter("k", float(k))
-        # A zero-iteration measurement has one geometry. Repeated mixed-precision
-        # energy reductions can differ even when no particle moved.
+        # A measurement or rejected water move has one geometry. Repeated
+        # mixed-precision energy reductions can differ even when no particle moved.
         before = None
-        if iterations:
+        if iterations and not water_correction:
             before = ctx.getState(energy=True).getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)
         details = {}
-        if operation == "relax-water":
+        if water_correction:
             q = ctx.getState(positions=True).getPositions(asNumpy=True).value_in_unit(unit.nanometer)
-            details["rigid_water_relaxation"] = relax_waters(ctx, q, box, water_atoms, protocol)
+            if operation == "relax-hydrated-atoms":
+                correction = relax_hydrated_atoms(ctx, q, box, water_atoms, pairs, residues, protocol, iterations)
+                details["hydrated_atom_relaxation"] = correction
+            else:
+                correction = relax_waters(ctx, q, box, water_atoms, protocol, operation == "relax-water-batches")
+                details["rigid_water_relaxation"] = correction
+            if correction.get("selected_fraction"):
+                before = correction["initial_energy_kJ_mol"]
         elif damping:
             integ.step(iterations)
             details["damped_relaxation"] = {"steps": iterations, "step_ps": .0005, "velocity_retention": .85,
-                                            "mobile_atoms": meta["solute_atoms"] if operation == "damp-solute" else len(xyz)}
+                                            "mobile_atoms": meta["solute_atoms"] if operation == "damp-solute" else len(xyz),
+                                            "operation": operation}
         elif operation == "relax-peaks":
             q = ctx.getState(positions=True).getPositions(asNumpy=True).value_in_unit(unit.nanometer)
             details["local_tangent_relaxation"] = relax_force_peaks(ctx, q, box, pairs, residues, iterations)
@@ -262,7 +284,7 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
         saved = app.AmberInpcrdFile(str(crd)).getPositions(asNumpy=True).value_in_unit(unit.nanometer)
         err = constraint_error(saved,box,pairs,distances)
         rms, peak, residue_peak = float(np.sqrt(np.mean(squares)/3)), float(np.sqrt(squares.max())), float(local.max())
-        finite_descent = bool(np.isfinite([energy,before]).all() and energy <= before+1e-5)
+        finite_descent = energy_descended(before, energy)
         passed = bool(k == 0 and finite_descent and not bad and err <= protocol["maximum_constraint_relative_error"]
                       and rms <= protocol["maximum_tangent_force_component_rms_kj_mol_nm"]
                       and peak <= protocol["maximum_tangent_force_atom_norm_kj_mol_nm"]
@@ -273,6 +295,7 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
                                  "constraint_relative_error_after_readback": err, "intermolecular_heavy_pairs_below_2A": bad,
                                  "tangent_component_rms_kJ_mol_nm": rms, "max_atom_norm_kJ_mol_nm": peak,
                                  "max_residue_rms_kJ_mol_nm": residue_peak, "max_force_amber_index": int(np.argmax(squares))+1,
+                                 "max_rms_amber_residue": int(np.argmax(local))+1,
                                  "restart_sha256": file_hash(crd), "fixed_cell_screens_pass": passed})
         tmp = out/"conditioning.tmp"
         tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n")
@@ -281,7 +304,7 @@ def condition(package, out, resume=None, platform_name="CPU", operation=None, re
             raise ValueError("energy descent or serialized rigid geometry failed")
         if passed:
             break
-        if operation == "relax-water" and not details["rigid_water_relaxation"].get("selected_fraction"):
+        if water_correction and not correction.get("selected_fraction"):
             break
     return report["stages"][-1]["fixed_cell_screens_pass"]
 
@@ -298,6 +321,8 @@ if __name__ == "__main__":
     followup.add_argument("--damp", dest="operation", action="store_const", const="damp", help="dissipate residual forces across the whole unrestrained system at fixed cell")
     followup.add_argument("--damp-solute", dest="operation", action="store_const", const="damp-solute", help="relax the coupled protein atoms and check residuals on all particles")
     followup.add_argument("--relax-water", dest="operation", action="store_const", const="relax-water", help="relax rigid water residues with high projected forces")
+    followup.add_argument("--relax-water-batches", dest="operation", action="store_const", const="relax-water-batches", help="fit local rigid-water shells and verify energy and water residuals across the full box")
+    followup.add_argument("--relax-hydrated-atoms", dest="operation", action="store_const", const="relax-hydrated-atoms", help="adjust high-force unconstrained atoms and neighboring rigid waters together")
     followup.add_argument("--measure", dest="operation", action="store_const", const="measure", help="remeasure a serialized unrestrained restart without moving atoms")
     followup.add_argument("--relax-free", dest="operation", action="store_const", const="relax-free", help="relax atoms outside the constraint graph after the tighter schedule")
     followup.add_argument("--relax-peaks", dest="operation", action="store_const", const="relax-peaks", help="relax complete residues near residual force peaks with constraints")

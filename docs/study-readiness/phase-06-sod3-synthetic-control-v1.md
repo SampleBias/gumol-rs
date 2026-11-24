@@ -1,0 +1,5 @@
+# Phase 6 SOD3 synthetic positive control v1
+
+The original static test stopped at the 2.5 Å covalent bound. An independent read of the Amber bond lists found two Cys107–Cys189 S–S distances above the bound in each package. Retain that rejection for every original input. The original imaging protocol and numerical thresholds stay in effect. [Static test specification](phase-06-sod3-imaging-v1.md)
+
+For a separate software test, multiply coordinates of every atom of both bonded dimers by 0.8 about the origin in a temporary frame. Retain the original topology, identifiers, cell angles of 90 degrees, cell lengths, solvent and ions. Use this deliberately compressed geometry as the synthetic first frame. Repeat the wrapping, +1 Å displacement, +30 Å rejection and off-member selection controls from the static test specification. Use the known compressed, pre-wrapping core for the NumPy reference and the same tolerances. Record both the original static rejection and the synthetic result in each model receipt. These nonphysical control frames have no use as replacement starting models or study observations.

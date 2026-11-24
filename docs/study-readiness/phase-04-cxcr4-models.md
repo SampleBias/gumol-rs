@@ -1,6 +1,6 @@
 # Phase 4 — CXCR4 models and membrane preparation
 
-**Status:** Local model build closed on 23 November 2026. Scientific acceptance remains open · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
+**Status:** Local model build closed on 23 November 2026. All eight starts completed fixed-cell preparation and CPU startup on 24 November. Scientific acceptance remains open · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
 
 On 22 November 2026 the first Phase 4 build produced two matched C-tail starting conformations for each of the reference, R334X, E343K and E343D receptors. All eight retain the observed CXCL12–CXCR4–Gi assembly from 8K3Z. Readback recovered the expected sequences from A25 onward, the four deposited disulfides and the Giα chain break. A provisional membrane frame and 592 transmembrane backbone atom keys are available. [Build record, models and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/README.md)
 
@@ -10,7 +10,7 @@ The third build restores all 38 deposition-listed missing atoms in the retained 
 
 On 23 November 2026 the fourth build completed all five mature chains and exported eight neutral, solvated POPC boxes. Each includes a force-field topology, starting coordinates, per-atom solute mapping, and 592 verified transmembrane backbone indices. Gumol read all eight and reproduced the OpenMM static energy and forces within the declared limits. An early reference endpoint failed at Giα Asp26 CG. After coupled protein and rigid-water relaxation, the saved reference passed the fixed-cell screens. Its largest atom force was 66.88 kJ/mol/nm against a limit of 100 and its largest residue RMS was 23.34 against 25. Gumol completed four fixed-cell CPU steps on that reference. [Current models, chemistry and conditioning](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/MEMBRANE_PREPARATION.md) · [Per-model readback](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/membranes/panel-readback.json)
 
-The local closeout covers the eight static packages and reference 41001 through CPU startup. The other seven fixed-cell preparations, full reference heating, strict-GPU pressure and restart tests, and study-temperature membrane qualification remain pending. The project owner directed that compute stay local and independent review take place during final project QC. [Closeout evidence and replay](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/REFERENCE_STARTUP.md)
+The 23 November local closeout covered the eight static packages and reference 41001 through CPU startup. On 24 November the remaining seven starts passed the same checks. For both seeds of all four constructs, the archived coordinates passed the unrestrained fixed-cell checks, Gumol and OpenMM agreed at the startup mesh, and Gumol completed four constrained CPU steps at 1 fs. Full reference heating, strict-GPU pressure and restart tests, and study-temperature membrane qualification remain open. The project owner directed that compute stay local and independent review take place during final project QC. [Panel results and replay](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/PANEL_CONDITIONING.md) · [Original reference closeout](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/REFERENCE_STARTUP.md)
 
 ## Tasks
 
@@ -37,6 +37,7 @@ The local closeout covers the eight static packages and reference 41001 through 
 
 - [x] Record reproducible inputs for every construct, including force-field, membrane and selection provenance. Verify the eight archived packages and document assumptions and sensitivity checks. [Build record](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/MEMBRANE_PREPARATION.md)
 - [x] Pass the unrestrained fixed-cell force and geometry checks on the saved reference, compare fine-grid forces and exercise constrained native CPU startup.
+- [x] Complete the same fixed-cell checks on all eight archived membrane starts, including saved-coordinate readback, both fine-grid force screens and native CPU startup. [Per-model results](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/PANEL_CONDITIONING.md)
 - [ ] Qualify the route against the applicable Phase 2 gates and on the actual CXCR4 complex. Complete the heating ramp and hold, strict-GPU pressure and checkpoint replay, and evaluate membrane observables at both study temperatures. [Phase 2 pilot scope](phase-02-gpu-pilot-20261119-completed.md)
 - [ ] Carry independent input and evidence review into final project QC, as directed by the project owner. The development work can proceed in the meantime.
 

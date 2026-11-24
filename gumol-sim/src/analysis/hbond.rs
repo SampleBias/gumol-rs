@@ -79,7 +79,7 @@ fn donor_pair(system: &System, i: usize, j: usize) -> Option<(usize, usize)> {
 
 /// Validate an explicitly named donor–hydrogen–acceptor triplet.
 /// Chemical donor and acceptor suitability still requires model-specific review.
-pub(super) fn validate_triplet(
+pub fn validate_triplet(
     system: &System,
     donor: usize,
     hydrogen: usize,
@@ -117,7 +117,7 @@ pub(super) fn validate_triplet(
 }
 
 /// Evaluate the geometric criterion for a validated triplet in one frame.
-pub(super) fn triplet_present(
+pub fn triplet_present(
     system: &System,
     donor: usize,
     hydrogen: usize,

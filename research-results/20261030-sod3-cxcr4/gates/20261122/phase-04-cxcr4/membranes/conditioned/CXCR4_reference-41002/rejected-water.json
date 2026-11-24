@@ -1,0 +1,17 @@
+{
+  "label": "CXCR4_reference-41002",
+  "coordinates_sha256": "de0f79e99190be3731dbecf1e655affb27a327f3b881394b2582b04cf29c0ace",
+  "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+  "protocol_sha256": "1a9c2ddf45ef89c3cd33f0944374df3bc8b3e7d5a4e75c7b14e7fdb47bd12f3f",
+  "openmm": "8.6.1.dev-b399af4",
+  "code_revision": "46c19210f3cdc21d29fa084ac8fb66f85040bbb9",
+  "previous_stage": 16,
+  "previous_restart_sha256": "b9b879f072428bc3c97d857f907ab9c28ea3dbbe83c6dcc5eb00f3786d757758",
+  "stage": 17,
+  "platform": "CUDA",
+  "selected_fraction": 0,
+  "restart_sha256": "b9b879f072428bc3c97d857f907ab9c28ea3dbbe83c6dcc5eb00f3786d757758",
+  "energy_before_kJ_mol": -3919828.743376475,
+  "energy_after_kJ_mol": -3919828.7430238873,
+  "fixed_cell_screens_pass": false
+}

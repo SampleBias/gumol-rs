@@ -1,0 +1,26 @@
+# Phase 6 segment and report formats
+
+The production-format adapter reads a normalized post-equilibration NVT trajectory. It takes a manifest path, its expected SHA-256 and the locally built `study_core_rmsd` reader. A run uses one fixed orthorhombic cell, 2 fs steps, 5,000 steps per frame and 10,000,000 total steps. The production clock starts at the accepted equilibration boundary. The copy and checksum checks use private temporary storage. Set `TMPDIR` to a volume with room for the complete set of segments. Existing Phase 5 engineering backups have a separate verified entry point. [Screen adapter](../../scripts/phase6_screen.py) · [Engineering adapter](../../scripts/phase6_core.py)
+
+## Screen manifest v1
+
+The manifest is a JSON object. File references have a `path` (relative to the manifest or absolute) and the SHA-256 of its bytes in `sha256`. Obtain the expected manifest digest from the producer through the project's accepted evidence process. A checksum identifies bytes. The scientific review supplies their authority.
+
+| Field | Required content |
+| --- | --- |
+| `kind`, `ensemble` | `phase6-post-equilibration-screen-v1`, `fixed-cell-nvt` |
+| `cell` | The exact Phase 1 screen `protein`, `construct`, `temperature_K` string and integer `replicate` |
+| `matrix_sha256`, `velocity_seed`, `thermostat_seed` | The approved matrix digest and both streams for that row |
+| `model_start` | CXCR4 coordinate seed 41001 or 41002. Omit for SOD3. |
+| `timestep_fs`, `frame_every` | 2 and 5000 |
+| `topology`, `coordinates`, `selection` | File references for the Amber topology, released coordinates and the ordered one-based backbone indices |
+| `equilibration` | File reference to the release record with `kind=phase6-equilibration-release-v1`, the same `cell`, `accepted=true`, `topology_sha256` and `coordinates_sha256` |
+| `segments` | Ordered array. Each entry has file references named `record` and `trr`. |
+
+A segment record has `kind=phase6-screen-segment-v1`, the same `cell`, `equilibration_sha256`, `trr_sha256`, `previous_record_sha256`, and integer `start` and `end` steps. The first starts at zero and has a null predecessor. Every subsequent record names the preceding record's SHA-256 and starts at its end. Each segment includes the next scheduled frame through its own end, inclusive. Native readback checks all times, step identities, atom counts, frame counts and fixed cells. The supplied topology and atom selection must match the mapped study model. Any future replacement model needs updated mapping evidence. The rehearsal uses distinct manifest, origin, segment, measurement and review kinds. The complete executable example creates a 2,000-frame synthetic stream. [Rehearsal and manifest writer](../../research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/check_screen_rehearsal.py)
+
+## Comparative reports
+
+Run `python scripts/phase6_report.py INDEX.json --sha256 DIGEST` using an environment with NumPy and SciPy. The index kind is `phase6-screen-index-v1`. Each item of `replicas` contains `cell` and `state`. A completed cell supplies `measurement`, `manifest` and `review` file references. A review record has `kind=phase6-screen-review-v1`, the same `cell`, the `measurement_sha256` and four Boolean `gates` for model, sampling, chemistry and safety. A failed cell supplies its reason. An absent cell appears as missing. Keep each attempt and its lineage in the execution archive. The index contains the disposition of each planned replica. Select the disposition before comparing outcomes. [Report command](../../scripts/phase6_report.py)
+
+The JSON contains the 80-row replica table, four primary contrast rows, family decisions, and a standalone Vega-Lite interval figure under `interval_figure`. Each measured row traces to its input, origin and review digests and includes the mean secondary values, occupancies and ordered RMSF table. Point estimates, pointwise intervals, Holm-adjusted tests and bootstrap sensitivities come from the primary protocol. The figure omits unassessable contrasts and the table retains their reasons. Synthetic statistics and rehearsal reports identify their evidence class. Only a qualified study screen can furnish a scientific comparison. [Secondary and sampling protocol](phase-06-secondary-protocol-v1.md)

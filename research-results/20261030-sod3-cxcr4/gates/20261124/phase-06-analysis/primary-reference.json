@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "numpy": "2.5.4",
+  "mapping_checks": {
+    "CXCR4_reference-41001": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_reference-41002": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_R334X-41001": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_R334X-41002": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_E343K-41001": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_E343K-41002": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_E343D-41001": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "CXCR4_E343D-41002": {
+      "count": 592,
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+    },
+    "SOD3_reference": {
+      "count": 2624,
+      "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689"
+    },
+    "SOD3_C195S_mature": {
+      "count": 2624,
+      "selection_sha256": "82821b310ac187eaf9bd4abfc8d9632883f0453e0d7a48fa50e7db619d0df689"
+    },
+    "SOD3_R213G_mature": {
+      "count": 2624,
+      "selection_sha256": "97b0b498f331443a083765ef9bf26b02743c630b093c872e5c71110c252fcce1"
+    },
+    "SOD3_N180A_R186A_mature": {
+      "count": 2624,
+      "selection_sha256": "5cff1ffabc849f076794284c8423024a69565f6b9f79b3aa7d775e9b13e64318"
+    }
+  },
+  "engineering_cases": {
+    "physiologic": {
+      "frames": [
+        {
+          "step": 2,
+          "time_ps": 0.004000000189989805,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 4.0841301138829165e-15,
+          "absolute_error_angstrom": 4.0841301138829165e-15,
+          "trr_sha256": "322c3cc6ff3fddc935462f8b043d0c5480a3e31b473b04474999414f707ab4c3"
+        },
+        {
+          "step": 4,
+          "time_ps": 0.00800000037997961,
+          "native_angstrom": 0.018490122697518926,
+          "reference_angstrom": 0.01849012269751904,
+          "absolute_error_angstrom": 1.1449174941446927e-16,
+          "trr_sha256": "2787c2977cbacc8e61adce864b683f7abda7872a8621ed40b93cff7fffb181a7"
+        }
+      ],
+      "terminal_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+      "implementation_sha256": {
+        "coordinate_reader": "12f4d7466fcda7b0e657e55d91b6fadea48dd92987f8f762ac1f59099558cd3a",
+        "phase5_worker": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8",
+        "protocol": "86a4d8c1eeafa5502d71fff838d8a4b2130e456dbc73202ec1ceb18241e9ffae",
+        "phase6_core.py": "6c5aac8ed708cf366e1ce3b2937a01b41765ae8086f4934f293d8775c6f803b4",
+        "study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+        "study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5",
+        "phase5_membrane_preflight.py": "31fdb0a1426ca85913cf22db198403d99f92660df368ba49dda3c9c50de4a1f6",
+        "phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264"
+      }
+    },
+    "thermal": {
+      "frames": [
+        {
+          "step": 2,
+          "time_ps": 0.004000000189989805,
+          "native_angstrom": 0.0,
+          "reference_angstrom": 5.3340331331118005e-15,
+          "absolute_error_angstrom": 5.3340331331118005e-15,
+          "trr_sha256": "6d0103d2fe0098000451f5871bfc94683c5c82eb1a46ab711369dea76642c6b2"
+        },
+        {
+          "step": 4,
+          "time_ps": 0.00800000037997961,
+          "native_angstrom": 0.018686262871464243,
+          "reference_angstrom": 0.01868626287146413,
+          "absolute_error_angstrom": 1.1449174941446927e-16,
+          "trr_sha256": "39340b1dd0c00f9f793f80f6e4cc2af214335e0b5585a3d85cc266f3cdc5d61f"
+        }
+      ],
+      "terminal_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+      "implementation_sha256": {
+        "coordinate_reader": "12f4d7466fcda7b0e657e55d91b6fadea48dd92987f8f762ac1f59099558cd3a",
+        "phase5_worker": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8",
+        "protocol": "86a4d8c1eeafa5502d71fff838d8a4b2130e456dbc73202ec1ceb18241e9ffae",
+        "phase6_core.py": "6c5aac8ed708cf366e1ce3b2937a01b41765ae8086f4934f293d8775c6f803b4",
+        "study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+        "study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5",
+        "phase5_membrane_preflight.py": "31fdb0a1426ca85913cf22db198403d99f92660df368ba49dda3c9c50de4a1f6",
+        "phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264"
+      }
+    }
+  },
+  "reference_code_sha256": "b951c8a9163365b01dfb1a49fe33cbc21b87978f59d749985dff5709006a60e7",
+  "production_replicas": 0
+}

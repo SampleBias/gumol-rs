@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "kind": "phase6-synthetic-screen-result",
+  "families": {
+    "SOD3": {
+      "contrasts": {
+        "C195S": {
+          "status": "assessable",
+          "effect_angstrom": -0.7000000000000002,
+          "standard_error_angstrom": 0.014142135623730963,
+          "degrees_of_freedom": 16.0,
+          "p_raw": 6.185430789591016e-19,
+          "pointwise_95_angstrom": [
+            -0.7299799882510531,
+            -0.6700200117489472
+          ],
+          "half_width_angstrom": 0.029979988251052952,
+          "bootstrap_seed": 1628409888,
+          "bootstrap_draws": 10000,
+          "bootstrap_95_angstrom": [
+            -0.7240000000000011,
+            -0.6759999999999997
+          ],
+          "p_holm": 1.2370861579182032e-18,
+          "eligible_in_demonstration": true
+        },
+        "R213G": {
+          "status": "assessable",
+          "effect_angstrom": -0.6799999999999999,
+          "standard_error_angstrom": 0.014142135623730963,
+          "degrees_of_freedom": 16.0,
+          "p_raw": 9.806756945674481e-19,
+          "pointwise_95_angstrom": [
+            -0.7099799882510529,
+            -0.650020011748947
+          ],
+          "half_width_angstrom": 0.029979988251052952,
+          "bootstrap_seed": 476094568,
+          "bootstrap_draws": 10000,
+          "bootstrap_95_angstrom": [
+            -0.7040000000000006,
+            -0.6559999999999999
+          ],
+          "p_holm": 1.2370861579182032e-18,
+          "eligible_in_demonstration": true
+        }
+      },
+      "status": "tied",
+      "demonstration_lead": null
+    },
+    "CXCR4": {
+      "contrasts": {
+        "R334X": {
+          "status": "assessable",
+          "effect_angstrom": -0.7000000000000002,
+          "standard_error_angstrom": 0.014142135623730963,
+          "degrees_of_freedom": 16.0,
+          "p_raw": 6.185430789591016e-19,
+          "pointwise_95_angstrom": [
+            -0.7299799882510531,
+            -0.6700200117489472
+          ],
+          "half_width_angstrom": 0.029979988251052952,
+          "bootstrap_seed": 1778021640,
+          "bootstrap_draws": 10000,
+          "bootstrap_95_angstrom": [
+            -0.726,
+            -0.6759999999999995
+          ],
+          "p_holm": 1.2370861579182032e-18,
+          "eligible_in_demonstration": true
+        },
+        "E343K": {
+          "status": "assessable",
+          "effect_angstrom": -0.10000000000000009,
+          "standard_error_angstrom": 0.014142135623730963,
+          "degrees_of_freedom": 16.0,
+          "p_raw": 2.645792284349834e-06,
+          "pointwise_95_angstrom": [
+            -0.12997998825105303,
+            -0.07002001174894713
+          ],
+          "half_width_angstrom": 0.029979988251052952,
+          "bootstrap_seed": 1263237101,
+          "bootstrap_draws": 10000,
+          "bootstrap_95_angstrom": [
+            -0.12400000000000055,
+            -0.07599999999999962
+          ],
+          "p_holm": 2.645792284349834e-06,
+          "eligible_in_demonstration": true
+        }
+      },
+      "status": "selected",
+      "demonstration_lead": "R334X"
+    }
+  },
+  "matrix_sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+  "protocol_sha256": "86a4d8c1eeafa5502d71fff838d8a4b2130e456dbc73202ec1ceb18241e9ffae",
+  "implementation_sha256": "3f5fd305ff287ce11062411393a30aee15ab263d5049980537cf1b6df380a7b9",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "input_sha256": "8edfd1a3ec3453cac5a64136e5b9ba2146d4c17baa54373ee2a568103f5cdeb4",
+  "complete_synthetic_replicas": 80,
+  "frames_per_replica": 2000,
+  "full_result_sha256": "936335e5191759807a0de3f4e9a10a97281081a07f6316022484dbc0f66aef96",
+  "input_generator_sha256": "9d4f2bf61fceada0b0a4c1ba1c0d9edfa8410b46cf6261ad57da17cdaca77b05"
+}

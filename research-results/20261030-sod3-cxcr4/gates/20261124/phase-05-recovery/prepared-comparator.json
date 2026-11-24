@@ -1,0 +1,495 @@
+{
+  "cases": {
+    "physiologic": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 4,
+            "run_complete": true,
+            "segments": 2,
+            "status": "ok"
+          },
+          "parent_sha256": "73b90995a646b274b2eb3df1d490df2e4d154c48eb00aca9e9d655a80f5a56aa",
+          "record_sha256": "87a9a5b2f0dc429f8aade3d26f2f4e670dfb7253f52da61fcd43173fb5b9eb8a"
+        },
+        "backup_restore": {
+          "end": 4,
+          "run_complete": true,
+          "segments": 2,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "564094ddcdd30e1e088ce9620b64d8f29f6a3c2b220b179e405f20f3f80ad1e0",
+            "uninterrupted_sha256": "564094ddcdd30e1e088ce9620b64d8f29f6a3c2b220b179e405f20f3f80ad1e0"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "4df8de70a7ae3085e03ce0eab9db57665b389874b182853ad03257fffbcbdaef",
+            "uninterrupted_sha256": "4df8de70a7ae3085e03ce0eab9db57665b389874b182853ad03257fffbcbdaef"
+          },
+          "segment.trr": {
+            "segmented_sha256": "053a55e964c80bb8303c9189284aa077f64818beecea5bb1ad4d302dad6b7c31",
+            "uninterrupted_sha256": "053a55e964c80bb8303c9189284aa077f64818beecea5bb1ad4d302dad6b7c31"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 266962,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-46c1921",
+            "pme": true
+          },
+          "bundle_sha256": "434688d683f2e77ce43008a2db40fe1d8a5b2fcc7cc4c50970f070d8fe909fb3",
+          "constraints": 235149,
+          "device": null,
+          "end": 4,
+          "frames": 2,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 8.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 7.121131933189619e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9317468,
+            "timed_out": false,
+            "wall_seconds": 166.24523186600163
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9323680,
+            "timed_out": false,
+            "wall_seconds": 132.1817655750001
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9319900,
+            "timed_out": false,
+            "wall_seconds": 220.93651415000022
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "73b90995a646b274b2eb3df1d490df2e4d154c48eb00aca9e9d655a80f5a56aa",
+          "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b"
+        ],
+        "source_cell": {
+          "barostat_seed": 13061500466901376913,
+          "condition": "physiologic",
+          "coordinates": "draft-unprepared/cxcr4-e343d.inpcrd",
+          "family": "CXCR4",
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 1.0,
+          "protein": "CXCR4_E343D",
+          "replicate_seed": 2,
+          "role": "comparator",
+          "run_id": "97039be3b8728a6bc841c37dcb3ebeeffde3a4ea7aba3831ab9a39f6444131ae",
+          "screen_fs": 20000000.0,
+          "selections": "analysis_selections.toml",
+          "stage": "pilot",
+          "temperature_k": 310.15,
+          "thermostat_seed": 953800833,
+          "topology": "draft-unprepared/cxcr4-e343d.prmtop",
+          "velocity_seed": 428683693
+        },
+        "spec_sha256": "2f679c475a5f5bbd5f71e74c329cace9ef5a17be9dd7186d24c5186438720a54",
+        "split_steps": [
+          2
+        ],
+        "uninterrupted_pin": "f4a3817ffd0caeaf7cc5d95635f65914295e08ddc239425d6ec8ff8470a8c286",
+        "worker_sha256": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8"
+      },
+      "comparison_sha256": "9158b7f8dda22d1b00007274488593e27adf16046f0d292f04fcf580c6dd5377",
+      "engineering_settings": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "condition": "physiologic",
+        "ensemble": "nvt",
+        "file_limit_mib": 1600,
+        "frame_every": 2,
+        "profile": "phase5-engineering-nvt-2fs-v1",
+        "protein": "CXCR4_E343D",
+        "purpose": "engineering",
+        "replicate_seed": 2,
+        "stage": "pilot",
+        "temperature_k": 310.15,
+        "total_steps": 4,
+        "version": 1,
+        "wall_seconds": 900
+      },
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "phase4_binding": {
+        "archive_sha256": "1f697aa966da96566985e9ad25c449e461e5bcb257aafd11e839420053c76c57",
+        "inputs_sha256": {
+          "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+          "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+          "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+        },
+        "model": "CXCR4_E343D-41002",
+        "panel_sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843",
+        "receipts_sha256": {
+          "cpu-readback.json": "0333e9f98c3f589d0ec9be0b53a88f668e100cc2bddd06153e2a2e2246f09db9",
+          "cpu-startup.json": "10fe37b0b124c2986a48369e283f20dd50e16f6fb03112736b049aade6f1f47b",
+          "fine-point.json": "7f4553bbc8fbaee92824c33547f40b4ae262c038148a06047de0f631a21e5494"
+        },
+        "schema_version": 1,
+        "spec_sha256": "2f679c475a5f5bbd5f71e74c329cace9ef5a17be9dd7186d24c5186438720a54",
+        "status": "ok"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def"
+      },
+      "restored_continuation_resources": {
+        "exit_code": 0,
+        "peak_rss_KiB": 9323480,
+        "timed_out": false,
+        "wall_seconds": 148.15129771899956
+      },
+      "spec_inputs_sha256": {
+        "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+        "matrix": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+        "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+        "study": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468",
+        "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+      },
+      "uninterrupted_artifacts": {
+        "checkpoint.json": {
+          "sha256": "564094ddcdd30e1e088ce9620b64d8f29f6a3c2b220b179e405f20f3f80ad1e0",
+          "size": 52058878
+        },
+        "samples.jsonl": {
+          "sha256": "4df8de70a7ae3085e03ce0eab9db57665b389874b182853ad03257fffbcbdaef",
+          "size": 626
+        },
+        "segment.trr": {
+          "sha256": "053a55e964c80bb8303c9189284aa077f64818beecea5bb1ad4d302dad6b7c31",
+          "size": 12814416
+        }
+      },
+      "uninterrupted_samples": [
+        {
+          "constraint_error": 7.121131933189619e-11,
+          "device": null,
+          "step": 1,
+          "temperature_K": 206.7559284260279,
+          "time_fs": 2,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 6.871842093362326e-11,
+          "device": null,
+          "step": 2,
+          "temperature_K": 176.8177828504943,
+          "time_fs": 4,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 6.363577538806339e-11,
+          "device": null,
+          "step": 3,
+          "temperature_K": 150.59769962451327,
+          "time_fs": 6,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 5.699972230292929e-11,
+          "device": null,
+          "step": 4,
+          "temperature_K": 139.35289646429567,
+          "time_fs": 8,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        }
+      ]
+    },
+    "thermal": {
+      "comparison": {
+        "backup_continuation": {
+          "byte_identical": {
+            "checkpoint.json": true,
+            "samples.jsonl": true,
+            "segment.trr": true
+          },
+          "chain": {
+            "end": 4,
+            "run_complete": true,
+            "segments": 2,
+            "status": "ok"
+          },
+          "parent_sha256": "fde209d6120a5486920a30e21eb8c463907b15eddbf823449b6f2c9c96f11ae0",
+          "record_sha256": "370c293e9027c9cc5641c248cd3e4a149a94065e73a4243775759cf27997845d"
+        },
+        "backup_restore": {
+          "end": 4,
+          "run_complete": true,
+          "segments": 2,
+          "status": "ok"
+        },
+        "comparisons": {
+          "checkpoint.json": {
+            "segmented_sha256": "9f8f96291ea84c31d6264454b6c040913bbd5358ed8f1efcfbb0cb7f00389ac5",
+            "uninterrupted_sha256": "9f8f96291ea84c31d6264454b6c040913bbd5358ed8f1efcfbb0cb7f00389ac5"
+          },
+          "samples.jsonl": {
+            "segmented_sha256": "951e035d626fa007716535e7cc783c25f1978febeb62e107d11514c6e6a072d9",
+            "uninterrupted_sha256": "951e035d626fa007716535e7cc783c25f1978febeb62e107d11514c6e6a072d9"
+          },
+          "segment.trr": {
+            "segmented_sha256": "61cf0293a75b4f1e29590c8400637a2def954342708e60cf68dbd50dee7e8939",
+            "uninterrupted_sha256": "61cf0293a75b4f1e29590c8400637a2def954342708e60cf68dbd50dee7e8939"
+          }
+        },
+        "host": "x86_64",
+        "native": {
+          "atoms": 266962,
+          "build": {
+            "gpu": false,
+            "gumol": "0.1.0-46c1921",
+            "pme": true
+          },
+          "bundle_sha256": "9a0389f886d1630da88e99817c48fde8d159203d67fe6c427cef0b8ca3d6b25d",
+          "constraints": 235149,
+          "device": null,
+          "end": 4,
+          "frames": 2,
+          "runtime_libraries": {
+            "/etc/ld.so.cache": "e0515c862435b0493f8aa2bf39502c29582570435ba5882f9e46d420778c0fb8",
+            "/usr/lib/ld-linux-x86-64.so.2": "f5e11cc62f8f2c24dff532982559f4303dba3b17e7450551372a88c8e7ea8757",
+            "/usr/lib/libc.so.6": "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524",
+            "/usr/lib/libgcc_s.so.1": "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "/usr/lib/libm.so.6": "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d",
+            "/usr/lib/libstdc++.so.6.0.36": "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e"
+          },
+          "schema_version": 1,
+          "start": 0,
+          "time_fs": 8.0,
+          "timestep_fs": 2
+        },
+        "observed_max_constraint_error": 4.2352015937084974e-11,
+        "passed": true,
+        "pressure_accepted": 0,
+        "pressure_rejected": 0,
+        "probe_sha256": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+        "resources": [
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9319528,
+            "timed_out": false,
+            "wall_seconds": 169.35560843300118
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9326924,
+            "timed_out": false,
+            "wall_seconds": 120.25058328500018
+          },
+          {
+            "exit_code": 0,
+            "peak_rss_KiB": 9317016,
+            "timed_out": false,
+            "wall_seconds": 179.42480045699995
+          }
+        ],
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+        "schema_version": 1,
+        "scope": "local engineering recovery",
+        "segment_pins": [
+          "fde209d6120a5486920a30e21eb8c463907b15eddbf823449b6f2c9c96f11ae0",
+          "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671"
+        ],
+        "source_cell": {
+          "barostat_seed": 8652991731182615468,
+          "condition": "thermal",
+          "coordinates": "draft-unprepared/cxcr4-e343d.inpcrd",
+          "family": "CXCR4",
+          "lead_fs": 100000000.0,
+          "planned_duration_ns": 1.0,
+          "protein": "CXCR4_E343D",
+          "replicate_seed": 2,
+          "role": "comparator",
+          "run_id": "7079b1bb963e32a2c8b82c89b48ab86d6100c1108026124d7deeeef871698b02",
+          "screen_fs": 20000000.0,
+          "selections": "analysis_selections.toml",
+          "stage": "pilot",
+          "temperature_k": 330.0,
+          "thermostat_seed": 1685141408,
+          "topology": "draft-unprepared/cxcr4-e343d.prmtop",
+          "velocity_seed": 356643134
+        },
+        "spec_sha256": "e85c010c6165b237b0514bbb66c4a7a96a00e778fbcb5cb90f69ff7ec2d81ea5",
+        "split_steps": [
+          2
+        ],
+        "uninterrupted_pin": "40a6836dc2073b3f88249a73abb3dcbc6555ee84a79e56908f6d336ad18acec6",
+        "worker_sha256": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8"
+      },
+      "comparison_sha256": "39d6a02afb06ffecbf96beb96e3e9aa227799ec49d0933fd79ab9267f87857db",
+      "engineering_settings": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "condition": "thermal",
+        "ensemble": "nvt",
+        "file_limit_mib": 1600,
+        "frame_every": 2,
+        "profile": "phase5-engineering-nvt-2fs-v1",
+        "protein": "CXCR4_E343D",
+        "purpose": "engineering",
+        "replicate_seed": 2,
+        "stage": "pilot",
+        "temperature_k": 330.0,
+        "total_steps": 4,
+        "version": 1,
+        "wall_seconds": 900
+      },
+      "host": {
+        "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+        "cuda_visible_devices": null,
+        "kernel": "7.2.15-1-omarchy",
+        "ld_library_path": "/opt/cuda/lib64:",
+        "machine": "x86_64",
+        "rayon_threads": 1,
+        "system": "Linux"
+      },
+      "phase4_binding": {
+        "archive_sha256": "1f697aa966da96566985e9ad25c449e461e5bcb257aafd11e839420053c76c57",
+        "inputs_sha256": {
+          "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+          "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+          "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+        },
+        "model": "CXCR4_E343D-41002",
+        "panel_sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843",
+        "receipts_sha256": {
+          "cpu-readback.json": "0333e9f98c3f589d0ec9be0b53a88f668e100cc2bddd06153e2a2e2246f09db9",
+          "cpu-startup.json": "10fe37b0b124c2986a48369e283f20dd50e16f6fb03112736b049aade6f1f47b",
+          "fine-point.json": "7f4553bbc8fbaee92824c33547f40b4ae262c038148a06047de0f631a21e5494"
+        },
+        "schema_version": 1,
+        "spec_sha256": "e85c010c6165b237b0514bbb66c4a7a96a00e778fbcb5cb90f69ff7ec2d81ea5",
+        "status": "ok"
+      },
+      "producer": {
+        "helper_sha256": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+        "interpreter_sha256": "375532f83be620283ab780c14ca6bcc5907dc379d2b621de0c5d0a112cf5458b",
+        "python": "3.14.8 (main, Oct  2 2026, 10:23:31) [GCC 16.2.1 20260810]",
+        "runner_sha256": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def"
+      },
+      "restored_continuation_resources": {
+        "exit_code": 0,
+        "peak_rss_KiB": 9321440,
+        "timed_out": false,
+        "wall_seconds": 119.65743637300147
+      },
+      "spec_inputs_sha256": {
+        "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+        "matrix": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+        "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+        "study": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468",
+        "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+      },
+      "uninterrupted_artifacts": {
+        "checkpoint.json": {
+          "sha256": "9f8f96291ea84c31d6264454b6c040913bbd5358ed8f1efcfbb0cb7f00389ac5",
+          "size": 52058878
+        },
+        "samples.jsonl": {
+          "sha256": "951e035d626fa007716535e7cc783c25f1978febeb62e107d11514c6e6a072d9",
+          "size": 630
+        },
+        "segment.trr": {
+          "sha256": "61cf0293a75b4f1e29590c8400637a2def954342708e60cf68dbd50dee7e8939",
+          "size": 12814416
+        }
+      },
+      "uninterrupted_samples": [
+        {
+          "constraint_error": 4.2352015937084974e-11,
+          "device": null,
+          "step": 1,
+          "temperature_K": 219.82668789250766,
+          "time_fs": 2,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 4.0179820282553016e-11,
+          "device": null,
+          "step": 2,
+          "temperature_K": 187.98198440082467,
+          "time_fs": 4,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 3.822741909434624e-11,
+          "device": null,
+          "step": 3,
+          "temperature_K": 160.2349366573673,
+          "time_fs": 6,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        },
+        {
+          "constraint_error": 3.6807396059402046e-11,
+          "device": null,
+          "step": 4,
+          "temperature_K": 148.57260973454916,
+          "time_fs": 8,
+          "trial": null,
+          "volume_A3": 2879719.8956239996
+        }
+      ]
+    }
+  },
+  "filesystem": "btrfs",
+  "revision": "46c19210f3cdc21d29fa084ac8fb66f85040bbb9",
+  "schema_version": 1,
+  "scope": "Local fixed-cell CPU startup, restart and backup recovery for conditioned CXCR4 E343D start 41002, four 2 fs steps per target",
+  "source_sha256": {
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "docs/study-readiness/study-matrix-v0.1.csv": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0",
+    "examples/study_panel_draft.toml": "d3663196c95e1347a2e056ee539d0808080d1714ae55fb7cd371079269515468",
+    "examples/study_segment.rs": "2c28526cd95c4c2af5fbfeb93fb5a5200219051c2220afd3f21c31a1f73809cd",
+    "scripts/phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "scripts/phase5_membrane_preflight.py": "31fdb0a1426ca85913cf22db198403d99f92660df368ba49dda3c9c50de4a1f6",
+    "scripts/phase5_recovery_probe.py": "22806d70df552a26a5aaa85a053e3c376378c42e42a03120f5600dd8e14d26eb",
+    "scripts/study_attempt.py": "87a56eccd83bff01fdc047cde3594fd4eb390ba22b28730f8aa51353fd8a7def",
+    "scripts/test_study_attempt.py": "ffaa710ec7bcde743ec29fd24555abf3df85934fc3e1c8cd85161642daef6fe4"
+  }
+}

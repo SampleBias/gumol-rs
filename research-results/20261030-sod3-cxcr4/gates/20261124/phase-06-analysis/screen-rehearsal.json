@@ -1,0 +1,18 @@
+{
+  "kind": "phase6-measured-rehearsal-v1",
+  "frames": 2000,
+  "segments": 2,
+  "atoms": 266962,
+  "source_terminal_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+  "segment_trr_sha256": [
+    "226f07c35d8237c64508996762fac67864b000c9692fb987a55964b19914ec7e",
+    "6f46cb472b831f6f60506d73abfbf657c520e7c4eb970da37236cfcad49b22a7"
+  ],
+  "rmsd_alternating_angstrom": [
+    0.0,
+    0.018490122697518926
+  ],
+  "result_sha256": "8acaedb7b578060060e23a98a78b05143c26875034809b05a3ecc41584525586",
+  "reader_sha256": "35344584ec98d19ca19128a54bf1d372f1ffc910154989b1389f27a4870a9630",
+  "production_replicas": 0
+}

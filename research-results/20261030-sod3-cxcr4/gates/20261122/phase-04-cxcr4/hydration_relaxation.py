@@ -19,7 +19,7 @@ def rigid_water_forces(positions, forces, box):
     return forces.mean(axis=1, keepdims=True) + np.cross(rotation[:,None,:], offsets)
 
 
-def relax_waters(context, positions, box, water_atoms, protocol):
+def relax_waters(context, positions, box, water_atoms, protocol, local_batch=False):
     """Linearize nearby projected forces, then verify each proposed pose in the full potential."""
     residue_limit = protocol["maximum_per_residue_tangent_force_rms_kj_mol_nm"]
     atom_limit = protocol["maximum_tangent_force_atom_norm_kj_mol_nm"]
@@ -36,17 +36,22 @@ def relax_waters(context, positions, box, water_atoms, protocol):
 
     initial_energy, scores, raw, tangent = evaluate(water_atoms, positions)
     peaks = scores.max(axis=1)
+    initial_excess = float(np.sum(np.maximum(peaks-1, 0.)**2))
+    if local_batch and initial_excess == 0:
+        return {"water_count": 0, "initial_energy_kJ_mol": initial_energy}
     highest = np.argsort(peaks)[::-1][:20]
     highest = highest[peaks[highest] > .91]
     if not len(highest):
-        return {"water_count": 0}
+        return {"water_count": 0, "initial_energy_kJ_mol": initial_energy}
 
     oxygen = positions[water_atoms[:, 0]] % box
     tree = cKDTree(oxygen, boxsize=box)
     distances, neighbors = tree.query(oxygen[highest], k=4)
     mobile = np.unique(neighbors[distances < .38])
     shell = np.concatenate(tree.query_ball_point(oxygen[mobile], .56))
-    tracked = np.union1d(np.flatnonzero(peaks > .8), np.unique(shell))
+    # A distant, stationary outlier can set the lower bound of a global fit.
+    # Each local fit targets its own shell and checks all waters on every trial.
+    tracked = np.unique(shell) if local_batch else np.union1d(np.flatnonzero(peaks > .8), shell)
     indices = water_atoms[mobile]
     base = positions[indices].copy()
     offsets = base - base[:, :1]
@@ -105,14 +110,24 @@ def relax_waters(context, positions, box, water_atoms, protocol):
         raise ValueError("invalid rigid-water displacement")
 
     best, selected, trials = float(peaks.max()), 0., []
+    excesses = []
     for fraction in (.03125, .0625, .125, .25, .5, .75, 1.):
         set_pose(fraction*fit.x[:-1])
         energy, scores, _, _ = evaluate(water_atoms, trial)
-        score = float(scores.max())
+        score = float(scores[tracked].max()) if local_batch else float(scores.max())
+        excess = float(np.sum(np.maximum(scores.max(axis=1)-1, 0.)**2))
+        excesses.append(excess)
         trials.append([fraction, float(energy-initial_energy), score])
-        if energy < initial_energy and score < best:
+        if energy < initial_energy and score < best and (not local_batch or excess < initial_excess):
             best, selected = score, fraction
-    set_pose(selected*fit.x[:-1])
-    return {"water_count": len(mobile), "high": len(highest), "tracked": len(tracked), "selected_fraction": selected,
+    if selected:
+        set_pose(selected*fit.x[:-1])
+    else:
+        context.setPositions(positions)
+    result = {"water_count": len(mobile), "high": len(highest), "tracked": len(tracked), "selected_fraction": selected,
+            "initial_energy_kJ_mol": initial_energy,
             "starting_peak": float(peaks.max()), "predicted_slack": float(fit.x[-1]), "solver_message": str(fit.message),
             "fraction_energy_change_normalized_peak": trials, "mobile_amber_indices": (indices+1).tolist()}
+    if local_batch:
+        result.update(local_batch=True, starting_squared_water_excess=initial_excess, trial_squared_water_excess=excesses)
+    return result

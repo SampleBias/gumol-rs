@@ -14,6 +14,8 @@ The archived Gumol validation records report `0.1.0-292e2b9`. An incremental bui
 
 Before using SOD3 for a study pilot or to rank candidates, complete the unchecked scientific tasks below. The project owner will select an independent reviewer for the intended oxidation state, zinc reference and resulting parameters. Qualification requires testing the selected model across all 16 metal sites, including R213G chain D and the unranked control, and auditing each final solvated topology. The recorded force limit of 0.005 hartree/bohr and relative curvature limit of 0.20 still apply. [Metal-model results](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/METAL_REPAIR.md)
 
+On 24 November the Phase 6 fixed-cell imaging check identified a separate issue in the four original solvent-relaxed packages. The Cys107–Cys189 S–S bonds in chains B and C measure 2.604 Å and 2.513 Å, respectively. Both exceed the declared 2.5 Å reconstruction bound. These source coordinates require geometry review before the Phase 6 reader can accept them. [Per-model Amber atom indices, bond lengths and input digests](../../research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/sod3-imaging-reference.json)
+
 ## Development progress
 
 - [x] Preserve the previously pinned 2JLP and P08294 source bytes in the

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 460,
+  "height": {
+    "step": 40
+  },
+  "title": {
+    "text": "Synthetic statistics exercise",
+    "subtitle": [
+      "Heat-response interaction and pointwise 95% intervals",
+      "Source SHA-256 8edfd1a3ec3453ca"
+    ]
+  },
+  "data": {
+    "values": [
+      {
+        "label": "SOD3 C195S",
+        "effect": -0.7000000000000002,
+        "low": -0.7299799882510531,
+        "high": -0.6700200117489472
+      },
+      {
+        "label": "SOD3 R213G",
+        "effect": -0.6799999999999999,
+        "low": -0.7099799882510529,
+        "high": -0.650020011748947
+      },
+      {
+        "label": "CXCR4 R334X",
+        "effect": -0.7000000000000002,
+        "low": -0.7299799882510531,
+        "high": -0.6700200117489472
+      },
+      {
+        "label": "CXCR4 E343K",
+        "effect": -0.10000000000000009,
+        "low": -0.12997998825105303,
+        "high": -0.07002001174894713
+      }
+    ]
+  },
+  "encoding": {
+    "y": {
+      "field": "label",
+      "type": "nominal",
+      "title": null
+    }
+  },
+  "layer": [
+    {
+      "mark": "rule",
+      "encoding": {
+        "x": {
+          "field": "low",
+          "type": "quantitative",
+          "title": "Interaction (\u00c5)",
+          "scale": {
+            "zero": true
+          }
+        },
+        "x2": {
+          "field": "high"
+        }
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true
+      },
+      "encoding": {
+        "x": {
+          "field": "effect",
+          "type": "quantitative"
+        }
+      }
+    }
+  ]
+}

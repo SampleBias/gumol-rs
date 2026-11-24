@@ -22,6 +22,8 @@ Gumol ran four 1 fs velocity-Verlet steps with hydrogen-bond and rigid-water con
 
 ## Remaining qualification
 
+The table records the 23 November closeout. Subsequent per-model results are in the [24 November panel record](PANEL_CONDITIONING.md).
+
 | Scope | Status at local closeout |
 | --- | --- |
 | Other seven membrane starts | All passed static import and force comparison. Their unrestrained fixed-cell endpoints and dynamics remain pending. Preliminary fixed-cell attempts on reference 41002 and R334X 41001 stopped at stage 0. One exposed variation between repeated mixed-precision energy evaluations at unchanged coordinates. The conditioning program now evaluates a zero-iteration measurement once. |
