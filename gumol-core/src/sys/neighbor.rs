@@ -440,6 +440,21 @@ impl NeighborList {
         }
     }
 
+    /// Whether the stored pairs still cover this cutoff at the supplied positions and cell.
+    /// Read-only force consumers can be called between explicit neighbor-list updates.
+    pub fn covers(&self, system: &System, cutoff: f64) -> bool {
+        let half_skin2 = (0.5 * self.skin).powi(2);
+        cutoff > 0.0
+            && cutoff <= self.cutoff
+            && self.reference_cell.as_ref() == Some(&system.cell)
+            && self.reference_positions.len() == system.size()
+            && self
+                .reference_positions
+                .iter()
+                .zip(system.particles().position)
+                .all(|(old, new)| (*new - *old).norm2() < half_skin2)
+    }
+
     /// Unique revision of the built list, including across clones and replacements.
     pub fn generation(&self) -> u64 {
         self.generation
@@ -610,6 +625,31 @@ impl NeighborListSource for Configuration {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn read_only_coverage_checks_geometry_cutoff_and_displacement() {
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        system.add_molecule(crate::Molecule::new(crate::Particle::new("ion")));
+        let mut list = NeighborList::new(10.0);
+        assert!(!list.covers(&system, 10.0));
+        list.update(&system);
+        assert!(list.covers(&system, 10.0));
+        assert!(!list.covers(&system, 10.1));
+        system.particles_mut().position[0][0] = 1.0;
+        assert!(list.covers(&system, 10.0));
+        system.particles_mut().position[0][0] = 1.5;
+        assert!(!list.covers(&system, 10.0));
+        list.update(&system);
+        assert!(list.covers(&system, 10.0));
+        system.cell = UnitCell::cubic(39.0);
+        assert!(!list.covers(&system, 10.0));
+        list.update(&system);
+        system.add_molecule(crate::Molecule::new(crate::Particle::new("ion")));
+        assert!(!list.covers(&system, 10.0));
+        list.update(&system);
+        list.set_cutoff(11.0);
+        assert!(!list.covers(&system, 10.0));
+    }
 
     struct TestSystem {
         positions: Vec<Vector3D>,

@@ -48,7 +48,7 @@ pub use dispatcher::{check_gpu_compatibility, GpuCompatibility};
 pub use memory::{GpuSystemState, NeighborListParams};
 pub use profile::{GpuProfile, GpuProfileBuilder};
 
-use gumol_core::sys::compute::Forces;
+use gumol_core::sys::{compute::Forces, NeighborList};
 
 /// Persistent GPU buffers reused across force computations.
 ///
@@ -57,7 +57,7 @@ use gumol_core::sys::compute::Forces;
 /// parameter tables) every step. Only the data that actually changed (the
 /// positions, and the cell list on a rebuild) is transferred each step.
 struct PersistentState {
-    /// Device-resident positions/forces and neighbor-list buffers.
+    /// Device-resident positions and forces.
     state: GpuSystemState,
     /// Cached per-atom type indices (constant for a given system).
     atom_types: Option<CudaSlice<i32>>,
@@ -65,9 +65,46 @@ struct PersistentState {
     pair_params: Option<CudaSlice<f64>>,
     host_types: Vec<i32>,
     host_params: Vec<f64>,
+}
+
+#[derive(Default)]
+struct DeviceNeighbors {
     offsets: Option<CudaSlice<i32>>,
-    neighbors: Option<CudaSlice<i32>>,
-    neighbor_generation: u64,
+    atoms: Option<CudaSlice<i32>>,
+    generation: u64,
+}
+
+impl DeviceNeighbors {
+    fn for_list(
+        &mut self,
+        device: &Arc<cudarc::driver::CudaDevice>,
+        list: &NeighborList,
+    ) -> Result<(&CudaSlice<i32>, &CudaSlice<i32>), GpuError> {
+        if list.generation() != self.generation {
+            let (offsets, atoms) = list.adjacency();
+            let checked = |values: &[usize]| -> Result<Vec<i32>, GpuError> {
+                values
+                    .iter()
+                    .map(|&v| i32::try_from(v).map_err(|_| GpuError::MemoryAllocationFailed))
+                    .collect()
+            };
+            let offsets = checked(offsets)?;
+            let mut atoms = checked(atoms)?;
+            // Empty rows read no indices, but CUDA still needs a valid allocation.
+            if atoms.is_empty() {
+                atoms.push(0);
+            }
+            // A failed second upload must invalidate the old offset/index pairing.
+            self.generation = 0;
+            upload_cached(device, &mut self.offsets, &offsets)?;
+            upload_cached(device, &mut self.atoms, &atoms)?;
+            self.generation = list.generation();
+        }
+        Ok((
+            self.offsets.as_ref().expect("built neighbor offsets"),
+            self.atoms.as_ref().expect("built neighbor indices"),
+        ))
+    }
 }
 
 struct DispatchCache {
@@ -149,6 +186,8 @@ pub struct GpuAccelerator {
     /// the accelerator stays `Sync` for use behind a shared [`GpuForceProvider`].
     persistent: Mutex<Option<PersistentState>>,
     dispatch: Mutex<Option<DispatchCache>>,
+    neighbors: Mutex<DeviceNeighbors>,
+    coulomb_neighbors: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
 }
 
@@ -175,6 +214,8 @@ impl GpuAccelerator {
             profile: GpuProfile::from_compute_capability(major, minor),
             persistent: Mutex::new(None),
             dispatch: Mutex::new(None),
+            neighbors: Mutex::default(),
+            coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
             coulomb: Mutex::new(None),
         })
     }
@@ -191,6 +232,8 @@ impl GpuAccelerator {
             profile,
             persistent: Mutex::new(None),
             dispatch: Mutex::new(None),
+            neighbors: Mutex::default(),
+            coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
             coulomb: Mutex::new(None),
         })
     }
@@ -204,7 +247,13 @@ impl GpuAccelerator {
         system: &System,
     ) -> Result<Option<CoulombDeviceOutput>, GpuError> {
         let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
-        coulomb::evaluate(&self.device, &self.profile, &mut buffers, system)
+        coulomb::evaluate(self, &mut buffers, system)
+    }
+
+    /// Use the cell's neighbor list for real-space Coulomb when it covers the current system.
+    /// Disable this to select the all-pairs reference even when a list is present.
+    pub fn set_coulomb_neighbor_list(&mut self, enabled: bool) {
+        self.coulomb_neighbors = enabled;
     }
 
     /// Check if GPU acceleration is available on this system
@@ -300,9 +349,6 @@ impl GpuAccelerator {
                 pair_params: None,
                 host_types: Vec::new(),
                 host_params: Vec::new(),
-                offsets: None,
-                neighbors: None,
-                neighbor_generation: 0,
             });
         } else {
             let state = &mut guard.as_mut().unwrap().state;
@@ -332,24 +378,8 @@ impl GpuAccelerator {
                     "neighbor list is unbuilt, has a stale size, or an insufficient cutoff".into(),
                 ));
             }
-            if p.neighbor_generation != nl.generation() {
-                let (offsets, neighbors) = nl.adjacency();
-                let checked = |slice: &[usize]| -> Result<Vec<i32>, GpuError> {
-                    slice
-                        .iter()
-                        .map(|&v| i32::try_from(v).map_err(|_| GpuError::MemoryAllocationFailed))
-                        .collect()
-                };
-                let offsets = checked(offsets)?;
-                let mut neighbors = checked(neighbors)?;
-                // CUDA allocation of zero elements is not portable.
-                if neighbors.is_empty() {
-                    neighbors.push(0);
-                }
-                upload_cached(&self.device, &mut p.offsets, &offsets)?;
-                upload_cached(&self.device, &mut p.neighbors, &neighbors)?;
-                p.neighbor_generation = nl.generation();
-            }
+            let mut cache = self.neighbors.lock().expect("GPU neighbor mutex poisoned");
+            let (offsets, atoms) = cache.for_list(&self.device, nl)?;
             kernels::launch_general_forces_csr(
                 &self.device,
                 &self.profile,
@@ -360,8 +390,8 @@ impl GpuAccelerator {
                 system.size(),
                 compat.n_types,
                 lengths,
-                p.offsets.as_ref().unwrap(),
-                p.neighbors.as_ref().unwrap(),
+                offsets,
+                atoms,
             )?;
         } else if compat.use_generalized_kernel {
             kernels::launch_general_forces_tiled(

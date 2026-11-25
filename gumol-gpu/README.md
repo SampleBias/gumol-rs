@@ -13,7 +13,7 @@ CUDA-accelerated pair force computation for [Gumol](../README.md).
 | | Pair and Coulomb exclusions / 1–4 scaling |
 | | Force capping |
 
-The Coulomb kernel sums every pair at scale 1. The host then applies the CPU
+The Coulomb kernel sums in-cutoff pairs at scale 1. The host then applies the CPU
 solver's exclusion and 1–4 rule, and adds the CPU reciprocal contribution.
 A triclinic cell keeps the whole Coulomb solver on the CPU. Pair-force
 compatibility is unchanged: `--require-gpu` does not require Coulomb on the
@@ -67,6 +67,14 @@ physical cutoffs are checked on every force call. Atom-type and parameter
 buffers are updated when their contents change, not merely when sizes change.
 Host staging and device allocations are reused. The old public cell-linked
 kernel helpers are deprecated and now use correct all-pairs fallbacks.
+
+The root Cargo feature `gpu-coulomb-neighbors` enables the same device adjacency
+for Wolf and Ewald/PME real-space Coulomb. Ordinary GPU builds use the all-pairs
+Coulomb kernel. In either build, `GpuAccelerator::set_coulomb_neighbor_list`
+selects the search for an individual accelerator. If the list is absent, its
+cutoff is too short, or the current geometry exceeds its skin, Coulomb uses
+the all-pairs GPU kernel. Both searches use the same pair formula and host
+exception corrections, including Ewald exceptions beyond the cutoff.
 
 Without a neighbor list, the GPU falls back to an O(N²) kernel, which is only
 practical for small systems.

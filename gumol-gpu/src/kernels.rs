@@ -6,7 +6,7 @@
 //! Provides both legacy homogeneous-LJ kernels and generalized multi-potential
 //! kernels with shared memory tiling for optimal GPU throughput.
 
-use cudarc::driver::{CudaDevice, CudaFunction, CudaSlice, LaunchAsync, LaunchConfig};
+use cudarc::driver::{CudaDevice, CudaFunction, CudaSlice, DeviceSlice, LaunchAsync, LaunchConfig};
 use cudarc::nvrtc::{compile_ptx_with_opts, CompileOptions, Ptx};
 use std::sync::Arc;
 
@@ -730,7 +730,8 @@ pub fn build_pair_params_table(
 // ============================================================================
 
 const COULOMB_KERNEL_SRC: &str = r#"
-extern "C" __global__ void coulomb_real_space(
+template<bool use_neighbors>
+__device__ void coulomb_sum(
     const double* __restrict__ positions,
     const double* __restrict__ charges,
     double* __restrict__ forces,
@@ -738,7 +739,7 @@ extern "C" __global__ void coulomb_real_space(
     double* __restrict__ virial,
     const double* __restrict__ params,
     int n,
-    int mode
+    int mode, const int* offsets, const int* neighbors
 ) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -770,7 +771,10 @@ extern "C" __global__ void coulomb_real_space(
         e = -qi * qi * 0.5 * (energy_shift + alpha * two_over_sqrt_pi) * prefactor;
     }
 
-    for (int j = 0; j < n; ++j) {
+    const int begin = use_neighbors ? offsets[i] : 0;
+    const int end = use_neighbors ? offsets[i + 1] : n;
+    for (int k = begin; k < end; ++k) {
+        const int j = use_neighbors ? neighbors[k] : k;
         if (j == i) continue;
         const double qj = charges[j];
         const double qiqj = qi * qj;
@@ -833,6 +837,21 @@ extern "C" __global__ void coulomb_real_space(
     virial[9 * i + 7] = v21;
     virial[9 * i + 8] = v22;
 }
+
+extern "C" __global__ void coulomb_real_space(
+    const double* positions, const double* charges, double* forces,
+    double* energy, double* virial, const double* params, int n, int mode
+) {
+    coulomb_sum<false>(positions, charges, forces, energy, virial, params, n, mode, nullptr, nullptr);
+}
+
+extern "C" __global__ void coulomb_real_space_csr(
+    const double* positions, const double* charges, double* forces,
+    double* energy, double* virial, const double* params, int n, int mode,
+    const int* offsets, const int* neighbors
+) {
+    coulomb_sum<true>(positions, charges, forces, energy, virial, params, n, mode, offsets, neighbors);
+}
 "#;
 
 fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
@@ -841,7 +860,7 @@ fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
     }
     let ptx = compile_kernel(COULOMB_KERNEL_SRC, profile)?;
     device
-        .load_ptx(ptx, "gumol_coulomb", &["coulomb_real_space"])
+        .load_ptx(ptx, "gumol_coulomb", &["coulomb_real_space", "coulomb_real_space_csr"])
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
 }
@@ -855,10 +874,6 @@ fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
     clippy::too_many_arguments,
     reason = "preserve the existing public GPU interface"
 )]
-#[expect(
-    clippy::manual_div_ceil,
-    reason = "preserve existing GPU launch overflow behavior until device qualification"
-)]
 pub fn launch_coulomb_real_space(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -871,20 +886,66 @@ pub fn launch_coulomb_real_space(
     n_atoms: usize,
     mode: i32,
 ) -> Result<(), GpuError> {
+    launch_coulomb(
+        device, profile, positions, charges, forces, energy, virial, params, n_atoms, mode, None,
+    )
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "mirrors the two CUDA entry points"
+)]
+pub(crate) fn launch_coulomb(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    charges: &CudaSlice<f64>,
+    forces: &mut CudaSlice<f64>,
+    energy: &mut CudaSlice<f64>,
+    virial: &mut CudaSlice<f64>,
+    params: &CudaSlice<f64>,
+    n_atoms: usize,
+    mode: i32,
+    neighbors: Option<(&CudaSlice<i32>, &CudaSlice<i32>)>,
+) -> Result<(), GpuError> {
+    if n_atoms == 0 {
+        return Ok(());
+    }
+    // The flattened virial has the largest signed index in the kernel.
+    if n_atoms > i32::MAX as usize / 9
+        || !(1..=1024).contains(&profile.block_size)
+        || positions.len() < 3 * n_atoms
+        || charges.len() < n_atoms
+        || forces.len() < 3 * n_atoms
+        || energy.len() < n_atoms
+        || virial.len() < 9 * n_atoms
+        || params.len() < 9
+    {
+        return Err(GpuError::DeviceNotSupported);
+    }
     load_coulomb_kernel(device, profile)?;
-    let func: CudaFunction = device
-        .get_func("gumol_coulomb", "coulomb_real_space")
-        .ok_or(GpuError::KernelLaunchFailed)?;
-    let block_size = profile.block_size;
-    let grid_size = ((n_atoms as u32 + block_size - 1) / block_size).max(1);
+    let name = if neighbors.is_some() {
+        "coulomb_real_space_csr"
+    } else {
+        "coulomb_real_space"
+    };
+    let func = device.get_func("gumol_coulomb", name).ok_or(GpuError::KernelLaunchFailed)?;
+    let n = n_atoms as i32;
     let cfg = LaunchConfig {
-        grid_dim: (grid_size, 1, 1),
-        block_dim: (block_size, 1, 1),
+        grid_dim: ((n_atoms as u32).div_ceil(profile.block_size), 1, 1),
+        block_dim: (profile.block_size, 1, 1),
         shared_mem_bytes: 0,
     };
-    unsafe {
-        func.launch(cfg, (positions, charges, forces, energy, virial, params, n_atoms as i32, mode))
-    }
-    .map_err(|_| GpuError::KernelLaunchFailed)?;
-    Ok(())
+    // SAFETY: both entry points use the checked array sizes and signatures above.
+    // CSR indices come exclusively from the current, size-matched core adjacency.
+    let launched = unsafe {
+        match neighbors {
+            Some((offsets, atoms)) => func.launch(
+                cfg,
+                (positions, charges, forces, energy, virial, params, n, mode, offsets, atoms),
+            ),
+            None => func.launch(cfg, (positions, charges, forces, energy, virial, params, n, mode)),
+        }
+    };
+    launched.map_err(|_| GpuError::KernelLaunchFailed)
 }

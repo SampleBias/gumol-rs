@@ -3,20 +3,17 @@
 
 //! Real-space Coulomb on the device.
 //!
-//! Wolf and the Ewald/PME erfc sum run as an all-pairs kernel. Reciprocal
+//! Wolf and the Ewald/PME erfc sum use all pairs or a cutoff-covering neighbor list. Reciprocal
 //! Ewald and the PME mesh stay on the CPU solvers. Exclusions and 1–4 scales
 //! are applied on the host from the CPU pair formula, so the device sums every
 //! pair at scale 1. Triclinic cells and unknown solvers return [`None`].
-
-use std::sync::Arc;
 
 use cudarc::driver::CudaSlice;
 use gumol_core::consts::FOUR_PI_EPSILON_0;
 use gumol_core::{CellShape, Matrix3, RealSpaceKernel, System, Vector3D};
 
 use crate::kernels;
-use crate::profile::GpuProfile;
-use crate::GpuError;
+use crate::{GpuAccelerator, GpuError};
 
 /// Forces, energy, and atomic virial of one Coulomb evaluation.
 ///
@@ -43,11 +40,11 @@ pub(crate) struct CoulombBuffers {
 
 /// `None` means this configuration stays on the CPU solver.
 pub(crate) fn evaluate(
-    device: &Arc<cudarc::driver::CudaDevice>,
-    profile: &GpuProfile,
+    accelerator: &GpuAccelerator,
     buffers: &mut Option<CoulombBuffers>,
     system: &System,
 ) -> Result<Option<CoulombDeviceOutput>, GpuError> {
+    let device = &accelerator.device;
     if system.cell.shape() == CellShape::Triclinic {
         return Ok(None);
     }
@@ -133,22 +130,35 @@ pub(crate) fn evaluate(
         .htod_sync_copy(&params)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
 
-    kernels::launch_coulomb_real_space(
-        device,
-        profile,
-        &cached.positions,
-        &cached.charges,
-        &mut cached.forces,
-        &mut cached.energy,
-        &mut cached.virial,
-        &params_dev,
-        n,
-        mode,
-    )?;
+    let force_flat = {
+        let list = system
+            .neighbor_list()
+            .filter(|list| accelerator.coulomb_neighbors && list.covers(system, cutoff));
+        let mut adjacency;
+        let neighbors = if let Some(list) = list {
+            adjacency = accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
+            Some(adjacency.for_list(device, list)?)
+        } else {
+            None
+        };
+        kernels::launch_coulomb(
+            device,
+            &accelerator.profile,
+            &cached.positions,
+            &cached.charges,
+            &mut cached.forces,
+            &mut cached.energy,
+            &mut cached.virial,
+            &params_dev,
+            n,
+            mode,
+            neighbors,
+        )?;
 
-    let force_flat = device
-        .dtoh_sync_copy(&cached.forces)
-        .map_err(|error| GpuError::Driver(error.to_string()))?;
+        device
+            .dtoh_sync_copy(&cached.forces)
+            .map_err(|error| GpuError::Driver(error.to_string()))?
+    };
     let energy_flat = device
         .dtoh_sync_copy(&cached.energy)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
@@ -256,6 +266,60 @@ mod tests {
 
     use super::*;
     use gumol_core::{Ewald, Molecule, Particle, SharedEwald, UnitCell};
+
+    #[test]
+    fn device_neighbors_follow_periodic_motion_and_rebuilds() {
+        let mut gpu = match GpuAccelerator::new() {
+            Ok(gpu) => gpu,
+            Err(error) => {
+                assert_ne!(
+                    std::env::var("GUMOL_REQUIRE_GPU").as_deref(),
+                    Ok("1"),
+                    "CUDA required: {error}"
+                );
+                eprintln!("SKIPPED CUDA execution: {error}");
+                return;
+            }
+        };
+        let mut system = System::with_cell(UnitCell::cubic(40.0));
+        for (x, charge) in [(0.0, 1.0), (20.0, -1.0)] {
+            let mut ion = Particle::new("ion");
+            ion.position[0] = x;
+            ion.charge = charge;
+            system.add_molecule(Molecule::new(ion));
+        }
+        system.set_coulomb_potential(Box::new(gumol_core::Wolf::new(8.0)));
+        system.enable_neighbor_list();
+        let mut compare = |s: &System, expected_generation| {
+            gpu.set_coulomb_neighbor_list(false);
+            let dense = gpu.evaluate_coulomb(s).unwrap().unwrap();
+            gpu.set_coulomb_neighbor_list(true);
+            let sparse = gpu.evaluate_coulomb(s).unwrap().unwrap();
+            assert_eq!(gpu.neighbors.lock().unwrap().generation, expected_generation);
+            assert_eq!(sparse.forces, dense.forces);
+            assert_eq!(sparse.energy, dense.energy);
+            assert_eq!(sparse.virial, dense.virial);
+            sparse.forces[0][0]
+        };
+        let generation = system.neighbor_list().unwrap().generation();
+        assert_eq!(system.neighbor_list().unwrap().npairs(), 0);
+        assert_eq!(compare(&system, generation), 0.0);
+        // Move into range across the periodic face without first updating the list.
+        system.particles_mut().position[1][0] = 37.0;
+        assert_ne!(compare(&system, generation), 0.0);
+        system.update_neighbor_list();
+        let rebuilt = system.neighbor_list().unwrap().generation();
+        assert_ne!(rebuilt, generation);
+        assert_ne!(compare(&system, rebuilt), 0.0);
+        system.particles_mut().position[1][0] = 37.5;
+        assert_ne!(compare(&system, rebuilt), 0.0);
+        // A different system with the same size must replace the cached adjacency.
+        let mut other = system.clone();
+        other.particles_mut().position[1][0] = 16.0;
+        other.update_neighbor_list();
+        assert_eq!(compare(&other, other.neighbor_list().unwrap().generation()), 0.0);
+        assert_ne!(compare(&system, rebuilt), 0.0);
+    }
 
     #[test]
     fn host_sparse_corrections_match_dense_energy_forces_and_virial() {

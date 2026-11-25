@@ -8,6 +8,9 @@ repository = "https://github.com/SampleBias/gumol-rs"
 readme = "../README.md"
 license = "BSD-3-Clause"
 
+[features]
+coulomb-neighbors = []
+
 [dependencies]
 gumol-core = { path = "../gumol-core" }
 cudarc = { version = "0.9", default-features = false, features = ["std", "driver", "nvrtc"] }

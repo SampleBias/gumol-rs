@@ -89,6 +89,22 @@ To build the section-timed CPU worker, run the following command from the reposi
 cargo build --release --offline --locked -p gumol --features pme,step-profiling --example study_segment
 ```
 
+### Real-space Coulomb neighbor search
+
+The opt-in GPU Coulomb path reuses the same device neighbor list as the pair forces and checks the physical cutoff on every evaluation. All-pairs remains the default reference. On a local GTX 1050 Ti, both GPU searches agreed with CPU forces, energy and virial for Wolf, Ewald and PME fixtures. Tests exercised periodic boundaries, exclusions, an empty list, motion between updates and replacement with another system of equal size. [GPU configuration](../../gumol-gpu/README.md) · [Agreement tests](../../tests/gpu-coulomb-agreement.rs)
+
+For an 8,000-ion static PME lattice, median real-space wall time fell from 117.68 ms to 6.76 ms over four paired measurements. This includes GPU transfers and synchronization. The fixed coordinates allowed list and reciprocal-mesh reuse. The timing covers a single force evaluation and provides no molecular dynamics throughput estimate. [Measured times, source identities and reproduction command](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/coulomb-neighbor-comparison.json)
+
+The full-size E343D comparison used the same worker, RTX PRO 6000 and four Rayon threads in both arms. Each arm ran four steps, restarted and timed the same 24-step continuation. Using the shared neighbor list cut loop time by 52.2%. CPU PME mesh work took 41.59 seconds, the largest share of the resulting 90.19-second loop. The search stays opt-in pending longer measurements at the intended settings.
+
+| E343D steps 5–28 | All pairs | Neighbor list |
+| --- | ---: | ---: |
+| GPU real-space Coulomb path, including transfers | 99.33 s | 1.69 s |
+| Integration loop with scheduled output | 188.55 s | 90.19 s |
+| Whole worker including setup and finalization | 211.24 s | 112.88 s |
+
+All 28 step samples, both checkpoint files and all seven trajectory frames matched between arms. Both device force channels advanced at every step with zero fallbacks or errors. The first cloud submission exited before running the worker because its command lost a shell option. The authorized replacement completed in 10 minutes 6 seconds. Estimated combined compute was $0.55 at the listed rate, rounding each job up to a minute. The billing statement has yet to be verified. [Archive hashes, checks, protocol and timings](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/coulomb-neighbor-comparison.json) · [Completed job](https://huggingface.co/jobs/S4MPL3BI4S/6b07322cd91f621b9308c0f0) · [Provider pricing](https://huggingface.co/docs/hub/en/jobs-pricing)
+
 ## Scientific pilot and resource tasks
 
 - [ ] Before running, approve representative pilot systems, conditions, seeds,

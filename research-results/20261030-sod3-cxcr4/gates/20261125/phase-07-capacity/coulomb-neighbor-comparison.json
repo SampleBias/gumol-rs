@@ -1,0 +1,536 @@
+{
+  "kind": "gpu-real-space-coulomb-neighbor-comparison-v1",
+  "date": "2026-11-25",
+  "baseline_revision": "fbd75acfd3176c9966ef909c8edd96bdf7ccebbe",
+  "candidate_source_sha256": {
+    "Cargo.toml": "982947d0fee27ab27c51862d0220b36452f1440d4a6b3af9978cdca3f4b02829",
+    "gumol-core/src/sys/neighbor.rs": "5429c0216a343db538ac4fe35fc2753b53e6449c33b2559c93893433ec5ed131",
+    "gumol-gpu/Cargo.toml": "337d2f0a68233e5f02f4375b7f73d517a77f4e7a41922cd66b1dd825e566642b",
+    "gumol-gpu/src/lib.rs": "7a09a02de341c0d4be360d9a0afb705f2bd120cb0905a559f640e96c10b0377f",
+    "gumol-gpu/src/kernels.rs": "ba1659b6bec5cde4495754b449a0ae3895db38e80bc0e0c35441af10498d371b",
+    "gumol-gpu/src/coulomb.rs": "900f870bc969e4276a37e092a3e40bf7fb165dbe09d28ba7e4ddae5190c83ac8",
+    "tests/gpu-coulomb-agreement.rs": "bc2461a4821a8231f6b9c10cdd2ca0f2b8d835c512b10186b1fd1866119b7f32"
+  },
+  "local": {
+    "gpu": "NVIDIA GeForce GTX 1050 Ti",
+    "compute_capability": "6.1",
+    "driver": "580.178.04",
+    "nvrtc": "12.9.86",
+    "cpu_threads": 1,
+    "model": "8000 alternating +1/-1 monatomic ions in a fixed cubic 60 Angstrom cell, 3 Angstrom lattice spacing, 8 Angstrom Coulomb cutoff, order-4 PME, alpha 0.4",
+    "method": "Same process, accelerator and positions. One warm-up per search. Four timed pairs with alternating order. No list rebuilds, integration steps or trajectory output. Per-atom force components, energy and all virial components checked against CPU PME at 1e-8 absolute plus 1e-8 relative tolerance on every evaluation.",
+    "command": "GUMOL_REQUIRE_GPU=1 RAYON_NUM_THREADS=1 cargo test --release --locked -p gumol --features gpu-coulomb-neighbors,pme,step-profiling --test gpu-coulomb-agreement time_static_pme_neighbor_search -- --ignored --nocapture --test-threads=1",
+    "timing_scope": "Real-space spans include packing inputs, copying them to the GPU, the kernel and synchronization/readback. The total includes host scales and the reciprocal contribution, which can reuse cached work on this fixed geometry.",
+    "observed": [
+      {
+        "round": 1,
+        "search": "dense",
+        "real_space_seconds": 0.133404789,
+        "evaluation_seconds": 0.133718565
+      },
+      {
+        "round": 1,
+        "search": "neighbors",
+        "real_space_seconds": 0.007039395,
+        "evaluation_seconds": 0.007296816
+      },
+      {
+        "round": 2,
+        "search": "neighbors",
+        "real_space_seconds": 0.007125541,
+        "evaluation_seconds": 0.00732896
+      },
+      {
+        "round": 2,
+        "search": "dense",
+        "real_space_seconds": 0.121380456,
+        "evaluation_seconds": 0.121648698
+      },
+      {
+        "round": 3,
+        "search": "dense",
+        "real_space_seconds": 0.112030475,
+        "evaluation_seconds": 0.112385007
+      },
+      {
+        "round": 3,
+        "search": "neighbors",
+        "real_space_seconds": 0.006388128,
+        "evaluation_seconds": 0.006632609
+      },
+      {
+        "round": 4,
+        "search": "neighbors",
+        "real_space_seconds": 0.006479546,
+        "evaluation_seconds": 0.006665122
+      },
+      {
+        "round": 4,
+        "search": "dense",
+        "real_space_seconds": 0.113978774,
+        "evaluation_seconds": 0.114416704
+      }
+    ],
+    "medians": {
+      "dense": {
+        "real_space_seconds": 0.117679615,
+        "evaluation_seconds": 0.11803270099999999
+      },
+      "neighbors": {
+        "real_space_seconds": 0.0067594705,
+        "evaluation_seconds": 0.006980969
+      }
+    },
+    "real_space_speedup": 17.409590736434165,
+    "development_test_counts": {
+      "gpu_library": 14,
+      "gpu_pair_agreement": 10,
+      "gpu_coulomb_including_timing": 11,
+      "cpu_core_pme": 281,
+      "cpu_integration": 161
+    }
+  },
+  "cloud": {
+    "input_archive_sha256": "1cd15992d57401f24acd7d4d204302aa69bb478eb30c4b5c616c9a6e0dbcd28e",
+    "private_input_uri": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/coulomb-20261125-8d5vumau/input/source.tar.gz",
+    "protocol_sha256": "a35abfd06dde9f41f923c253861ee37ee2cbbbbe4a6db7a76dfcb9497bfc417d",
+    "benchmark_only_patch_sha256": "4b928f5b505ec1cc1f36ed7c6de5e57f95b54a51a87cdb1c5557626a77bca7f0",
+    "source_differences": "Both searches use one worker. The benchmark harness selects the exact test device and model, fixes four host threads, declares the search and rejects any dense substitution in the requested neighbor arm.",
+    "first_launch": {
+      "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b073154b6a90bbe997e44b6",
+      "stage": "ERROR",
+      "exit_code": 127,
+      "created_at": "2026-11-25T19:04:52.455Z",
+      "finished_at": "2026-11-25T19:05:02.722Z",
+      "elapsed_seconds": 10.267,
+      "measured_steps": 0,
+      "reason": "The CLI consumed the bash -ec option. Bash treated the command text as a filename. Verified via the remote job specification and logs."
+    },
+    "compute_pricing_url": "https://huggingface.co/docs/hub/en/jobs-pricing",
+    "listed_usd_per_hour": 2.75,
+    "invoice_verified": false,
+    "completed_replacement": {
+      "id": "6b07322cd91f621b9308c0f0",
+      "created_at": "2026-11-25T19:08:28.779Z",
+      "finished_at": "2026-11-25T19:18:34.898Z",
+      "docker_image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+      "flavor": "rtx-pro-6000",
+      "status": {
+        "stage": "COMPLETED",
+        "message": null
+      },
+      "timeout_seconds": 3300,
+      "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b07322cd91f621b9308c0f0",
+      "additional_cap_usd": 2.53,
+      "attempts": 1,
+      "elapsed_seconds": 606.119
+    },
+    "protocol": {
+      "name": "E343D four-thread all-pairs versus shared neighbor-list real-space Coulomb comparison",
+      "order": [
+        "dense",
+        "neighbors"
+      ],
+      "primary_endpoint": "continuation step-loop wall seconds for steps 5 through 28",
+      "planned_steps": [
+        4,
+        28
+      ],
+      "frame_every": 4,
+      "timestep_fs": 2,
+      "source_model": "CXCR4_E343D-41002",
+      "criteria": [
+        "Same worker and input spec, four Rayon threads in both arms, same GPU. Only the Coulomb search differs. Reject dense substitution inside the neighbor arm.",
+        "Verify both two-segment chains, all device counters per step, constraints <= 1e-4 and 7 frames per arm.",
+        "Compare temperature difference <= 1e-6 K, identical NVT volume, every sample and the bytes of all TRR frames. Report deviations and coordinate differences when present.",
+        "Report primary continuation loop time, the inclusive GPU real-space section and whole-worker time. Single ordered pair on a short trajectory."
+      ],
+      "limitations": [
+        "One ordered comparison, single fixed-volume input, short restarts. No sustained rate or adoption of new scientific defaults."
+      ],
+      "max_attempts": 1,
+      "timeout_seconds": 3600,
+      "hourly_compute_rate_usd": 2.75,
+      "rayon_threads": 4,
+      "reference_job": "6b071fcad91f621b9308a0e3"
+    },
+    "second_host_restore": {
+      "status": "ok",
+      "segments": 2,
+      "end": 4,
+      "run_complete": true,
+      "schema_version": 1,
+      "verification": "record-and-artifact-integrity",
+      "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b"
+    },
+    "result_prefix": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/coulomb-20261125-8d5vumau/results",
+    "verified_results": {
+      "hardware": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887 MiB, 12.0",
+      "cuda": {
+        "nvrtc_version": [
+          12,
+          9
+        ],
+        "compute_capability": "12.0",
+        "architecture": 120,
+        "status": "supported"
+      },
+      "arms": {
+        "dense": {
+          "archive": {
+            "bytes": 133995996,
+            "sha256": "3a4f7ebcd4b2944975da9eed14f02c5486e53b4bfa89b41be4dba24c0a6c78fd",
+            "terminal_record_sha256": "e4eb24eafa8864da00d4ded62f7f2755f53503a087f0f276eccb4086e815e0a6"
+          },
+          "worker_sha256": "90380b4647f6486c26f60a62b0c275f61ad48a5bf00ae0a5ab7b6c04232202ea",
+          "spec_sha256": "4ce0e29570d38bf9fcb590ec9711a7b28c1c7480039eb78887bfd2c432b4a9c5",
+          "segments": [
+            {
+              "start": 0,
+              "end": 4,
+              "frames": 1,
+              "final_gpu_calls": {
+                "pair": 5,
+                "coulomb": 5
+              },
+              "gpu_fallbacks": 0,
+              "gpu_errors": 0,
+              "max_constraint_error": 7.121131933189619e-11,
+              "native_seconds": {
+                "finalize": 10.107213962,
+                "setup": 19.552599128,
+                "step_loop": 28.70822367
+              },
+              "worker_resource_use": {
+                "exit_code": 0,
+                "peak_rss_KiB": 6214724,
+                "timed_out": false,
+                "wall_seconds": 58.94958488998236
+              },
+              "step_loop_profile": {
+                "sections": {
+                  "constraint_monitor": {
+                    "calls": 4,
+                    "seconds": 0.156231772
+                  },
+                  "constraint_solver": {
+                    "calls": 16,
+                    "seconds": 2.6032153940000002
+                  },
+                  "cpu_bonded_and_global_forces": {
+                    "calls": 4,
+                    "seconds": 0.378825663
+                  },
+                  "cpu_gpu_coulomb_scales": {
+                    "calls": 4,
+                    "seconds": 1.275607694
+                  },
+                  "cpu_gpu_pair_exclusions": {
+                    "calls": 4,
+                    "seconds": 0.242532337
+                  },
+                  "cpu_pme_mesh": {
+                    "calls": 12,
+                    "seconds": 7.175141423
+                  },
+                  "gpu_pair_path": {
+                    "calls": 4,
+                    "seconds": 0.132096534
+                  },
+                  "gpu_real_space_coulomb_path": {
+                    "calls": 4,
+                    "seconds": 16.531383376
+                  },
+                  "neighbor_list_update": {
+                    "calls": 4,
+                    "seconds": 0.006217606
+                  },
+                  "trajectory_write": {
+                    "calls": 1,
+                    "seconds": 0.156712796
+                  }
+                },
+                "unattributed_seconds": 0.050259075
+              },
+              "samples_sha256": "23f0821131aa57686833dde444ffd1df7b018d02c3538e2d0df924196a3abee9",
+              "checkpoint_sha256": "fe9f6999ca065beb66f39f8089dc13689b2431de98e77056871ba1b1ac893dfc",
+              "trr_sha256": "b988db28aa9e9dde6a1bba63d155e1bb923e287190534cb9c047bd512d367a5e",
+              "record_sha256": "e3ee5fd86323a178ef0bbf50b71a3558258bf57730afcefb07d68dd83cf2dd5c",
+              "native_receipt_sha256": "baf3a313f3c6ab78b46063b1a6bb1d2a6503e884f86d4a4526d9c96cdcf60fda",
+              "clock_start_fs": 0,
+              "clock_end_fs": 8
+            },
+            {
+              "start": 4,
+              "end": 28,
+              "frames": 6,
+              "final_gpu_calls": {
+                "pair": 24,
+                "coulomb": 24
+              },
+              "gpu_fallbacks": 0,
+              "gpu_errors": 0,
+              "max_constraint_error": 7.118267066003217e-11,
+              "native_seconds": {
+                "finalize": 10.065369689,
+                "setup": 12.104473031,
+                "step_loop": 188.54692928
+              },
+              "worker_resource_use": {
+                "exit_code": 0,
+                "peak_rss_KiB": 7732304,
+                "timed_out": false,
+                "wall_seconds": 211.2385757380107
+              },
+              "step_loop_profile": {
+                "sections": {
+                  "constraint_monitor": {
+                    "calls": 24,
+                    "seconds": 0.924269612
+                  },
+                  "constraint_solver": {
+                    "calls": 96,
+                    "seconds": 15.618909554
+                  },
+                  "cpu_bonded_and_global_forces": {
+                    "calls": 24,
+                    "seconds": 2.152436397
+                  },
+                  "cpu_gpu_coulomb_scales": {
+                    "calls": 24,
+                    "seconds": 7.514993656
+                  },
+                  "cpu_gpu_pair_exclusions": {
+                    "calls": 24,
+                    "seconds": 1.543005723
+                  },
+                  "cpu_pme_mesh": {
+                    "calls": 72,
+                    "seconds": 42.19035462
+                  },
+                  "gpu_pair_path": {
+                    "calls": 24,
+                    "seconds": 3.032857822
+                  },
+                  "gpu_real_space_coulomb_path": {
+                    "calls": 24,
+                    "seconds": 99.32932056
+                  },
+                  "neighbor_list_update": {
+                    "calls": 24,
+                    "seconds": 15.051524454
+                  },
+                  "trajectory_write": {
+                    "calls": 6,
+                    "seconds": 0.291720066
+                  }
+                },
+                "unattributed_seconds": 0.897536816
+              },
+              "samples_sha256": "c0720788ba43d57df2881fb038de4e6d18f96d91611bb40c249db04007197c1b",
+              "checkpoint_sha256": "9aa7a337b48e8b0f3008032ea4d01318d457791e3a25221f47980662fec1b789",
+              "trr_sha256": "7c519ca17aacf28785a00ee672ab67b54c17c840927b422010c1fb14c625544c",
+              "record_sha256": "e4eb24eafa8864da00d4ded62f7f2755f53503a087f0f276eccb4086e815e0a6",
+              "native_receipt_sha256": "f7eeeaac062490a62b0cef45141734b08603c8b95867da2c098de69cfc343320",
+              "clock_start_fs": 8,
+              "clock_end_fs": 56
+            }
+          ],
+          "archived_at": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/coulomb-20261125-8d5vumau/results/arm-dense/benchmark-segments.tar.gz"
+        },
+        "neighbors": {
+          "archive": {
+            "bytes": 133995931,
+            "sha256": "132b4e71e306432302bd2d88ac779c72db8240460830435f3e9c02533419e588",
+            "terminal_record_sha256": "e6d6d42d0aa62cf7f909c3eade29732a045b6be7129ca2ddac13d528a620ca6c"
+          },
+          "worker_sha256": "90380b4647f6486c26f60a62b0c275f61ad48a5bf00ae0a5ab7b6c04232202ea",
+          "spec_sha256": "4ce0e29570d38bf9fcb590ec9711a7b28c1c7480039eb78887bfd2c432b4a9c5",
+          "segments": [
+            {
+              "start": 0,
+              "end": 4,
+              "frames": 1,
+              "final_gpu_calls": {
+                "pair": 5,
+                "coulomb": 5
+              },
+              "gpu_fallbacks": 0,
+              "gpu_errors": 0,
+              "max_constraint_error": 7.121131933189619e-11,
+              "native_seconds": {
+                "finalize": 10.166175997,
+                "setup": 15.212492885,
+                "step_loop": 12.212675036
+              },
+              "worker_resource_use": {
+                "exit_code": 0,
+                "peak_rss_KiB": 6177132,
+                "timed_out": false,
+                "wall_seconds": 38.127093567018164
+              },
+              "step_loop_profile": {
+                "sections": {
+                  "constraint_monitor": {
+                    "calls": 4,
+                    "seconds": 0.170050854
+                  },
+                  "constraint_solver": {
+                    "calls": 16,
+                    "seconds": 2.613849023
+                  },
+                  "cpu_bonded_and_global_forces": {
+                    "calls": 4,
+                    "seconds": 0.36470276
+                  },
+                  "cpu_gpu_coulomb_scales": {
+                    "calls": 4,
+                    "seconds": 1.247598967
+                  },
+                  "cpu_gpu_pair_exclusions": {
+                    "calls": 4,
+                    "seconds": 0.231983684
+                  },
+                  "cpu_pme_mesh": {
+                    "calls": 12,
+                    "seconds": 6.98245912
+                  },
+                  "gpu_pair_path": {
+                    "calls": 4,
+                    "seconds": 0.129710178
+                  },
+                  "gpu_real_space_coulomb_path": {
+                    "calls": 4,
+                    "seconds": 0.261761775
+                  },
+                  "neighbor_list_update": {
+                    "calls": 4,
+                    "seconds": 0.003431005
+                  },
+                  "trajectory_write": {
+                    "calls": 1,
+                    "seconds": 0.157494628
+                  }
+                },
+                "unattributed_seconds": 0.049633042
+              },
+              "samples_sha256": "23f0821131aa57686833dde444ffd1df7b018d02c3538e2d0df924196a3abee9",
+              "checkpoint_sha256": "fe9f6999ca065beb66f39f8089dc13689b2431de98e77056871ba1b1ac893dfc",
+              "trr_sha256": "b988db28aa9e9dde6a1bba63d155e1bb923e287190534cb9c047bd512d367a5e",
+              "record_sha256": "b33c19081914fbfdf223146b89ff6396144ff6e970e26ba72cbecd2481032112",
+              "native_receipt_sha256": "0887314a63fe94ed2ba5bfb1273d36b7de67854fe22553f769eb30320f55c763",
+              "clock_start_fs": 0,
+              "clock_end_fs": 8
+            },
+            {
+              "start": 4,
+              "end": 28,
+              "frames": 6,
+              "final_gpu_calls": {
+                "pair": 24,
+                "coulomb": 24
+              },
+              "gpu_fallbacks": 0,
+              "gpu_errors": 0,
+              "max_constraint_error": 7.118267066003217e-11,
+              "native_seconds": {
+                "finalize": 10.100166895,
+                "setup": 11.993666219,
+                "step_loop": 90.193913973
+              },
+              "worker_resource_use": {
+                "exit_code": 0,
+                "peak_rss_KiB": 7745680,
+                "timed_out": false,
+                "wall_seconds": 112.88078760899953
+              },
+              "step_loop_profile": {
+                "sections": {
+                  "constraint_monitor": {
+                    "calls": 24,
+                    "seconds": 0.915287681
+                  },
+                  "constraint_solver": {
+                    "calls": 96,
+                    "seconds": 15.614906454
+                  },
+                  "cpu_bonded_and_global_forces": {
+                    "calls": 24,
+                    "seconds": 2.113134594
+                  },
+                  "cpu_gpu_coulomb_scales": {
+                    "calls": 24,
+                    "seconds": 7.441869174
+                  },
+                  "cpu_gpu_pair_exclusions": {
+                    "calls": 24,
+                    "seconds": 1.55164954
+                  },
+                  "cpu_pme_mesh": {
+                    "calls": 72,
+                    "seconds": 41.588103113
+                  },
+                  "gpu_pair_path": {
+                    "calls": 24,
+                    "seconds": 3.11633493
+                  },
+                  "gpu_real_space_coulomb_path": {
+                    "calls": 24,
+                    "seconds": 1.69212864
+                  },
+                  "neighbor_list_update": {
+                    "calls": 24,
+                    "seconds": 14.982543305
+                  },
+                  "trajectory_write": {
+                    "calls": 6,
+                    "seconds": 0.282197344
+                  }
+                },
+                "unattributed_seconds": 0.895759198
+              },
+              "samples_sha256": "c0720788ba43d57df2881fb038de4e6d18f96d91611bb40c249db04007197c1b",
+              "checkpoint_sha256": "9aa7a337b48e8b0f3008032ea4d01318d457791e3a25221f47980662fec1b789",
+              "trr_sha256": "7c519ca17aacf28785a00ee672ab67b54c17c840927b422010c1fb14c625544c",
+              "record_sha256": "e6d6d42d0aa62cf7f909c3eade29732a045b6be7129ca2ddac13d528a620ca6c",
+              "native_receipt_sha256": "4b6cbdb889dcc25771197fdf6c518e53625ef91c67ccd8fa4c9036f87fb00256",
+              "clock_start_fs": 8,
+              "clock_end_fs": 56
+            }
+          ],
+          "archived_at": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/coulomb-20261125-8d5vumau/results/arm-neighbors/benchmark-segments.tar.gz"
+        }
+      },
+      "comparison": {
+        "planned_primary_endpoint": "step-loop wall time for steps 5 to 28",
+        "loop_speedup_dense_over_neighbors": 2.090461772580825,
+        "loop_time_change_neighbors_vs_dense_percent": -52.16367918723391,
+        "max_temperature_difference_K": 0.0,
+        "max_volume_difference_A3": 0.0,
+        "temperature_and_volume_criteria_pass": true,
+        "identical_samples_between_arms": true,
+        "identical_trr_between_arms": true,
+        "max_position_difference_nm": 0.0,
+        "max_velocity_difference_nm_per_ps": 0.0,
+        "dense_matches_prior_four_thread_28_samples": true,
+        "dense_matches_prior_four_thread_7_trr_frames": true,
+        "real_space_speedup_dense_over_neighbors": 58.70080927180572,
+        "identical_checkpoint_files": [
+          true,
+          true
+        ],
+        "loop_and_real_space_both_faster": true
+      }
+    },
+    "audit_method": "After download, checked both compressed sizes, SHA-256 digests and terminal records against the job log. Verified parent and child artifacts with the Phase 5 chain reader. Checked actual search and four Rayon threads for each segment, both GPU counters at every step, the constraints and each of seven raw trajectory frames. Compared with the four-thread reference from job 6b071fcad91f621b9308a0e3.",
+    "cost_estimate": {
+      "method": "Created-to-finished seconds rounded up separately to whole minutes per job, priced at $2.75/hour. Includes scheduling time. Compute only.",
+      "first_usd": 0.05,
+      "replacement_usd": 0.5,
+      "combined_usd": 0.55
+    }
+  },
+  "qualified_scientific_pilots": 0,
+  "sustained_rate_ns_per_day": null,
+  "interpretation": "On this one short ordered GPU comparison the loop accelerated 2.09x. CPU PME mesh was the largest timed component with the neighbor search. The data justify a longer representative engineering benchmark. Scientific qualification and sustained capacity remain open."
+}
