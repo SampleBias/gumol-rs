@@ -52,6 +52,7 @@ mod math;
 pub mod consts;
 pub mod energy;
 pub mod force_cap;
+pub mod profiling;
 pub mod sys;
 pub mod types;
 pub mod units; // Force capping component

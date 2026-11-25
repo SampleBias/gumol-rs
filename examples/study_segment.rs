@@ -19,6 +19,7 @@ use std::{
     fs::File,
     io::{BufWriter, Write},
     path::Path,
+    time::Instant,
 };
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -212,6 +213,7 @@ fn frames(
 }
 
 fn run(start: u64, end: u64) -> Result<Value> {
+    let started = Instant::now();
     if !cfg!(feature = "pme") {
         return Err("PME build required".into());
     }
@@ -304,6 +306,9 @@ fn run(start: u64, end: u64) -> Result<Value> {
     let path = Path::new("segment.trr");
     File::create_new(path)?;
     let mut trajectory = TrajectoryBuilder::new().mode(OpenMode::Write).open(path)?;
+    #[cfg(feature = "step-profiling")]
+    let _ = gumol_core::profiling::take();
+    let loop_started = Instant::now();
     for step in start + 1..=end {
         system.step = step;
         let mut trial = None;
@@ -324,7 +329,10 @@ fn run(start: u64, end: u64) -> Result<Value> {
         }
         let time_fs = step * timestep_fs;
         system.set_simulation_time_fs(Some(time_fs as f64));
-        let geometry = monitor.inspect(&system)?;
+        let geometry = {
+            let _timer = gumol_core::profiling::span("constraint_monitor");
+            monitor.inspect(&system)?
+        };
         let temperature = system.temperature();
         let volume = system.volume();
         if !temperature.is_finite()
@@ -361,9 +369,22 @@ fn run(start: u64, end: u64) -> Result<Value> {
             "volume_A3":volume,"constraint_error":geometry.maximum_relative_error,"trial":trial,"device":counters})
         )?;
         if step % config.frame_every == 0 {
+            let _timer = gumol_core::profiling::span("trajectory_write");
             trajectory.write_with_time(&system, system.simulation_time_fs())?;
         }
     }
+    let loop_finished = Instant::now();
+    #[cfg(feature = "step-profiling")]
+    let profile = {
+        let mut sections = serde_json::Map::new();
+        let mut remaining = loop_finished - loop_started;
+        for (name, (calls, elapsed)) in gumol_core::profiling::take() {
+            remaining = remaining.checked_sub(elapsed).ok_or("section timings exceed step loop")?;
+            sections
+                .insert(name.to_owned(), json!({"calls": calls, "seconds": elapsed.as_secs_f64()}));
+        }
+        json!({"sections": sections, "unattributed_seconds": remaining.as_secs_f64()})
+    };
     drop(trajectory);
     File::open(path)?.sync_all()?;
     samples.flush()?;
@@ -379,10 +400,21 @@ fn run(start: u64, end: u64) -> Result<Value> {
             .capture_experimental_npt_checkpoint(&system, &config.inputs.topology, &bundle)?
             .write_file_new(checkpoint)?,
     }
-    Ok(
-        json!({"schema_version":1,"atoms":system.size(),"constraints":constraints,"start":start,"end":end,"timestep_fs":timestep_fs,
-        "runtime_libraries":loaded_libraries()?,"build":{"gumol":env!("GUMOL_FULL_GIT_VERSION"),"pme":cfg!(feature="pme"),"gpu":cfg!(feature="gpu")},"frames":frame_count,"time_fs":system.simulation_time_fs(),"bundle_sha256":bundle,"device":device_info}),
-    )
+    let runtime_libraries = loaded_libraries()?;
+    let timing = json!({
+        "setup": (loop_started - started).as_secs_f64(),
+        "step_loop": (loop_finished - loop_started).as_secs_f64(),
+        "finalize": loop_finished.elapsed().as_secs_f64(),
+    });
+    let receipt = json!({"schema_version":1,"atoms":system.size(),"constraints":constraints,"start":start,"end":end,"timestep_fs":timestep_fs,
+        "timing_seconds":timing,"runtime_libraries":runtime_libraries,"build":{"gumol":env!("GUMOL_FULL_GIT_VERSION"),"pme":cfg!(feature="pme"),"gpu":cfg!(feature="gpu")},"frames":frame_count,"time_fs":system.simulation_time_fs(),"bundle_sha256":bundle,"device":device_info});
+    #[cfg(feature = "step-profiling")]
+    let receipt = {
+        let mut profiled = receipt;
+        profiled["step_loop_profile"] = profile;
+        profiled
+    };
+    Ok(receipt)
 }
 
 fn main() -> Result<()> {

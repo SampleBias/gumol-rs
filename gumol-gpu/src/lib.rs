@@ -521,14 +521,19 @@ impl gumol_core::ForceProvider for GpuForceProvider {
     }
 
     fn forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
-        let outcome = self.accelerator.compute_pair_forces_into(system, forces);
+        let outcome = {
+            let _timer = gumol_core::profiling::span("gpu_pair_path");
+            self.accelerator.compute_pair_forces_into(system, forces)
+        };
         match outcome {
             Ok(true) => {
                 self.stats.gpu_calls.fetch_add(1, Ordering::Relaxed);
+                let correction_timer = gumol_core::profiling::span("cpu_gpu_pair_exclusions");
                 let mut cache =
                     self.exclusion_cache.lock().expect("GPU exclusion cache mutex poisoned");
                 correct_intramolecular_exclusions(system, forces, &mut cache);
                 drop(cache);
+                drop(correction_timer);
                 Forces.add_non_coulomb_forces(system, forces);
             }
             result => {

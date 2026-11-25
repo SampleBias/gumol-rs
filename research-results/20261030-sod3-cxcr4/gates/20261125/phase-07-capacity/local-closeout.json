@@ -1,0 +1,456 @@
+{
+  "baseline_revision": "51e13f1dfa311b951f413ae2ee73593a03c39cb8",
+  "closure": {
+    "local_engineering": "closed",
+    "phase8_production_decision": "no-go",
+    "qualified_pilot_ns": 0,
+    "qualified_pilots": 0,
+    "resource_allocation_and_user_budget_acceptance": "open",
+    "scientific_pilots": "open"
+  },
+  "control_checks": {
+    "full_synthetic_1ns_sample_rehearsal": {
+      "complete_50ps_blocks": 20,
+      "first_pause_step": 50000,
+      "segment_ends": [
+        37501,
+        500000
+      ],
+      "temperature_samples_at_1ps": 1000,
+      "timestep_fs": 2,
+      "total_steps": 500000
+    },
+    "old_two_segment_chains": {
+      "physiologic": {
+        "backup": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+          "verification": "record-and-artifact-integrity"
+        },
+        "native_seconds": null,
+        "step_loop_ns_per_day": null,
+        "timed_segments": 0
+      },
+      "thermal": {
+        "backup": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+          "verification": "record-and-artifact-integrity"
+        },
+        "native_seconds": null,
+        "step_loop_ns_per_day": null,
+        "timed_segments": 0
+      }
+    }
+  },
+  "date": "2026-11-25",
+  "engineering_analysis": {
+    "frames": [
+      {
+        "rmsd_angstrom": 0.0,
+        "secondary": {
+          "distances_angstrom": {
+            "A134_CA_C350_CA": 9.876979758305984,
+            "A97_CA_D1_CA": 9.611436229739844
+          },
+          "hbond_present": {
+            "A43_NH_A39_O": false
+          },
+          "rg_angstrom": 14.613609345595847,
+          "site_area_angstrom2": {
+            "D1_NZ": 0.0
+          }
+        },
+        "step": 2,
+        "time_ps": 0.004000000189989805
+      },
+      {
+        "rmsd_angstrom": 0.018490122697518926,
+        "secondary": {
+          "distances_angstrom": {
+            "A134_CA_C350_CA": 9.89397002465422,
+            "A97_CA_D1_CA": 9.621175784072252
+          },
+          "hbond_present": {
+            "A43_NH_A39_O": false
+          },
+          "rg_angstrom": 14.61345940530999,
+          "site_area_angstrom2": {
+            "D1_NZ": 0.0
+          }
+        },
+        "step": 4,
+        "time_ps": 0.00800000037997961
+      }
+    ],
+    "json_output_bytes": 21762,
+    "json_output_sha256": "e4dd953b5fab6cc53a733058a1f434e1eff25e64886dfd057e4b855cabb31edc",
+    "model_atoms": 266962,
+    "protocol": "phase6-engineering-structural-observables",
+    "reader_sha256": "35344584ec98d19ca19128a54bf1d372f1ffc910154989b1389f27a4870a9630",
+    "reference_step": 2,
+    "screen_eligible": false,
+    "selected_atoms": 592,
+    "terminal_record_sha256": "0b4330d38aa5e9b5269aae7add70aeae9463bfee6de62a73f357f1b1c72cda7e",
+    "whole_command_wall_ns": 7461118566
+  },
+  "engineering_budget": {
+    "capacity_reserved": false,
+    "comparator_scenario": {
+      "basis": {
+        "path": "research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/recovery-inventory.json",
+        "sha256": "9563b374e3ee221459848da0868d826093d44e78cfb9bf37e2f09a0d2d7ee831"
+      },
+      "construct": "CXCR4_E343D",
+      "excluded": [
+        "per-step samples, manifests and other logs",
+        "failed attempts",
+        "equilibration",
+        "analysis and scratch files",
+        "filesystem overhead"
+      ],
+      "observed_failed_parent_attempt_bytes": 95120568,
+      "observed_max_checkpoint_bytes": 52058879,
+      "observed_max_input_snapshot_bytes": 95118676,
+      "pilot": {
+        "additional_backup_subtotal_bytes": 3151593420,
+        "checkpoint_bytes": 208235516,
+        "input_snapshot_bytes": 380474704,
+        "one_copy_subtotal_bytes": 3151593420,
+        "one_replica_analysis_input_staging_bytes": 727771598,
+        "one_replica_restore_subtotal_bytes": 787898355,
+        "parent_checkpoint_bytes": 0,
+        "replicas": 4,
+        "retained_subtotal_bytes": 6303186840,
+        "segments": 4,
+        "segments_per_replica": 1,
+        "trr_bytes": 2562883200
+      },
+      "retention": {
+        "backup_copies": 1,
+        "segment_frames": 100
+      },
+      "screen": {
+        "additional_backup_subtotal_bytes": 167470858010,
+        "checkpoint_bytes": 10411775800,
+        "input_snapshot_bytes": 19023735200,
+        "one_copy_subtotal_bytes": 167470858010,
+        "one_replica_analysis_input_staging_bytes": 12901466798,
+        "one_replica_restore_subtotal_bytes": 16747085801,
+        "parent_checkpoint_bytes": 9891187010,
+        "replicas": 10,
+        "retained_subtotal_bytes": 334941716020,
+        "segments": 200,
+        "segments_per_replica": 20,
+        "trr_bytes": 128144160000
+      }
+    },
+    "default_trr_bytes": {
+      "pilot": 11068713600,
+      "screen": 1106801280000
+    },
+    "free_bytes_on_local_filesystem_at_check": 103965954048,
+    "study_throughput_ns_per_day": null,
+    "study_wall_time": null
+  },
+  "engineering_control": {
+    "artifacts_matching_phase5_uninterrupted_sha256": {
+      "samples.jsonl": "4df8de70a7ae3085e03ce0eab9db57665b389874b182853ad03257fffbcbdaef",
+      "segment.trr": "053a55e964c80bb8303c9189284aa077f64818beecea5bb1ad4d302dad6b7c31"
+    },
+    "host": {
+      "cpu": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+      "kernel": "7.2.15-1-omarchy",
+      "machine": "x86_64",
+      "rayon_threads": 1,
+      "system": "Linux"
+    },
+    "model_binding": {
+      "archive_sha256": "1f697aa966da96566985e9ad25c449e461e5bcb257aafd11e839420053c76c57",
+      "inputs_sha256": {
+        "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+        "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+        "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+      },
+      "model": "CXCR4_E343D-41002",
+      "panel_sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843",
+      "receipts_sha256": {
+        "cpu-readback.json": "0333e9f98c3f589d0ec9be0b53a88f668e100cc2bddd06153e2a2e2246f09db9",
+        "cpu-startup.json": "10fe37b0b124c2986a48369e283f20dd50e16f6fb03112736b049aade6f1f47b",
+        "fine-point.json": "7f4553bbc8fbaee92824c33547f40b4ae262c038148a06047de0f631a21e5494"
+      },
+      "schema_version": 1,
+      "spec_sha256": "91452976c30564ca01c058cbff13fea995ffb2e863283e60efa702a4ad7f0938",
+      "status": "ok"
+    },
+    "native_verify_chain": {
+      "end": 4,
+      "run_complete": true,
+      "segments": 1,
+      "status": "ok"
+    },
+    "phase5_reference_sha256": "9d2058cfa87e896e1fb8e4af75df2acf12796a35088fc3e15d726c53a6fa4197",
+    "prospective_settings": {
+      "acceptance": "Original verified input pins, complete chain, positive phase timers inside the process wall time, identical TRR and samples to original. This run measures short control costs only.",
+      "budget": {
+        "address_space_mib": 16000,
+        "backend": "cpu",
+        "file_limit_mib": 1600,
+        "frame_every": 2,
+        "total_steps": 4,
+        "wall_seconds": 900
+      },
+      "condition": "physiologic",
+      "expected_atoms": 266962,
+      "expected_clock_fs": 8,
+      "expected_frames": 2,
+      "model_start": 41002,
+      "replicate": 2,
+      "scope": "repeat the published Phase 5 four-step unsegmented engineering control once on the local CPU with Phase 7 timing",
+      "temperature_k": 310.15
+    },
+    "readout": {
+      "backend": "cpu",
+      "backup": {
+        "end": 4,
+        "run_complete": true,
+        "schema_version": 1,
+        "segments": 1,
+        "status": "ok",
+        "terminal_record_sha256": "0b4330d38aa5e9b5269aae7add70aeae9463bfee6de62a73f357f1b1c72cda7e",
+        "verification": "record-and-artifact-integrity"
+      },
+      "diagnostics": {
+        "block_means_K": [],
+        "first_temperature_pause_step": null,
+        "kind": "phase7-engineering-monitor-v1",
+        "max_relative_constraint_error": 7.121131933189619e-11,
+        "one_ps_samples": 0,
+        "partial_block_samples": 0,
+        "steps": 4,
+        "temperature_disposition": "insufficient_duration",
+        "temperature_target_K": 310.15,
+        "timestep_fs": 2
+      },
+      "ensemble": "nvt",
+      "integrated_ns": 8e-06,
+      "kind": "phase7-engineering-readout-v1",
+      "monitor_sha256": "83a39a2eb612b890ae3a190490ca50b255518725aa203d6a0e8018c4f018148a",
+      "native_seconds": {
+        "finalize": 23.469711663,
+        "setup": 81.531982399,
+        "step_loop": 90.324735814
+      },
+      "peak_worker_rss_KiB": 9314156,
+      "protein": "CXCR4_E343D",
+      "qualified_study_pilot": false,
+      "replicate_seed": 2,
+      "spec_sha256": "91452976c30564ca01c058cbff13fea995ffb2e863283e60efa702a4ad7f0938",
+      "step_loop_ns_per_day": 0.007652388836468277,
+      "summed_worker_wall_seconds": 196.0591664839999,
+      "temperature_target_K": 310.15,
+      "timed_segments": 1,
+      "worker_ns_per_day": 0.0035254663803561963
+    },
+    "worker_sha256": "be3175b1faa19a7615ed8bea8e587be136cd6392d6201246f5b061621aacfa2f"
+  },
+  "kind": "phase7-local-engineering-closeout",
+  "owner_scope": "Local engineering closeout, with scientific gates open",
+  "planned_pilots": [
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_reference",
+      "replicate_seed": 1,
+      "run_id": "2d204e8fba85c840925b730a70c0ff0d7e5d858f5944bff3d1f1e4c408eb0b6b",
+      "temperature_k": 310.15,
+      "thermostat_seed": 994041257,
+      "velocity_seed": 1707244460
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_reference",
+      "replicate_seed": 2,
+      "run_id": "05c6247cf2191932853c2048de42bb36182c09897f654a4a20f43d6b0bbe9ba2",
+      "temperature_k": 310.15,
+      "thermostat_seed": 1588805690,
+      "velocity_seed": 306705275
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_reference",
+      "replicate_seed": 1,
+      "run_id": "1ab6709dfcb170207e96f9b77ea4d3ef43a4713d501d833dbb0af08d22a13572",
+      "temperature_k": 330.0,
+      "thermostat_seed": 622380318,
+      "velocity_seed": 1024479951
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_reference",
+      "replicate_seed": 2,
+      "run_id": "25e79b7b5043e86fbe423618b61f03d14a621ed7af7c3c468575a4591b7487d7",
+      "temperature_k": 330.0,
+      "thermostat_seed": 2000318982,
+      "velocity_seed": 1444690148
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_C195S",
+      "replicate_seed": 1,
+      "run_id": "694f69ea7c3bc1aefa2aa109ac8725ce6ca7cdafdf4948f0ec734400800b7409",
+      "temperature_k": 310.15,
+      "thermostat_seed": 1240050315,
+      "velocity_seed": 939761050
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_C195S",
+      "replicate_seed": 2,
+      "run_id": "478d89b86e47396a549200952e09935b73547329d1412e7bdeeb147eed7b2255",
+      "temperature_k": 310.15,
+      "thermostat_seed": 1912124537,
+      "velocity_seed": 1397704549
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_C195S",
+      "replicate_seed": 1,
+      "run_id": "ef15195702d61df6a7b59bc47c69649c2effb15fafcee704b6fc46574e873eeb",
+      "temperature_k": 330.0,
+      "thermostat_seed": 2071946709,
+      "velocity_seed": 830485432
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "SOD3_C195S",
+      "replicate_seed": 2,
+      "run_id": "f81f4a3028cb7369b37534a2be25339176214e2920052bdcdfacfa6ec4b41c7e",
+      "temperature_k": 330.0,
+      "thermostat_seed": 1925472465,
+      "velocity_seed": 1932091831
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_reference",
+      "replicate_seed": 1,
+      "run_id": "afb1068d81835db6fd3ccbd7e7c5e9e5b70e0f994468977b630f1c4286823d76",
+      "temperature_k": 310.15,
+      "thermostat_seed": 180768925,
+      "velocity_seed": 280490468
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_reference",
+      "replicate_seed": 2,
+      "run_id": "9092f21a9a160561439aceaad5f3eb28a58bffb84f564b9a8144b9f7f1119ce5",
+      "temperature_k": 310.15,
+      "thermostat_seed": 356602331,
+      "velocity_seed": 711587012
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_reference",
+      "replicate_seed": 1,
+      "run_id": "e211f200646a72ecad6de201cd5b1495b6aba6da4ee77523248651910f41f98d",
+      "temperature_k": 330.0,
+      "thermostat_seed": 966996043,
+      "velocity_seed": 1644140060
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_reference",
+      "replicate_seed": 2,
+      "run_id": "fa7f032b9bb689d23e4d0464fcc8c66ab9e631b7d799d734c351a7ee5e48b85f",
+      "temperature_k": 330.0,
+      "thermostat_seed": 175819188,
+      "velocity_seed": 1777843903
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_E343D",
+      "replicate_seed": 1,
+      "run_id": "ce49b6326083de397da43bca7d6c859cab1644fb807fba03addc5a5a1e639b8e",
+      "temperature_k": 310.15,
+      "thermostat_seed": 608401143,
+      "velocity_seed": 1333267835
+    },
+    {
+      "condition": "physiologic",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_E343D",
+      "replicate_seed": 2,
+      "run_id": "97039be3b8728a6bc841c37dcb3ebeeffde3a4ea7aba3831ab9a39f6444131ae",
+      "temperature_k": 310.15,
+      "thermostat_seed": 953800833,
+      "velocity_seed": 428683693
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_E343D",
+      "replicate_seed": 1,
+      "run_id": "025e1320484e5e3bb6c551d26ac26ad42d529effda6b81bc834803108eb28087",
+      "temperature_k": 330.0,
+      "thermostat_seed": 1223698049,
+      "velocity_seed": 1799330340
+    },
+    {
+      "condition": "thermal",
+      "planned_duration_ns": 1.0,
+      "protein": "CXCR4_E343D",
+      "replicate_seed": 2,
+      "run_id": "7079b1bb963e32a2c8b82c89b48ab86d6100c1108026124d7deeeef871698b02",
+      "temperature_k": 330.0,
+      "thermostat_seed": 1685141408,
+      "velocity_seed": 356643134
+    }
+  ],
+  "prerequisites_open": [
+    "SOD3 geometry and metal-force qualification",
+    "CXCR4 heating, pressure, membrane properties and equilibration",
+    "release of actual models, prospective model-specific limits and equilibrated pilot origins",
+    "production-intended backend and storage, verified recovery and independent digest custody",
+    "representative sustained rates, full budget and allocations, and owner acceptance"
+  ],
+  "protocol_sha256": {
+    "docs/study-readiness/phase-01-criteria-proposal-v0.3.md": "0bcb8dbd3025bf2fed55605da2a19f5b61a629c43720293f0d493d16261eafbf",
+    "docs/study-readiness/phase-01-working-protocol-v0.2.md": "aad51b2ffe3f837439e0fee2aa99ce7dd44a2ad88eb33e9fa35818d44fd66e07",
+    "docs/study-readiness/phase-06-secondary-protocol-v1.md": "e8ccd8902fd7e642a5f490663b6ecbb006465d22f9fbbcd1de69d91f43e08146",
+    "docs/study-readiness/study-matrix-v0.1.csv": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0"
+  },
+  "schema_version": 1,
+  "sources_sha256": {
+    "Cargo.lock": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+    "examples/study_capacity.rs": "a513a70a7ef56538e3e87f2d96716fb6b9b7c2acd0dda656406eb22dde588931",
+    "examples/study_capacity/recovery.rs": "9e0d01e1de331e5f584f06cc76c93ce8395a1374f5b0e02bcf4b483163778138",
+    "examples/study_pilot_monitor.rs": "3ea2f65ed6794e68e35f3b1321db20709b16d3c4675f4db01b9c2f3a878dd666",
+    "examples/study_segment.rs": "c76c29b5d69ee0539443d9c630f18ce60b7c2f8ecf6960388fb8cf49a27f7df0",
+    "scripts/phase6_core.py": "73ee2ca746bd26e2b6d221df441d6154a9eac2e680be7788767e22557adc0257",
+    "scripts/phase7_pilot_readout.py": "a352958ebc20e80fd248c6a9933e68d0787af6146a96ee75d3238fd0bc999cc5",
+    "scripts/phase7_recovery_inventory.py": "6fc83794ca66ca4634ecd1df6cfdd06ef1e22af18cd99f783d815cf3959bfdb4",
+    "scripts/study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+    "scripts/study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5",
+    "scripts/test_phase7_pilot_readout.py": "58f71996385ba52a60386cbbfc2276beca9b903bd0bfebd569bed924d8eed992"
+  }
+}

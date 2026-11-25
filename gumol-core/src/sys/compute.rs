@@ -57,6 +57,7 @@ impl Forces {
         forces.resize(natoms, Vector3D::zero());
 
         PAIR_SCRATCH.with(|scratch| {
+            let _timer = crate::profiling::span("cpu_pair_forces");
             // A Rayon worker waiting on nested work can enter another force
             // calculation. Give that calculation its own scratch instead of
             // re-borrowing the outer calculation's buffers.
@@ -131,6 +132,7 @@ impl Forces {
 
     /// Add bonded and global contributions, leaving Coulomb to the caller.
     pub fn add_non_coulomb_forces(&self, system: &System, forces: &mut [Vector3D]) {
+        let _timer = crate::profiling::span("cpu_bonded_and_global_forces");
         assert_eq!(forces.len(), system.size());
         for molecule in system.molecules() {
             for bond in &molecule.ordered_terms().bonds {

@@ -89,6 +89,11 @@ class StudyAttemptTests(unittest.TestCase):
         self.assertTrue(result["backup_integrity"]["run_complete"])
         self.assertEqual(result["backup_integrity"]["terminal_record_sha256"], result["segment_pins"][-1])
         roots = [self.base/"live"/f"segment-{i}" for i in range(1,4)]
+        for path in roots:
+            timing = runner.read(path / "native.json")["timing_seconds"]
+            self.assertEqual(set(timing), {"setup", "step_loop", "finalize"})
+            self.assertTrue(all(seconds > 0 for seconds in timing.values()))
+            self.assertLessEqual(sum(timing.values()), runner.read(path / "attempt.json")["resource_use"]["wall_seconds"])
         with self.assertRaises(ValueError):
             runner.chain(roots[1:], result["segment_pins"][-1], WORKER)
         with self.assertRaises(ValueError):

@@ -1,0 +1,74 @@
+{
+  "cases": {
+    "physiologic": {
+      "logical_bytes": 359236260,
+      "restore": {
+        "receipt": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+          "verification": "record-and-artifact-integrity"
+        },
+        "wall_ns": 3151959411
+      },
+      "verify": {
+        "receipt": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+          "verification": "record-and-artifact-integrity"
+        },
+        "wall_ns": 863356477
+      }
+    },
+    "thermal": {
+      "logical_bytes": 359236245,
+      "restore": {
+        "receipt": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+          "verification": "record-and-artifact-integrity"
+        },
+        "wall_ns": 3257765192
+      },
+      "verify": {
+        "receipt": {
+          "end": 4,
+          "run_complete": true,
+          "schema_version": 1,
+          "segments": 2,
+          "status": "ok",
+          "terminal_record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+          "verification": "record-and-artifact-integrity"
+        },
+        "wall_ns": 980207115
+      }
+    }
+  },
+  "date": "2026-11-25",
+  "inventory_sha256": "9563b374e3ee221459848da0868d826093d44e78cfb9bf37e2f09a0d2d7ee831",
+  "kernel": "7.2.15-1-omarchy",
+  "kind": "phase7-local-restore-timing",
+  "machine": "x86_64",
+  "page_cache": "uncontrolled",
+  "python": "3.14.8",
+  "restore_fs": "btrfs",
+  "schema_version": 1,
+  "source_fs": "btrfs",
+  "timing_scope": "Elapsed monotonic nanoseconds from process launch through successful exit for one restore and a separate verify per chain. Restore includes source verification, synced copy and destination chain checks.",
+  "verifier_sha256": {
+    "phase2.py": "7a2119210084fa187cb65e63bf6dafef2a58119b46aa6256593c3be07ad66264",
+    "study_attempt.py": "d9f2da24d2bf36daebd80cf5541dfc6498fe81fbef3c7d3dfc08252505a766d5",
+    "study_backup.py": "7267014f27a1f68db587df8093c6217c92b49b41e1983d801b99726f80c60ab5"
+  }
+}

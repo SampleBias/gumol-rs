@@ -1,0 +1,158 @@
+{
+  "cases": {
+    "physiologic": {
+      "backup_bytes": 359236260,
+      "chain_manifest_bytes": 126,
+      "segments": [
+        {
+          "end": 2,
+          "file_bytes": {
+            "attempt.json": 2570,
+            "cell.json": 654,
+            "checkpoint.json": 52058878,
+            "control.json": 690,
+            "matrix.csv": 6545,
+            "native.json": 843,
+            "samples.jsonl": 312,
+            "segment.trr": 6407208,
+            "selections": 2860,
+            "spec.json": 1325,
+            "stderr.log": 0,
+            "study.toml": 4288,
+            "system.inpcrd": 9744237,
+            "system.prmtop": 77303701,
+            "worker": 8054376
+          },
+          "input_snapshot_bytes": 95118676,
+          "record_sha256": "73b90995a646b274b2eb3df1d490df2e4d154c48eb00aca9e9d655a80f5a56aa",
+          "start": 0,
+          "total_bytes": 153588487,
+          "worker_resource_use": {
+            "exit_code": 0,
+            "peak_rss_KiB": 9317468,
+            "timed_out": false,
+            "wall_seconds": 166.24523186600163
+          }
+        },
+        {
+          "end": 4,
+          "file_bytes": {
+            "attempt.json": 2850,
+            "cell.json": 654,
+            "checkpoint.json": 52058878,
+            "control.json": 690,
+            "matrix.csv": 6545,
+            "native.json": 843,
+            "parent.checkpoint": 52058878,
+            "samples.jsonl": 314,
+            "segment.trr": 6407208,
+            "selections": 2860,
+            "spec.json": 1325,
+            "stderr.log": 0,
+            "study.toml": 4288,
+            "system.inpcrd": 9744237,
+            "system.prmtop": 77303701,
+            "worker": 8054376
+          },
+          "input_snapshot_bytes": 95118676,
+          "record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+          "start": 2,
+          "total_bytes": 205647647,
+          "worker_resource_use": {
+            "exit_code": 0,
+            "peak_rss_KiB": 9323680,
+            "timed_out": false,
+            "wall_seconds": 132.1817655750001
+          }
+        }
+      ]
+    },
+    "thermal": {
+      "backup_bytes": 359236245,
+      "chain_manifest_bytes": 126,
+      "segments": [
+        {
+          "end": 2,
+          "file_bytes": {
+            "attempt.json": 2570,
+            "cell.json": 649,
+            "checkpoint.json": 52058879,
+            "control.json": 689,
+            "matrix.csv": 6545,
+            "native.json": 843,
+            "samples.jsonl": 316,
+            "segment.trr": 6407208,
+            "selections": 2860,
+            "spec.json": 1320,
+            "stderr.log": 0,
+            "study.toml": 4288,
+            "system.inpcrd": 9744237,
+            "system.prmtop": 77303701,
+            "worker": 8054376
+          },
+          "input_snapshot_bytes": 95118665,
+          "record_sha256": "fde209d6120a5486920a30e21eb8c463907b15eddbf823449b6f2c9c96f11ae0",
+          "start": 0,
+          "total_bytes": 153588481,
+          "worker_resource_use": {
+            "exit_code": 0,
+            "peak_rss_KiB": 9319528,
+            "timed_out": false,
+            "wall_seconds": 169.35560843300118
+          }
+        },
+        {
+          "end": 4,
+          "file_bytes": {
+            "attempt.json": 2851,
+            "cell.json": 649,
+            "checkpoint.json": 52058878,
+            "control.json": 689,
+            "matrix.csv": 6545,
+            "native.json": 843,
+            "parent.checkpoint": 52058879,
+            "samples.jsonl": 314,
+            "segment.trr": 6407208,
+            "selections": 2860,
+            "spec.json": 1320,
+            "stderr.log": 0,
+            "study.toml": 4288,
+            "system.inpcrd": 9744237,
+            "system.prmtop": 77303701,
+            "worker": 8054376
+          },
+          "input_snapshot_bytes": 95118665,
+          "record_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+          "start": 2,
+          "total_bytes": 205647638,
+          "worker_resource_use": {
+            "exit_code": 0,
+            "peak_rss_KiB": 9326924,
+            "timed_out": false,
+            "wall_seconds": 120.25058328500018
+          }
+        }
+      ]
+    }
+  },
+  "failed_attempt": {
+    "file_bytes": {
+      "attempt.json": 1892,
+      "cell.json": 654,
+      "control.json": 690,
+      "matrix.csv": 6545,
+      "selections": 2860,
+      "spec.json": 1325,
+      "study.toml": 4288,
+      "system.inpcrd": 9744237,
+      "system.prmtop": 77303701,
+      "worker": 8054376
+    },
+    "record_sha256": "cbcee5f6aa5438ae10e222d491473ab9a5aa763d9942cdbdf68e0f6ee9f2c8b0",
+    "stage": "parent",
+    "total_bytes": 95120568
+  },
+  "kind": "phase7-e343d-recovery-inventory",
+  "phase5_closeout_sha256": "7555015c2bef0292978fd295d3a7723d3ca8f0568709fc75028e29d9a446209a",
+  "schema_version": 1
+}

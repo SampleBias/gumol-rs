@@ -1,6 +1,8 @@
 # SOD3/CXCR4 study readiness plan
 
-**Phase 1 planning, Phase 2 and 3 development, the Phase 4 local model build, Phase 5 local execution and recovery, and Phase 6 local analysis development are complete. Independent review and scientific qualification are deferred.** The approved plan covers
+**Phase 1 planning and local development through Phase 7 are complete.** Phase 7 local engineering closed on 25 November 2026. Zero of 16 scientific pilots qualify, the resource budget awaits acceptance, and Phase 8 remains at no-go. Independent review is deferred. [Phase 7 closeout](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md)
+
+The approved plan covers
 the work needed to become ready to begin the study's production runs. Approval
 does not authorize production or claim that a scientific gate has passed; the
 final production launch still requires the explicit go decision in Phase 8.
@@ -56,7 +58,7 @@ Follow the links for tasks, acceptance criteria and evidence fields.
 | [4](phase-04-cxcr4-models.md) | Prepare and validate CXCR4 models and membranes | Local model build closed. All eight starts passed static import, fixed-cell checks, fine-grid comparison and native CPU startup. Full heating, strict-GPU pressure and restart, and study-temperature qualification remain open. Independent review moves to final project QC. | Phase 1 and relevant Phase 2 checks |
 | [5](phase-05-execution-and-recovery.md) | Build and validate study-scale execution and recovery | Local development closed. CPU restart and backup recovery passed on water, POPC and full-size CXCR4. All four SOD3 packages passed static staging. Production settings, strict-device recovery, second-machine restoration and independent digest custody remain open. | Phase 1; chosen backend from Phase 2 |
 | [6](phase-06-analysis-and-statistics.md) | Freeze and validate analysis, statistics and ranking | Local development closed. Mapped primary and secondary measurements, full-size segment ingestion and synthetic reporting passed local checks. Qualified trajectories, SOD3 geometry and independent scientific review remain open. | Phase 1; topology mappings from Phases 3–4 |
-| [7](phase-07-pilots-and-capacity.md) | Run reviewed pilots and establish compute and storage capacity | Not started | Phases 1–6 accepted for pilot scope |
+| [7](phase-07-pilots-and-capacity.md) | Run reviewed pilots and establish compute and storage capacity | Local engineering closed. E343D CPU execution, backup readback and restore measured, monitoring rehearsed across restarts, panel trajectory storage projected. Zero of 16 pilots qualify. Scientific acceptance, sustained throughput and budget approval remain open. | Phases 1–6 accepted for pilot scope |
 | [8](phase-08-production-readiness.md) | Freeze inputs, review every gate and record the go/no-go | Not started | Phases 1–7 accepted |
 
 After Phase 1 establishes the decisions and test criteria, engine validation,

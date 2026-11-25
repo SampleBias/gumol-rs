@@ -553,6 +553,7 @@ impl Pme {
         charges: &[f64],
         forces: bool,
     ) -> MutexGuard<'_, MeshWorkspace> {
+        let _timer = crate::profiling::span("cpu_pme_mesh");
         let mut guard = self.workspace.lock().expect("PME workspace lock poisoned");
         let ws = &mut *guard;
         let [k0, k1, k2] = self.grid;
@@ -737,7 +738,10 @@ impl GlobalPotential for SharedPme {
         assert_eq!(forces.len(), configuration.size());
         let mut pme = self.write();
         pme.prepare(&configuration.cell);
-        pme.ewald.real_space_forces(configuration, forces);
+        {
+            let _timer = crate::profiling::span("cpu_real_space_coulomb_forces");
+            pme.ewald.real_space_forces(configuration, forces);
+        }
         // No self force.
         pme.reciprocal_forces(configuration, forces);
     }

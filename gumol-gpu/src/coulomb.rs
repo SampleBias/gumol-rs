@@ -67,6 +67,7 @@ pub(crate) fn evaluate(
         }));
     }
 
+    let device_timer = gumol_core::profiling::span("gpu_real_space_coulomb_path");
     let (alpha, cutoff, energy_shift, force_shift, mode) = match kernel {
         RealSpaceKernel::Wolf {
             alpha,
@@ -155,6 +156,7 @@ pub(crate) fn evaluate(
         .dtoh_sync_copy(&cached.virial)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
 
+    drop(device_timer);
     let mut forces: Vec<Vector3D> = force_flat
         .chunks_exact(3)
         .map(|chunk| Vector3D::new(chunk[0], chunk[1], chunk[2]))
@@ -169,7 +171,10 @@ pub(crate) fn evaluate(
         ]);
     }
 
-    correct_scales(system, cutoff, mode == 1, &mut forces, &mut energy, &mut virial);
+    {
+        let _timer = gumol_core::profiling::span("cpu_gpu_coulomb_scales");
+        correct_scales(system, cutoff, mode == 1, &mut forces, &mut energy, &mut virial);
+    }
     let mut reciprocal = vec![Vector3D::zero(); n];
     coulomb.add_reciprocal_forces(system, &mut reciprocal);
     for (force, extra) in forces.iter_mut().zip(reciprocal) {

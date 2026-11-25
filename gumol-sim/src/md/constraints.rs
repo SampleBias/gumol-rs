@@ -568,6 +568,7 @@ impl StepConstraints {
     }
 
     pub(crate) fn save_positions(&mut self, system: &System) {
+        let _timer = gumol_core::profiling::span("constraint_solver");
         if self.policy != ConstraintPolicy::HydrogenBonds {
             return;
         }
@@ -610,6 +611,7 @@ impl StepConstraints {
     }
 
     pub(crate) fn constrain_positions(&mut self, system: &mut System) {
+        let _timer = gumol_core::profiling::span("constraint_solver");
         self.ensure(system);
         if self.idle() {
             return;
@@ -656,6 +658,7 @@ impl StepConstraints {
     /// constraint displacement already accounted for, and the kinetic energy
     /// drifts.
     pub(crate) fn correct_half_step_velocity(&self, system: &mut System, timestep: f64) {
+        let _timer = gumol_core::profiling::span("constraint_solver");
         if self.idle() || self.correction.len() != system.size() || timestep == 0.0 {
             return;
         }
@@ -667,6 +670,7 @@ impl StepConstraints {
     }
 
     pub(crate) fn constrain_velocities(&mut self, system: &mut System) {
+        let _timer = gumol_core::profiling::span("constraint_solver");
         self.ensure(system);
         if self.idle() {
             return;

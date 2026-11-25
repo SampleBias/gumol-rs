@@ -1,0 +1,290 @@
+{
+  "baseline_revision": "51e13f1dfa311b951f413ae2ee73593a03c39cb8",
+  "billing": {
+    "creation_to_completion_seconds": 822.216,
+    "currency": "USD",
+    "hardware_cost_if_elapsed_time_rounded_up_to_whole_minutes_usd": 0.6417,
+    "invoiced_charge_usd": null,
+    "published_hourly_hardware_rate": 2.75,
+    "rate_source": "https://huggingface.co/docs/hub/en/jobs-pricing"
+  },
+  "date": "2026-11-25",
+  "disposition": {
+    "coverage": "One engineering start, one fixed-volume condition, one GPU with a benchmark-only profile. Archive and terminal digests checked locally against provider logs. Independent scientific validation and independent digest custody remain open.",
+    "phase8": "no-go",
+    "production_budget": null,
+    "qualified_scientific_pilots": 0,
+    "sustained_production_rate": null
+  },
+  "four_step_cpu_comparison": [
+    {
+      "cpu_constraint_error": 7.121131933189619e-11,
+      "device": {
+        "coulomb": [
+          2,
+          0,
+          0
+        ],
+        "pair": [
+          2,
+          0,
+          0
+        ]
+      },
+      "gpu_constraint_error": 7.121131933189619e-11,
+      "step": 1,
+      "temperature_difference_K": 8.526512829121202e-13,
+      "volume_difference_A3": 0.0
+    },
+    {
+      "cpu_constraint_error": 6.871842093362326e-11,
+      "device": {
+        "coulomb": [
+          3,
+          0,
+          0
+        ],
+        "pair": [
+          3,
+          0,
+          0
+        ]
+      },
+      "gpu_constraint_error": 6.871842093362326e-11,
+      "step": 2,
+      "temperature_difference_K": -4.547473508864641e-13,
+      "volume_difference_A3": 0.0
+    },
+    {
+      "cpu_constraint_error": 6.363577538806339e-11,
+      "device": {
+        "coulomb": [
+          4,
+          0,
+          0
+        ],
+        "pair": [
+          4,
+          0,
+          0
+        ]
+      },
+      "gpu_constraint_error": 6.363577538806339e-11,
+      "step": 3,
+      "temperature_difference_K": -8.810729923425242e-13,
+      "volume_difference_A3": 0.0
+    },
+    {
+      "cpu_constraint_error": 5.699972230292929e-11,
+      "device": {
+        "coulomb": [
+          5,
+          0,
+          0
+        ],
+        "pair": [
+          5,
+          0,
+          0
+        ]
+      },
+      "gpu_constraint_error": 5.699972230292929e-11,
+      "step": 4,
+      "temperature_difference_K": -2.1032064978498966e-12,
+      "volume_difference_A3": 0.0
+    }
+  ],
+  "inputs": {
+    "atoms": 266962,
+    "benchmark_only_diff_sha256": "04d112bbf93d0ee59b53ca30daedbc549e9fab71ddb8b556b8294a02bc81aada",
+    "benchmark_worker_scope": "GPU compatibility limit raised from 50,000 to 266,962 only in this bundled worker. The launcher requires the RTX PRO 6000 Blackwell and the worker requires the exact atom count and compute capability 12.0. Numerical controls and strict counter checks are preserved.",
+    "benchmark_worker_sha256": "f47a0efd914001465b1beac1603ee448d10e1f574179120d8245ee1da455f3e5",
+    "bucket_visibility": "private",
+    "constraints": 235149,
+    "ensemble": "NVT",
+    "frame_every_steps": 4,
+    "model": "CXCR4_E343D-41002",
+    "model_input_pins": {
+      "coordinates": "92e10db1049c505214537f9643816d53eff9b146365bcd04f19a8e69efef3484",
+      "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+      "topology": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649"
+    },
+    "rayon_threads": 1,
+    "replicate_seed": 2,
+    "source_archive_sha256": "b6edb4d06c229dc67ecf48567601a813f513644701ed0a4f4eafa1c0d3bab01a",
+    "source_uri": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/input/source.tar.gz",
+    "target_temperature_K": 310.15,
+    "timestep_fs": 2
+  },
+  "job": {
+    "attempts": 1,
+    "created_at": "2026-11-25T16:46:34.653Z",
+    "cuda_image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+    "cuda_preflight": {
+      "architecture": 120,
+      "compute_capability": "12.0",
+      "nvrtc_version": [
+        12,
+        9
+      ],
+      "status": "supported"
+    },
+    "finished_at": "2026-11-25T17:00:16.869Z",
+    "flavor": "rtx-pro-6000",
+    "hardware": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887 MiB, 12.0",
+    "id": "6b0710ead91f621b93087772",
+    "name": "gumol-phase7-e343d-b6edb4d0",
+    "payload_finish": "2026-11-25T17:00:11Z",
+    "payload_start": "2026-11-25T16:47:40Z",
+    "rust_toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6",
+    "status": "COMPLETED",
+    "timeout_seconds": 3600,
+    "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b0710ead91f621b93087772"
+  },
+  "kind": "phase7-hugging-face-engineering-benchmark",
+  "receipt_sha256": {
+    "archive-receipt.json": "dd2683690e91e7578088eb6ae79d911200a376be795bf0e6554dcd89e5ba4c63",
+    "benchmark-result.json": "216d166f5323825571d4bb77839b7bc5c125bb82da884cbe53eabdc488327c12",
+    "benchmark-spec.json": "fc547aca338f17116f4c4877320f9406e17b3fc862582af70c4c433e0cbe378f",
+    "complete-chain.json": "ed2992a84c477cfecec67c41c57610df82053ad25ea33f437a89926a289df38f",
+    "continuation-attempt.json": "9d334ad903dc0f17eacbbc4f28842769549c2d354803dbda21ea2c732b0a1954",
+    "continuation-cell.json": "1eff93d66da3d2ab56ffed24954536c12d03eb34b2100a46b632ccab668ff6e8",
+    "continuation-control.json": "4adf555167a554efa0941ec169377dd0647e883564bc4c40ba024f0c3f1816a7",
+    "continuation-native.json": "eb32cfc5c184436357fa2d2c8629c9aafad1da32e0f1833f291efaa977eb2209",
+    "continuation-run.json": "e4b58fb1b86777866857f9e78dfa1154d1e1aa83b773a7e0f25aa3f3585549dc",
+    "continuation-samples.jsonl": "c1c776dc0b4abb922bcac9c5a5fc11eb39060dd3af43ff6746f5a14b5a46763c",
+    "continuation-spec.json": "fc547aca338f17116f4c4877320f9406e17b3fc862582af70c4c433e0cbe378f",
+    "continuation-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control-attempt.json": "fd197e888a702209458a912ff3181c07640cb88b71c709c96f459803f694a791",
+    "control-cell.json": "1eff93d66da3d2ab56ffed24954536c12d03eb34b2100a46b632ccab668ff6e8",
+    "control-chain.json": "d78c96a4a51dbe1e3d019c1fb1e4c08e1b2a43ea638f28bfe62103cf30e76402",
+    "control-control.json": "4adf555167a554efa0941ec169377dd0647e883564bc4c40ba024f0c3f1816a7",
+    "control-native.json": "3b40d79769ac8f14ab657a387c29741a7a448c14033f9f0a3052b056211b8745",
+    "control-run.json": "031bfc148574e5f8d81b9581351cc5839a6b1fc638bf99c383c342b7efd4c549",
+    "control-samples.jsonl": "23f0821131aa57686833dde444ffd1df7b018d02c3538e2d0df924196a3abee9",
+    "control-spec.json": "fc547aca338f17116f4c4877320f9406e17b3fc862582af70c4c433e0cbe378f",
+    "control-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cuda-preflight.json": "ef9caa7fa08f4a3447bef4d397d75ea3e0fdebed7e40ff5437d7196bf515b5f8",
+    "exit-status.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "finished-utc.txt": "be34f4d4f8ac5471f109481776fcacc81e1dc1428dbe3d4094b6996e62a763b7",
+    "four-step-comparison.json": "6c6a5fdb14856fa21480a548bdb03331fa418be4833028d610fe16b3c75300b7",
+    "gpu.csv": "6def744bbd2dedac66978a5ba7626b33f4146cbde4a5f12d2d2f149ebb760f07",
+    "receiver-host.txt": "c38c243cb8ce38048c928f1085aab166f1767a47ed1f4205ae8facdc9e7b6d5a",
+    "restore-verify.json": "6e7527f467d9f149b05e2c4786a57e18f0399e402342a8288b831c1782222185",
+    "restore.json": "6e7527f467d9f149b05e2c4786a57e18f0399e402342a8288b831c1782222185",
+    "run.log": "d5468842dae7dba188b3c50a5efc7705ac7285297312beef6e41a50ab4603fb6",
+    "started-utc.txt": "83731e751521706248bfdbb3d11021848791a056aaa00976af8a3895fb0f001b",
+    "toolchain.txt": "a90721a3b031e0e1c8bfc34ece79b6608d2ae53166cfb77dad281a0eb5fa6bc8",
+    "worker-sha256.txt": "a9f0ee6f1cf8692901f53de6cd1c6aa6321da99f55ee55b1dbfca5d7f7d9d4c8"
+  },
+  "returned_archive": {
+    "bytes": 186329364,
+    "sha256": "e71af5a13bd7534f68e7d43d7d74f36bc96eb4d0be3fe91f0d2a94a3a2576e80",
+    "terminal_record_sha256": "9d334ad903dc0f17eacbbc4f28842769549c2d354803dbda21ea2c732b0a1954",
+    "uri": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/output/benchmark-segments.tar.gz"
+  },
+  "schema_version": 1,
+  "second_host_restore": {
+    "archive_uri": "hf://buckets/S4MPL3BI4S/gumol-phase7-20261125/input/backup.tar.gz",
+    "compressed_bytes": 104992521,
+    "compressed_sha256": "5038ad8cd98a6dd536aa04e0901be1a46b65b7b4b2e37c07ebe33766161d2d32",
+    "logical_bytes": 359236260,
+    "receipt": {
+      "end": 4,
+      "run_complete": true,
+      "schema_version": 1,
+      "segments": 2,
+      "status": "ok",
+      "terminal_record_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+      "verification": "record-and-artifact-integrity"
+    },
+    "receiver_host_receipt_sha256": "c38c243cb8ce38048c928f1085aab166f1767a47ed1f4205ae8facdc9e7b6d5a",
+    "trusted_terminal_reference": "../../20261124/phase-05-recovery/DEPLOYMENT_RESTORE.md"
+  },
+  "timings": [
+    {
+      "constraints": 235149,
+      "device": {
+        "benchmark_max_atoms": 266962,
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "profile": "CUDA 12.0"
+      },
+      "end": 4,
+      "frames": 1,
+      "ns": 8e-06,
+      "peak_worker_rss_KiB": 6119824,
+      "start": 0,
+      "step_loop_ns_per_day": 0.024179940270386203,
+      "timing_seconds": {
+        "finalize": 10.227919327,
+        "setup": 32.400839076,
+        "step_loop": 28.585678553
+      },
+      "worker_ns_per_day": 0.009633652637458304,
+      "worker_wall_seconds": 71.74848689399732
+    },
+    {
+      "constraints": 235149,
+      "device": {
+        "benchmark_max_atoms": 266962,
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "profile": "CUDA 12.0"
+      },
+      "end": 64,
+      "frames": 15,
+      "ns": 0.00011999999999999999,
+      "peak_worker_rss_KiB": 7803200,
+      "start": 4,
+      "step_loop_ns_per_day": 0.018586684352765927,
+      "timing_seconds": {
+        "finalize": 10.099618707,
+        "setup": 25.433330694,
+        "step_loop": 557.81869446
+      },
+      "worker_ns_per_day": 0.01745809970480187,
+      "worker_wall_seconds": 593.879069046001
+    }
+  ],
+  "verified_cloud_measurement": {
+    "cloud_archive_sha256": "e71af5a13bd7534f68e7d43d7d74f36bc96eb4d0be3fe91f0d2a94a3a2576e80",
+    "cloud_chain_sha256": "9d334ad903dc0f17eacbbc4f28842769549c2d354803dbda21ea2c732b0a1954",
+    "measured_ns": 0.000128,
+    "overall_worker_ns_per_day": 0.01661469676444241,
+    "restored_terminal_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+    "scientific_pilots_qualified": 0,
+    "segments": [
+      {
+        "coulomb_calls": 5,
+        "device_errors": 0,
+        "end": 4,
+        "fallbacks": 0,
+        "frames": 1,
+        "max_constraint_error": 7.121131933189619e-11,
+        "pair_calls": 5,
+        "start": 0,
+        "step_loop_ns_per_day": 0.024179940270386203,
+        "step_loop_seconds": 28.585678553,
+        "worker_peak_rss_KiB": 6119824,
+        "worker_seconds": 71.74848689399732
+      },
+      {
+        "coulomb_calls": 60,
+        "device_errors": 0,
+        "end": 64,
+        "fallbacks": 0,
+        "frames": 15,
+        "max_constraint_error": 9.78988910182785e-11,
+        "pair_calls": 60,
+        "start": 4,
+        "step_loop_ns_per_day": 0.018586684352765927,
+        "step_loop_seconds": 557.81869446,
+        "worker_peak_rss_KiB": 7803200,
+        "worker_seconds": 593.879069046001
+      }
+    ],
+    "status": "ok",
+    "summed_worker_seconds": 665.6275559399983
+  }
+}

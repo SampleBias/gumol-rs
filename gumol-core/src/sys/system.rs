@@ -260,6 +260,7 @@ impl System {
     /// Update the neighbor list if it exists and needs updating.
     /// This should be called before force computation if using neighbor lists.
     pub fn update_neighbor_list(&mut self) {
+        let _timer = crate::profiling::span("neighbor_list_update");
         // Take the neighbor list temporarily to avoid borrow conflicts
         if let Some(mut neighbor_list) = self.neighbor_list.take() {
             if let Some(cutoff) = self.maximum_cutoff() {

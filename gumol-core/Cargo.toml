@@ -13,6 +13,7 @@ bench = false
 
 [features]
 default = []
+step-profiling = []
 # Particle-Mesh Ewald: O(N log N) reciprocal-space electrostatics via FFT.
 pme = ["rustfft"]
 

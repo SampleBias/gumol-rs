@@ -37,6 +37,7 @@ bench = false
 [features]
 default = []
 gpu = ["gumol-gpu"]
+step-profiling = ["gumol-core/step-profiling"]
 pme = ["gumol-core/pme", "gumol-input/pme"]
 
 [dependencies]
