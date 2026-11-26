@@ -1,5 +1,7 @@
 # Phase 7 — Pilots and capacity
 
+The receptor-bound membrane criteria now have a prospective engineering freeze. The current SOD3 zinc decision holds study release. [Study-model qualification](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md)
+
 **Local engineering closed on 25 November 2026.** The user selected local engineering closeout with the scientific gates open. Zero of 16 planned one-nanosecond pilots qualify. Pilot execution awaits acceptance of Phases 1–6 for the pilot scope. The intended-host benchmark, allocation and resource-budget decision remain open. [Dated closeout and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md) · [Phase index](README.md)
 
 Pilots test readiness under a reviewed protocol. They are not production

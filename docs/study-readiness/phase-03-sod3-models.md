@@ -1,5 +1,7 @@
 # Phase 3 — SOD3 models and metal-site validation
 
+The zinc reference decision holds all study origins. Two archived hydrated Zn vector pairs cannot meet the joint force criterion. The oxidized-state tensor estimate and prospective reference requirements are recorded in the [model qualification assessment](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md#sod3-zinc-disposition).
+
 **Development closed on 21 November 2026. Full study gate: no-go.** All four reduced-state SOD3 packages passed the static checks. The OD1 tetramer refit passes all 16 exported GFN2 sites. The two quantum methods still give incompatible zinc forces in the hydrated reference and control with surrounding protein and solvent charges included. Independent scientific review and qualification of the study models are deferred. [Zinc-force results and scope](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/METAL_FOLLOWUP.md) · [Phase index](README.md)
 
 The [intact coordinate panel](../../research-results/20261030-sod3-cxcr4/gates/20261108/phase-03-sod3/INTACT_PANEL.md) covers all 888 mature residue positions in each of the four planned constructs. The [study decision record](../STUDY_DECISION_RECORD.md) defines the working panel and unranked control. Phase 3 acceptance still requires a justified chemical state, complete topology and independent validation.

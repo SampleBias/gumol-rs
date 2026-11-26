@@ -1,0 +1,131 @@
+{
+  "kind": "archived CPU NVT reader controls",
+  "arms": [
+    {
+      "criteria_sha256": "a693bb056b6d194b18e40a86c08ecd4099852b85625b144a0dbb7ac110ec15b2",
+      "model": "CXCR4_E343D-41002",
+      "spec_sha256": "2f679c475a5f5bbd5f71e74c329cace9ef5a17be9dd7186d24c5186438720a54",
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+      "terminal_sha256": "8413e0b8111f052d2ccd2921dbea0b9a78ba97f41bd8489c915e17c2615f435b",
+      "reader_sha256": "49e878ad4cfa08c000f3399f28a9108f01f749732e00a209356114903bb2550c",
+      "worker_sha256": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8",
+      "target_k": 310.15,
+      "ensemble": "nvt",
+      "backend": "cpu",
+      "chain": {
+        "status": "ok",
+        "segments": 2,
+        "end": 4,
+        "run_complete": true
+      },
+      "frames": [
+        {
+          "step": 2,
+          "time_ps": 0.004000000189989805,
+          "box_nm": [
+            12.74020004272461,
+            13.374799728393555,
+            16.899999618530273
+          ],
+          "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+          "phosphorus_leaflet_separation_nm": 3.7888566406732345,
+          "phosphorus_nearer_opposite_leaflet_mean": 0,
+          "signed_ch_order_C24": -0.18413816194522287,
+          "signed_ch_order_C28": -0.11964294602509291,
+          "signed_ch_order_C212": -0.06690898344072908,
+          "signed_ch_order_C34": -0.21706140295557583,
+          "signed_ch_order_C38": -0.19472882652350346,
+          "signed_ch_order_C312": -0.18831429804427177,
+          "tm_backbone_center_z_from_midplane_nm": -0.008640411134690495
+        },
+        {
+          "step": 4,
+          "time_ps": 0.00800000037997961,
+          "box_nm": [
+            12.74020004272461,
+            13.374799728393555,
+            16.899999618530273
+          ],
+          "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+          "phosphorus_leaflet_separation_nm": 3.78873230349037,
+          "phosphorus_nearer_opposite_leaflet_mean": 0,
+          "signed_ch_order_C24": -0.18296653932986187,
+          "signed_ch_order_C28": -0.11889433748726416,
+          "signed_ch_order_C212": -0.06674915855806322,
+          "signed_ch_order_C34": -0.21592655063269306,
+          "signed_ch_order_C38": -0.19501375096215343,
+          "signed_ch_order_C312": -0.18753720772108723,
+          "tm_backbone_center_z_from_midplane_nm": -0.008546685105988772
+        }
+      ],
+      "structural_screen": {
+        "status": "ineligible_cadence"
+      },
+      "eligible_settings": false,
+      "passed_engineering_membrane_screen": false
+    },
+    {
+      "criteria_sha256": "a693bb056b6d194b18e40a86c08ecd4099852b85625b144a0dbb7ac110ec15b2",
+      "model": "CXCR4_E343D-41002",
+      "spec_sha256": "e85c010c6165b237b0514bbb66c4a7a96a00e778fbcb5cb90f69ff7ec2d81ea5",
+      "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+      "terminal_sha256": "b9eb5a12620e7aa7a0af1a5e2354a0cda766f84020f73a1691c19eea3358e671",
+      "reader_sha256": "49e878ad4cfa08c000f3399f28a9108f01f749732e00a209356114903bb2550c",
+      "worker_sha256": "b9e0754e29d8cefd0aad720e1de4c019b27fad20eb59bdef0a3c82d0329d12b8",
+      "target_k": 330.0,
+      "ensemble": "nvt",
+      "backend": "cpu",
+      "chain": {
+        "status": "ok",
+        "segments": 2,
+        "end": 4,
+        "run_complete": true
+      },
+      "frames": [
+        {
+          "step": 2,
+          "time_ps": 0.004000000189989805,
+          "box_nm": [
+            12.74020004272461,
+            13.374799728393555,
+            16.899999618530273
+          ],
+          "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+          "phosphorus_leaflet_separation_nm": 3.78901298208584,
+          "phosphorus_nearer_opposite_leaflet_mean": 0,
+          "signed_ch_order_C24": -0.18214419580882185,
+          "signed_ch_order_C28": -0.1181754671053348,
+          "signed_ch_order_C212": -0.07000862669446738,
+          "signed_ch_order_C34": -0.21747112095978444,
+          "signed_ch_order_C38": -0.19474335653871364,
+          "signed_ch_order_C312": -0.1921663608136995,
+          "tm_backbone_center_z_from_midplane_nm": -0.008784517330514774
+        },
+        {
+          "step": 4,
+          "time_ps": 0.00800000037997961,
+          "box_nm": [
+            12.74020004272461,
+            13.374799728393555,
+            16.899999618530273
+          ],
+          "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+          "phosphorus_leaflet_separation_nm": 3.788988279984915,
+          "phosphorus_nearer_opposite_leaflet_mean": 0,
+          "signed_ch_order_C24": -0.18124042280363384,
+          "signed_ch_order_C28": -0.11809708208911694,
+          "signed_ch_order_C212": -0.06931590466002722,
+          "signed_ch_order_C34": -0.21546169544137553,
+          "signed_ch_order_C38": -0.19536909886128073,
+          "signed_ch_order_C312": -0.19194556412141087,
+          "tm_backbone_center_z_from_midplane_nm": -0.008801799328209015
+        }
+      ],
+      "structural_screen": {
+        "status": "ineligible_cadence"
+      },
+      "eligible_settings": false,
+      "passed_engineering_membrane_screen": false
+    }
+  ]
+}

@@ -36,6 +36,16 @@ def mapping(point, topology):
     return tm, pin, phosphorus, pairs
 
 
+def observables(q, box, tm, phosphorus, pairs, leaflets):
+    values = measure(q, box, phosphorus, pairs, leaflets)
+    z = box[2]
+    a, b = (circular_mean(q[phosphorus[group], 2], z) for group in leaflets)
+    midplane = a + ((b - a + z/2) % z - z/2) / 2
+    center = circular_mean(q[tm, 2], z)
+    values["tm_backbone_center_z_from_midplane_nm"] = float((center - midplane + z/2) % z - z/2)
+    return values
+
+
 def assess(work, construct, heating=None):
     point = inputs(work, construct)
     top = app.AmberPrmtopFile(str(work / "system.prmtop"))
@@ -50,12 +60,7 @@ def assess(work, construct, heating=None):
 
     def record(step, q, box):
         require(q.shape == (point["atoms"], 3), "frame atom count differs")
-        values = measure(q, box, phosphorus, pairs, leaflets)
-        z = box[2]
-        a, b = (circular_mean(q[phosphorus[group], 2], z) for group in leaflets)
-        midplane = a + ((b - a + z/2) % z - z/2) / 2
-        center = circular_mean(q[tm, 2], z)
-        values["tm_backbone_center_z_from_midplane_nm"] = float((center - midplane + z/2) % z - z/2)
+        values = observables(q, box, tm, phosphorus, pairs, leaflets)
         frames.append({"step": step, **values})
 
     record(0, q0, box0)

@@ -16,6 +16,8 @@ from phase2_pressure_dispersion_audit import lj_energies, mixture_force_tail
 
 PROTOCOL = GATES / "20261109/phase-02-build/recovery-membrane-pressure-protocol-v1.json"
 LEVELS = ("dense", "dense-check")
+REFINED_LEVELS = ("dense-check", "pressure-refined")
+PRESSURE_GRIDS = {**GRID, "pressure-refined": [800, 840, 1050]}
 
 
 def neighbors(whole, centers, box, strains):
@@ -89,14 +91,14 @@ def read_state(model, out, toggle):
 def reference(model, out, level):
     current, _ = read_state(model, out, "on")
     protocol = phase2.load_json(PROTOCOL.read_text())
-    result, force = reference_pressure(system_for(model), current, GRID[level], protocol, neighbors)
+    result, force = reference_pressure(system_for(model), current, PRESSURE_GRIDS[level], protocol, neighbors)
     with (out / f"{level}.npz").open("xb") as f:
         np.savez_compressed(f, forces=force)
     result.update(force_sha256=phase2.sha(out / f"{level}.npz"), capture_sha256=phase2.sha(out / "on.json"))
     phase2.write_json(out / f"{level}.json", result)
 
 
-def compare(model, out):
+def compare(model, out, levels=LEVELS):
     on, pins = read_state(model, out, "on")
     off, _ = read_state(model, out, "off")
     protocol = phase2.load_json(PROTOCOL.read_text())
@@ -111,10 +113,10 @@ def compare(model, out):
     energy_tail = (energy["true"] - energy["false"]) / volume * CONVERSION
     force_tail = mixture_force_tail(types, volume)
     refs, forces = [], []
-    for level in LEVELS:
+    for level in levels:
         r = phase2.load_json((out / f"{level}.json").read_text())
         path = out / f"{level}.npz"
-        require(r["grid"] == GRID[level] and r["capture_sha256"] == pins["on_sha256"]
+        require(r["grid"] == PRESSURE_GRIDS[level] and r["capture_sha256"] == pins["on_sha256"]
                 and r["force_sha256"] == phase2.sha(path) and [a["axis"] for a in r["axes"]] == [0, 1, 2]
                 and all([e["strain"] for e in a["estimates"]] == protocol["strains"] for a in r["axes"]),
                 "incomplete or mismatched reference")
@@ -158,7 +160,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("stage", choices=("capture", *LEVELS, "compare"))
+    parser.add_argument("stage", choices=("capture", *LEVELS, "pressure-refined", "compare", "compare-refined"))
     parser.add_argument("--worker", type=Path)
     parser.add_argument("--heating", type=Path)
     parser.add_argument("--audit", type=Path)
@@ -167,9 +169,9 @@ if __name__ == "__main__":
         if args.worker is None:
             parser.error("capture requires --worker")
         capture_native(args.model, args.output, args.worker, args.heating, args.audit)
-    elif args.stage in LEVELS:
+    elif args.stage in PRESSURE_GRIDS:
         reference(args.model, args.output, args.stage)
     else:
-        result = compare(args.model, args.output)
+        result = compare(args.model, args.output, REFINED_LEVELS if args.stage == "compare-refined" else LEVELS)
         print(json.dumps(result, indent=2, allow_nan=False))
         raise SystemExit(0 if result["passed_saved_state_pressure"] else 1)

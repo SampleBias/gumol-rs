@@ -30,6 +30,18 @@ def series_hash(paths):
     return hasher.hexdigest()
 
 
+def gpu_sample_hash(paths):
+    """Device call counters start afresh in every process and are verified per segment."""
+    hasher = hashlib.sha256()
+    for path in paths:
+        with path.open() as stream:
+            for line in stream:
+                sample = json.loads(line)
+                del sample["device"]
+                hasher.update(canonical(sample))
+    return hasher.hexdigest()
+
+
 def probe(worker, spec_path, pin, split_steps, root, backup):
     require(sha(spec_path) == pin, "specification differs from supplied pin")
     spec = read(spec_path)
@@ -58,6 +70,13 @@ def probe(worker, spec_path, pin, split_steps, root, backup):
         compared = roots[-1:] if filename == "checkpoint.json" else roots
         comparisons[filename] = {"segmented_sha256":series_hash([r/filename for r in compared]),
                                  "uninterrupted_sha256":sha(full/filename)}
+    if spec["backend"] == "strict-gpu":
+        comparisons["samples.jsonl"] = {
+            "scope": "all physical samples and proposals after per-segment verification of strict device counters",
+            "raw_bytes": comparisons["samples.jsonl"],
+            "segmented_sha256": gpu_sample_hash([root/"samples.jsonl" for root in roots]),
+            "uninterrupted_sha256": gpu_sample_hash([full/"samples.jsonl"]),
+        }
     accepted = rejected = 0
     max_error = 0.0
     with (full/"samples.jsonl").open() as samples:

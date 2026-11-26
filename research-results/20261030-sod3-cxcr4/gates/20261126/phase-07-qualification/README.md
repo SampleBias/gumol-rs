@@ -139,6 +139,8 @@ done
 python -B refine_conditioned_forces.py compare "$model" "$scratch/conditioned" "$out" > "$scratch/force-refinement.json"
 ```
 
+The study-temperature engineering criteria, archived short-trajectory controls and SOD3 zinc decision are recorded in the [model qualification assessment](MODEL_QUALIFICATION.md).
+
 ## Resources and decision
 
 Read-only Hugging Face access on 26 November confirmed that the previous RTX PRO 6000 job completed and the private bucket lists its segment archive and terminal receipt. The provider lists one RTX PRO 6000 at $2.75/hour. Availability for a particular start time and the account's final bill are unverified. [Completed job](https://huggingface.co/jobs/S4MPL3BI4S/6b07322cd91f621b9308c0f0) · [Provider pricing](https://huggingface.co/docs/hub/jobs-pricing)

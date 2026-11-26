@@ -1,0 +1,62 @@
+{
+  "decision_id": "SOD3-ZN-20261126-D1",
+  "disposition": "hold SOD3 study models; no hydrated oxidized zinc reference accepted",
+  "reference_method_for_feasibility": "embedded state-specific CCSD(T) subject to the checks in the proposal",
+  "scientific_release": false,
+  "held_out_forces_acquired": 0,
+  "force_limit_Eh_per_bohr": 0.005,
+  "proposal_sha256": "65e513633794c8ccc51e40d567aa2c8fca955ec83585acbd59a1b8f992ae9dc0",
+  "archived_reduced_singlet": [
+    {
+      "case": "wet-reference",
+      "source_sha256": "a29fa85e06993813fdcbe94de9474c135a9bdbdc9ee845b86acf54d5eed0bd44",
+      "minimum_worst_vector_error_Eh_per_bohr": {
+        "225.CU": 0.0017727775562797316,
+        "226.ZN": 0.011179507032843228
+      },
+      "zinc_excess_over_limit_Eh_per_bohr": 0.006179507032843228
+    },
+    {
+      "case": "wet-control",
+      "source_sha256": "f2d2f694db2a7b914feeae12fe9b3f11fb58b0f10c40113c8d8f618db2efe92a",
+      "minimum_worst_vector_error_Eh_per_bohr": {
+        "225.CU": 0.003148909282038236,
+        "226.ZN": 0.005739243856302473
+      },
+      "zinc_excess_over_limit_Eh_per_bohr": 0.000739243856302473
+    }
+  ],
+  "oxidized_feasibility": {
+    "scope": "basis and amplitude-size estimate on an archived oxidized hydrated geometry; no target forces or electronic energies calculated",
+    "source_sha256": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+    "atoms": 104,
+    "charge": 2,
+    "unpaired": 1,
+    "pyscf": "2.15.1",
+    "example_frozen_orbitals_per_atom": {
+      "H": 0,
+      "C": 1,
+      "N": 1,
+      "O": 1,
+      "Cu": 5,
+      "Zn": 5
+    },
+    "frozen_spatial_orbitals": 58,
+    "bases": [
+      {
+        "basis": "def2-svp",
+        "spherical_basis_functions": 1004,
+        "alpha_electrons": 209,
+        "beta_electrons": 208,
+        "one_dense_opposite_spin_doubles_tensor_bytes": 114666984000
+      },
+      {
+        "basis": "def2-tzvpp",
+        "spherical_basis_functions": 2372,
+        "alpha_electrons": 209,
+        "beta_electrons": 208,
+        "one_dense_opposite_spin_doubles_tensor_bytes": 848148638400
+      }
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "construct": "CXCR4_E343D-41001",
+  "units": "kJ/mol/nm",
+  "original_comparison_sha256": "0383353dc45d412428e403ac15511d0eb403b9e724bc9f7797748ec5a4616ecf",
+  "capture_sha256": "e51b81dc3d69f6cc5ef5554f79f9026b1b4a887da7d3ff23aae179810ddcb8e4",
+  "grid_force_sha256_dense_then_dense_check": [
+    [
+      "fddde8d168b0f283514a452a83227b1c437d652687ddd30a528e834c3fe19608",
+      "6202d5f77cac850f97a6b3af6fc815febc3612bccebf8fa94ef5db36e8f201a7"
+    ],
+    [
+      "30fb00ec7149010893fcc058a06958ac51dd546a15c7bd8f6984fac4a0993f88",
+      "5de040891fabf2563f38e0f9b73847d72ceac26e3d024ec54c9907be39de3ec1"
+    ],
+    [
+      "b6219840df132a3e62a927067b1a79ef6220eab0899b110c0e817098b65b7a9c",
+      "c6a938603c63b0f264023aed06049ed4c5979b8c5cec20b7957abbc6285406da"
+    ],
+    [
+      "6638aa99915adaff0efc464f699c240cea11635072c2e8bdf8142f9726ba317c",
+      "20113d37d02ff803199ab29565f4bc1bdfd8c44cc2ff192c1a5477bbff089cf9"
+    ],
+    [
+      "bd88c7e7067b9071fbc3f13c8dd2e7bf488f5b18e36a21c8ceae9f2d56bec416",
+      "301849caba79d904689af08ba53fff7e424b0467feef07a70c6d8ef3f25d72be"
+    ],
+    [
+      "5187bcb9071f154d07bea4c2f671bf1a94c4aa71c4a0ec19cc4dc18fab1b02e3",
+      "e91571e9aff495f2097fe3fd4263c78564f5972b69bd36f1698f1e8ec6fc652c"
+    ],
+    [
+      "00e7bfc9e52125aa81b4824dbf2ee96ed357d471aecb223bd536a62dcf84c622",
+      "bae97fe5df4f104ba54ede8982ef61093e7472a25f41cf0cb58791efca6714c0"
+    ],
+    [
+      "7c991c69d0158fa7fd3933967bd46ab4aa0e98ed66d2a2ec880e4bd656a4ed98",
+      "f5f9632677122206cea26b42e7379711366f3ea877d14515cd12f8c4bbfbb677"
+    ]
+  ],
+  "full_components_per_trial": 800886,
+  "distinct_atoms": 4,
+  "failures": [
+    {
+      "step": 1,
+      "amber_atom_one_based": 24235,
+      "amber_residue_one_based": 1222,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "z",
+      "dense": -0.004398854560605514,
+      "dense_check": -0.005485022793692451,
+      "native": -0.0038715106017964997,
+      "mesh_delta": 0.001086168233086937,
+      "mesh_limit": 0.0010000548502279369,
+      "excess_over_limit": 8.611338285900022e-05
+    },
+    {
+      "step": 1,
+      "amber_atom_one_based": 34687,
+      "amber_residue_one_based": 1300,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "y",
+      "dense": 3.278610549585352,
+      "dense_check": 3.2798124105590034,
+      "native": 3.2802461695146268,
+      "mesh_delta": 0.0012018609736514918,
+      "mesh_limit": 0.00103279812410559,
+      "excess_over_limit": 0.00016906284954590171
+    },
+    {
+      "step": 1,
+      "amber_atom_one_based": 41923,
+      "amber_residue_one_based": 1354,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "z",
+      "dense": 1.883258536157257,
+      "dense_check": 1.8844393511624844,
+      "native": 1.8842726630990014,
+      "mesh_delta": 0.0011808150052274868,
+      "mesh_limit": 0.0010188443935116248,
+      "excess_over_limit": 0.000161970611715862
+    },
+    {
+      "step": 1,
+      "amber_atom_one_based": 72877,
+      "amber_residue_one_based": 1585,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "x",
+      "dense": -3.494495048898969,
+      "dense_check": -3.4955744637737354,
+      "native": -3.495182042899509,
+      "mesh_delta": 0.0010794148747663712,
+      "mesh_limit": 0.0010349557446377375,
+      "excess_over_limit": 4.445913012863373e-05
+    },
+    {
+      "step": 2,
+      "amber_atom_one_based": 24235,
+      "amber_residue_one_based": 1222,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "z",
+      "dense": -0.3952973867188234,
+      "dense_check": -0.3963494206009841,
+      "native": -0.3947913997943888,
+      "mesh_delta": 0.0010520338821606856,
+      "mesh_limit": 0.00100396349420601,
+      "excess_over_limit": 4.807038795467565e-05
+    },
+    {
+      "step": 2,
+      "amber_atom_one_based": 34687,
+      "amber_residue_one_based": 1300,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "y",
+      "dense": 4.854516021829312,
+      "dense_check": 4.85568040215432,
+      "native": 4.856139687342316,
+      "mesh_delta": 0.0011643803250080964,
+      "mesh_limit": 0.0010485568040215433,
+      "excess_over_limit": 0.00011582352098655309
+    },
+    {
+      "step": 2,
+      "amber_atom_one_based": 41923,
+      "amber_residue_one_based": 1354,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "z",
+      "dense": -0.807363441701284,
+      "dense_check": -0.8062147815506364,
+      "native": -0.8063347650584585,
+      "mesh_delta": 0.001148660150647629,
+      "mesh_limit": 0.0010080621478155065,
+      "excess_over_limit": 0.00014059800283212258
+    },
+    {
+      "step": 2,
+      "amber_atom_one_based": 72877,
+      "amber_residue_one_based": 1585,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "x",
+      "dense": -3.3532706791138196,
+      "dense_check": -3.354334038835731,
+      "native": -3.3539749794837985,
+      "mesh_delta": 0.0010633597219111834,
+      "mesh_limit": 0.0010335433403883573,
+      "excess_over_limit": 2.9816381522826136e-05
+    },
+    {
+      "step": 3,
+      "amber_atom_one_based": 34687,
+      "amber_residue_one_based": 1300,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "y",
+      "dense": 0.2904883405756493,
+      "dense_check": 0.2916150436235796,
+      "native": 0.29209597997415976,
+      "mesh_delta": 0.0011267030479302775,
+      "mesh_limit": 0.001002916150436236,
+      "excess_over_limit": 0.00012378689749404162
+    },
+    {
+      "step": 3,
+      "amber_atom_one_based": 41923,
+      "amber_residue_one_based": 1354,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "z",
+      "dense": -8.890891344770864,
+      "dense_check": -8.889776572863695,
+      "native": -8.889774914155403,
+      "mesh_delta": 0.001114771907168688,
+      "mesh_limit": 0.0010888977657286369,
+      "excess_over_limit": 2.5874141440051027e-05
+    },
+    {
+      "step": 3,
+      "amber_atom_one_based": 72877,
+      "amber_residue_one_based": 1585,
+      "residue": "POP",
+      "atom_name": "P",
+      "axis": "x",
+      "dense": 1.152467907639405,
+      "dense_check": 1.1514292224480442,
+      "native": 1.1517291400465983,
+      "mesh_delta": 0.0010386851913608552,
+      "mesh_limit": 0.0010115142922244805,
+      "excess_over_limit": 2.71708991363747e-05
+    }
+  ]
+}

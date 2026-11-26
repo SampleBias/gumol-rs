@@ -1,5 +1,7 @@
 # Phase 4 — CXCR4 models and membrane preparation
 
+Version 1 of the receptor-bound membrane stability screen is frozen for engineering use. Both archived E343D temperature controls passed trajectory readback and fall short of its sampling requirement. [Model qualification assessment](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md)
+
 **Status:** Local model build closed on 23 November 2026. All eight starts completed fixed-cell preparation and CPU startup on 24 November. Scientific acceptance remains open · **Depends on:** Phase 1 and relevant Phase 2 checks · [Phase index](README.md)
 
 On 22 November 2026 the first Phase 4 build produced two matched C-tail starting conformations for each of the reference, R334X, E343K and E343D receptors. All eight retain the observed CXCL12–CXCR4–Gi assembly from 8K3Z. Readback recovered the expected sequences from A25 onward, the four deposited disulfides and the Giα chain break. A provisional membrane frame and 592 transmembrane backbone atom keys are available. [Build record, models and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/README.md)
