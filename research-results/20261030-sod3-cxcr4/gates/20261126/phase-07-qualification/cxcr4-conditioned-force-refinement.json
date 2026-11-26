@@ -1,0 +1,155 @@
+{
+  "kind": "cxcr4-conditioned-force-refinement-v1",
+  "construct": "CXCR4_reference-41001",
+  "baseline_sha256": "e13da833724d2edbdc06cfbe42d6fbf8a647500eab3bf9f27cd844cd64ded66c",
+  "plan_sha256": "3a6f6cfc0370fd18ec13895c6bc3128e19a9231c65aa10a90587c287be0b3669",
+  "limits_sha256": "422c60138d1917f3ec7ee3223b589214ec7c9813fadf9854a650e37ebed26139",
+  "units": "kJ/mol/nm",
+  "original_reference_failures": 20,
+  "original_reference_max_ratio": 1.4536450021757834,
+  "force_limits": {
+    "force_component_absolute_kj_mol_nm": 0.01,
+    "force_component_relative": 0.0001,
+    "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+    "reference_force_convergence_relative": 1e-05
+  },
+  "stages": {
+    "control": {
+      "grid": [
+        768,
+        810,
+        1024
+      ],
+      "shift_nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_per_nm": 4.5,
+      "force_sha256": "874acc2b80311c37fdec5ad9359e7b7020d57d8965cf130c402b1d9cd511f2bb",
+      "openmm": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "inputs_sha256": "72577646635bdf333d1914c4efcf1fe92b2fbab3f5f95899ce18c2daa5ce01c4",
+      "peak_rss_bytes": 10851844096,
+      "stage": "control",
+      "projected_peak_bytes": 11265900544,
+      "reserve_bytes": 402653184,
+      "address_cap_bytes": 16106127360,
+      "timeout_seconds": 1200,
+      "available_before_bytes": 12235538432,
+      "minimum_available_bytes": 1094672384,
+      "status": "passed",
+      "control_max_abs_difference": 4.092726157978177e-12,
+      "elapsed_seconds": 83.04185240699735
+    },
+    "refined": {
+      "grid": [
+        800,
+        840,
+        1050
+      ],
+      "shift_nm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alpha_per_nm": 4.5,
+      "force_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+      "openmm": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "inputs_sha256": "72577646635bdf333d1914c4efcf1fe92b2fbab3f5f95899ce18c2daa5ce01c4",
+      "peak_rss_bytes": 11949686784,
+      "stage": "refined",
+      "projected_peak_bytes": 11949285376,
+      "reserve_bytes": 402653184,
+      "address_cap_bytes": 16106127360,
+      "timeout_seconds": 1200,
+      "available_before_bytes": 12361756672,
+      "minimum_available_bytes": 750710784,
+      "status": "passed",
+      "available_on_request_bytes": 11969585152,
+      "elapsed_seconds": 87.03341433199967
+    },
+    "translated": {
+      "grid": [
+        800,
+        840,
+        1050
+      ],
+      "shift_nm": [
+        0.007962625,
+        0.007961190476190476,
+        0.008047619047619047
+      ],
+      "alpha_per_nm": 4.5,
+      "force_sha256": "2f2f0f8392e61d005d6294de293e8e646ac09d12db6757beb3e6173cda782499",
+      "openmm": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "inputs_sha256": "72577646635bdf333d1914c4efcf1fe92b2fbab3f5f95899ce18c2daa5ce01c4",
+      "peak_rss_bytes": 11949203456,
+      "stage": "translated",
+      "projected_peak_bytes": 11949285376,
+      "reserve_bytes": 402653184,
+      "address_cap_bytes": 16106127360,
+      "timeout_seconds": 1200,
+      "available_before_bytes": 12992217088,
+      "minimum_available_bytes": 1026064384,
+      "status": "passed",
+      "available_on_request_bytes": 12992217088,
+      "elapsed_seconds": 48.39703714600182
+    }
+  },
+  "comparisons": {
+    "fine_to_refined": {
+      "components": 800895,
+      "failures": [],
+      "max_ratio_to_limit": 0.9180775415796869,
+      "worst_atom_index_zero_based": 60283,
+      "worst_axis": "z",
+      "worst_difference": 0.0009221621196218166,
+      "worst_limit": 0.001004449055615827,
+      "original_discrepancies_within_limit": 20
+    },
+    "native_to_refined": {
+      "components": 800895,
+      "failures": [],
+      "max_ratio_to_limit": 0.40451058962213055,
+      "worst_atom_index_zero_based": 70333,
+      "worst_axis": "y",
+      "worst_difference": 0.004063607731996932,
+      "worst_limit": 0.010045738816857452,
+      "original_discrepancies_within_limit": 20
+    },
+    "fine_to_translated": {
+      "components": 800895,
+      "failures": [],
+      "max_ratio_to_limit": 0.8688188036347657,
+      "worst_atom_index_zero_based": 73951,
+      "worst_axis": "z",
+      "worst_difference": 0.0008714307515731434,
+      "worst_limit": 0.001003006320682115,
+      "original_discrepancies_within_limit": 20
+    },
+    "native_to_translated": {
+      "components": 800895,
+      "failures": [],
+      "max_ratio_to_limit": 0.36124216233877426,
+      "worst_atom_index_zero_based": 26649,
+      "worst_axis": "y",
+      "worst_difference": 0.0036125246784004987,
+      "worst_limit": 0.010000285279581123,
+      "original_discrepancies_within_limit": 20
+    },
+    "refined_to_translated": {
+      "components": 800895,
+      "failures": [],
+      "max_ratio_to_limit": 0.9907629362080391,
+      "worst_atom_index_zero_based": 71941,
+      "worst_axis": "z",
+      "worst_difference": 0.000993369406671718,
+      "worst_limit": 0.0010026307710638174,
+      "original_discrepancies_within_limit": 20
+    }
+  },
+  "passed_force_refinement": true
+}

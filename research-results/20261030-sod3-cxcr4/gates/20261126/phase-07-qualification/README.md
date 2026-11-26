@@ -90,9 +90,9 @@ At 310.15 and 330 K, assess the receptor-bound system separately at each tempera
 
 ### Saved-state pressure diagnostic
 
-The conditioned reference passed the pressure comparison on all three axes after applying the dispersion convention. Its largest pressure error was 0.01952 bar. All 800,895 native force components passed against the finer reference. Between the two reference meshes, 20 components exceeded the force-convergence limit (5 x, 4 y, 11 z). The largest margin above a limit occurred on the x component of zero-based atom 53,851, where 0.001465 kJ/mol/nm exceeded the 0.001008 limit. This holds saved-state pressure qualification for the conditioned start.
+The conditioned reference passed the pressure comparison on all three axes after applying the dispersion convention. Its largest pressure error was 0.01952 bar. All 800,895 native force components passed against the finer reference. Between the two reference meshes, 20 components exceeded the force-convergence limit (5 x, 4 y, 11 z). The largest margin above a limit occurred on the x component of zero-based atom 53,851, where 0.001465 kJ/mol/nm exceeded the 0.001008 limit. This held saved-state pressure qualification on the original grid pair.
 
-The heated 2 ps state passed the full diagnostic. Its largest pressure error was 0.01890 bar. All 800,895 force components passed both the native-to-fine and reference-to-reference checks. Both states passed the dispersion toggle and strain checks. The combined two-state gate remains open pending resolution of the conditioned-state grid discrepancy. The archived comparison contains the pressure errors and limits for all six axes and the individual failed force components. [Two-state comparison](cxcr4-saved-state-pressure.json)
+The heated 2 ps state passed the full diagnostic. Its largest pressure error was 0.01890 bar. All 800,895 force components passed both the native-to-fine and reference-to-reference checks. Both states passed the dispersion toggle and strain checks. The original pair therefore failed the combined two-state comparison. The archived comparison contains the pressure errors and limits for all six axes and the individual failed force components. [Two-state comparison](cxcr4-saved-state-pressure.json)
 
 Use the same model, the audited heating result, and the step-2,000 geometry file with the SHA-256 recorded in that result. The native worker evaluates each state with dispersion correction on and off. The OpenMM Reference calculation uses whole-molecule scaling, cutoff-crossing adjustments and the two prespecified meshes. Run one mesh at a time with NumPy, SciPy and OpenMM in the same Python environment. [Prospective protocol](CXCR4_TRIAL_PROTOCOL.md#molecular-pressure-on-two-reference-configurations) · [Comparison code](check_pressure_frame.py)
 
@@ -112,6 +112,31 @@ for state in conditioned heated; do
     done
     python -B check_pressure_frame.py "$model" "$scratch/$state" compare > "$scratch/$state-comparison.json"
 done
+```
+
+### Conditioned force refinement
+
+The conditioned reference passed the follow-up force comparison. All 20 original discrepancies fell within the existing limits on the finer grid. All five comparisons passed every one of the 800,895 force components. The original two-grid result remains available. The next pressure check is to compare the finite-difference derivatives on the refined grid pair. [Refined force results and resource measurements](cxcr4-conditioned-force-refinement.json) · [Original pressure results](cxcr4-saved-state-pressure.json)
+
+| Comparison | Components outside tolerance | Highest fraction of a component’s tolerance |
+| --- | ---: | ---: |
+| Archived fine grid to new grid | 0 | 91.81% |
+| Archived fine grid to translated new grid | 0 | 86.88% |
+| New grid to its half-cell translation | 0 | 99.08% |
+| Gumol to new grid | 0 | 40.45% |
+| Gumol to translated new grid | 0 | 36.12% |
+
+The closest component was z on zero-based atom 71,941 in the translation check. Its absolute difference was 0.0009933694 kJ/mol/nm against a limit of 0.001002631. The split OpenMM control reproduced the full-system archived fine forces to 4.10 × 10⁻¹² kJ/mol/nm. Both refined runs used 11.13 GiB peak RSS. The smaller observed memory reserve was 716 MiB. The stock Reference PME implementation stores a complex double per grid entry. [OpenMM source at the measured revision](https://github.com/openmm/openmm/blob/b399af4/platforms/reference/src/SimTKReference/ReferencePME.cpp)
+
+The follow-up uses the conditioned force capture and archived grids from the saved-state procedure above. In a new output directory, prepare the two direct-force arrays and run the three stock OpenMM Reference workers sequentially. The final command rechecks the original archive pins and all five component comparisons from the retained arrays. A nonzero comparison exit preserves the failed components in its JSON output. Timings and memory depend on the workstation. [Prespecified grid, control and limits](CXCR4_TRIAL_PROTOCOL.md#conditioned-reference-force-refinement) · [Force comparison program](refine_conditioned_forces.py)
+
+```sh
+out="$scratch/conditioned-refinement"
+python -B refine_conditioned_forces.py prepare "$model" "$scratch/conditioned" "$out" || exit 1
+for stage in control refined translated; do
+    OPENBLAS_NUM_THREADS=1 python -B refine_conditioned_forces.py measure "$model" "$scratch/conditioned" "$out" "$stage" || exit 1
+done
+python -B refine_conditioned_forces.py compare "$model" "$scratch/conditioned" "$out" > "$scratch/force-refinement.json"
 ```
 
 ## Resources and decision

@@ -8,7 +8,6 @@ import subprocess
 
 import numpy as np
 from openmm import app, unit, version
-from scipy.spatial import cKDTree
 
 from check_cxcr4_trials import GRID, GATES, inputs, phase2, require
 from phase2_membrane_pressure import CONVERSION, reference_pressure
@@ -20,6 +19,7 @@ LEVELS = ("dense", "dense-check")
 
 
 def neighbors(whole, centers, box, strains):
+    from scipy.spatial import cKDTree
     # In a strained cell the displacement for any image is (I+strain)*d minus
     # strain times the difference of the two intramolecular offsets.
     strain = max(abs(s) for s in strains)

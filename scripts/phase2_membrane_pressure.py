@@ -101,7 +101,7 @@ def reference(kind, capture, grid, protocol):
     return reference_pressure(source_system(kind), capture, grid, protocol)
 
 
-def reference_pressure(system, capture, grid, protocol, neighbor_search=None):
+def configure_reference_pme(system, grid):
     import openmm as mm
     from openmm import unit
     nb = next(f for f in system.getForces() if isinstance(f, mm.NonbondedForce))
@@ -111,6 +111,13 @@ def reference_pressure(system, capture, grid, protocol, neighbor_search=None):
     nb.setUseDispersionCorrection(True)
     nb.setUseSwitchingFunction(False)
     nb.setExceptionsUsePeriodicBoundaryConditions(True)
+    return nb
+
+
+def reference_pressure(system, capture, grid, protocol, neighbor_search=None):
+    import openmm as mm
+    from openmm import unit
+    nb = configure_reference_pme(system, grid)
     q, v, box, actual_force = (np.asarray(capture[k], dtype=float) for k in
                               ('positions_nm', 'velocities_nm_ps', 'box_nm', 'forces_kj_mol_nm'))
     n = system.getNumParticles()
