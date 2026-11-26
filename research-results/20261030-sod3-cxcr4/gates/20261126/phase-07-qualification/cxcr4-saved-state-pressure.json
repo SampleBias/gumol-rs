@@ -1,0 +1,365 @@
+{
+  "kind": "cxcr4-reference-saved-state-pressure-v1",
+  "construct": "CXCR4_reference-41001",
+  "cases": {
+    "conditioned": {
+      "state": {
+        "construct": "CXCR4_reference-41001",
+        "stage": "conditioned",
+        "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "coordinates_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+        "worker_sha256": "1a27474584aff13449b8c94488f6028ad08e3c05cd04dfb598c367493c93bf12",
+        "protocol_sha256": "422c60138d1917f3ec7ee3223b589214ec7c9813fadf9854a650e37ebed26139",
+        "on_sha256": "185addef4e0740ceb3165cf3208bedbfdccddf3bdf663f623df616bff7cd7637",
+        "off_sha256": "0dcd28bb3bb654b45ef6248e3b2ac9ccf886e4ef4456fdad99eca7bc2a13ce1d"
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "native_pressure_bar": [
+        -3934.414216930459,
+        -3752.7132690971425,
+        -3964.9814631622253
+      ],
+      "reference_meshes": [
+        [
+          672,
+          720,
+          900
+        ],
+        [
+          768,
+          810,
+          1024
+        ]
+      ],
+      "axes": [
+        {
+          "axis": 0,
+          "native_bar": -3934.414216930459,
+          "reference_energy_tail_bar": -3822.768627322375,
+          "reference_force_tail_bar": -3934.4334304582694,
+          "error_bar": 0.01921352781027963,
+          "limit_bar": 0.49344334304582693,
+          "strain_error_bar": 8.397868532483699e-05,
+          "mesh_error_bar": 0.00024381182174693095,
+          "convergence_limit_bar": 0.24672167152291347,
+          "passed": true
+        },
+        {
+          "axis": 1,
+          "native_bar": -3752.7132690971425,
+          "reference_energy_tail_bar": -3641.067984467011,
+          "reference_force_tail_bar": -3752.7327876029053,
+          "error_bar": 0.019518505762789573,
+          "limit_bar": 0.4752732787602906,
+          "strain_error_bar": 0.000674231737775699,
+          "mesh_error_bar": 0.00020621969042622368,
+          "convergence_limit_bar": 0.2376366393801453,
+          "passed": true
+        },
+        {
+          "axis": 2,
+          "native_bar": -3964.9814631622253,
+          "reference_energy_tail_bar": -3853.3348983344317,
+          "reference_force_tail_bar": -3964.9997014703263,
+          "error_bar": 0.018238308100990253,
+          "limit_bar": 0.4964999701470326,
+          "strain_error_bar": 0.00015192976707112393,
+          "mesh_error_bar": 0.00035014384957321454,
+          "convergence_limit_bar": 0.2482499850735163,
+          "passed": true
+        }
+      ],
+      "geometry_relative_error": 7.378181271590608e-11,
+      "analytic_force_tail_bar": -223.40994932072812,
+      "reference_energy_tail_pressure_bar": -111.74514618483384,
+      "native_dispersion_toggle_bar": [
+        -223.4099494358261,
+        -223.40994943600845,
+        -223.4099494359666
+      ],
+      "analytic_tail_passed": true,
+      "native_force_failures": 0,
+      "reference_force_failures": 20,
+      "passed_saved_state_pressure": false,
+      "qualified_scientific_pilots": 0,
+      "reference_outputs": {
+        "dense": {
+          "reference_sha256": "c900a65301aeeeaa93ad4e541fbc352b1d2d58ee0fdbf497ef676f599ce8c9c3",
+          "force_sha256": "11b8ec319c4617e2e8b3ac3f28de7084aa3c4c2c23744d176cf111918e024296"
+        },
+        "dense-check": {
+          "reference_sha256": "a2524a24646ecb2c56bd237fc51e74e09ec41401586446f298b2f47e04f049a3",
+          "force_sha256": "7da214f3571e6e6eae83131fcf7d021623be2c592f695021d90029cab4dad4a6"
+        }
+      },
+      "reference_force_comparison": {
+        "unit": "kJ/mol/nm",
+        "force_components_tested": 800895,
+        "failures": [
+          {
+            "atom_index_zero_based": 9485,
+            "axis": "y",
+            "coarse": -1.506252284706477,
+            "fine": -1.5073565680021943,
+            "absolute_difference": 0.0011042832957173232,
+            "limit": 0.001015073565680022
+          },
+          {
+            "atom_index_zero_based": 14009,
+            "axis": "y",
+            "coarse": -0.7754435752036812,
+            "fine": -0.7743863955265766,
+            "absolute_difference": 0.0010571796771046138,
+            "limit": 0.0010077438639552658
+          },
+          {
+            "atom_index_zero_based": 14400,
+            "axis": "z",
+            "coarse": -0.09226906735739249,
+            "fine": -0.09328242155879707,
+            "absolute_difference": 0.0010133542014045815,
+            "limit": 0.001000932824215588
+          },
+          {
+            "atom_index_zero_based": 19548,
+            "axis": "x",
+            "coarse": 0.25171197831249614,
+            "fine": 0.25277369831641394,
+            "absolute_difference": 0.0010617200039177987,
+            "limit": 0.0010025277369831642
+          },
+          {
+            "atom_index_zero_based": 20505,
+            "axis": "z",
+            "coarse": -0.4624122852375301,
+            "fine": -0.4634443340386376,
+            "absolute_difference": 0.0010320488011075213,
+            "limit": 0.0010046344433403864
+          },
+          {
+            "atom_index_zero_based": 26515,
+            "axis": "z",
+            "coarse": -0.11726746563999768,
+            "fine": -0.11594857584441343,
+            "absolute_difference": 0.001318889795584255,
+            "limit": 0.001001159485758444
+          },
+          {
+            "atom_index_zero_based": 29215,
+            "axis": "z",
+            "coarse": -0.6124239455812326,
+            "fine": -0.6113778115819937,
+            "absolute_difference": 0.0010461339992389185,
+            "limit": 0.00100611377811582
+          },
+          {
+            "atom_index_zero_based": 36298,
+            "axis": "x",
+            "coarse": 0.011685212329906713,
+            "fine": 0.010664169867381057,
+            "absolute_difference": 0.0010210424625256564,
+            "limit": 0.0010001066416986738
+          },
+          {
+            "atom_index_zero_based": 39781,
+            "axis": "z",
+            "coarse": 0.04615939795621671,
+            "fine": 0.045052764469346585,
+            "absolute_difference": 0.0011066334868701233,
+            "limit": 0.0010004505276446935
+          },
+          {
+            "atom_index_zero_based": 39801,
+            "axis": "z",
+            "coarse": 0.1284584031501712,
+            "fine": 0.12953567846207115,
+            "absolute_difference": 0.001077275311899939,
+            "limit": 0.0010012953567846206
+          },
+          {
+            "atom_index_zero_based": 41925,
+            "axis": "z",
+            "coarse": 0.29757228851798345,
+            "fine": 0.29875623457127176,
+            "absolute_difference": 0.0011839460532883095,
+            "limit": 0.0010029875623457126
+          },
+          {
+            "atom_index_zero_based": 42865,
+            "axis": "x",
+            "coarse": 0.04035434937636495,
+            "fine": 0.04152885259204453,
+            "absolute_difference": 0.0011745032156795787,
+            "limit": 0.0010004152885259205
+          },
+          {
+            "atom_index_zero_based": 43687,
+            "axis": "z",
+            "coarse": 1.5206278353517764,
+            "fine": 1.5216864648949713,
+            "absolute_difference": 0.001058629543194911,
+            "limit": 0.0010152168646489497
+          },
+          {
+            "atom_index_zero_based": 45543,
+            "axis": "z",
+            "coarse": 0.6064727814836033,
+            "fine": 0.6054365720411852,
+            "absolute_difference": 0.0010362094424181123,
+            "limit": 0.0010060543657204118
+          },
+          {
+            "atom_index_zero_based": 49027,
+            "axis": "y",
+            "coarse": 0.12192411473606057,
+            "fine": 0.12059001762585808,
+            "absolute_difference": 0.0013340971102024923,
+            "limit": 0.0010012059001762586
+          },
+          {
+            "atom_index_zero_based": 49038,
+            "axis": "z",
+            "coarse": -0.015602853544832485,
+            "fine": -0.01667530419504537,
+            "absolute_difference": 0.001072450650212886,
+            "limit": 0.0010001667530419504
+          },
+          {
+            "atom_index_zero_based": 50099,
+            "axis": "z",
+            "coarse": 0.7395798634236712,
+            "fine": 0.7384091526565157,
+            "absolute_difference": 0.0011707107671554695,
+            "limit": 0.0010073840915265652
+          },
+          {
+            "atom_index_zero_based": 53851,
+            "axis": "x",
+            "coarse": 0.7710497370514986,
+            "fine": 0.7695849050168135,
+            "absolute_difference": 0.0014648320346850596,
+            "limit": 0.0010076958490501681
+          },
+          {
+            "atom_index_zero_based": 54389,
+            "axis": "x",
+            "coarse": -0.033941218020309805,
+            "fine": -0.03290449641345816,
+            "absolute_difference": 0.0010367216068516427,
+            "limit": 0.0010003290449641345
+          },
+          {
+            "atom_index_zero_based": 65778,
+            "axis": "y",
+            "coarse": -0.726912516894128,
+            "fine": -0.7280443114402821,
+            "absolute_difference": 0.0011317945461541967,
+            "limit": 0.0010072804431144027
+          }
+        ]
+      }
+    },
+    "heated": {
+      "state": {
+        "construct": "CXCR4_reference-41001",
+        "stage": "heated",
+        "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "coordinates_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+        "worker_sha256": "1a27474584aff13449b8c94488f6028ad08e3c05cd04dfb598c367493c93bf12",
+        "protocol_sha256": "422c60138d1917f3ec7ee3223b589214ec7c9813fadf9854a650e37ebed26139",
+        "frame_sha256": "1b17797e8e5940ffd27c91db7ce19545b9d838f7968ec555a791ca719bcf8524",
+        "heating_audit_sha256": "96239512065891e40dabeab83647a10d352a7ad311f4538eab336e0b1ce2914a",
+        "on_sha256": "1bac9e51d752a60d5b267a1195020abe70756a308b7f5b04b04aaf25683abaac",
+        "off_sha256": "d2211a3c1c13a2222817be691f328a026bac439b3be79505ba09d52153b1a422"
+      },
+      "openmm": "8.6.1.dev-b399af4",
+      "platform": "Reference",
+      "native_pressure_bar": [
+        -301.10366244779607,
+        -437.89895673918494,
+        -364.459304710379
+      ],
+      "reference_meshes": [
+        [
+          672,
+          720,
+          900
+        ],
+        [
+          768,
+          810,
+          1024
+        ]
+      ],
+      "axes": [
+        {
+          "axis": 0,
+          "native_bar": -301.10366244779607,
+          "reference_energy_tail_bar": -189.4573534415331,
+          "reference_force_tail_bar": -301.12215657742735,
+          "error_bar": 0.01849412963127861,
+          "limit_bar": 0.13011221565774275,
+          "strain_error_bar": 0.00017762370461582577,
+          "mesh_error_bar": 0.00042855029431621006,
+          "convergence_limit_bar": 0.06505610782887138,
+          "passed": true
+        },
+        {
+          "axis": 1,
+          "native_bar": -437.89895673918494,
+          "reference_energy_tail_bar": -326.2530506819032,
+          "reference_force_tail_bar": -437.91785381779744,
+          "error_bar": 0.018897078612496898,
+          "limit_bar": 0.14379178538177975,
+          "strain_error_bar": 0.00011986354735427085,
+          "mesh_error_bar": 0.00025777461314646644,
+          "convergence_limit_bar": 0.07189589269088988,
+          "passed": true
+        },
+        {
+          "axis": 2,
+          "native_bar": -364.459304710379,
+          "reference_energy_tail_bar": -252.81296628118338,
+          "reference_force_tail_bar": -364.47776941707764,
+          "error_bar": 0.0184647066986372,
+          "limit_bar": 0.1364477769417078,
+          "strain_error_bar": 0.0007662952249916088,
+          "mesh_error_bar": 0.0005069567392865792,
+          "convergence_limit_bar": 0.0682238884708539,
+          "passed": true
+        }
+      ],
+      "geometry_relative_error": 9.999569543106304e-11,
+      "analytic_force_tail_bar": -223.40994932072812,
+      "reference_energy_tail_pressure_bar": -111.74514618483384,
+      "native_dispersion_toggle_bar": [
+        -223.40994943605494,
+        -223.40994943612938,
+        -223.40994943600828
+      ],
+      "analytic_tail_passed": true,
+      "native_force_failures": 0,
+      "reference_force_failures": 0,
+      "passed_saved_state_pressure": true,
+      "qualified_scientific_pilots": 0,
+      "reference_outputs": {
+        "dense": {
+          "reference_sha256": "bc18bd722d9ae9a7436fd7352af055cc64419e820ef8117acdddf82f5e811637",
+          "force_sha256": "c269357c95f9587eb3b25bcb935940c2a57eec60456fd59cad04653583ca6bfa"
+        },
+        "dense-check": {
+          "reference_sha256": "a4edc9ab703cab4897e67b022c5ecba5a3de6ebfb6ee5a661f26fe407b3bd553",
+          "force_sha256": "208ec4c7316d47b0ad9bfd137a9b15e44efb97048a854b52cfa16e44825c78e6"
+        }
+      },
+      "reference_force_comparison": {
+        "unit": "kJ/mol/nm",
+        "force_components_tested": 800895,
+        "failures": []
+      }
+    }
+  },
+  "qualified_scientific_pilots": 0,
+  "both_states_passed": false
+}

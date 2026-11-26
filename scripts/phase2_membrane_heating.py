@@ -2,21 +2,48 @@
 """Run bounded native NVT heating only after membrane reference checks pass."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
 import sys
 import time
 
-import numpy as np
 import phase2
-import phase2_geometry as geometry
 
 ROOT=phase2.ROOT;BASE=ROOT/'dev_archive/generated/phase2-build'
 PROTOCOL=ROOT/'research-results/20261030-sod3-cxcr4/gates/20261109/phase-02-build/membrane-heating-protocol-v1.json'
 
 
+def check_temperature_window(capture, samples):
+    """Check the last 500 integration steps against the sparse log and native decision."""
+    version = capture["schema_version"]
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("unknown heating capture version")
+    if any(type(r["step"]) is not int for r in samples) or [r["step"] for r in samples] != list(range(10, 2001, 10)):
+        raise ValueError("missing or reordered ten-step heating samples")
+    mean = phase2.number(capture["late_mean_temperature_k"], "late mean temperature")
+    if not 0 < mean < 1000 or capture["temperature_screen_passed"] is not (abs(mean - 303.15) <= 5):
+        raise ValueError("temperature decision differs")
+    if version == 1:
+        return {"source": "native_mean_only", "first_step": 1501, "last_step": 2000}
+    window = capture.get("late_temperatures_k")
+    if not isinstance(window, list) or len(window) != 500:
+        raise ValueError("expected 500 late temperatures")
+    if any(not 0 < phase2.number(t, "late temperature") < 1000 for t in window):
+        raise ValueError("invalid late temperature")
+    if window[9::10] != [r["temperature_k"] for r in samples[150:]]:
+        raise ValueError("late temperatures differ from the ten-step log")
+    recomputed = math.fsum(window) / len(window)
+    if not math.isclose(recomputed, mean, rel_tol=1e-13):
+        raise ValueError("late temperatures differ from the native mean")
+    return {"source": "full_step_series", "first_step": 1501, "last_step": 2000,
+            "recomputed_mean_k": recomputed}
+
+
 def main():
+    import numpy as np
+    import phase2_geometry as geometry
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--kind',choices=['popc','walp'],required=True)
     parser.add_argument('--binary',type=Path,required=True);parser.add_argument('--output',type=Path,required=True)
@@ -53,7 +80,7 @@ def main():
         if capture['completed_steps']!=2000 or capture['device']!={'pair':[2001,0,0],'coulomb':[2001,0,0]}:raise ValueError('incomplete heating or required GPU counters differ')
         report['geometry']=phase2.verify_history(args.output/'constraints.jsonl',2000)
         rows=[phase2.load_json(line) for line in (args.output/'samples.jsonl').read_text().splitlines()]
-        if len(rows)!=200 or any(r['step']!=10*(i+1) for i,r in enumerate(rows)):raise ValueError('heating samples missing/reordered')
+        report['temperature_window']=check_temperature_window(capture,rows)
         from openmm import app,unit
         topology=app.AmberPrmtopFile(str(top));system=topology.createSystem(removeCMMotion=False)
         masses=np.array([system.getParticleMass(i).value_in_unit(unit.dalton) for i in range(system.getNumParticles())])

@@ -11,6 +11,22 @@ fn main() {
 }
 
 #[cfg(feature = "pme")]
+fn heating_receipt(
+    atoms: usize,
+    constraints: usize,
+    late: &[f64; 500],
+    device: Option<serde_json::Value>,
+) -> serde_json::Value {
+    let mean = late.iter().sum::<f64>() / late.len() as f64;
+    serde_json::json!({
+        "schema_version": 2, "completed_steps": 2000, "atoms": atoms, "constraints": constraints,
+        "late_temperatures_k": &late[..], "late_mean_temperature_k": mean,
+        "temperature_screen_passed": (mean - 303.15).abs() <= 5.0, "device": device,
+        "limitations": "1 ps stepped NVT ramp plus 1 ps temperature relaxation; no pressure coupling, structural equilibration, accepted sampling window or exact restart"
+    })
+}
+
+#[cfg(feature = "pme")]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use gumol_core::{units, DegreesOfFreedom};
     use gumol_input::{
@@ -163,14 +179,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     history.finish(&system);
     samples.flush().unwrap();
     samples.get_ref().sync_all().unwrap();
-    let mean = late.iter().sum::<f64>() / late.len() as f64;
     #[cfg(feature = "gpu")]
     let counters = device.map(|s| json!({"pair":s.snapshot(),"coulomb":s.coulomb_snapshot()}));
     #[cfg(not(feature = "gpu"))]
     let counters: Option<serde_json::Value> = None;
-    let report = json!({"schema_version":1,"completed_steps":2000,"atoms":system.size(),"constraints":constraints,
-        "late_mean_temperature_k":mean,"temperature_screen_passed":(mean-303.15).abs()<=5.0,"device":counters,
-        "limitations":"1 ps stepped NVT ramp plus 1 ps temperature relaxation; no pressure coupling, structural equilibration, accepted sampling window or exact restart"});
+    let report = heating_receipt(system.size(), constraints, late.as_slice().try_into()?, counters);
     #[cfg(feature = "gpu")]
     let report = if let Some(hardware) = hardware {
         let mut report = report;
@@ -187,4 +200,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     writeln!(file, "{report}").unwrap();
     file.sync_all()?;
     Ok(())
+}
+
+#[cfg(all(test, feature = "pme"))]
+mod tests {
+    use super::heating_receipt;
+
+    #[test]
+    fn receipt_preserves_the_entire_temperature_window() {
+        let mut late = [300.0; 500];
+        late[0] = 250.0;
+        late[499] = 275.0;
+        let report = heating_receipt(20, 3, &late, None);
+        assert_eq!(report["schema_version"], 2);
+        assert_eq!(report["late_temperatures_k"], serde_json::json!(&late[..]));
+        assert_eq!(report["late_mean_temperature_k"], 299.85);
+        assert_eq!(report["temperature_screen_passed"], true);
+    }
 }

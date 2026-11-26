@@ -62,13 +62,65 @@ The two conditioned starts have 213 POPC phosphorus atoms in each leaflet and 59
 
 For a returned reference heating run, `check_heating.py MODEL_DIR HEATING_DIR` checks all 2,000 constraint records, 200 ten-step samples, both native device counters, the final 500-step temperature screen and the minimum intermolecular heavy-atom contact in both saved frames. Use `membrane_observables.py MODEL_DIR CXCR4_reference-41001 --heating HEATING_DIR` to compare the starting bilayer with the 1 ps and 2 ps structures.
 
+### Completed reference heating
+
+Reference 41001 passed the bounded fixed-cell heating checks. The provider finished at 17:15 UTC on 26 November. The native worker took 8,687 s and returned both endpoint states. Its pair-force and Coulomb channels each recorded 2,001 device evaluations with zero fallbacks and errors. Across 2,000 steps with 235,151 constraints, the largest relative distance error was 1.00 × 10⁻¹⁰. The closest intermolecular heavy atoms were 0.21724 nm apart at 1 ps and 0.21494 nm at 2 ps, above the 0.20 nm limit. [Archive readback](cxcr4-heating-return.json) · [Job receipt](hf-heating-job.json)
+
+The native mean over steps 1,501–2,000 was 299.3647 K, within 5 K of 303.15 K. The returned v1 capture preserved that mean and every tenth temperature. Recomputing the two endpoint temperatures from all saved velocities and the Amber masses gave 256.7646 K at 1 ps and 300.8060 K at 2 ps. The reader checks reconstructed temperatures and kinetic energies at one part per million to accommodate unit-conversion precision. The v2 worker also preserves the 500 consecutive temperatures so future audits can recalculate the full-window mean. [Heating worker](../../../../../examples/phase2_membrane_heating.rs) · [Temperature readback](../../../../../scripts/phase2_membrane_heating.py)
+
+| Reference 41001 | Initial | 1 ps | 2 ps |
+| --- | ---: | ---: | ---: |
+| Projected area per lipid including receptor footprint (nm²) | 0.8000 | 0.8000 | 0.8000 |
+| Distance between leaflet phosphorus planes (nm) | 3.8049 | 3.9307 | 4.1872 |
+| Signed backbone depth relative to the membrane midplane (nm) | −0.0061 | 0.0291 | 0.0437 |
+
+Using the initial 213-lipid leaflet assignments, zero phosphorus atoms were nearer the opposite leaflet mean in any of the three snapshots. The phosphorus plane separation grew by 0.3822 nm over the ramp and hold. Study-temperature membrane stationarity remains open.
+
+To reproduce the combined result, use the reference model directory prepared above, the returned `heating.tar.gz` from the job's bucket prefix under `results/`, and the Python environment with NumPy and OpenMM 8.6.1. The archive SHA-256 matched the worker log, provider log and returned checksum file. The checker takes a private copy, verifies the supplied pin and exact six-file inventory, and uses those same bytes for both heating and membrane readback.
+
+```sh
+model="$work"
+python -B check_heating.py "$model" "$archive" \
+    --archive-sha256 ab9c333b7ff005731f15b70338a8afbc8d96ef9a821bb091aee88cc0e8639e73 \
+    > reproduced-heating.json
+cmp reproduced-heating.json cxcr4-heating-return.json
+```
+
 At 310.15 and 330 K, assess the receptor-bound system separately at each temperature and starting model. Retain per-step constraint and device records, proposal axes and acceptance statistics, cell dimensions, temperature blocks and structural time series. Use autocorrelation-aware uncertainty for differences between successive equilibration windows. Before examining study-temperature runs, the protocol owner must freeze the window lengths, precision and scientifically meaningful drift margins for these observables, plus the disposition for insufficient sampling. Three isolated NVT snapshots cannot establish stationarity. The pure-POPC area criterion measures a different system. [Phase 1 criteria](../../../../../docs/study-readiness/phase-01-criteria-proposal-v0.3.md) · [Grossfield et al., sampling quality](https://www.nist.gov/publications/best-practices-quantification-uncertainty-and-sampling-quality-molecular-simulations)
+
+### Saved-state pressure diagnostic
+
+The conditioned reference passed the pressure comparison on all three axes after applying the dispersion convention. Its largest pressure error was 0.01952 bar. All 800,895 native force components passed against the finer reference. Between the two reference meshes, 20 components exceeded the force-convergence limit (5 x, 4 y, 11 z). The largest margin above a limit occurred on the x component of zero-based atom 53,851, where 0.001465 kJ/mol/nm exceeded the 0.001008 limit. This holds saved-state pressure qualification for the conditioned start.
+
+The heated 2 ps state passed the full diagnostic. Its largest pressure error was 0.01890 bar. All 800,895 force components passed both the native-to-fine and reference-to-reference checks. Both states passed the dispersion toggle and strain checks. The combined two-state gate remains open pending resolution of the conditioned-state grid discrepancy. The archived comparison contains the pressure errors and limits for all six axes and the individual failed force components. [Two-state comparison](cxcr4-saved-state-pressure.json)
+
+Use the same model, the audited heating result, and the step-2,000 geometry file with the SHA-256 recorded in that result. The native worker evaluates each state with dispersion correction on and off. The OpenMM Reference calculation uses whole-molecule scaling, cutoff-crossing adjustments and the two prespecified meshes. Run one mesh at a time with NumPy, SciPy and OpenMM in the same Python environment. [Prospective protocol](CXCR4_TRIAL_PROTOCOL.md#molecular-pressure-on-two-reference-configurations) · [Comparison code](check_pressure_frame.py)
+
+```sh
+repo=$(git rev-parse --show-toplevel)
+(cd "$repo" && cargo build --release --offline --locked -p gumol --features pme --example phase2_membrane_pressure)
+worker="$repo/target/release/examples/phase2_membrane_pressure"
+scratch=$(mktemp -d)
+tar -xzOf "$archive" heating/state-2000.json > "$scratch/state-2000.json"
+python -B check_pressure_frame.py "$model" "$scratch/conditioned" capture --worker "$worker"
+python -B check_pressure_frame.py "$model" "$scratch/heated" capture --worker "$worker" \
+    --heating "$scratch/state-2000.json" --audit cxcr4-heating-return.json
+for state in conditioned heated; do
+    for mesh in dense dense-check; do
+        OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 OPENMM_CPU_THREADS=2 \
+            timeout 4500 python -B check_pressure_frame.py "$model" "$scratch/$state" "$mesh" || exit 1
+    done
+    python -B check_pressure_frame.py "$model" "$scratch/$state" compare > "$scratch/$state-comparison.json"
+done
+```
 
 ## Resources and decision
 
 Read-only Hugging Face access on 26 November confirmed that the previous RTX PRO 6000 job completed and the private bucket lists its segment archive and terminal receipt. The provider lists one RTX PRO 6000 at $2.75/hour. Availability for a particular start time and the account's final bill are unverified. [Completed job](https://huggingface.co/jobs/S4MPL3BI4S/6b07322cd91f621b9308c0f0) · [Provider pricing](https://huggingface.co/docs/hub/jobs-pricing)
 
 The user approved one CXCR4 reference 41001 heating run after all eight local pressure checks pass. The ceiling is $11 for one RTX PRO 6000 and four hours, with no automatic retry. The scope covers staging the verified inputs and worker in the existing private bucket, a 1 ps ramp from 50 to 303.15 K and a 1 ps hold. Equilibration, E343D heating and the 16 pilots require separate allocation. The staged bundle passed checksum readback. Hugging Face accepted job `6b0846b6d91f621b930b53b2` with a 14,100-second timeout. [Heating worker](heat_reference.sh) · [Job and input pins](hf-heating-job.json) · [Provider job](https://huggingface.co/jobs/S4MPL3BI4S/6b0846b6d91f621b930b53b2)
+
+The completed job used one attempt. Its creation-to-finish interval was 8,821.37 seconds. Rounding that interval up to 148 minutes at the recorded $2.75/hour gives a compute estimate of $6.78. Final billing remains unverified. The bundled heating worker source matches that file at revision `85f0dbd`. The cloud-built executable SHA-256 was `4b3cb5e28fb22b12829159acfdf70b3fd086dcb0af4ad699cdc363846041708f`. [Completed run](https://huggingface.co/jobs/S4MPL3BI4S/6b0846b6d91f621b930b53b2)
 
 For one prospective E343D benchmark, use the qualified input, four CPU threads, strict GPU, the opt-in neighbor search and the planned output cadence. Two consecutive 5,000-step intervals would yield two 10 ps frames at a 2 fs step with a checkpoint/restart between them. Verify counters, temperatures, constraints, frame contents, checkpoint lineage, restore and analysis readback. Record both interval rates, worker wall time, memory, retained bytes and restart overhead. The prior 90.19 s / 24 steps gives a scheduling estimate of 10.44 GPU-hours for these 10,000 steps. The user approved a $33 compute ceiling on 26 November for one 12-hour job on the existing private bucket after a representative E343D start is qualified. The authorization covers one attempt with no automatic retry. Runtime, storage charges and scientific suitability remain unmeasured for a qualified origin. The other constructs and temperatures still need representative capacity evidence before budgeting the 16 pilots. [Short benchmark](../../20261125/phase-07-capacity/coulomb-neighbor-comparison.json)
 
@@ -93,7 +145,7 @@ The frozen planning matrix identifies SOD3 reference and C195S, plus CXCR4 refer
 | Scope | Evidence available | Decision still needed for pilot release |
 | --- | --- | --- |
 | Phase 1 protocol | Planning matrix, temperatures, seeds and engineering stop rules | Freeze model-specific limits and accept the exact equilibrated starts. |
-| Phases 2 and 4, CXCR4 | Static import, CPU startup and the passing converged eight-trial comparison on reference 41001 | Complete and assess the heating ramp and hold, then qualify membrane properties, pressure and strict-device restart at both study temperatures on the pilot path. |
+| Phases 2 and 4, CXCR4 | Static import, CPU startup, converged eight-trial comparison and bounded 303.15 K heating on reference 41001 | Qualify membrane properties, pressure and strict-device restart at both study temperatures on the pilot path. |
 | Phase 3, SOD3 | All four static disulfide repairs and the quantified hydrated zinc incompatibility | Adopt a justified state and force reference, pass transfer tests, incorporate parameters and revalidate geometry on the study topologies. |
 | Phases 5 and 6 | Engineering restart, backup/restore, monitored temperature blocks and analysis controls | Exercise the released inputs, actual ensemble, backend, cadence and analysis. Verify against a separately retained terminal digest and review the sampling plan. |
 | Phase 7 resources | Pilot trajectory size of 11.07 GB for one copy and a bounded GPU benchmark proposal | Measure throughput and operational overhead, allocate storage and backup, and obtain acceptance of the measured budget. |

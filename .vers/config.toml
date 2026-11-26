@@ -12,6 +12,18 @@ stdout = ""
 stderr = ""
 
 [[runtime]]
+name = "Verify the native heating receipt and the 500-step temperature readback"
+argv = ["sh", "-ec", """
+log="$CARGO_TARGET_DIR/heating-window.log"
+cargo test --offline --locked -p gumol --features pme --example phase2_membrane_heating > "$log" 2>&1 || { cat "$log" >&2; exit 1; }
+cd scripts
+python3 -B -m unittest test_phase2_heating_window.HeatingWindowTests > "$log" 2>&1 || { cat "$log" >&2; exit 1; }
+"""]
+expected_exit = 0
+stdout = ""
+stderr = ""
+
+[[runtime]]
 name = "Reject an empty pilot monitoring chain"
 argv = ["sh", "-ec", """printf '%s' '{"timestep_fs":2,"target_k":310.15,"segments":[]}' | cargo run --quiet --offline --locked -p gumol --example study_pilot_monitor"""]
 expected_exit = 1

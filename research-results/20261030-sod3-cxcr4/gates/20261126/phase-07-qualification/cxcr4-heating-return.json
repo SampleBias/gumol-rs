@@ -1,0 +1,150 @@
+{
+  "bounded_heating_passed": true,
+  "construct": "CXCR4_reference-41001",
+  "capture": {
+    "atoms": 266965,
+    "completed_steps": 2000,
+    "constraints": 235151,
+    "device": {
+      "coulomb": [
+        2001,
+        0,
+        0
+      ],
+      "pair": [
+        2001,
+        0,
+        0
+      ]
+    },
+    "hardware": {
+      "compute_capability": 120,
+      "coulomb_neighbors_feature": true,
+      "max_atoms": 266965,
+      "memory_MiB": 97887,
+      "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+    },
+    "late_mean_temperature_k": 299.36471366950684,
+    "limitations": "1 ps stepped NVT ramp plus 1 ps temperature relaxation; no pressure coupling, structural equilibration, accepted sampling window or exact restart",
+    "schema_version": 1,
+    "temperature_screen_passed": true
+  },
+  "sample_count": 200,
+  "geometry": {
+    "status": "passed",
+    "completed_steps": 2000,
+    "constraint_count": 235151,
+    "maximum_relative_error": 9.999998693251636e-11,
+    "sha256": "8669aa9d2a15a73250e8f191294d16a4886ed06cc6cb7a8a0e76abf813ccada7"
+  },
+  "temperature_window": {
+    "source": "native_mean_only",
+    "first_step": 1501,
+    "last_step": 2000
+  },
+  "endpoint_velocity_readback": [
+    {
+      "step": 1000,
+      "kinetic_kj_mol": 603891.9763266781,
+      "temperature_k": 256.764579683446
+    },
+    {
+      "step": 2000,
+      "kinetic_kj_mol": 707474.1567307919,
+      "temperature_k": 300.8059580371299
+    }
+  ],
+  "temperature_range_k_sampled": [
+    28.34928566607765,
+    301.51005331933
+  ],
+  "contacts": [
+    {
+      "step": 1000,
+      "distance_nm": 0.21723752804215116,
+      "pair": [
+        266644,
+        93341
+      ],
+      "is_lower_bound": false,
+      "search_nm": 0.4
+    },
+    {
+      "step": 2000,
+      "distance_nm": 0.21494453291753393,
+      "pair": [
+        266718,
+        208613
+      ],
+      "is_lower_bound": false,
+      "search_nm": 0.4
+    }
+  ],
+  "timing": {
+    "worker_exit": 0,
+    "wall_seconds": 8687.215054630069,
+    "peak_rss_KiB": 11726720
+  },
+  "output_sha256": {
+    "capture.json": "64d7eeeccb2f93649712f0914ead775af031596fff028b0bc8f0153539d045be",
+    "constraints.jsonl": "8669aa9d2a15a73250e8f191294d16a4886ed06cc6cb7a8a0e76abf813ccada7",
+    "samples.jsonl": "91a6cda21eb8d39a28f2238ac4ccd181429710b211e981aab18faded8874de31",
+    "state-1000.json": "7509bad8372205cad52bc3b7deda20968d63fcc5066f51ee99f37f9eee137464",
+    "state-2000.json": "1b17797e8e5940ffd27c91db7ce19545b9d838f7968ec555a791ca719bcf8524",
+    "timing.json": "16f286b30dfb088cc8a1fa56183fd989f02ed8bc1b3e7829b55b16b0dc400075"
+  },
+  "archive_sha256": "ab9c333b7ff005731f15b70338a8afbc8d96ef9a821bb091aee88cc0e8639e73",
+  "membrane": {
+    "construct": "CXCR4_reference-41001",
+    "coordinate_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+    "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+    "phosphorus_atoms_per_leaflet": [
+      213,
+      213
+    ],
+    "tm_backbone_atoms": 592,
+    "qualified_for_study_temperature": false,
+    "frames": [
+      {
+        "step": 0,
+        "projected_box_area_per_lipid_nm2": 0.7999888589671362,
+        "phosphorus_leaflet_separation_nm": 3.8049448920058246,
+        "phosphorus_nearer_opposite_leaflet_mean": 0,
+        "signed_ch_order_C24": -0.1910760040164113,
+        "signed_ch_order_C28": -0.1254319206190205,
+        "signed_ch_order_C212": -0.07305267371831455,
+        "signed_ch_order_C34": -0.22531468963146145,
+        "signed_ch_order_C38": -0.1972465309045286,
+        "signed_ch_order_C312": -0.19187728022803394,
+        "tm_backbone_center_z_from_midplane_nm": -0.006142136024726241
+      },
+      {
+        "step": 1000,
+        "projected_box_area_per_lipid_nm2": 0.799988858967136,
+        "phosphorus_leaflet_separation_nm": 3.930740474504905,
+        "phosphorus_nearer_opposite_leaflet_mean": 0,
+        "signed_ch_order_C24": -0.19915755992210304,
+        "signed_ch_order_C28": -0.14243731681018235,
+        "signed_ch_order_C212": -0.10777138902348886,
+        "signed_ch_order_C34": -0.20149946904682622,
+        "signed_ch_order_C38": -0.20072954669970205,
+        "signed_ch_order_C312": -0.17079694974452037,
+        "tm_backbone_center_z_from_midplane_nm": 0.029056266188177915
+      },
+      {
+        "step": 2000,
+        "projected_box_area_per_lipid_nm2": 0.799988858967136,
+        "phosphorus_leaflet_separation_nm": 4.187183498459106,
+        "phosphorus_nearer_opposite_leaflet_mean": 0,
+        "signed_ch_order_C24": -0.16107383459741959,
+        "signed_ch_order_C28": -0.15867923692982006,
+        "signed_ch_order_C212": -0.12087124218129484,
+        "signed_ch_order_C34": -0.2224565287006525,
+        "signed_ch_order_C38": -0.22459062132915822,
+        "signed_ch_order_C312": -0.19777745297623642,
+        "tm_backbone_center_z_from_midplane_nm": 0.04372012392140334
+      }
+    ]
+  }
+}
