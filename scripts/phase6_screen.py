@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from phase6_sites import PANEL, PROTOCOL, ROOT, resolve
+from phase6_sites import PROTOCOL, ROOT, resolve
 from study_attempt import digest, load_json, require, sha
 
 MATRIX = ROOT / "docs/study-readiness/study-matrix-v0.1.csv"
@@ -25,7 +25,7 @@ def pinned(base, entry, dest):
     require(sha(dest) == entry["sha256"], f"file digest differs for {path}")
 
 
-def read_screen(manifest, pin, reader, panel=PANEL):
+def read_screen(manifest, pin, reader, panel=None):
     raw = manifest.read_bytes()
     require(digest(raw) == pin, "screen manifest digest differs")
     m = load_json(raw)
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--reader", type=Path, required=True)
-    parser.add_argument("--panel", type=Path, default=PANEL)
+    parser.add_argument("--panel", type=Path, help="rebuild SOD3 site mappings from a local Phase 3 panel")
     args = parser.parse_args()
     try:
         print(json.dumps(read_screen(args.manifest,args.sha256,args.reader,args.panel),allow_nan=False))

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tarfile
 
-from study_attempt import digest, require
+from study_attempt import digest, require, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 GATES = ROOT / "research-results/20261030-sod3-cxcr4/gates"
@@ -14,9 +14,11 @@ SOD = GATES / "20261108/phase-03-sod3/solvated-panel"
 CLOSE = GATES / "20261124/phase-05-recovery/local-closeout.json"
 PANEL = ROOT / "dev_archive/generated/phase-03-sod3/20261120-reduced"
 PROTOCOL = ROOT / "docs/study-readiness/phase-06-secondary-protocol-v1.md"
+MAPPINGS = GATES / "20261124/phase-06-analysis/secondary-reference.json"
+MAPPINGS_SHA256 = "5f85cec4df372a4a24128160b27a81f540e38cffa74615bbf3fb37f8052c3670"
 
 
-def resolve(model, start=None, panel=PANEL):
+def resolve(model, start=None, panel=None):
     anchors = None
     if model.startswith("CXCR4_"):
         require(start in (41001, 41002), "expected a Phase 4 coordinate start")
@@ -39,8 +41,18 @@ def resolve(model, start=None, panel=PANEL):
         close = json.loads(CLOSE.read_bytes())["sod3_static"]
         require(model in close["cases"] and start is None, "unknown SOD3 model or start")
         record = close["cases"][model]
-        atom_bytes = (panel / model / "solute-atoms.tsv").read_bytes()
         pin = json.loads((SOD / "solvent-relaxation.json").read_bytes())[model]["input_sha256"]["solute-atoms.tsv"]
+        if panel is None:
+            raw = MAPPINGS.read_bytes()
+            require(digest(raw) == MAPPINGS_SHA256, "archived site mapping digest differs")
+            archive = json.loads(raw)
+            mapping = archive["mappings"][model]
+            require(archive["protocol_sha256"] == sha(PROTOCOL) and mapping["model"] == model
+                    and mapping["start"] is None and mapping["solute_map_sha256"] == pin
+                    and mapping["topology_sha256"] == record["files_sha256"]["system.prmtop"]
+                    and mapping["selection_sha256"] == record["selection_sha256"], "archived mapping inputs differ")
+            return mapping
+        atom_bytes = (panel / model / "solute-atoms.tsv").read_bytes()
         require(digest(atom_bytes) == pin, "SOD3 atom map differs")
         table = (SOD / "atom-selections.tsv").read_bytes()
         require(digest(table) == close["source_selection_sha256"], "SOD3 selection table differs")

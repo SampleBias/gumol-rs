@@ -3,6 +3,8 @@
 #[cfg(all(feature = "gpu", feature = "pme"))]
 #[path = "support/rtx_pro_6000.rs"]
 mod rtx_pro_6000;
+#[path = "support/study_trajectory.rs"]
+mod study_trajectory;
 
 use gumol_core::{units, CellShape, DegreesOfFreedom, OpenMode, System, TrajectoryBuilder};
 use gumol_input::{
@@ -209,13 +211,13 @@ fn frames(
         let expected = (step * timestep_fs) as f64 / 1000.;
         // TRR stores either float or double. A relative tolerance can hide entire steps late in a run.
         let serialized_time = time_ps.to_bits();
+        study_trajectory::box_lengths(&frame)?;
         if frame.size() != atoms
             || frame.step() as u64 != step
             || (serialized_time != expected.to_bits()
                 && serialized_time != f64::from(expected as f32).to_bits())
             || !frame.positions().iter().flatten().all(|x| x.is_finite())
             || !frame.velocities().is_some_and(|v| v.iter().flatten().all(|x| x.is_finite()))
-            || !frame.cell().lengths().iter().all(|x| x.is_finite() && *x > 0.)
         {
             return Err("invalid trajectory geometry or clock".into());
         }

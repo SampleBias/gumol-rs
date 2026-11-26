@@ -2,6 +2,8 @@
 //! Measure the core RMSD of fixed-cell segments. The study scripts verify model and selection pins.
 #[path = "study_core_rmsd/secondary.rs"]
 mod secondary;
+#[path = "support/study_trajectory.rs"]
+mod study_trajectory;
 
 use chemfiles::{Frame, Property, Trajectory};
 use gumol_core::{CellShape, System, UnitCell, Vector3D};
@@ -119,23 +121,6 @@ fn check_geometry(points: &[Vector3D], indices: &[usize]) -> Result<()> {
     Ok(())
 }
 
-fn box_lengths(frame: &Frame) -> Result<[f64; 3]> {
-    let matrix = frame.cell().matrix();
-    let lengths = frame.cell().lengths();
-    for (i, row) in matrix.iter().enumerate() {
-        for (j, &x) in row.iter().enumerate() {
-            // The TRR writer constructs right angles using cos(pi/2).
-            if !x.is_finite()
-                || (i == j && x <= 0.)
-                || (i != j && x.abs() > 4. * f64::EPSILON * lengths[j])
-            {
-                return Err("expected an axis-aligned orthorhombic TRR cell".into());
-            }
-        }
-    }
-    Ok(lengths)
-}
-
 fn run(
     segments: &[PathBuf],
     cadence: u64,
@@ -197,7 +182,7 @@ fn run(
             {
                 return Err("TRR atom count, step or time differs".into());
             }
-            let lengths = box_lengths(&frame)?;
+            let lengths = study_trajectory::box_lengths(&frame)?;
             let matrix = frame.cell().matrix();
             if *first_matrix.get_or_insert(matrix) != matrix {
                 return Err("cell changed across frames".into());

@@ -1,6 +1,6 @@
 # Phase 8 — Production readiness and go/no-go
 
-**Status:** Not started · **Depends on:** Phases 1–7 accepted · [Phase index](README.md)
+**Preparation underway since 26 November 2026.** Production acceptance depends on Phases 1–7. [Phase index](README.md)
 
 This is the final review before starting the study's production screen. A
 checkmark is supported by a durable evidence link and a recorded decision;
@@ -42,7 +42,7 @@ there is no automatic readiness claim based solely on a completed checklist.
 - [ ] The user records a production go decision. If the decision is no-go,
   record blockers, owners and the phases to reopen; do not start production.
 
-**Readiness packet / decision link:** Not yet recorded.
+The [application workflow audit and local test procedure](phase-08-application-audit.md) records the engineering scope and the evidence still needed for a production decision.
 
 **Owner:** Not yet assigned. **Reviewer selection:** Deferred.
 

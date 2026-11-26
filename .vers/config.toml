@@ -1,0 +1,19 @@
+version = "0.1"
+timeout_seconds = 900
+
+[[runtime]]
+name = "Restore a split CPU trajectory and compare its measurements to continuous integration"
+argv = ["sh", "-ec", """
+cargo build --quiet --offline --locked -p gumol --features pme --example study_segment --example study_core_rmsd --example study_pilot_monitor
+python3 -B scripts/phase8_rehearsal.py "$CARGO_TARGET_DIR/water-rehearsal" --bin-dir "$CARGO_TARGET_DIR/debug/examples" > "$CARGO_TARGET_DIR/water-receipt.json"
+"""]
+expected_exit = 0
+stdout = ""
+stderr = ""
+
+[[runtime]]
+name = "Reject an empty pilot monitoring chain"
+argv = ["sh", "-ec", """printf '%s' '{"timestep_fs":2,"target_k":310.15,"segments":[]}' | cargo run --quiet --offline --locked -p gumol --example study_pilot_monitor"""]
+expected_exit = 1
+stdout = ""
+stderr = "Error: \"invalid timestep, temperature target or empty chain\"\n"

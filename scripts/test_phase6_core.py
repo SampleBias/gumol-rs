@@ -11,6 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 READER = Path(os.environ.get("PHASE6_READER", ROOT/"target/release/examples/study_core_rmsd")).resolve()
+WORKER = Path(os.environ.get("PHASE5_WORKER", ROOT/"target/release/examples/study_segment")).resolve()
 
 
 def write_frame(path, xyz, step, box, time=None):
@@ -64,6 +65,18 @@ class CoordinateTests(unittest.TestCase):
             changed[0,0] += .1
             write_frame(last/"segment.trr", coords, 2, changed)
             self.assertNotEqual(run().returncode, 0)
+
+    def test_segment_readback_requires_an_orthorhombic_cell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trr = Path(tmp)/"segment.trr"
+            box = np.diag([32., 33., 34.])
+            for shear, valid in ((0., True), (.1, False)):
+                box[0,1] = shear
+                write_frame(trr, np.zeros((3,3)), 1, box)
+                proc = subprocess.run([WORKER, "frames", trr, "0", "1", "1", "3"], capture_output=True)
+                self.assertEqual(proc.returncode == 0, valid, proc.stderr)
+                if not valid:
+                    self.assertIn(b"orthorhombic", proc.stderr)
 
 
 if __name__ == "__main__":

@@ -6,11 +6,26 @@ from unittest.mock import patch
 
 from phase6_report import report
 from phase6_screen import MATRIX, MATRIX_PIN, pinned, read_screen
+from phase6_sites import MAPPINGS, resolve
 from phase6_statistics import sampling_diagnostics
 from study_attempt import canonical, sha
 
 
 class CloseoutTests(unittest.TestCase):
+    def test_sod3_screen_uses_pinned_archived_mappings(self):
+        for model in ("SOD3_reference", "SOD3_C195S_mature", "SOD3_R213G_mature", "SOD3_N180A_R186A_mature"):
+            mapping = resolve(model)
+            self.assertEqual(mapping["model"], model)
+            self.assertEqual(len(mapping["sites"]["distances"]), 34)
+            self.assertEqual(set(mapping["anchors"]), {"a193_b101", "d193_c157"})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"changed.json"
+            path.write_bytes(MAPPINGS.read_bytes() + b" ")
+            with patch("phase6_sites.MAPPINGS", path), self.assertRaisesRegex(ValueError, "digest"):
+                resolve("SOD3_reference")
+            with self.assertRaises(FileNotFoundError):
+                resolve("SOD3_reference", panel=Path(tmp))
+
     def test_autocorrelation_matches_direct_lag_sums(self):
         series=[.1*i if i<32 else .1*(63-i) for i in range(64)]
         actual=sampling_diagnostics(series)
