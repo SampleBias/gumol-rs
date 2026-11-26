@@ -1,13 +1,17 @@
 // Gumol — BSD license
 //! Bounded NVT heating and temperature relaxation, not membrane equilibration.
 
+#[cfg(all(feature = "gpu", feature = "pme"))]
+#[path = "support/rtx_pro_6000.rs"]
+mod rtx_pro_6000;
+
 #[cfg(not(feature = "pme"))]
 fn main() {
     panic!("requires pme");
 }
 
 #[cfg(feature = "pme")]
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     use gumol_core::{units, DegreesOfFreedom};
     use gumol_input::{
         read_amber_with_nonbonded_options, AmberCoulomb, AmberNonbondedOptions, AmberOptions,
@@ -25,11 +29,17 @@ fn main() {
         path::Path,
     };
     let args: Vec<_> = env::args().collect();
-    assert!(
-        args.len() == 4 || (args.len() == 5 && args[4] == "--gpu"),
-        "expected topology coordinates output-directory [--gpu]"
-    );
-    let gpu = args.len() == 5;
+    let (gpu, expected_atoms) = match args.as_slice() {
+        [_, _, _, _] => (false, None),
+        [_, _, _, _, flag] if flag == "--gpu" => (true, None),
+        [_, _, _, _, flag, n] if flag == "--gpu-rtx-pro-6000" => (true, Some(n.parse::<usize>()?)),
+        _ => {
+            return Err(
+                "expected topology coordinates output-directory [--gpu | --gpu-rtx-pro-6000 ATOMS]"
+                    .into(),
+            )
+        }
+    };
     let out = Path::new(&args[3]);
     let mut system = read_amber_with_nonbonded_options(
         &fs::read_to_string(&args[1]).unwrap(),
@@ -47,7 +57,13 @@ fn main() {
         },
     )
     .unwrap();
-    assert!([32512, 30976].contains(&system.size()));
+    if let Some(n) = expected_atoms {
+        if n != system.size() {
+            return Err("prepared system size differs".into());
+        }
+    } else if ![32512, 30976].contains(&system.size()) {
+        return Err("unsupported membrane fixture size".into());
+    }
     let constraints = ConstraintMonitor::hydrogen_bonds(&system).unwrap().targets().len();
     system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(constraints);
     let mut initial = BoltzmannVelocities::new(50.0);
@@ -57,17 +73,21 @@ fn main() {
     #[cfg(not(feature = "gpu"))]
     assert!(!gpu, "GPU required but not compiled");
     #[cfg(feature = "gpu")]
-    let device = if gpu {
+    let (device, hardware) = if gpu {
         use gumol_gpu::{GpuAccelerator, GpuForceProvider};
-        let provider = std::sync::Arc::new(
-            GpuForceProvider::new(GpuAccelerator::new().expect("GPU required"))
-                .with_strict_mode(true),
-        );
+        let mut accelerator = GpuAccelerator::new()?;
+        let hardware = if let Some(n) = expected_atoms {
+            Some(rtx_pro_6000::configure(&mut accelerator, n)?)
+        } else {
+            None
+        };
+        let provider =
+            std::sync::Arc::new(GpuForceProvider::new(accelerator).with_strict_mode(true));
         let stats = provider.stats();
         system.set_force_provider(provider);
-        Some(stats)
+        (Some(stats), hardware)
     } else {
-        None
+        (None, None)
     };
     let mut md = MolecularDynamics::from_integrator(Box::new(
         VelocityVerlet::new(1.0).with_constraint_policy(ConstraintPolicy::HydrogenBonds),
@@ -151,11 +171,20 @@ fn main() {
     let report = json!({"schema_version":1,"completed_steps":2000,"atoms":system.size(),"constraints":constraints,
         "late_mean_temperature_k":mean,"temperature_screen_passed":(mean-303.15).abs()<=5.0,"device":counters,
         "limitations":"1 ps stepped NVT ramp plus 1 ps temperature relaxation; no pressure coupling, structural equilibration, accepted sampling window or exact restart"});
+    #[cfg(feature = "gpu")]
+    let report = if let Some(hardware) = hardware {
+        let mut report = report;
+        report["hardware"] = hardware;
+        report
+    } else {
+        report
+    };
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(out.join("capture.json"))
         .unwrap();
     writeln!(file, "{report}").unwrap();
-    file.sync_all().unwrap();
+    file.sync_all()?;
+    Ok(())
 }

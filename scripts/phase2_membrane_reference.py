@@ -63,9 +63,12 @@ def source_system(kind):
 
 
 def reference(kind,capture,output,grid):
+    return reference_trials(source_system(kind),capture,output,grid)
+
+
+def reference_trials(system,capture,output,grid):
     import openmm as mm
     from openmm import unit
-    system=source_system(kind)
     nb=next(f for f in system.getForces() if isinstance(f,mm.NonbondedForce))
     nb.setNonbondedMethod(mm.NonbondedForce.PME);nb.setCutoffDistance(1*unit.nanometer)
     nb.setPMEParameters(4.5/unit.nanometer,*grid);nb.setUseDispersionCorrection(True)

@@ -1,0 +1,107 @@
+{
+  "backend": "cpu",
+  "backup_seconds": 0.30560883699945407,
+  "coordinate_sha256": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4",
+  "intervals": [
+    {
+      "device": null,
+      "end": 5000,
+      "host_threads": 1,
+      "native_seconds": {
+        "finalize": 0.095902421,
+        "setup": 0.166992057,
+        "step_loop": 146.388906687
+      },
+      "peak_worker_rss_KiB": 31568,
+      "start": 0,
+      "worker_ns_per_day": 5.888344497633235,
+      "worker_wall_seconds": 146.73054546099956
+    },
+    {
+      "device": null,
+      "end": 10000,
+      "host_threads": 1,
+      "native_seconds": {
+        "finalize": 0.102022099,
+        "setup": 0.053342459,
+        "step_loop": 153.351893821
+      },
+      "peak_worker_rss_KiB": 30076,
+      "start": 5000,
+      "worker_ns_per_day": 5.627117098765367,
+      "worker_wall_seconds": 153.54221083999983
+    }
+  ],
+  "logical_bytes": {
+    "backup": 18015887,
+    "first": 8970345,
+    "restored": 18015887,
+    "second": 9045416
+  },
+  "monitor": {
+    "backend": "cpu",
+    "backup": {
+      "end": 10000,
+      "run_complete": true,
+      "schema_version": 1,
+      "segments": 2,
+      "status": "ok",
+      "terminal_record_sha256": "92ad6c91b01055cfa7bb0731f6256c9b5177d9d55f7ed446253b2dd187de4c9f",
+      "verification": "record-and-artifact-integrity"
+    },
+    "diagnostics": {
+      "block_means_K": [],
+      "first_temperature_pause_step": null,
+      "kind": "phase7-engineering-monitor-v1",
+      "max_relative_constraint_error": 9.999859509420716e-11,
+      "one_ps_samples": 20,
+      "partial_block_samples": 20,
+      "steps": 10000,
+      "temperature_disposition": "insufficient_duration",
+      "temperature_target_K": 303.15,
+      "timestep_fs": 2
+    },
+    "ensemble": "nvt",
+    "integrated_ns": 0.02,
+    "kind": "phase7-engineering-readout-v1",
+    "monitor_sha256": "577c36a156861392c58d02fd0d39a8902e941b45c809de2339159a07224a300c",
+    "native_seconds": {
+      "finalize": 0.19792452,
+      "setup": 0.220334516,
+      "step_loop": 299.740800508
+    },
+    "peak_worker_rss_KiB": 31568,
+    "protein": "recovery_water",
+    "qualified_study_pilot": false,
+    "replicate_seed": 1,
+    "spec_sha256": "bfbae746f68de63c138c78eb24dca097d940a9327749b6a5a8faf46dc7398d67",
+    "step_loop_ns_per_day": 5.764980933764738,
+    "summed_worker_wall_seconds": 300.2727563009994,
+    "temperature_target_K": 303.15,
+    "timed_segments": 2,
+    "worker_ns_per_day": 5.754767836039772
+  },
+  "protein": "recovery_water",
+  "qualified_scientific_pilots": 0,
+  "restore_with_verification_seconds": 0.35494101099993713,
+  "restored_readback_seconds": 0.2954617630002758,
+  "spec_sha256": "bfbae746f68de63c138c78eb24dca097d940a9327749b6a5a8faf46dc7398d67",
+  "target_host": null,
+  "temperature_k": 303.15,
+  "terminal_record_sha256": "92ad6c91b01055cfa7bb0731f6256c9b5177d9d55f7ed446253b2dd187de4c9f",
+  "total_wall_seconds": 301.78496708500006,
+  "scope": "342-atom local CPU water cadence and recovery control",
+  "verification_note": "Changing the build feature set replaced the target-directory executable during the separate continuous control. Its digest was rejected. Reverified with the exact CPU worker retained in the completed first segment.",
+  "uninterrupted_attempt_sha256": "5b54e9d5da765518929f97afdcd831ca1be6aa9bca79b90fbf4bb057b41a2ec6",
+  "exact_split_vs_uninterrupted": {
+    "samples.jsonl": true,
+    "segment.trr": true,
+    "checkpoint.json": true
+  },
+  "artifacts": {
+    "worker": "f8798760eda402118b83b86e7832dfc84c6fa0b960bd1a3c3d5be06bc3db52e7",
+    "wrapper": "c18dd0ab4f15dfd5a243cc2c82af7dd9cc1722c21ad09188af5fa80d7e9a4f64",
+    "readout": "2a491b95ccaaaf79b30d5f5c00cf22f493ab793990bfb4797d965e2925b9f931",
+    "fixture": "89a7522623f941592eb52281c9875507a2f1ec709b898c1becd60e89c0cd0fe8"
+  }
+}

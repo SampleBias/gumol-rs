@@ -1,5 +1,9 @@
 // Gumol — BSD license
 //! Local study engineering segments. The attempt runner owns publication and parent verification.
+#[cfg(all(feature = "gpu", feature = "pme"))]
+#[path = "support/rtx_pro_6000.rs"]
+mod rtx_pro_6000;
+
 use gumol_core::{units, CellShape, DegreesOfFreedom, OpenMode, System, TrajectoryBuilder};
 use gumol_input::{
     read_amber_with_nonbonded_options, study_cells_from_str, AmberCoulomb, AmberNonbondedOptions,
@@ -88,6 +92,12 @@ impl Profile {
 }
 
 #[derive(Deserialize)]
+enum TargetHost {
+    #[serde(rename = "rtx-pro-6000")]
+    RtxPro6000,
+}
+
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
     profile: Profile,
@@ -95,6 +105,7 @@ struct Config {
     cell_sha256: String,
     backend: Backend,
     ensemble: Ensemble,
+    target_host: Option<TargetHost>,
     temperature_k: f64,
     velocity_seed: u64,
     thermostat_seed: u64,
@@ -245,6 +256,16 @@ fn run(start: u64, end: u64) -> Result<Value> {
     {
         return Err("input digest differs".into());
     }
+    if config.target_host.is_some()
+        && (config.backend != Backend::StrictGpu
+            || !cfg!(feature = "gpu-coulomb-neighbors")
+            || rayon::current_num_threads() != 4)
+    {
+        return Err(
+            "RTX PRO 6000 segments require strict GPU, Coulomb neighbors and four Rayon threads"
+                .into(),
+        );
+    }
     let mut system = read_amber_with_nonbonded_options(
         &top,
         &q,
@@ -284,9 +305,13 @@ fn run(start: u64, end: u64) -> Result<Value> {
     #[cfg(feature = "gpu")]
     let (device, device_info) = if config.backend == Backend::StrictGpu {
         use gumol_gpu::{GpuAccelerator, GpuForceProvider};
-        let accelerator = GpuAccelerator::new()?;
-        let info = json!({"device":accelerator.device_info(), "profile":accelerator.profile().name,
+        let mut accelerator = GpuAccelerator::new()?;
+        let mut info = json!({"device":accelerator.device_info(), "profile":accelerator.profile().name,
                           "compute_capability":accelerator.profile().compute_capability});
+        if let Some(TargetHost::RtxPro6000) = config.target_host {
+            info["hardware"] = rtx_pro_6000::configure(&mut accelerator, system.size())?;
+            info["rayon_threads"] = json!(rayon::current_num_threads());
+        }
         let provider =
             std::sync::Arc::new(GpuForceProvider::new(accelerator).with_strict_mode(true));
         let stats = provider.stats();

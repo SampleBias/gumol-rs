@@ -1,0 +1,27 @@
+{
+  "construct": "CXCR4_E343D-41001",
+  "coordinate_sha256": "23879cee2cd5215f0819e9b43b85ca9e075a2fd18f8b9cfeb5dc300b75b50e67",
+  "topology_sha256": "dbb0e9bb5f61b6ea59a1c20138b917228591c2172166c11fbe2a514c179b0649",
+  "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+  "phosphorus_atoms_per_leaflet": [
+    213,
+    213
+  ],
+  "tm_backbone_atoms": 592,
+  "qualified_for_study_temperature": false,
+  "frames": [
+    {
+      "step": 0,
+      "projected_box_area_per_lipid_nm2": 0.7999888589671362,
+      "phosphorus_leaflet_separation_nm": 3.8064498308872565,
+      "phosphorus_nearer_opposite_leaflet_mean": 0,
+      "signed_ch_order_C24": -0.18936558881623275,
+      "signed_ch_order_C28": -0.1251772147643813,
+      "signed_ch_order_C212": -0.07306524255821506,
+      "signed_ch_order_C34": -0.22575048846441656,
+      "signed_ch_order_C38": -0.19699988371312235,
+      "signed_ch_order_C312": -0.19224745689776698,
+      "tm_backbone_center_z_from_midplane_nm": -0.01344222080225066
+    }
+  ]
+}

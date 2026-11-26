@@ -1,0 +1,12 @@
+{
+  "atoms": 292,
+  "strains": [
+    1e-05,
+    5e-06
+  ],
+  "crossings_by_image": [
+    4,
+    4
+  ],
+  "identical_pairs_endpoint_radii_and_energy_adjustments": true
+}

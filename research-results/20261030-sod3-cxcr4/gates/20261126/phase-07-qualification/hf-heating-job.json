@@ -1,0 +1,12 @@
+{
+  "job_id": "6b0846b6d91f621b930b53b2",
+  "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b0846b6d91f621b930b53b2",
+  "name": "gumol-cxcr4-heat-f1f5fb570592",
+  "bucket_prefix": "cxcr4-heat-20261126-f1f5fb570592",
+  "input_sha256": "f1f5fb5705927f40d980e5df31e895f362bfb7051be52a7bf20a9008f37eae78",
+  "timeout_seconds": 14100,
+  "attempts": 1,
+  "flavor": "rtx-pro-6000",
+  "release_sha256": "f33bc9364e16593fe7eebc30392420b6829630b7e2829a7bce96abbbd36a73fb",
+  "worker_script_sha256": "b42b9fa0899b349bb29f8c609a8a0aeda33578cdeb7757ec984f287a723f491c"
+}

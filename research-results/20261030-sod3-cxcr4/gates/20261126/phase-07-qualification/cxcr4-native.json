@@ -1,0 +1,201 @@
+{
+  "kind": "CXCR4 preheating CPU volume-trial capture",
+  "baseline": "73602d1dceec06ce0ff1bec26fb151544230d86e",
+  "command": [
+    "phase2_membrane_trials",
+    "system.prmtop",
+    "system.inpcrd",
+    "native",
+    "--expect-atoms",
+    "266965"
+  ],
+  "build": "cargo build --release --offline --locked -p gumol --features pme --example phase2_membrane_trials",
+  "process_limit_seconds": 1200,
+  "rayon_threads": 4,
+  "host_architecture": "x86_64",
+  "worker_sha256": "fe429a0ba33c2dd5ad3c33f898312680c5261f15fbdad3c51c65b227304cbfee",
+  "worker_source_sha256": "2599b927a25d6ab7c415253fa592aa86642ca051c03b480c3df064aba481ad06",
+  "cargo_lock_sha256": "8314a5479ddb87fcf38d3a8f32666e86b8e3a26bbbd012d603e328f2effc1075",
+  "prepared_model_record_sha256": "48b36769a8aafc0c4bddc5571b87314df03be166bb7051abf12650a6019f11bf",
+  "input_sha256": {
+    "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+  },
+  "capture_sha256": "339f5d30582bf12bc8ff7cae177db8f0ff803647e108eaad55dc560375db71d6",
+  "capture_bytes": 247129586,
+  "constraints": {
+    "status": "passed",
+    "completed_steps": 8,
+    "constraint_count": 235151,
+    "maximum_relative_error": 9.999987094599059e-11,
+    "sha256": "8491cbbc0c460fd8a7303232e2aec971809c4923ea06ad354b72dd4c26d45b3a"
+  },
+  "timing": {
+    "wall_seconds": 501.059612477,
+    "peak_rss_KiB": 11086996,
+    "exit": 0
+  },
+  "trials": [
+    {
+      "accepted": true,
+      "box_nm": [
+        12.74012903779428,
+        13.374725503107559,
+        16.9
+      ],
+      "cost": -2.2047601483612693,
+      "energy_change_kj_mol": -7.364216064575313,
+      "old_volume_nm3": 2879.7198956239995,
+      "proposed_volume_nm3": 2879.6878159538946,
+      "scale": [
+        0.9999944300555941,
+        0.9999944300555941,
+        1.0
+      ],
+      "step": 1,
+      "temperature_k": 298.0547870735084,
+      "uniform": 0.019664089627557058
+    },
+    {
+      "accepted": true,
+      "box_nm": [
+        12.740089951922613,
+        13.374684470335987,
+        16.9
+      ],
+      "cost": -1.1489704994779328,
+      "energy_change_kj_mol": -3.8913403507232034,
+      "old_volume_nm3": 2879.6878159538946,
+      "proposed_volume_nm3": 2879.6701465982037,
+      "scale": [
+        0.9999969320662647,
+        0.9999969320662647,
+        1.0
+      ],
+      "step": 2,
+      "temperature_k": 283.8106997119733,
+      "uniform": 0.8216249081210151
+    },
+    {
+      "accepted": false,
+      "box_nm": [
+        12.740089951922613,
+        13.374684470335987,
+        16.9
+      ],
+      "cost": 5.857397447581954,
+      "energy_change_kj_mol": 20.121363089182328,
+      "old_volume_nm3": 2879.6701465982037,
+      "proposed_volume_nm3": 2879.7652580872978,
+      "scale": [
+        1.0000165141663655,
+        1.0000165141663655,
+        1.0
+      ],
+      "step": 3,
+      "temperature_k": 263.27095736215875,
+      "uniform": 0.8938013191530458
+    },
+    {
+      "accepted": true,
+      "box_nm": [
+        12.739876666426193,
+        13.374460560910899,
+        16.9
+      ],
+      "cost": -5.383792689496813,
+      "energy_change_kj_mol": -19.001402501768126,
+      "old_volume_nm3": 2879.6701465982037,
+      "proposed_volume_nm3": 2879.573728639166,
+      "scale": [
+        0.9999832587134608,
+        0.9999832587134608,
+        1.0
+      ],
+      "step": 4,
+      "temperature_k": 240.31118483806577,
+      "uniform": 0.30155053662937126
+    },
+    {
+      "accepted": true,
+      "box_nm": [
+        12.739876666426193,
+        13.374460560910899,
+        16.899447008794525
+      ],
+      "cost": -4.804422087403319,
+      "energy_change_kj_mol": -17.41764597201413,
+      "old_volume_nm3": 2879.573728639166,
+      "proposed_volume_nm3": 2879.4795050328075,
+      "scale": [
+        1.0,
+        1.0,
+        0.9999672786268949
+      ],
+      "step": 5,
+      "temperature_k": 218.93690889882544,
+      "uniform": 0.8541332335474716
+    },
+    {
+      "accepted": true,
+      "box_nm": [
+        12.73988735706987,
+        13.374471784064463,
+        16.899447008794525
+      ],
+      "cost": 0.20087576899509085,
+      "energy_change_kj_mol": 0.7785566896478465,
+      "old_volume_nm3": 2879.4795050328075,
+      "proposed_volume_nm3": 2879.484337654517,
+      "scale": [
+        1.0000008391481296,
+        1.0000008391481296,
+        1.0
+      ],
+      "step": 6,
+      "temperature_k": 201.9475408320174,
+      "uniform": 0.08105281979438872
+    },
+    {
+      "accepted": true,
+      "box_nm": [
+        12.739873538821781,
+        13.3744572775179,
+        16.899447008794525
+      ],
+      "cost": -0.22315389455754617,
+      "energy_change_kj_mol": -0.9143556535910172,
+      "old_volume_nm3": 2879.484337654517,
+      "proposed_volume_nm3": 2879.4780912245055,
+      "scale": [
+        0.9999989153555522,
+        0.9999989153555522,
+        1.0
+      ],
+      "step": 7,
+      "temperature_k": 190.5501433168902,
+      "uniform": 0.7161780673531543
+    },
+    {
+      "accepted": false,
+      "box_nm": [
+        12.739873538821781,
+        13.3744572775179,
+        16.899447008794525
+      ],
+      "cost": 1.2659653843848913,
+      "energy_change_kj_mol": 5.859617175918852,
+      "old_volume_nm3": 2879.4780912245055,
+      "proposed_volume_nm3": 2879.5254641814886,
+      "scale": [
+        1.0000082259285605,
+        1.0000082259285605,
+        1.0
+      ],
+      "step": 8,
+      "temperature_k": 184.38639915455673,
+      "uniform": 0.5378013296661789
+    }
+  ],
+  "qualified_pilot": false
+}

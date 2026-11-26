@@ -7,7 +7,7 @@ fn main() {
 }
 
 #[cfg(feature = "pme")]
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     use gumol_core::{units, DegreesOfFreedom};
     use gumol_input::{
         read_amber_with_nonbonded_options, AmberCoulomb, AmberNonbondedOptions, AmberOptions,
@@ -19,10 +19,47 @@ fn main() {
     };
     use gumol_sim::output::{ConstraintHistoryOutput, Output};
     use gumol_sim::{BoltzmannVelocities, InitVelocities, Propagator};
-    use serde_json::json;
-    use std::{env, fs, fs::OpenOptions, io::Write, path::Path};
+    use serde::Serialize;
+    use std::{
+        env, fs,
+        io::{BufWriter, Write},
+        path::Path,
+    };
+    #[derive(Serialize)]
+    struct Trial {
+        accepted: bool,
+        box_nm: [f64; 3],
+        cost: f64,
+        energy_change_kj_mol: f64,
+        forces_kj_mol_nm: Vec<[f64; 3]>,
+        old_volume_nm3: f64,
+        positions_nm: Vec<[f64; 3]>,
+        proposed_volume_nm3: f64,
+        scale: [f64; 3],
+        step: u64,
+        temperature_k: f64,
+        uniform: f64,
+    }
+
+    #[derive(Serialize)]
+    struct Capture {
+        atoms: usize,
+        completed_steps: usize,
+        constraints: usize,
+        molecules: usize,
+        schema_version: u32,
+        trials: Vec<Trial>,
+    }
     let args: Vec<_> = env::args().collect();
-    assert_eq!(args.len(), 4, "expected topology coordinates new output directory");
+    let expected_atoms = match args.as_slice() {
+        [_, _, _, _] => None,
+        [_, _, _, _, option, count] if option == "--expect-atoms" => Some(count.parse::<usize>()?),
+        _ => {
+            return Err(
+                "expected topology coordinates new output directory [--expect-atoms N]".into()
+            )
+        }
+    };
     let out = Path::new(&args[3]);
     let mut system = read_amber_with_nonbonded_options(
         &fs::read_to_string(&args[1]).unwrap(),
@@ -40,7 +77,13 @@ fn main() {
         },
     )
     .unwrap();
-    assert!([32512, 30976].contains(&system.size()));
+    if let Some(count) = expected_atoms {
+        if system.size() != count {
+            return Err("prepared system size differs".into());
+        }
+    } else {
+        assert!([32512, 30976].contains(&system.size()));
+    }
     let count = ConstraintMonitor::hydrogen_bonds(&system).unwrap().targets().len();
     system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(count);
     let mut initial = BoltzmannVelocities::new(303.15);
@@ -88,18 +131,41 @@ fn main() {
             .map(|f| std::array::from_fn(|i| units::to(f[i], "kJ/mol/nm").unwrap()))
             .collect();
         let cell: [f64; 3] = std::array::from_fn(|i| system.cell.lengths()[i] / 10.0);
-        trials.push(json!({"step":step,"accepted":trial.accepted,"old_volume_nm3":trial.old_volume/1000.0,
-            "proposed_volume_nm3":trial.proposed_volume/1000.0,"scale":trial.length_scale,"uniform":trial.acceptance_uniform,
-            "energy_change_kj_mol":units::to(trial.energy_change.expect("valid trial"),"kJ/mol").unwrap(),"cost":trial.cost.expect("finite cost"),
-            "positions_nm":positions,"box_nm":cell,"forces_kj_mol_nm":forces,"temperature_k":system.temperature()}));
+        trials.push(Trial {
+            step,
+            accepted: trial.accepted,
+            old_volume_nm3: trial.old_volume / 1000.0,
+            proposed_volume_nm3: trial.proposed_volume / 1000.0,
+            scale: trial.length_scale,
+            uniform: trial.acceptance_uniform,
+            energy_change_kj_mol: units::to(
+                trial.energy_change.ok_or("invalid proposal geometry")?,
+                "kJ/mol",
+            )?,
+            cost: trial.cost.ok_or("invalid proposal weight")?,
+            positions_nm: positions,
+            box_nm: cell,
+            forces_kj_mol_nm: forces,
+            temperature_k: system.temperature(),
+        });
     }
     history.finish(&system);
-    let report = json!({"schema_version":1,"atoms":system.size(),"molecules":system.molecules().count(),"constraints":count,"completed_steps":8,"trials":trials});
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(out.join("capture.json"))
-        .unwrap();
-    writeln!(file, "{report}").unwrap();
-    file.sync_all().unwrap();
+    let report = Capture {
+        schema_version: 1,
+        atoms: system.size(),
+        molecules: system.molecules().count(),
+        constraints: count,
+        completed_steps: trials.len(),
+        trials,
+    };
+    let mut file = tempfile::NamedTempFile::new_in(out)?;
+    {
+        let mut writer = BufWriter::new(file.as_file_mut());
+        serde_json::to_writer(&mut writer, &report)?;
+        writeln!(writer)?;
+        writer.flush()?;
+    }
+    file.as_file().sync_all()?;
+    file.persist_noclobber(out.join("capture.json"))?;
+    Ok(())
 }

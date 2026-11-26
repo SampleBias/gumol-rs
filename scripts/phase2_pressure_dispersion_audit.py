@@ -33,9 +33,12 @@ def mixture_force_tail(types, volume, cutoff=1.0):
 
 def reference_lj_energies(kind, capture):
     """Independently toggle OpenMM's energy correction on the same LJ state."""
+    return lj_energies(source_system(kind), capture)
+
+
+def lj_energies(system, capture):
     import openmm as mm
     from openmm import unit
-    system = source_system(kind)
     nb = next(f for f in system.getForces() if isinstance(f, mm.NonbondedForce))
     types = collections.Counter()
     for i in range(nb.getNumParticles()):

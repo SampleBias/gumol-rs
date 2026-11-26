@@ -105,6 +105,10 @@ The full-size E343D comparison used the same worker, RTX PRO 6000 and four Rayon
 
 All 28 step samples, both checkpoint files and all seven trajectory frames matched between arms. Both device force channels advanced at every step with zero fallbacks or errors. The first cloud submission exited before running the worker because its command lost a shell option. The authorized replacement completed in 10 minutes 6 seconds. Estimated combined compute was $0.55 at the listed rate, rounding each job up to a minute. The billing statement has yet to be verified. [Archive hashes, checks, protocol and timings](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/coulomb-neighbor-comparison.json) · [Completed job](https://huggingface.co/jobs/S4MPL3BI4S/6b07322cd91f621b9308c0f0) · [Provider pricing](https://huggingface.co/docs/hub/en/jobs-pricing)
 
+## Pilot qualification on 26 November
+
+All four reduced SOD3 comparators have replayable static disulfide repairs. The two Cys107–Cys189 bonds now pass the unchanged Phase 6 geometry guard in every package. The hydrated zinc force gate remains open. A replacement reference protocol is available for scientific review. The CXCR4 reference completed eight full-system CPU pressure trials before heating. The 16 scientific pilot starts still await release. [Measurements, input identities and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md)
+
 ## Scientific pilot and resource tasks
 
 - [ ] Before running, approve representative pilot systems, conditions, seeds,
@@ -140,4 +144,4 @@ All 28 step samples, both checkpoint files and all seven trajectory frames match
 
 **Owner:** Not yet assigned. **Reviewer selection:** Deferred.
 
-**Pilot prerequisites remain open.** SOD3 requires disulfide geometry and metal-force qualification. CXCR4 requires study-temperature and pressure qualification. The intended backend, full recovery path and resource budget also await qualification or acceptance. [SOD3 model record](phase-03-sod3-models.md) · [CXCR4 model record](phase-04-cxcr4-models.md) · [Execution and recovery](phase-05-execution-and-recovery.md)
+**Pilot prerequisites remain open.** SOD3 requires metal-force qualification and a repeat of the geometry checks on the selected study chemistry. CXCR4 requires study-temperature and pressure qualification. The intended backend, full recovery path and resource budget also await qualification or acceptance. [SOD3 model record](phase-03-sod3-models.md) · [CXCR4 model record](phase-04-cxcr4-models.md) · [Execution and recovery](phase-05-execution-and-recovery.md)

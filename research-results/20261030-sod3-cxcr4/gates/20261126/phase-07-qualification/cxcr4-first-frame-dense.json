@@ -1,0 +1,28 @@
+{
+  "mesh": [
+    672,
+    720,
+    900
+  ],
+  "step": 1,
+  "openmm": "8.6.1.dev-b399af4",
+  "platform": "Reference",
+  "alpha_per_nm": 4.5,
+  "native_capture_sha256": "339f5d30582bf12bc8ff7cae177db8f0ff803647e108eaad55dc560375db71d6",
+  "comparisons": {
+    "native": {
+      "components_outside_limit": 0,
+      "max_difference_kJ_mol_nm": 0.00405722410090803
+    },
+    "fine": {
+      "components_outside_limit": 89256,
+      "max_difference_kJ_mol_nm": 0.03975659774073392
+    },
+    "largest": {
+      "components_outside_limit": 2111,
+      "max_difference_kJ_mol_nm": 0.005390782122958626
+    }
+  },
+  "wall_seconds": 108.23893582999972,
+  "peak_rss_KiB": 8687888
+}

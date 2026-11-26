@@ -49,6 +49,27 @@ class StudyAttemptTests(unittest.TestCase):
                          spec_sha256=runner.sha(self.spec_file), end=end, parent=parent,
                          parent_sha256=runner.sha(parent/"attempt.json") if parent else None)
 
+    def test_target_host_binds_controls_and_requires_device(self):
+        self.spec["target_host"] = "rtx-pro-6000"
+        with self.assertRaisesRegex(ValueError, "unsupported attempt specification"):
+            runner.check_spec(self.spec)
+        self.spec["version"] = 2
+        with self.assertRaisesRegex(ValueError, "requires.*strict-GPU"):
+            runner.check_spec(self.spec)
+        self.spec["backend"] = "strict-gpu"
+        with patch.dict(self.spec, target_host="other"):
+            with self.assertRaisesRegex(ValueError, "target host"):
+                runner.check_spec(self.spec)
+        args = self.arguments("bound-host", 1)
+        with patch.dict(os.environ, CUDA_VISIBLE_DEVICES="-1"):
+            with self.assertRaisesRegex(ValueError, "native segment failed"):
+                runner.run(args)
+        self.assertEqual(runner.read(args.attempt/"control.json")["target_host"], "rtx-pro-6000")
+        record = runner.read(args.attempt/"attempt.json")
+        self.assertEqual(record["host"]["rayon_threads"], 4)
+        self.assertEqual(record["state"], "failed")
+        self.assertFalse((args.attempt/"checkpoint.json").exists())
+
     def test_membrane_spec_binds_conditioned_seed_and_selection(self):
         label = "CXCR4_E343D-41002"
         self.spec["protein"] = "CXCR4_E343D"

@@ -1,6 +1,6 @@
 # SOD3/CXCR4 study readiness plan
 
-**Phase 1 planning and local development through Phase 7 are complete.** Phase 7 local engineering closed on 25 November 2026. Zero of 16 scientific pilots qualify, the resource budget awaits acceptance, and Phase 8 remains at no-go. Independent review is deferred. [Phase 7 closeout](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md)
+**Phase 1 planning and local development through Phase 7 are complete.** Phase 7 local engineering closed on 25 November 2026. Zero of 16 scientific pilots qualify, the resource budget awaits acceptance, and Phase 8 remains at no-go. The 26 November qualification work repaired the static SOD3 disulfides and exercised full-size CXCR4 pressure proposals. [Qualification evidence](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md) · Independent review is deferred. [Phase 7 closeout](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md)
 
 The approved plan covers
 the work needed to become ready to begin the study's production runs. Approval

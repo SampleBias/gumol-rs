@@ -1,0 +1,312 @@
+{
+  "construct": "CXCR4_reference-41001",
+  "native_vs_fine_passed": false,
+  "mesh_convergence_passed": false,
+  "trial_coverage_passed": true,
+  "preheating_trial_checks_passed": false,
+  "coarse": {
+    "checks": [
+      {
+        "step": 1,
+        "energy_kj_mol": -3913207.2122014845,
+        "energy_change": -7.364515587221831,
+        "cost": -2.2048790579672666,
+        "force_failures": 4376,
+        "maximum_force_error": 0.06613932268604117,
+        "energy_change_error": 0.00029952264651811333,
+        "energy_change_limit": 0.010073645155872219,
+        "cost_error": 0.00011890960599725275,
+        "decision_matches": true
+      },
+      {
+        "step": 2,
+        "energy_kj_mol": -3878693.9422837608,
+        "energy_change": -3.8914805823005736,
+        "cost": -1.1490261755936275,
+        "force_failures": 3246,
+        "maximum_force_error": 0.06485604864371908,
+        "energy_change_error": 0.00014023157737019787,
+        "energy_change_limit": 0.010038914805823007,
+        "cost_error": 5.567611569468056e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 3,
+        "energy_kj_mol": -3828835.202693158,
+        "energy_change": 20.122194288298488,
+        "cost": 5.85772742786463,
+        "force_failures": 2837,
+        "maximum_force_error": 0.06461988369346727,
+        "energy_change_error": 0.0008311991161598087,
+        "energy_change_limit": 0.010201221942882985,
+        "cost_error": 0.00032998028267527957,
+        "decision_matches": true
+      },
+      {
+        "step": 4,
+        "energy_kj_mol": -3772923.4485692866,
+        "energy_change": -19.002283127978444,
+        "cost": -5.384142267951095,
+        "force_failures": 2676,
+        "maximum_force_error": 0.06438484930083632,
+        "energy_change_error": 0.0008806262103178142,
+        "energy_change_limit": 0.010190022831279785,
+        "cost_error": 0.0003495784542817404,
+        "decision_matches": true
+      },
+      {
+        "step": 5,
+        "energy_kj_mol": -3720177.7702896562,
+        "energy_change": -17.418342183809727,
+        "cost": -4.8046984844702605,
+        "force_failures": 2573,
+        "maximum_force_error": 0.06444202236954766,
+        "energy_change_error": 0.0006962117955957581,
+        "energy_change_limit": 0.010174183421838097,
+        "cost_error": 0.0002763970669414917,
+        "decision_matches": true
+      },
+      {
+        "step": 6,
+        "energy_kj_mol": -3677484.6004030695,
+        "energy_change": 0.7785923569463193,
+        "cost": 0.20088992778122217,
+        "force_failures": 2583,
+        "maximum_force_error": 0.06488164239260641,
+        "energy_change_error": 3.566729847281902e-05,
+        "energy_change_limit": 0.010007785923569464,
+        "cost_error": 1.415878613131305e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 7,
+        "energy_kj_mol": -3648017.5437625027,
+        "energy_change": -0.914410041179508,
+        "cost": -0.22317548188975883,
+        "force_failures": 2632,
+        "maximum_force_error": 0.06533839169236444,
+        "energy_change_error": 5.438758849074521e-05,
+        "energy_change_limit": 0.010009144100411795,
+        "cost_error": 2.1587332212663624e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 8,
+        "energy_kj_mol": -3630941.2890284713,
+        "energy_change": 5.860022502020001,
+        "cost": 1.266126255000009,
+        "force_failures": 2704,
+        "maximum_force_error": 0.06573040060015956,
+        "energy_change_error": 0.0004053261011494058,
+        "energy_change_limit": 0.0100586002250202,
+        "cost_error": 0.00016087061511771417,
+        "decision_matches": true
+      }
+    ],
+    "accepted": 6,
+    "proposal_axes": [
+      "lateral",
+      "normal"
+    ],
+    "molecules": 64426,
+    "platform": "Reference",
+    "grid": [
+      256,
+      270,
+      350
+    ],
+    "capture_sha256": "339f5d30582bf12bc8ff7cae177db8f0ff803647e108eaad55dc560375db71d6",
+    "openmm": "8.6.1.dev-b399af4",
+    "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "coordinates_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+    "geometry": {
+      "status": "passed",
+      "completed_steps": 8,
+      "constraint_count": 235151,
+      "maximum_relative_error": 9.999987094599059e-11,
+      "sha256": "8491cbbc0c460fd8a7303232e2aec971809c4923ea06ad354b72dd4c26d45b3a"
+    }
+  },
+  "fine": {
+    "checks": [
+      {
+        "step": 1,
+        "energy_kj_mol": -3913210.292826039,
+        "energy_change": -7.364385939668864,
+        "cost": -2.204827621330219,
+        "force_failures": 1072,
+        "maximum_force_error": 0.041574669403672715,
+        "energy_change_error": 0.0001698750935510418,
+        "energy_change_limit": 0.01007364385939669,
+        "cost_error": 6.747296894982213e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 2,
+        "energy_kj_mol": -3878697.0362561243,
+        "energy_change": -3.891409348230809,
+        "cost": -1.1489979140421518,
+        "force_failures": 703,
+        "maximum_force_error": 0.04130098479913613,
+        "energy_change_error": 6.899750760558376e-05,
+        "energy_change_limit": 0.010038914093482308,
+        "cost_error": 2.741456421895272e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 3,
+        "energy_kj_mol": -3828838.317271144,
+        "energy_change": 20.121811574324965,
+        "cost": 5.857575589134946,
+        "force_failures": 528,
+        "maximum_force_error": 0.04098096542247731,
+        "energy_change_error": 0.0004484851426376224,
+        "energy_change_limit": 0.01020121811574325,
+        "cost_error": 0.00017814155299156198,
+        "decision_matches": true
+      },
+      {
+        "step": 4,
+        "energy_kj_mol": -3772926.5889166556,
+        "energy_change": -19.001895485445857,
+        "cost": -5.383988473854743,
+        "force_failures": 445,
+        "maximum_force_error": 0.04062264206547184,
+        "energy_change_error": 0.0004929836777307628,
+        "energy_change_limit": 0.010190018954854458,
+        "cost_error": 0.00019578435793032867,
+        "decision_matches": true
+      },
+      {
+        "step": 5,
+        "energy_kj_mol": -3720180.9402859476,
+        "energy_change": -17.41804989753291,
+        "cost": -4.804582522211117,
+        "force_failures": 416,
+        "maximum_force_error": 0.04030625594907633,
+        "energy_change_error": 0.0004039255187784363,
+        "energy_change_limit": 0.01017418049897533,
+        "cost_error": 0.00016043480779792674,
+        "decision_matches": true
+      },
+      {
+        "step": 6,
+        "energy_kj_mol": -3677487.802376545,
+        "energy_change": 0.7785728513263166,
+        "cost": 0.20088218908138938,
+        "force_failures": 375,
+        "maximum_force_error": 0.04006211407329374,
+        "energy_change_error": 1.6161678470072438e-05,
+        "energy_change_limit": 0.010007785728513264,
+        "cost_error": 6.420086298530858e-06,
+        "decision_matches": true
+      },
+      {
+        "step": 7,
+        "energy_kj_mol": -3648020.778040228,
+        "energy_change": -0.9143847529776394,
+        "cost": -0.223165448996493,
+        "force_failures": 384,
+        "maximum_force_error": 0.03989550243193207,
+        "energy_change_error": 2.909938662221112e-05,
+        "energy_change_limit": 0.010009143847529777,
+        "cost_error": 1.1554438946820289e-05,
+        "decision_matches": true
+      },
+      {
+        "step": 8,
+        "energy_kj_mol": -3630944.554544395,
+        "energy_change": 5.859829658642411,
+        "cost": 1.2660497459214106,
+        "force_failures": 368,
+        "maximum_force_error": 0.03977573780889543,
+        "energy_change_error": 0.00021248272355922637,
+        "energy_change_limit": 0.010058598296586424,
+        "cost_error": 8.436153651936174e-05,
+        "decision_matches": true
+      }
+    ],
+    "accepted": 6,
+    "proposal_axes": [
+      "lateral",
+      "normal"
+    ],
+    "molecules": 64426,
+    "platform": "Reference",
+    "grid": [
+      288,
+      300,
+      400
+    ],
+    "capture_sha256": "339f5d30582bf12bc8ff7cae177db8f0ff803647e108eaad55dc560375db71d6",
+    "openmm": "8.6.1.dev-b399af4",
+    "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "coordinates_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+    "geometry": {
+      "status": "passed",
+      "completed_steps": 8,
+      "constraint_count": 235151,
+      "maximum_relative_error": 9.999987094599059e-11,
+      "sha256": "8491cbbc0c460fd8a7303232e2aec971809c4923ea06ad354b72dd4c26d45b3a"
+    }
+  },
+  "convergence": [
+    {
+      "step": 1,
+      "force_failures": 206914,
+      "max_force_delta": 0.08605016285946476,
+      "energy_change_error": 0.00012964755296707153,
+      "energy_change_limit": 0.0010073643859396689
+    },
+    {
+      "step": 2,
+      "force_failures": 200747,
+      "max_force_delta": 0.0868124130340675,
+      "energy_change_error": 7.12340697646141e-05,
+      "energy_change_limit": 0.001003891409348231
+    },
+    {
+      "step": 3,
+      "force_failures": 198512,
+      "max_force_delta": 0.0872524635760783,
+      "energy_change_error": 0.0003827139735221863,
+      "energy_change_limit": 0.001020121811574325
+    },
+    {
+      "step": 4,
+      "force_failures": 198432,
+      "max_force_delta": 0.08740781221786165,
+      "energy_change_error": 0.0003876425325870514,
+      "energy_change_limit": 0.0010190018954854458
+    },
+    {
+      "step": 5,
+      "force_failures": 199888,
+      "max_force_delta": 0.08732686999246653,
+      "energy_change_error": 0.0002922862768173218,
+      "energy_change_limit": 0.001017418049897533
+    },
+    {
+      "step": 6,
+      "force_failures": 202544,
+      "max_force_delta": 0.08707403345852072,
+      "energy_change_error": 1.9505620002746582e-05,
+      "energy_change_limit": 0.0010007785728513264
+    },
+    {
+      "step": 7,
+      "force_failures": 206013,
+      "max_force_delta": 0.08669849545913166,
+      "energy_change_error": 2.5288201868534088e-05,
+      "energy_change_limit": 0.0010009143847529776
+    },
+    {
+      "step": 8,
+      "force_failures": 209771,
+      "max_force_delta": 0.08625579753697821,
+      "energy_change_error": 0.00019284337759017944,
+      "energy_change_limit": 0.0010058598296586424
+    }
+  ],
+  "qualified_pilots": 0
+}

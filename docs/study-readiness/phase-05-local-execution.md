@@ -21,6 +21,8 @@ A failed or interrupted attempt never supplies a resume boundary. Failures retai
 
 ## Local commands
 
+For a segment on the 96 GB RTX PRO 6000, build the worker with `--features pme,gpu-coulomb-neighbors` and add `--backend strict-gpu --target-host rtx-pro-6000` to the specification command. This opt-in version 2 specification binds the target to the checkpoint controls and selects four Rayon threads. The worker checks the GPU model, available device count, installed memory and CUDA compute capability before admitting the bound atom count. Each completed segment records these values and its observed thread count. Version 1 specifications retain their original controls. [Phase 7 host qualification](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md)
+
 From the repository root, build the worker and inspect the matrix.
 
 ```sh

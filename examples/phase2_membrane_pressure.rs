@@ -13,17 +13,19 @@ fn main() {
         read_amber_with_nonbonded_options, AmberCoulomb, AmberNonbondedOptions, AmberOptions,
     };
     use gumol_sim::md::{ConstraintMonitor, ExperimentalSynchronizedBarostat};
-    use serde_json::{json, Value};
+    use serde::Deserialize;
+    use serde_json::json;
     use std::{env, fs};
 
     let args: Vec<_> = env::args().collect();
     assert!(
-        args.len() >= 3 && args.len() <= 6,
-        "expected topology coordinates [state-json] [--no-dispersion] [--state-step=1000]"
+        args.len() >= 3 && args.len() <= 7,
+        "expected topology coordinates [state-json] [--no-dispersion] [--state-step=N] [--expect-atoms=N]"
     );
     let mut state = None;
     let mut dispersion = true;
     let mut expected_step = None;
+    let mut expected_atoms = None;
     for arg in &args[3..] {
         if arg == "--no-dispersion" {
             assert!(dispersion, "duplicate --no-dispersion");
@@ -32,6 +34,11 @@ fn main() {
             assert!(
                 expected_step.replace(value.parse::<u64>().unwrap()).is_none(),
                 "duplicate --state-step"
+            );
+        } else if let Some(value) = arg.strip_prefix("--expect-atoms=") {
+            assert!(
+                expected_atoms.replace(value.parse::<usize>().unwrap()).is_none(),
+                "duplicate --expect-atoms"
             );
         } else {
             assert!(state.replace(arg).is_none(), "multiple state files");
@@ -54,14 +61,24 @@ fn main() {
         },
     )
     .unwrap();
-    assert!([32512, 30976].contains(&system.size()));
+    assert!(
+        expected_atoms
+            .map_or_else(|| [32512, 30976].contains(&system.size()), |n| n == system.size()),
+        "unexpected membrane atom count"
+    );
     if let Some(state) = state {
-        let frame: Value = serde_json::from_str(&fs::read_to_string(state).unwrap()).unwrap();
-        assert_eq!(frame["kind"], "geometry-frame-not-restart");
-        assert_eq!(frame["step"], expected_step.unwrap_or(2000));
-        let q: Vec<[f64; 3]> = serde_json::from_value(frame["positions_nm"].clone()).unwrap();
-        let v: Vec<[f64; 3]> = serde_json::from_value(frame["velocities_nm_ps"].clone()).unwrap();
-        let cell: [f64; 3] = serde_json::from_value(frame["box_nm"].clone()).unwrap();
+        #[derive(Deserialize)]
+        struct Frame {
+            kind: String,
+            step: u64,
+            positions_nm: Vec<[f64; 3]>,
+            velocities_nm_ps: Vec<[f64; 3]>,
+            box_nm: [f64; 3],
+        }
+        let frame: Frame = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
+        assert_eq!(frame.kind, "geometry-frame-not-restart");
+        assert_eq!(frame.step, expected_step.unwrap_or(2000));
+        let (q, v, cell) = (frame.positions_nm, frame.velocities_nm_ps, frame.box_nm);
         assert_eq!(q.len(), system.size());
         assert_eq!(v.len(), system.size());
         assert!(cell.iter().all(|x| x.is_finite() && *x > 2.0));

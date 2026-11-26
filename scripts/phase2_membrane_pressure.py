@@ -54,23 +54,25 @@ def baseline_adjustment(inside, plus_inside, minus_inside, plus_pair, minus_pair
             - (int(inside) - int(minus_inside)) * minus_pair)
 
 
-def corrections(whole, centers, box, parameters, exceptions, strains):
+def corrections(whole, centers, box, parameters, exceptions, strains, neighbors=None):
     """Conservatively enumerate cutoff crossings for all three diagonal strains."""
     result = {(axis, strain): [] for axis in range(3) for strain in strains}
     charge, sigma, epsilon = parameters.T
-    for i in range(len(whole)-1):
-        raw = whole[i+1:] - whole[i]
-        shifts = centers[i+1:] - centers[i]
+    if neighbors is None:
+        neighbors = ((i, slice(i+1, None)) for i in range(len(whole)-1))
+    for i, others in neighbors:
+        raw = whole[others] - whole[i]
+        shifts = centers[others] - centers[i]
         lattice = np.rint(raw / box)
         distance = np.linalg.norm(raw - box*lattice, axis=1)
-        active = ((charge[i] != 0) & (charge[i+1:] != 0)) | ((epsilon[i] != 0) & (epsilon[i+1:] != 0))
+        active = ((charge[i] != 0) & (charge[others] != 0)) | ((epsilon[i] != 0) & (epsilon[others] != 0))
         for axis in range(3):
             bound = max(strains) * np.abs(shifts[:, axis] - lattice[:, axis]*box[axis])
             if np.max(bound, initial=0.) >= np.min(box)/2 - 1. - 1e-8:
                 raise ValueError('cannot certify cutoff candidate bound')
             candidates = np.flatnonzero(active & (np.abs(distance-1.) <= bound+1e-12))
             for offset in candidates:
-                j = i+1+int(offset)
+                j = i+1+int(offset) if isinstance(others, slice) else int(others[offset])
                 if (i, j) in exceptions:
                     continue
                 if abs(distance[offset]-1.) <= 1e-12:
@@ -96,9 +98,12 @@ def corrections(whole, centers, box, parameters, exceptions, strains):
 
 
 def reference(kind, capture, grid, protocol):
+    return reference_pressure(source_system(kind), capture, grid, protocol)
+
+
+def reference_pressure(system, capture, grid, protocol, neighbor_search=None):
     import openmm as mm
     from openmm import unit
-    system = source_system(kind)
     nb = next(f for f in system.getForces() if isinstance(f, mm.NonbondedForce))
     nb.setNonbondedMethod(mm.NonbondedForce.PME)
     nb.setCutoffDistance(1*unit.nanometer)
@@ -139,7 +144,9 @@ def reference(kind, capture, grid, protocol):
     if not np.isfinite(params).all() or np.any(params[:, 1:] < 0):
         raise ValueError('invalid reference nonbonded parameters')
     exceptions = {tuple(sorted(map(int, nb.getExceptionParameters(j)[:2]))) for j in range(nb.getNumExceptions())}
-    correction = corrections(whole, centroids[owners], box, params, exceptions, protocol['strains'])
+    centers = centroids[owners]
+    neighbors = neighbor_search(whole, centers, box, protocol['strains']) if neighbor_search else None
+    correction = corrections(whole, centers, box, params, exceptions, protocol['strains'], neighbors)
     system.setDefaultPeriodicBoxVectors(*(mm.Vec3(*(np.eye(3)[i]*box[i]))*unit.nanometer for i in range(3)))
     integrator = mm.VerletIntegrator(.001*unit.picosecond)
     ctx = mm.Context(system, integrator, mm.Platform.getPlatformByName('Reference'))

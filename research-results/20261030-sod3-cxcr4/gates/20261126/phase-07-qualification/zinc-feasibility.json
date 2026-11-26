@@ -1,0 +1,21 @@
+{
+  "force_tolerance_Eh_per_bohr": 0.005,
+  "methods": [
+    "PBE",
+    "GFN2"
+  ],
+  "cases": [
+    {
+      "case": "reference",
+      "source_sha256": "a29fa85e06993813fdcbe94de9474c135a9bdbdc9ee845b86acf54d5eed0bd44",
+      "minimum_worst_error_Eh_per_bohr": 0.011179507032843228
+    },
+    {
+      "case": "control",
+      "source_sha256": "f2d2f694db2a7b914feeae12fe9b3f11fb58b0f10c40113c8d8f618db2efe92a",
+      "minimum_worst_error_Eh_per_bohr": 0.005739243856302473
+    }
+  ],
+  "proposal_sha256": "65e513633794c8ccc51e40d567aa2c8fca955ec83585acbd59a1b8f992ae9dc0",
+  "decision": "existing joint criterion infeasible at both archived hydrated Zn sites; replacement draft awaits review and adoption"
+}

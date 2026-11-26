@@ -100,7 +100,11 @@ def check_spec(spec):
     keys = {"version", "purpose", "profile", "stage", "protein", "condition", "replicate_seed", "temperature_k",
             "ensemble", "backend", "frame_every", "total_steps", "wall_seconds", "address_space_mib",
             "file_limit_mib", "inputs", "worker_sha256"}
-    require(set(spec) == keys and type(spec["version"]) is int and spec["version"] == 1
+    if spec.get("version") == 2:
+        keys.add("target_host")
+        require(spec.get("target_host") == "rtx-pro-6000" and spec.get("backend") == "strict-gpu",
+                "target host requires the RTX PRO 6000 strict-GPU profile")
+    require(set(spec) == keys and type(spec["version"]) is int and spec["version"] in (1, 2)
             and spec["purpose"] == "engineering" and spec["profile"] in TIMESTEP_FS, "unsupported attempt specification")
     require(spec["stage"] in ("pilot", "screen"), "unknown source matrix stage")
     require(spec["ensemble"] in ("nvt", "npt") and spec["backend"] in ("cpu", "strict-gpu"), "unsupported controls or backend")
@@ -171,6 +175,8 @@ def matrix(worker, manifest, table):
 def controls(spec, row, spec_hash):
     cell = {"schema_version": 1, "source_cell": row, "engineering_spec_sha256": spec_hash}
     config = {k: spec[k] for k in ("profile", "backend", "ensemble", "temperature_k", "frame_every")}
+    if "target_host" in spec:
+        config["target_host"] = spec["target_host"]
     config.update({k: row[k] for k in ("run_id", "velocity_seed", "thermostat_seed", "barostat_seed")})
     config.update(cell_sha256=digest(canonical(cell)), inputs={
         **{r: spec["inputs"][r]["sha256"] for r in ("topology", "coordinates", "selections")},
@@ -239,6 +245,13 @@ def check_outputs(root, spec, worker, start, end):
             and native.get("timestep_fs", 1) == timestep
             and integer(native["atoms"], 1, 2**31-1) and integer(native["constraints"], 1, 3*native["atoms"]),
             "invalid native segment receipt")
+    if "target_host" in spec:
+        device = native["device"]
+        hardware = device["hardware"]
+        require(device["rayon_threads"] == 4 and native["build"]["gpu"] is True
+                and "RTX PRO 6000 Blackwell" in hardware["model"] and hardware["memory_MiB"] >= 90000
+                and hardware["compute_capability"] == 120 and hardware["max_atoms"] == native["atoms"]
+                and hardware["coulomb_neighbors_feature"] is True, "bound GPU or thread profile differs")
     require(native["build"]["pme"] and native["build"]["gumol"] and native["runtime_libraries"]
             and all(len(pin)==64 and set(pin)<=set("0123456789abcdef") for pin in native["runtime_libraries"].values()),
             "native build or library identity missing")
@@ -295,6 +308,8 @@ def verify_artifacts(root, pin):
     require(set(files) == expected and all(identity(root/n) == files[n] for n in expected), "artifact identity mismatch")
     spec = read(root/"spec.json")
     check_spec(spec)
+    if "target_host" in spec:
+        require(record["host"]["rayon_threads"] == 4, "recorded host thread count differs")
     require(record["spec_sha256"] == files["spec.json"]["sha256"] and spec["worker_sha256"]
             == files["worker"]["sha256"] and all(files[n]["sha256"] == spec["inputs"][r]["sha256"] for r,n in ROLES.items()),
             "specification and snapshot pins differ")
@@ -326,7 +341,7 @@ def execute(worker, root, spec, start, end, lock_fd):
             bound = spec[key]*1024**2
             resource.setrlimit(kind, (bound, bound))
     env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH", "CUDA_VISIBLE_DEVICES") if k in os.environ}
-    env.update(RAYON_NUM_THREADS="1", LC_ALL="C")
+    env.update(RAYON_NUM_THREADS="4" if "target_host" in spec else "1", LC_ALL="C")
     before = time.monotonic()
     with (root/"native.json").open("xb") as out, (root/"stderr.log").open("xb") as err:
         proc = subprocess.Popen([worker, "segment", str(start), str(end)], cwd=root, stdout=out, stderr=err,
@@ -380,6 +395,8 @@ def run(args, snapshot_root=None):
             snapshot(source, root/"spec.json", args.spec_sha256)
             spec = read(root/"spec.json")
             check_spec(spec)
+            if "target_host" in spec:
+                record["host"]["rayon_threads"] = 4
             for role, name in ROLES.items():
                 ref = spec["inputs"][role]
                 input_path = source.parent/ref["path"] if snapshot_root is None else snapshot_root/name
@@ -500,6 +517,8 @@ def specification(args):
             "ensemble","backend","frame_every","total_steps","wall_seconds","address_space_mib","file_limit_mib")}
     profile = PROFILE if args.timestep_fs == 1 else NVT_2FS_PROFILE
     spec.update(version=1, purpose="engineering", profile=profile, worker_sha256=sha(args.worker), inputs={})
+    if getattr(args, "target_host", None) is not None:
+        spec.update(version=2, target_host=args.target_host)
     for role in ROLES:
         path = getattr(args,role).resolve(strict=True)
         spec["inputs"][role] = {"path":str(path), "sha256":sha(path)}
@@ -526,6 +545,8 @@ def main():
     specification_parser.add_argument("--temperature-k",required=True,type=float)
     specification_parser.add_argument("--timestep-fs", type=int, choices=(1, 2), default=1,
                                       help="engineering timestep in fs (2 fs requires fixed-cell NVT)")
+    specification_parser.add_argument("--target-host", choices=("rtx-pro-6000",),
+                                      help="bind a strict-GPU segment to the 96 GB RTX PRO 6000 with four Rayon threads")
     launch = sub.add_parser("run")
     for name in ("worker", "spec", "attempt"):
         launch.add_argument(name, type=Path)
