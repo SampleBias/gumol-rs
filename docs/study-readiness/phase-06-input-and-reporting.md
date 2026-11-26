@@ -21,6 +21,31 @@ A segment record has `kind=phase6-screen-segment-v1`, the same `cell`, `equilibr
 
 On a clean checkout, the screen reader obtains each SOD3 site map from the checksum-pinned Phase 6 reference record. It checks the protocol, topology, selection and source atom-map identities. To recompute the map from a Phase 3 solute atom table, supply the package directory with `--panel DIRECTORY`. [Archived mappings](../../research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/secondary-reference.json)
 
+### Assemble and read a screen
+
+Obtain the expected origin and terminal record digests from the producer's retained receipts. Supply the normalized record and TRR pairs in chronological order. A new CXCR4 origin can carry its integer `model_start`. For an older CXCR4 origin, supply the start from its preparation record using `--model-start`. The two starts can share a topology and selection. SOD3 uses the construct identity alone.
+
+```sh
+python3 -B scripts/phase6_screen_manifest.py screen.json \
+    --origin origin.json --origin-sha256 "$origin_pin" --terminal-sha256 "$terminal_pin" \
+    --topology system.prmtop --coordinates system.inpcrd --selection selections \
+    --segment part-1.json part-1.trr --segment part-2.json part-2.trr > manifest-receipt.json
+pin=$(python3 -c 'import json; print(json.load(open("manifest-receipt.json"))["sha256"])')
+python3 -B scripts/phase6_screen.py screen.json --sha256 "$pin" \
+    --reader target/release/examples/study_core_rmsd > measurement.json
+```
+
+The assembler verifies file digests, chain order and the 20 ns schedule before publishing to a new path. It records relative file references and looks up the planned random streams in the approved matrix. The origin determines the evidence class. The measurement step performs native frame and geometry checks. The run producer retains responsibility for evidence of the streams and settings actually used. Engineering attempt records have their own backup format. [Manifest assembler](../../scripts/phase6_screen_manifest.py)
+
+### Read a restored engineering backup
+
+Use the same trusted Phase 5 worker that produced the backup and its separately retained terminal record digest. Pass `--model-start 41001` or `41002` for CXCR4. For SOD3, the adapter checks all three input pins against the archived disulfide-conditioned construct, maps the two dimer anchors and uses the 2,624-atom fit. Add `--secondary` for the mapped structural observables. Every result from this entry point carries `screen_eligible=false`. The four SOD3 models have static replay evidence. A propagated SOD3 backup awaits metal qualification. [Replay and measurements](phase-08-application-audit.md#conditioned-sod3-readback)
+
+```sh
+python3 -B scripts/phase6_core.py "$backup" --record-sha256 "$terminal_pin" \
+    --worker "$original_worker" --reader target/release/examples/study_core_rmsd --secondary
+```
+
 ## Comparative reports
 
 Run `python scripts/phase6_report.py INDEX.json --sha256 DIGEST` using an environment with NumPy and SciPy. The index kind is `phase6-screen-index-v1`. Each item of `replicas` contains `cell` and `state`. A completed cell supplies `measurement`, `manifest` and `review` file references. A review record has `kind=phase6-screen-review-v1`, the same `cell`, the `measurement_sha256` and four Boolean `gates` for model, sampling, chemistry and safety. A failed cell supplies its reason. An absent cell appears as missing. Keep each attempt and its lineage in the execution archive. The index contains the disposition of each planned replica. Select the disposition before comparing outcomes. [Report command](../../scripts/phase6_report.py)

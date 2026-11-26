@@ -11,7 +11,7 @@ Preparation began on 26 November 2026 from commit `efe450c`. The study's product
 | 3. SOD3 | The reader can use all four archived atom mappings from a clean checkout. Each static disulfide repair has a replay record. | Resolve the hydrated zinc force discrepancy and revalidate the selected chemistry and geometry. [Qualification results](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md) |
 | 4. CXCR4 | Eight starts have static and CPU startup evidence. The reference 41001 pressure comparison passed. | Assess heating, membrane properties, pressure and restart at both study temperatures. E343D still has 11 force components outside the mesh-convergence limit. [Reference and E343D results](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md#e343d-pressure-comparison) |
 | 5. Execution and recovery | The supervisor pins inputs, publishes segments, resumes checkpoints and verifies restored chains. The segment verifier and structural reader now check the same orthorhombic cell geometry. | Demonstrate the released settings, independent terminal-digest custody and restoration on the intended deployment. [Execution contract](phase-05-local-execution.md) |
-| 6. Analysis and reporting | The native reader measures structures across segment boundaries. The screen adapter consumes a normalized, pinned trajectory and the reporter retains missing and failed replicas. | The execution specification currently has engineering purpose. A real screen needs an approved equilibration record, normalized segment lineage and a separate scientific review of each measurement. The rehearsal supplies no such approval. [Screen and report formats](phase-06-input-and-reporting.md) |
+| 6. Analysis and reporting | The restored-backup adapter supports conditioned SOD3 and CXCR4. The manifest assembler verifies the origin, terminal record and trajectory files. The reader measures structures across segment boundaries and the reporter retains missing and failed replicas. | The execution specification currently has engineering purpose. A real screen needs an approved equilibration record, normalized segment lineage and a separate scientific review of each measurement. [Screen and report formats](phase-06-input-and-reporting.md) |
 | 7. Pilots and capacity | The monitor checks step logs across restarts. The benchmark measures recovery and readback as well as integration. | All 16 scientific pilots await qualification. Measure sustained throughput using released inputs, establish backup capacity and accept the resource budget. [Pilot and resource tracker](phase-07-pilots-and-capacity.md) |
 
 ## Local engineering rehearsal
@@ -37,3 +37,14 @@ python3 -B scripts/phase6_report.py "$work/synthetic.json" --sha256 "$pin" > "$w
 ```
 
 Expect the evidence label `Synthetic statistics exercise`, 80 replica rows, four contrast rows and an interval figure. [Phase 6 reference results](../../research-results/20261030-sod3-cxcr4/gates/20261124/phase-06-analysis/reporting-reference.json)
+
+## Conditioned SOD3 readback
+
+On 26 November, the four disulfide-conditioned SOD3 replays reproduced the archived primary measurements with the Phase 6 engineering reader. Each replay loaded 307,539–311,606 atoms and used the 2,624-atom core. All 136 site distances agreed with a separate minimum-image calculation from the rounded Amber coordinates. The largest difference was 0.00000211 Å against the 0.0001 Å replay tolerance. Each case contains one static frame. SOD3 trajectory propagation remains gated by the hydrated zinc-force comparison. [Input and measurement digests](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-08-handoff/sod3-static.json)
+
+To reproduce, restore the four reduced Phase 3 packages under `dev_archive/generated/phase-03-sod3/20261120-reduced` and use a Python environment with NumPy. The checker applies the archived coordinate patches in temporary storage, verifies the resulting coordinates, topology and backbone selection, and runs the same native measurement path used after backup verification. [Replay checker](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-08-handoff/check_sod3_handoff.py)
+
+```sh
+python -B research-results/20261030-sod3-cxcr4/gates/20261126/phase-08-handoff/check_sod3_handoff.py \
+    --reader target/release/examples/study_core_rmsd
+```

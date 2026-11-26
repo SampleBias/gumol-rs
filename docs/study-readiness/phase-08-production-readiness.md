@@ -6,6 +6,25 @@ This is the final review before starting the study's production screen. A
 checkmark is supported by a durable evidence link and a recorded decision;
 there is no automatic readiness claim based solely on a completed checklist.
 
+## Readiness packet, 26 November 2026
+
+**Production disposition is no-go.** Zero of the 16 planned one-nanosecond pilots qualify. The 80-replica screen and the conditional lead extensions remain pending. The numerical controls below support software development. They supply no comparative study outcome or evidence of therapeutic efficacy. [Pilot and resource record](phase-07-pilots-and-capacity.md)
+
+| Evidence and date | Scope established | Open decision and phase to reopen |
+| --- | --- | --- |
+| [Phase 1 approval, 7 Nov](phase-01-approval-v0.3.md) | The user approved the versioned planning protocol, inference criteria, matrix and random streams. The decision records all three SHA-256 values. | Freeze model-specific limits and equilibration before pilot evaluation. Reopen Phase 1 for a change to any criterion. |
+| [Engine closeout, 19 Nov](phase-02-development-closeout-decision-20261119.md) | A moving pure-POPC engineering pilot exercised the recorded build and pressure path. | Qualify the ensemble, settings and backend chosen for the study in Phase 2. |
+| [Static SOD3 replay, 26 Nov](phase-08-application-audit.md#conditioned-sod3-readback) | Four prepared coordinate sets passed the disulfide and tetramer readbacks. | Resolve the hydrated zinc-force disagreement in Phase 3. The proposed replacement reference awaits review. |
+| [CXCR4 pressure trials and heating receipt, 26 Nov](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md) | Reference 41001 passed the converged eight-trial pressure comparison. The bounded 303.15 K heating run has an input and job receipt. | Assess the returned heating artifacts and qualify membrane properties at both study temperatures. E343D has eleven out-of-tolerance mesh comparisons. Reopen Phases 2 and 4. |
+| [Recovery, 24–25 Nov](phase-07-pilots-and-capacity.md#e343d-checkpoint-and-recovery-costs) and [analysis controls, 24–26 Nov](phase-08-application-audit.md) | Two full-size E343D engineering chains support native readback. A second host restored one chain. Synthetic screen measurements exercise the 20 ns frame grid and reporting. | Verify the released settings, separate custody of the terminal digests and recovery on the intended deployment in Phase 5. Review equilibration, sampling and measurement eligibility in Phase 6. |
+| [Capacity measurements and projection, 25–26 Nov](phase-07-pilots-and-capacity.md) | At the planned cadence, one trajectory copy for 16 pilots takes 11,068,713,600 bytes. One copy for the screen takes 1,106,801,280,000 bytes. Short strict-GPU runs have measured timing and recovery evidence. | Obtain sustained rates and allowances for preparation, failures, checkpoints, backup and analysis. The user retains the allocation and budget decision in Phase 7. |
+
+The model, analysis and execution records above identify the development inputs. The production build, hardware, accepted origins and terminal-digest custodian await selection. The Phase 2 development deferral and the approved bounded reference heating job apply only to their recorded scopes. The proposed zinc-reference change and the E343D benchmark remain pending their respective prerequisites. [Development deferrals](phase-02-development-deferrals-20261119.md) · [Qualification and spending decisions](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md#resources-and-decision)
+
+Operational and scientific owners remain unassigned. The user selects the independent application reviewer after the build and retains the final production decision. Record the owner, dated evidence and disposition for each open gate before changing that decision. [Build policy](BUILD_VALIDATION_POLICY.md) · [Change-control procedure](phase-01-change-control-v0.2.md)
+
+For a released attempt, stop on failed constraint projection, relative constraint error above `1e-4`, nonfinite state, missing required output, incompatible inputs, corrupted bytes or an unsupported cell. Retain the failed attempt and its inputs. Pause for investigation after two consecutive 50 ps temperature means differ from the target by more than 5 K. A reviewed SOD3 donor distance more than 0.30 Å from its reference for five consecutive 10 ps frames triggers inspection. A changed reference, criterion or backend reopens the affected phases under change control. [Prospective monitoring rules](phase-01-criteria-proposal-v0.3.md)
+
 ## Tasks
 
 - [ ] Audit every Phase 1–7 task and acceptance gate, including scientific
@@ -23,7 +42,7 @@ there is no automatic readiness claim based solely on a completed checklist.
 - [ ] Confirm the analysis and statistical protocol, thresholds, uncertainty,
   failure handling, multiple-testing and candidate-ranking rules were reviewed
   and fixed before candidate production outcomes are examined.
-- [ ] Produce a readiness packet listing accepted evidence, validation methods
+- [x] Produce a readiness packet listing accepted evidence, validation methods
   and dates, open limitations, approved deviations, ownership, escalation and
   operational stop criteria. State what the study can and cannot conclude.
 - [ ] After the application is complete, conduct and record independent

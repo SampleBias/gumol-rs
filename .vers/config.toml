@@ -17,3 +17,14 @@ argv = ["sh", "-ec", """printf '%s' '{"timestep_fs":2,"target_k":310.15,"segment
 expected_exit = 1
 stdout = ""
 stderr = "Error: \"invalid timestep, temperature target or empty chain\"\n"
+
+[[runtime]]
+name = "Check restored model identity and screen manifest publication"
+argv = ["sh", "-ec", """
+cd scripts
+log="$CARGO_TARGET_DIR/phase6-backups.log"
+python3 -B -m unittest test_phase6_backups.BackupModelTests test_phase6_manifest.ManifestTests > "$log" 2>&1 || { cat "$log" >&2; exit 1; }
+"""]
+expected_exit = 0
+stdout = ""
+stderr = ""

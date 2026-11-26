@@ -18,6 +18,25 @@ MAPPINGS = GATES / "20261124/phase-06-analysis/secondary-reference.json"
 MAPPINGS_SHA256 = "5f85cec4df372a4a24128160b27a81f540e38cffa74615bbf3fb37f8052c3670"
 
 
+def archive_model(matrix_model):
+    if matrix_model.startswith("SOD3_") and matrix_model != "SOD3_reference":
+        return matrix_model + "_mature"
+    return matrix_model
+
+
+def reader_options(directory, mapping, secondary):
+    args = []
+    if mapping["anchors"]:
+        path = directory / "anchors.json"
+        path.write_text(json.dumps(mapping["anchors"]))
+        args.extend(["--sod3-anchors", path])
+    if secondary:
+        path = directory / "sites.json"
+        path.write_text(json.dumps(mapping["sites"]))
+        args.extend(["--secondary", path])
+    return args
+
+
 def resolve(model, start=None, panel=None):
     anchors = None
     if model.startswith("CXCR4_"):
