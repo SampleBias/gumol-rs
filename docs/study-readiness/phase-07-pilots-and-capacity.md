@@ -111,6 +111,8 @@ All 28 step samples, both checkpoint files and all seven trajectory frames match
 
 All four reduced SOD3 comparators have replayable static disulfide repairs. The two Cys107–Cys189 bonds now pass the unchanged Phase 6 geometry guard in every package. The hydrated zinc force gate remains open. A replacement reference protocol is available for scientific review. The CXCR4 reference completed eight full-system CPU pressure trials and passed the bounded 2,000-step heating readback on the RTX PRO 6000. The 16 scientific pilot starts still await release. [Measurements, input identities and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md)
 
+On 27 November E343D 41001 passed pre-heating grid convergence. The two reference GPU runs passed pressure decisions, trajectory and checkpoint reproduction, but their physical sample logs differed across restarts. Both startups ended at 0.032 ps, before any complete membrane-stability window. The two bounded jobs used approximately $1.66 in compute. [Qualification and returned evidence](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md#gpu-return-on-27-november)
+
 ## Scientific pilot and resource tasks
 
 - [ ] Before running, approve representative pilot systems, conditions, seeds,

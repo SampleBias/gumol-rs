@@ -42,7 +42,20 @@ These 0.008 ps controls started from conditioned coordinates and initialized vel
 
 The pinned native diagnostic read the final positions, velocities and cell from each verified NPT checkpoint. It applied the original diagnostic half-kick and velocity projection. At the 310.15 K setting the diagonal pressures were -1,976.7, -1,805.3, -1,900.7 bar (x, y, z). At the 330 K setting they were -1,845.0, -1,683.9, -1,792.1 bar. Both single-state tensors are far from 1 bar. The trajectories are too short for an ensemble pressure estimate. [Saved endpoint tensors and hashes](cxcr4-study-temperature-pressure.json) · [Checkpoint measurement](measure_checkpoint_pressure.py)
 
-The provider lists the 96 GB RTX PRO 6000 at $2.75/hour. The requested engineering budget is one attempt with a two-hour ceiling ($5.50 compute), including compilation, both temperatures and archive return. A separate 32 GB CPU allocation at $0.03/hour would allow the eight-trial E343D mesh comparison for at most $0.09 over three hours. Both require approval. Existing allocations cover different jobs. There are no reserved host-hours for the complete membrane screen. One 8 ns arm at each temperature entails 16 million steps in total. As an order-of-magnitude comparison, extrapolating the earlier 303.15 K heating worker's 8,687 s for 2,000 steps gives about 19,305 GPU-hours and $53,089 for that single preparation across two temperatures. NPT throughput, infrastructure overhead, storage and additional study preparations can change this substantially. Use sustained NPT measurements for a funding decision. [Job pricing](https://huggingface.co/docs/hub/en/jobs-pricing) · [Heating timing](cxcr4-heating-return.json)
+The provider lists the 96 GB RTX PRO 6000 at $2.75/hour. The approved engineering budget covered one attempt with a two-hour ceiling ($5.50 compute), including compilation, both temperatures and archive return. The approved 32 GB CPU allocation at $0.03/hour covered the eight-trial E343D mesh comparison for at most $0.09 over three hours. The two compute ceilings totaled $5.59. There are no reserved host-hours for the complete membrane screen. One 8 ns arm at each temperature entails 16 million steps in total. As an order-of-magnitude comparison, extrapolating the earlier 303.15 K heating worker's 8,687 s for 2,000 steps gives about 19,305 GPU-hours and $53,089 for that single preparation across two temperatures. NPT throughput, infrastructure overhead, storage and additional study preparations can change this substantially. Use sustained NPT measurements for a funding decision. [Job pricing](https://huggingface.co/docs/hub/en/jobs-pricing) · [Heating timing](cxcr4-heating-return.json)
+
+### GPU return on 27 November
+
+The RTX PRO 6000 ran reference 41001 for 32 steps at each thermostat setting. The split at step 16, the uninterrupted control and a continuation from the restored checkpoint all reached step 32. At each setting, the trajectory and final checkpoint matched byte for byte across both comparisons. The physical sample records differed even after removing process-local device counters. The engineering restart criterion therefore failed at both settings. An independent download verified each archive against the provider log, restored its two segments and checked every artifact against the terminal record. [Per-arm hashes, comparisons and measurements](cxcr4-rtx-npt-restart.json) · [Provider job](https://huggingface.co/jobs/S4MPL3BI4S/6b098be96c5d61fff1892e02)
+
+| Thermostat setting | Accepted / rejected proposals | Final sampled temperature | Phosphorus leaflet separation across eight frames |
+| --- | ---: | ---: | ---: |
+| 310.15 K | 5 / 3 | 152.61 K | 3.80504–3.80548 nm |
+| 330 K | 7 / 1 | 162.17 K | 3.80502–3.80539 nm |
+
+Both lateral and normal proposals occurred in each arm. All 16 decisions reproduced from the returned split segments. The largest absolute Metropolis cost discrepancy was below 1.38 × 10⁻⁷ against the 0.001 limit. Both GPU force counters advanced on every step with zero fallbacks and errors. No mapped phosphorus crossed the opposite leaflet mean in the 16 frames. Each 0.032 ps startup provides zero complete temperature blocks or membrane-stability windows.
+
+The returned backups contain the split sample logs. Only hashes and pressure summaries were retained for the other sample streams, which prevents locating the first differing physical field from this run. The updated worker saves the uninterrupted and restored-continuation sample files and prints their hashes for that comparison on a future run. [Archive wrapper](temperature_restart.sh)
 
 ### E343D mesh and conditioned pressure derivatives
 
@@ -61,6 +74,12 @@ c++ -O2 -std=c++17 -Wall -Wextra -Werror -I/usr/include/python3.12 "$gate/disk_g
 "$python" -B "$gate/check_cxcr4_trials.py" "$e343d" compare-extra --construct CXCR4_E343D-41001
 "$python" -B "$gate/check_pressure_frame.py" "$reference" "$conditioned_state" compare-refined
 ```
+
+### E343D finer grid on 27 November
+
+The 32 GB CPU worker ran all eight pressure trials on the prescribed 864 × 900 × 1152 grid using stock OpenMM Reference. Comparing the returned force arrays with the archived 768 × 810 × 1024 arrays resolved all 11 original discrepancies. Across 6,407,088 force components there were zero failures for mesh convergence and zero for Gumol versus the finer reference. The closest mesh comparison used 87.50% of its component tolerance. Both axes occurred, all eight pressure decisions matched (six accepted, two rejected), and the largest cost error was 0.00004340 against the limit of 0.001. E343D 41001 passed its pre-heating pressure-trial criterion. [Worker and independent component recount](e343d-finer-grid.json) · [Provider job](https://huggingface.co/jobs/S4MPL3BI4S/6b099cc254072e8b716a0857)
+
+The worker used 15.18 GiB peak child RSS. Both approved jobs have finished. Rounding each provider runtime up to a minute gives 36 GPU minutes and 17 CPU minutes, about $1.66 total compute against the approved $5.59. The estimate uses the provider clock and catalog rates. The final invoice remains unverified. [GPU receipt](cxcr4-rtx-npt-restart.json) · [CPU worker](e343d_reference_worker.py)
 
 ## SOD3 zinc disposition
 

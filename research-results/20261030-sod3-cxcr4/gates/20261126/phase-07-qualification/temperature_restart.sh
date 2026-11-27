@@ -15,6 +15,14 @@ finish() {
     for name in spec.json result.json error.txt; do
       if test -f "$arm_dir/$name"; then cp "$arm_dir/$name" "$results/$arm-$name" || status=1; fi
     done
+    # The backup holds the split samples. Return the other streams for field-by-field replay.
+    for segment in uninterrupted restore/continued; do
+      samples="$arm_dir/live/$segment/samples.jsonl"
+      if test -f "$samples"; then
+        cp "$samples" "$results/$arm-${segment##*/}-samples.jsonl" &&
+          sha256sum "$results/$arm-${segment##*/}-samples.jsonl" || status=1
+      fi
+    done
     # Keep one complete restorable chain. Failed arms retain their available live records.
     archive=backup
     test -d "$arm_dir/backup/segment-2" || archive=live
