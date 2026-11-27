@@ -445,8 +445,6 @@ impl Compute for AtomicVirial {
 
         // Pair potentials contributions
         let mut virial: Matrix3 = if let Some(neighbor_list) = system.neighbor_list() {
-            // O(N) approach using neighbor list, computed and reduced in
-            // parallel without collecting an intermediate Vec
             neighbor_list.sum_pairs(|&(i, j)| {
                 let mut local_virial = Matrix3::zero();
                 let path = system.bond_path(i, j);

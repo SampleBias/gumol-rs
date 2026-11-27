@@ -486,8 +486,7 @@ impl NeighborList {
         &self.pairs
     }
 
-    /// Sum pair terms in stable atom order on one thread. A fresh list can contain
-    /// different zero-energy skin pairs, which would change a parallel reduction tree.
+    /// Sum in atom order so scheduling and zero-contribution skin pairs cannot regroup terms.
     pub(crate) fn sum_pairs<T, F>(&self, term: F) -> T
     where
         T: Send + std::iter::Sum,
@@ -496,7 +495,12 @@ impl NeighborList {
         if rayon::current_num_threads() == 1 {
             self.pairs.iter().map(term).sum()
         } else {
-            self.pairs.par_iter().map(term).sum()
+            // Bound the parallel scratch space while keeping one ordered sum across batches.
+            const PAIRS_PER_BATCH: usize = 32 * 1024;
+            self.pairs
+                .chunks(PAIRS_PER_BATCH)
+                .flat_map(|batch| batch.par_iter().map(&term).collect::<Vec<T>>())
+                .sum()
         }
     }
 
@@ -705,6 +709,25 @@ mod tests {
             list.pairs = (1..9).map(|j| (0, j)).collect();
             assert_eq!(list.sum_pairs(energy), 1.0);
         });
+    }
+
+    #[test]
+    fn parallel_pair_sum_matches_serial_order_across_batches_and_skin_changes() {
+        let last = 131_073;
+        let term = |&(_, j): &(usize, usize)| match j {
+            1 => 1e16_f64,
+            j if j == last => -1e16,
+            j if j % 2 == 1 => 1.0,
+            _ => 0.0,
+        };
+        let mut list = NeighborList::new(1.0);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap();
+        for stride in [2, 1] {
+            list.pairs = (1..=last).step_by(stride).map(|j| (0, j)).collect();
+            let serial = list.pairs.iter().map(term).sum::<f64>();
+            assert_eq!(serial, 0.0);
+            assert_eq!(pool.install(|| list.sum_pairs(term)).to_bits(), serial.to_bits());
+        }
     }
 
     #[test]

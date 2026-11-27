@@ -1,0 +1,61 @@
+{
+  "construct": "CXCR4_reference-41001",
+  "quantity": "Lennard-Jones pair energy in Gumol internal units, without the separate dispersion correction",
+  "scope": "Same fixed coordinates on the local CPU, eight evaluations per process; no thermostat, barostat or trajectory propagation.",
+  "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+  "coordinate_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+  "original_neighbor_source_sha256": "5429c0216a343db538ac4fe35fc2753b53e6449c33b2559c93893433ec5ed131",
+  "ordered_neighbor_source_sha256": "86a65ff25c134ac19a5e4124766f0821529c96db8798d3f0b7d4df26b58841f0",
+  "probe_source": "use gumol_input::{read_amber_with_nonbonded_options, AmberNonbondedOptions, AmberCoulomb, AmberOptions};\nuse std::{env, fs};\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    let topology = fs::read_to_string(&args[1]).unwrap();\n    let coords = fs::read_to_string(&args[2]).unwrap();\n    let opts = AmberOptions { cutoff: Some(10.0), coulomb: AmberCoulomb::Pme,\n                             ewald_accuracy: 1e-9, pme_spacing: 0.5 };\n    let mut system = read_amber_with_nonbonded_options(&topology, &coords, &opts, &AmberNonbondedOptions { pme_order: 6, dispersion_correction: true, lj_energy_shift: false }).unwrap();\n    system.enable_neighbor_list();\n    for _ in 0..8 {\n        let energy = system.energy_evaluator().pairs();\n        println!(\"{:.17e} {:016x}\", energy, energy.to_bits());\n    }\n}\n",
+  "original_probe_binary_sha256": "a244f638a7d7e9ad1d1e11f429b544ddd45d4edd21ca6f29cba205c24be44d2b",
+  "ordered_probe_binary_sha256": "1fcb963ff507e3ac5705ec72a98d8b01879fd96dd1213ab37e5583e66d859138",
+  "energy_f64_bits_hex_by_rayon_threads": {
+    "original": {
+      "1": [
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a"
+      ],
+      "4": [
+        "4046fb84239b0d88",
+        "4046fb84239b0d80",
+        "4046fb84239b0d88",
+        "4046fb84239b0d8c",
+        "4046fb84239b0d88",
+        "4046fb84239b0d86",
+        "4046fb84239b0d88",
+        "4046fb84239b0d7b"
+      ]
+    },
+    "ordered": {
+      "1": [
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a"
+      ],
+      "4": [
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a",
+        "4046fb84239b101a"
+      ]
+    }
+  },
+  "original_distinct_four_thread_values": 5,
+  "ordered_four_thread_matches_original_serial": true,
+  "verified_new_rtx_restart": false
+}

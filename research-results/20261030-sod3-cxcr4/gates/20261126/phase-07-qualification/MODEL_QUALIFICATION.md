@@ -57,6 +57,8 @@ Both lateral and normal proposals occurred in each arm. All 16 decisions reprodu
 
 The returned backups contain the split sample logs. Only hashes and pressure summaries were retained for the other sample streams, which prevents locating the first differing physical field from this run. The updated worker saves the uninterrupted and restored-continuation sample files and prints their hashes for that comparison on a future run. [Archive wrapper](temperature_restart.sh)
 
+A local control held the returned starting coordinates and neighbor list fixed and evaluated the same pair energy eight times per process. The original four-thread evaluation produced five distinct floating-point values. The ordered reduction reproduced the original single-thread result bit for bit in all eight four-thread evaluations. The regression also exercises a rebuilt list with different zero-contribution pairs. This isolates one source of numerical variation. Measuring its effect on the GPU restart requires repeating the two-temperature comparison with the repaired worker. [Control inputs, probe source and 64-bit results](cxcr4-pair-energy-repeatability.json)
+
 ### E343D mesh and conditioned pressure derivatives
 
 The original E343D 41001 comparison reproduces byte-for-byte. The two reference meshes disagree on four, four and three force components in steps 1–3, respectively. All 11 occur on the same four POPC phosphorus atoms across the three steps (Amber atoms 24235, 34687, 41923 and 72877). The largest excess over its component limit is 0.0001691 kJ/mol/nm. [Per-component replay](e343d-grid-components.json)
