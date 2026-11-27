@@ -1,0 +1,4 @@
+source_doi,figure,species,strain,exposure,absorbed_dose_Gy,group,followup_days,reported_survival_percent
+10.1182/blood-2008-07-170936,1D,mouse,BALB/c,whole-body gamma,9,SOD3-secreting mouse mesenchymal stromal cells,35,52
+10.1182/blood-2008-07-170936,1D,mouse,BALB/c,whole-body gamma,9,reporter-control mouse mesenchymal stromal cells (ntlacZ),35,9
+10.1182/blood-2008-07-170936,1D,mouse,BALB/c,whole-body gamma,9,phosphate-buffered saline,35,10
