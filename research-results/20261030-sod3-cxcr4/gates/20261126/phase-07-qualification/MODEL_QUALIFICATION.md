@@ -1,4 +1,4 @@
-# Study-model qualification, 26 November 2026
+# Study-model qualification, 26–27 November 2026
 
 ## CXCR4 membrane screen
 
@@ -57,7 +57,28 @@ Both lateral and normal proposals occurred in each arm. All 16 decisions reprodu
 
 The returned backups contain the split sample logs. Only hashes and pressure summaries were retained for the other sample streams, which prevents locating the first differing physical field from this run. The updated worker saves the uninterrupted and restored-continuation sample files and prints their hashes for that comparison on a future run. [Archive wrapper](temperature_restart.sh)
 
-A local control held the returned starting coordinates and neighbor list fixed and evaluated the same pair energy eight times per process. The original four-thread evaluation produced five distinct floating-point values. The ordered reduction reproduced the original single-thread result bit for bit in all eight four-thread evaluations. The regression also exercises a rebuilt list with different zero-contribution pairs. This isolates one source of numerical variation. Measuring its effect on the GPU restart requires repeating the two-temperature comparison with the repaired worker. [Control inputs, probe source and 64-bit results](cxcr4-pair-energy-repeatability.json)
+A local control held the returned starting coordinates and neighbor list fixed and evaluated the same pair energy eight times per process. The original four-thread evaluation produced five distinct floating-point values. The ordered reduction reproduced the original single-thread result bit for bit in all eight four-thread evaluations. The regression also exercises a rebuilt list with different zero-contribution pairs. This isolates one source of numerical variation. The repaired worker was then tested on the RTX PRO 6000. [Control inputs, probe source and 64-bit results](cxcr4-pair-energy-repeatability.json)
+
+### GPU verification after ordered summation
+
+Reference 41001 passed the frozen engineering restart criterion at both thermostat settings with the repaired worker. The independent replay matched all 64 physical step records against uninterrupted integration. Both 16-step continuations from a restored checkpoint reproduced their original sample files byte for byte. The continuous and split runs produced identical trajectories and final checkpoints at each setting. Both returned two-segment backups verified against their provider-published terminal hashes. [Results, hashes and membrane frames](cxcr4-rtx-ordered-restart.json) · [Repaired GPU job](https://huggingface.co/jobs/S4MPL3BI4S/6b09a9f354072e8b716a16fb)
+
+| Thermostat setting | Accepted / rejected proposals | End temperature | Uninterrupted 32-step loop |
+| --- | ---: | ---: | ---: |
+| 310.15 K | 5 / 3 | 152.61 K | 372.3 s |
+| 330 K | 7 / 1 | 162.17 K | 354.4 s |
+
+All 16 pressure decisions reproduced with a maximum cost discrepancy of 1.37e-07 against the 0.001 limit. Both GPU force channels advanced on every step without fallbacks or errors. No phosphorus crossed the opposite leaflet mean in the 16 frames. Each startup lasted 0.032 ps, yielding zero complete 50 ps temperature blocks or 4 ns membrane windows.
+
+The single rerun took 38 provider minutes rounded up, an estimated $1.74 against its $2.75 ceiling. Total estimated compute for the three attempts was $3.40 against $8.34 approved. These estimates use the provider clock and catalog rates.
+
+For local replay of a run with all three sample streams, use the terminal record and the two sample hashes printed in the provider log. The checker verifies the backup, validates GPU counters within each process and compares every physical field with the uninterrupted control. It also compares the restored continuation's sample bytes with the original second segment. [Sample replay checker](check_rtx_restart_samples.py)
+
+```sh
+python -B "$gate/check_rtx_restart_samples.py" "$backup" "$uninterrupted" "$continued" \
+    --terminal-sha256 "$terminal_pin" --uninterrupted-sha256 "$uninterrupted_pin" \
+    --continued-sha256 "$continued_pin"
+```
 
 ### E343D mesh and conditioned pressure derivatives
 
@@ -81,7 +102,7 @@ c++ -O2 -std=c++17 -Wall -Wextra -Werror -I/usr/include/python3.12 "$gate/disk_g
 
 The 32 GB CPU worker ran all eight pressure trials on the prescribed 864 × 900 × 1152 grid using stock OpenMM Reference. Comparing the returned force arrays with the archived 768 × 810 × 1024 arrays resolved all 11 original discrepancies. Across 6,407,088 force components there were zero failures for mesh convergence and zero for Gumol versus the finer reference. The closest mesh comparison used 87.50% of its component tolerance. Both axes occurred, all eight pressure decisions matched (six accepted, two rejected), and the largest cost error was 0.00004340 against the limit of 0.001. E343D 41001 passed its pre-heating pressure-trial criterion. [Worker and independent component recount](e343d-finer-grid.json) · [Provider job](https://huggingface.co/jobs/S4MPL3BI4S/6b099cc254072e8b716a0857)
 
-The worker used 15.18 GiB peak child RSS. Both approved jobs have finished. Rounding each provider runtime up to a minute gives 36 GPU minutes and 17 CPU minutes, about $1.66 total compute against the approved $5.59. The estimate uses the provider clock and catalog rates. The final invoice remains unverified. [GPU receipt](cxcr4-rtx-npt-restart.json) · [CPU worker](e343d_reference_worker.py)
+The worker used 15.18 GiB peak child RSS. For the first two approved jobs, rounding each provider runtime up to a minute gives 36 GPU minutes and 17 CPU minutes, about $1.66 total compute against the approved $5.59. The estimate uses the provider clock and catalog rates. The final invoice remains unverified. [GPU receipt](cxcr4-rtx-npt-restart.json) · [CPU worker](e343d_reference_worker.py)
 
 ## SOD3 zinc disposition
 

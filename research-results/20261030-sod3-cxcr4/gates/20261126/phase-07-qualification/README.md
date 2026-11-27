@@ -141,7 +141,7 @@ python -B refine_conditioned_forces.py compare "$model" "$scratch/conditioned" "
 
 The study-temperature engineering criteria, archived short-trajectory controls and SOD3 zinc decision are recorded in the [model qualification assessment](MODEL_QUALIFICATION.md).
 
-On 27 November E343D 41001 passed the prescribed finer-grid comparison across all eight trials. On reference 41001, both study-temperature GPU runs reproduced the pressure decisions, trajectories and final checkpoints. Their physical sample logs failed exact restart agreement. [Qualification results and compute use](MODEL_QUALIFICATION.md#gpu-return-on-27-november)
+E343D 41001 passed the prescribed finer-grid comparison on all eight trials. The first reference GPU run reproduced the trajectories, checkpoints and pressure decisions but exposed differences in its physical sample logs. After correcting the order of pair-energy summation, both study-temperature runs passed the full engineering restart comparison, including all 64 physical step records. [Qualification results and compute use](MODEL_QUALIFICATION.md#gpu-verification-after-ordered-summation)
 
 ## Resources and decision
 

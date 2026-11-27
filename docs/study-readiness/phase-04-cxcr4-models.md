@@ -16,6 +16,8 @@ The 23 November local closeout covered the eight static packages and reference 4
 
 On 26 November, reference start 41001 completed the 1 ps ramp and 1 ps hold at a final target of 303.15 K. Local readback verified the archived step history, both endpoint velocities and the intermolecular contact limit. Both saved-state pressure comparisons passed all three axes. The heated state passed both force checks. All 20 original conditioned-state force discrepancies passed the subsequent refinement, including the half-cell translation control. The refined pressure derivatives passed on all three axes with a maximum error of 0.01951 bar. Both study-temperature CPU controls resumed at four steps. Strict-device restart and equilibrated study membranes remain open. [Heating and membrane results](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md#conditioned-force-refinement)
 
+On 27 November, E343D 41001 passed all eight pre-heating pressure trials on the finer reference grid. Reference 41001 passed GPU pressure and restart checks at the 310.15 K and 330 K thermostat settings. Each run lasted 0.032 ps. The frozen membrane-stability windows still require longer trajectories. [Verified results and replay procedure](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md#gpu-verification-after-ordered-summation)
+
 ## Tasks
 
 - [x] Choose and justify receptor state and structural sources; decide whether
