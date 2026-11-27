@@ -1,0 +1,103 @@
+{
+  "state": {
+    "construct": "CXCR4_reference-41001",
+    "stage": "conditioned",
+    "topology_sha256": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "coordinates_sha256": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+    "worker_sha256": "1a27474584aff13449b8c94488f6028ad08e3c05cd04dfb598c367493c93bf12",
+    "protocol_sha256": "422c60138d1917f3ec7ee3223b589214ec7c9813fadf9854a650e37ebed26139",
+    "on_sha256": "185addef4e0740ceb3165cf3208bedbfdccddf3bdf663f623df616bff7cd7637",
+    "off_sha256": "0dcd28bb3bb654b45ef6248e3b2ac9ccf886e4ef4456fdad99eca7bc2a13ce1d"
+  },
+  "openmm": "8.6.1.dev-b399af4",
+  "platform": "Reference",
+  "native_pressure_bar": [
+    -3934.414216930459,
+    -3752.7132690971425,
+    -3964.9814631622253
+  ],
+  "reference_meshes": [
+    [
+      768,
+      810,
+      1024
+    ],
+    [
+      800,
+      840,
+      1050
+    ]
+  ],
+  "axes": [
+    {
+      "axis": 0,
+      "native_bar": -3934.414216930459,
+      "reference_energy_tail_bar": -3822.7686015449135,
+      "reference_force_tail_bar": -3934.433404680808,
+      "error_bar": 0.019187750348919508,
+      "limit_bar": 0.4934433404680808,
+      "strain_error_bar": 7.753432009849348e-05,
+      "mesh_error_bar": 3.2221826586464886e-05,
+      "convergence_limit_bar": 0.2467216702340404,
+      "passed": true
+    },
+    {
+      "axis": 1,
+      "native_bar": -3752.7132690971425,
+      "reference_energy_tail_bar": -3641.0679715782803,
+      "reference_force_tail_bar": -3752.732774714175,
+      "error_bar": 0.019505617032336886,
+      "limit_bar": 0.47527327747141745,
+      "strain_error_bar": 0.0006785279815630929,
+      "mesh_error_bar": 1.718497424008092e-05,
+      "convergence_limit_bar": 0.23763663873570873,
+      "passed": true
+    },
+    {
+      "axis": 2,
+      "native_bar": -3964.9814631622253,
+      "reference_energy_tail_bar": -3853.3350186292514,
+      "reference_force_tail_bar": -3964.999821765146,
+      "error_bar": 0.01835860292067082,
+      "limit_bar": 0.4964999821765146,
+      "strain_error_bar": 0.00015300382756322506,
+      "mesh_error_bar": 0.00012029481968056643,
+      "convergence_limit_bar": 0.2482499910882573,
+      "passed": true
+    }
+  ],
+  "geometry_relative_error": 7.378181271590608e-11,
+  "analytic_force_tail_bar": -223.40994932072812,
+  "reference_energy_tail_pressure_bar": -111.74514618483384,
+  "native_dispersion_toggle_bar": [
+    -223.4099494358261,
+    -223.40994943600845,
+    -223.4099494359666
+  ],
+  "analytic_tail_passed": true,
+  "native_force_failures": 0,
+  "reference_force_failures": 0,
+  "passed_saved_state_pressure": true,
+  "qualified_scientific_pilots": 0,
+  "original_result_sha256": "e13da833724d2edbdc06cfbe42d6fbf8a647500eab3bf9f27cd844cd64ded66c",
+  "grid_results_sha256": {
+    "dense-check": {
+      "json": "a2524a24646ecb2c56bd237fc51e74e09ec41401586446f298b2f47e04f049a3",
+      "npz": "7da214f3571e6e6eae83131fcf7d021623be2c592f695021d90029cab4dad4a6"
+    },
+    "pressure-refined": {
+      "json": "258fb0caabdacd41d2533c15cbcc939633c76d318cc315a456935ea5cf2b4a25",
+      "npz": "9d1853d8eaa734b8bf93a454d8ff8d6798789a21ed62fd24123f1fe6d3bd78e8"
+    }
+  },
+  "working_set": {
+    "name": "ram-pressure",
+    "exit": 0,
+    "reason": null,
+    "minimum_available_bytes": 1287057408,
+    "peak_rss_kib": 12050328,
+    "elapsed_seconds": 891.5676088440014,
+    "timeout_seconds": 4500
+  },
+  "components_per_force_comparison": 800895
+}

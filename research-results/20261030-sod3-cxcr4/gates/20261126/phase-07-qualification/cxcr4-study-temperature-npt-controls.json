@@ -1,0 +1,225 @@
+{
+  "scope": "conditioned CXCR4 reference 41001, eight CPU NPT startup steps per temperature",
+  "qualifies_scientific_study": false,
+  "arms": [
+    {
+      "cell": "physiologic",
+      "target_k": 310.15,
+      "cpu_chain": {
+        "status": "ok",
+        "segments": 2,
+        "end": 8,
+        "run_complete": true
+      },
+      "terminal_sha256": "85537e9aac38e3a6a2a6a292ad6a4f0f68a9ecbe9d346cca1c51718399f2f8c3",
+      "pressure_proposals": {
+        "axes": [
+          "lateral",
+          "normal"
+        ],
+        "trials": [
+          {
+            "step": 4,
+            "accepted": false,
+            "cost_error": 5.638247824180098e-08
+          },
+          {
+            "step": 8,
+            "accepted": false,
+            "cost_error": 1.370912574572003e-07
+          }
+        ],
+        "both_axes_and_decisions_observed": false
+      },
+      "max_constraint_error": 9.999940699988753e-11,
+      "segment_wall_seconds": [
+        389.16482129600263,
+        354.34693371699905
+      ],
+      "membrane": {
+        "criteria_sha256": "a693bb056b6d194b18e40a86c08ecd4099852b85625b144a0dbb7ac110ec15b2",
+        "model": "CXCR4_reference-41001",
+        "spec_sha256": "194074777b36d12211e194fb9498e7cd927527290efe0a129901b5347e85faf8",
+        "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+        "terminal_sha256": "85537e9aac38e3a6a2a6a292ad6a4f0f68a9ecbe9d346cca1c51718399f2f8c3",
+        "reader_sha256": "49e878ad4cfa08c000f3399f28a9108f01f749732e00a209356114903bb2550c",
+        "worker_sha256": "844abd5358f7496d41aa8c300bb31be94a1227c9ff984fbd6a1b53d5f35e741a",
+        "target_k": 310.15,
+        "ensemble": "npt",
+        "backend": "cpu",
+        "chain": {
+          "status": "ok",
+          "segments": 2,
+          "end": 8,
+          "run_complete": true
+        },
+        "frames": [
+          {
+            "step": 4,
+            "time_ps": 0.004000000189989805,
+            "box_nm": [
+              12.74020004272461,
+              13.374799728393555,
+              16.899999618530273
+            ],
+            "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+            "phosphorus_leaflet_separation_nm": 3.8050380026695265,
+            "phosphorus_nearer_opposite_leaflet_mean": 0,
+            "signed_ch_order_C24": -0.19019357894865846,
+            "signed_ch_order_C28": -0.12530900210952317,
+            "signed_ch_order_C212": -0.07384147774601474,
+            "signed_ch_order_C34": -0.2243840216935361,
+            "signed_ch_order_C38": -0.19859242574304195,
+            "signed_ch_order_C312": -0.18960670558122933,
+            "tm_backbone_center_z_from_midplane_nm": -0.006124287800250983
+          },
+          {
+            "step": 8,
+            "time_ps": 0.00800000037997961,
+            "box_nm": [
+              12.74020004272461,
+              13.374799728393555,
+              16.899999618530273
+            ],
+            "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+            "phosphorus_leaflet_separation_nm": 3.805147247182653,
+            "phosphorus_nearer_opposite_leaflet_mean": 0,
+            "signed_ch_order_C24": -0.1904672721383232,
+            "signed_ch_order_C28": -0.12665415086398898,
+            "signed_ch_order_C212": -0.07454690054512841,
+            "signed_ch_order_C34": -0.22345248137062654,
+            "signed_ch_order_C38": -0.19885116740995096,
+            "signed_ch_order_C312": -0.188880160657837,
+            "tm_backbone_center_z_from_midplane_nm": -0.0061347166071126225
+          }
+        ],
+        "structural_screen": {
+          "status": "ineligible_cadence"
+        },
+        "eligible_settings": false,
+        "passed_engineering_membrane_screen": false
+      },
+      "temperature_observed_k": {
+        "first_step": 216.8782045725424,
+        "last_step": 138.70700251643325,
+        "minimum": 138.70700251643325,
+        "maximum": 216.8782045725424
+      },
+      "sample_sha256": [
+        "eb3de7c0bac3ca7fa27d0459b8c272ec1decff18348afda96d99049da59df7ae",
+        "749094ac481c4a94d6937dce1b3ce6a1f14b14496eb47c0d3e393e0d7f67259e"
+      ],
+      "complete_50_ps_temperature_blocks": 0
+    },
+    {
+      "cell": "thermal",
+      "target_k": 330.0,
+      "cpu_chain": {
+        "status": "ok",
+        "segments": 2,
+        "end": 8,
+        "run_complete": true
+      },
+      "terminal_sha256": "178a9653a18a5e698228514a489cf596aafaa3dfa705d486ba36d823a3f947e8",
+      "pressure_proposals": {
+        "axes": [
+          "normal"
+        ],
+        "trials": [
+          {
+            "step": 4,
+            "accepted": true,
+            "cost_error": 1.3609596560826276e-08
+          },
+          {
+            "step": 8,
+            "accepted": true,
+            "cost_error": 2.128542031520908e-08
+          }
+        ],
+        "both_axes_and_decisions_observed": false
+      },
+      "max_constraint_error": 9.999894305378447e-11,
+      "segment_wall_seconds": [
+        343.2671237020004,
+        336.84578209900064
+      ],
+      "membrane": {
+        "criteria_sha256": "a693bb056b6d194b18e40a86c08ecd4099852b85625b144a0dbb7ac110ec15b2",
+        "model": "CXCR4_reference-41001",
+        "spec_sha256": "8a16d555a18a45f30940907ca7ba915d43a284772d0ce01f36df1a1579f0b42b",
+        "selection_sha256": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164",
+        "terminal_sha256": "178a9653a18a5e698228514a489cf596aafaa3dfa705d486ba36d823a3f947e8",
+        "reader_sha256": "49e878ad4cfa08c000f3399f28a9108f01f749732e00a209356114903bb2550c",
+        "worker_sha256": "844abd5358f7496d41aa8c300bb31be94a1227c9ff984fbd6a1b53d5f35e741a",
+        "target_k": 330.0,
+        "ensemble": "npt",
+        "backend": "cpu",
+        "chain": {
+          "status": "ok",
+          "segments": 2,
+          "end": 8,
+          "run_complete": true
+        },
+        "frames": [
+          {
+            "step": 4,
+            "time_ps": 0.004000000189989805,
+            "box_nm": [
+              12.74020004272461,
+              13.374799728393555,
+              16.899961471557617
+            ],
+            "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+            "phosphorus_leaflet_separation_nm": 3.805022885834738,
+            "phosphorus_nearer_opposite_leaflet_mean": 0,
+            "signed_ch_order_C24": -0.18863411236645916,
+            "signed_ch_order_C28": -0.12929568169207076,
+            "signed_ch_order_C212": -0.07223155859896536,
+            "signed_ch_order_C34": -0.22004325482290857,
+            "signed_ch_order_C38": -0.1961020597383488,
+            "signed_ch_order_C312": -0.19210552068678183,
+            "tm_backbone_center_z_from_midplane_nm": -0.006092166532830845
+          },
+          {
+            "step": 8,
+            "time_ps": 0.00800000037997961,
+            "box_nm": [
+              12.74020004272461,
+              13.374799728393555,
+              16.900047302246094
+            ],
+            "projected_box_area_per_lipid_nm2": 0.7999888454042848,
+            "phosphorus_leaflet_separation_nm": 3.805127142544901,
+            "phosphorus_nearer_opposite_leaflet_mean": 0,
+            "signed_ch_order_C24": -0.18813087487051616,
+            "signed_ch_order_C28": -0.13068801372824326,
+            "signed_ch_order_C212": -0.0714713565606014,
+            "signed_ch_order_C34": -0.2179521270660728,
+            "signed_ch_order_C38": -0.19505975167479397,
+            "signed_ch_order_C312": -0.19119733014597945,
+            "tm_backbone_center_z_from_midplane_nm": -0.0060343270612346345
+          }
+        ],
+        "structural_screen": {
+          "status": "ineligible_cadence"
+        },
+        "eligible_settings": false,
+        "passed_engineering_membrane_screen": false
+      },
+      "temperature_observed_k": {
+        "first_step": 230.24391442441996,
+        "last_step": 147.43504184964723,
+        "minimum": 147.43504184964723,
+        "maximum": 230.24391442441996
+      },
+      "sample_sha256": [
+        "4a9a55be10d7659536bb094e4fe979329d4e7e5fe12923b54d904e627bcfffd8",
+        "9e1157734cec171734de3feaaf13d926554a48579f1bdef28f00735b0eabfa9f"
+      ],
+      "complete_50_ps_temperature_blocks": 0
+    }
+  ],
+  "molecule_count": 64426,
+  "barostat_target_bar": 1.0
+}

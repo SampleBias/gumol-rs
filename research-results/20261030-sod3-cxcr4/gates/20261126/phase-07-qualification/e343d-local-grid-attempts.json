@@ -1,0 +1,50 @@
+{
+  "construct": "CXCR4_E343D-41001",
+  "full_control_grid": [
+    768,
+    810,
+    1024
+  ],
+  "follow_up_grid": [
+    864,
+    900,
+    1152
+  ],
+  "follow_up_grid_bytes": 14332723200,
+  "stock_openmm": "8.6.1.dev-b399af4",
+  "source_platform": "Reference",
+  "small_control_grid": [
+    64,
+    70,
+    80
+  ],
+  "small_control_output_sha256": "6b63e40558df131239f0de6447a5b59290307f9a08792c412e554da7ba9f60ee",
+  "expected_full_precision_outputs": "reproduce archived step 1 on the prior fine grid, including every force and both pressure proposal energies",
+  "original_discrepancies_replayed": 11,
+  "new_grid_trials_completed": 0,
+  "local_numerical_disposition": "requires a worker with more RAM",
+  "trials": [
+    {
+      "name": "fine-control",
+      "exit": -9,
+      "reason": "time limit",
+      "minimum_available_bytes": 9129529344,
+      "peak_rss_kib": 8552176,
+      "elapsed_seconds": 1223.9904387919996,
+      "timeout_seconds": 1200,
+      "launcher_sha256": "e5252c6a4f6417556029aec67e71f7fa6d4def67bdc94f0f14cde8c9ad855cf5",
+      "small_control_matched": true
+    },
+    {
+      "name": "hybrid-control",
+      "exit": -9,
+      "reason": "time limit",
+      "minimum_available_bytes": 2891059200,
+      "peak_rss_kib": 10894988,
+      "elapsed_seconds": 1205.073354319,
+      "timeout_seconds": 1200,
+      "launcher_sha256": "a1f6cfe0b1676a11a5dbc2a685dc709d356e8b6739c1226cd3a14e4c9127626e",
+      "small_control_matched": true
+    }
+  ]
+}

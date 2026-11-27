@@ -11,7 +11,9 @@ from phase5_recovery_probe import probe
 from study_attempt import canonical, read, require, sha
 
 
-def pressure_check(samples, temperature):
+def pressure_check(samples, temperature, expected_steps=32):
+    require([row["step"] for row in samples] == list(range(1, expected_steps + 1)),
+            "incomplete pressure history")
     trials = []
     axes = set()
     for row in samples:
@@ -33,7 +35,7 @@ def pressure_check(samples, temperature):
         require(abs(cost - trial["cost"]) <= 0.001 and accepted == trial["accepted"]
                 and math.isclose(actual, row["volume_A3"], rel_tol=1e-10), "pressure work or decision differs")
         trials.append({"step": row["step"], "accepted": accepted, "cost_error": abs(cost - trial["cost"])})
-    require([t["step"] for t in trials] == list(range(4, 33, 4)), "missing pressure proposals")
+    require([t["step"] for t in trials] == list(range(4, expected_steps + 1, 4)), "missing pressure proposals")
     return {"axes": sorted(axes), "trials": trials, "both_axes_and_decisions_observed":
             len(axes) == 2 and {t["accepted"] for t in trials} == {False, True}}
 

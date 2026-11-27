@@ -154,6 +154,8 @@ def reference_pressure(system, capture, grid, protocol, neighbor_search=None):
     centers = centroids[owners]
     neighbors = neighbor_search(whole, centers, box, protocol['strains']) if neighbor_search else None
     correction = corrections(whole, centers, box, params, exceptions, protocol['strains'], neighbors)
+    # Release the geometry work arrays before OpenMM allocates the full reciprocal grid.
+    del neighbors, centers, params, exceptions, masses, momenta, group_masses, bonds
     system.setDefaultPeriodicBoxVectors(*(mm.Vec3(*(np.eye(3)[i]*box[i]))*unit.nanometer for i in range(3)))
     integrator = mm.VerletIntegrator(.001*unit.picosecond)
     ctx = mm.Context(system, integrator, mm.Platform.getPlatformByName('Reference'))

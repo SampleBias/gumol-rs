@@ -1,0 +1,34 @@
+[
+  {
+    "target_k": 310.15,
+    "backend": "cpu",
+    "step": 8,
+    "terminal_sha256": "85537e9aac38e3a6a2a6a292ad6a4f0f68a9ecbe9d346cca1c51718399f2f8c3",
+    "checkpoint_sha256": "565777901df04830c9ebcaa06a3c7f317fd313682c4415601eed8e053ec76d3f",
+    "diagnostic_sha256": "1a27474584aff13449b8c94488f6028ad08e3c05cd04dfb598c367493c93bf12",
+    "geometry_sha256": "d5d4a0a25c04279c04c99b16a8f75f5326f5588a9652f07956736af602cd2ba9",
+    "capture_sha256": "63f9d089611eccf2bd47bbeddf87fabb13166c5e5d014eca5ffec65c4b9a3778",
+    "pressure_bar": [
+      -1976.7090511813947,
+      -1805.255462421321,
+      -1900.664409943451
+    ],
+    "scope": "Pressure at saved setup state after the documented half-kick/velocity projection. One diagnostic step only; no thermostat, NPT ensemble or production pressure acceptance."
+  },
+  {
+    "target_k": 330.0,
+    "backend": "cpu",
+    "step": 8,
+    "terminal_sha256": "178a9653a18a5e698228514a489cf596aafaa3dfa705d486ba36d823a3f947e8",
+    "checkpoint_sha256": "16ac4e5474a6b1003dc695201773edf7e7a2e5f2c4087db2c7f16a50effe1523",
+    "diagnostic_sha256": "1a27474584aff13449b8c94488f6028ad08e3c05cd04dfb598c367493c93bf12",
+    "geometry_sha256": "f544ecdfde540a47b8a21e242f3130347923f8352e69c1f8b8cd863a4665e2e2",
+    "capture_sha256": "e73b49cdaaff7f61e201c150fbe5d90b5a8fa1fa1269f420128937719b901152",
+    "pressure_bar": [
+      -1845.0289371814838,
+      -1683.8786502835053,
+      -1792.1005798173605
+    ],
+    "scope": "Pressure at saved setup state after the documented half-kick/velocity projection. One diagnostic step only; no thermostat, NPT ensemble or production pressure acceptance."
+  }
+]
