@@ -1,0 +1,416 @@
+{
+  "kind": "cxcr4-finer-mesh-cuda-force-and-timing-v1",
+  "construct": "CXCR4_reference-41001",
+  "job": {
+    "id": "6b09cf3654072e8b716a56e2",
+    "name": "cxcr4-finer-cuda-8b8a6794e712cc",
+    "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b09cf3654072e8b716a56e2",
+    "flavor": "rtx-pro-6000",
+    "approved_ceiling_usd": 1.0,
+    "timeout_seconds": 1200,
+    "attempts": 1,
+    "price_micro_usd_per_minute": 45833,
+    "bucket": "S4MPL3BI4S/gumol-phase7-20261125",
+    "bucket_prefix": "cxcr4-finer-cuda-8b8a6794e712cc-fc2783b304",
+    "model_prefix": "cxcr4-npt-rerun-20261127-81e1aaf9d550",
+    "model_archive_sha256": "81e1aaf9d5503714acb0d6e450435318393500b5fe22f9d7b00d07430ab51731",
+    "image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+    "input_sha256": {
+      "finer_cuda_check.py": "8b8a6794e712cc68a6ecd3bffa17edd740fb7f765070267c99e0d1c17942c0ee",
+      "openmm_cuda_benchmark.py": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+      "saved-frame.npz": "fc2783b304b9bd6a5add22d6c2c64ae413390cf893afc6a3615eaad7e43f881e"
+    }
+  },
+  "status": {
+    "stage": "COMPLETED",
+    "message": null,
+    "created_at": "2026-11-27 18:43:02.714000+00:00",
+    "started_at": "2026-11-27 18:43:09.157000+00:00",
+    "finished_at": "2026-11-27 18:44:44.383000+00:00",
+    "attempt_retries": 0,
+    "flavor": "rtx-pro-6000"
+  },
+  "running_seconds": 95.226,
+  "estimated_rounded_minutes": 2,
+  "estimated_compute_usd": 0.091666,
+  "price_basis": "Ceiling of the provider start-to-finish interval in minutes, times the returned hardware rate. Invoice unverified.",
+  "worker_log_sha256": "ca3d0ff558734d7296861a1a7cc236151561e8a9833e026b282a21647463954b",
+  "device": {
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887",
+    "openmm": "8.6.1.dev-b399af4",
+    "numpy": "2.5.5",
+    "worker_sha256": "8b8a6794e712cc68a6ecd3bffa17edd740fb7f765070267c99e0d1c17942c0ee",
+    "benchmark_sha256": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac"
+  },
+  "amber_input_sha256": {
+    "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+  },
+  "source_frame_npz_sha256": "0bdf9cc3236bc3835c94c191bd639b56ad6587dac4d87357b184625cdf87435d",
+  "local_reference_replay": {
+    "candidate_sha256": "075a2a721dcda95224b247d27d47d79b23a4a36a34f2daea25233b26068dd53d",
+    "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+    "components": 800895,
+    "reference_grid": [
+      800,
+      840,
+      1050
+    ],
+    "reference_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+    "limits": {
+      "force_component_absolute_kj_mol_nm": 0.01,
+      "force_component_relative": 0.0001,
+      "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+      "reference_force_convergence_relative": 1e-05
+    },
+    "comparisons": {
+      "force_component": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853754944,
+        "tolerance_kj_mol_nm": 0.01002640704757884,
+        "worst_ratio": 0.33190951035232014
+      },
+      "reference_force_convergence": {
+        "failed_components": 2451,
+        "failed_atoms": 2093,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853754944,
+        "tolerance_kj_mol_nm": 0.001002640704757884,
+        "worst_ratio": 3.319095103523201
+      }
+    }
+  },
+  "static_forces": [
+    {
+      "platform": "CUDA",
+      "precision": "mixed",
+      "properties": {
+        "Precision": "mixed",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "mesh": [
+        512,
+        540,
+        672
+      ],
+      "alpha_per_nm": 4.5,
+      "file": "cuda-mixed.npy",
+      "sha256": "fea5abe0867671583c2a35295f36a21717efe4070a77d0b13fa4e5478f914404",
+      "components": 800895,
+      "unit": "kJ/mol/nm",
+      "frame_arrays_sha256": {
+        "positions": "1c4877d795ac65b2d31aa4bac362c5a2d4153a490ab920bab5275015f0fe74e8",
+        "box": "c5cf58fc8d1f034c62d00110d2d9515c521974e88c0fbe410091c82b0ebfd4a4"
+      },
+      "comparison_against_archived_reference": {
+        "force_component": {
+          "failed_components": 409842,
+          "failed_atoms": 196863,
+          "worst_atom_one_based": 2135,
+          "axis": "z",
+          "error_kj_mol_nm": 0.7631309045630132,
+          "tolerance_kj_mol_nm": 0.010013941186518991,
+          "worst_ratio": 76.20684906661509
+        },
+        "reference_force_convergence": {
+          "failed_components": 746464,
+          "failed_atoms": 265532,
+          "worst_atom_one_based": 2135,
+          "axis": "z",
+          "error_kj_mol_nm": 0.7631309045630132,
+          "tolerance_kj_mol_nm": 0.0010013941186518991,
+          "worst_ratio": 762.068490666151
+        }
+      },
+      "median_abs_force_kj_mol_nm": 299.8745358788874,
+      "max_abs_force_kj_mol_nm": 2568.292648010887,
+      "median_abs_error_vs_same_mesh_reference_kj_mol_nm": 0.039787900768654794,
+      "max_abs_error_vs_same_mesh_reference_kj_mol_nm": 1.0434288518007122
+    },
+    {
+      "platform": "CUDA",
+      "precision": "double",
+      "properties": {
+        "Precision": "double",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "mesh": [
+        512,
+        540,
+        672
+      ],
+      "alpha_per_nm": 4.5,
+      "file": "cuda-double.npy",
+      "sha256": "7dc4fa781c5903a520afe1430569726a4a15267ec96674e7971471639f31beca",
+      "components": 800895,
+      "unit": "kJ/mol/nm",
+      "frame_arrays_sha256": {
+        "positions": "1c4877d795ac65b2d31aa4bac362c5a2d4153a490ab920bab5275015f0fe74e8",
+        "box": "c5cf58fc8d1f034c62d00110d2d9515c521974e88c0fbe410091c82b0ebfd4a4"
+      },
+      "comparison_against_archived_reference": {
+        "force_component": {
+          "failed_components": 800895,
+          "failed_atoms": 266965,
+          "worst_atom_one_based": 13652,
+          "axis": "y",
+          "error_kj_mol_nm": 2147483641.708764,
+          "tolerance_kj_mol_nm": 0.010000002704461707,
+          "worst_ratio": 214748306093.01935
+        },
+        "reference_force_convergence": {
+          "failed_components": 800895,
+          "failed_atoms": 266965,
+          "worst_atom_one_based": 13652,
+          "axis": "y",
+          "error_kj_mol_nm": 2147483641.708764,
+          "tolerance_kj_mol_nm": 0.0010000002704461707,
+          "worst_ratio": 2147483060930.1936
+        }
+      },
+      "median_abs_force_kj_mol_nm": 2147483344.0771666,
+      "max_abs_force_kj_mol_nm": 2147483647.9999716,
+      "median_abs_error_vs_same_mesh_reference_kj_mol_nm": 2147483646.9955084,
+      "max_abs_error_vs_same_mesh_reference_kj_mol_nm": 2147484195.2610784,
+      "components_with_magnitude_within_4096_of_2_to_31": 800608
+    }
+  ],
+  "timing_precision": "mixed",
+  "timestep_fs": 1,
+  "warmup_steps": 100,
+  "steps_per_timed_block": 200,
+  "timing_arms": [
+    {
+      "temperature_k": 310.15,
+      "atoms": 266965,
+      "constraints": 235151,
+      "seeds": [
+        137,
+        138,
+        139
+      ],
+      "properties": {
+        "Precision": "mixed",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "warmup": {
+        "step": 100,
+        "time_ps": 0.10000000000000007,
+        "potential_kj_mol": -3345073.832303766,
+        "kinetic_kj_mol": 579500.9213398485,
+        "box_nm": [
+          12.762897915153268,
+          13.398628517259692,
+          16.900000000000002
+        ]
+      },
+      "blocks": [
+        {
+          "wall_seconds": 4.083920884004328,
+          "ns_per_day": 4.231227903479064,
+          "endpoint": {
+            "step": 300,
+            "time_ps": 0.3000000000000002,
+            "potential_kj_mol": -3151154.1221050248,
+            "kinetic_kj_mol": 696702.4533105455,
+            "box_nm": [
+              12.771871655754026,
+              13.4080492473728,
+              16.919043773504317
+            ]
+          }
+        },
+        {
+          "wall_seconds": 4.101352569006849,
+          "ns_per_day": 4.213244218646724,
+          "endpoint": {
+            "step": 500,
+            "time_ps": 0.5000000000000003,
+            "potential_kj_mol": -3097067.313657988,
+            "kinetic_kj_mol": 723134.5596078583,
+            "box_nm": [
+              12.762205240630927,
+              13.397901340041011,
+              16.90999609894992
+            ]
+          }
+        },
+        {
+          "wall_seconds": 4.106896308017895,
+          "ns_per_day": 4.207556924742475,
+          "endpoint": {
+            "step": 700,
+            "time_ps": 0.7000000000000005,
+            "potential_kj_mol": -3072169.497837797,
+            "kinetic_kj_mol": 725026.617370113,
+            "box_nm": [
+              12.742177224484028,
+              13.376875711686548,
+              16.90999609894992
+            ]
+          }
+        }
+      ],
+      "median_ns_per_day": 4.213244218646724,
+      "effective_pme_mesh": [
+        512,
+        540,
+        672
+      ],
+      "effective_alpha_per_nm": 4.5,
+      "checkpoint_sha256": "589307f993fe576b6ed11768aa12c9ef7353475fec6245692ddaabf82ab8c066",
+      "restored_endpoint": {
+        "step": 700,
+        "time_ps": 0.7000000000000005,
+        "potential_kj_mol": -3072169.4971032515,
+        "kinetic_kj_mol": 725026.617370113,
+        "box_nm": [
+          12.742177224484028,
+          13.376875711686548,
+          16.90999609894992
+        ]
+      },
+      "resumed": {
+        "step": 704,
+        "time_ps": 0.7040000000000005,
+        "potential_kj_mol": -3071782.431820452,
+        "kinetic_kj_mol": 724583.2989017544,
+        "box_nm": [
+          12.742177224484028,
+          13.376875711686548,
+          16.90999609894992
+        ]
+      },
+      "projected_loop_hours_per_8ns": 45.570584100076104
+    },
+    {
+      "temperature_k": 330.0,
+      "atoms": 266965,
+      "constraints": 235151,
+      "seeds": [
+        1391,
+        1392,
+        1393
+      ],
+      "properties": {
+        "Precision": "mixed",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "warmup": {
+        "step": 100,
+        "time_ps": 0.10000000000000007,
+        "potential_kj_mol": -3303256.631084759,
+        "kinetic_kj_mol": 616679.5735261482,
+        "box_nm": [
+          12.796762840214221,
+          13.434180282514966,
+          16.951805580281615
+        ]
+      },
+      "blocks": [
+        {
+          "wall_seconds": 4.078498816990759,
+          "ns_per_day": 4.2368530126851205,
+          "endpoint": {
+            "step": 300,
+            "time_ps": 0.3000000000000002,
+            "potential_kj_mol": -3091925.5117399246,
+            "kinetic_kj_mol": 741825.7682113454,
+            "box_nm": [
+              12.80462346500782,
+              13.442432451593113,
+              16.950905186801485
+            ]
+          }
+        },
+        {
+          "wall_seconds": 4.052983284986112,
+          "ns_per_day": 4.263526095459634,
+          "endpoint": {
+            "step": 500,
+            "time_ps": 0.5000000000000003,
+            "potential_kj_mol": -3027279.501095008,
+            "kinetic_kj_mol": 766491.6035651554,
+            "box_nm": [
+              12.788774322338792,
+              13.425793849893793,
+              16.93860899484967
+            ]
+          }
+        },
+        {
+          "wall_seconds": 4.01452435698593,
+          "ns_per_day": 4.3043704467579,
+          "endpoint": {
+            "step": 700,
+            "time_ps": 0.7000000000000005,
+            "potential_kj_mol": -3000284.6001297124,
+            "kinetic_kj_mol": 770488.5470837785,
+            "box_nm": [
+              12.76826245655179,
+              13.404260270944643,
+              16.93860899484967
+            ]
+          }
+        }
+      ],
+      "median_ns_per_day": 4.263526095459634,
+      "effective_pme_mesh": [
+        512,
+        540,
+        672
+      ],
+      "effective_alpha_per_nm": 4.5,
+      "checkpoint_sha256": "69f6b3f9fa77656e74c5141edb5c336b3d197cba8360c6efbcf3b2368781ee82",
+      "restored_endpoint": {
+        "step": 700,
+        "time_ps": 0.7000000000000005,
+        "potential_kj_mol": -3000284.59892023,
+        "kinetic_kj_mol": 770488.5470837785,
+        "box_nm": [
+          12.76826245655179,
+          13.404260270944643,
+          16.93860899484967
+        ]
+      },
+      "resumed": {
+        "step": 704,
+        "time_ps": 0.7040000000000005,
+        "potential_kj_mol": -3001658.133892853,
+        "kinetic_kj_mol": 772176.5096908347,
+        "box_nm": [
+          12.76826245655179,
+          13.404260270944643,
+          16.93860899484967
+        ]
+      },
+      "projected_loop_hours_per_8ns": 45.0331476109568
+    }
+  ],
+  "complete_4ns_windows": 0,
+  "production_approved": false,
+  "reference_max_abs_force_kj_mol_nm": 2568.3383542866495,
+  "assessment": {
+    "application_force_pass": {
+      "mixed": false,
+      "double": false
+    },
+    "reference_convergence_pass": {
+      "mixed": false,
+      "double": false
+    },
+    "scope": "One saved frame. Mixed-precision timings cover three 200-step blocks per temperature. The double-precision reading is static only. The origin of its magnitude anomaly is unresolved."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "scope": "field geometry feasibility using reduced-parent charges; no study release",
+  "cases": [
+    {
+      "construct": "SOD3_reference",
+      "original_geometry_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+      "geometry_sha256": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+      "archived_field_sha256": "2d62ce34c3d482ad57b7e0b04d182ccb85212c19b65cdec22d3c5973a777f3e1",
+      "original_field_arrays_reproduced": true,
+      "original_atoms": 400,
+      "revised_atoms": 404,
+      "old_field_on_oxidized_geometry": {
+        "distance_A": 1.7054465513680843,
+        "qm_atom": "98.HD1",
+        "mm_amber_index": 2402,
+        "mm_residue_index": 161,
+        "residues_inside_boundary": [
+          161
+        ]
+      },
+      "revised_field_on_oxidized_geometry": {
+        "distance_A": 2.5201726540621374,
+        "qm_atom": "121.HE2",
+        "mm_amber_index": 2497,
+        "mm_residue_index": 169,
+        "residues_inside_boundary": []
+      },
+      "removed_residue_indices": [
+        161,
+        10197,
+        56652
+      ],
+      "added_residue_indices": [
+        111,
+        169
+      ],
+      "revised_field_sha256": "e5c14db7810348d736a78275968c0ac3e06d3d9be3c9f9906a96d1ab87d6c9ed",
+      "parent_topology_sha256": "c8c7f70f843229fa0e3cd654777508c5d18ec44d36c9da15f478de71884bc1e4",
+      "parent_coordinates_sha256": "77f547765937c05ab371a08f4a27017d683a4e4391e8dd6a217932e86d5f4ed3",
+      "atom_map_sha256": "e86b4b8f63baf622a76355413a9d644c21cd7dbd8043991da81ce16614e04962"
+    },
+    {
+      "construct": "SOD3_N180A_R186A_mature",
+      "original_geometry_sha256": "82f2abcbf5b7b62215061f6eafe13fd5b4482df340bfd934b8ccec12f388c427",
+      "geometry_sha256": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+      "archived_field_sha256": "5e80a49466b4971bca61dc9f6dcdfeee24eef9c7d2c21207143aca8f87469b30",
+      "original_field_arrays_reproduced": true,
+      "original_atoms": 415,
+      "revised_atoms": 419,
+      "old_field_on_oxidized_geometry": {
+        "distance_A": 1.6978028763979733,
+        "qm_atom": "98.HD1",
+        "mm_amber_index": 2402,
+        "mm_residue_index": 161,
+        "residues_inside_boundary": [
+          161
+        ]
+      },
+      "revised_field_on_oxidized_geometry": {
+        "distance_A": 2.524385058123181,
+        "qm_atom": "121.HE2",
+        "mm_amber_index": 2497,
+        "mm_residue_index": 169,
+        "residues_inside_boundary": []
+      },
+      "removed_residue_indices": [
+        161,
+        7628,
+        10254
+      ],
+      "added_residue_indices": [
+        111,
+        169
+      ],
+      "revised_field_sha256": "7e89b6d54e6ee7c5a5550060ef3b41c5d7e12a40133fcba5a5f2af496a1db54b",
+      "parent_topology_sha256": "c263cabd82ae0916e28e79286ef9d79b4e7b8c011568b89048618c9978b9df70",
+      "parent_coordinates_sha256": "ddf01c04a0f1a5fcd03aeb675b291f0ce820d749b091a7e507e09f4847ce8559",
+      "atom_map_sha256": "74c399c0517cdce884d8f3327d8e3a8e1df77cb98abd7faf7328042804cb38a4"
+    }
+  ]
+}

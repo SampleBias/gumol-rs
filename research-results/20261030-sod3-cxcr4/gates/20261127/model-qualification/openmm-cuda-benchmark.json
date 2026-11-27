@@ -1,0 +1,273 @@
+{
+  "submission": {
+    "id": "6b09c48a54072e8b716a3b7f",
+    "name": "cxcr4-openmm-feasibility-c44ae1d179a6",
+    "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b09c48a54072e8b716a3b7f",
+    "source_sha256": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+    "image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+    "input_archive_sha256": "81e1aaf9d5503714acb0d6e450435318393500b5fe22f9d7b00d07430ab51731",
+    "price_micro_usd_per_minute": 45833,
+    "timeout_seconds": 2400,
+    "attempts": 1,
+    "approved_ceiling_usd": 2.75,
+    "bucket_read_only": true
+  },
+  "provider": {
+    "id": "6b09c48a54072e8b716a3b7f",
+    "stage": "COMPLETED",
+    "message": null,
+    "created_at": "2026-11-27 17:57:30.865000+00:00",
+    "started_at": "2026-11-27 17:58:35.403000+00:00",
+    "finished_at": "2026-11-27 17:59:35.608000+00:00"
+  },
+  "provider_log_sha256": "9d82711d72ae3a1b01bb0c11152fa0d335422d383caa89f2848a2d4dc53b009b",
+  "complete": {
+    "kind": "openmm-cuda-feasibility-v1",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887",
+    "openmm": "8.6.1.dev-b399af4",
+    "worker_sha256": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+    "input_sha256": {
+      "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+      "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+    },
+    "steps_per_block": 200,
+    "warmup_steps": 100,
+    "timestep_fs": 1,
+    "study_eligible": false,
+    "temperatures_k": [
+      310.15,
+      330.0
+    ]
+  },
+  "arms": [
+    {
+      "temperature_k": 310.15,
+      "atoms": 266965,
+      "constraints": 235151,
+      "seeds": [
+        137,
+        138,
+        139
+      ],
+      "properties": {
+        "Precision": "mixed",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "warmup": {
+        "step": 100,
+        "time_ps": 0.10000000000000007,
+        "potential_kj_mol": -3345068.6491054036,
+        "kinetic_kj_mol": 579500.9240507693,
+        "box_nm": [
+          12.762897915153268,
+          13.398628517259692,
+          16.900000000000002
+        ]
+      },
+      "blocks": [
+        {
+          "wall_seconds": 0.9267516330000944,
+          "ns_per_day": 18.645772378151545,
+          "endpoint": {
+            "step": 300,
+            "time_ps": 0.3000000000000002,
+            "potential_kj_mol": -3151150.0757141896,
+            "kinetic_kj_mol": 696703.0008255476,
+            "box_nm": [
+              12.771871655754026,
+              13.4080492473728,
+              16.919043773504317
+            ]
+          }
+        },
+        {
+          "wall_seconds": 0.9247614649939351,
+          "ns_per_day": 18.685899720219556,
+          "endpoint": {
+            "step": 500,
+            "time_ps": 0.5000000000000003,
+            "potential_kj_mol": -3097123.76641383,
+            "kinetic_kj_mol": 723114.7291716097,
+            "box_nm": [
+              12.762205240630927,
+              13.397901340041011,
+              16.90999609894992
+            ]
+          }
+        },
+        {
+          "wall_seconds": 0.9530982559954282,
+          "ns_per_day": 18.130344790057915,
+          "endpoint": {
+            "step": 700,
+            "time_ps": 0.7000000000000005,
+            "potential_kj_mol": -3072292.337607749,
+            "kinetic_kj_mol": 724728.063021929,
+            "box_nm": [
+              12.742177224484028,
+              13.376875711686548,
+              16.90999609894992
+            ]
+          }
+        }
+      ],
+      "median_ns_per_day": 18.645772378151545,
+      "effective_pme_mesh": [
+        270,
+        270,
+        360
+      ],
+      "effective_alpha_per_nm": 4.5,
+      "checkpoint_sha256": "2c194fd5ea25f3a4c61c6a67a86eece459f3371683044777a5a43de7923a87b2",
+      "restored_endpoint": {
+        "step": 700,
+        "time_ps": 0.7000000000000005,
+        "potential_kj_mol": -3072292.3376836665,
+        "kinetic_kj_mol": 724728.063021929,
+        "box_nm": [
+          12.742177224484028,
+          13.376875711686548,
+          16.90999609894992
+        ]
+      },
+      "resumed": {
+        "step": 704,
+        "time_ps": 0.7040000000000005,
+        "potential_kj_mol": -3072000.0424421728,
+        "kinetic_kj_mol": 724220.556458626,
+        "box_nm": [
+          12.742177224484028,
+          13.376875711686548,
+          16.90999609894992
+        ]
+      }
+    },
+    {
+      "temperature_k": 330.0,
+      "atoms": 266965,
+      "constraints": 235151,
+      "seeds": [
+        1391,
+        1392,
+        1393
+      ],
+      "properties": {
+        "Precision": "mixed",
+        "DeviceIndex": "0",
+        "UseCpuPme": "false",
+        "DeterministicForces": "true"
+      },
+      "warmup": {
+        "step": 100,
+        "time_ps": 0.10000000000000007,
+        "potential_kj_mol": -3303251.3982628174,
+        "kinetic_kj_mol": 616679.5368400341,
+        "box_nm": [
+          12.796762840214221,
+          13.434180282514966,
+          16.951805580281615
+        ]
+      },
+      "blocks": [
+        {
+          "wall_seconds": 0.9238198619859759,
+          "ns_per_day": 18.704945315694367,
+          "endpoint": {
+            "step": 300,
+            "time_ps": 0.3000000000000002,
+            "potential_kj_mol": -3091920.4947533794,
+            "kinetic_kj_mol": 741825.3611743165,
+            "box_nm": [
+              12.80462346500782,
+              13.442432451593113,
+              16.950905186801485
+            ]
+          }
+        },
+        {
+          "wall_seconds": 0.883543343981728,
+          "ns_per_day": 19.557614369122966,
+          "endpoint": {
+            "step": 500,
+            "time_ps": 0.5000000000000003,
+            "potential_kj_mol": -3027247.8405400217,
+            "kinetic_kj_mol": 766470.4976289042,
+            "box_nm": [
+              12.788774322338792,
+              13.425793849893793,
+              16.93860899484967
+            ]
+          }
+        },
+        {
+          "wall_seconds": 0.8493612669990398,
+          "ns_per_day": 20.344699801362065,
+          "endpoint": {
+            "step": 700,
+            "time_ps": 0.7000000000000005,
+            "potential_kj_mol": -2999134.4518125206,
+            "kinetic_kj_mol": 769849.7618707356,
+            "box_nm": [
+              12.775334308335594,
+              13.411684377570758,
+              16.93860899484967
+            ]
+          }
+        }
+      ],
+      "median_ns_per_day": 19.557614369122966,
+      "effective_pme_mesh": [
+        270,
+        270,
+        360
+      ],
+      "effective_alpha_per_nm": 4.5,
+      "checkpoint_sha256": "edf35f9a67beb95f71b402c1dc1cb87c2e70594aa475a722a321c0d1a48685ea",
+      "restored_endpoint": {
+        "step": 700,
+        "time_ps": 0.7000000000000005,
+        "potential_kj_mol": -2999134.450697504,
+        "kinetic_kj_mol": 769849.7618707356,
+        "box_nm": [
+          12.775334308335594,
+          13.411684377570758,
+          16.93860899484967
+        ]
+      },
+      "resumed": {
+        "step": 704,
+        "time_ps": 0.7040000000000005,
+        "potential_kj_mol": -3000477.535851728,
+        "kinetic_kj_mol": 771697.2614248658,
+        "box_nm": [
+          12.775334308335594,
+          13.411684377570758,
+          16.93860899484967
+        ]
+      }
+    }
+  ],
+  "estimates": {
+    "started_to_finished_seconds": 60.205,
+    "rounded_minutes": 2,
+    "estimated_job_usd": 0.091666,
+    "invoice_verified": false,
+    "projection_scope": "integration at observed short-run rates, one reference start, no setup/analysis/storage or retries",
+    "projection_price_usd_per_hour": 2.75,
+    "prior_gumol_result_sha256": "23f63b417c8c02210a7f3b61c5c9b758212871f7100f0f439a29de1008b69ae9",
+    "by_temperature": [
+      {
+        "temperature_k": 310.15,
+        "openmm_loop_hours_for_8ns": 10.297240366667717,
+        "gumol_loop_hours_for_8ns": 25852.88872451389
+      },
+      {
+        "temperature_k": 330.0,
+        "openmm_loop_hours_for_8ns": 9.817148266463645,
+        "gumol_loop_hours_for_8ns": 24608.47653583333
+      }
+    ]
+  }
+}

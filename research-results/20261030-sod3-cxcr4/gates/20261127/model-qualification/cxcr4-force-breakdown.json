@@ -1,0 +1,166 @@
+{
+  "kind": "cxcr4-saved-frame-reference-force-groups-v1",
+  "construct": "CXCR4_reference-41001",
+  "platform": "Reference",
+  "openmm": "8.6.1.dev-b399af4",
+  "numpy": "2.5.4",
+  "atoms": 266965,
+  "components": 800895,
+  "constraints": 235151,
+  "unit": "kJ/mol/nm",
+  "mesh": [
+    512,
+    540,
+    672
+  ],
+  "alpha_per_nm": 4.5,
+  "source_frame_sha256": "0bdf9cc3236bc3835c94c191bd639b56ad6587dac4d87357b184625cdf87435d",
+  "amber_input_sha256": {
+    "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+    "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+  },
+  "worker_sha256": "5fe7e49e78c16d8ca34064aaab3f1cbaa6a0954e1cd736a7bb97f490e7581f8e",
+  "previous_receipt_sha256": "a6b6414db7ed8a11f992802ad7804a455d2ccaf37dc35f70967c01cab3d34870",
+  "previous_cpu_total_sha256": "075a2a721dcda95224b247d27d47d79b23a4a36a34f2daea25233b26068dd53d",
+  "saved_cuda_totals_sha256": {
+    "mixed": "fea5abe0867671583c2a35295f36a21717efe4070a77d0b13fa4e5478f914404",
+    "double": "7dc4fa781c5903a520afe1430569726a4a15267ec96674e7971471639f31beca"
+  },
+  "force_classes": [
+    "HarmonicBondForce",
+    "HarmonicAngleForce",
+    "PeriodicTorsionForce",
+    "NonbondedForce"
+  ],
+  "group_numbers": {
+    "bonds": 0,
+    "angles": 1,
+    "torsions": 2,
+    "direct_nonbonded": 3,
+    "reciprocal_pme": 4
+  },
+  "component_statistics": {
+    "bonds": {
+      "max_abs": 1908.6594439699861,
+      "rms": 65.64380661049381
+    },
+    "angles": {
+      "max_abs": 1469.1536202119619,
+      "rms": 67.8543833122927
+    },
+    "torsions": {
+      "max_abs": 746.6777138903616,
+      "rms": 22.427126754021366
+    },
+    "direct_nonbonded": {
+      "max_abs": 2362.5958461528644,
+      "rms": 575.015630010106
+    },
+    "reciprocal_pme": {
+      "max_abs": 736.5975960980617,
+      "rms": 45.6956857720053
+    },
+    "bonded": {
+      "max_abs": 2081.1270208784886,
+      "rms": 59.85432956836847
+    },
+    "total": {
+      "max_abs": 2568.3383256299257,
+      "rms": 573.0953923814499
+    }
+  },
+  "reassembly_absolute_limit": 1e-08,
+  "max_absolute_differences": {
+    "sum_vs_all_groups": 3.865352482534945e-12,
+    "sum_vs_archived_same_mesh": 3.865352482534945e-12,
+    "all_groups_vs_archived_same_mesh": 0.0,
+    "bonded_plus_direct_vs_archived_nonreciprocal": 3.950617610826157e-12
+  },
+  "comparison_to_fine_reference": {
+    "candidate_sha256": "94385215331d28697dd3f4f6a33aa52cf58b53630f67c54f044f51b2fd432940",
+    "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+    "components": 800895,
+    "reference_grid": [
+      800,
+      840,
+      1050
+    ],
+    "reference_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+    "limits": {
+      "force_component_absolute_kj_mol_nm": 0.01,
+      "force_component_relative": 0.0001,
+      "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+      "reference_force_convergence_relative": 1e-05
+    },
+    "comparisons": {
+      "force_component": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853470727,
+        "tolerance_kj_mol_nm": 0.01002640704757884,
+        "worst_ratio": 0.33190951032397326
+      },
+      "reference_force_convergence": {
+        "failed_components": 2451,
+        "failed_atoms": 2093,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853470727,
+        "tolerance_kj_mol_nm": 0.001002640704757884,
+        "worst_ratio": 3.3190951032397327
+      }
+    }
+  },
+  "groups_npz_sha256": "812fe4876dff2a5e23f7c27f9f082f38734274108ddeedfc17e777e83166fe57",
+  "previous_worst_cuda_components": {
+    "mixed": {
+      "atom_one_based": 2135,
+      "axis": "z",
+      "bonded": -114.5768637773545,
+      "bonds": 170.83078088024644,
+      "angles": -391.84107245702575,
+      "torsions": 106.4334277994248,
+      "direct_nonbonded": 189.01636462462864,
+      "reciprocal_pme": -74.30089771731132,
+      "reassembled": 0.1386031299628172,
+      "fine_reference": 0.13941186518991344,
+      "saved_cuda_total": -0.6237190393730998
+    },
+    "double": {
+      "atom_one_based": 13652,
+      "axis": "y",
+      "bonded": 62.01156557035488,
+      "bonds": -1.67790771676551e-07,
+      "angles": 39.678877784720385,
+      "torsions": 22.33268795342527,
+      "direct_nonbonded": -55.72064900034071,
+      "reciprocal_pme": -6.290920461386749,
+      "reassembled": -3.8913725735056914e-06,
+      "fine_reference": -2.7044617065818954e-05,
+      "saved_cuda_total": -2147483641.708791
+    }
+  },
+  "double_cuda_offset_check": {
+    "offset_magnitude": 2147483648,
+    "absolute_band": 0.01,
+    "residual_baselines": {
+      "bonded_plus_direct": {
+        "within_band": 800608,
+        "median_distance": 0.0001327991485595703,
+        "p99_distance": 0.0019021177291869973
+      },
+      "complete_cpu_force": {
+        "within_band": 1465,
+        "median_distance": 18.495311737060547,
+        "p99_distance": 168.52075384616836
+      },
+      "zero": {
+        "within_band": 147,
+        "median_distance": 303.922833442688,
+        "p99_distance": 1570.5119086170191
+      }
+    }
+  }
+}

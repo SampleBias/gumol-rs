@@ -10,6 +10,10 @@ there is no automatic readiness claim based solely on a completed checklist.
 
 **Production disposition is no-go.** Zero of the 16 planned one-nanosecond pilots qualify. The 80-replica screen and the conditional lead extensions remain pending. The numerical controls below support software development. They supply no comparative study outcome or evidence of therapeutic efficacy. [Pilot and resource record](phase-07-pilots-and-capacity.md)
 
+**27 November update.** The local software handoff is closed. A restored structural measurement traced back through two segments to the pinned water-control origin. Substituted coordinates and a wrong origin digest were rejected. The E343D grid comparison and short reference GPU pressure/restart checks at both temperatures have also passed since the packet below. Model qualification, scientific pilots, capacity and independent final review remain open. [Handoff evidence](phase-08-application-audit.md#local-engineering-rehearsal) · [Model qualification update](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md)
+
+The subsequent OpenMM benchmarks measured CUDA throughput at both temperatures. The original mesh failed the saved-frame comparison in OpenMM Reference. The finer mesh passed the application tolerance in OpenMM Reference and failed it on CUDA in both mixed and double precision. CXCR4 still has zero qualifying membrane windows. Reselecting the SOD3 embedding field cleared the geometry boundary for feasibility work. Both model releases remain on hold. [Model-qualification measurements and limits](../../research-results/20261030-sod3-cxcr4/gates/20261127/model-qualification/README.md)
+
 | Evidence and date | Scope established | Open decision and phase to reopen |
 | --- | --- | --- |
 | [Phase 1 approval, 7 Nov](phase-01-approval-v0.3.md) | The user approved the versioned planning protocol, inference criteria, matrix and random streams. The decision records all three SHA-256 values. | Freeze model-specific limits and equilibration before pilot evaluation. Reopen Phase 1 for a change to any criterion. |

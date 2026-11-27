@@ -96,15 +96,39 @@ def integer(value, low, high):
     return type(value) is int and low <= value <= high
 
 
+def bound_origin(spec):
+    binding = spec["origin"]
+    require(set(binding) == {"record", "sha256"} and isinstance(binding["record"], str)
+            and digest(binding["record"].encode("utf-8")) == binding["sha256"], "origin record digest differs")
+    origin = load_json(binding["record"])
+    require(origin["kind"] in ("phase6-equilibration-release-v1", "phase6-synthetic-origin-v1")
+            and origin["accepted"] is True, "expected an accepted origin record")
+    cell = origin["cell"]
+    require(set(cell) == {"protein", "construct", "temperature_K", "replicate"}
+            and type(cell["replicate"]) is int and cell["replicate"] == spec["replicate_seed"]
+            and f'{cell["protein"]}_{cell["construct"]}' == spec["protein"]
+            and cell["temperature_K"] == f'{spec["temperature_k"]:.2f}'
+            and float(cell["temperature_K"]) == spec["temperature_k"], "origin cell differs from specification")
+    for role in ("coordinates", "topology"):
+        require(origin[role + "_sha256"] == spec["inputs"][role]["sha256"], f"origin {role} digest differs")
+    if "model_start" in origin:
+        require(type(origin["model_start"]) is int and origin["model_start"] in (41001, 41002),
+                "unknown origin model start")
+    require(("model_start" in origin) == (cell["protein"] == "CXCR4"), "origin model start differs from family")
+    return origin
+
+
 def check_spec(spec):
     keys = {"version", "purpose", "profile", "stage", "protein", "condition", "replicate_seed", "temperature_k",
             "ensemble", "backend", "frame_every", "total_steps", "wall_seconds", "address_space_mib",
             "file_limit_mib", "inputs", "worker_sha256"}
-    if spec.get("version") == 2:
+    if spec.get("version") == 3:
+        keys.add("origin")
+    if spec.get("version") == 2 or (spec.get("version") == 3 and "target_host" in spec):
         keys.add("target_host")
         require(spec.get("target_host") == "rtx-pro-6000" and spec.get("backend") == "strict-gpu",
                 "target host requires the RTX PRO 6000 strict-GPU profile")
-    require(set(spec) == keys and type(spec["version"]) is int and spec["version"] in (1, 2)
+    require(set(spec) == keys and type(spec["version"]) is int and spec["version"] in (1, 2, 3)
             and spec["purpose"] == "engineering" and spec["profile"] in TIMESTEP_FS, "unsupported attempt specification")
     require(spec["stage"] in ("pilot", "screen"), "unknown source matrix stage")
     require(spec["ensemble"] in ("nvt", "npt") and spec["backend"] in ("cpu", "strict-gpu"), "unsupported controls or backend")
@@ -122,6 +146,8 @@ def check_spec(spec):
         require(set(ref) == {"path", "sha256"} and isinstance(ref["path"], str) and ref["path"], "invalid input reference")
         pins.append(ref["sha256"])
     require(all(isinstance(p, str) and len(p) == 64 and set(p) <= set("0123456789abcdef") for p in pins), "invalid SHA-256 pin")
+    if "origin" in spec:
+        bound_origin(spec)
 
 
 def matrix(worker, manifest, table):
@@ -187,6 +213,11 @@ def controls(spec, row, spec_hash):
 def select(worker, manifest, table, spec):
     rows = [r for r in matrix(worker, manifest, table) if all(r[k] == spec[k] for k in ("stage", "protein", "condition", "replicate_seed"))]
     require(len(rows) == 1, "selected cell absent or ambiguous")
+    if "origin" in spec:
+        cell = bound_origin(spec)["cell"]
+        identity = [spec["stage"], cell["protein"], cell["construct"], cell["temperature_K"], str(cell["replicate"])]
+        require(rows[0]["run_id"] == digest(canonical([sha(manifest), sha(table), *identity])),
+                "origin differs from selected matrix row")
     return rows[0]
 
 
@@ -522,6 +553,10 @@ def specification(args):
     for role in ROLES:
         path = getattr(args,role).resolve(strict=True)
         spec["inputs"][role] = {"path":str(path), "sha256":sha(path)}
+    origin, pin = getattr(args, "origin", None), getattr(args, "origin_sha256", None)
+    require((origin is None) == (pin is None), "supply an origin and its independently retained digest together")
+    if origin is not None:
+        spec.update(version=3, origin={"record": origin.read_bytes().decode("utf-8"), "sha256": pin})
     check_spec(spec)
     select(args.worker.resolve(),args.study,args.matrix,spec)
     return spec
@@ -538,6 +573,8 @@ def main():
     for name in ("worker","study","topology","coordinates","selections"):
         specification_parser.add_argument(name,type=Path)
     specification_parser.add_argument("--matrix",type=Path,default=DEFAULT_MATRIX)
+    specification_parser.add_argument("--origin", type=Path, help="Phase 6 release or synthetic rehearsal record")
+    specification_parser.add_argument("--origin-sha256", help="independently retained digest of the origin file")
     for name in ("stage","protein","condition","ensemble","backend"):
         specification_parser.add_argument("--"+name,required=True)
     for name in ("replicate-seed","frame-every","total-steps","wall-seconds","address-space-mib","file-limit-mib"):

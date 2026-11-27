@@ -6,8 +6,12 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
+#[path = "study_capacity/pilot_io.rs"]
+mod pilot_io;
 #[path = "study_capacity/recovery.rs"]
 mod recovery;
+#[path = "support/study_frames.rs"]
+mod study_frames;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -105,10 +109,15 @@ struct Construct {
     additional_if_selected: Option<Workload>,
 }
 
-fn project(root: &Path, recovery: Option<recovery::Retention>) -> Result<Value> {
+fn project(
+    root: &Path,
+    recovery: Option<recovery::Retention>,
+    scratch: Option<&Path>,
+) -> Result<Value> {
     let matrix = MATRIX.read(root)?;
     let sod3 = serde_json::from_str(&SOD3.read(root)?)?;
     let cxcr4 = serde_json::from_str(&CXCR4.read(root)?)?;
+    let mut io_rows = Vec::new();
     let mut constructs = BTreeMap::new();
     let mut pilots = Workload::default();
     let mut screens = Workload::default();
@@ -116,7 +125,9 @@ fn project(root: &Path, recovery: Option<recovery::Retention>) -> Result<Value> 
     // The pinned v0.1 CSV has eleven unquoted fields and integer durations in ns.
     for line in matrix.lines().skip(1) {
         let fields: Vec<_> = line.split(',').collect();
-        let &[stage, family, construct, role, _, _, _, _, _, _, ns] = fields.as_slice() else {
+        let &[stage, family, construct, role, temperature, replica, seed, _, _, _, ns] =
+            fields.as_slice()
+        else {
             return Err("invalid v0.1 matrix row".into());
         };
         let ns = ns.parse::<u64>()?;
@@ -130,6 +141,15 @@ fn project(root: &Path, recovery: Option<recovery::Retention>) -> Result<Value> 
         });
         match stage {
             "pilot" => {
+                if let Some(scratch) = scratch {
+                    let frames = ns * 1000 / FRAME_SPACING_PS;
+                    io_rows.push(pilot_io::Trial {
+                        construct: format!("{family}_{construct}"),
+                        temperature_k: temperature.parse()?,
+                        replica: replica.parse()?,
+                        measurement: pilot_io::measure(scratch, atoms, frames, seed.parse()?)?,
+                    });
+                }
                 pilots.add_replica(ns, entry.atoms);
                 entry.pilot.add_replica(ns, entry.atoms);
             }
@@ -153,6 +173,9 @@ fn project(root: &Path, recovery: Option<recovery::Retention>) -> Result<Value> 
             "backup copies", "analysis and scratch files", "filesystem overhead"],
         "constructs": constructs, "pilot": pilots, "screen": screens
     });
+    if scratch.is_some() {
+        report["pilot_io"] = pilot_io::summarize(io_rows, &pilots)?;
+    }
     if let Some(retention) = recovery {
         let comparator = constructs.get("CXCR4_E343D").ok_or("missing E343D comparator")?;
         report["recovery_scenario"] = retention.project(root, comparator)?;
@@ -180,6 +203,12 @@ fn main() -> Result<()> {
                 .value_parser(clap::value_parser!(u64))
                 .requires("segment-frames"),
         )
+        .arg(
+            clap::Arg::new("measure-pilot-io")
+                .long("measure-pilot-io")
+                .value_name("SCRATCH_DIRECTORY")
+                .help("Write, back up, restore and verify synthetic TRRs for all pilot rows"),
+        )
         .get_matches();
     let root = args.get_one::<String>("repository").ok_or("missing repository path")?;
     let retention = args
@@ -189,7 +218,11 @@ fn main() -> Result<()> {
             segment_frames,
             backup_copies,
         });
-    println!("{}", serde_json::to_string_pretty(&project(Path::new(root), retention)?)?);
+    let scratch = args.get_one::<String>("measure-pilot-io").map(Path::new);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&project(Path::new(root), retention, scratch)?)?
+    );
     Ok(())
 }
 
@@ -220,7 +253,7 @@ mod tests {
 
     #[test]
     fn matrix_totals_and_conditional_extensions() -> Result<()> {
-        let plan = project(Path::new(env!("CARGO_MANIFEST_DIR")), None)?;
+        let plan = project(Path::new(env!("CARGO_MANIFEST_DIR")), None, None)?;
         assert_eq!(plan["pilot"]["trr_bytes"], 11_068_713_600_u64);
         assert_eq!(plan["screen"]["trr_bytes"], 1_106_801_280_000_u64);
         for (stage, replicas, ns, frames) in [("pilot", 16, 16, 1600), ("screen", 80, 1600, 160000)]
@@ -252,7 +285,7 @@ mod tests {
         let path = directory.path().join(MATRIX.path);
         fs::create_dir_all(path.parent().unwrap())?;
         fs::write(path, "incomplete matrix")?;
-        assert!(project(directory.path(), None)
+        assert!(project(directory.path(), None, None)
             .unwrap_err()
             .to_string()
             .contains("differs from the pinned"));
@@ -266,7 +299,7 @@ mod tests {
             segment_frames: NonZeroU64::new(100).unwrap(),
             backup_copies: 1,
         };
-        let plan = project(root, Some(policy))?;
+        let plan = project(root, Some(policy), None)?;
         let recovery = &plan["recovery_scenario"];
         assert_eq!(recovery["construct"], "CXCR4_E343D");
         assert_eq!(recovery["pilot"]["retained_subtotal_bytes"], 6_303_186_840_u64);

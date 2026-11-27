@@ -1,6 +1,6 @@
 # Phase 7 — Pilots and capacity
 
-The receptor-bound membrane criteria now have a prospective engineering freeze. The current SOD3 zinc decision holds study release. [Study-model qualification](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md)
+The receptor-bound membrane criteria now have a prospective engineering freeze. Both model families still await release for scientific pilots. [Current model decisions](../../research-results/20261030-sod3-cxcr4/gates/20261127/model-qualification/README.md)
 
 **Local engineering closed on 25 November 2026.** The user selected local engineering closeout with the scientific gates open. Zero of 16 planned one-nanosecond pilots qualify. Pilot execution awaits acceptance of Phases 1–6 for the pilot scope. The intended-host benchmark, allocation and resource-budget decision remain open. [Dated closeout and reproduction](../../research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md) · [Phase index](README.md)
 
@@ -25,6 +25,30 @@ From the repository root, generate the JSON breakdown by construct or run its re
 ```sh
 cargo run --locked --offline --release -p gumol --example study_capacity
 cargo test --locked --offline --release -p gumol --example study_capacity
+```
+
+### Full-panel local storage and recovery check, 27 November
+
+The local disk test wrote one synthetic trajectory for each of the 16 planned replicas, using the four archived atom counts. It saved 100 frames per file at the planned steps from 5,000 to 500,000. Each file was copied to backup, restored and reopened. The first pass recovered all 1,600 frames and measured **11,068,713,600 logical bytes per copy**, exactly the projection. The largest replica occupied 742,879,200 bytes. Processing replicas one at a time required at most 2,228,637,600 logical trajectory bytes for live, backup and restore together. These figures cover positions, velocities, cell and frame headers. Checkpoints, logs, filesystem overhead and other retained files need separate space. [First measurement](../../research-results/20261030-sod3-cxcr4/gates/20261127/phase-07-capacity/pilot-io-first.json)
+
+A second full pass regenerated the fixtures from the matrix seeds. All 16 file digests matched the first pass. After restore, every one of the **2,767,130,400 position and velocity components** matched the expected single-precision TRR value exactly. The native reader checked the cell, step and time of every frame. Across the panel, backup copying, hashing and file synchronization took 67.49 seconds. The restore copy took 97.41 seconds, followed by 110.91 seconds to hash and inspect the restored files. [Second measurement and per-replica timings](../../research-results/20261030-sod3-cxcr4/gates/20261127/phase-07-capacity/pilot-io-verified.json)
+
+The pilot readout now reports completion of the 1 ns schedule separately from completion of the submitted job. A repeat of the 342-atom water control exercised the normal worker, restart, backup, restore and monitor. The readout reported 20 ps, two frames and incomplete pilot coverage. All 10,000 step samples, both trajectory frames and the final checkpoint were byte-identical to a fresh uninterrupted run. Worker time for the two segments totaled 220.47 seconds, compared with 300.27 seconds in the previous local run. These are observations of the water fixture under uncontrolled host load. [Repeat and continuous-control digests](../../research-results/20261030-sod3-cxcr4/gates/20261127/phase-07-capacity/water-repeat.json) · [Earlier water control](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/water-cadence-control.json)
+
+To repeat the storage measurement, supply a scratch directory on the filesystem being measured. The planner removes each temporary replica after verification and writes its report to stdout. The run used a local Btrfs SSD with Zstandard compression at level 3, uncontrolled page-cache state and some overlap with the CPU water control. Copies used ordinary reads and writes with file synchronization. The clocks measure local file operations, generation and verification. [Measurement code](../../examples/study_capacity/pilot_io.rs)
+
+```sh
+cargo run --locked --offline --release -p gumol --example study_capacity -- --measure-pilot-io "$scratch"
+python3 -B research-results/20261030-sod3-cxcr4/gates/20261127/phase-07-capacity/check_measurements.py
+```
+
+The water repeat used the repository's Amber fixture and its embedded matrix, screen row `recovery_water`, physiologic condition, replicate 1, thermostat target 303.15 K, one CPU thread and fixed-cell NVT. The specification used 2 fs, 10,000 steps and output every 5,000 steps. The two sample logs added 1,520,236 bytes to this fixture's retention requirement. A study-GPU allowance needs measurements with the device counters enabled. [Fixture](../../tests/data/phase5-recovery/water.tar.xz) · [Benchmark runner](../../scripts/phase7_sustained_benchmark.py)
+
+Nine Rust tests and five Python monitor and backup tests passed. The Rust readback regression rejected a finite coordinate with an incorrect value. A separate check rejected a changed per-replica digest in the repeated panel. For the Rust development checks, run
+
+```sh
+cargo test --locked --offline --release -p gumol --features pme --example study_capacity --example study_segment
+cargo clippy --locked --offline --release -p gumol --features pme --example study_capacity --example study_segment -- -D warnings
 ```
 
 ## E343D checkpoint and recovery costs
@@ -148,4 +172,4 @@ E343D 41001 passed pre-heating grid convergence. After a pair-energy summation r
 
 **Owner:** Not yet assigned. **Reviewer selection:** Deferred.
 
-**Pilot prerequisites remain open.** SOD3 requires metal-force qualification and a repeat of the geometry checks on the selected study chemistry. CXCR4 requires study-temperature and pressure qualification. The intended backend, full recovery path and resource budget also await qualification or acceptance. [SOD3 model record](phase-03-sod3-models.md) · [CXCR4 model record](phase-04-cxcr4-models.md) · [Execution and recovery](phase-05-execution-and-recovery.md)
+**Pilot prerequisites remain open.** SOD3 needs metal-force qualification and repeat geometry checks on the selected chemistry. CXCR4 needs the two successive 4 ns membrane windows for each required start and temperature. Once a representative E343D start is released, its specified two-interval, 20 ps RTX benchmark can measure sustained throughput under the intended settings. The 16 scientific pilots and the resource decision still await their required evidence. [Model decisions](../../research-results/20261030-sod3-cxcr4/gates/20261127/model-qualification/README.md) · [Membrane criteria](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/MODEL_QUALIFICATION.md) · [Benchmark protocol](../../research-results/20261030-sod3-cxcr4/gates/20261126/phase-07-qualification/README.md#sustained-benchmark)

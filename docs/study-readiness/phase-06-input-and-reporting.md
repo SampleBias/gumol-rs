@@ -4,6 +4,8 @@ The production-format adapter reads a normalized post-equilibration NVT trajecto
 
 ## Screen manifest v1
 
+For structural measurements from a restored Phase 5 version 3 specification, supply the pinned origin digest to the engineering adapter as well as the terminal record digest. Its readout includes the release identity and the checkpoint, step interval and TRR digest for each segment. Version 1 and 2 backups retain their existing conditioned-model checks. [Origin-bound execution and analysis procedure](phase-08-application-audit.md#local-engineering-rehearsal)
+
 The manifest is a JSON object. File references have a `path` (relative to the manifest or absolute) and the SHA-256 of its bytes in `sha256`. Obtain the expected manifest digest from the producer through the project's accepted evidence process. A checksum identifies bytes. The scientific review supplies their authority.
 
 | Field | Required content |

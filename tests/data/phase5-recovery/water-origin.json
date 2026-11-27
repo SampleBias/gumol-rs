@@ -1,0 +1,8 @@
+{
+  "kind": "phase6-synthetic-origin-v1",
+  "accepted": true,
+  "scope": "Local engineering rehearsal with the archived 342-atom water control",
+  "cell": {"protein": "recovery", "construct": "water", "temperature_K": "310.15", "replicate": 1},
+  "coordinates_sha256": "0e05ed2ba66f5b0655cefd058bc6997e3680221ee1cbf79643cfab2b26f6a6b4",
+  "topology_sha256": "fd8422acb688a50b427cbaf96f45fdc35d39583244c78e16656913256ec32837"
+}

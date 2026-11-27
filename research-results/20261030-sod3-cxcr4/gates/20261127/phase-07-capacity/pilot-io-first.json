@@ -1,0 +1,240 @@
+{
+  "sources": [
+    {
+      "path": "docs/study-readiness/study-matrix-v0.1.csv",
+      "sha256": "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0"
+    },
+    {
+      "path": "research-results/20261030-sod3-cxcr4/gates/20261124/phase-05-recovery/local-closeout.json",
+      "sha256": "7555015c2bef0292978fd295d3a7723d3ca8f0568709fc75028e29d9a446209a"
+    },
+    {
+      "path": "research-results/20261030-sod3-cxcr4/gates/20261122/phase-04-cxcr4/membranes/panel-readback.json",
+      "sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843"
+    }
+  ],
+  "pilot": {
+    "replicas": 16,
+    "scheduled_frames": 1600,
+    "simulated_ns": 16,
+    "steps": 8000000,
+    "trr_bytes": 11068713600
+  },
+  "pilot_io": {
+    "frames_verified": 1600,
+    "planned_minus_measured_bytes": 0,
+    "replicas": 16,
+    "scope": "local synthetic TRR write, backup and restore; no MD integration",
+    "trajectory_bytes": 11068713600,
+    "trials": [
+      {
+        "atoms": 309516,
+        "backup_copy_hash_sync_seconds": 3.983419973,
+        "construct": "SOD3_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.760846355,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 3.572251947,
+        "restored_hash_and_frame_readback_seconds": 6.06783038,
+        "sha256": "90ad89fd4246a837b5f920e5c345cd7a453c84c6895380292ddbc4544190e0b9",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 742850400
+      },
+      {
+        "atoms": 309516,
+        "backup_copy_hash_sync_seconds": 3.754030353,
+        "construct": "SOD3_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.17799014,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 7.3689405820000005,
+        "restored_hash_and_frame_readback_seconds": 7.015199712,
+        "sha256": "f5354c3e8b77f489c7f5ac2d3a6c81758af5a5fe303dc9e53af392f4ea937645",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 742850400
+      },
+      {
+        "atoms": 309516,
+        "backup_copy_hash_sync_seconds": 9.176024124,
+        "construct": "SOD3_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 6.227400652,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 15.733170606,
+        "restored_hash_and_frame_readback_seconds": 6.587960455,
+        "sha256": "b21ba73929f9e23d387fedf068566138fb82f95a43d7871ac0975559a43998d8",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 742850400
+      },
+      {
+        "atoms": 309516,
+        "backup_copy_hash_sync_seconds": 3.804615253,
+        "construct": "SOD3_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.322666669,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 6.848712626,
+        "restored_hash_and_frame_readback_seconds": 6.523451503,
+        "sha256": "2e6e8b9fe86b4d2c4f9d957f55a4cc108f277abbf52132f1fe717f5e8b2939ed",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 742850400
+      },
+      {
+        "atoms": 309528,
+        "backup_copy_hash_sync_seconds": 3.728374962,
+        "construct": "SOD3_C195S",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 6.247288073,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 4.758189375,
+        "restored_hash_and_frame_readback_seconds": 5.6523242620000005,
+        "sha256": "cb3337d06628fb6f3f9bd0c2fb9aa30a1850b94d3803932888efc1851934f82f",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 742879200
+      },
+      {
+        "atoms": 309528,
+        "backup_copy_hash_sync_seconds": 7.297152943,
+        "construct": "SOD3_C195S",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 6.5417508,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 4.912589472,
+        "restored_hash_and_frame_readback_seconds": 6.042014165,
+        "sha256": "cd1eec0ef7ee9de33eeabf84e0028b427841f44ae53e01207c91d9122c1fc1c2",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 742879200
+      },
+      {
+        "atoms": 309528,
+        "backup_copy_hash_sync_seconds": 10.762937531,
+        "construct": "SOD3_C195S",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 10.004431637,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 3.9597779539999998,
+        "restored_hash_and_frame_readback_seconds": 5.850420433,
+        "sha256": "691c27c92174e77bbd3fa062c441563aba910e2b77147e5e5c0e269ce80ec3a2",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 742879200
+      },
+      {
+        "atoms": 309528,
+        "backup_copy_hash_sync_seconds": 6.870538702,
+        "construct": "SOD3_C195S",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.43646926,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 4.604207347,
+        "restored_hash_and_frame_readback_seconds": 6.257431487,
+        "sha256": "c33d7c309858aa95965d8066df45a46a644b163a13686c2d281b7cafd17639ba",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 742879200
+      },
+      {
+        "atoms": 266965,
+        "backup_copy_hash_sync_seconds": 6.990682433,
+        "construct": "CXCR4_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.29430288,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 3.576930825,
+        "restored_hash_and_frame_readback_seconds": 6.150394356,
+        "sha256": "537837aafbc566ffa2e43ad09758c771c34cb4b3062bc7c32a8e93d478f2282a",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 640728000
+      },
+      {
+        "atoms": 266965,
+        "backup_copy_hash_sync_seconds": 3.335465565,
+        "construct": "CXCR4_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.596409206,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 4.6464178910000005,
+        "restored_hash_and_frame_readback_seconds": 5.369876643,
+        "sha256": "8cbfb64225a7c5e2405dc049083fdb39eb39e458584e80ba5957a0c4958ccda2",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 640728000
+      },
+      {
+        "atoms": 266965,
+        "backup_copy_hash_sync_seconds": 4.530798711,
+        "construct": "CXCR4_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 5.744922056,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 4.297279849,
+        "restored_hash_and_frame_readback_seconds": 5.795956592,
+        "sha256": "734392156e96c07a4ff38312df1048a2034b0725af4b156666b84a58aff5e5f8",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 640728000
+      },
+      {
+        "atoms": 266965,
+        "backup_copy_hash_sync_seconds": 3.1809014700000002,
+        "construct": "CXCR4_reference",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.648630659,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 4.429306198,
+        "restored_hash_and_frame_readback_seconds": 5.664064599,
+        "sha256": "e1c3c0375795563c3898c71529f2638add976ac5870aafccdbbfc348fbe0ab09",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 640728000
+      },
+      {
+        "atoms": 266962,
+        "backup_copy_hash_sync_seconds": 4.290460814,
+        "construct": "CXCR4_E343D",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 6.705963234,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 11.510182601,
+        "restored_hash_and_frame_readback_seconds": 5.9658284,
+        "sha256": "bf85a4d01eef1daf443a8927f87698d4ce09c7bcb37b682ee14d5ff178d2707e",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 640720800
+      },
+      {
+        "atoms": 266962,
+        "backup_copy_hash_sync_seconds": 4.475112198,
+        "construct": "CXCR4_E343D",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 7.663063388,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 5.059840172,
+        "restored_hash_and_frame_readback_seconds": 6.129241901,
+        "sha256": "213b3358192e026812bb2ec4175bcb40dad8fccc9cc1f4e7731ac2aadda93349",
+        "temperature_K": 310.15,
+        "trajectory_bytes": 640720800
+      },
+      {
+        "atoms": 266962,
+        "backup_copy_hash_sync_seconds": 6.294173601,
+        "construct": "CXCR4_E343D",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 4.186330782,
+        "replica": 1,
+        "restore_copy_hash_sync_seconds": 7.872148984,
+        "restored_hash_and_frame_readback_seconds": 5.6926093909999995,
+        "sha256": "ec2b818c922ec57f93bdfe00e76df18867a102ce7040a05c29dc6668e0d40846",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 640720800
+      },
+      {
+        "atoms": 266962,
+        "backup_copy_hash_sync_seconds": 11.015392953,
+        "construct": "CXCR4_E343D",
+        "frames_verified": 100,
+        "generate_write_sync_seconds": 5.760584927,
+        "replica": 2,
+        "restore_copy_hash_sync_seconds": 13.207756898,
+        "restored_hash_and_frame_readback_seconds": 5.650021257,
+        "sha256": "aa1c17ca80b40cd7fe7223b932a14efc4fc3878259f16d29db1ffc15302c73c3",
+        "temperature_K": 330.0,
+        "trajectory_bytes": 640720800
+      }
+    ]
+  }
+}

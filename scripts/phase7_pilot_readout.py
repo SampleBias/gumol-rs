@@ -12,6 +12,27 @@ from study_attempt import TIMESTEP_FS, completed_record, load_json, require, sha
 from study_backup import backup_segments, verify_backup
 
 
+# Phase 1 working protocol v0.2 and approval v0.3 specify the post-equilibration NVT schedule.
+PILOT_DURATION_FS = 1_000_000
+PILOT_TIMESTEP_FS = 2
+PILOT_FRAME_SPACING_FS = 10_000
+
+
+def pilot_schedule_coverage(spec, end, frames):
+    timestep = TIMESTEP_FS[spec["profile"]]
+    cadence_fs = timestep * spec["frame_every"]
+    require(frames == end // spec["frame_every"], "frame counts differ from the verified schedule")
+    matches = (spec["ensemble"] == "nvt" and timestep == PILOT_TIMESTEP_FS
+               and cadence_fs == PILOT_FRAME_SPACING_FS and spec["total_steps"] * timestep == PILOT_DURATION_FS)
+    planned_frames = PILOT_DURATION_FS // PILOT_FRAME_SPACING_FS
+    return {
+        "planned_duration_fs": PILOT_DURATION_FS, "planned_frames": planned_frames,
+        "observed_duration_fs": end * timestep, "observed_frames": frames,
+        "observed_frame_spacing_fs": cadence_fs, "matches_planned_schedule": matches,
+        "covers_full_pilot_schedule": matches and end * timestep == PILOT_DURATION_FS and frames == planned_frames,
+    }
+
+
 def add_loop_profile(native, sections):
     profile = native["step_loop_profile"]
     timing = native.get("timing_seconds")
@@ -49,11 +70,16 @@ def readout(backup, terminal_pin, monitor):
     peak_rss = []
     profile_sections = {}
     unattributed = []
+    frame_counts = []
     pin = terminal_pin
     for path in reversed(paths):
         record = completed_record(path, pin)
         files = record["files"]
         native, _ = pinned_record(path / "native.json", files["native.json"]["sha256"])
+        require((native["start"], native["end"]) == (record["start"], record["end"])
+                and type(native["frames"]) is int and native["frames"] >= 0,
+                "native frame receipt differs from segment record")
+        frame_counts.append((record["end"] - record["start"], native["frames"]))
         use = record["resource_use"]
         wall = use["wall_seconds"]
         require(use["exit_code"] == 0 and use["timed_out"] is False
@@ -75,6 +101,9 @@ def readout(backup, terminal_pin, monitor):
                          "sha256": files["samples.jsonl"]["sha256"]})
         pin = record["parent"]["record_sha256"] if record["parent"] else None
     spec, _ = pinned_record(paths[0] / "spec.json", record["spec_sha256"])
+    require(all(steps == count * spec["frame_every"] for steps, count in frame_counts),
+            "segment frame count differs from the verified schedule")
+    coverage = pilot_schedule_coverage(spec, receipt["end"], sum(count for _, count in frame_counts))
     timestep = TIMESTEP_FS[spec["profile"]]
     monitor = monitor.resolve(strict=True)
     monitor_pin = sha(monitor)
@@ -92,6 +121,7 @@ def readout(backup, terminal_pin, monitor):
         totals = {k: math.fsum(t[k] for t in native_timings) for k in ("setup", "step_loop", "finalize")}
     report = {
         "kind": "phase7-engineering-readout-v1", "qualified_study_pilot": False,
+        "pilot_schedule": coverage,
         "backup": receipt, "spec_sha256": record["spec_sha256"], "monitor_sha256": monitor_pin,
         "protein": spec["protein"], "backend": spec["backend"], "ensemble": spec["ensemble"],
         "temperature_target_K": spec["temperature_k"], "replicate_seed": spec["replicate_seed"],

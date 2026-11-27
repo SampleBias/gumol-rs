@@ -1,0 +1,341 @@
+{
+  "kind": "cxcr4-double-precision-reciprocal-split-v1",
+  "measurement": {
+    "platform": "CUDA",
+    "precision": "double",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887",
+    "properties": {
+      "Precision": "double",
+      "DeviceIndex": "0",
+      "UseCpuPme": "false",
+      "DeterministicForces": "true"
+    },
+    "openmm": "8.6.1.dev-b399af4",
+    "numpy": "2.5.5",
+    "force_unit": "kJ/mol/nm",
+    "atoms": 266965,
+    "constraints": 235151,
+    "mesh": [
+      512,
+      540,
+      672
+    ],
+    "alpha_per_nm": 4.5,
+    "amber_sha256": {
+      "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+      "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+    },
+    "frame_arrays_sha256": {
+      "positions": "1c4877d795ac65b2d31aa4bac362c5a2d4153a490ab920bab5275015f0fe74e8",
+      "box": "c5cf58fc8d1f034c62d00110d2d9515c521974e88c0fbe410091c82b0ebfd4a4"
+    },
+    "worker_sha256": "6ef439609cb6dd6369270704e148588240fb9b54d7e0a7ea0559195cd4d87a87",
+    "benchmark_sha256": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+    "force_sha256": {
+      "original_total": "7dc4fa781c5903a520afe1430569726a4a15267ec96674e7971471639f31beca",
+      "reciprocal": "1235b1a5c38d43c547964655aeb470f14690a19021ff5823318dd38bb92af460",
+      "nonreciprocal": "c3f61144c05943c1c9e065f0596ad6f1b59d03433a6dca061fd68f5b69e10045",
+      "grouped_total": "7dc4fa781c5903a520afe1430569726a4a15267ec96674e7971471639f31beca"
+    },
+    "empty_group_max_abs": 0.0,
+    "reverse_order_max_abs_difference": {
+      "nonreciprocal": 0.0,
+      "reciprocal": 2147484384.597577
+    }
+  },
+  "cpu_groups_sha256": "812fe4876dff2a5e23f7c27f9f082f38734274108ddeedfc17e777e83166fe57",
+  "previous_receipt_sha256": "a6b6414db7ed8a11f992802ad7804a455d2ccaf37dc35f70967c01cab3d34870",
+  "archived_platform_total_sha256": "7dc4fa781c5903a520afe1430569726a4a15267ec96674e7971471639f31beca",
+  "comparison_sha256": "5950dabdfcb7aa4ef8cfee40a0c175ed8c5bb1a72a2a2e3f0e6275d2626060b4",
+  "components": 800895,
+  "diagnostic_component_absolute": 0.01,
+  "diagnostic_component_relative": 0.0001,
+  "same_mesh_comparisons": {
+    "reciprocal": {
+      "failed_components": 0,
+      "failed_atoms": 0,
+      "max_abs_difference": 0.00014826196051842544,
+      "rms_difference": 1.8496546410738027e-05,
+      "max_abs_measured": 736.5975769299548,
+      "max_abs_reference": 736.5975960980617
+    },
+    "nonreciprocal": {
+      "failed_components": 0,
+      "failed_atoms": 0,
+      "max_abs_difference": 0.004127579407253279,
+      "rms_difference": 0.00042278605350641905,
+      "max_abs_measured": 2362.5954128990415,
+      "max_abs_reference": 2362.595846152367
+    },
+    "grouped_total": {
+      "failed_components": 800895,
+      "failed_atoms": 266965,
+      "max_abs_difference": 2147484195.2610784,
+      "rms_difference": 2147229889.543379,
+      "max_abs_measured": 2147483647.9999716,
+      "max_abs_reference": 2568.338325629925
+    },
+    "original_total": {
+      "failed_components": 800895,
+      "failed_atoms": 266965,
+      "max_abs_difference": 2147484195.2610784,
+      "rms_difference": 2147229889.543379,
+      "max_abs_measured": 2147483647.9999716,
+      "max_abs_reference": 2568.338325629925
+    }
+  },
+  "controls_at_absolute_band": {
+    "current_original_minus_archived_total": {
+      "exact_components": 800895,
+      "outside_absolute_band": 0,
+      "max_abs_difference": 0.0
+    },
+    "grouped_total_minus_current_original": {
+      "exact_components": 800895,
+      "outside_absolute_band": 0,
+      "max_abs_difference": 0.0
+    },
+    "grouped_total_minus_sum": {
+      "exact_components": 0,
+      "outside_absolute_band": 800895,
+      "max_abs_difference": 2147484195.2610846
+    },
+    "after_nearest_multiple_of_2_to_32": {
+      "exact_components": 0,
+      "outside_absolute_band": 800895,
+      "max_abs_difference": 2147483647.9999862
+    },
+    "adjusted_components": 348704
+  },
+  "reciprocal_components_within_band_of_signed_2_to_31": 0,
+  "job": {
+    "id": "6b09d75554072e8b716a6ad2",
+    "name": "cxcr4-pme-split-6ef439609cb6dd",
+    "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b09d75554072e8b716a6ad2",
+    "flavor": "rtx-pro-6000",
+    "approved_ceiling_usd": 0.75,
+    "timeout_seconds": 900,
+    "attempts": 1,
+    "price_micro_usd_per_minute": 45833,
+    "bucket": "S4MPL3BI4S/gumol-phase7-20261125",
+    "bucket_prefix": "cxcr4-pme-split-6ef439609cb6dd-fc2783b304",
+    "model_prefix": "cxcr4-npt-rerun-20261127-81e1aaf9d550",
+    "model_archive_sha256": "81e1aaf9d5503714acb0d6e450435318393500b5fe22f9d7b00d07430ab51731",
+    "image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+    "input_sha256": {
+      "cuda_reciprocal_split.py": "6ef439609cb6dd6369270704e148588240fb9b54d7e0a7ea0559195cd4d87a87",
+      "finer_cuda_check.py": "8b8a6794e712cc68a6ecd3bffa17edd740fb7f765070267c99e0d1c17942c0ee",
+      "openmm_cuda_benchmark.py": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+      "saved-frame.npz": "fc2783b304b9bd6a5add22d6c2c64ae413390cf893afc6a3615eaad7e43f881e"
+    }
+  },
+  "status": {
+    "stage": "COMPLETED",
+    "message": null,
+    "created_at": "2026-11-27 19:17:41.547000+00:00",
+    "started_at": "2026-11-27 19:17:49.169000+00:00",
+    "finished_at": "2026-11-27 19:18:33.574000+00:00",
+    "attempt_retries": 0,
+    "flavor": "rtx-pro-6000"
+  },
+  "running_seconds": 44.405,
+  "estimated_rounded_minutes": 1,
+  "estimated_compute_usd": 0.045833,
+  "estimate_basis": "Provider running interval rounded up to minutes at the returned hardware rate. Invoice unverified.",
+  "worker_log_sha256": "5753116c948234bbf122b58941e7bd0ad16f1a663916f907f511940ee08fd496",
+  "same_device_description_as_previous": true,
+  "local_reference_preflight": {
+    "kind": "cxcr4-double-precision-reciprocal-split-v1",
+    "measurement": {
+      "platform": "Reference",
+      "precision": "double",
+      "device": null,
+      "properties": {},
+      "openmm": "8.6.1.dev-b399af4",
+      "numpy": "2.5.4",
+      "force_unit": "kJ/mol/nm",
+      "atoms": 266965,
+      "constraints": 235151,
+      "mesh": [
+        512,
+        540,
+        672
+      ],
+      "alpha_per_nm": 4.5,
+      "amber_sha256": {
+        "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b"
+      },
+      "frame_arrays_sha256": {
+        "positions": "1c4877d795ac65b2d31aa4bac362c5a2d4153a490ab920bab5275015f0fe74e8",
+        "box": "c5cf58fc8d1f034c62d00110d2d9515c521974e88c0fbe410091c82b0ebfd4a4"
+      },
+      "worker_sha256": "6ef439609cb6dd6369270704e148588240fb9b54d7e0a7ea0559195cd4d87a87",
+      "benchmark_sha256": "c44ae1d179a6099947f81c2ad68c8f37efa1a0595b69afe0b043be1393d0b1ac",
+      "force_sha256": {
+        "original_total": "075a2a721dcda95224b247d27d47d79b23a4a36a34f2daea25233b26068dd53d",
+        "reciprocal": "1f32de80b6d41ef33c3d33a89becb7976eddf9a622f1199deb22dea08d5ace44",
+        "nonreciprocal": "b841f804505f2f20407acfecbf975d7f556dd15805c89d4b43f2458fedad935d",
+        "grouped_total": "075a2a721dcda95224b247d27d47d79b23a4a36a34f2daea25233b26068dd53d"
+      },
+      "empty_group_max_abs": 0.0,
+      "reverse_order_max_abs_difference": {
+        "nonreciprocal": 0.0,
+        "reciprocal": 0.0
+      }
+    },
+    "cpu_groups_sha256": "812fe4876dff2a5e23f7c27f9f082f38734274108ddeedfc17e777e83166fe57",
+    "previous_receipt_sha256": "a6b6414db7ed8a11f992802ad7804a455d2ccaf37dc35f70967c01cab3d34870",
+    "archived_platform_total_sha256": "075a2a721dcda95224b247d27d47d79b23a4a36a34f2daea25233b26068dd53d",
+    "comparison_sha256": "5950dabdfcb7aa4ef8cfee40a0c175ed8c5bb1a72a2a2e3f0e6275d2626060b4",
+    "components": 800895,
+    "diagnostic_component_absolute": 0.01,
+    "diagnostic_component_relative": 0.0001,
+    "same_mesh_comparisons": {
+      "reciprocal": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "max_abs_difference": 0.0,
+        "rms_difference": 0.0,
+        "max_abs_measured": 736.5975960980617,
+        "max_abs_reference": 736.5975960980617
+      },
+      "nonreciprocal": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "max_abs_difference": 3.950617610826157e-12,
+        "rms_difference": 9.296224901754251e-14,
+        "max_abs_measured": 2362.595846152367,
+        "max_abs_reference": 2362.595846152367
+      },
+      "grouped_total": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "max_abs_difference": 0.0,
+        "rms_difference": 0.0,
+        "max_abs_measured": 2568.338325629925,
+        "max_abs_reference": 2568.338325629925
+      },
+      "original_total": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "max_abs_difference": 0.0,
+        "rms_difference": 0.0,
+        "max_abs_measured": 2568.338325629925,
+        "max_abs_reference": 2568.338325629925
+      }
+    },
+    "controls_at_absolute_band": {
+      "current_original_minus_archived_total": {
+        "exact_components": 800895,
+        "outside_absolute_band": 0,
+        "max_abs_difference": 0.0
+      },
+      "grouped_total_minus_current_original": {
+        "exact_components": 800895,
+        "outside_absolute_band": 0,
+        "max_abs_difference": 0.0
+      },
+      "grouped_total_minus_sum": {
+        "exact_components": 195203,
+        "outside_absolute_band": 0,
+        "max_abs_difference": 4.092726157978177e-12
+      },
+      "after_nearest_multiple_of_2_to_32": {
+        "exact_components": 195203,
+        "outside_absolute_band": 0,
+        "max_abs_difference": 4.092726157978177e-12
+      },
+      "adjusted_components": 0
+    },
+    "reciprocal_components_within_band_of_signed_2_to_31": 0
+  },
+  "scope": "One static double-precision frame and one device. Group comparisons use the frozen force scale against CPU components on the same mesh. A modulo comparison tests an arithmetic hypothesis only.",
+  "previous_worst_double_component": {
+    "atom_one_based": 13652,
+    "axis": "y",
+    "cuda": {
+      "original_total": -2147483641.708791,
+      "reciprocal": -6.2909192584920675,
+      "nonreciprocal": 6.291209027403966,
+      "grouped_total": -2147483641.708791
+    },
+    "reference": {
+      "reciprocal": -6.290920461386749,
+      "nonreciprocal": 6.290916570014176,
+      "original_total": -3.891372563735729e-06,
+      "grouped_total": -3.891372563735729e-06
+    }
+  },
+  "signed_reciprocal_counts": {
+    "exact_minus_2_to_31": 0,
+    "exact_plus_2_to_31": 0,
+    "within_absolute_band_minus_2_to_31": 0,
+    "within_absolute_band_plus_2_to_31": 0
+  },
+  "ordinary_closure_components_below_minus_2_to_31": 173709,
+  "ordinary_closure_components_above_plus_2_to_31": 174995,
+  "sum_of_first_separate_reads": {
+    "same_mesh_cpu": {
+      "failed_components": 0,
+      "failed_atoms": 0,
+      "max_abs_difference": 0.004124899406150462,
+      "rms_difference": 0.00042301418686361636,
+      "max_abs_measured": 2568.3378751385026,
+      "max_abs_reference": 2568.338325629925
+    },
+    "fine_reference": {
+      "candidate_sha256": "e01ebce5056b4c3ce21d7e7462d16518e057d4490e4d1d6e43f9efd5a6888482",
+      "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+      "components": 800895,
+      "reference_grid": [
+        800,
+        840,
+        1050
+      ],
+      "reference_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+      "limits": {
+        "force_component_absolute_kj_mol_nm": 0.01,
+        "force_component_relative": 0.0001,
+        "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+        "reference_force_convergence_relative": 1e-05
+      },
+      "comparisons": {
+        "force_component": {
+          "failed_components": 0,
+          "failed_atoms": 0,
+          "worst_atom_one_based": 46904,
+          "axis": "z",
+          "error_kj_mol_nm": 0.005270916576506579,
+          "tolerance_kj_mol_nm": 0.010003211291141716,
+          "worst_ratio": 0.5269224475118512
+        },
+        "reference_force_convergence": {
+          "failed_components": 32270,
+          "failed_atoms": 23785,
+          "worst_atom_one_based": 46904,
+          "axis": "z",
+          "error_kj_mol_nm": 0.005270916576506579,
+          "tolerance_kj_mol_nm": 0.0010003211291141716,
+          "worst_ratio": 5.269224475118513
+        }
+      }
+    },
+    "max_abs_difference_against_fine": 0.005270916576506579,
+    "recount_worker_sha256": "4e77ca0ca97aab9527d6c2c4162e33ead5f5b2cfa4b600c0d6aa2dcd20324cd9"
+  },
+  "read_sequence": {
+    "original_context": [
+      "original_total"
+    ],
+    "fresh_split_context": [
+      "reciprocal",
+      "nonreciprocal",
+      "grouped_total",
+      "empty",
+      "nonreciprocal_repeat",
+      "reciprocal_repeat"
+    ],
+    "repeat_storage": "The worker retained maximum component differences for repeats and four full arrays for first reads."
+  }
+}

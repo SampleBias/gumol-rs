@@ -1,0 +1,146 @@
+{
+  "timed_mesh": {
+    "kind": "timed-mesh-double-reference-comparison-v1",
+    "mesh": [
+      270,
+      270,
+      360
+    ],
+    "reference_mesh": [
+      800,
+      840,
+      1050
+    ],
+    "alpha_per_nm": 4.5,
+    "components": 800895,
+    "platform": "Reference",
+    "openmm": "8.6.1.dev-b399af4",
+    "scope": "same fixed coordinates and direct forces; isolate reciprocal mesh choice before CUDA precision",
+    "amber_to_saved_max_coordinate_difference_nm": null,
+    "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+    "frame_sha256": "0bdf9cc3236bc3835c94c191bd639b56ad6587dac4d87357b184625cdf87435d",
+    "prior_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+    "limits": {
+      "force_component_absolute_kj_mol_nm": 0.01,
+      "force_component_relative": 0.0001,
+      "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+      "reference_force_convergence_relative": 1e-05
+    },
+    "comparisons": {
+      "force_component": {
+        "failed_components": 8418,
+        "failed_atoms": 5695,
+        "worst_atom_one_based": 26650,
+        "axis": "y",
+        "error_kj_mol_nm": 0.06067932388623376,
+        "tolerance_kj_mol_nm": 0.01000026723370848,
+        "worst_ratio": 6.067770237349103
+      },
+      "reference_force_convergence": {
+        "failed_components": 177348,
+        "failed_atoms": 125725,
+        "worst_atom_one_based": 26650,
+        "axis": "y",
+        "error_kj_mol_nm": 0.06067932388623376,
+        "tolerance_kj_mol_nm": 0.0010000267233708478,
+        "worst_ratio": 60.67770237349104
+      }
+    }
+  },
+  "candidate_mesh": {
+    "kind": "timed-mesh-double-reference-comparison-v1",
+    "mesh": [
+      512,
+      540,
+      672
+    ],
+    "reference_mesh": [
+      800,
+      840,
+      1050
+    ],
+    "alpha_per_nm": 4.5,
+    "components": 800895,
+    "platform": "Reference",
+    "openmm": "8.6.1.dev-b399af4",
+    "scope": "same fixed coordinates and direct forces; isolate reciprocal mesh choice before CUDA precision",
+    "amber_to_saved_max_coordinate_difference_nm": null,
+    "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+    "frame_sha256": "0bdf9cc3236bc3835c94c191bd639b56ad6587dac4d87357b184625cdf87435d",
+    "prior_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+    "limits": {
+      "force_component_absolute_kj_mol_nm": 0.01,
+      "force_component_relative": 0.0001,
+      "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+      "reference_force_convergence_relative": 1e-05
+    },
+    "comparisons": {
+      "force_component": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853072823,
+        "tolerance_kj_mol_nm": 0.01002640704757884,
+        "worst_ratio": 0.33190951028428767
+      },
+      "reference_force_convergence": {
+        "failed_components": 2451,
+        "failed_atoms": 2093,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853072823,
+        "tolerance_kj_mol_nm": 0.001002640704757884,
+        "worst_ratio": 3.319095102842877
+      }
+    }
+  },
+  "candidate_complete_force": {
+    "kind": "timed-mesh-double-reference-comparison-v1",
+    "mesh": [
+      512,
+      540,
+      672
+    ],
+    "reference_mesh": [
+      800,
+      840,
+      1050
+    ],
+    "alpha_per_nm": 4.5,
+    "components": 800895,
+    "platform": "Reference",
+    "openmm": "8.6.1.dev-b399af4",
+    "scope": "full benchmark Hamiltonian at the exact saved force-reference coordinates",
+    "amber_to_saved_max_coordinate_difference_nm": 9.591192978719576e-09,
+    "reference_sha256": "cb6f0bb45190c0786bc0a8dd6624fd0ae93b80d0c5eb126240a9bf5df01ce17b",
+    "frame_sha256": "0bdf9cc3236bc3835c94c191bd639b56ad6587dac4d87357b184625cdf87435d",
+    "prior_receipt_sha256": "fe573ee4d43c2c70c57d9d2444f5e0f33200af7a73eae601f3a6c5e08d8d9bc3",
+    "limits": {
+      "force_component_absolute_kj_mol_nm": 0.01,
+      "force_component_relative": 0.0001,
+      "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+      "reference_force_convergence_relative": 1e-05
+    },
+    "comparisons": {
+      "force_component": {
+        "failed_components": 0,
+        "failed_atoms": 0,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853754944,
+        "tolerance_kj_mol_nm": 0.01002640704757884,
+        "worst_ratio": 0.33190951035232014
+      },
+      "reference_force_convergence": {
+        "failed_components": 2451,
+        "failed_atoms": 2093,
+        "worst_atom_one_based": 71942,
+        "axis": "z",
+        "error_kj_mol_nm": 0.003327859853754944,
+        "tolerance_kj_mol_nm": 0.001002640704757884,
+        "worst_ratio": 3.319095103523201
+      }
+    }
+  }
+}

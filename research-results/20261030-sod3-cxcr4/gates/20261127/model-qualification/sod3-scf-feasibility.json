@@ -1,0 +1,192 @@
+{
+  "scope": "local checkpoint diagnostics only; no qualifying forces, stability analysis or uncertainty",
+  "qualifying_reference_obtained": false,
+  "field_sha256": "e5c14db7810348d736a78275968c0ac3e06d3d9be3c9f9906a96d1ab87d6c9ed",
+  "site_sha256": "d0450f67510aaf2d622a20231096110f9e4bb25d0cbbb4b2741f357e7e47830f",
+  "solver_script_sha256": "76307289c367752048a5bc2bbc3663d597fea3ba44867f7d934e37b80d68b1c0",
+  "def2_svp": {
+    "engine": "PySCF 2.15.1",
+    "basis": "def2-svp",
+    "auxiliary_basis": "def2-universal-jkfit",
+    "converged": false,
+    "scope": "local 104-atom embedded density-fitted UHF feasibility only",
+    "exit_code": 124,
+    "timeout_seconds": 600,
+    "cycles_reported": 0,
+    "final_scf_result": false,
+    "machine": "Intel Core i7-6700",
+    "recorded_temp_file_bytes": [
+      20705108832,
+      0
+    ]
+  },
+  "sto_3g": {
+    "exit_code": 124,
+    "timeout_seconds": 720,
+    "basis": "sto-3g",
+    "auxiliary_basis": "def2-universal-jkfit",
+    "electrons": [
+      209,
+      208
+    ],
+    "basis_functions": 330,
+    "scf_cycles_completed": 29,
+    "converged": false,
+    "last_energy_Eh": -5509.6719087652145,
+    "last_energy_change_Eh": 0.00013378682160691824,
+    "orbital_gradient_l2_Eh": 0.0069375934239789315,
+    "orbital_gradient_max_abs_Eh": 0.002618705511497511,
+    "requested_gradient_tolerance_Eh": 1e-05,
+    "requested_energy_tolerance_Eh": 1e-08,
+    "spin_squared": 0.7781334066076511,
+    "target_doublet_spin_squared": 0.75,
+    "checkpoint_sha256": "2fc92386ebb03e4f3ec07e53a97f17b259a6986667b465a31a8b783c34dccb75",
+    "cycles": [
+      {
+        "cycle": 1,
+        "energy_Eh": -5502.830742797127,
+        "elapsed_s": 131.4382804439956
+      },
+      {
+        "cycle": 2,
+        "energy_Eh": -5397.255434052682,
+        "elapsed_s": 144.70846096499008
+      },
+      {
+        "cycle": 3,
+        "energy_Eh": -5494.238796349717,
+        "elapsed_s": 162.63209706399357
+      },
+      {
+        "cycle": 4,
+        "energy_Eh": -5491.989986200664,
+        "elapsed_s": 177.23701344999427
+      },
+      {
+        "cycle": 5,
+        "energy_Eh": -5506.976356997484,
+        "elapsed_s": 191.2526778439933
+      },
+      {
+        "cycle": 6,
+        "energy_Eh": -5471.2608398191605,
+        "elapsed_s": 205.43153943998914
+      },
+      {
+        "cycle": 7,
+        "energy_Eh": -5508.42852179637,
+        "elapsed_s": 218.6825613169931
+      },
+      {
+        "cycle": 8,
+        "energy_Eh": -5509.248837827943,
+        "elapsed_s": 231.50480580198928
+      },
+      {
+        "cycle": 9,
+        "energy_Eh": -5509.384664244246,
+        "elapsed_s": 244.5453947490023
+      },
+      {
+        "cycle": 10,
+        "energy_Eh": -5509.481539492259,
+        "elapsed_s": 258.4466811769962
+      },
+      {
+        "cycle": 11,
+        "energy_Eh": -5509.587863961984,
+        "elapsed_s": 271.09407684000325
+      },
+      {
+        "cycle": 12,
+        "energy_Eh": -5509.6334574616085,
+        "elapsed_s": 284.14258380899264
+      },
+      {
+        "cycle": 13,
+        "energy_Eh": -5509.647725833049,
+        "elapsed_s": 297.1217143940012
+      },
+      {
+        "cycle": 14,
+        "energy_Eh": -5509.665166263787,
+        "elapsed_s": 310.085529531003
+      },
+      {
+        "cycle": 15,
+        "energy_Eh": -5509.674457565698,
+        "elapsed_s": 322.82539060099225
+      },
+      {
+        "cycle": 16,
+        "energy_Eh": -5509.679987101359,
+        "elapsed_s": 335.2954645839927
+      },
+      {
+        "cycle": 17,
+        "energy_Eh": -5509.673854707875,
+        "elapsed_s": 350.43826763700054
+      },
+      {
+        "cycle": 18,
+        "energy_Eh": -5509.671070377473,
+        "elapsed_s": 366.5980919220019
+      },
+      {
+        "cycle": 19,
+        "energy_Eh": -5509.672487835836,
+        "elapsed_s": 382.0269731820008
+      },
+      {
+        "cycle": 20,
+        "energy_Eh": -5509.674035304683,
+        "elapsed_s": 415.6862700149941
+      },
+      {
+        "cycle": 21,
+        "energy_Eh": -5509.6734971820715,
+        "elapsed_s": 448.36901534999197
+      },
+      {
+        "cycle": 22,
+        "energy_Eh": -5509.671953188032,
+        "elapsed_s": 486.5495339069894
+      },
+      {
+        "cycle": 23,
+        "energy_Eh": -5509.67192473769,
+        "elapsed_s": 510.2644326669979
+      },
+      {
+        "cycle": 24,
+        "energy_Eh": -5509.672113032846,
+        "elapsed_s": 542.4411698499898
+      },
+      {
+        "cycle": 25,
+        "energy_Eh": -5509.6721123387,
+        "elapsed_s": 583.2312926349987
+      },
+      {
+        "cycle": 26,
+        "energy_Eh": -5509.672091239774,
+        "elapsed_s": 617.2115888339904
+      },
+      {
+        "cycle": 27,
+        "energy_Eh": -5509.672102060065,
+        "elapsed_s": 647.0647667899902
+      },
+      {
+        "cycle": 28,
+        "energy_Eh": -5509.672042552036,
+        "elapsed_s": 674.8039972359984
+      },
+      {
+        "cycle": 29,
+        "energy_Eh": -5509.6719087652145,
+        "elapsed_s": 702.9422124839912
+      }
+    ]
+  }
+}

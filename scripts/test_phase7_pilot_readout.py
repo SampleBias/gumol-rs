@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
-from phase7_pilot_readout import add_loop_profile
+from phase7_pilot_readout import add_loop_profile, pilot_schedule_coverage
+from study_attempt import NVT_2FS_PROFILE, PROFILE
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,28 @@ def sample(step, kelvin, error=0.0001):
 
 
 class PilotMonitorTests(unittest.TestCase):
+    def test_schedule_requires_the_planned_configuration_and_complete_coverage(self):
+        spec = {"profile": NVT_2FS_PROFILE, "ensemble": "nvt", "frame_every": 5000, "total_steps": 500000}
+        final = pilot_schedule_coverage(spec, 500000, 100)
+        self.assertTrue(final["covers_full_pilot_schedule"])
+        self.assertEqual(final["observed_duration_fs"], 1_000_000)
+        partial = pilot_schedule_coverage(spec, 495000, 99)
+        self.assertTrue(partial["matches_planned_schedule"])
+        self.assertFalse(partial["covers_full_pilot_schedule"])
+        for overrides, end, frames in [
+            ({"total_steps": 10000}, 10000, 2),
+            ({"total_steps": 505000}, 505000, 101),
+            ({"frame_every": 10000}, 500000, 50),
+            ({"profile": PROFILE, "ensemble": "npt", "total_steps": 1000000,
+              "frame_every": 10000}, 1000000, 100),
+        ]:
+            with self.subTest(overrides=overrides):
+                coverage = pilot_schedule_coverage({**spec, **overrides}, end, frames)
+                self.assertFalse(coverage["matches_planned_schedule"])
+                self.assertFalse(coverage["covers_full_pilot_schedule"])
+        with self.assertRaisesRegex(ValueError, "frame counts"):
+            pilot_schedule_coverage(spec, 500000, 99)
+
     def test_profile_sections_cover_each_segment_and_accumulate(self):
         native = {"start": 4, "end": 8, "frames": 2, "timing_seconds": {"step_loop": 1.0},
                   "step_loop_profile": {"unattributed_seconds": 0.25, "sections": {
