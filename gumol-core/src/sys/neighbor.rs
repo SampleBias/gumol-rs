@@ -713,17 +713,17 @@ mod tests {
 
     #[test]
     fn parallel_pair_sum_matches_serial_order_across_batches_and_skin_changes() {
-        let last = 131_073;
+        let final_index = 131_073;
         let term = |&(_, j): &(usize, usize)| match j {
             1 => 1e16_f64,
-            j if j == last => -1e16,
+            j if j == final_index => -1e16,
             j if j % 2 == 1 => 1.0,
             _ => 0.0,
         };
         let mut list = NeighborList::new(1.0);
         let pool = rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap();
         for stride in [2, 1] {
-            list.pairs = (1..=last).step_by(stride).map(|j| (0, j)).collect();
+            list.pairs = (1..=final_index).step_by(stride).map(|j| (0, j)).collect();
             let serial = list.pairs.iter().map(term).sum::<f64>();
             assert_eq!(serial, 0.0);
             assert_eq!(pool.install(|| list.sum_pairs(term)).to_bits(), serial.to_bits());
