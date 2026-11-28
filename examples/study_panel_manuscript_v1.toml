@@ -1,0 +1,84 @@
+# Planning companion to docs/study-readiness/manuscript-matrix-v1.csv.
+# The file paths are placeholders. A released segment binds its prepared inputs separately.
+
+[study]
+name = "sod3-cxcr4-four-construct-manuscript-v1"
+role = "manuscript"
+
+[production]
+ensemble = "NVT"
+timestep = "2 fs"
+constraints = "hydrogen-bonds"
+thermostat = "CSVR"
+barostat = "none"
+salt = "0.15 mol/L"
+seeds = [1, 2, 3, 4, 5]
+# Required legacy parser field. The amended analysis requires all five production replicas.
+manuscript_minimum_seeds = 3
+screen = "20 ns"
+# Required legacy parser field. The amended CSV allocates zero lead runs.
+lead = "100 ns"
+
+[[protein]]
+name = "SOD3_reference"
+family = "SOD3"
+construct_role = "reference"
+construct = "Reference SOD3 tetramer"
+topology = "draft-unprepared/sod3-reference.prmtop"
+coordinates = "draft-unprepared/sod3-reference.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "SOD3_C195S"
+family = "SOD3"
+construct_role = "candidate"
+construct = "SOD3 C195S (mature numbering)"
+topology = "draft-unprepared/sod3-c195s.prmtop"
+coordinates = "draft-unprepared/sod3-c195s.inpcrd"
+selections = "analysis_selections.toml"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_reference"
+family = "CXCR4"
+construct_role = "reference"
+construct = "Reference CXCR4 with CXCL12 and Gi"
+topology = "draft-unprepared/cxcr4-reference.prmtop"
+coordinates = "draft-unprepared/cxcr4-reference.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"
+
+[[protein]]
+name = "CXCR4_E343K"
+family = "CXCR4"
+construct_role = "candidate"
+construct = "CXCR4 E343K with CXCL12 and Gi"
+topology = "draft-unprepared/cxcr4-e343k.prmtop"
+coordinates = "draft-unprepared/cxcr4-e343k.inpcrd"
+selections = "analysis_selections.toml"
+bilayer = "POPC"
+prerequisite = "WALP23"
+[[protein.condition]]
+kind = "physiologic"
+temperature = "310.15 K"
+[[protein.condition]]
+kind = "thermal"
+temperature = "330 K"

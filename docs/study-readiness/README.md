@@ -13,6 +13,10 @@ earlier reviewer-timing requirements in historical planning drafts.
 
 ## Where we are
 
+The [four-construct manuscript amendment](manuscript-amendment-v1.md) contains the proposed paper text, audited matrix, synthetic analysis rehearsal and costed next CXCR4 check. It is available for scientific review.
+
+On 28 November, native Gumol passed the two-state reference CXCR4 force and relative-energy check on the RTX PRO 6000. The approved 20 ps throughput benchmark with a fresh-process restart launched at 14:04 UTC with a $44 ceiling for one attempt. [Force and energy measurements](../../research-results/20261030-sod3-cxcr4/gates/20261128/native-cxcr4/README.md) · [Benchmark execution record](../../research-results/20261030-sod3-cxcr4/gates/20261128/reference-throughput/run-status.json) · [Pilot and equilibration budget assumptions](../../research-results/20261030-sod3-cxcr4/gates/20261128/reference-throughput/README.md)
+
 The engine, CLI and small controlled-run and offline-analysis diagnostics exist.
 The older isolated Amber diagnostic has a 128-atom and 10,000-step limit. Phase 5 adds a separate segmented study engineering runner with constrained checkpoint recovery.
 Qualification of the study models, the production-scale workflow, scientific validation,

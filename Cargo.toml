@@ -73,6 +73,10 @@ default-features = false
 name = "study_segment"
 required-features = ["pme"]
 
+[[example]]
+name = "study_endpoint_forces"
+required-features = ["pme", "gpu-coulomb-neighbors"]
+
 [[bench]]
 name = "water"
 harness = false

@@ -1,0 +1,643 @@
+{
+  "qualification": "native CXCR4 reference 41001 step-32 endpoint check",
+  "passed": true,
+  "force_unit": "kJ/mol/nm",
+  "energy_unit": "kJ/mol",
+  "common_energy_origin": "physiologic",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 12.0, 97887 MiB",
+  "force_limits": {
+    "force_component_absolute_kj_mol_nm": 0.01,
+    "force_component_relative": 0.0001,
+    "reference_force_convergence_absolute_kj_mol_nm": 0.001,
+    "reference_force_convergence_relative": 1e-05
+  },
+  "arms": {
+    "physiologic": {
+      "inputs": {
+        "arm": "physiologic",
+        "step": 32,
+        "thermostat_setting_K": 310.15,
+        "sha256": {
+          "checkpoint": "5881396bfeaebb0567867d92c738a2bf0a11d392d7275ff85190b4d9357f7607",
+          "spec": "06a53c6601377f9a089c89c1333930493b70823ce92063e2ee54ff2fef102d20",
+          "topology": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+          "coordinates": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+          "worker": "12c47af999536c73b08f67971d66101a005e08f6a9baa4d6244f078ef17a6c29"
+        },
+        "cell_angstrom": [
+          127.40279133636042,
+          133.7488307534853,
+          169.00874432804076
+        ],
+        "terminal_sha256": "69cc7662193a34c6e1acd1751fa25d69de890131c15889b431aa38e2450b57a8",
+        "particle_signature_sha256": "3ceb2d90bdd1c8efa5a84d1829e15f4540c716ea41c96e2fa0d94e041937f0da",
+        "structure_sha256": "41cc47d5cd89b1cd86666f49d6fa3a010f7ba45994c73a62bc6f36547ed14b17",
+        "positions_angstrom_le_f64_sha256": "05ad12a7f048dddb2d9c62148e88eee9eb1e7a9196d10282dc3c43c876ce2a38",
+        "settings_bundle_sha256": "f5e356dffc24d112b99b935f8be8959f475c3b8b89361409349bac06fa70b0f4",
+        "geometry_sha256": "90d8a80692815fef1422077502339649707e04b80f912d93b9427665be95c209",
+        "frame_sha256": "4e819751a2995670e1fb5e9b360f275f15dd015f5f18a73fb4ebf310b4ef2171",
+        "direct_terms_kj_mol": {
+          "bonds": 18646.19062361056,
+          "angles": 79410.98051805749,
+          "torsions": 123915.96189221185,
+          "direct_nonbonded": 21559596.606420834
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "numpy": "2.5.4",
+        "calibration_max_force_error_kj_mol_nm": 1.4551915228366852e-11,
+        "calibration_energy_error_kj_mol": 2.798624336719513e-07
+      },
+      "hardware": {
+        "compute_capability": 120,
+        "coulomb_neighbors_feature": true,
+        "max_atoms": 266965,
+        "memory_MiB": 97887,
+        "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "meshes": {
+        "coarse": {
+          "mesh": [
+            768,
+            810,
+            1024
+          ],
+          "alpha_per_nm": 4.5,
+          "platform": "Reference",
+          "openmm": "8.6.1.dev-b399af4",
+          "forces_sha256": "e31986225793335d402bf6ac84f944c239f0c96c62355de6d94fcc4b3cb826f9",
+          "input_sha256": "e7e036c413b757100cd850aab9f0aa96a6f427d64dcd6d3030552e814c8e7838",
+          "energy_terms_kj_mol": {
+            "bonds": 18646.19062361056,
+            "angles": 79410.98051805749,
+            "torsions": 123915.96189221185,
+            "direct_nonbonded": 21559596.606420834,
+            "reciprocal_pme": -25423945.126630146
+          },
+          "total_potential_kj_mol": -3642375.3871754324,
+          "force_unit": "kJ/mol/nm",
+          "wall_seconds": 39.048341866000555,
+          "peak_rss_kib": 10588732
+        },
+        "fine": {
+          "mesh": [
+            800,
+            840,
+            1050
+          ],
+          "alpha_per_nm": 4.5,
+          "platform": "Reference",
+          "openmm": "8.6.1.dev-b399af4",
+          "forces_sha256": "296d84d1e5a2964e2b28f09602cc9c47c43bfab207c2d08ca964080713576030",
+          "input_sha256": "e7e036c413b757100cd850aab9f0aa96a6f427d64dcd6d3030552e814c8e7838",
+          "energy_terms_kj_mol": {
+            "bonds": 18646.19062361056,
+            "angles": 79410.98051805749,
+            "torsions": 123915.96189221185,
+            "direct_nonbonded": 21559596.606420834,
+            "reciprocal_pme": -25423945.127978798
+          },
+          "total_potential_kj_mol": -3642375.3885240844,
+          "force_unit": "kJ/mol/nm",
+          "wall_seconds": 42.79221541102743,
+          "peak_rss_kib": 11660660
+        }
+      },
+      "mesh_check": {
+        "components": 800895,
+        "failed_components": 0,
+        "component_rms_error": 5.16123977289649e-05,
+        "largest_abs_error": {
+          "atom_one_based": 34690,
+          "atom": "P",
+          "residue": "POP",
+          "residue_one_based": 1300,
+          "axis": "y",
+          "reference": -211.16220337823216,
+          "observed": -211.16119062123727,
+          "abs_error": 0.0010127569948963355,
+          "limit": 0.0031116220337823216,
+          "ratio": 0.32547558279926503
+        },
+        "closest_to_limit": {
+          "atom_one_based": 1330,
+          "atom": "CG",
+          "residue": "ASP",
+          "residue_one_based": 84,
+          "axis": "x",
+          "reference": -3.5595372258095495,
+          "observed": -3.558856128548996,
+          "abs_error": 0.0006810972605535426,
+          "limit": 0.0010355953722580955,
+          "ratio": 0.6576866590939117
+        }
+      },
+      "reference_energy_kj_mol": {
+        "bonds": 18646.19062361056,
+        "angles": 79410.98051805749,
+        "torsions": 123915.96189221185,
+        "lj_pairs": 568610.3623876303,
+        "lj_tail": -19377.690987375914,
+        "coulomb": -4413581.192958219
+      },
+      "native_reads": [
+        {
+          "coulomb": [
+            1,
+            0,
+            0
+          ],
+          "elapsed_seconds": 18.364283968,
+          "energy_terms_kj_mol": {
+            "angles": 79410.98051805809,
+            "bonds": 18646.190623610382,
+            "coulomb": -4413579.589752699,
+            "global": 0.0,
+            "lj_pairs": 568610.3622636723,
+            "lj_tail": -19377.582280790335,
+            "torsions": 123915.96189220803
+          },
+          "force_seconds": 4.604196094,
+          "pair": [
+            1,
+            0,
+            0
+          ],
+          "read": 1,
+          "force_sha256": "474af54ab9abdfc24b82d9e86c46d050880bed4ba5cf4f2476481b16f3610a7b",
+          "force_comparison": {
+            "components": 800895,
+            "failed_components": 0,
+            "component_rms_error": 0.0003652285219084417,
+            "largest_abs_error": {
+              "atom_one_based": 26650,
+              "atom": "P",
+              "residue": "POP",
+              "residue_one_based": 1240,
+              "axis": "y",
+              "reference": 809.1802634899393,
+              "observed": 809.1763681342087,
+              "abs_error": 0.003895355730605843,
+              "limit": 0.09091802634899393,
+              "ratio": 0.04284470183782149
+            },
+            "closest_to_limit": {
+              "atom_one_based": 266703,
+              "atom": "NA",
+              "residue": "NA",
+              "residue_one_based": 65338,
+              "axis": "x",
+              "reference": 12.770571088925891,
+              "observed": 12.774025433798474,
+              "abs_error": 0.003454344872583448,
+              "limit": 0.01127705710889259,
+              "ratio": 0.30631616380301063
+            }
+          }
+        },
+        {
+          "coulomb": [
+            2,
+            0,
+            0
+          ],
+          "elapsed_seconds": 5.160290054,
+          "energy_terms_kj_mol": {
+            "angles": 79410.98051805809,
+            "bonds": 18646.190623610382,
+            "coulomb": -4413579.589752699,
+            "global": 0.0,
+            "lj_pairs": 568610.3622636723,
+            "lj_tail": -19377.582280790335,
+            "torsions": 123915.96189220803
+          },
+          "force_seconds": 0.51047147,
+          "pair": [
+            2,
+            0,
+            0
+          ],
+          "read": 2,
+          "force_sha256": "474af54ab9abdfc24b82d9e86c46d050880bed4ba5cf4f2476481b16f3610a7b",
+          "force_comparison": {
+            "components": 800895,
+            "failed_components": 0,
+            "component_rms_error": 0.0003652285219084417,
+            "largest_abs_error": {
+              "atom_one_based": 26650,
+              "atom": "P",
+              "residue": "POP",
+              "residue_one_based": 1240,
+              "axis": "y",
+              "reference": 809.1802634899393,
+              "observed": 809.1763681342087,
+              "abs_error": 0.003895355730605843,
+              "limit": 0.09091802634899393,
+              "ratio": 0.04284470183782149
+            },
+            "closest_to_limit": {
+              "atom_one_based": 266703,
+              "atom": "NA",
+              "residue": "NA",
+              "residue_one_based": 65338,
+              "axis": "x",
+              "reference": 12.770571088925891,
+              "observed": 12.774025433798474,
+              "abs_error": 0.003454344872583448,
+              "limit": 0.01127705710889259,
+              "ratio": 0.30631616380301063
+            }
+          }
+        }
+      ],
+      "repeated_force_bytes_identical": true,
+      "repeated_max_abs_force_difference": 0.0
+    },
+    "thermal": {
+      "inputs": {
+        "arm": "thermal",
+        "step": 32,
+        "thermostat_setting_K": 330.0,
+        "sha256": {
+          "checkpoint": "9e18f7f73568e141890f01c7fcd61f45829091c547d4542096eff7092a43a934",
+          "spec": "28a42f67c423f4c385db96f2b49b27864a03d5d99152f00f765359ecda6e7292",
+          "topology": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+          "coordinates": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+          "worker": "12c47af999536c73b08f67971d66101a005e08f6a9baa4d6244f078ef17a6c29"
+        },
+        "cell_angstrom": [
+          127.40027607510834,
+          133.74619020497,
+          168.99891344391574
+        ],
+        "terminal_sha256": "f80814ef00f5246ca129cb8c97cee96bc2c536a837ee953d4be23f2c91d12774",
+        "particle_signature_sha256": "3ceb2d90bdd1c8efa5a84d1829e15f4540c716ea41c96e2fa0d94e041937f0da",
+        "structure_sha256": "41cc47d5cd89b1cd86666f49d6fa3a010f7ba45994c73a62bc6f36547ed14b17",
+        "positions_angstrom_le_f64_sha256": "320145478e754d3291b326bfb971ab0326fabb2322f44b42a99c77cd7247c458",
+        "settings_bundle_sha256": "cdbe315c0c2d85e5fafe25ca508218a36f00bef9782f28c31afa7971a392df59",
+        "geometry_sha256": "0b567eee1f5aedd5ed89dd04e7dc0bfa2c4292a6c315021d7e891e8043188cab",
+        "frame_sha256": "a06e58b71863d6f1ccb1ba62bd10de0a03d5fc9105493d380f0d7db3ab7642a6",
+        "direct_terms_kj_mol": {
+          "bonds": 19656.509730328282,
+          "angles": 82504.48374102754,
+          "torsions": 124688.48684067454,
+          "direct_nonbonded": 21570277.31811319
+        },
+        "openmm": "8.6.1.dev-b399af4",
+        "numpy": "2.5.4",
+        "calibration_max_force_error_kj_mol_nm": 1.0459189070388675e-11,
+        "calibration_energy_error_kj_mol": 7.636845111846924e-08
+      },
+      "hardware": {
+        "compute_capability": 120,
+        "coulomb_neighbors_feature": true,
+        "max_atoms": 266965,
+        "memory_MiB": 97887,
+        "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+      },
+      "meshes": {
+        "coarse": {
+          "mesh": [
+            768,
+            810,
+            1024
+          ],
+          "alpha_per_nm": 4.5,
+          "platform": "Reference",
+          "openmm": "8.6.1.dev-b399af4",
+          "forces_sha256": "732cdf37e2e01458331ff4f414b6f324e003df12e72b32aacbc5abad1713f396",
+          "input_sha256": "90a89d3038eff4514614dcc7b25c5cf1bbc410f0d6da809029cf140f4506dcb3",
+          "energy_terms_kj_mol": {
+            "bonds": 19656.509730328282,
+            "angles": 82504.48374102754,
+            "torsions": 124688.48684067454,
+            "direct_nonbonded": 21570277.31811319,
+            "reciprocal_pme": -25423052.577772036
+          },
+          "total_potential_kj_mol": -3625925.7793468167,
+          "force_unit": "kJ/mol/nm",
+          "wall_seconds": 39.40780390199507,
+          "peak_rss_kib": 10589324
+        },
+        "fine": {
+          "mesh": [
+            800,
+            840,
+            1050
+          ],
+          "alpha_per_nm": 4.5,
+          "platform": "Reference",
+          "openmm": "8.6.1.dev-b399af4",
+          "forces_sha256": "e5a01af09795a5e3b1119bd1d3497c2d6c899323fc9e3e039099003dfccb8bd6",
+          "input_sha256": "90a89d3038eff4514614dcc7b25c5cf1bbc410f0d6da809029cf140f4506dcb3",
+          "energy_terms_kj_mol": {
+            "bonds": 19656.509730328282,
+            "angles": 82504.48374102754,
+            "torsions": 124688.48684067454,
+            "direct_nonbonded": 21570277.31811319,
+            "reciprocal_pme": -25423052.579226255
+          },
+          "total_potential_kj_mol": -3625925.780801036,
+          "force_unit": "kJ/mol/nm",
+          "wall_seconds": 43.47246535803424,
+          "peak_rss_kib": 11659572
+        }
+      },
+      "mesh_check": {
+        "components": 800895,
+        "failed_components": 0,
+        "component_rms_error": 5.18971231653848e-05,
+        "largest_abs_error": {
+          "atom_one_based": 31072,
+          "atom": "P",
+          "residue": "POP",
+          "residue_one_based": 1273,
+          "axis": "z",
+          "reference": 119.2514366937595,
+          "observed": 119.25051244582943,
+          "abs_error": 0.0009242479300723971,
+          "limit": 0.0021925143669375953,
+          "ratio": 0.42154703476964883
+        },
+        "closest_to_limit": {
+          "atom_one_based": 29198,
+          "atom": "O14",
+          "residue": "POP",
+          "residue_one_based": 1259,
+          "axis": "x",
+          "reference": -12.856873327468222,
+          "observed": -12.856201700742815,
+          "abs_error": 0.0006716267254063268,
+          "limit": 0.0011285687332746822,
+          "ratio": 0.5951137096076714
+        }
+      },
+      "reference_energy_kj_mol": {
+        "bonds": 19656.509730328282,
+        "angles": 82504.48374102754,
+        "torsions": 124688.48684067454,
+        "lj_pairs": 572048.2513474639,
+        "lj_tail": -19379.58341141988,
+        "coulomb": -4405443.92904911
+      },
+      "native_reads": [
+        {
+          "coulomb": [
+            1,
+            0,
+            0
+          ],
+          "elapsed_seconds": 18.915256994,
+          "energy_terms_kj_mol": {
+            "angles": 82504.48374102854,
+            "bonds": 19656.509730327984,
+            "coulomb": -4405442.336280269,
+            "global": 0.0,
+            "lj_pairs": 572048.2512220395,
+            "lj_tail": -19379.47469421806,
+            "torsions": 124688.4868406784
+          },
+          "force_seconds": 4.17312178,
+          "pair": [
+            1,
+            0,
+            0
+          ],
+          "read": 1,
+          "force_sha256": "e9306b15606636e9afc855a3d23bf6d60d722ac283b27a67178c83e8a89d9be9",
+          "force_comparison": {
+            "components": 800895,
+            "failed_components": 0,
+            "component_rms_error": 0.0003652402069129082,
+            "largest_abs_error": {
+              "atom_one_based": 29330,
+              "atom": "P",
+              "residue": "POP",
+              "residue_one_based": 1260,
+              "axis": "x",
+              "reference": 464.6673968157829,
+              "observed": 464.66339371306094,
+              "abs_error": 0.004003102721981122,
+              "limit": 0.056466739681578296,
+              "ratio": 0.0708931088381413
+            },
+            "closest_to_limit": {
+              "atom_one_based": 266949,
+              "atom": "CL",
+              "residue": "CL",
+              "residue_one_based": 65584,
+              "axis": "y",
+              "reference": -13.764363027688823,
+              "observed": -13.76127929547787,
+              "abs_error": 0.0030837322109533716,
+              "limit": 0.011376436302768883,
+              "ratio": 0.27106311052810356
+            }
+          }
+        },
+        {
+          "coulomb": [
+            2,
+            0,
+            0
+          ],
+          "elapsed_seconds": 5.147936265,
+          "energy_terms_kj_mol": {
+            "angles": 82504.48374102854,
+            "bonds": 19656.509730327984,
+            "coulomb": -4405442.336280269,
+            "global": 0.0,
+            "lj_pairs": 572048.2512220395,
+            "lj_tail": -19379.47469421806,
+            "torsions": 124688.4868406784
+          },
+          "force_seconds": 0.515260618,
+          "pair": [
+            2,
+            0,
+            0
+          ],
+          "read": 2,
+          "force_sha256": "e9306b15606636e9afc855a3d23bf6d60d722ac283b27a67178c83e8a89d9be9",
+          "force_comparison": {
+            "components": 800895,
+            "failed_components": 0,
+            "component_rms_error": 0.0003652402069129082,
+            "largest_abs_error": {
+              "atom_one_based": 29330,
+              "atom": "P",
+              "residue": "POP",
+              "residue_one_based": 1260,
+              "axis": "x",
+              "reference": 464.6673968157829,
+              "observed": 464.66339371306094,
+              "abs_error": 0.004003102721981122,
+              "limit": 0.056466739681578296,
+              "ratio": 0.0708931088381413
+            },
+            "closest_to_limit": {
+              "atom_one_based": 266949,
+              "atom": "CL",
+              "residue": "CL",
+              "residue_one_based": 65584,
+              "axis": "y",
+              "reference": -13.764363027688823,
+              "observed": -13.76127929547787,
+              "abs_error": 0.0030837322109533716,
+              "limit": 0.011376436302768883,
+              "ratio": 0.27106311052810356
+            }
+          }
+        }
+      ],
+      "repeated_force_bytes_identical": true,
+      "repeated_max_abs_force_difference": 0.0
+    }
+  },
+  "energy_changes_per_read": [
+    {
+      "bonds": {
+        "reference": 1010.3191067177213,
+        "native": 1010.3191067176012,
+        "error": 1.2005330063402653e-10,
+        "limit": 0.020103191067177215,
+        "passed": true
+      },
+      "angles": {
+        "reference": 3093.5032229700446,
+        "native": 3093.503222970452,
+        "error": 4.0745362639427185e-10,
+        "limit": 0.04093503222970045,
+        "passed": true
+      },
+      "torsions": {
+        "reference": 772.5249484626838,
+        "native": 772.5249484703672,
+        "error": 7.683411240577698e-09,
+        "limit": 0.017725249484626837,
+        "passed": true
+      },
+      "lj_pairs": {
+        "reference": 3437.8889598336536,
+        "native": 3437.88895836717,
+        "error": 1.4664838090538979e-06,
+        "limit": 0.04437888959833654,
+        "passed": true
+      },
+      "lj_tail": {
+        "reference": -1.8924240439664572,
+        "native": -1.8924134277258418,
+        "error": 1.0616240615490824e-05,
+        "limit": 0.010018924240439665,
+        "passed": true
+      },
+      "coulomb": {
+        "reference": 8137.263909108937,
+        "native": 8137.2534724306315,
+        "error": 0.010436678305268288,
+        "limit": 0.09137263909108936,
+        "passed": true
+      }
+    },
+    {
+      "bonds": {
+        "reference": 1010.3191067177213,
+        "native": 1010.3191067176012,
+        "error": 1.2005330063402653e-10,
+        "limit": 0.020103191067177215,
+        "passed": true
+      },
+      "angles": {
+        "reference": 3093.5032229700446,
+        "native": 3093.503222970452,
+        "error": 4.0745362639427185e-10,
+        "limit": 0.04093503222970045,
+        "passed": true
+      },
+      "torsions": {
+        "reference": 772.5249484626838,
+        "native": 772.5249484703672,
+        "error": 7.683411240577698e-09,
+        "limit": 0.017725249484626837,
+        "passed": true
+      },
+      "lj_pairs": {
+        "reference": 3437.8889598336536,
+        "native": 3437.88895836717,
+        "error": 1.4664838090538979e-06,
+        "limit": 0.04437888959833654,
+        "passed": true
+      },
+      "lj_tail": {
+        "reference": -1.8924240439664572,
+        "native": -1.8924134277258418,
+        "error": 1.0616240615490824e-05,
+        "limit": 0.010018924240439665,
+        "passed": true
+      },
+      "coulomb": {
+        "reference": 8137.263909108937,
+        "native": 8137.2534724306315,
+        "error": 0.010436678305268288,
+        "limit": 0.09137263909108936,
+        "passed": true
+      }
+    }
+  ],
+  "jobs": {
+    "cpu": {
+      "id": "6b0ad7bc6c5d61fff18cc51d",
+      "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b0ad7bc6c5d61fff18cc51d",
+      "input_sha256": "043a37e3e479bfe2e853974f04a124c4260567a2ef3c015ca0129d4d0c5e19a7",
+      "bucket_prefix": "cxcr4-endpoints-20261128-043a37e3e479bfe2",
+      "flavor": "cpu-upgrade",
+      "timeout_seconds": 6600,
+      "attempts": 1,
+      "private_storage_fits_included_allowance": true,
+      "image": "python@sha256:44085b551578963fb7c40f6ed85800e374e9841ba873dfc7855ed2e7ba62fbff",
+      "created_at": "2026-11-28T13:31:40.936000+00:00",
+      "started_at": "2026-11-28T13:31:46.327000+00:00",
+      "finished_at": "2026-11-28T13:34:43.199000+00:00",
+      "stage": "COMPLETED",
+      "message": null,
+      "output_sha256": "ef270f4394bdf1ce2158e432be097a8085ba5ce1d7bee7a962cf9655830350e1",
+      "provider_log_sha256": "ec8e57f5667e2a0dfa7a9dc3b03c3e5c42973fe027e82b173965c0f5f7ff2826",
+      "rounded_minutes_including_startup": 4,
+      "estimate_usd": 0.002
+    },
+    "gpu": {
+      "id": "6b0ad9c06c5d61fff18ccaf0",
+      "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b0ad9c06c5d61fff18ccaf0",
+      "input_sha256": "8c62b2938971a7311c37c66d9557d2cc8c3bca2e7a254601b9ef874990e832bd",
+      "bucket_prefix": "cxcr4-native-endpoints-20261128-8c62b2938971a731",
+      "flavor": "rtx-pro-6000",
+      "timeout_seconds": 1560,
+      "attempts": 1,
+      "private_storage_fits_included_allowance": true,
+      "image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+      "worker_sha256": "a7feecfb17a7aaddabfc26d872c02d327cba8855bb0c671ccea66364349357c0",
+      "created_at": "2026-11-28T13:40:16.779000+00:00",
+      "started_at": "2026-11-28T13:40:22.198000+00:00",
+      "finished_at": "2026-11-28T13:41:44.463000+00:00",
+      "stage": "COMPLETED",
+      "message": null,
+      "output_sha256": "41632cb3ce8be0cf41a69d66609235a9d46e203490a9eeca544a9c1d4922679d",
+      "provider_log_sha256": "f6471b1454dd3b4d4badffac3f06f20b52a9b6257520114ddef11f417d60fab1",
+      "rounded_minutes_including_startup": 2,
+      "estimate_usd": 0.09166666666666666
+    }
+  },
+  "native_library_hashes": [
+    "aa6bd5117c0c66bb804ec63b31b8b5d54130259b1079941b9e00e6b928e8ed71  /usr/lib64/libcuda.so.1",
+    "c3430e8b6b0d8d3a74f5f839118a85e13e3ad6e4d6203ea1b6a27a0c0b4fe10a  /usr/local/cuda/lib64/libnvrtc.so.12",
+    "f5fc7380f2ae46fa4053a64be04e7b98109f1066a4bbfff3c37042488aa0be0e  /tmp/tmp.sBD2kmDMWg/libs/libstdc++.so.6",
+    "965106704753eefe8c31ae7da6daba3ead3d18c52b19b5fcc41178bcc4aa999d  /tmp/tmp.sBD2kmDMWg/libs/libm.so.6",
+    "02c8c3d06180beee9c7d0392aa85736c7d19f274a81e7f8f0b3d9e28e0641524  /tmp/tmp.sBD2kmDMWg/libs/libc.so.6",
+    "e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a  /tmp/tmp.sBD2kmDMWg/libs/libgcc_s.so.1",
+    "839b91403f89fa4c6888d50deb2b59cd0612f8cfe3d57dd9d6314832b4cb31ab  /tmp/tmp.sBD2kmDMWg/libs/libpthread.so.0",
+    "9b3812e7f6b766e2d0a1d9eeca1a58c1272392859e8b04f708b2f86b2256d03c  /tmp/tmp.sBD2kmDMWg/libs/libdl.so.2",
+    "e06e12b8a78494908d08376838c380fb3817bfd7d54f6a86ef050016f7ade5f8  /tmp/tmp.sBD2kmDMWg/libs/librt.so.1",
+    "6507cf33450cfb22970c2c1e7aa8e7c0a33e39d864720277b05f61a92791e2e8  /usr/local/cuda/lib64/libnvrtc-builtins.so.12.9"
+  ],
+  "compute_estimate_usd": 0.09366666666666666,
+  "qualified_scientific_pilots": 0
+}
