@@ -15,11 +15,8 @@ MEMBRANES = (Path(__file__).resolve().parents[1] / "research-results/20261030-so
              / "gates/20261122/phase-04-cxcr4/membranes")
 
 
-def preflight(spec_path, model_start):
-    spec_bytes = spec_path.read_bytes()
-    spec = load_json(spec_bytes)
-    check_spec(spec)
-    label = f"{spec['protein']}-{model_start}"
+def prepared_model(protein, model_start):
+    label = f"{protein}-{model_start}"
     panel_bytes = (MEMBRANES / "panel-readback.json").read_bytes()
     panel = load_json(panel_bytes)
     require(label in panel["models"], "unknown Phase 4 membrane start")
@@ -38,7 +35,7 @@ def preflight(spec_path, model_start):
             and startup["native"]["status"] == "ok" and not startup["native"]["gpu_active"],
             "prepared model lacks a passing fixed-cell or startup record")
 
-    archive = MEMBRANES / (spec["protein"].removeprefix("CXCR4_") + ".tar.xz")
+    archive = MEMBRANES / (protein.removeprefix("CXCR4_") + ".tar.xz")
     archive_pin = panel["archives"][archive.name]
     archive_bytes = archive.read_bytes()
     require(digest(archive_bytes) == archive_pin, "model archive digest differs from the Phase 4 panel")
@@ -52,11 +49,18 @@ def preflight(spec_path, model_start):
             == fine["coordinate_sha256"] == startup["coordinate_sha256"], "Phase 4 model identities differ")
     expected = {"topology": pins["system.prmtop"], "coordinates": endpoint["restart_sha256"],
                 "selections": pins["tm-amber-indices.txt"]}
-    for role, pin in expected.items():
-        require(spec["inputs"][role]["sha256"] == pin, f"{role} hash differs from prepared start {label}")
-    return {"schema_version": 1, "status": "ok", "model": label, "spec_sha256": digest(spec_bytes),
-            "inputs_sha256": expected, "panel_sha256": digest(panel_bytes), "archive_sha256": archive_pin,
-            "receipts_sha256": {name: digest(data) for name, data in receipts.items()}}
+    return {"model": label, "inputs_sha256": expected, "panel_sha256": digest(panel_bytes),
+            "archive_sha256": archive_pin, "receipts_sha256": {name: digest(data) for name, data in receipts.items()}}
+
+
+def preflight(spec_path, model_start):
+    spec_bytes = spec_path.read_bytes()
+    spec = load_json(spec_bytes)
+    check_spec(spec)
+    model = prepared_model(spec["protein"], model_start)
+    for role, pin in model["inputs_sha256"].items():
+        require(spec["inputs"][role]["sha256"] == pin, f"{role} hash differs from prepared start {model['model']}")
+    return {"schema_version": 1, "status": "ok", "model": model["model"], "spec_sha256": digest(spec_bytes), **model}
 
 
 if __name__ == "__main__":

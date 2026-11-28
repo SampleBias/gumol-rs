@@ -15,13 +15,16 @@ HERE = Path(__file__).resolve().parent
 PREVIOUS = HERE.parents[1] / "20261126/phase-07-qualification"
 sys.path.insert(0, str(HERE.parents[4] / "scripts"))
 from phase2_membrane_pressure import configure_reference_pme
-from study_backup import verify_backup
+from study_backup import backup_segments, verify_backup
 
 RESTART = PREVIOUS / "cxcr4-rtx-ordered-restart.json"
 LIMITS = PREVIOUS / "cxcr4-conditioned-force-refinement.json"
 GRIDS = {"coarse": (768, 810, 1024), "fine": (800, 840, 1050)}
 ARMS = ("physiologic", "thermal")
-SHAPE = (266965, 3)
+LEGACY_PREPARATION = (HERE.parents[1] / "20261122/phase-04-cxcr4/membranes/conditioned"
+                      / "CXCR4_reference-41001/cpu-startup.json")
+LEGACY_PIN = "a32828f562c5d1a6844aeafe63f42e0a37b6350c8da63741f14a58ce5c9b3330"
+RESTART_PIN = "23f63b417c8c02210a7f3b61c5c9b758212871f7100f0f439a29de1008b69ae9"
 CLASSES = ("HarmonicBondForce", "HarmonicAngleForce", "PeriodicTorsionForce", "NonbondedForce")
 LABELS = ("bonds", "angles", "torsions", "direct_nonbonded")
 ENERGY = unit.kilojoule_per_mole
@@ -57,15 +60,48 @@ def decode(rows):
     return values.astype(np.float64)
 
 
-def frame_for(backup, target, arm):
-    receipt = next(a for a in read(RESTART)["arms"] if a["arm"] == arm)
+def pinned_record(path, pin):
+    raw = path.read_bytes()
+    check(hashlib.sha256(raw).hexdigest() == pin, f"record digest differs: {path.name}")
+    return json.loads(raw)
+
+
+def endpoint_records(preparation, pin, restart, restart_pin):
+    prep = pinned_record(preparation, pin)
+    controls = pinned_record(restart, restart_pin)
+    check(prep["label"] == controls["model"] and prep["native"]["status"] == "ok"
+          and prep["geometry"]["status"] == "passed" and prep["native"]["atoms"] > 0
+          and prep["native"]["completed_steps"] == prep["geometry"]["completed_steps"] > 0,
+          "restart and successful preparation required for the same model")
+    check(sorted(r["arm"] for r in controls["arms"]) == sorted(ARMS), "expected both study arms")
+    return prep, {r["arm"]: r for r in controls["arms"]}
+
+
+def record_options(parser):
+    parser.add_argument("--preparation", type=Path)
+    parser.add_argument("--preparation-sha256")
+    parser.add_argument("--restart-record", type=Path)
+    parser.add_argument("--restart-sha256")
+
+
+def record_arguments(parser, args):
+    for path, pin in ((args.preparation, args.preparation_sha256), (args.restart_record, args.restart_sha256)):
+        if bool(path) != bool(pin):
+            parser.error("supply each record together with its expected SHA-256")
+    return (args.preparation or LEGACY_PREPARATION, args.preparation_sha256 or LEGACY_PIN,
+            args.restart_record or RESTART, args.restart_sha256 or RESTART_PIN)
+
+
+def frame_for(backup, target, arm, prep, receipt, preparation_pin):
     proof = verify_backup(backup, receipt["terminal_sha256"])
-    segment = backup / "segment-2"
+    segment = backup_segments(backup, receipt["terminal_sha256"])[-1]
     spec = read(segment / "spec.json")
     checkpoint = segment / "checkpoint.json"
     pins = {k: sha(segment / f) for k, f in (("checkpoint", "checkpoint.json"), ("spec", "spec.json"),
             ("topology", "system.prmtop"), ("coordinates", "system.inpcrd"), ("worker", "worker"))}
-    check(proof["end"] == 32 and proof["run_complete"] and
+    check(proof["end"] == receipt["steps"] > 0 and proof["run_complete"] and receipt["restart_passed"] and
+          spec["condition"] == arm and spec["protein"] == prep["label"].rsplit("-", 1)[0] and
+          pins["topology"] == prep["topology_sha256"] and pins["coordinates"] == prep["coordinate_sha256"] and
           pins["checkpoint"] == receipt["split_vs_uninterrupted"]["checkpoint.json"]["segmented_sha256"] and
           pins["spec"] == receipt["spec_sha256"] and pins["worker"] == receipt["worker_sha256"] and
           all(pins[k] == spec["inputs"][k]["sha256"] for k in ("topology", "coordinates")) and
@@ -74,12 +110,13 @@ def frame_for(backup, target, arm):
     inner = json.loads(json.loads(outer["payload"])["phase"])
     ph = inner["phase"]
     q, cell = decode(ph["position_bits"]), decode(ph["cell_bits"])
-    check(ph["step"] == "32" and ph["input_sha256"] == pins["topology"] and
-          ph["cell_shape"] == "orthorhombic" and q.shape == SHAPE and cell.shape == (3, 3) and
+    check(ph["step"] == str(proof["end"]) and ph["input_sha256"] == pins["topology"] and
+          ph["cell_shape"] == "orthorhombic" and q.shape == (prep["native"]["atoms"], 3) and cell.shape == (3, 3) and
           np.array_equal(cell, np.diag(cell.diagonal())) and np.min(cell.diagonal()) > 20, "frame identity")
     check(inner["input_bundle_sha256"] == sha(segment / "control.json"), "force setting bundle")
+    target.mkdir()
     np.savez(target / "geometry.npz", positions_angstrom=q, cell_angstrom=cell)
-    return dict(arm=arm, step=32, thermostat_setting_K=spec["temperature_k"], sha256=pins,
+    return dict(arm=arm, step=proof["end"], preparation_sha256=preparation_pin, atoms=len(q), thermostat_setting_K=spec["temperature_k"], sha256=pins,
                 cell_angstrom=cell.diagonal().tolist(), terminal_sha256=receipt["terminal_sha256"],
                 particle_signature_sha256=ph["particle_signature_sha256"], structure_sha256=inner["structure_sha256"],
                 positions_angstrom_le_f64_sha256=hashlib.sha256(q.astype("<f8").tobytes()).hexdigest(),
@@ -97,12 +134,11 @@ def context(system, nb, grid, positions, cell):
     return ctx
 
 
-def prepare(backup, target, arm):
-    target.mkdir()
-    info = frame_for(backup, target, arm)
+def prepare(backup, target, arm, prep, receipt, preparation_pin):
+    info = frame_for(backup, target, arm, prep, receipt, preparation_pin)
     with np.load(target / "geometry.npz") as frame:
         q, cell = frame["positions_angstrom"] / 10, frame["cell_angstrom"] / 10
-    model = app.AmberPrmtopFile(str(backup / "segment-2/system.prmtop"))
+    model = app.AmberPrmtopFile(str(backup_segments(backup, receipt["terminal_sha256"])[-1] / "system.prmtop"))
     system = model.createSystem(nonbondedMethod=app.PME, nonbondedCutoff=1*unit.nanometer,
                                 constraints=None, rigidWater=False, removeCMMotion=False)
     inventory = [type(f).__name__ for f in system.getForces()]
@@ -137,6 +173,10 @@ def reciprocal(target, grid, info):
     check(sha(path) == info["frame_sha256"] and mm.version.version == info["openmm"], "prepared frame changed")
     with np.load(path, allow_pickle=False) as frame:
         q, cell, direct, masses, charges = (frame[k] for k in ("q", "cell", "direct", "masses", "charges"))
+    shape = (len(masses), 3)
+    check(shape[0] > 0 and info.get("atoms", shape[0]) == shape[0] and
+          masses.shape == charges.shape == (shape[0],) and q.shape == direct.shape == shape
+          and cell.shape == (3, 3), "prepared frame dimensions differ")
     system, nb = mm.System(), mm.NonbondedForce()
     system.addForce(nb)
     nb.setIncludeDirectSpace(False)
@@ -147,7 +187,7 @@ def reciprocal(target, grid, info):
     state = ctx.getState(getForces=True, getEnergy=True)
     forces = direct + state.getForces(asNumpy=True).value_in_unit(FORCE)
     energy = state.getPotentialEnergy().value_in_unit(ENERGY)
-    check(forces.shape == SHAPE and np.isfinite(forces).all() and np.isfinite(energy), "invalid mesh result")
+    check(forces.shape == shape and np.isfinite(forces).all() and np.isfinite(energy), "invalid mesh result")
     return forces, energy
 
 
@@ -174,11 +214,19 @@ def compare(target):
         check(meta["input_sha256"] == sha(target / "input.json") and meta["forces_sha256"] == sha(path)
               and tuple(meta["mesh"]) == mesh, "changed mesh result")
         arrays.append(np.load(path, allow_pickle=False))
+    info = read(target / "input.json")
+    path = target / "frame.npz"
+    check(sha(path) == info["frame_sha256"], "prepared frame changed")
+    with np.load(path, allow_pickle=False) as frame:
+        shape = frame["q"].shape
     coarse, fine = arrays
+    check(len(shape) == 2 and shape[0] > 0 and shape[1] == 3 and info.get("atoms", shape[0]) == shape[0]
+          and coarse.shape == fine.shape == shape and np.isfinite(coarse).all() and np.isfinite(fine).all(),
+          "nonfinite or incomplete mesh force data")
     bound = limits["reference_force_convergence_absolute_kj_mol_nm"] + abs(fine) * limits["reference_force_convergence_relative"]
     delta = abs(coarse - fine)
     ratio = delta / bound
-    worst = np.unravel_index(ratio.argmax(), SHAPE)
+    worst = np.unravel_index(ratio.argmax(), shape)
     def detail(i, j):
         return dict(atom_one_based=int(i)+1, axis="xyz"[j], coarse=float(coarse[i,j]),
                     fine=float(fine[i,j]), difference=float(delta[i,j]), limit=float(bound[i,j]))
@@ -194,12 +242,25 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("arm", choices=ARMS)
     parser.add_argument("--backup", type=Path)
+    record_options(parser)
     args = parser.parse_args()
     target = args.work / args.arm
+    prep_path, pin, restart, restart_pin = record_arguments(parser, args)
+    if args.action != "prepare":
+        if args.restart_record:
+            parser.error("restart selection applies to prepare")
+        if args.preparation:
+            prep = pinned_record(prep_path, pin)
+            info = read(target / "input.json")
+            check(info.get("preparation_sha256", LEGACY_PIN) == pin
+                  and info.get("atoms", prep["native"]["atoms"]) == prep["native"]["atoms"]
+                  and info["sha256"]["topology"] == prep["topology_sha256"]
+                  and info["sha256"]["coordinates"] == prep["coordinate_sha256"], "frame and preparation differ")
     if args.action == "prepare":
         if not args.backup:
             parser.error("prepare requires --backup")
-        prepare(args.backup, target, args.arm)
+        prep, arms = endpoint_records(prep_path, pin, restart, restart_pin)
+        prepare(args.backup, target, args.arm, prep, arms[args.arm], pin)
     elif args.action == "compare":
         compare(target)
     else:

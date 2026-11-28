@@ -75,7 +75,7 @@ required-features = ["pme"]
 
 [[example]]
 name = "study_endpoint_forces"
-required-features = ["pme", "gpu-coulomb-neighbors"]
+required-features = ["pme"]
 
 [[bench]]
 name = "water"

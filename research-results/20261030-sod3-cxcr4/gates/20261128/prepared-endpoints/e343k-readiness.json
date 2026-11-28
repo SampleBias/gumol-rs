@@ -1,0 +1,65 @@
+{
+  "scope": "conditioned Amber input identity and native inventory",
+  "preparations": {
+    "41001": {
+      "phase4": {
+        "model": "CXCR4_E343K-41001",
+        "inputs_sha256": {
+          "topology": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+          "coordinates": "90ef3db53433dcf84b8ea7394dfbdf2d53c144ead0dcfcc2d8aab37efbc74849",
+          "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+        },
+        "panel_sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843",
+        "archive_sha256": "064e0e43c0534eec920fca2f9c9c5d066edd9ad00920c657e4d1fc6679d46c0f",
+        "receipts_sha256": {
+          "cpu-readback.json": "ab10a24ddbb6c64b224e2f78810f4041e27d996536223de3073afb6040381942",
+          "fine-point.json": "00078b4d705dcc8bed18fe5baa74ce2a725e90b20605ac44f233219732020551",
+          "cpu-startup.json": "d6566a323441f7c9ac4b8ba84f0dd0f8eda924fb8ae475534455c137526ec6ca"
+        }
+      },
+      "native_input_check": {
+        "atoms": 266968,
+        "constraints": 235152,
+        "coordinate_sha256": "90ef3db53433dcf84b8ea7394dfbdf2d53c144ead0dcfcc2d8aab37efbc74849",
+        "preparation": "CXCR4_E343K-41001",
+        "preparation_sha256": "d6566a323441f7c9ac4b8ba84f0dd0f8eda924fb8ae475534455c137526ec6ca",
+        "topology_sha256": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+        "worker_sha256": "23dc885ccf6c3f150ba0bb73df67825f10ba817dda19d0aebfb25bdf53ca6588"
+      },
+      "rejected_coordinates_from_preparation": 41002
+    },
+    "41002": {
+      "phase4": {
+        "model": "CXCR4_E343K-41002",
+        "inputs_sha256": {
+          "topology": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+          "coordinates": "d7cbbcf4860bd9dee760bc61d1bb6189d3821fbdb4b2070844240ea0524f5140",
+          "selections": "ad85d988310864dae48eb8b393053b8fe721505b7d9b7ede14ae9851a575c164"
+        },
+        "panel_sha256": "8131e8f2ca6372168e1a7d8fe3b81ca6582c58bcb3285d0d80e460c107d69843",
+        "archive_sha256": "064e0e43c0534eec920fca2f9c9c5d066edd9ad00920c657e4d1fc6679d46c0f",
+        "receipts_sha256": {
+          "cpu-readback.json": "f5bc336960c957f6db52bd44c46ca817ba5d7a9cef8318c8cc87b4d16daf2350",
+          "fine-point.json": "1c9ef2dc125517091242b9a1e0535c8ea0ef3a712f0424213bd33cb68bd65728",
+          "cpu-startup.json": "ae7aaf95f3e149981e29b63207747a096dd7fbf48b1a6a4b2f3208f8cab8881c"
+        }
+      },
+      "native_input_check": {
+        "atoms": 266968,
+        "constraints": 235152,
+        "coordinate_sha256": "d7cbbcf4860bd9dee760bc61d1bb6189d3821fbdb4b2070844240ea0524f5140",
+        "preparation": "CXCR4_E343K-41002",
+        "preparation_sha256": "ae7aaf95f3e149981e29b63207747a096dd7fbf48b1a6a4b2f3208f8cab8881c",
+        "topology_sha256": "1cf2b405416daa5c29ad97770b0cd77b806d9cc3d73e99f6296281904cb9bcb1",
+        "worker_sha256": "23dc885ccf6c3f150ba0bb73df67825f10ba817dda19d0aebfb25bdf53ca6588"
+      },
+      "rejected_coordinates_from_preparation": 41001
+    }
+  },
+  "endpoint_force_agreement_measured": false,
+  "required_for_force_comparison": [
+    "Variant-specific frozen checkpoints with verified restart lineage and numerical controls at both study temperatures",
+    "Converged double-precision CPU reference force arrays and relative energies for the selected endpoints",
+    "Repeated strict-device native force reads and relative energy comparisons on those same frozen coordinates"
+  ]
+}

@@ -8,7 +8,8 @@ from pathlib import Path
 import numpy as np
 from openmm.app.internal.amber_file_parser import PrmtopLoader
 
-from endpoint_reference import ARMS, GRIDS, LIMITS, SHAPE, check, read, sha, write
+from endpoint_reference import (ARMS, GRIDS, LEGACY_PIN, LEGACY_PREPARATION, LIMITS, RESTART, RESTART_PIN,
+                                check, endpoint_records, read, record_arguments, record_options, sha, write)
 
 
 def provider(work, kind, rate):
@@ -26,7 +27,7 @@ def provider(work, kind, rate):
 
 
 def assess_force(native, ref, absolute, relative, topology, failure_file):
-    check(native.shape == ref.shape == SHAPE and np.isfinite(native).all() and np.isfinite(ref).all(),
+    check(native.shape == ref.shape == (topology.getNumAtoms(), 3) and np.isfinite(native).all() and np.isfinite(ref).all(),
           "nonfinite or incomplete force data")
     diff = np.abs(native - ref)
     bound = absolute + relative * abs(ref)
@@ -78,7 +79,8 @@ def energy_changes(arms, index):
     return changes
 
 
-def evaluate(work, topology_path):
+def evaluate(work, topology_path, preparation=LEGACY_PREPARATION, pin=LEGACY_PIN, restart=RESTART, restart_pin=RESTART_PIN):
+    prep, restart_arms = endpoint_records(preparation, pin, restart, restart_pin)
     limits = read(LIMITS)["force_limits"]
     jobs = {name: provider(work, name, rate) for name, rate in (("cpu", .03), ("gpu", 2.75))}
     gpu_root = work / "gpu-return"
@@ -87,6 +89,8 @@ def evaluate(work, topology_path):
     lj = read(work / "lj-energy.json")
     check(lj["topology_sha256"] == sha(topology_path) and lj["platform"] == "Reference", "wrong LJ source")
     topology = PrmtopLoader(str(topology_path))
+    shape = (prep["native"]["atoms"], 3)
+    check(topology.getNumAtoms() == shape[0] and sha(topology_path) == prep["topology_sha256"], "preparation topology differs")
     arms = {}
     for arm in ARMS:
         target = work / arm
@@ -95,10 +99,24 @@ def evaluate(work, topology_path):
         gpu = gpu_root / arm
         raw = read(gpu / "receipt.json")
         log = (work / "gpu-provider.log").read_text()
-        check(info["sha256"]["topology"] == lj["topology_sha256"] and lj["geometry_sha256"][arm] == info["geometry_sha256"]
+        control = restart_arms[arm]
+        check(control["restart_passed"] and info["arm"] == arm and info["step"] == control["steps"]
+              and info["thermostat_setting_K"] == control["target_k"]
+              and info["sha256"]["coordinates"] == prep["coordinate_sha256"]
+              and info["terminal_sha256"] == control["terminal_sha256"]
+              and info["sha256"]["spec"] == control["spec_sha256"] and info["sha256"]["worker"] == control["worker_sha256"]
+              and info["sha256"]["checkpoint"] == control["split_vs_uninterrupted"]["checkpoint.json"]["segmented_sha256"],
+              "endpoint differs from the selected restart and preparation")
+        for record in (info, raw):
+            check(record.get("preparation_sha256", LEGACY_PIN) == pin, "wrong preparation record")
+        if pin != LEGACY_PIN or "preparation_sha256" in raw:
+            check(raw["constraints"] == prep["geometry"]["constraint_count"] and raw["preparation"] == prep["label"]
+                  and raw["coordinate_sha256"] == prep["coordinate_sha256"] and raw["topology_sha256"] == prep["topology_sha256"],
+                  "native preparation inventory differs")
+        check(info.get("atoms", shape[0]) == shape[0] and info["sha256"]["topology"] == lj["topology_sha256"] and lj["geometry_sha256"][arm] == info["geometry_sha256"]
               and info["geometry_sha256"] == sha(target / "geometry.npz") and info["frame_sha256"] == sha(target / "frame.npz")
               and raw["checkpoint_sha256"] == info["sha256"]["checkpoint"] and raw["worker_sha256"] == jobs["gpu"]["worker_sha256"]
-              and raw["step"] == 32 and raw["atoms"] == SHAPE[0] and raw["geometry_verified"]
+              and raw["step"] == info["step"] and raw["atoms"] == shape[0] and raw["geometry_verified"]
               and raw["hardware"]["coulomb_neighbors_feature"] and raw["hardware"]["compute_capability"] == 120
               and sha(gpu / "receipt.json") + f"  returned/{arm}/receipt.json" in log, "endpoint identity differs")
         refs = {}
@@ -121,18 +139,18 @@ def evaluate(work, topology_path):
         previous_pair, previous_coulomb = 0, 0
         for n, capture in enumerate(raw["reads"], 1):
             path = gpu / f"forces-{n}.f64le"
-            pin = sha(path)
-            check(pin + f"  returned/{arm}/forces-{n}.f64le" in log and n == capture["read"], "native read pin differs")
+            force_pin = sha(path)
+            check(force_pin + f"  returned/{arm}/forces-{n}.f64le" in log and n == capture["read"], "native read pin differs")
             check(capture["pair"][0] > previous_pair and capture["coulomb"][0] > previous_coulomb and
                   capture["pair"][1:] == capture["coulomb"][1:] == [0, 0], "strict counters did not advance cleanly")
             previous_pair, previous_coulomb = capture["pair"][0], capture["coulomb"][0]
             check(set(capture["energy_terms_kj_mol"]) == set(energies) | {"global"} and capture["energy_terms_kj_mol"]["global"] == 0,
                   "unmatched native energy term")
-            native = np.fromfile(path, dtype="<f8").reshape(SHAPE)
+            native = np.fromfile(path, dtype="<f8").reshape(shape)
             array_check = assess_force(native, refs["fine"], limits["force_component_absolute_kj_mol_nm"],
                                        limits["force_component_relative"], topology, work / f"{arm}-{n}-failures.jsonl.gz")
             arrays.append(native)
-            reads.append({**capture, "force_sha256": pin, "force_comparison": array_check})
+            reads.append({**capture, "force_sha256": force_pin, "force_comparison": array_check})
         arms[arm] = dict(inputs=info, hardware=raw["hardware"], meshes=meshes, mesh_check=mesh_check,
                          reference_energy_kj_mol=energies, native_reads=reads,
                          repeated_force_bytes_identical=reads[0]["force_sha256"] == reads[1]["force_sha256"],
@@ -140,7 +158,9 @@ def evaluate(work, topology_path):
     changes = [energy_changes(arms, i) for i in (0, 1)]
     passed = (all(r["force_comparison"]["failed_components"] == 0 for a in arms.values() for r in a["native_reads"])
               and all(t["passed"] for terms in changes for t in terms.values()))
-    return dict(qualification="native CXCR4 reference 41001 step-32 endpoint check", passed=passed,
+    qualification = ("native CXCR4 reference 41001 step-32 endpoint check" if (pin, restart_pin) == (LEGACY_PIN, RESTART_PIN)
+                     else f"native {prep['label']} endpoint check")
+    return dict(qualification=qualification, passed=passed,
                 force_unit="kJ/mol/nm", energy_unit="kJ/mol", common_energy_origin="physiologic",
                 device=device, force_limits=limits, arms=arms, energy_changes_per_read=changes, jobs=jobs,
                 native_library_hashes=(gpu_root / "libraries.sha256").read_text().splitlines(),
@@ -151,5 +171,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("work", "topology", "output"):
         parser.add_argument(field, type=Path)
+    record_options(parser)
     args = parser.parse_args()
-    write(args.output, evaluate(args.work, args.topology))
+    write(args.output, evaluate(args.work, args.topology, *record_arguments(parser, args)))
