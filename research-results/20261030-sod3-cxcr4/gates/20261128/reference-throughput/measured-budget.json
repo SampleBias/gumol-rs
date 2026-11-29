@@ -1,0 +1,134 @@
+{
+  "scope": "reference CXCR4 two preparations at each of two temperatures",
+  "usd_per_gpu_hour": 2.75,
+  "pilot_rows": [
+    {
+      "stage": "pilot",
+      "protein": "CXCR4",
+      "construct": "reference",
+      "role": "reference",
+      "temperature_K": "310.15",
+      "replicate": "1",
+      "velocity_seed": "280490468",
+      "velocity_counter": "0",
+      "thermostat_seed": "180768925",
+      "thermostat_counter": "0",
+      "duration_ns": "1"
+    },
+    {
+      "stage": "pilot",
+      "protein": "CXCR4",
+      "construct": "reference",
+      "role": "reference",
+      "temperature_K": "310.15",
+      "replicate": "2",
+      "velocity_seed": "711587012",
+      "velocity_counter": "0",
+      "thermostat_seed": "356602331",
+      "thermostat_counter": "0",
+      "duration_ns": "1"
+    },
+    {
+      "stage": "pilot",
+      "protein": "CXCR4",
+      "construct": "reference",
+      "role": "reference",
+      "temperature_K": "330.00",
+      "replicate": "1",
+      "velocity_seed": "1644140060",
+      "velocity_counter": "0",
+      "thermostat_seed": "966996043",
+      "thermostat_counter": "0",
+      "duration_ns": "1"
+    },
+    {
+      "stage": "pilot",
+      "protein": "CXCR4",
+      "construct": "reference",
+      "role": "reference",
+      "temperature_K": "330.00",
+      "replicate": "2",
+      "velocity_seed": "1777843903",
+      "velocity_counter": "0",
+      "thermostat_seed": "175819188",
+      "thermostat_counter": "0",
+      "duration_ns": "1"
+    }
+  ],
+  "equilibration_basis": "Extrapolation of 32 native NPT steps per temperature. Step-loop timing includes a frame every four steps. The planned cadence is one per 10,000 steps. Additional equilibration may be needed.",
+  "equilibration_minimum_window_workload": {
+    "310.15": {
+      "ns": 16.0,
+      "rate_ns_per_gpu_day": 0.007426636228002802,
+      "gpu_hours": 51705.77744902778,
+      "gpu_days": 2154.407393709491,
+      "compute_usd": 142190.8879848264,
+      "source_steps": 32,
+      "source_loop_seconds": 372.281597633
+    },
+    "330.00": {
+      "ns": 16.0,
+      "rate_ns_per_gpu_day": 0.007802189612202182,
+      "gpu_hours": 49216.95307166667,
+      "gpu_days": 2050.7063779861114,
+      "compute_usd": 135346.62094708334,
+      "source_steps": 32,
+      "source_loop_seconds": 354.362062116
+    }
+  },
+  "equilibration_compute_usd_at_short_run_rates": 277537.50893190975,
+  "heating_wall_seconds_per_step": 4.343607527315035,
+  "nvt_benchmark_prelaunch_projection": {
+    "ns": 0.02,
+    "rate_ns_per_gpu_day": 0.03978259981210017,
+    "gpu_hours": 12.065576464763987,
+    "gpu_days": 0.5027323526984995,
+    "compute_usd": 33.18033527810096
+  },
+  "pilot_prelaunch_projection": {
+    "ns": 4,
+    "rate_ns_per_gpu_day": 0.03978259981210017,
+    "gpu_hours": 2413.1152929527975,
+    "gpu_days": 100.5464705396999,
+    "compute_usd": 6636.067055620193
+  },
+  "projection_assumption": "Transfer wall seconds/step from 1 fs heating to 2 fs NVT, including to the second temperature.",
+  "trajectory_bytes": {
+    "per_frame": 6407280,
+    "four_pilots_one_copy": 2562912000,
+    "four_8ns_equilibrations_one_copy": 20503296000
+  },
+  "sustained_pilot_estimate": {
+    "benchmark_sha256": "a37504c8415d1e343faced4f42ede46948a6ef3e8e950365d9a7e57a2349e0d2",
+    "worker_time": {
+      "ns": 4,
+      "rate_ns_per_gpu_day": 0.04454045314669856,
+      "gpu_hours": 2155.344034866779,
+      "gpu_days": 89.80600145278247,
+      "compute_usd": 5927.196095883643
+    },
+    "same_backup_and_readback_schedule": {
+      "ns": 4,
+      "rate_ns_per_gpu_day": 0.044531346521614876,
+      "gpu_hours": 2155.7848010143366,
+      "gpu_days": 89.8243667089307,
+      "compute_usd": 5928.408202789426
+    },
+    "interval_rates_ns_per_day": [
+      0.044725732239960465,
+      0.044356702780641
+    ],
+    "restart_setup_seconds": 20.606911396,
+    "backup_seconds": 0.6613009609282017,
+    "restore_seconds": 0.9172195170540363,
+    "readback_seconds": 2.60306454799138,
+    "peak_worker_rss_KiB": 8559460,
+    "logical_bytes_for_20_ps": {
+      "backup": 361005008,
+      "first": 154469255,
+      "restored": 361005008,
+      "second": 206535627
+    },
+    "scope": "310.15 K and preparation 41001 measured; the other pilot cells use this rate as a proxy."
+  }
+}

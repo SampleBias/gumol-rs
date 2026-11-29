@@ -12,14 +12,26 @@
   },
   "approved_compute_usd": 44,
   "hourly_compute_usd": 2.75,
-  "validated": false,
+  "validated": true,
   "created_at": "2026-11-28T14:04:27.861000+00:00",
   "started_at": "2026-11-28T14:04:33.901000+00:00",
-  "finished_at": null,
-  "provider_stage": "RUNNING",
+  "finished_at": "2026-11-29T00:51:42.501000+00:00",
+  "provider_stage": "COMPLETED",
   "provider_message": null,
-  "last_checked_utc": "2026-11-28T14:39:28.602960+00:00",
+  "last_checked_utc": "2026-11-29T00:51:59.027067+00:00",
   "observed_segment_samples": {
-    "first": 423
-  }
+    "first": 5000,
+    "second": 4942
+  },
+  "compute_usd_upper_estimate_from_elapsed_time": 29.7,
+  "invoice_verified": false,
+  "output_archive_sha256": "6d0a9bec289cebd61a8fd8ac8d73c41cfa3c1300041a86682513a8741e78341f",
+  "result": "Verified two-segment engineering benchmark",
+  "terminal_record_sha256": "23cbef664293c5e43c57ac5c47328d76ab6ad9f652e5ee2fbaae3ce07fbede1e",
+  "benchmark_sha256": "a37504c8415d1e343faced4f42ede46948a6ef3e8e950365d9a7e57a2349e0d2",
+  "integrated_ns": 0.02,
+  "worker_ns_per_day": 0.04454045314669856,
+  "end_to_end_ns_per_day": 0.044531346521614876,
+  "four_pilot_compute_usd_with_same_recovery_schedule": 5928.408202789426,
+  "membrane_equilibration_compute_usd_at_prior_short_run_rates": 277537.50893190975
 }
