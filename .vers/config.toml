@@ -40,3 +40,14 @@ python3 -B -m unittest test_phase6_backups.BackupModelTests test_phase6_manifest
 expected_exit = 0
 stdout = ""
 stderr = ""
+
+[[runtime]]
+name = "Check rehearsal RMSD orientation, periodic imaging, clocks, evidence labels and custody pin"
+argv = ["sh", "-ec", """
+cd scripts
+log="$CARGO_TARGET_DIR/cxcr4-rehearsal-readout.log"
+python3 -B -m unittest test_phase8_cxcr4_readout > "$log" 2>&1 || { cat "$log" >&2; exit 1; }
+"""]
+expected_exit = 0
+stdout = ""
+stderr = ""

@@ -1,0 +1,6 @@
+protein,construct,temperature_K,replicate,evidence,screen_eligible,custody_sha256,statistic,step,time_ps,rmsd_angstrom
+CXCR4,reference,310.15,1,Local CPU engineering rehearsal,false,bd8c354ea155f7bdd796e49dfeea84be7d519438f0568ea6fa33178b67f412ac,frame,2,0.004000000189989805,0.0
+CXCR4,reference,310.15,1,Local CPU engineering rehearsal,false,bd8c354ea155f7bdd796e49dfeea84be7d519438f0568ea6fa33178b67f412ac,frame,4,0.00800000037997961,0.01813165239161647
+CXCR4,reference,310.15,1,Local CPU engineering rehearsal,false,bd8c354ea155f7bdd796e49dfeea84be7d519438f0568ea6fa33178b67f412ac,frame,6,0.012000000104308128,0.03612854259520719
+CXCR4,reference,310.15,1,Local CPU engineering rehearsal,false,bd8c354ea155f7bdd796e49dfeea84be7d519438f0568ea6fa33178b67f412ac,frame,8,0.01600000075995922,0.050656563050107024
+CXCR4,reference,310.15,1,Local CPU engineering rehearsal,false,bd8c354ea155f7bdd796e49dfeea84be7d519438f0568ea6fa33178b67f412ac,mean,,,0.02622918950923267
