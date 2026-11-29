@@ -1,0 +1,231 @@
+{
+  "backend": "strict-gpu",
+  "temperature_K": 310.15,
+  "atoms": 266965,
+  "constraints": 235151,
+  "source_control_sha256": "8cfb2f041c9ac8fe63124ead76f29694956b0d26f7bdaac5d6848e1a24c7562f",
+  "worker_sha256": "e06724f49b2ef98022f8e30916945a2b37add7e11c21a89f487d615e3e8337b9",
+  "timestep_fs": 2,
+  "warmup_steps_per_block": 4,
+  "timed_steps_per_block": 64,
+  "rayon_threads": 4,
+  "block_order": [
+    "original",
+    "reuse",
+    "reuse",
+    "original"
+  ],
+  "primary_endpoint": "Warm full-step loop wall seconds per measured step, including one terminal frame per block",
+  "blocks": [
+    {
+      "block": 1,
+      "index_mode": "original",
+      "setup_s": 16.997147096,
+      "warm_and_timed_loop_s": 250.378647154,
+      "timed_loop_s": 238.687816259,
+      "measured_s_per_step": 3.729497129046875,
+      "timed_frame_write_s": 0.15417237,
+      "finalize_s": 9.809478986,
+      "whole_loop_mesh": {
+        "calls": 204,
+        "seconds": 114.879382366
+      },
+      "maximum_relative_constraint_error": 9.899716743074984e-11,
+      "last_device_counters": {
+        "coulomb": [
+          69,
+          0,
+          0
+        ],
+        "pair": [
+          69,
+          0,
+          0
+        ]
+      },
+      "device": {
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "hardware": {
+          "compute_capability": 120,
+          "coulomb_neighbors_feature": true,
+          "max_atoms": 266965,
+          "memory_MiB": 97887,
+          "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+        },
+        "profile": "CUDA 12.0",
+        "rayon_threads": 4
+      },
+      "native_sha256": "fe538c841af6fb8bdccc70821ca1e4180f015d1ef30868dbbf9055459307540a",
+      "control_sha256": "b1b4964e9ed00ea20ea9ad5b12b8e998089547f4302cb79c0add15cedca51f3f",
+      "checkpoint_sha256": "bd1ef7cf485d0804c1d74618eecb1f7dc41a41edff04c13671e3840c3ade4c18",
+      "frame_sha256": "9b8f31dd3c26296bd404255b25de5b9926f41667243793555949ca3258f59059",
+      "samples_sha256": "0e8901731b171bdc0700c61fda98d273cd80b30ef672ffcc91d3b36ec83e74ad"
+    },
+    {
+      "block": 2,
+      "index_mode": "reuse",
+      "setup_s": 16.268549294,
+      "warm_and_timed_loop_s": 243.882133939,
+      "timed_loop_s": 232.650364777,
+      "measured_s_per_step": 3.635161949640625,
+      "timed_frame_write_s": 0.159735936,
+      "finalize_s": 9.693808529,
+      "whole_loop_mesh": {
+        "calls": 204,
+        "seconds": 106.554469783
+      },
+      "maximum_relative_constraint_error": 9.899716743074984e-11,
+      "last_device_counters": {
+        "coulomb": [
+          69,
+          0,
+          0
+        ],
+        "pair": [
+          69,
+          0,
+          0
+        ]
+      },
+      "device": {
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "hardware": {
+          "compute_capability": 120,
+          "coulomb_neighbors_feature": true,
+          "max_atoms": 266965,
+          "memory_MiB": 97887,
+          "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+        },
+        "profile": "CUDA 12.0",
+        "rayon_threads": 4
+      },
+      "native_sha256": "bb2a1fcd7f7a935ec6d72011ecbf523a481433d110ac4d653bb33d09ddd3f8f3",
+      "control_sha256": "b1b4964e9ed00ea20ea9ad5b12b8e998089547f4302cb79c0add15cedca51f3f",
+      "checkpoint_sha256": "bd1ef7cf485d0804c1d74618eecb1f7dc41a41edff04c13671e3840c3ade4c18",
+      "frame_sha256": "9b8f31dd3c26296bd404255b25de5b9926f41667243793555949ca3258f59059",
+      "samples_sha256": "0e8901731b171bdc0700c61fda98d273cd80b30ef672ffcc91d3b36ec83e74ad"
+    },
+    {
+      "block": 3,
+      "index_mode": "reuse",
+      "setup_s": 17.692961474,
+      "warm_and_timed_loop_s": 249.78190095,
+      "timed_loop_s": 236.969002326,
+      "measured_s_per_step": 3.70264066134375,
+      "timed_frame_write_s": 0.155515867,
+      "finalize_s": 9.805502685,
+      "whole_loop_mesh": {
+        "calls": 204,
+        "seconds": 109.817842472
+      },
+      "maximum_relative_constraint_error": 9.899716743074984e-11,
+      "last_device_counters": {
+        "coulomb": [
+          69,
+          0,
+          0
+        ],
+        "pair": [
+          69,
+          0,
+          0
+        ]
+      },
+      "device": {
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "hardware": {
+          "compute_capability": 120,
+          "coulomb_neighbors_feature": true,
+          "max_atoms": 266965,
+          "memory_MiB": 97887,
+          "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+        },
+        "profile": "CUDA 12.0",
+        "rayon_threads": 4
+      },
+      "native_sha256": "cc599a7bfc048e9b60322fdd3bed784a001e244343a5ac6ab3a0715ffc649c15",
+      "control_sha256": "b1b4964e9ed00ea20ea9ad5b12b8e998089547f4302cb79c0add15cedca51f3f",
+      "checkpoint_sha256": "bd1ef7cf485d0804c1d74618eecb1f7dc41a41edff04c13671e3840c3ade4c18",
+      "frame_sha256": "9b8f31dd3c26296bd404255b25de5b9926f41667243793555949ca3258f59059",
+      "samples_sha256": "0e8901731b171bdc0700c61fda98d273cd80b30ef672ffcc91d3b36ec83e74ad"
+    },
+    {
+      "block": 4,
+      "index_mode": "original",
+      "setup_s": 19.317684429,
+      "warm_and_timed_loop_s": 259.749653489,
+      "timed_loop_s": 246.337072579,
+      "measured_s_per_step": 3.849016759046875,
+      "timed_frame_write_s": 0.161214646,
+      "finalize_s": 9.862220645,
+      "whole_loop_mesh": {
+        "calls": 204,
+        "seconds": 119.82007801
+      },
+      "maximum_relative_constraint_error": 9.899716743074984e-11,
+      "last_device_counters": {
+        "coulomb": [
+          69,
+          0,
+          0
+        ],
+        "pair": [
+          69,
+          0,
+          0
+        ]
+      },
+      "device": {
+        "compute_capability": 120,
+        "device": "CUDA device: ordinal 0",
+        "hardware": {
+          "compute_capability": 120,
+          "coulomb_neighbors_feature": true,
+          "max_atoms": 266965,
+          "memory_MiB": 97887,
+          "model": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+        },
+        "profile": "CUDA 12.0",
+        "rayon_threads": 4
+      },
+      "native_sha256": "c231aa7296be4f4c6f1a3c37cd15be25ebfcafe4eb4211926921dc0111f6c7db",
+      "control_sha256": "b1b4964e9ed00ea20ea9ad5b12b8e998089547f4302cb79c0add15cedca51f3f",
+      "checkpoint_sha256": "bd1ef7cf485d0804c1d74618eecb1f7dc41a41edff04c13671e3840c3ade4c18",
+      "frame_sha256": "9b8f31dd3c26296bd404255b25de5b9926f41667243793555949ca3258f59059",
+      "samples_sha256": "0e8901731b171bdc0700c61fda98d273cd80b30ef672ffcc91d3b36ec83e74ad"
+    }
+  ],
+  "identical_digests": {
+    "control_sha256": true,
+    "samples_sha256": true,
+    "frame_sha256": true,
+    "checkpoint_sha256": true
+  },
+  "all_compared_outputs_equal": true,
+  "median_s_per_step": {
+    "original": 3.789256944046875,
+    "reuse": 3.6689013054921875
+  },
+  "measured_percent_less_time": 3.176233238650461,
+  "qualified_scientific_pilots": 0,
+  "adjacent_pairs": [
+    {
+      "original_block": 1,
+      "reuse_block": 2,
+      "percent_less_time": 2.529434294814936
+    },
+    {
+      "original_block": 4,
+      "reuse_block": 3,
+      "percent_less_time": 3.802947788135158
+    }
+  ],
+  "short_gpu_improvement_verified": true,
+  "provider_job_id": "6b0c27186c5d61fff18f47c0",
+  "returned_archive_sha256": "9fb509981257588cf7f1db7975b43cfa044f80f704c81bfae43d3012f0296fd6",
+  "remote_result_sha256": "ad3d2858805541e0685e183207c5edbe4b52250a7ff19a42612f71db871ee9dd",
+  "remote_report_reproduced_locally": true
+}

@@ -1,0 +1,321 @@
+{
+  "experiment": "Reuse wrapped per-atom grid offsets for charge spread and force gather",
+  "source_revision": "f2f2c75a71dab766521adefc7a3c402585e1d208",
+  "patch_sha256": "d743a0bdfa4e9e04ae0d6531cf6a1d1e6772cac3800018776a0f2cf8f61ff5db",
+  "earlier_reference_profile_sha256": "e32a49ea6beb55b96d3fae8669b21a33b138b88b574cdb1bddf2d1a937f1eb68",
+  "atom_count": 266965,
+  "solver": {
+    "cutoff_angstrom": 10.0,
+    "accuracy": 1e-09,
+    "spacing_angstrom": 0.5,
+    "spline_order": 6
+  },
+  "timing": "Median of four trials per mode and checkpoint; lowercase trials are warmups. Same CPU affinity and native FFTs in both modes.",
+  "backend": "local CPU only",
+  "cloud_compute_usd": 0,
+  "offset_storage_bytes": 38442960,
+  "arms": {
+    "physiologic": {
+      "temperature_K": 310.15,
+      "sequence": "abABBAABBA",
+      "raw_log_sha256": "ee776b1bfb7622db7c5a5f0bb1898ba52ac1d562f7e2e92bed6f3754b39f9627",
+      "output_sha256": "9ddcc036a6f0db0ddc68abc647d8b9facbc80baf3829abd26a0e3662de0eacbc",
+      "equal_finite_f64_per_trial": 800905,
+      "timed_trials": [
+        {
+          "trial": 2,
+          "mode": "A",
+          "mesh_s": 2.17887356,
+          "stages_s": {
+            "spread": 0.577569308,
+            "forward_fft": 0.431896203,
+            "convolution": 0.175324931,
+            "inverse_fft": 0.447890762,
+            "gather": 0.54395162,
+            "fft_axis_2": 0.29062654200000004,
+            "fft_axis_1": 0.317502858,
+            "fft_axis_0": 0.271655531
+          }
+        },
+        {
+          "trial": 3,
+          "mode": "B",
+          "mesh_s": 1.82991181,
+          "stages_s": {
+            "spread": 0.435906889,
+            "forward_fft": 0.424044721,
+            "convolution": 0.148791468,
+            "inverse_fft": 0.419613007,
+            "gather": 0.399242945,
+            "fft_axis_2": 0.264080768,
+            "fft_axis_1": 0.314127442,
+            "fft_axis_0": 0.265446913
+          }
+        },
+        {
+          "trial": 4,
+          "mode": "B",
+          "mesh_s": 1.9015706,
+          "stages_s": {
+            "spread": 0.41367561,
+            "forward_fft": 0.416548628,
+            "convolution": 0.166897006,
+            "inverse_fft": 0.462262218,
+            "gather": 0.439608738,
+            "fft_axis_2": 0.263664165,
+            "fft_axis_1": 0.307984902,
+            "fft_axis_0": 0.307159191
+          }
+        },
+        {
+          "trial": 5,
+          "mode": "A",
+          "mesh_s": 2.44223259,
+          "stages_s": {
+            "spread": 0.686239435,
+            "forward_fft": 0.471791103,
+            "convolution": 0.17948451,
+            "inverse_fft": 0.45874445,
+            "gather": 0.643624386,
+            "fft_axis_2": 0.29114966600000003,
+            "fft_axis_1": 0.353150722,
+            "fft_axis_0": 0.28623253400000004
+          }
+        },
+        {
+          "trial": 6,
+          "mode": "A",
+          "mesh_s": 2.40549701,
+          "stages_s": {
+            "spread": 0.713366826,
+            "forward_fft": 0.47250879,
+            "convolution": 0.154854036,
+            "inverse_fft": 0.426598915,
+            "gather": 0.63587154,
+            "fft_axis_2": 0.268525487,
+            "fft_axis_1": 0.342926693,
+            "fft_axis_0": 0.287652478
+          }
+        },
+        {
+          "trial": 7,
+          "mode": "B",
+          "mesh_s": 1.91715187,
+          "stages_s": {
+            "spread": 0.436409263,
+            "forward_fft": 0.467120297,
+            "convolution": 0.179785214,
+            "inverse_fft": 0.422200352,
+            "gather": 0.409180172,
+            "fft_axis_2": 0.26876452,
+            "fft_axis_1": 0.329434622,
+            "fft_axis_0": 0.291118765
+          }
+        },
+        {
+          "trial": 8,
+          "mode": "B",
+          "mesh_s": 1.82918229,
+          "stages_s": {
+            "spread": 0.421395494,
+            "forward_fft": 0.427523917,
+            "convolution": 0.147551743,
+            "inverse_fft": 0.42559186,
+            "gather": 0.404232665,
+            "fft_axis_2": 0.272257478,
+            "fft_axis_1": 0.318204818,
+            "fft_axis_0": 0.262650835
+          }
+        },
+        {
+          "trial": 9,
+          "mode": "A",
+          "mesh_s": 2.05700857,
+          "stages_s": {
+            "spread": 0.526887168,
+            "forward_fft": 0.415261368,
+            "convolution": 0.153514177,
+            "inverse_fft": 0.41931579,
+            "gather": 0.539470189,
+            "fft_axis_2": 0.257246735,
+            "fft_axis_1": 0.313942945,
+            "fft_axis_0": 0.26338527700000003
+          }
+        }
+      ],
+      "baseline_medians": {
+        "mesh_s": 2.292185285,
+        "spread_s": 0.6319043714999999,
+        "gather_s": 0.58991158,
+        "spread_plus_gather_s": 1.2256923745,
+        "mesh_range_s": [
+          2.05700857,
+          2.44223259
+        ]
+      },
+      "reuse_medians": {
+        "mesh_s": 1.865741205,
+        "spread_s": 0.4286511915,
+        "gather_s": 0.4067064185,
+        "spread_plus_gather_s": 0.8403696345,
+        "mesh_range_s": [
+          1.82918229,
+          1.91715187
+        ]
+      },
+      "mesh_reduction_percent": 18.6042586867056,
+      "spread_plus_gather_reduction_percent": 31.437149158832423
+    },
+    "thermal": {
+      "temperature_K": 330.0,
+      "sequence": "baBAABBAAB",
+      "raw_log_sha256": "113a42d14a289062141174eab752c9ad3f2856158d980a12ecdd198a55cc45a4",
+      "output_sha256": "eda0e2a77716ef8fca67fa49c82acf44bdbc3595591f02c4022eb13d4cfded7c",
+      "equal_finite_f64_per_trial": 800905,
+      "timed_trials": [
+        {
+          "trial": 2,
+          "mode": "B",
+          "mesh_s": 1.86175048,
+          "stages_s": {
+            "spread": 0.438175786,
+            "forward_fft": 0.431906987,
+            "convolution": 0.162522085,
+            "inverse_fft": 0.431159382,
+            "gather": 0.394821161,
+            "fft_axis_2": 0.273814842,
+            "fft_axis_1": 0.31873215899999996,
+            "fft_axis_0": 0.27051683699999995
+          }
+        },
+        {
+          "trial": 3,
+          "mode": "A",
+          "mesh_s": 2.13504039,
+          "stages_s": {
+            "spread": 0.541857117,
+            "forward_fft": 0.441197792,
+            "convolution": 0.155522323,
+            "inverse_fft": 0.446142289,
+            "gather": 0.547333473,
+            "fft_axis_2": 0.27292748,
+            "fft_axis_1": 0.34330060900000003,
+            "fft_axis_0": 0.271109514
+          }
+        },
+        {
+          "trial": 4,
+          "mode": "A",
+          "mesh_s": 2.08240432,
+          "stages_s": {
+            "spread": 0.527265397,
+            "forward_fft": 0.424452313,
+            "convolution": 0.158200994,
+            "inverse_fft": 0.427855904,
+            "gather": 0.542142993,
+            "fft_axis_2": 0.26602943700000004,
+            "fft_axis_1": 0.320730917,
+            "fft_axis_0": 0.265545649
+          }
+        },
+        {
+          "trial": 5,
+          "mode": "B",
+          "mesh_s": 1.88923738,
+          "stages_s": {
+            "spread": 0.436424027,
+            "forward_fft": 0.480939396,
+            "convolution": 0.157776928,
+            "inverse_fft": 0.426547799,
+            "gather": 0.384105467,
+            "fft_axis_2": 0.28102829799999995,
+            "fft_axis_1": 0.35373900599999997,
+            "fft_axis_0": 0.272716894
+          }
+        },
+        {
+          "trial": 6,
+          "mode": "B",
+          "mesh_s": 1.88709462,
+          "stages_s": {
+            "spread": 0.4458634,
+            "forward_fft": 0.435954849,
+            "convolution": 0.154414566,
+            "inverse_fft": 0.442020241,
+            "gather": 0.406412978,
+            "fft_axis_2": 0.274976055,
+            "fft_axis_1": 0.332536047,
+            "fft_axis_0": 0.270460564
+          }
+        },
+        {
+          "trial": 7,
+          "mode": "A",
+          "mesh_s": 2.16217594,
+          "stages_s": {
+            "spread": 0.561937041,
+            "forward_fft": 0.436230965,
+            "convolution": 0.158509042,
+            "inverse_fft": 0.441314314,
+            "gather": 0.561428171,
+            "fft_axis_2": 0.273303053,
+            "fft_axis_1": 0.327241952,
+            "fft_axis_0": 0.276997725
+          }
+        },
+        {
+          "trial": 8,
+          "mode": "A",
+          "mesh_s": 2.13964267,
+          "stages_s": {
+            "spread": 0.542714927,
+            "forward_fft": 0.431442332,
+            "convolution": 0.163201268,
+            "inverse_fft": 0.437405633,
+            "gather": 0.562282594,
+            "fft_axis_2": 0.273226111,
+            "fft_axis_1": 0.323947192,
+            "fft_axis_0": 0.27167247
+          }
+        },
+        {
+          "trial": 9,
+          "mode": "B",
+          "mesh_s": 1.90207427,
+          "stages_s": {
+            "spread": 0.438933092,
+            "forward_fft": 0.432059559,
+            "convolution": 0.161875362,
+            "inverse_fft": 0.470553032,
+            "gather": 0.396157105,
+            "fft_axis_2": 0.275820882,
+            "fft_axis_1": 0.344705261,
+            "fft_axis_0": 0.282084289
+          }
+        }
+      ],
+      "baseline_medians": {
+        "mesh_s": 2.13734153,
+        "spread_s": 0.5422860220000001,
+        "gather_s": 0.5543808219999999,
+        "spread_plus_gather_s": 1.0970940555,
+        "mesh_range_s": [
+          2.08240432,
+          2.16217594
+        ]
+      },
+      "reuse_medians": {
+        "mesh_s": 1.888166,
+        "spread_s": 0.438554439,
+        "gather_s": 0.395489133,
+        "spread_plus_gather_s": 0.834043572,
+        "mesh_range_s": [
+          1.86175048,
+          1.90207427
+        ]
+      },
+      "mesh_reduction_percent": 11.65819905253982,
+      "spread_plus_gather_reduction_percent": 23.977022041206375
+    }
+  }
+}

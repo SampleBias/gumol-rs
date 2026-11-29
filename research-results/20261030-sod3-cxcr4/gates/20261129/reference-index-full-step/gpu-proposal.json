@@ -1,0 +1,56 @@
+{
+  "backend": "strict-gpu",
+  "hardware": "NVIDIA RTX PRO 6000 Blackwell, minimum 90000 MiB, compute capability 12.0",
+  "local_hardware": {
+    "model": "NVIDIA GeForce GTX 1050 Ti",
+    "memory_MiB": 4096,
+    "compute_capability": "6.1"
+  },
+  "engineering_only": true,
+  "source_commit": "f2f2c75a71dab766521adefc7a3c402585e1d208",
+  "worker_patch_sha256": "3824303d83e044687a1656b75ed017d0cc6b6715087d4ca4948d4aa5e85a6d9b",
+  "input_tar_gz_sha256": "045c53cb3c3410f9fec93f768a1e09b52cd4973e91b18a2f502d0a07f4462299",
+  "input_archive_bytes": 18006059,
+  "worker_sha256": "e06724f49b2ef98022f8e30916945a2b37add7e11c21a89f487d615e3e8337b9",
+  "runtime_image": "nvidia/cuda@sha256:020bc241a628776338f4d4053fed4c38f6f7f3d7eb5919fecb8de313bb8ba47c",
+  "local_preflight": {
+    "validated_input_archive": true,
+    "worker_reads_matrix_and_archived_full_frame": true,
+    "request_serialized_network_mocked": true,
+    "strict_gpu_executed": false
+  },
+  "protocol": {
+    "blocks": [
+      "original",
+      "reuse",
+      "reuse",
+      "original"
+    ],
+    "start": "Same conditioned preparation 41001 and seed assignment for each block",
+    "target_temperature_K": 310.15,
+    "rayon_threads": 4,
+    "time_step_fs": 2,
+    "warmup_steps_per_block": 4,
+    "measured_steps_per_block": 64,
+    "frames_per_block": 1,
+    "primary": "median full-loop seconds per measured step including the terminal frame, computed per mode",
+    "numerics": "Per-step device counters must increase with zero errors or fallbacks, constraints must pass, and samples, final TRR frame and checkpoint must have identical SHA-256 across all blocks.",
+    "interpretation": "A timing improvement in both ordered pairs with identical outputs supports a short-run GPU engineering claim. Measure sustained throughput before revising the pilot budget."
+  },
+  "funding": {
+    "suggested_compute_cap_usd": 2.75,
+    "attempts": 1,
+    "provider_timeout_seconds": 2700,
+    "reserved_minutes_for_startup_and_billing_margin": 15,
+    "latest_cancel_request_minutes_after_submission": 58,
+    "listed_usd_per_gpu_hour": 2.75,
+    "pricing_source": "https://huggingface.co/docs/hub/en/jobs-pricing",
+    "archived_20ps_benchmark_sha256": "a37504c8415d1e343faced4f42ede46948a6ef3e8e950365d9a7e57a2349e0d2",
+    "baseline_seconds_per_step": 3.8738130906243997,
+    "mean_setup_plus_finalize_per_block_s": 28.413449829999998,
+    "expected_worker_minutes_before_staging_and_verification": 19.455515999497276,
+    "expected_worker_compute_usd_before_staging_and_verification": 0.8917111499769586,
+    "compute_launched_when_prepared_usd": 0
+  },
+  "status_at_preflight": "prepared_locally_pending_explicit_cloud_approval"
+}

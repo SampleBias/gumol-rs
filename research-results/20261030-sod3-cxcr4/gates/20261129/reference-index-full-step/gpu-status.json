@@ -1,0 +1,18 @@
+{
+  "id": "6b0c27186c5d61fff18f47c0",
+  "url": "https://huggingface.co/jobs/S4MPL3BI4S/6b0c27186c5d61fff18f47c0",
+  "input_sha256": "045c53cb3c3410f9fec93f768a1e09b52cd4973e91b18a2f502d0a07f4462299",
+  "attempts": 1,
+  "approved_cap_usd": 2.75,
+  "provider_stage": "COMPLETED",
+  "flavor": "rtx-pro-6000",
+  "checked_utc": "2026-11-29T13:42:55.040391+00:00",
+  "invoice_verified": false,
+  "hourly_rate_usd": 2.75,
+  "created_at": "2026-11-29T13:22:32.416000+00:00",
+  "started_at": "2026-11-29T13:23:38.819000+00:00",
+  "finished_at": "2026-11-29T13:42:41.142000+00:00",
+  "elapsed_submission_to_finish_seconds": 1208.726,
+  "compute_upper_estimate_usd_rounded_up_to_billable_minute": 0.97,
+  "output_sha256": "9fb509981257588cf7f1db7975b43cfa044f80f704c81bfae43d3012f0296fd6"
+}

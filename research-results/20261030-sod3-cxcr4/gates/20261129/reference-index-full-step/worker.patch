@@ -1,0 +1,201 @@
+diff --git i/examples/study_segment.rs w/examples/study_segment.rs
+index f27be9f..94f66fd 100644
+--- i/examples/study_segment.rs
++++ w/examples/study_segment.rs
+@@ -306,8 +306,21 @@ fn run(start: u64, end: u64) -> Result<Value> {
+     let mut trajectory = TrajectoryBuilder::new().mode(OpenMode::Write).open(path)?;
+     #[cfg(feature = "step-profiling")]
+     let _ = gumol_core::profiling::take();
++    let index_mode = env::var("GUMOL_BENCH_INDEX_MODE")?;
++    if !matches!(index_mode.as_str(), "original" | "reuse") {
++        return Err("unknown benchmark index mode".into());
++    }
++    let warmup_steps: u64 = env::var("GUMOL_BENCH_WARMUP")?.parse()?;
++    if warmup_steps == 0 || warmup_steps >= end - start {
++        return Err("benchmark requires warmup and measured steps".into());
++    }
++    let mut measured_start = None;
++    let mut measured_frame_io = std::time::Duration::ZERO;
+     let loop_started = Instant::now();
+     for step in start + 1..=end {
++        if step == start + warmup_steps + 1 {
++            measured_start = Some(Instant::now());
++        }
+         system.step = step;
+         let mut trial = None;
+         match &mut md {
+@@ -368,10 +381,16 @@ fn run(start: u64, end: u64) -> Result<Value> {
+         )?;
+         if step % config.frame_every == 0 {
+             let _timer = gumol_core::profiling::span("trajectory_write");
++            let write_start = Instant::now();
+             trajectory.write_with_time(&system, system.simulation_time_fs())?;
++            if measured_start.is_some() {
++                measured_frame_io += write_start.elapsed();
++            }
+         }
+     }
+     let loop_finished = Instant::now();
++    let measured = loop_finished - measured_start.ok_or("missing measured interval")?;
++
+     #[cfg(feature = "step-profiling")]
+     let profile = {
+         let mut sections = serde_json::Map::new();
+@@ -402,6 +421,10 @@ fn run(start: u64, end: u64) -> Result<Value> {
+     let timing = json!({
+         "setup": (loop_started - started).as_secs_f64(),
+         "step_loop": (loop_finished - loop_started).as_secs_f64(),
++        "index_mode": index_mode, "warmup_steps": warmup_steps,
++        "measured_steps": end - start - warmup_steps, "measured_loop_s": measured.as_secs_f64(),
++        "measured_frame_write_s": measured_frame_io.as_secs_f64(),
++
+         "finalize": loop_finished.elapsed().as_secs_f64(),
+     });
+     let receipt = json!({"schema_version":1,"atoms":system.size(),"constraints":constraints,"start":start,"end":end,"timestep_fs":timestep_fs,
+diff --git i/gumol-core/src/energy/global/pme.rs w/gumol-core/src/energy/global/pme.rs
+index 98db906..e1ae3ff 100644
+--- i/gumol-core/src/energy/global/pme.rs
++++ w/gumol-core/src/energy/global/pme.rs
+@@ -304,6 +304,7 @@ struct MeshWorkspace {
+     charges: Vec<f64>,
+     grid: Grid,
+     stencils: Vec<AtomSpline>,
++    wrapped_offsets: Vec<usize>,
+     forces: Vec<Vector3D>,
+     force_valid: bool,
+     energy: f64,
+@@ -317,6 +318,7 @@ impl MeshWorkspace {
+             charges: Vec::new(),
+             grid: Grid::zeros([0; 3]),
+             stencils: Vec::new(),
++            wrapped_offsets: Vec::new(),
+             forces: Vec::new(),
+             force_valid: false,
+             energy: 0.0,
+@@ -552,6 +554,24 @@ impl Pme {
+         positions: &[Vector3D],
+         charges: &[f64],
+         forces: bool,
++    ) -> MutexGuard<'_, MeshWorkspace> {
++        static REUSE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if *REUSE.get_or_init(|| match std::env::var("GUMOL_BENCH_INDEX_MODE").as_deref() {
++            Ok("reuse") => true,
++            Ok("original") | Err(_) => false,
++            _ => panic!("unknown benchmark index mode"),
++        }) {
++            return self.mesh_indices::<true>(cell, positions, charges, forces);
++        }
++        self.mesh_indices::<false>(cell, positions, charges, forces)
++    }
++
++    fn mesh_indices<const REUSE: bool>(
++        &self,
++        cell: &UnitCell,
++        positions: &[Vector3D],
++        charges: &[f64],
++        forces: bool,
+     ) -> MutexGuard<'_, MeshWorkspace> {
+         let _timer = crate::profiling::span("cpu_pme_mesh");
+         let mut guard = self.workspace.lock().expect("PME workspace lock poisoned");
+@@ -568,21 +588,44 @@ impl Pme {
+             }
+             ws.grid.data.fill(C64::new(0.0, 0.0));
+             ws.stencils.resize_with(positions.len(), || AtomSpline::new(self.order));
++            if REUSE {
++                ws.wrapped_offsets.resize(positions.len() * 3 * self.order, 0);
++            }
+             for (atom, (&position, &charge)) in positions.iter().zip(charges).enumerate() {
+                 if charge == 0.0 {
+                     continue;
+                 }
+                 let stencil = &mut ws.stencils[atom];
+                 stencil.update(cell.fractional(&position), self.grid);
++                let offsets: &[usize] = if REUSE {
++                    let start = atom * 3 * self.order;
++                    let indices = &mut ws.wrapped_offsets[start..start + 3 * self.order];
++                    for (axis, line) in indices.chunks_exact_mut(self.order).enumerate() {
++                        let stride = [k1 * k2, k2, 1][axis];
++                        for (t, offset) in line.iter_mut().enumerate() {
++                            *offset =
++                                wrap(stencil.base[axis] - t as isize, self.grid[axis]) * stride;
++                        }
++                    }
++                    indices
++                } else {
++                    &[]
++                };
+                 let [b0, b1, b2] = stencil.base;
+                 for t0 in 0..self.order {
+                     for t1 in 0..self.order {
+                         for t2 in 0..self.order {
+-                            let idx = ws.grid.index(
+-                                wrap(b0 - t0 as isize, k0),
+-                                wrap(b1 - t1 as isize, k1),
+-                                wrap(b2 - t2 as isize, k2),
+-                            );
++                            let idx = if REUSE {
++                                offsets[t0]
++                                    + offsets[self.order + t1]
++                                    + offsets[2 * self.order + t2]
++                            } else {
++                                ws.grid.index(
++                                    wrap(b0 - t0 as isize, k0),
++                                    wrap(b1 - t1 as isize, k1),
++                                    wrap(b2 - t2 as isize, k2),
++                                )
++                            };
+                             ws.grid.data[idx].re += charge
+                                 * stencil.weights[0][t0]
+                                 * stencil.weights[1][t1]
+@@ -592,6 +635,7 @@ impl Pme {
+                 }
+             }
+             ws.grid.transform(plans, false);
++
+             ws.energy = 0.0;
+             ws.virial = Matrix3::zero();
+             for (value, &(prefactor, k, factor)) in ws.grid.data.iter_mut().zip(&self.influences) {
+@@ -609,6 +653,7 @@ impl Pme {
+         }
+         if forces && !ws.force_valid {
+             ws.grid.transform(plans, true);
++
+             ws.forces.resize(positions.len(), Vector3D::zero());
+             ws.forces.fill(Vector3D::zero());
+             let inverse = cell.matrix().inverse().transposed();
+@@ -617,6 +662,12 @@ impl Pme {
+                     continue;
+                 }
+                 let stencil = &ws.stencils[atom];
++                let offsets = if REUSE {
++                    let start = atom * 3 * self.order;
++                    &ws.wrapped_offsets[start..start + 3 * self.order]
++                } else {
++                    &[][..]
++                };
+                 let [b0, b1, b2] = stencil.base;
+                 let w = &stencil.weights;
+                 let d = &stencil.derivatives;
+@@ -624,11 +675,17 @@ impl Pme {
+                 for t0 in 0..self.order {
+                     for t1 in 0..self.order {
+                         for t2 in 0..self.order {
+-                            let idx = ws.grid.index(
+-                                wrap(b0 - t0 as isize, k0),
+-                                wrap(b1 - t1 as isize, k1),
+-                                wrap(b2 - t2 as isize, k2),
+-                            );
++                            let idx = if REUSE {
++                                offsets[t0]
++                                    + offsets[self.order + t1]
++                                    + offsets[2 * self.order + t2]
++                            } else {
++                                ws.grid.index(
++                                    wrap(b0 - t0 as isize, k0),
++                                    wrap(b1 - t1 as isize, k1),
++                                    wrap(b2 - t2 as isize, k2),
++                                )
++                            };
+                             let potential = ws.grid.data[idx].re;
+                             derivative[0] += d[0][t0] * w[1][t1] * w[2][t2] * potential;
+                             derivative[1] += w[0][t0] * d[1][t1] * w[2][t2] * potential;

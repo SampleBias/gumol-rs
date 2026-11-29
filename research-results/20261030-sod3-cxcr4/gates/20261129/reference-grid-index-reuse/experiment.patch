@@ -1,0 +1,313 @@
+diff --git i/gumol-core/src/energy/global/pme.rs w/gumol-core/src/energy/global/pme.rs
+index 98db906..545d519 100644
+--- i/gumol-core/src/energy/global/pme.rs
++++ w/gumol-core/src/energy/global/pme.rs
+@@ -229,6 +229,8 @@ impl Grid {
+             }
+         };
+ 
++        #[cfg(test)]
++        let stage = std::time::Instant::now();
+         // Axis 2 is contiguous: process each row of length k2 directly.
+         let fft2 = fft(2);
+         let scratch_size = (0..3).map(|axis| fft(axis).get_inplace_scratch_len()).max().unwrap();
+@@ -238,6 +240,10 @@ impl Grid {
+             fft2.process_with_scratch(row, scratch);
+         }
+ 
++        #[cfg(test)]
++        cost_probe::record(5, stage);
++        #[cfg(test)]
++        let stage = std::time::Instant::now();
+         // Axis 1 has stride k2.
+         let fft1 = fft(1);
+         self.line.resize(k1, C64::new(0.0, 0.0));
+@@ -255,6 +261,10 @@ impl Grid {
+             }
+         }
+ 
++        #[cfg(test)]
++        cost_probe::record(6, stage);
++        #[cfg(test)]
++        let stage = std::time::Instant::now();
+         // Axis 0 has stride k1 * k2.
+         let fft0 = fft(0);
+         let stride = k1 * k2;
+@@ -269,6 +279,8 @@ impl Grid {
+                 self.data[offset + j * stride] = line[j];
+             }
+         }
++        #[cfg(test)]
++        cost_probe::record(7, stage);
+     }
+ }
+ 
+@@ -304,6 +316,7 @@ struct MeshWorkspace {
+     charges: Vec<f64>,
+     grid: Grid,
+     stencils: Vec<AtomSpline>,
++    wrapped_offsets: Vec<usize>,
+     forces: Vec<Vector3D>,
+     force_valid: bool,
+     energy: f64,
+@@ -317,6 +330,7 @@ impl MeshWorkspace {
+             charges: Vec::new(),
+             grid: Grid::zeros([0; 3]),
+             stencils: Vec::new(),
++            wrapped_offsets: Vec::new(),
+             forces: Vec::new(),
+             force_valid: false,
+             energy: 0.0,
+@@ -552,6 +566,20 @@ impl Pme {
+         positions: &[Vector3D],
+         charges: &[f64],
+         forces: bool,
++    ) -> MutexGuard<'_, MeshWorkspace> {
++        #[cfg(test)]
++        if cost_probe::REUSE.get() {
++            return self.mesh_indices::<true>(cell, positions, charges, forces);
++        }
++        self.mesh_indices::<false>(cell, positions, charges, forces)
++    }
++
++    fn mesh_indices<const REUSE: bool>(
++        &self,
++        cell: &UnitCell,
++        positions: &[Vector3D],
++        charges: &[f64],
++        forces: bool,
+     ) -> MutexGuard<'_, MeshWorkspace> {
+         let _timer = crate::profiling::span("cpu_pme_mesh");
+         let mut guard = self.workspace.lock().expect("PME workspace lock poisoned");
+@@ -563,26 +591,51 @@ impl Pme {
+             || ws.charges != charges
+             || ws.grid.dims != self.grid
+         {
++            #[cfg(test)]
++            let stage = std::time::Instant::now();
+             if ws.grid.dims != self.grid {
+                 ws.grid = Grid::zeros(self.grid);
+             }
+             ws.grid.data.fill(C64::new(0.0, 0.0));
+             ws.stencils.resize_with(positions.len(), || AtomSpline::new(self.order));
++            if REUSE {
++                ws.wrapped_offsets.resize(positions.len() * 3 * self.order, 0);
++            }
+             for (atom, (&position, &charge)) in positions.iter().zip(charges).enumerate() {
+                 if charge == 0.0 {
+                     continue;
+                 }
+                 let stencil = &mut ws.stencils[atom];
+                 stencil.update(cell.fractional(&position), self.grid);
++                let offsets: &[usize] = if REUSE {
++                    let start = atom * 3 * self.order;
++                    let indices = &mut ws.wrapped_offsets[start..start + 3 * self.order];
++                    for (axis, line) in indices.chunks_exact_mut(self.order).enumerate() {
++                        let stride = [k1 * k2, k2, 1][axis];
++                        for (t, offset) in line.iter_mut().enumerate() {
++                            *offset =
++                                wrap(stencil.base[axis] - t as isize, self.grid[axis]) * stride;
++                        }
++                    }
++                    indices
++                } else {
++                    &[]
++                };
+                 let [b0, b1, b2] = stencil.base;
+                 for t0 in 0..self.order {
+                     for t1 in 0..self.order {
+                         for t2 in 0..self.order {
+-                            let idx = ws.grid.index(
+-                                wrap(b0 - t0 as isize, k0),
+-                                wrap(b1 - t1 as isize, k1),
+-                                wrap(b2 - t2 as isize, k2),
+-                            );
++                            let idx = if REUSE {
++                                offsets[t0]
++                                    + offsets[self.order + t1]
++                                    + offsets[2 * self.order + t2]
++                            } else {
++                                ws.grid.index(
++                                    wrap(b0 - t0 as isize, k0),
++                                    wrap(b1 - t1 as isize, k1),
++                                    wrap(b2 - t2 as isize, k2),
++                                )
++                            };
+                             ws.grid.data[idx].re += charge
+                                 * stencil.weights[0][t0]
+                                 * stencil.weights[1][t1]
+@@ -591,7 +644,16 @@ impl Pme {
+                     }
+                 }
+             }
++            #[cfg(test)]
++            cost_probe::record(0, stage);
++            #[cfg(test)]
++            let stage = std::time::Instant::now();
+             ws.grid.transform(plans, false);
++            #[cfg(test)]
++            cost_probe::record(1, stage);
++            #[cfg(test)]
++            let stage = std::time::Instant::now();
++
+             ws.energy = 0.0;
+             ws.virial = Matrix3::zero();
+             for (value, &(prefactor, k, factor)) in ws.grid.data.iter_mut().zip(&self.influences) {
+@@ -606,9 +668,18 @@ impl Pme {
+             ws.charges.clear();
+             ws.charges.extend_from_slice(charges);
+             ws.force_valid = false;
++            #[cfg(test)]
++            cost_probe::record(2, stage);
+         }
+         if forces && !ws.force_valid {
++            #[cfg(test)]
++            let stage = std::time::Instant::now();
+             ws.grid.transform(plans, true);
++            #[cfg(test)]
++            cost_probe::record(3, stage);
++            #[cfg(test)]
++            let stage = std::time::Instant::now();
++
+             ws.forces.resize(positions.len(), Vector3D::zero());
+             ws.forces.fill(Vector3D::zero());
+             let inverse = cell.matrix().inverse().transposed();
+@@ -617,6 +688,12 @@ impl Pme {
+                     continue;
+                 }
+                 let stencil = &ws.stencils[atom];
++                let offsets = if REUSE {
++                    let start = atom * 3 * self.order;
++                    &ws.wrapped_offsets[start..start + 3 * self.order]
++                } else {
++                    &[][..]
++                };
+                 let [b0, b1, b2] = stencil.base;
+                 let w = &stencil.weights;
+                 let d = &stencil.derivatives;
+@@ -624,11 +701,17 @@ impl Pme {
+                 for t0 in 0..self.order {
+                     for t1 in 0..self.order {
+                         for t2 in 0..self.order {
+-                            let idx = ws.grid.index(
+-                                wrap(b0 - t0 as isize, k0),
+-                                wrap(b1 - t1 as isize, k1),
+-                                wrap(b2 - t2 as isize, k2),
+-                            );
++                            let idx = if REUSE {
++                                offsets[t0]
++                                    + offsets[self.order + t1]
++                                    + offsets[2 * self.order + t2]
++                            } else {
++                                ws.grid.index(
++                                    wrap(b0 - t0 as isize, k0),
++                                    wrap(b1 - t1 as isize, k1),
++                                    wrap(b2 - t2 as isize, k2),
++                                )
++                            };
+                             let potential = ws.grid.data[idx].re;
+                             derivative[0] += d[0][t0] * w[1][t1] * w[2][t2] * potential;
+                             derivative[1] += w[0][t0] * d[1][t1] * w[2][t2] * potential;
+@@ -642,6 +725,8 @@ impl Pme {
+                 ws.forces[atom] = -2.0 * charge * (inverse * derivative);
+             }
+             ws.force_valid = true;
++            #[cfg(test)]
++            cost_probe::record(4, stage);
+         }
+         guard
+     }
+@@ -1064,3 +1149,93 @@ mod tests {
+         assert_relative_eq!(ewald.energy(&system), pme.energy(&system), max_relative = 1e-3);
+     }
+ }
++
++#[cfg(test)]
++mod cost_probe {
++    use super::*;
++    use std::cell::Cell;
++    use std::io::Write;
++    use std::path::{Path, PathBuf};
++    use std::time::Instant;
++
++    thread_local! {
++        static STAGES: Cell<[f64; 8]> = const { Cell::new([0.0; 8]) };
++        pub(super) static REUSE: Cell<bool> = Cell::new(std::env::var_os("GUMOL_TEST_WRAPPED_INDICES").is_some());
++    }
++
++    pub(super) fn record(stage: usize, start: Instant) {
++        let elapsed = start.elapsed().as_secs_f64();
++        STAGES.with(|times| {
++            let mut sample = times.get();
++            sample[stage] += elapsed;
++            times.set(sample);
++        });
++    }
++
++    fn read_f64(path: &Path) -> Vec<f64> {
++        let raw = std::fs::read(path).unwrap();
++        assert_eq!(raw.len() % 8, 0);
++        raw.chunks_exact(8).map(|b| f64::from_le_bytes(b.try_into().unwrap())).collect()
++    }
++
++    #[test]
++    #[ignore]
++    fn frozen_reference() {
++        let path = PathBuf::from(std::env::var_os("PROFILE_FRAME").unwrap());
++        let sequence = std::env::var("PROFILE_SEQUENCE").unwrap();
++        let charges = read_f64(&path.join("charges.f64"));
++        let positions: Vec<_> = read_f64(&path.join("positions.f64"))
++            .chunks_exact(3)
++            .map(|v| Vector3D::new(v[0], v[1], v[2]))
++            .collect();
++        assert_eq!(charges.len(), positions.len());
++        assert_eq!(charges.len(), 266_965);
++        let cells = read_f64(&path.join("cells.f64"));
++        let cell = UnitCell::ortho(cells[0], cells[1], cells[2]);
++        // AMBER initializes alpha on the preparation cell, before restoring the endpoint.
++        let q2 = charges.iter().map(|q| q * q).sum::<f64>() / FOUR_PI_EPSILON_0;
++        let precision = 1e-9
++            * (charges.len() as f64 * 10.0 * cells[3] * cells[4] * cells[5]).sqrt()
++            / (2.0 * q2);
++        assert!(precision < 1.0);
++        let alpha = (-precision.ln()).sqrt() / 10.0;
++        let mut pme = Pme::new(10.0, 0.5, 6, Some(alpha));
++        pme.prepare(&cell);
++        println!("GRID {:?} ALPHA {:.17}", pme.grid, alpha);
++        for (i, mode) in sequence.chars().enumerate() {
++            assert!(matches!(mode, 'A' | 'B' | 'a' | 'b'));
++            REUSE.set(mode.eq_ignore_ascii_case(&'b'));
++            // Model a new force evaluation and preserve the prepared grid, stencils and plans.
++            pme.workspace.lock().unwrap().cell = None;
++            STAGES.set([0.0; 8]);
++            let start = Instant::now();
++            drop(pme.mesh(&cell, &positions, &charges, true));
++            let energy = pme.mesh(&cell, &positions, &charges, false).energy;
++            let virial = pme.mesh(&cell, &positions, &charges, false).virial;
++            let wall = start.elapsed().as_secs_f64();
++            println!("SAMPLE {} {} {:.8} {:?}", i, mode, wall, STAGES.get());
++            if mode.is_lowercase() {
++                continue;
++            }
++            let ws = pme.workspace.lock().unwrap();
++            let mut bytes = Vec::with_capacity(8 * (charges.len() * 3 + 10));
++            let mut append = |x: f64| {
++                assert!(x.is_finite());
++                bytes.extend(x.to_le_bytes());
++            };
++            append(energy);
++            for row in 0..3 {
++                for col in 0..3 {
++                    append(virial[row][col]);
++                }
++            }
++            for force in &ws.forces {
++                for axis in 0..3 {
++                    append(force[axis]);
++                }
++            }
++            let dest = path.join(format!("sample-{i}-{mode}.f64"));
++            std::fs::File::create(dest).unwrap().write_all(&bytes).unwrap();
++        }
++    }
++}

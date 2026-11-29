@@ -1,0 +1,76 @@
+{
+  "backend": "cpu",
+  "temperature_K": 310.15,
+  "atoms": 266965,
+  "constraints": 235151,
+  "source_control_sha256": "8cfb2f041c9ac8fe63124ead76f29694956b0d26f7bdaac5d6848e1a24c7562f",
+  "worker_sha256": "b1c38a4bd42116f40bf4171208852ab6ec0a5b80b359f77183202d834dbbbae6",
+  "timestep_fs": 2,
+  "warmup_steps_per_block": 1,
+  "timed_steps_per_block": 4,
+  "rayon_threads": 1,
+  "block_order": [
+    "original",
+    "reuse"
+  ],
+  "primary_endpoint": "Warm full-step loop wall seconds per measured step, including one terminal frame per block",
+  "blocks": [
+    {
+      "block": 1,
+      "index_mode": "original",
+      "setup_s": 88.527438479,
+      "warm_and_timed_loop_s": 111.839940096,
+      "timed_loop_s": 89.402206427,
+      "measured_s_per_step": 22.35055160675,
+      "timed_frame_write_s": 0.235452088,
+      "finalize_s": 25.544432604,
+      "whole_loop_mesh": {
+        "calls": 5,
+        "seconds": 11.012172092
+      },
+      "maximum_relative_constraint_error": 1.425702240533493e-12,
+      "last_device_counters": null,
+      "device": null,
+      "native_sha256": "1819b31e5f0eb6c7f63334ed21e49635022009fc2d70bf0905127c918f0a8151",
+      "control_sha256": "029f4c3697817ff20b3ba1af836b3223fa00e8d9eacf6ded89d344c0339402d6",
+      "checkpoint_sha256": "a00a5d6ada0e11ad4a50c6f74f059bb578dde962f1519fad5ce6f769729f384f",
+      "frame_sha256": "b91aeb253b1ec737f64459d1ca13f752b18197e683962664a0ee9d8ee69e8ec7",
+      "samples_sha256": "d88559ff51676eaae0a32c01991c599e2dc1bc8b1d5735e18b955e09208cea12"
+    },
+    {
+      "block": 2,
+      "index_mode": "reuse",
+      "setup_s": 80.986682859,
+      "warm_and_timed_loop_s": 109.392432645,
+      "timed_loop_s": 87.554520191,
+      "measured_s_per_step": 21.88863004775,
+      "timed_frame_write_s": 0.223320766,
+      "finalize_s": 24.408275039,
+      "whole_loop_mesh": {
+        "calls": 5,
+        "seconds": 9.755213184
+      },
+      "maximum_relative_constraint_error": 1.425702240533493e-12,
+      "last_device_counters": null,
+      "device": null,
+      "native_sha256": "a6e2c8a32dc8759c0818a49d5d112c7a02308ec0a3c3b9777f74dcb21517474a",
+      "control_sha256": "029f4c3697817ff20b3ba1af836b3223fa00e8d9eacf6ded89d344c0339402d6",
+      "checkpoint_sha256": "a00a5d6ada0e11ad4a50c6f74f059bb578dde962f1519fad5ce6f769729f384f",
+      "frame_sha256": "b91aeb253b1ec737f64459d1ca13f752b18197e683962664a0ee9d8ee69e8ec7",
+      "samples_sha256": "d88559ff51676eaae0a32c01991c599e2dc1bc8b1d5735e18b955e09208cea12"
+    }
+  ],
+  "identical_digests": {
+    "control_sha256": true,
+    "samples_sha256": true,
+    "frame_sha256": true,
+    "checkpoint_sha256": true
+  },
+  "all_compared_outputs_equal": true,
+  "median_s_per_step": {
+    "original": 22.35055160675,
+    "reuse": 21.88863004775
+  },
+  "measured_percent_less_time": 2.066712120252534,
+  "qualified_scientific_pilots": 0
+}

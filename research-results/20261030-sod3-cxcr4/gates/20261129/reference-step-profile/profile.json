@@ -1,0 +1,447 @@
+{
+  "purpose": "Frozen-checkpoint native CPU reciprocal-mesh performance and numerical A/B check on reference CXCR4",
+  "date": "2026-11-29",
+  "source_revision": "f2f2c75a71dab766521adefc7a3c402585e1d208",
+  "local_hardware": "Intel Core i7-6700, single benchmark thread pinned to logical CPU 3, two states run serially",
+  "compiler": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "build": "cargo test --locked --offline --release -p gumol-core --features pme --lib --no-run",
+  "atom_count": 266965,
+  "solver": {
+    "cutoff_angstrom": 10.0,
+    "accuracy": 1e-09,
+    "spacing_angstrom": 0.5,
+    "spline_order": 6
+  },
+  "procedure": "A uses the original strided FFT passes. B gathers and scatters eight adjacent lines together on the two strided axes, using the same per-line RustFFT plan. Both modes run in one binary. Per state, warm both modes, reset only the mesh validity before each trial, and time one fresh force mesh and two cached reads. The benchmark excludes setup, output serialization, force accumulation in the GPU wrapper, dynamics and the rest of the simulation. The final three axis timers partition the two FFT timers.",
+  "numerical_check": "One finite reciprocal energy, nine finite virial entries and 800895 finite force components per sample. The test checks finiteness. Analysis compares the complete little-endian byte streams across all eight measured samples per state.",
+  "local_kit_sha256": {
+    "probe.patch": "b828dfceff50eb29fee78e2e8f8a26a0f7985d7b97751b4c22476ea5f5d36fc7",
+    "prepare.py": "7c1cb8feb0139f21202cc7fcb857b2e0708e4644e310dec6c2d4b5d0f40d0db8",
+    "run.py": "e35e22685d71202b8dd124abd4c9ba4c073cd91ad4d4cf9eaf107322046432e2",
+    "summarize.py": "6996448ce48c061317a2624ebcc620b20774c94bf18b176f772d775e9bce388a"
+  },
+  "archived_sources": {
+    "full_reference": {
+      "repo_path": "research-results/20261030-sod3-cxcr4/gates/20261128/reference-throughput/benchmark.json",
+      "sha256": "a37504c8415d1e343faced4f42ede46948a6ef3e8e950365d9a7e57a2349e0d2"
+    },
+    "pilot_budget": {
+      "repo_path": "research-results/20261030-sod3-cxcr4/gates/20261128/reference-throughput/measured-budget.json",
+      "sha256": "892d797e2eb8c52b6b832bdf2711dcfed2bf186210b21492cab86843f31c0c63"
+    },
+    "archived_step_breakdown": {
+      "repo_path": "research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/coulomb-neighbor-comparison.json",
+      "sha256": "4ee8afb47161ee87947144f8b6a4ec5059c5d45f20104d62b1e74e007f3c6158"
+    },
+    "frozen_inputs": {
+      "repo_path": "research-results/20261030-sod3-cxcr4/gates/20261128/native-cxcr4/result.json",
+      "sha256": "d347718160d634f4191179de991709eed0106c236eb2354c6c1e6b69409c3b73"
+    }
+  },
+  "archived_reference": {
+    "step_count": 10000,
+    "step_loop_s": 38738.130906244,
+    "end_to_end_s": 38804.12641825806,
+    "ns_per_day": 0.044531346521614876,
+    "four_1ns_NVT_pilots_usd": 5928.408202789426,
+    "usd_per_gpu_hour": 2.75
+  },
+  "proxy_gpu_profile": {
+    "construct": "CXCR4 E343D 41002",
+    "host_threads": 4,
+    "start": 4,
+    "end": 28,
+    "step_loop_s": 90.193913973,
+    "sections": {
+      "constraint_monitor": {
+        "calls": 24,
+        "seconds": 0.915287681
+      },
+      "constraint_solver": {
+        "calls": 96,
+        "seconds": 15.614906454
+      },
+      "cpu_bonded_and_global_forces": {
+        "calls": 24,
+        "seconds": 2.113134594
+      },
+      "cpu_gpu_coulomb_scales": {
+        "calls": 24,
+        "seconds": 7.441869174
+      },
+      "cpu_gpu_pair_exclusions": {
+        "calls": 24,
+        "seconds": 1.55164954
+      },
+      "cpu_pme_mesh": {
+        "calls": 72,
+        "seconds": 41.588103113
+      },
+      "gpu_pair_path": {
+        "calls": 24,
+        "seconds": 3.11633493
+      },
+      "gpu_real_space_coulomb_path": {
+        "calls": 24,
+        "seconds": 1.69212864
+      },
+      "neighbor_list_update": {
+        "calls": 24,
+        "seconds": 14.982543305
+      },
+      "trajectory_write": {
+        "calls": 6,
+        "seconds": 0.282197344
+      }
+    },
+    "fraction_in_mesh": 0.46109655608747185
+  },
+  "projection": "For each state, apply one minus the candidate/baseline median wall-time ratio to the archived E343D mesh share of loop time and the measured reference loop share of end-to-end time. Apply that fractional saving to the measured four-pilot baseline cost. Each scenario transfers the same local saving to all four pilots. Excludes equilibration and separate charges. These two scenarios are not confidence bounds.",
+  "arms": {
+    "physiologic": {
+      "checkpoint_thermostat_K": 310.15,
+      "input_sha256": {
+        "geometry.npz": "90d8a80692815fef1422077502339649707e04b80f912d93b9427665be95c209",
+        "frame.npz": "4e819751a2995670e1fb5e9b360f275f15dd015f5f18a73fb4ebf310b4ef2171",
+        "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+        "positions.f64": "05ad12a7f048dddb2d9c62148e88eee9eb1e7a9196d10282dc3c43c876ce2a38",
+        "charges.f64": "fe0b0572cda97ebbd1560ababcdd779152bbf96983cc0b74becbe6747e1377f2",
+        "cells.f64": "9f5c9479e28316a9b85571825e671149a1b95cf5539a9064a1c020a6a44369c7"
+      },
+      "grid": [
+        256,
+        270,
+        350
+      ],
+      "alpha_inverse_angstrom": 0.39745638958908847,
+      "raw_log_sha256": "4a200b7d9ee65be6bc37e9a027fedf196b66a430b5c1a0d8c8d863a17252d6e2",
+      "output_count_f64": 800905,
+      "all_outputs_byte_equal": true,
+      "common_output_sha256": "9ddcc036a6f0db0ddc68abc647d8b9facbc80baf3829abd26a0e3662de0eacbc",
+      "samples": [
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.09690052,
+          "stages_s": {
+            "spread": 0.511717519,
+            "forward_fft": 0.423348758,
+            "convolution_energy_virial_and_cache_copy": 0.145571951,
+            "inverse_fft": 0.439153643,
+            "gather": 0.57424545,
+            "axis_2_both_ffts": 0.26227767599999996,
+            "axis_1_both_ffts": 0.312884976,
+            "axis_0_both_ffts": 0.287337493
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 1.98621545,
+          "stages_s": {
+            "spread": 0.515016873,
+            "forward_fft": 0.38421012,
+            "convolution_energy_virial_and_cache_copy": 0.146389985,
+            "inverse_fft": 0.389238933,
+            "gather": 0.548864758,
+            "axis_2_both_ffts": 0.26026859199999997,
+            "axis_1_both_ffts": 0.273857232,
+            "axis_0_both_ffts": 0.239321004
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 1.99621271,
+          "stages_s": {
+            "spread": 0.511774042,
+            "forward_fft": 0.388656521,
+            "convolution_energy_virial_and_cache_copy": 0.15201885,
+            "inverse_fft": 0.398110118,
+            "gather": 0.543325032,
+            "axis_2_both_ffts": 0.268373596,
+            "axis_1_both_ffts": 0.27567967000000004,
+            "axis_0_both_ffts": 0.242711168
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.1246601,
+          "stages_s": {
+            "spread": 0.527483112,
+            "forward_fft": 0.443539604,
+            "convolution_energy_virial_and_cache_copy": 0.149072883,
+            "inverse_fft": 0.432124956,
+            "gather": 0.570028563,
+            "axis_2_both_ffts": 0.26857336,
+            "axis_1_both_ffts": 0.324153762,
+            "axis_0_both_ffts": 0.282935512
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.13499363,
+          "stages_s": {
+            "spread": 0.528134845,
+            "forward_fft": 0.422092304,
+            "convolution_energy_virial_and_cache_copy": 0.147505065,
+            "inverse_fft": 0.438786962,
+            "gather": 0.595917448,
+            "axis_2_both_ffts": 0.261793301,
+            "axis_1_both_ffts": 0.314808917,
+            "axis_0_both_ffts": 0.284274629
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.04494501,
+          "stages_s": {
+            "spread": 0.522196525,
+            "forward_fft": 0.396794425,
+            "convolution_energy_virial_and_cache_copy": 0.15562236,
+            "inverse_fft": 0.385213131,
+            "gather": 0.58260046,
+            "axis_2_both_ffts": 0.269786003,
+            "axis_1_both_ffts": 0.270178788,
+            "axis_0_both_ffts": 0.242040121
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.05096291,
+          "stages_s": {
+            "spread": 0.539116436,
+            "forward_fft": 0.39275483,
+            "convolution_energy_virial_and_cache_copy": 0.158750685,
+            "inverse_fft": 0.39860662,
+            "gather": 0.559481764,
+            "axis_2_both_ffts": 0.265726102,
+            "axis_1_both_ffts": 0.28096997,
+            "axis_0_both_ffts": 0.244662918
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.11266432,
+          "stages_s": {
+            "spread": 0.520787697,
+            "forward_fft": 0.437994744,
+            "convolution_energy_virial_and_cache_copy": 0.154085594,
+            "inverse_fft": 0.443894182,
+            "gather": 0.553398828,
+            "axis_2_both_ffts": 0.270310204,
+            "axis_1_both_ffts": 0.322485284,
+            "axis_0_both_ffts": 0.289091437
+          }
+        }
+      ],
+      "medians_and_projection": {
+        "baseline": {
+          "wall_s": 2.11866221,
+          "fft_s": 0.8690834805,
+          "particle_spread_gather_s": 1.0917373220000002,
+          "stages_s": {
+            "spread": 0.5241354045,
+            "forward_fft": 0.430671751,
+            "convolution_energy_virial_and_cache_copy": 0.148288974,
+            "inverse_fft": 0.4389703025,
+            "gather": 0.5721370065,
+            "axis_2_both_ffts": 0.26542551799999997,
+            "axis_1_both_ffts": 0.3186471005,
+            "axis_0_both_ffts": 0.285806061
+          }
+        },
+        "candidate": {
+          "wall_s": 2.02057886,
+          "fft_s": 0.7843870975,
+          "particle_spread_gather_s": 1.0812399155,
+          "stages_s": {
+            "spread": 0.518606699,
+            "forward_fft": 0.3907056755,
+            "convolution_energy_virial_and_cache_copy": 0.153820605,
+            "inverse_fft": 0.39367452550000004,
+            "gather": 0.5541732610000001,
+            "axis_2_both_ffts": 0.267049849,
+            "axis_1_both_ffts": 0.274768451,
+            "axis_0_both_ffts": 0.2423756445
+          }
+        },
+        "fraction_less_mesh_time": 0.046294944770832513,
+        "modeled_fraction_less_end_to_end_time": 0.02131013497430474,
+        "four_pilot_compute_usd_if_all_mesh_savings_transfer": 5802.073023805207,
+        "modeled_ns_per_day": 0.04550097851523753
+      }
+    },
+    "thermal": {
+      "checkpoint_thermostat_K": 330.0,
+      "input_sha256": {
+        "geometry.npz": "0b567eee1f5aedd5ed89dd04e7dc0bfa2c4292a6c315021d7e891e8043188cab",
+        "frame.npz": "a06e58b71863d6f1ccb1ba62bd10de0a03d5fc9105493d380f0d7db3ab7642a6",
+        "system.prmtop": "6f1185b581a461e4af7bb34ad9c93a3a1bcfb0e9d47b2d40673b4bc3cac567dc",
+        "system.inpcrd": "910350c7429648a41181ffb859cb1ab22cb43ef5ccc97b732cef50cfc8a8fa1b",
+        "positions.f64": "320145478e754d3291b326bfb971ab0326fabb2322f44b42a99c77cd7247c458",
+        "charges.f64": "fe0b0572cda97ebbd1560ababcdd779152bbf96983cc0b74becbe6747e1377f2",
+        "cells.f64": "28c06419f0ee4e91c3476a1e48e34910899cf994c462d7ac25488ff837503aee"
+      },
+      "grid": [
+        256,
+        270,
+        350
+      ],
+      "alpha_inverse_angstrom": 0.39745638958908847,
+      "raw_log_sha256": "1c1f3da5eef48b15061a1b68024294b4fd62007f514aa65a4e82a94c430be057",
+      "output_count_f64": 800905,
+      "all_outputs_byte_equal": true,
+      "common_output_sha256": "eda0e2a77716ef8fca67fa49c82acf44bdbc3595591f02c4022eb13d4cfded7c",
+      "samples": [
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.02046364,
+          "stages_s": {
+            "spread": 0.54151001,
+            "forward_fft": 0.379203409,
+            "convolution_energy_virial_and_cache_copy": 0.14788153,
+            "inverse_fft": 0.393599046,
+            "gather": 0.554922134,
+            "axis_2_both_ffts": 0.264391053,
+            "axis_1_both_ffts": 0.268198065,
+            "axis_0_both_ffts": 0.240211356
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.18456427,
+          "stages_s": {
+            "spread": 0.533575703,
+            "forward_fft": 0.432443585,
+            "convolution_energy_virial_and_cache_copy": 0.157357102,
+            "inverse_fft": 0.444882489,
+            "gather": 0.613489719,
+            "axis_2_both_ffts": 0.269499449,
+            "axis_1_both_ffts": 0.320075705,
+            "axis_0_both_ffts": 0.287749163
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.11818579,
+          "stages_s": {
+            "spread": 0.517286261,
+            "forward_fft": 0.427327865,
+            "convolution_energy_virial_and_cache_copy": 0.164315374,
+            "inverse_fft": 0.437822647,
+            "gather": 0.568721939,
+            "axis_2_both_ffts": 0.261801932,
+            "axis_1_both_ffts": 0.31604554500000004,
+            "axis_0_both_ffts": 0.287300852
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.06726377,
+          "stages_s": {
+            "spread": 0.510926586,
+            "forward_fft": 0.389850491,
+            "convolution_energy_virial_and_cache_copy": 0.147032843,
+            "inverse_fft": 0.376170612,
+            "gather": 0.640543506,
+            "axis_2_both_ffts": 0.26057178999999997,
+            "axis_1_both_ffts": 0.267406138,
+            "axis_0_both_ffts": 0.238041137
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.28879004,
+          "stages_s": {
+            "spread": 0.616308379,
+            "forward_fft": 0.449133846,
+            "convolution_energy_virial_and_cache_copy": 0.157737507,
+            "inverse_fft": 0.430331314,
+            "gather": 0.631961746,
+            "axis_2_both_ffts": 0.29552281599999997,
+            "axis_1_both_ffts": 0.313788162,
+            "axis_0_both_ffts": 0.270151864
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.45498594,
+          "stages_s": {
+            "spread": 0.684427174,
+            "forward_fft": 0.453484547,
+            "convolution_energy_virial_and_cache_copy": 0.169800067,
+            "inverse_fft": 0.517645084,
+            "gather": 0.626397158,
+            "axis_2_both_ffts": 0.29904536800000003,
+            "axis_1_both_ffts": 0.367024052,
+            "axis_0_both_ffts": 0.305057886
+          }
+        },
+        {
+          "mode": "A",
+          "mesh_wall_s": 2.23776799,
+          "stages_s": {
+            "spread": 0.551578856,
+            "forward_fft": 0.433594254,
+            "convolution_energy_virial_and_cache_copy": 0.152974225,
+            "inverse_fft": 0.442785122,
+            "gather": 0.654021414,
+            "axis_2_both_ffts": 0.269984387,
+            "axis_1_both_ffts": 0.317423306,
+            "axis_0_both_ffts": 0.288969127
+          }
+        },
+        {
+          "mode": "B",
+          "mesh_wall_s": 2.1772932,
+          "stages_s": {
+            "spread": 0.533068444,
+            "forward_fft": 0.437846746,
+            "convolution_energy_virial_and_cache_copy": 0.181034067,
+            "inverse_fft": 0.434585823,
+            "gather": 0.587792644,
+            "axis_2_both_ffts": 0.296767363,
+            "axis_1_both_ffts": 0.303744566,
+            "axis_0_both_ffts": 0.271918911
+          }
+        }
+      ],
+      "medians_and_projection": {
+        "baseline": {
+          "wall_s": 2.21116613,
+          "fft_s": 0.876852725,
+          "particle_spread_gather_s": 1.1763328460000002,
+          "stages_s": {
+            "spread": 0.5425772795,
+            "forward_fft": 0.43301891950000004,
+            "convolution_energy_virial_and_cache_copy": 0.160836238,
+            "inverse_fft": 0.44383380549999996,
+            "gather": 0.6199434385,
+            "axis_2_both_ffts": 0.269741918,
+            "axis_1_both_ffts": 0.31874950550000003,
+            "axis_0_both_ffts": 0.288359145
+          }
+        },
+        "candidate": {
+          "wall_s": 2.122278485,
+          "fft_s": 0.822617512,
+          "particle_spread_gather_s": 1.1361655899999998,
+          "stages_s": {
+            "spread": 0.537289227,
+            "forward_fft": 0.4138486185,
+            "convolution_energy_virial_and_cache_copy": 0.15280951850000002,
+            "inverse_fft": 0.41196518000000004,
+            "gather": 0.6098771949999999,
+            "axis_2_both_ffts": 0.2799569345,
+            "axis_1_both_ffts": 0.2859713155,
+            "axis_0_both_ffts": 0.25518161
+          }
+        },
+        "fraction_less_mesh_time": 0.04019944218302596,
+        "modeled_fraction_less_end_to_end_time": 0.01850429983344027,
+        "four_pilot_compute_usd_if_all_mesh_savings_transfer": 5818.707159869983,
+        "modeled_ns_per_day": 0.04537090332036901
+      }
+    }
+  },
+  "cloud_compute_launched_this_profile_usd": 0
+}
