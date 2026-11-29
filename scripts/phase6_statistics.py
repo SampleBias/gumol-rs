@@ -59,6 +59,7 @@ def summarize(row):
     frames = row["frames"]
     if len(frames) != 2000:
         return {"status": "unassessable", "reason": "expected 2000 frames", "frame_count": len(frames)}
+    times_ps = []
     values = []
     for i, frame in enumerate(frames, 1):
         require(isinstance(frame, list) and len(frame) == 3, "expected [step, time_ps, rmsd_angstrom]")
@@ -67,15 +68,20 @@ def summarize(row):
                 or not math.isfinite(ps) or not 10*i - 0.01 <= ps <= 10*i + 0.01 or type(rmsd) not in (float, int)
                 or not math.isfinite(rmsd) or rmsd < 0 or (i == 1 and rmsd > 1e-9)):
             return {"status": "unassessable", "reason": "invalid frame or reference", "frame_index": i}
+        times_ps.append(ps)
         values.append(rmsd)
     blocks = [math.fsum(values[i:i+400])/400 for i in range(0,2000,400)]
     mean = math.fsum(values) / len(values)
     centered = np.asarray(values) - mean
-    denominator = float(centered @ centered)
-    lag_one = float(centered[:-1] @ centered[1:]) / denominator if denominator else None
+    rmsd_sum_squares = float(centered @ centered)
+    centered_times = np.asarray(times_ps) - math.fsum(times_ps) / len(times_ps)
+    slope = float((centered_times @ centered) / (centered_times @ centered_times))
+    lag_one = float(centered[:-1] @ centered[1:]) / rmsd_sum_squares if rmsd_sum_squares else None
     failed = sorted(name for name in gates if not gates[name])
     return {"status": "unassessable" if failed else "usable", "failed_gates": failed, "frame_count": len(values),
             "mean_angstrom": mean, "block_means_angstrom": blocks, "terminal_mean_angstrom": blocks[-1],
+            "temporal_slope_angstrom_per_ps": slope,
+            "within_replica_variance_angstrom2": rmsd_sum_squares / (len(values) - 1),
             "lag_one_autocorrelation": lag_one, "last_minus_first_block_angstrom": blocks[-1]-blocks[0],
             "sampling_diagnostics": sampling_diagnostics(values)}
 

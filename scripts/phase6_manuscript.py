@@ -98,7 +98,8 @@ def write_bundle(report, destination):
             (work/name).write_text(json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         for name, rows, fields in (
             ("replicas", report["replicas"], (*CELL_FIELDS, "role", "status", "reason", "mean_angstrom", "velocity_seed",
-                        "thermostat_seed", "evidence", "input_sha256", "manifest_sha256", "measurement_sha256", "review_sha256")),
+                        "thermostat_seed", "evidence", "input_sha256", "manifest_sha256", "measurement_sha256", "review_sha256",
+                        "temporal_slope_angstrom_per_ps", "within_replica_variance_angstrom2")),
             ("contrasts", report["contrasts"], ("family", "construct", "status", "reason", "effect_angstrom",
                         "standard_error_angstrom", "degrees_of_freedom", "ci_low_angstrom", "ci_high_angstrom",
                         "p_raw", "p_holm", "directional_support", "evidence", "input_sha256"))):

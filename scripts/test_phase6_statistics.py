@@ -50,6 +50,8 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(s["block_means_angstrom"], [199.5,599.5,999.5,1399.5,1799.5])
         self.assertEqual(s["mean_angstrom"], 999.5)
         self.assertEqual(s["terminal_mean_angstrom"], 1799.5)
+        self.assertAlmostEqual(s["temporal_slope_angstrom_per_ps"], 0.1)
+        self.assertEqual(s["within_replica_variance_angstrom2"], 2000 * 2001 / 12)
         row["gates"]["sampling"] = False
         self.assertEqual(summarize(row)["status"], "unassessable")
         frames[1][1] += .02

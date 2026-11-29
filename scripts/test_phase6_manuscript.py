@@ -1,11 +1,15 @@
+import csv
+from importlib.util import find_spec
 import json
 from pathlib import Path
+import statistics
 import subprocess
 import sys
 import tempfile
 import unittest
 
 from phase6_design import CELL_FIELDS, LEGACY, MANUSCRIPT, MANUSCRIPT_PIN, MATRIX_PIN, check_assignment, screen_rows
+from phase6_manuscript import write_bundle
 from phase6_report import report
 from phase6_screen import check_origin, read_screen
 from study_attempt import canonical, sha
@@ -66,6 +70,53 @@ class ManuscriptReportTests(unittest.TestCase):
                 self.assertIn("absent" if change == "missing" else "sampling", affected["reason"])
                 self.assertTrue(all(c["p_holm"] is None and c["directional_support"] is None for c in (usable, affected)))
                 self.assertEqual(len(result["replicas"]), 40)
+
+    @unittest.skipUnless(find_spec("vl_convert"), "manuscript bundle requires vl-convert-python")
+    def test_trace_diagnostics_in_json_and_csv(self):
+        self.data["replicas"] = self.data["replicas"][:6]
+        rising, falling, constant, failed, short, invalid = self.data["replicas"]
+        for i, frame in enumerate(rising["frames"]):
+            frame[1] += .009 if i >= 1000 else -.009
+            frame[2] = (frame[1] - rising["frames"][0][1]) / 10
+        for i, frame in enumerate(falling["frames"]):
+            frame[2] = 2000 - i if i else 0
+        falling["gates"]["sampling"] = False
+        for frame in constant["frames"]:
+            frame[2] = 0.
+        failed.update(state="failed", reason="interrupted")
+        del failed["frames"]
+        short["frames"].pop()
+        invalid["frames"][1][1] += 1
+
+        destination = self.path.parent / "bundle"
+        write_bundle(self.run_report(), destination)
+        rows = json.loads((destination / "report.json").read_text())["replicas"]
+        with (destination / "replicas.csv").open(newline="") as stream:
+            csv_rows = list(csv.DictReader(stream))
+
+        def key(row):
+            return tuple(str(row[name]) for name in CELL_FIELDS)
+
+        traces = {key(row): row["frames"] for row in (rising, falling, constant)}
+        statuses = {key(rising): "usable", key(falling): "unassessable", key(constant): "usable",
+                    key(failed): "failed", key(short): "unassessable", key(invalid): "unassessable"}
+        fields = ("temporal_slope_angstrom_per_ps", "within_replica_variance_angstrom2")
+        self.assertEqual(len(rows), 40)
+        for row, exported in zip(rows, csv_rows, strict=True):
+            cell = key(row)
+            self.assertEqual(key(exported), cell)
+            self.assertEqual(row["status"], statuses.get(cell, "missing"))
+            self.assertEqual(exported["status"], row["status"])
+            if cell in traces:
+                _, times, values = zip(*traces[cell])
+                expected = (statistics.linear_regression(times, values).slope, statistics.variance(values))
+                for field, value in zip(fields, expected, strict=True):
+                    self.assertAlmostEqual(row[field], value, delta=max(1.e-15, abs(value)*1.e-12))
+                    self.assertEqual(float(exported[field]), row[field])
+            else:
+                for field in fields:
+                    self.assertNotIn(field, row)
+                    self.assertEqual(exported[field], "")
 
     def test_matrix_seeds_and_duplicate_identity(self):
         with self.assertRaisesRegex(ValueError, "matrix"):
