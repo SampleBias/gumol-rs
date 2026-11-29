@@ -17,30 +17,30 @@ force field, executable, random seeds, and trajectory that produced it.
 
 ## Study roadmap and current status
 
-The proposed screen compares four constructs per protein at **310.15 K and
-330 K**, with five separately seeded 20 ns runs per construct and temperature
-(80 trajectories in total). Each variant is compared with its own family's
-reference. For each run, the proposed primary measure is the mean backbone
-root-mean-square deviation (RMSD) of the aligned core from its first frame.
+The proposed manuscript screen compares SOD3 C195S with reference SOD3 and
+CXCR4 E343K with reference CXCR4 at **310.15 K and 330 K**. Five separately
+seeded 20 ns runs per construct and temperature give **40 planned production
+trajectories**. For each run, the proposed primary measure is the mean backbone
+root-mean-square deviation (RMSD) of the aligned core from its first saved frame.
 Other measures include SOD3 metal-site
 geometry and CXCR4 contacts with its partners. The longer-term experimental
 context is radiation-countermeasure research in human adipose-derived
 mesenchymal stromal cells. This screen uses heat as its stress proxy. Radiation
 exposure, cell function, and therapeutic effects are separate research
-questions. [Working protocol](docs/study-readiness/phase-01-working-protocol-v0.2.md) · [Planning criteria](docs/study-readiness/phase-01-criteria-proposal-v0.3.md)
+questions. [Four-construct manuscript amendment](docs/study-readiness/manuscript-amendment-v1.md) · [Run assignments](docs/study-readiness/manuscript-matrix-v1.csv)
 
-| Phase | Status as of 25 November 2026 |
+| Phase | Status as of 29 November 2026 |
 | --- | --- |
-| 1 · Study design | Planning is complete. The working panel, temperatures, replicate plan, and comparison criteria are recorded. Scientific review and the final protocol are pending. [Phase 1 record](docs/study-readiness/phase-01-protocol-and-decisions.md) |
+| 1 · Study design | The original 80-trajectory plan is archived. The four-construct manuscript amendment specifies one variant comparison per protein and awaits scientific review. [Phase 1 decision](docs/study-readiness/phase-01-approval-v0.3.md) · [Manuscript amendment](docs/study-readiness/manuscript-amendment-v1.md) |
 | 2 · Engine and reference checks | Development closed for the tested configuration. A 1,000-step pressure-coupled GPU pilot on a POPC lipid bilayer passed its CPU/GPU force checks and short restart replay. Equilibration and long-run sampling remain open. [Pilot evidence](docs/study-readiness/phase-02-gpu-pilot-20261119-completed.md) |
 | 3 · SOD3 models | Development closed with four glycosylated, solvated, reduced-state Amber tetramers. All four passed static Gumol/OpenMM energy and force comparisons. Two quantum methods disagree on hydrated zinc forces beyond the study tolerance, so selecting a study force field remains open. [Phase 3 closeout](docs/study-readiness/phase-03-sod3-models.md) |
-| 4 · CXCR4 models | Local model build closed. All eight starts passed static checks, fixed-cell conditioning and four native CPU startup steps. Full heating, strict-GPU pressure and restart, and membrane equilibration remain pending. [Phase 4 scope](docs/study-readiness/phase-04-cxcr4-models.md) |
-| 5–6 · Execution and analysis | Local development closed. Phase 5 exercised segmented CPU recovery and backup. Phase 6 checked analysis and reporting on engineering trajectories and synthetic controls. Scientific acceptance remains open, with zero qualified screen replicas. [Execution and recovery](docs/study-readiness/phase-05-execution-and-recovery.md) · [Analysis and statistics](docs/study-readiness/phase-06-analysis-and-statistics.md) |
-| 7–8 · Pilots and production decision | Phase 7 local engineering closed on 25 November 2026. CPU timing, backup readback, pilot monitoring and storage estimates have local evidence. Zero of 16 planned pilots qualify. Scientific acceptance, sustained throughput and resource allocation remain open. Phase 8 remains at no-go. [Phase 7 closeout](research-results/20261030-sod3-cxcr4/gates/20261125/phase-07-capacity/LOCAL_CLOSEOUT.md) · [Production readiness](docs/study-readiness/phase-08-production-readiness.md) |
+| 4 · CXCR4 models | Native Gumol met the force and relative-energy tolerances on two frozen reference CXCR4 checkpoints. Both E343K preparations passed input checks. E343K force agreement and membrane equilibration remain open. [Reference force comparison](research-results/20261030-sod3-cxcr4/gates/20261128/native-cxcr4/README.md) · [E343K input checks](research-results/20261030-sod3-cxcr4/gates/20261128/prepared-endpoints/README.md) |
+| 5–6 · Execution and analysis | A native CPU rehearsal restarted reference CXCR4 in a fresh process. After backup restore, a clean checkout reproduced the four-frame RMSD JSON and CSV byte for byte using the separately retained trajectory archive. The replay scripts, custody receipt and expected outputs are versioned together. [Replay instructions and evidence](research-results/20261030-sod3-cxcr4/gates/20261129/reference-cxcr4-handoff/README.md) |
+| 7–8 · Pilots and production decision | A 20 ps reference CXCR4 benchmark at 310.15 K measured **0.04453 ns/day** on one RTX PRO 6000 at fixed volume, including restart, backup, restore and readback. Sustained timing for membrane equilibration and approval of the pilot budget remain open. [Benchmark and budget basis](research-results/20261030-sod3-cxcr4/gates/20261128/reference-throughput/README.md) |
 
-**Study production is on hold.** The draft panel records the proposed runs.
-Production simulations and candidate ranking require qualified models,
-independent validation, and the final go decision. [Draft panel](examples/study_panel_draft.toml) · [Validation policy](docs/study-readiness/BUILD_VALIDATION_POLICY.md)
+**Study production is on hold.** Zero of the 16 planned scientific pilots
+qualify. Production requires qualified models, equilibrated starts,
+independent validation and a final release decision. [Manuscript planning manifest](examples/study_panel_manuscript_v1.toml) · [Production readiness](docs/study-readiness/phase-08-production-readiness.md)
 
 ## Build and run a first simulation
 
@@ -74,6 +74,7 @@ and reciprocal-space electrostatics run on the CPU. [GPU implementation and benc
 
 - **Molecular simulation.** Read PDB, XYZ, and other Chemfiles-supported structures with interaction parameters supplied in TOML, or import supported Amber topology and coordinate files (`.prmtop` and `.inpcrd`). Configure pair and bonded interactions, periodic boundaries, thermostats, constraints, and outputs. Available electrostatics include Wolf, Ewald, and optional PME. [Input and workflow guide](docs/GUIDE.md)
 - **Recorded runs and offline analysis.** For supported seeded CPU MD inputs, `isolated-run` copies the inputs and records hashes of the executable, inputs, and completed outputs. With a supported Amber capture and TRR trajectory, `verify-diagnostic` checks the recorded data and `offline-analysis` measures quantities such as fitted RMSD, per-atom fluctuations, radius of gyration, and selected distances. The analysis uses the topology and atom order from the recorded attempt. [Recorded-run and analysis commands](docs/AGENT_CLI.md)
+- **Manuscript RMSD reporting.** Use `scripts/phase6_report.py` with `--design manuscript-v1` and `--output-dir DIRECTORY` to write `report.json` and `replicas.csv`. For each replica with 2,000 valid frames, both files include the signed least-squares slope of RMSD against recorded time (Å/ps) and the within-replica sample variance (Å²). Both diagnostics matched independent calculations on all 40 synthetic control traces. [Synthetic report example and field definitions](docs/study-readiness/phase-06-input-and-reporting.md#four-construct-manuscript)
 - **Radiation and materials.** Run collision cascades from a primary knock-on atom, inspect lattice damage, sample particle tracks and space-radiation environments, or estimate water-radiolysis yields. The `dose` tool calculates absorbed dose from a spectrum and stopping-power table. The `ionize` tool reports direct ionization assignments and indirect radiolysis yields separately. Quantitative interpretation requires validation for the material and conditions. [Argon cascade example](examples/cascade_argon.toml) · [Radiation model limits](doc/VALIDATION.md)
 - **Structure tools and Rust APIs.** The CLI includes PDB inspection and validation, CMAP parameter checks, and optional trajectory viewing through `gumol-viz`. Rust callers can construct systems, supply custom potentials, and configure simulations directly. [CLI reference](docs/AGENT_CLI.md) · [Custom potential example](examples/custom-potential.rs)
 
