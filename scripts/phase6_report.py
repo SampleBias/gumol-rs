@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import sys
 
+from phase6_design import CELL_FIELDS, DESIGNS, LEGACY, MANUSCRIPT, check_assignment, design_option
 from phase6_sites import PROTOCOL
 from phase6_statistics import GATES, aggregate, panel
 from study_attempt import digest, load_json, require, sha
@@ -56,10 +57,12 @@ def secondary_summary(run):
                 rmsf_amber_index_angstrom=rmsf)
 
 
-def measured(data, base, rehearsal):
+def measured(data, base, rehearsal, design):
     rows, sources = [], {}
     for item in data["replicas"]:
         cell=item["cell"]
+        if design == MANUSCRIPT and any(k in item for k in ("matrix_sha256", "velocity_seed", "thermostat_seed")):
+            check_assignment({"matrix_sha256": data["matrix_sha256"], **item}, cell, design)
         if item["state"]=="failed":
             rows.append(dict(**cell,state="failed",reason=item["reason"]))
             continue
@@ -74,6 +77,9 @@ def measured(data, base, rehearsal):
         require(run["manifest_sha256"]==origin["sha256"] and run["source"]==manifest and manifest["cell"]==cell
                 and manifest["kind"]==("phase6-screen-rehearsal-v1" if rehearsal else "phase6-post-equilibration-screen-v1"),
                 "measurement differs from its pinned source manifest")
+        if design == MANUSCRIPT or "matrix_sha256" in run:
+            require(run.get("matrix_sha256") == DESIGNS[design][1], "measurement matrix differs from selected design")
+        check_assignment(manifest, cell, design)
         release=item["review"]
         review=load_pinned(base/release["path"],release["sha256"])
         require(review["kind"]==("phase6-synthetic-review-v1" if rehearsal else "phase6-screen-review-v1")
@@ -84,23 +90,34 @@ def measured(data, base, rehearsal):
         sources[identity(cell)]=source
         frames=[[f["step"],f["time_ps"],f["rmsd_angstrom"]] for f in run["measurements"]["frames"]]
         rows.append(dict(**cell,state="complete",gates=review["gates"],frames=frames))
-    summary=aggregate(rows)
-    for row in summary["replicas"]:
-        if identity(row) in sources:
-            row.update(sources[identity(row)])
-    return summary
+    return rows, sources
 
 
-def report(path,pin):
-    data=load_pinned(path,pin)
-    if data["kind"]=="phase6-synthetic-screen-v1":
-        label="Synthetic statistics exercise"
-        result=panel(data)
+def report(path, pin, design=LEGACY):
+    data = load_pinned(path, pin)
+    require(isinstance(data["replicas"], list), "expected a list of replica records")
+    matrix_pin = DESIGNS[design][1]
+    if design == MANUSCRIPT or "matrix_sha256" in data:
+        require(data.get("matrix_sha256") == matrix_pin, "report matrix differs from selected design")
+    synthetic = data["kind"] == "phase6-synthetic-screen-v1"
+    if synthetic:
+        label = "Synthetic statistics exercise"
+        rows, sources = data["replicas"], {}
+        if design == MANUSCRIPT:
+            for row in rows:
+                cell = {key: row[key] for key in CELL_FIELDS}
+                check_assignment({"matrix_sha256": matrix_pin, **row}, cell, design)
     else:
-        rehearsal=data["kind"]=="phase6-rehearsal-index-v1"
-        require(rehearsal or data["kind"]=="phase6-screen-index-v1","unknown reporting input")
-        label="Synthetic trajectory rehearsal" if rehearsal else "Post-equilibration screen"
-        result=measured(data,path.parent,rehearsal)
+        rehearsal = data["kind"] == "phase6-rehearsal-index-v1"
+        require(rehearsal or data["kind"] == "phase6-screen-index-v1", "unknown reporting input")
+        label = "Synthetic trajectory rehearsal" if rehearsal else "Post-equilibration screen"
+        rows, sources = measured(data, path.parent, rehearsal, design)
+    if design == MANUSCRIPT:
+        from phase6_manuscript import manuscript_report
+        return manuscript_report(rows, sources, label, pin)
+    result = panel(data) if synthetic else aggregate(rows)
+    for row in result["replicas"]:
+        row.update(sources.get(identity(row), {}))
     contrasts=[]
     decisions={}
     for family,record in result["families"].items():
@@ -133,8 +150,16 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input",type=Path)
     parser.add_argument("--sha256",required=True)
+    design_option(parser)
+    parser.add_argument("--output-dir", type=Path, help="write manuscript tables and figure in a new directory")
     args=parser.parse_args()
     try:
-        print(json.dumps(report(args.input,args.sha256),allow_nan=False))
+        if args.output_dir and args.design != MANUSCRIPT:
+            parser.error("--output-dir requires --design manuscript-v1")
+        result = report(args.input, args.sha256, args.design)
+        if args.output_dir:
+            from phase6_manuscript import write_bundle
+            write_bundle(result, args.output_dir)
+        print(json.dumps(result, allow_nan=False))
     except (ValueError,TypeError,KeyError,OSError) as exc:
         sys.exit(str(exc))

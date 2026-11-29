@@ -7,11 +7,12 @@ from pathlib import Path
 import sys
 import tempfile
 
-from phase6_screen import MATRIX_PIN, check_origin, check_segment, screen_mapping, screen_streams
+from phase6_design import DESIGNS, LEGACY, design_option, screen_streams
+from phase6_screen import check_origin, check_segment, screen_mapping
 from study_attempt import canonical, digest, load_json, require, sha
 
 
-def assemble(output, origin, origin_pin, terminal_pin, topology, coordinates, selection, segments, model_start=None):
+def assemble(output, origin, origin_pin, terminal_pin, topology, coordinates, selection, segments, model_start=None, design=LEGACY):
     require(0 < len(segments) <= 2000, "expected one to 2000 segment pairs")
     require(not os.path.lexists(output), "manifest destination already exists")
     origin_bytes = origin.read_bytes()
@@ -26,7 +27,7 @@ def assemble(output, origin, origin_pin, terminal_pin, topology, coordinates, se
     cell = eq["cell"]
     manifest = {"kind": "phase6-screen-rehearsal-v1" if rehearsal else "phase6-post-equilibration-screen-v1",
                 "cell": cell, "ensemble": "fixed-cell-nvt", "frame_every": 5000, "timestep_fs": 2,
-                "matrix_sha256": MATRIX_PIN, **screen_streams(cell), "equilibration": entry(origin, origin_pin),
+                "matrix_sha256": DESIGNS[design][1], **screen_streams(cell, design), "equilibration": entry(origin, origin_pin),
                 "segments": []}
     if model_start is None:
         model_start = eq.get("model_start")
@@ -35,7 +36,7 @@ def assemble(output, origin, origin_pin, terminal_pin, topology, coordinates, se
         manifest["model_start"] = model_start
     for role, path in (("topology", topology), ("coordinates", coordinates), ("selection", selection)):
         manifest[role] = entry(path, sha(path))
-    check_origin(eq, manifest, rehearsal)
+    check_origin(eq, manifest, rehearsal, design)
     screen_mapping(manifest, panel=None)
 
     start, parent = 0, None
@@ -70,10 +71,11 @@ if __name__ == "__main__":
     parser.add_argument("--terminal-sha256", required=True)
     parser.add_argument("--segment", type=Path, nargs=2, metavar=("RECORD", "TRR"), required=True, action="append")
     parser.add_argument("--model-start", type=int, choices=(41001, 41002), help="CXCR4 start for a legacy origin")
+    design_option(parser)
     args = parser.parse_args()
     try:
         result = assemble(args.output, args.origin, args.origin_sha256, args.terminal_sha256,
-                          args.topology, args.coordinates, args.selection, args.segment, args.model_start)
+                          args.topology, args.coordinates, args.selection, args.segment, args.model_start, args.design)
         print(json.dumps(result, allow_nan=False))
     except (KeyError, TypeError, ValueError, OSError) as exc:
         sys.exit(str(exc))

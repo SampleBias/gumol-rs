@@ -53,3 +53,22 @@ python3 -B scripts/phase6_core.py "$backup" --record-sha256 "$terminal_pin" \
 Run `python scripts/phase6_report.py INDEX.json --sha256 DIGEST` using an environment with NumPy and SciPy. The index kind is `phase6-screen-index-v1`. Each item of `replicas` contains `cell` and `state`. A completed cell supplies `measurement`, `manifest` and `review` file references. A review record has `kind=phase6-screen-review-v1`, the same `cell`, the `measurement_sha256` and four Boolean `gates` for model, sampling, chemistry and safety. A failed cell supplies its reason. An absent cell appears as missing. Keep each attempt and its lineage in the execution archive. The index contains the disposition of each planned replica. Select the disposition before comparing outcomes. [Report command](../../scripts/phase6_report.py)
 
 The JSON contains the 80-row replica table, four primary contrast rows, family decisions, and a standalone Vega-Lite interval figure under `interval_figure`. Each measured row traces to its input, origin and review digests and includes the mean secondary values, occupancies and ordered RMSF table. Point estimates, pointwise intervals, Holm-adjusted tests and bootstrap sensitivities come from the primary protocol. The figure omits unassessable contrasts and the table retains their reasons. Synthetic statistics and rehearsal reports identify their evidence class. Only a qualified study screen can furnish a scientific comparison. [Secondary and sampling protocol](phase-06-secondary-protocol-v1.md)
+
+### Four-construct manuscript
+
+Pass `--design manuscript-v1` to the manifest assembler, trajectory reader and reporter for SOD3 reference/C195S and CXCR4 reference/E343K. Omitting the option selects the historical eight-construct workflow. The manuscript screen has five production replicas per construct at each of two temperatures. Its matrix SHA-256 is `b9291cdf2b5e8727dbf083aa9318e6cb8f1f9dac3e96d8e3ffc113b219fd0c9d`. [Run assignments](manuscript-matrix-v1.csv) · [Statistical amendment](manuscript-amendment-v1.md)
+
+For manuscript runs, include `matrix_sha256`, `velocity_seed` and `thermostat_seed` in the producer's equilibration release (or synthetic origin) along with the fields above. Use the values assigned to the matching **screen** row. The manifest and reader check those fields before accepting the segment chain. Include `matrix_sha256` in the report index. For each completed replica, supply the pinned measurement, manifest and review as in the historical format. The reporter verifies the design, the streams recorded in the manifest and the evidence class. Failed attempts carry their reason. The replica table includes the planned streams even for missing attempts.
+
+With Python, NumPy, SciPy and `vl-convert-python` (tested with 1.9.0.post1), these commands reproduce the synthetic manuscript example from the repository root. Choose a new output directory.
+
+```sh
+python -B docs/study-readiness/check_manuscript_amendment.py emit-synthetic > synthetic-input.json
+python -B scripts/phase6_report.py synthetic-input.json --design manuscript-v1 \
+    --sha256 8b45b3da2a5b8233432f974e372981a448618c6a8e33c8bfb7c45bd73bf291e0 \
+    --output-dir synthetic-report > /dev/null
+```
+
+For a measured index, use the same report command with its path and independently retained digest. The command writes `replicas.csv`, `contrasts.csv`, `figure.pdf`, its `figure.vl.json` source and the full `report.json`. Each figure mark comes from a replica or contrast row. The input digest and cell identity trace synthetic values back to the rehearsal. Measured rows also retain the measurement, manifest and review digests. Omitting `--output-dir` writes the JSON report and figure specification to stdout and requires only NumPy and SciPy.
+
+The PDF shows usable replica means and the two variant-minus-reference differences in thermal response, with pointwise 95% intervals in Å. The complete synthetic fixture yields −0.400 Å for SOD3 C195S and 0.000 Å for CXCR4 E343K. A missing, failed or unqualified replica makes its comparison unassessable. The reports retain any assessable descriptive estimate and withhold both Holm-adjusted p-values and directional decisions when either comparison is unassessable. Synthetic outputs identify their evidence in the tables and figure title.

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the approved primary analysis on a pinned synthetic 20 ns screen."""
 import argparse
-import csv
 import json
 import math
 from pathlib import Path
@@ -13,22 +12,16 @@ from scipy.stats import t
 
 from phase2 import load_json, sha
 from study_attempt import digest, require
+from phase6_design import CANDIDATES, DOCS, LEGACY, MATRIX, MATRIX_PIN, screen_rows
 
-ROOT = Path(__file__).resolve().parents[1]
-MATRIX = ROOT / "docs/study-readiness/study-matrix-v0.1.csv"
-MATRIX_PIN = "80f74969186f732d765960531404c585cc7e1268aebc4a9c7a777c869de9c5b0"
-PROTOCOL = ROOT / "docs/study-readiness/phase-06-primary-protocol-v1.md"
+PROTOCOL = DOCS / "phase-06-primary-protocol-v1.md"
 SEEDS = {"SOD3": {"C195S": 1628409888, "R213G": 476094568},
          "CXCR4": {"R334X": 1778021640, "E343K": 1263237101}}
 GATES = {"model", "sampling", "chemistry", "safety"}
 
 
-def expected_cells():
-    data = MATRIX.read_bytes()
-    require(digest(data) == MATRIX_PIN, "approved screen matrix differs")
-    rows = csv.DictReader(data.decode().splitlines())
-    return {(r["protein"], r["construct"], r["temperature_K"], int(r["replicate"])): r["role"]
-            for r in rows if r["stage"] == "screen"}
+def expected_cells(design=LEGACY):
+    return {key: row["role"] for key, row in screen_rows(design).items()}
 
 
 def sampling_diagnostics(values, spacing_ps=10.):
@@ -115,14 +108,29 @@ def comparison(groups, seed):
             "bootstrap_95_angstrom": np.quantile(draws, [0.025,0.975], method="linear").tolist()}
 
 
+def holm_pair(probabilities):
+    first, second = sorted(probabilities, key=probabilities.get)
+    lower = min(1., 2 * probabilities[first])
+    return {first: lower, second: max(lower, probabilities[second])}
+
+
+def joint_decisions(contrasts):
+    require(set(contrasts) == set(CANDIDATES), "expected both prespecified protein comparisons")
+    if any(c["status"] != "assessable" for c in contrasts.values()):
+        return {family: {"holm_p": None, "directional_support": None} for family in contrasts}
+    adjusted = holm_pair({family: c["p_raw"] for family, c in contrasts.items()})
+    return {family: {"holm_p": adjusted[family], "directional_support": adjusted[family] <= .05
+                     and c["half_width_angstrom"] <= .5 and c["pointwise_95_angstrom"][1] < 0}
+            for family, c in contrasts.items()}
+
+
 def family_decision(contrasts):
     if any(c["status"] != "assessable" for c in contrasts.values()):
         return {"status": "incomplete_family", "demonstration_lead": None}
-    first, second = sorted(contrasts.values(), key=lambda c: c["p_raw"])
-    first["p_holm"] = min(1., 2*first["p_raw"])
-    second["p_holm"] = max(first["p_holm"], second["p_raw"])
+    adjusted = holm_pair({name: c["p_raw"] for name, c in contrasts.items()})
     eligible = []
     for name, c in contrasts.items():
+        c["p_holm"] = adjusted[name]
         c["eligible_in_demonstration"] = (c["p_holm"] <= 0.05 and c["half_width_angstrom"] <= 0.5
                                           and c["pointwise_95_angstrom"][1] < 0 and c["effect_angstrom"] < 0)
         if c["eligible_in_demonstration"]:
@@ -141,8 +149,8 @@ def panel(data):
     return aggregate(data["replicas"])
 
 
-def aggregate(replicas):
-    expected = expected_cells()
+def replica_table(replicas, design):
+    expected = expected_cells(design)
     measurements = {}
     for row in replicas:
         key = (row["protein"], row["construct"], row["temperature_K"], row["replicate"])
@@ -153,13 +161,22 @@ def aggregate(replicas):
     for key, role in expected.items():
         reports[key] = dict(protein=key[0], construct=key[1], temperature_K=key[2], replicate=key[3], role=role,
                             **measurements.get(key, {"status":"missing"}))
+    return reports
+
+
+def candidate_contrast(reports, family, candidate):
+    groups = [[reports[family, construct, temp, rep] for rep in range(1, 6)]
+              for construct in (candidate, "reference") for temp in ("330.00", "310.15")]
+    return comparison(groups, SEEDS[family][candidate])
+
+
+def aggregate(replicas):
+    reports = replica_table(replicas, LEGACY)
     families = {}
     for family, candidates in SEEDS.items():
         contrasts = {}
-        for name, seed in candidates.items():
-            arms = [[reports[family, label, temp, i] for i in range(1,6)]
-                    for label in (name, "reference") for temp in ("330.00","310.15")]
-            contrasts[name] = comparison(arms, seed)
+        for name in candidates:
+            contrasts[name] = candidate_contrast(reports, family, name)
         families[family] = {"contrasts": contrasts, **family_decision(contrasts)}
     return {"schema_version": 1, "kind": "phase6-synthetic-screen-result", "replicas": list(reports.values()),
             "families": families, "matrix_sha256": MATRIX_PIN, "protocol_sha256": sha(PROTOCOL),

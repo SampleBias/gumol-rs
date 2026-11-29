@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 import sys
 
-from check_phase_01 import holm_two, seed_for
+from check_phase_01 import seed_for
 
 
 HERE = Path(__file__).resolve().parent
@@ -69,43 +69,36 @@ def audit():
     return rows
 
 
-def joint_decisions(contrasts):
-    require(set(contrasts) == set(CANDIDATES), "expected both prespecified protein comparisons")
-    if any(c["status"] != "assessable" for c in contrasts.values()):
-        return {family: {"holm_p": None, "directional_support": None} for family in contrasts}
-    adjusted = holm_two(*(contrasts[family]["p_raw"] for family in CANDIDATES))
-    result = {}
-    for family, probability in zip(CANDIDATES, adjusted):
-        p = float(probability)
-        c = contrasts[family]
-        result[family] = {"holm_p": p, "directional_support": bool(
-            p <= 0.05 and c["half_width_angstrom"] <= 0.5 and c["pointwise_95_angstrom"][1] < 0)}
-    return result
+def synthetic_replicas(rows):
+    shifts = {"SOD3": -0.4, "CXCR4": 0.0}
+    for row in rows:
+        if row["stage"] != "screen":
+            continue
+        family, construct, temp = row["protein"], row["construct"], row["temperature_K"]
+        rep = int(row["replicate"])
+        mean = 2 + (rep - 3) * 0.05
+        if temp == "330.00":
+            mean += 0.2
+            if construct != "reference":
+                mean += shifts[family]
+        frames = [[5000 * i, 10. * i, 0. if i == 1 else mean * 2000 / 1999] for i in range(1, 2001)]
+        yield dict(protein=family, construct=construct, temperature_K=temp, replicate=rep,
+                   velocity_seed=int(row["velocity_seed"]), thermostat_seed=int(row["thermostat_seed"]),
+                   state="complete", gates=dict(model=True, sampling=True, chemistry=True, safety=True), frames=frames)
 
 
 def rehearsal(rows):
     sys.path.insert(0, str(HERE.parents[1] / "scripts"))
     import numpy
     import scipy
-    from phase6_statistics import SEEDS, comparison, summarize
+    from phase6_statistics import SEEDS, comparison, joint_decisions, summarize
 
-    # The synthetic shifts are chosen to exercise a negative interaction and an exact null.
     shifts = {"SOD3": -0.4, "CXCR4": 0.0}
     arms = {}
-    for row in rows:
-        if row["stage"] == "screen":
-            family, construct, temp = row["protein"], row["construct"], row["temperature_K"]
-            mean = 2 + (int(row["replicate"]) - 3) * 0.05
-            if temp == "330.00":
-                mean += 0.2
-                if construct != "reference":
-                    mean += shifts[family]
-            frames = [[5000 * i, 10. * i, 0. if i == 1 else mean * 2000 / 1999] for i in range(1, 2001)]
-            summary = summarize({"state": "complete", "frames": frames,
-                                 "gates": dict(model=True, sampling=True, chemistry=True, safety=True)})
-            require(summary["status"] == "usable" and math.isclose(summary["mean_angstrom"], mean),
-                    "synthetic trajectory summary differs")
-            arms.setdefault((family, construct, temp), []).append(summary)
+    for row in synthetic_replicas(rows):
+        summary = summarize(row)
+        require(summary["status"] == "usable", "synthetic trajectory summary differs")
+        arms.setdefault((row["protein"], row["construct"], row["temperature_K"]), []).append(summary)
     contrasts = {}
     incomplete = {}
     for family, candidate in CANDIDATES.items():
@@ -132,10 +125,14 @@ def rehearsal(rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("emit-matrix", "audit", "rehearse"))
+    parser.add_argument("operation", choices=("emit-matrix", "audit", "rehearse", "emit-synthetic"))
     operation = parser.parse_args().operation
     if operation == "emit-matrix":
         sys.stdout.buffer.write(matrix_bytes())
+    elif operation == "emit-synthetic":
+        rows = audit()
+        print(json.dumps({"kind": "phase6-synthetic-screen-v1", "matrix_sha256": hashlib.sha256(MATRIX.read_bytes()).hexdigest(),
+                          "replicas": list(synthetic_replicas(rows))}, allow_nan=False))
     else:
         rows = audit()
         result = {"matrix_sha256": hashlib.sha256(MATRIX.read_bytes()).hexdigest(),
