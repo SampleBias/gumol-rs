@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "frames_read": 30,
+  "atoms": 8867,
+  "protein_calpha": 35,
+  "benchmark_sha256": "f3debff90362485046a5c969e024586d3548beb2c790ca7d97ad31f20e96b95c",
+  "output_sha256": {
+    "rmsd.csv": "6749ac2be8ba930521af2506520815a618d56969807aa6686e9fdb15488d5d46",
+    "villin-rmsd.png": "695e0e4553984c2daf219e2a08276e27b52416b2e607f31de715ac0e13e7e865"
+  },
+  "first_time_ps": 0.02,
+  "last_time_ps": 0.2,
+  "repeat_1_final_rmsd_angstrom": 0.30689289,
+  "max_readback_difference_angstrom": 3.2153267079393366e-07,
+  "rmsd_tolerance_angstrom": 0.0001,
+  "identical_trajectories": true
+}

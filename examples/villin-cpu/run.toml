@@ -1,0 +1,27 @@
+[input]
+version = 1
+
+[[systems]]
+amber_prmtop = "../villin.prmtop"
+amber_inpcrd = "../frame0.inpcrd"
+amber_cutoff = "10 A"
+amber_coulomb = "pme"
+amber_ewald_accuracy = 1e-9
+amber_pme_spacing = "0.5 A"
+amber_pme_order = 6
+amber_dispersion_correction = false
+amber_lj_energy_shift = false
+velocities = {init = "300 K", seed = 41123}
+
+[[simulations]]
+nsteps = 200
+outputs = [
+    {type = "Trajectory", file = "villin.trr", frequency = 20},
+    {type = "Analysis", file = "backbone.dat", selections = "backbone.toml", frequency = 20},
+]
+
+[simulations.propagator]
+type = "MolecularDynamics"
+timestep = "1 fs"
+integrator = {type = "VelocityVerlet"}
+thermostat = {type = "CSVR", temperature = "300 K", timestep = 100, seed = 41137}

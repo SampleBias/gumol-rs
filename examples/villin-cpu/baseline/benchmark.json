@@ -1,0 +1,74 @@
+{
+  "workload": "200 steps of fixed-volume villin NVT per fresh process, including initialization and output",
+  "engine_checkout": "3a498de9581cda756797177ace95622bfe27469e",
+  "cpu_model": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+  "logical_cpu": 3,
+  "threads": 1,
+  "platform": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+  "cloud_compute_usd": 0,
+  "sha256": {
+    "gumol": "6e95c0589cf197649c3f929ade30cf67ea4d53cb51add654faa007eba01d00ac",
+    "phase2_pme_configured_virial": "84d3f496bbbdbb41c58b20f8c6592b268b0b588e5cc157d1c0e917fbb17a838e",
+    "run.toml": "92d55edbea718491a0a3f567034f2af30f58f136244ce9d1143c57a19169b86c",
+    "backbone.toml": "a591f8eaff9ab392879487620257dfae076fecadda3ef83d68120b7d39ac0eff",
+    "villin.prmtop": "fe8f6c558f763442fff6d750060745bce9968a835ee0031a4b6c803f46e333b1",
+    "frame0.inpcrd": "993680fe22e55f987e0772b465dc9939d1a2c804e41a9833fc24607d0d426689",
+    "villin.pdb": "28063e62f8686dc0ec27c723a9d39bf29327874fcf4fd990090d22dc5f925470"
+  },
+  "starting_frame": {
+    "energy_kj_mol": -114163.55594233659,
+    "reference_energy_kj_mol": -114163.59911642285,
+    "energy_error_kj_mol": 0.04317408625502139,
+    "energy_limit_kj_mol": 1.1516359911642287,
+    "force_components": 26601,
+    "forces_kj_mol_nm": {
+      "max_error": 0.002888053998319151,
+      "components_over_limit": 0,
+      "rms_error": 0.0003762262921325935
+    },
+    "source_sha256": {
+      "test.pdb": "28063e62f8686dc0ec27c723a9d39bf29327874fcf4fd990090d22dc5f925470",
+      "amber14-all.xml": "96d635545c36ce248e37d23ea82fa05ce4d2e1a6a42cd6d0ec5db3cfe30ca44c",
+      "protein.ff14SB.xml": "d9f9779c09d67cd5f8bc657692f174ffab14c469dfd06d560ac1899fa7e976b8",
+      "tip3p.xml": "3f4b188dbcb6c02863230eaca231e927fb6bf3307ce947d8a50d0f46f6dd83d9"
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "wall_seconds": 174.0937828309834,
+      "seconds_per_step": 0.870468914154917,
+      "ns_per_day": 0.09925684719468732,
+      "steps": 200,
+      "physical_time_fs": 200,
+      "engine_version": "0.1.0-3a498de",
+      "trajectory_sha256": "4c30d8d1638ea231cf56bb1914e0c07708c3b84968db540f2a390a86c06a1d3c"
+    },
+    {
+      "run": 2,
+      "wall_seconds": 171.794844819,
+      "seconds_per_step": 0.8589742240949999,
+      "ns_per_day": 0.10058509042111188,
+      "steps": 200,
+      "physical_time_fs": 200,
+      "engine_version": "0.1.0-3a498de",
+      "trajectory_sha256": "4c30d8d1638ea231cf56bb1914e0c07708c3b84968db540f2a390a86c06a1d3c"
+    },
+    {
+      "run": 3,
+      "wall_seconds": 167.7523263799958,
+      "seconds_per_step": 0.838761631899979,
+      "ns_per_day": 0.1030090036477766,
+      "steps": 200,
+      "physical_time_fs": 200,
+      "engine_version": "0.1.0-3a498de",
+      "trajectory_sha256": "4c30d8d1638ea231cf56bb1914e0c07708c3b84968db540f2a390a86c06a1d3c"
+    }
+  ],
+  "median_seconds_per_step": 0.8589742240949999,
+  "median_ns_per_day": 0.10058509042111188,
+  "range_ns_per_day": [
+    0.09925684719468732,
+    0.1030090036477766
+  ]
+}

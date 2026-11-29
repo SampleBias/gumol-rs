@@ -1,0 +1,10 @@
+timestep = "1 fs"
+
+[[selection]]
+name = "calpha"
+atom = ["CA"]
+
+[[observable]]
+name = "calpha_rmsd"
+kind = "rmsd"
+selection = "calpha"
