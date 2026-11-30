@@ -1,0 +1,148 @@
+% Standalone manuscript. Compile twice with pdfLaTeX. Bibliography is below.
+% Optional figure files may be placed next to this source using the names below.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Benchmarking Gumol with villin and assessing SOD3 and CXCR4 models},
+  pdfauthor={James Utley, Daniel Briggs, Cade Butera}}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\forceunit}{\ensuremath{\mathrm{kJ\,mol^{-1}\,nm^{-1}}}}
+\newcommand{\energyunit}{\ensuremath{\mathrm{kJ\,mol^{-1}}}}
+\newcommand{\znunit}{\ensuremath{E_{\mathrm h}/a_0}}
+\newcommand{\record}[2]{\href{https://github.com/SampleBias/gumol-rs/blob/b441374dbfab5d02d6b0a493284c8d389e09e270/#1}{#2}}
+\newcommand{\gatefile}[2]{\record{research-results/20261030-sod3-cxcr4/gates/#1}{#2}}
+\newcommand{\figurepanel}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=.86\linewidth,height=.25\textheight,keepaspectratio]{#1}}%
+  {\fbox{\parbox[c][.60in][c]{.86\linewidth}{\centering\small\textit{Figure placeholder}\\[3pt]#2}}}}
+
+\title{Benchmarking Gumol with villin and assessing SOD3 and CXCR4 models for a comparative thermal study}
+\author{James Utley \qquad Daniel Briggs \qquad Cade Butera\\[4pt]
+        \small Auragens Research Institute, Panama City, Panama}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Extracellular superoxide dismutase (SOD3) and the chemokine receptor CXCR4 present distinct challenges for molecular dynamics studies motivated by mesenchymal stromal cell research. Interpreting a thermal response requires reliable forces at the SOD3 metal site and an equilibrated membrane around CXCR4. We evaluated Gumol, a Rust molecular dynamics engine, for a proposed comparison of structural responses to heating. For villin in water (8,867 atoms), three same-seed 0.20~ps runs produced byte-identical trajectories at a median of 0.1006~ns/day on one CPU thread. All 26,601 starting-frame force components met prespecified tolerances against OpenMM Reference. For reference CXCR4 (266,965 atoms), Gumol met force tolerances for all 800,895 components at each of two frozen checkpoints. A separate 20~ps run on an NVIDIA RTX PRO 6000 reached 0.04453~ns/day including restart and recovery. Independent measurements reproduced 68 distances across static reference and C195S SOD3 tetramers. At the hydrated reference zinc site, no force vector could agree with both electronic-structure references to better than 0.01118 hartree/bohr, more than twice the study tolerance. These results establish a reproducible small-protein benchmark and identify which model checks still limit the proposed 310.15 and 330~K comparisons of SOD3 C195S and CXCR4 E343K. Variant responses to heat and protection against radiation injury remain unmeasured.
+\end{abstract}
+
+\section{Introduction}
+Measurements during interplanetary transit give space-radiation exposure a physical basis for countermeasure research \cite{zeitlin}. Two proteins of interest in mesenchymal stromal cell (MSC) research act at different biological levels. Extracellular Cu/Zn superoxide dismutase (SOD3) catalyzes superoxide dismutation. Its metal coordination and quaternary structure both matter when interpreting a structural change \cite{sodstructure}. CXCR4 recognizes the chemokine CXCL12 and participates in cell migration. Experiments on MSCs have linked CXCR4 expression to migration in an injury model \cite{cheng}, and a cryo-electron microscopy structure resolves the active receptor in a CXCL12-bound complex \cite{cxstructure}. An isolated-protein or membrane simulation measures neither MSC trafficking nor tissue protection.
+
+The immediate question is whether a simulation can measure a thermal response reproducibly in each protein. For SOD3, two implementations could agree on the coordinates of a zinc ligand while using an inadequate description of the force on zinc. For CXCR4, two implementations could agree on forces at one receptor geometry before the surrounding bilayer has equilibrated. These distinctions determine what observations can enter a variant comparison.
+
+We examined three systems in Gumol, a classical molecular simulation engine derived from Lumol \cite{software}. A public villin system provided a compact test of forces, trajectory generation, and structural analysis. Reference CXCR4 provided a larger test of forces, execution time, and recovery after interruption. For SOD3 we examined both structural readback and the agreement attainable between two hydrated metal-site force references. The proposed variant study appears separately in Section~\ref{sec:protocol}.
+
+\section{Materials and methods}
+\subsection{Villin as a reproducible timing control}
+We used the publicly distributed 35-residue N68H villin headpiece in explicit water and ions (8,867 atoms). We verified the source structure and ff14SB/TIP3P parameter files by SHA-256. OpenMM constructed a system from the XML templates \cite{openmm,ff14sb}. ParmEd exported the Amber topology with the XML particle masses preserved. We checked atom order, masses, charges, and the serialized starting coordinates. At those same coordinates we compared native Gumol energy and forces against direct Ewald electrostatics on the OpenMM Reference platform at requested accuracy \(10^{-10}\). For a force component \(F\) expressed in \forceunit, the permitted absolute error was \(0.01+10^{-4}|F_\mathrm{ref}|\). For potential energy \(U\) in \energyunit, it was \(0.01+10^{-5}|U_\mathrm{ref}|\) \cite{villindata}.
+
+Three fresh Gumol processes used the same coordinates, velocity seed, and thermostat seed. Each ran 200 velocity-Verlet steps at 1~fs in a fixed box, with flexible water, canonical sampling through velocity rescaling (CSVR) at 300~K \cite{bussi}, a 10~\AA{} cutoff, and sixth-order particle-mesh Ewald (PME) interpolation with target grid spacing 0.5~\AA. Gumol revision \texttt{3a498de} ran on one logical CPU of an Intel Core i7-6700. The analysis environment used OpenMM 8.6.1, ParmEd 4.3.1, and NumPy 2.5.4. Wall time ran from process launch to exit and includes initialization, integration, analysis, and trajectory writes. These are timing repeats of the same path. Every 20 steps Gumol wrote a TRR trajectory frame and calculated the root-mean-square deviation (RMSD) of the 35 C\(\alpha\) atoms after fitting them to their coordinates in the first saved frame. We read the TRR separately and repeated the least-squares fit with NumPy, allowing \(10^{-4}\)~\AA{} difference per frame \cite{villindata}.
+
+\subsection{CXCR4 membrane models and numerical checks}
+Models based on PDB 8K3Z retained CXCR4, CXCL12, and the \(G_i\) complex in a hydrated palmitoyl-oleoyl phosphatidylcholine (POPC) bilayer \cite{cxstructure,cxdata}. The preparations used ff14SB protein, Lipid21 POPC, TIP3P water, and sodium and chloride ions. Reference and E343K each had two starting preparations and 213 lipids per leaflet. The neutral reference system had 266,965 atoms and E343K had 266,968. The E343K substitution is in the receptor tail, outside the common 592-atom backbone selection spanning 148 residues of the seven transmembrane helices \cite{cxdata,protocol}.
+
+For reference preparation 41001 we restored two frozen configurations from 32-step, 1~fs pressure-coupled runs. Their 310.15 and 330~K labels identify the thermostat settings. At each geometry we compared two CPU PME meshes in double-precision OpenMM Reference, then compared native Gumol forces with the finer calculation. The reference meshes were \(768\times810\times1024\) and \(800\times840\times1050\). The native calculation used a 10~\AA{} cutoff, sixth-order PME at 0.5~\AA{} target spacing, and a dispersion correction. We used the componentwise force criterion defined above and evaluated each frozen state twice on the RTX PRO 6000. Device counters recorded pair and real-space Coulomb force execution. For six potential-energy terms we compared the change between the two configurations, taking the first as a common origin \cite{cxdata}.
+
+A separate reference benchmark ran two 10~ps fixed-volume segments at 310.15~K, with constraints on covalent bonds involving hydrogen, a 2~fs step, four host threads, and one RTX PRO 6000. A fresh process resumed from the first checkpoint. End-to-end timing included local backup, verification, restore, and trajectory readback. We also tested measurement recovery in a separate eight-step CPU rehearsal. That test compared the restored receptor-core RMSD against uninterrupted integration and tested whether the reader detected substituted coordinates or a segment from another replica \cite{recovery}.
+
+\subsection{SOD3 structure and metal-force checks}
+The SOD3 preparations used the experimental core of PDB 2JLP, modeled termini, and a common Ala40 background in four matched subunits. C195S refers to mature-protein numbering. The archived solvated tetramers represent the reduced Cu(I)/Zn(II) state. We used a common selection of 2,624 backbone atoms and preserved chain identity for the tetramer fit. For the static structural check, a separate calculation reconstructed named interatomic distances from the rounded Amber coordinates using the minimum-image convention. Each disulfide-conditioned model contributed one frame and 34 distance comparisons \cite{sodstructure,soddata}.
+
+A separate test evaluated zinc forces on a hydrated reduced reference-site geometry in the electrostatic field of the surrounding protein and solvent. Density-functional theory with the PBE functional and the GFN2 tight-binding method supplied two candidate reference vectors at the same coordinates. The study criterion allowed a Euclidean force error of 0.005~\znunit{} per metal relative to each method, where \(\znunit\) denotes hartree per bohr. For any proposed vector, the larger error against the two references must be at least half the distance between them. This gives a lower bound on the achievable error independently of any fitted classical parameters \cite{soddata}.
+
+\section{Results}
+\subsection{Villin force agreement, timing, and backbone motion}
+All 26,601 components passed the starting-frame force test. The largest absolute component error was 0.002888~\forceunit. The absolute potential-energy difference was 0.04317~\energyunit{} against an allowed 1.15164~\energyunit. An earlier static test using the same source structure and two nearby configurations had also passed all 79,803 component checks. In its negative control, deliberately reducing the reference charges caused 26,590 of 26,601 components to fail \cite{villindata}. All three timing trajectories had the same SHA-256. Across the 30 frames read from the three files, the maximum difference between native and independently fitted RMSD was \(3.22\times10^{-7}\)~\AA. The last frame, at 0.20~ps, was 0.3069~\AA{} from the first saved frame at 0.02~ps after fitting. This displacement measures motion over 0.18~ps and provides a concrete readback target (Figure~\ref{fig:villin}). Median elapsed time was 0.859~s per step (Table~\ref{tab:timing}) \cite{villindata}.
+
+\begin{table}[htbp]\centering
+\caption{Measured execution rates. Each villin row covers one complete CPU process. The CXCR4 row includes recovery of both segments. Hardware, system size, time step, output cadence, and timing boundaries differ between workloads.}
+\label{tab:timing}\small
+\begin{tabular}{@{}llrrr@{}}\toprule
+System & Execution & Simulated (ps) & Wall time (s) & Rate (ns/day)\\ \midrule
+Villin & CPU repeat 1 & 0.20 & 174.09 & 0.09926\\
+Villin & CPU repeat 2 & 0.20 & 171.79 & 0.10059\\
+Villin & CPU repeat 3 & 0.20 & 167.75 & 0.10301\\
+Reference CXCR4 & Host + GPU & 20.00 & 38,804 & 0.04453\\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\figurepanel{fig-villin.pdf}{Villin C\(\alpha\) RMSD versus simulation time}
+\caption{Backbone motion during one villin timing repeat. The ten saved frames span 0.02--0.20~ps. The first is the alignment reference. The archived per-frame values permit reconstruction of the trace \cite{villindata}.}
+\label{fig:villin}
+\end{figure}
+
+\subsection{Reference CXCR4 passed the frozen-state force and restart checks}
+All 800,895 force components met tolerance at each of the two reference geometries. Root-mean-square component errors were \(3.6523\times10^{-4}\) and \(3.6524\times10^{-4}\)~\forceunit{} at the 310.15 and 330~K checkpoints, respectively. The largest absolute component errors were 0.0038954 and 0.0040031~\forceunit. The second evaluation of each geometry reproduced its force array byte for byte. All six inter-configuration energy changes met tolerance. The largest discrepancy was in electrostatics, 0.01044~\energyunit{} against an allowed 0.09137~\energyunit{} \cite{cxdata}.
+
+A replay of 34 archived force readbacks from an alternative OpenMM CUDA configuration identified a separate limitation. In one sequence, the first reciprocal-space read passed and two subsequent reads at the same geometry failed on all 800,895 components. This result is specific to the recorded configuration and read order \cite{cxdata}.
+
+The 20~ps native Gumol benchmark yielded 0.04453~ns/day including recovery. A separate, short GPU experiment on the same reference system reused PME grid indices during charge spreading and force gathering. Four blocks in original--reuse--reuse--original order each contributed 64 timed steps after four warm-up steps. Median step time fell from 3.789 to 3.669~s (3.18\%). The compared per-step records, terminal trajectory frame, and restart checkpoint were identical across the four blocks. Sustained throughput with this change remains unmeasured \cite{recovery}.
+
+In the separate CPU rehearsal, the four restored frames reproduced the uninterrupted RMSD trace, with mean 0.02623~\AA{} over 0.004--0.016~ps. The reader rejected substitutions of both the starting coordinates and the first trajectory segment. For E343K, both preparations passed native atom, constraint-count, and input-identity checks. E343K still requires its own endpoint force comparison. Neither construct has completed the prescribed membrane equilibration \cite{cxdata,recovery}.
+
+\subsection{SOD3 geometry could be read reliably while zinc forces remained unresolved}
+The reference and C195S tetramers contained 309,516 and 309,528 atoms, respectively. Across their 68 static distance checks the largest discrepancy was \(2.102\times10^{-6}\)~\AA{}, within the \(10^{-4}\)~\AA{} readback tolerance. Two additional historical constructs brought the engineering inventory to 136 distances across four structures. They do not increase the sample size of the planned C195S comparison \cite{soddata}.
+
+For the embedded, hydrated reference site, the two electronic methods gave zinc force vectors separated by 0.022359~\znunit. The lower bound on the larger error of any candidate vector was therefore 0.011180~\znunit, more than twice the 0.005~\znunit{} tolerance. A historical hydrated control site (N180A/R186A) gave a lower bound of 0.005739~\znunit. This control is distinct from C195S. A separate dry-site calculation supported one force projection but left the three-dimensional hydrated force unresolved. The current references therefore cannot jointly qualify the zinc model for the thermal study (Figure~\ref{fig:models}) \cite{soddata}.
+
+\begin{figure}[htbp]\centering
+\figurepanel{fig-models.pdf}{SOD3 tetramer and hydrated metal site \(\quad\vert\quad\) CXCR4 membrane complex and helix selection}
+\caption{Structural context for the qualification tests. The SOD3 panel will distinguish the tetramer backbone from the local metal-force calculation. The CXCR4 panel will locate the seven-helix core and tail residue 343 in the receptor--partner complex, with modeled regions identified.}
+\label{fig:models}
+\end{figure}
+
+\section{Prespecified study of thermal response}\label{sec:protocol}
+After qualification, the proposed screen compares reference SOD3 with C195S and reference CXCR4 with E343K at 310.15 and 330~K. There are eight construct--temperature groups. The plan assigns two separately seeded 1~ns feasibility pilots and five separately seeded 20~ns production replicas to each group (16 pilots and 40 production trajectories). Preparation, equilibration, and pilots are excluded from the production endpoint. Zero scientific pilots currently qualify. The first four intended pilots are reference CXCR4, contingent on accepted membrane equilibration. Each CXCR4 preparation and temperature requires two consecutive qualifying 4~ns membrane windows. SOD3 requires a justified metal state and parameterization with held-out hydrated-force checks \cite{protocol}.
+
+The proposed production simulation uses fixed-volume velocity Verlet at 2~fs with constraints on covalent bonds involving hydrogen and a CSVR thermostat. Starting at 10~ps, a frame will be saved every 10~ps for 2,000 frames per replica. After periodic reconstruction, we will fit the selected backbone using an equal-weight translation and proper rotation to the replica's first saved production frame. SOD3 will use one fit of the complete tetramer core, preserving relative motion between chains. CXCR4 will use the seven-helix receptor core. Each replica will contribute one mean fitted RMSD, in \AA. We will retain five consecutive 4~ns block means, the mean of the final 4~ns, the signed least-squares slope against recorded time, and the within-replica sample variance (denominator 1,999). The last two appear in both JSON and CSV. These summaries and autocorrelation estimates describe sampling within each run \cite{protocol}.
+
+For each protein, let \(\bar{Y}_{g,T}\) be the mean of its five replica-level RMSD values for construct \(g\) at temperature \(T\). The planned effect in \AA{} is
+\begin{equation}
+\Delta =
+(\bar{Y}_{\mathrm{variant},330}-\bar{Y}_{\mathrm{variant},310.15})
+-(\bar{Y}_{\mathrm{reference},330}-\bar{Y}_{\mathrm{reference},310.15}).
+\end{equation}
+We will estimate its variance as the sum of the four group sample variances divided by their respective group sizes. We will use Welch--Satterthwaite degrees of freedom for two-sided, pointwise 95\% confidence intervals and adjust the two primary \(p\)-values with Holm's procedure at family-wise \(\alpha=0.05\) \cite{holm}. Directional support for a smaller thermal response requires an adjusted \(p\leq0.05\), an interval wholly below zero, a half-width at most 0.5~\AA, and qualified sampling. A sensitivity analysis will resample replicas within groups 10,000 times. Incomplete groups, degenerate variance, or failed qualification make the corresponding comparison unassessable. If either comparison is unassessable, both adjusted decisions are withheld \cite{protocol}.
+
+Secondary readouts will describe regional fluctuations, compactness, selected-site solvent-accessible area, hydrogen-bond occupancy, and prespecified interatomic distances. The reporter has been exercised on artificial traces with known contrasts, including failure and missing-replica cases. The checks establish arithmetic and eligibility handling. No measured variant effect, confidence interval, or candidate ranking is available \cite{protocol}.
+
+\section{Discussion}
+For villin, a reader can follow the calculation from a verified starting force through ten coordinate frames to a fitted displacement recovered independently from the saved positions. Identical trajectories across same-seed timing repeats establish repeatability on the recorded build and host. The 0.20~ps trajectories are too short to support a folding or stability inference.
+
+For CXCR4, numerical force agreement, restart integrity, and membrane equilibration answer different questions. Passing the first two makes it possible to locate a calculation and reproduce a measurement after a restart. It leaves open whether the lipids and the receptor have sampled an appropriate membrane state. E343K lies outside the primary fit, so a local change in the tail may leave core RMSD nearly unchanged. Partner contacts and regional fluctuations could help interpret such a result. The villin and CXCR4 rates apply to different workloads and cannot yield a hardware speedup. At the measured reference CXCR4 rate, four 1~ns pilots would require about 90 GPU-days, excluding equilibration. This extrapolation assumes that throughput transfers across both preparations and temperatures. Membrane equilibration uses pressure coupling and has a different timing profile \cite{recovery}.
+
+For SOD3, an agreement test on static distances can pass even when the metal-force criterion is mathematically unattainable. A state-specific hydrated reference with quantified uncertainty is needed before a force field can be accepted for the proposed conditions. Heating changes the temperature of the modeled proteins. Any connection between their structural response and MSC radiation protection would require separate measurements of radiation exposure, enzyme activity, receptor function, and cell or tissue outcomes.
+
+\section{Conclusion}
+Gumol reproduced an independently checked small-protein trajectory readout and met the prescribed force criteria on two frozen configurations of a membrane receptor complex. The SOD3 measurements identify a specific force-reference disagreement that prevents interpreting thermal trajectories for that enzyme. Together these results support a software benchmark and a protocol for two future comparisons. Their biological outcomes remain open.
+
+\section*{Data and software availability}
+The Gumol project repository is private. Snapshot \texttt{b441374} contains the runnable villin example, timing and readback records, study protocols, and CXCR4 and SOD3 measurement summaries \cite{software,villindata,cxdata,recovery,soddata,protocol}. Individual records identify the builds used in each experiment. The villin example regenerates its topology and trajectory from the pinned public input. Replaying the full CXCR4 handoff additionally requires the separately retained trajectory, model inputs, and pinned executables. The repository records their checksums and expected outputs. The villin starting structure is available from OpenMM and both experimental structures have public PDB accessions. Access to the linked Gumol records currently requires repository permission. There is no qualified comparative production dataset.
+
+\section*{Acknowledgments}
+The authors acknowledge the Gumol and Lumol open-source communities.
+% Before journal submission, the authors should supply any venue-required
+% funding, competing-interest, contribution, and correspondence declarations.
+
+\begin{thebibliography}{99}\small
+\bibitem{zeitlin} C. Zeitlin et al. Measurements of energetic particle radiation in transit to Mars on the Mars Science Laboratory. \emph{Science} 340 (2013). \href{https://doi.org/10.1126/science.1235989}{doi:10.1126/science.1235989}.
+\bibitem{sodstructure} S. V. Antonyuk, R. W. Strange, S. L. Marklund, and S. S. Hasnain. The structure of human extracellular copper-zinc superoxide dismutase at 1.7~\AA{} resolution. \emph{J. Mol. Biol.} 388 (2009). \href{https://doi.org/10.1016/j.jmb.2009.03.026}{Article} and \href{https://www.rcsb.org/structure/2JLP}{PDB 2JLP}.
+\bibitem{cheng} Z. Cheng et al. Targeted migration of mesenchymal stem cells modified with CXCR4 gene to infarcted myocardium improves cardiac performance. \emph{Mol. Ther.} 16, 571--579 (2008). \href{https://pubmed.ncbi.nlm.nih.gov/18253156/}{PMID 18253156}.
+\bibitem{cxstructure} Y. Liu et al. Cryo-EM structure of monomeric CXCL12-bound CXCR4 in the active state. \emph{Cell Rep.} 43, 114578 (2024). \href{https://doi.org/10.1016/j.celrep.2024.114578}{Article} and \href{https://www.rcsb.org/structure/8K3Z}{PDB 8K3Z}.
+\bibitem{software} Gumol contributors. \href{https://github.com/SampleBias/gumol-rs/tree/b441374dbfab5d02d6b0a493284c8d389e09e270}{Gumol code and evidence snapshot}. Lumol contributors. \href{https://github.com/lumol-org/lumol}{Lumol classical molecular simulation engine}.
+\bibitem{openmm} P. Eastman et al. OpenMM 8: molecular dynamics simulation with machine learning potentials. \emph{J. Phys. Chem. B} 128, 109--116 (2024). \href{https://doi.org/10.1021/acs.jpcb.3c06662}{doi:10.1021/acs.jpcb.3c06662}.
+\bibitem{ff14sb} J. A. Maier et al. ff14SB: improving the accuracy of protein side chain and backbone parameters from ff99SB. \emph{J. Chem. Theory Comput.} 11, 3696--3713 (2015). \href{https://doi.org/10.1021/acs.jctc.5b00255}{doi:10.1021/acs.jctc.5b00255}.
+\bibitem{villindata} Gumol contributors. \record{examples/villin-cpu/README.md}{Villin benchmark protocol}, \record{examples/villin-cpu/baseline/benchmark.json}{timing and force records}, \record{examples/villin-cpu/baseline/rmsd.csv}{per-frame RMSD values}, and \gatefile{20261108/phase-02-engine/VILLIN_XML_AMBER_RESULT.md}{three-configuration comparison and negative control}. \href{https://github.com/openmm/openmm/blob/master/wrappers/python/openmm/app/data/test.pdb}{OpenMM source structure}.
+\bibitem{bussi} G. Bussi, D. Donadio, and M. Parrinello. Canonical sampling through velocity rescaling. \emph{J. Chem. Phys.} 126, 014101 (2007). \href{https://doi.org/10.1063/1.2408420}{doi:10.1063/1.2408420}.
+\bibitem{cxdata} Gumol contributors. \gatefile{20261122/phase-04-cxcr4/MEMBRANE_PREPARATION.md}{CXCR4 model preparation}, \gatefile{20261128/native-cxcr4/result.json}{frozen-checkpoint numerical results}, \gatefile{20261127/model-qualification/cuda-read-order-result.json}{alternate CUDA readback replay}, and \gatefile{20261128/prepared-endpoints/e343k-readiness.json}{E343K input checks}.
+\bibitem{recovery} Gumol contributors. \gatefile{20261128/reference-throughput/benchmark.json}{20~ps reference benchmark}, \gatefile{20261128/reference-throughput/measured-budget.json}{pilot-time extrapolation}, \gatefile{20261129/reference-cxcr4-handoff/README.md}{restart and substitution controls}, and \gatefile{20261129/reference-index-full-step/README.md}{short GPU timing comparison}.
+\bibitem{soddata} Gumol contributors. \gatefile{20261126/phase-08-handoff/sod3-static.json}{SOD3 static distance records}, \gatefile{20261108/phase-03-sod3/METAL_FOLLOWUP.md}{embedded hydrated zinc reference and control}, and \gatefile{20261126/phase-07-qualification/ZINC_REFERENCE_PROPOSAL.md}{proposed reference qualification}.
+\bibitem{protocol} Gumol contributors. \record{docs/study-readiness/manuscript-amendment-v1.md}{Four-construct manuscript design}, \record{docs/study-readiness/manuscript-matrix-v1.csv}{run assignments}, and \record{docs/study-readiness/phase-06-input-and-reporting.md}{measurement and reporting definitions}.
+\bibitem{holm} S. Holm. A simple sequentially rejective multiple test procedure. \emph{Scand. J. Stat.} 6, 65--70 (1979). \href{https://www.jstor.org/stable/4615733}{Article}.
+\end{thebibliography}
+\end{document}
