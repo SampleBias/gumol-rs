@@ -51,6 +51,7 @@
 use std::f64::consts::PI;
 use std::sync::{Arc, Mutex, MutexGuard, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
+use rayon::prelude::*;
 use rustfft::num_complex::Complex as FftComplex;
 use rustfft::{Fft, FftPlanner};
 
@@ -197,8 +198,7 @@ impl Plans {
 /// `(i0 * K1 + i1) * K2 + i2`.
 struct Grid {
     data: Vec<C64>,
-    line: Vec<C64>,
-    scratch: Vec<C64>,
+    transpose: Vec<C64>,
     dims: [usize; 3],
 }
 
@@ -206,9 +206,8 @@ impl Grid {
     fn zeros(dims: [usize; 3]) -> Grid {
         Grid {
             data: vec![C64::new(0.0, 0.0); dims[0] * dims[1] * dims[2]],
+            transpose: Vec::new(),
             dims,
-            line: Vec::new(),
-            scratch: Vec::new(),
         }
     }
 
@@ -221,54 +220,73 @@ impl Grid {
     /// `direction` (`true` for the inverse, unnormalized transform).
     fn transform(&mut self, plans: &Plans, inverse: bool) {
         let [k0, k1, k2] = self.dims;
-        let fft = |axis: usize| -> &Arc<dyn Fft<f64>> {
-            if inverse {
-                &plans.inverse[axis]
-            } else {
-                &plans.forward[axis]
-            }
+        let fft0 = if inverse {
+            &plans.inverse[0]
+        } else {
+            &plans.forward[0]
         };
+        let fft1 = if inverse {
+            &plans.inverse[1]
+        } else {
+            &plans.forward[1]
+        };
+        let fft2 = if inverse {
+            &plans.inverse[2]
+        } else {
+            &plans.forward[2]
+        };
+        let scratch_size = [fft0, fft1, fft2]
+            .iter()
+            .map(|f| f.get_inplace_scratch_len())
+            .max()
+            .unwrap_or(0);
 
-        // Axis 2 is contiguous: process each row of length k2 directly.
-        let fft2 = fft(2);
-        let scratch_size = (0..3).map(|axis| fft(axis).get_inplace_scratch_len()).max().unwrap();
-        self.scratch.resize(scratch_size, C64::new(0.0, 0.0));
-        let scratch = &mut self.scratch;
-        for row in self.data.chunks_exact_mut(k2) {
-            fft2.process_with_scratch(row, scratch);
-        }
+        // Axis 2 is contiguous: process each row of length k2 in parallel.
+        self.data.par_chunks_exact_mut(k2).for_each_init(
+            || vec![C64::new(0.0, 0.0); scratch_size],
+            |scratch, row| {
+                fft2.process_with_scratch(row, scratch);
+            },
+        );
 
-        // Axis 1 has stride k2.
-        let fft1 = fft(1);
-        self.line.resize(k1, C64::new(0.0, 0.0));
-        let line = &mut self.line;
-        for i0 in 0..k0 {
-            for i2 in 0..k2 {
-                let base = i0 * k1 * k2 + i2;
-                for j in 0..k1 {
-                    line[j] = self.data[base + j * k2];
+        // Axis 1 has stride k2 within each disjoint i0 slab of size k1 * k2.
+        let slab_size = k1 * k2;
+        self.data.par_chunks_exact_mut(slab_size).for_each_init(
+            || (vec![C64::new(0.0, 0.0); k1], vec![C64::new(0.0, 0.0); scratch_size]),
+            |(line, scratch), slab| {
+                for i2 in 0..k2 {
+                    for j in 0..k1 {
+                        line[j] = slab[j * k2 + i2];
+                    }
+                    fft1.process_with_scratch(line, scratch);
+                    for j in 0..k1 {
+                        slab[j * k2 + i2] = line[j];
+                    }
                 }
-                fft1.process_with_scratch(line, scratch);
-                for j in 0..k1 {
-                    self.data[base + j * k2] = line[j];
-                }
-            }
-        }
+            },
+        );
 
-        // Axis 0 has stride k1 * k2.
-        let fft0 = fft(0);
-        let stride = k1 * k2;
-        self.line.resize(k0, C64::new(0.0, 0.0));
-        let line = &mut self.line;
-        for offset in 0..stride {
-            for j in 0..k0 {
-                line[j] = self.data[offset + j * stride];
-            }
-            fft0.process_with_scratch(line, scratch);
-            for j in 0..k0 {
-                self.data[offset + j * stride] = line[j];
-            }
+        // Axis 0 has stride k1 * k2: gather columns into contiguous rows, transform
+        // in parallel, then scatter back across disjoint i0 slabs.
+        self.transpose.resize(k0 * slab_size, C64::new(0.0, 0.0));
+        {
+            let src = &self.data;
+            self.transpose.par_chunks_exact_mut(k0).enumerate().for_each_init(
+                || vec![C64::new(0.0, 0.0); scratch_size],
+                |scratch, (offset, line)| {
+                    for j in 0..k0 {
+                        line[j] = src[offset + j * slab_size];
+                    }
+                    fft0.process_with_scratch(line, scratch);
+                },
+            );
         }
+        let trans = &self.transpose;
+        self.data.par_chunks_exact_mut(slab_size).enumerate().for_each(|(j, slab)| {
+            for offset in 0..slab_size {
+                slab[offset] = trans[offset * k0 + j];
+            }
+        });
     }
 }
 
@@ -568,37 +586,67 @@ impl Pme {
             }
             ws.grid.data.fill(C64::new(0.0, 0.0));
             ws.stencils.resize_with(positions.len(), || AtomSpline::new(self.order));
-            for (atom, (&position, &charge)) in positions.iter().zip(charges).enumerate() {
+            let grid_dims = self.grid;
+            ws.stencils
+                .par_iter_mut()
+                .zip(positions.par_iter().zip(charges.par_iter()))
+                .for_each(|(stencil, (position, &charge))| {
+                    if charge != 0.0 {
+                        stencil.update(cell.fractional(position), grid_dims);
+                    }
+                });
+            let mut plane_hits: Vec<Vec<(usize, usize)>> = vec![Vec::new(); k0];
+            for (atom, &charge) in charges.iter().enumerate() {
                 if charge == 0.0 {
                     continue;
                 }
-                let stencil = &mut ws.stencils[atom];
-                stencil.update(cell.fractional(&position), self.grid);
-                let [b0, b1, b2] = stencil.base;
+                let b0 = ws.stencils[atom].base[0];
                 for t0 in 0..self.order {
-                    for t1 in 0..self.order {
-                        for t2 in 0..self.order {
-                            let idx = ws.grid.index(
-                                wrap(b0 - t0 as isize, k0),
-                                wrap(b1 - t1 as isize, k1),
-                                wrap(b2 - t2 as isize, k2),
-                            );
-                            ws.grid.data[idx].re += charge
-                                * stencil.weights[0][t0]
-                                * stencil.weights[1][t1]
-                                * stencil.weights[2][t2];
-                        }
-                    }
+                    plane_hits[wrap(b0 - t0 as isize, k0)].push((atom, t0));
                 }
             }
+            let order = self.order;
+            let stencils = &ws.stencils;
+            ws.grid.data.par_chunks_exact_mut(k1 * k2).zip(plane_hits.par_iter()).for_each(
+                |(slab, hits)| {
+                    for &(atom, t0) in hits {
+                        let stencil = &stencils[atom];
+                        let [_, b1, b2] = stencil.base;
+                        let c_w0 = charges[atom] * stencil.weights[0][t0];
+                        for t1 in 0..order {
+                            let row_offset = wrap(b1 - t1 as isize, k1) * k2;
+                            let c_w01 = c_w0 * stencil.weights[1][t1];
+                            for t2 in 0..order {
+                                let col = wrap(b2 - t2 as isize, k2);
+                                slab[row_offset + col].re += c_w01 * stencil.weights[2][t2];
+                            }
+                        }
+                    }
+                },
+            );
             ws.grid.transform(plans, false);
+            let chunk_sums: Vec<(f64, Matrix3)> = ws
+                .grid
+                .data
+                .par_chunks_mut(4096)
+                .zip(self.influences.par_chunks(4096))
+                .map(|(values, influences)| {
+                    let mut e_acc = 0.0_f64;
+                    let mut v_acc = Matrix3::zero();
+                    for (value, &(prefactor, k, factor)) in values.iter_mut().zip(influences) {
+                        let weight = prefactor * value.norm_sqr();
+                        e_acc += weight;
+                        v_acc += weight * (Matrix3::one() + factor * k.tensorial(&k));
+                        *value *= prefactor;
+                    }
+                    (e_acc, v_acc)
+                })
+                .collect();
             ws.energy = 0.0;
             ws.virial = Matrix3::zero();
-            for (value, &(prefactor, k, factor)) in ws.grid.data.iter_mut().zip(&self.influences) {
-                let weight = prefactor * value.norm_sqr();
-                ws.energy += weight;
-                ws.virial += weight * (Matrix3::one() + factor * k.tensorial(&k));
-                *value *= prefactor;
+            for (e_chunk, v_chunk) in chunk_sums {
+                ws.energy += e_chunk;
+                ws.virial += v_chunk;
             }
             ws.cell = Some(*cell);
             ws.positions.clear();
@@ -610,26 +658,29 @@ impl Pme {
         if forces && !ws.force_valid {
             ws.grid.transform(plans, true);
             ws.forces.resize(positions.len(), Vector3D::zero());
-            ws.forces.fill(Vector3D::zero());
             let inverse = cell.matrix().inverse().transposed();
-            for (atom, &charge) in charges.iter().enumerate() {
+            let order = self.order;
+            let grid_dims = self.grid;
+            let grid_data = &ws.grid.data;
+            let stencils = &ws.stencils;
+            ws.forces.par_iter_mut().enumerate().for_each(|(atom, force_out)| {
+                let charge = charges[atom];
                 if charge == 0.0 {
-                    continue;
+                    *force_out = Vector3D::zero();
+                    return;
                 }
-                let stencil = &ws.stencils[atom];
+                let stencil = &stencils[atom];
                 let [b0, b1, b2] = stencil.base;
                 let w = &stencil.weights;
                 let d = &stencil.derivatives;
                 let mut derivative = Vector3D::zero();
-                for t0 in 0..self.order {
-                    for t1 in 0..self.order {
-                        for t2 in 0..self.order {
-                            let idx = ws.grid.index(
-                                wrap(b0 - t0 as isize, k0),
-                                wrap(b1 - t1 as isize, k1),
-                                wrap(b2 - t2 as isize, k2),
-                            );
-                            let potential = ws.grid.data[idx].re;
+                for t0 in 0..order {
+                    let i0_offset = wrap(b0 - t0 as isize, k0) * k1 * k2;
+                    for t1 in 0..order {
+                        let row_offset = i0_offset + wrap(b1 - t1 as isize, k1) * k2;
+                        for t2 in 0..order {
+                            let idx = row_offset + wrap(b2 - t2 as isize, k2);
+                            let potential = grid_data[idx].re;
                             derivative[0] += d[0][t0] * w[1][t1] * w[2][t2] * potential;
                             derivative[1] += w[0][t0] * d[1][t1] * w[2][t2] * potential;
                             derivative[2] += w[0][t0] * w[1][t1] * d[2][t2] * potential;
@@ -637,10 +688,10 @@ impl Pme {
                     }
                 }
                 for axis in 0..3 {
-                    derivative[axis] *= self.grid[axis] as f64;
+                    derivative[axis] *= grid_dims[axis] as f64;
                 }
-                ws.forces[atom] = -2.0 * charge * (inverse * derivative);
-            }
+                *force_out = -2.0 * charge * (inverse * derivative);
+            });
             ws.force_valid = true;
         }
         guard

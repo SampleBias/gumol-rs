@@ -126,8 +126,12 @@ def check_spec(spec):
         keys.add("origin")
     if spec.get("version") == 2 or (spec.get("version") == 3 and "target_host" in spec):
         keys.add("target_host")
-        require(spec.get("target_host") == "rtx-pro-6000" and spec.get("backend") == "strict-gpu",
-                "target host requires the RTX PRO 6000 strict-GPU profile")
+        require(spec.get("target_host") in ("rtx-pro-6000", "a100", "h100", "l4")
+                and spec.get("backend") == "strict-gpu",
+                "target host requires a supported strict-GPU profile")
+    if "rayon_threads" in spec:
+        keys.add("rayon_threads")
+        require(integer(spec["rayon_threads"], 1, 1024), "invalid rayon_threads count")
     require(set(spec) == keys and type(spec["version"]) is int and spec["version"] in (1, 2, 3)
             and spec["purpose"] == "engineering" and spec["profile"] in TIMESTEP_FS, "unsupported attempt specification")
     require(spec["stage"] in ("pilot", "screen"), "unknown source matrix stage")
@@ -279,10 +283,16 @@ def check_outputs(root, spec, worker, start, end):
     if "target_host" in spec:
         device = native["device"]
         hardware = device["hardware"]
-        require(device["rayon_threads"] == 4 and native["build"]["gpu"] is True
-                and "RTX PRO 6000 Blackwell" in hardware["model"] and hardware["memory_MiB"] >= 90000
-                and hardware["compute_capability"] == 120 and hardware["max_atoms"] == native["atoms"]
-                and hardware["coulomb_neighbors_feature"] is True, "bound GPU or thread profile differs")
+        expected_threads = spec.get("rayon_threads", 4)
+        if spec["target_host"] == "rtx-pro-6000":
+            require(device["rayon_threads"] == 4 and native["build"]["gpu"] is True
+                    and "RTX PRO 6000 Blackwell" in hardware["model"] and hardware["memory_MiB"] >= 90000
+                    and hardware["compute_capability"] == 120 and hardware["max_atoms"] == native["atoms"]
+                    and hardware["coulomb_neighbors_feature"] is True, "bound GPU or thread profile differs")
+        else:
+            require(device["rayon_threads"] == expected_threads and native["build"]["gpu"] is True
+                    and hardware["max_atoms"] >= native["atoms"]
+                    and hardware["coulomb_neighbors_feature"] is True, "bound GPU or thread profile differs")
     require(native["build"]["pme"] and native["build"]["gumol"] and native["runtime_libraries"]
             and all(len(pin)==64 and set(pin)<=set("0123456789abcdef") for pin in native["runtime_libraries"].values()),
             "native build or library identity missing")
@@ -339,7 +349,9 @@ def verify_artifacts(root, pin):
     require(set(files) == expected and all(identity(root/n) == files[n] for n in expected), "artifact identity mismatch")
     spec = read(root/"spec.json")
     check_spec(spec)
-    if "target_host" in spec:
+    if "rayon_threads" in spec:
+        require(record["host"]["rayon_threads"] == spec["rayon_threads"], "recorded host thread count differs")
+    elif "target_host" in spec:
         require(record["host"]["rayon_threads"] == 4, "recorded host thread count differs")
     require(record["spec_sha256"] == files["spec.json"]["sha256"] and spec["worker_sha256"]
             == files["worker"]["sha256"] and all(files[n]["sha256"] == spec["inputs"][r]["sha256"] for r,n in ROLES.items()),
@@ -371,8 +383,9 @@ def execute(worker, root, spec, start, end, lock_fd):
         for kind, key in ((resource.RLIMIT_AS, "address_space_mib"), (resource.RLIMIT_FSIZE, "file_limit_mib")):
             bound = spec[key]*1024**2
             resource.setrlimit(kind, (bound, bound))
-    env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH", "CUDA_VISIBLE_DEVICES") if k in os.environ}
-    env.update(RAYON_NUM_THREADS="4" if "target_host" in spec else "1", LC_ALL="C")
+    env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH", "CUDA_VISIBLE_DEVICES", "GUMOL_STUDY_PME_SPACING") if k in os.environ}
+    threads = spec.get("rayon_threads", 4 if "target_host" in spec else 1)
+    env.update(RAYON_NUM_THREADS=str(threads), LC_ALL="C")
     before = time.monotonic()
     with (root/"native.json").open("xb") as out, (root/"stderr.log").open("xb") as err:
         proc = subprocess.Popen([worker, "segment", str(start), str(end)], cwd=root, stdout=out, stderr=err,
@@ -426,7 +439,9 @@ def run(args, snapshot_root=None):
             snapshot(source, root/"spec.json", args.spec_sha256)
             spec = read(root/"spec.json")
             check_spec(spec)
-            if "target_host" in spec:
+            if "rayon_threads" in spec:
+                record["host"]["rayon_threads"] = spec["rayon_threads"]
+            elif "target_host" in spec:
                 record["host"]["rayon_threads"] = 4
             for role, name in ROLES.items():
                 ref = spec["inputs"][role]
@@ -550,6 +565,8 @@ def specification(args):
     spec.update(version=1, purpose="engineering", profile=profile, worker_sha256=sha(args.worker), inputs={})
     if getattr(args, "target_host", None) is not None:
         spec.update(version=2, target_host=args.target_host)
+    if getattr(args, "rayon_threads", None) is not None:
+        spec["rayon_threads"] = args.rayon_threads
     for role in ROLES:
         path = getattr(args,role).resolve(strict=True)
         spec["inputs"][role] = {"path":str(path), "sha256":sha(path)}
@@ -582,8 +599,10 @@ def main():
     specification_parser.add_argument("--temperature-k",required=True,type=float)
     specification_parser.add_argument("--timestep-fs", type=int, choices=(1, 2), default=1,
                                       help="engineering timestep in fs (2 fs requires fixed-cell NVT)")
-    specification_parser.add_argument("--target-host", choices=("rtx-pro-6000",),
-                                      help="bind a strict-GPU segment to the 96 GB RTX PRO 6000 with four Rayon threads")
+    specification_parser.add_argument("--target-host", choices=("rtx-pro-6000", "a100", "h100", "l4"),
+                                      help="bind a strict-GPU segment to an audited GPU profile")
+    specification_parser.add_argument("--rayon-threads", type=int,
+                                      help="explicit Rayon worker thread count for CPU/PME execution")
     launch = sub.add_parser("run")
     for name in ("worker", "spec", "attempt"):
         launch.add_argument(name, type=Path)

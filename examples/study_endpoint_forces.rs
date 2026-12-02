@@ -1,33 +1,33 @@
 // Gumol — BSD license
 //! Verify prepared Amber systems locally and compare frozen study endpoints on the bound device.
 
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 #[path = "support/rtx_pro_6000.rs"]
 mod rtx_pro_6000;
 
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use gumol_core::units;
 use gumol_core::{DegreesOfFreedom, System};
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use gumol_gpu::{GpuAccelerator, GpuForceProvider};
 use gumol_input::{
     read_amber_with_nonbonded_options, AmberCoulomb, AmberNonbondedOptions, AmberOptions,
 };
 use gumol_sim::md::ConstraintMonitor;
-use gumol_sim::recovery::OrthorhombicPhaseSpace;
+use gumol_sim::recovery::{FixedCellPhaseSpace, OrthorhombicPhaseSpace};
 use serde::Deserialize;
 use serde_json::json;
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::error::Error;
 use std::fs::{self, File};
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use std::io::{BufWriter, Write};
 use std::path::Path;
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use std::sync::Arc;
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 use std::time::Instant;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -77,12 +77,16 @@ struct Frame {
 
 #[derive(Deserialize)]
 struct Envelope {
+    version: u8,
+    component: String,
+    sha256: String,
     payload: String,
 }
 
 #[derive(Deserialize)]
-struct Payload {
-    phase: String,
+struct Payload<T> {
+    version: u8,
+    phase: T,
 }
 
 fn bound_input(path: &Path, pin: &str) -> Result<String> {
@@ -105,6 +109,14 @@ fn prepared_system(dir: &Path, prep: &Preparation) -> Result<System> {
     }
     let top = bound_input(&dir.join("system.prmtop"), &prep.topology_sha256)?;
     let coords = bound_input(&dir.join("system.inpcrd"), &prep.coordinate_sha256)?;
+    let pme_spacing: f64 = std::env::var("GUMOL_STUDY_PME_SPACING")
+        .ok()
+        .map(|s| s.parse::<f64>())
+        .transpose()?
+        .unwrap_or(0.5);
+    if !pme_spacing.is_finite() || pme_spacing <= 0.0 {
+        return Err("invalid GUMOL_STUDY_PME_SPACING".into());
+    }
     let mut system = read_amber_with_nonbonded_options(
         &top,
         &coords,
@@ -112,7 +124,7 @@ fn prepared_system(dir: &Path, prep: &Preparation) -> Result<System> {
             cutoff: Some(10.0),
             coulomb: AmberCoulomb::Pme,
             ewald_accuracy: 1e-9,
-            pme_spacing: 0.5,
+            pme_spacing,
         },
         &AmberNonbondedOptions {
             pme_order: 6,
@@ -150,9 +162,30 @@ fn restore_endpoint(
         &dir.join("checkpoint.json"),
         &frame.sha256.checkpoint,
     )?)?;
-    let payload: Payload = serde_json::from_str(&envelope.payload)?;
-    let phase = OrthorhombicPhaseSpace::from_json(&payload.phase)?;
-    phase.restore(system, &frame.sha256.topology, &frame.settings_bundle_sha256)?;
+    if envelope.version != 1
+        || format!("{:x}", Sha256::digest(envelope.payload.as_bytes())) != envelope.sha256
+    {
+        return Err("invalid endpoint checkpoint envelope".into());
+    }
+    match envelope.component.as_str() {
+        "constrained-nvt" => {
+            bound_input(&dir.join("control.json"), &frame.settings_bundle_sha256)?;
+            let payload: Payload<FixedCellPhaseSpace> = serde_json::from_str(&envelope.payload)?;
+            if payload.version != 1 {
+                return Err("unsupported NVT checkpoint version".into());
+            }
+            payload.phase.restore(system, &frame.sha256.topology)?;
+        }
+        "experimental-molecular-npt" => {
+            let payload: Payload<String> = serde_json::from_str(&envelope.payload)?;
+            if payload.version != 1 {
+                return Err("unsupported NPT checkpoint version".into());
+            }
+            let phase = OrthorhombicPhaseSpace::from_json(&payload.phase)?;
+            phase.restore(system, &frame.sha256.topology, &frame.settings_bundle_sha256)?;
+        }
+        _ => return Err("unsupported endpoint checkpoint component".into()),
+    }
     let mut hash = Sha256::new();
     for q in system.particles().position {
         for axis in 0..3 {
@@ -169,7 +202,7 @@ fn restore_endpoint(
     Ok(())
 }
 
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 fn read_energies(system: &System) -> Result<Value> {
     let e = system.energy_evaluator();
     let factor = units::to(1.0, "kJ/mol")?;
@@ -221,9 +254,9 @@ fn main() -> Result<()> {
     if frame_path.is_some() && mode != "verify" && mode != "measure" {
         return Err("expected verify or measure for an endpoint".into());
     }
-    #[cfg(not(feature = "gpu-coulomb-neighbors"))]
+    #[cfg(not(feature = "gpu"))]
     if mode == "measure" {
-        return Err("measure requires the gpu-coulomb-neighbors feature".into());
+        return Err("measure requires the gpu feature".into());
     }
     let prep: Preparation = serde_json::from_str(&prep_text)?;
     let mut system = prepared_system(Path::new(dir), &prep)?;
@@ -240,7 +273,7 @@ fn main() -> Result<()> {
     }
     let out = Path::new(output);
     fs::create_dir(out)?;
-    #[cfg(feature = "gpu-coulomb-neighbors")]
+    #[cfg(feature = "gpu")]
     if mode == "measure" {
         let (hardware, reads) = measure(&mut system, out)?;
         receipt["hardware"] = hardware;
@@ -250,13 +283,13 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-#[cfg(feature = "gpu-coulomb-neighbors")]
+#[cfg(feature = "gpu")]
 fn measure(system: &mut System, out: &Path) -> Result<(Value, Vec<Value>)> {
-    if rayon::current_num_threads() != 4 {
-        return Err("four Rayon threads required".into());
+    if rayon::current_num_threads() == 0 {
+        return Err("at least one Rayon thread required".into());
     }
     let mut accelerator = GpuAccelerator::new()?;
-    let hardware = rtx_pro_6000::configure(&mut accelerator, system.size())?;
+    let hardware = rtx_pro_6000::configure_any_gpu(&mut accelerator, system.size(), None, 8000)?;
     let provider = Arc::new(GpuForceProvider::new(accelerator).with_strict_mode(true));
     let stats = provider.stats();
     system.set_force_provider(provider);
