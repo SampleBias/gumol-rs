@@ -15,6 +15,7 @@
 use std::f64::consts::PI;
 
 use log_once::warn_once;
+use rayon::prelude::*;
 
 use gumol_core::{Angle, Bond, CellShape, Matrix3, System, UnitCell, Vector3D};
 
@@ -157,6 +158,7 @@ enum ThreeSite {
 struct ConstraintModel {
     waters: Vec<SettledWater>,
     bonds: Vec<DistanceConstraint>,
+    contiguous_water_start: Option<usize>,
 }
 
 impl ConstraintModel {
@@ -164,9 +166,24 @@ impl ConstraintModel {
         let mut model = ConstraintModel {
             waters: Vec::new(),
             bonds: Vec::new(),
+            contiguous_water_start: None,
         };
         for molecule in system.molecules() {
             model.add_molecule(system, molecule.bonds(), molecule.angles(), molecule.size());
+        }
+        if model.waters.len() >= 64 {
+            let start = model.waters[0].oxygen;
+            let end = start + 3 * model.waters.len();
+            let contiguous = model.waters.iter().enumerate().all(|(idx, w)| {
+                let base = start + 3 * idx;
+                w.oxygen == base && w.hydrogen_a == base + 1 && w.hydrogen_b == base + 2
+            }) && model
+                .bonds
+                .iter()
+                .all(|b| (b.i < start || b.i >= end) && (b.j < start || b.j >= end));
+            if contiguous {
+                model.contiguous_water_start = Some(start);
+            }
         }
         model
     }
@@ -341,10 +358,35 @@ impl ConstraintModel {
         positions: &mut [Vector3D],
     ) {
         let mut fallback = Vec::new();
-        for water in &self.waters {
-            if !settle_water(water, cell, previous_cell, old, positions) {
+        if let Some(start) = self.contiguous_water_start {
+            let end = start + 3 * self.waters.len();
+            let failed_indices: Vec<usize> = positions[start..end]
+                .par_chunks_exact_mut(3)
+                .zip(self.waters.par_iter().enumerate())
+                .filter_map(|(water_pos, (idx, water))| {
+                    let local_water = SettledWater {
+                        oxygen: 0,
+                        hydrogen_a: 1,
+                        hydrogen_b: 2,
+                        ..*water
+                    };
+                    let old_slice = &old[water.oxygen..water.oxygen + 3];
+                    (!settle_water(&local_water, cell, previous_cell, old_slice, water_pos))
+                        .then_some(idx)
+                })
+                .collect();
+            if !failed_indices.is_empty() {
                 warn_once!("SETTLE did not converge; that water was constrained with SHAKE");
-                fallback.extend(water_distances(water));
+                for idx in failed_indices {
+                    fallback.extend(water_distances(&self.waters[idx]));
+                }
+            }
+        } else {
+            for water in &self.waters {
+                if !settle_water(water, cell, previous_cell, old, positions) {
+                    warn_once!("SETTLE did not converge; that water was constrained with SHAKE");
+                    fallback.extend(water_distances(water));
+                }
             }
         }
         shake_distances(&self.bonds, cell, previous_cell, masses, old, positions);
@@ -359,9 +401,30 @@ impl ConstraintModel {
         velocities: &mut [Vector3D],
     ) {
         for _ in 0..SHAKE_MAX_ITERATIONS {
-            for water in &self.waters {
-                for constraint in water_distances(water) {
-                    rattle_one(cell, masses, positions, velocities, constraint);
+            if let Some(start) = self.contiguous_water_start {
+                let end = start + 3 * self.waters.len();
+                velocities[start..end]
+                    .par_chunks_exact_mut(3)
+                    .zip(self.waters.par_iter())
+                    .for_each(|(water_vel, water)| {
+                        let base = water.oxygen;
+                        let pos_slice = &positions[base..base + 3];
+                        let mass_slice = &masses[base..base + 3];
+                        let local_water = SettledWater {
+                            oxygen: 0,
+                            hydrogen_a: 1,
+                            hydrogen_b: 2,
+                            ..*water
+                        };
+                        for constraint in water_distances(&local_water) {
+                            rattle_one(cell, mass_slice, pos_slice, water_vel, constraint);
+                        }
+                    });
+            } else {
+                for water in &self.waters {
+                    for constraint in water_distances(water) {
+                        rattle_one(cell, masses, positions, velocities, constraint);
+                    }
                 }
             }
             for constraint in &self.bonds {
@@ -383,12 +446,26 @@ impl ConstraintModel {
         positions: &[Vector3D],
         velocities: &[Vector3D],
     ) -> f64 {
-        let mut worst = 0.0_f64;
-        for water in &self.waters {
-            for constraint in water_distances(water) {
-                worst = worst.max(radial_velocity(cell, positions, velocities, constraint));
+        let water_worst = if self.waters.len() >= 64 {
+            self.waters
+                .par_iter()
+                .map(|water| {
+                    water_distances(water)
+                        .into_iter()
+                        .map(|c| radial_velocity(cell, positions, velocities, c))
+                        .fold(0.0_f64, f64::max)
+                })
+                .reduce(|| 0.0_f64, f64::max)
+        } else {
+            let mut worst = 0.0_f64;
+            for water in &self.waters {
+                for constraint in water_distances(water) {
+                    worst = worst.max(radial_velocity(cell, positions, velocities, constraint));
+                }
             }
-        }
+            worst
+        };
+        let mut worst = water_worst;
         for constraint in &self.bonds {
             worst = worst.max(radial_velocity(cell, positions, velocities, *constraint));
         }
@@ -1324,6 +1401,7 @@ mod tests {
                 j: 1,
                 distance: 1.0,
             }],
+            contiguous_water_start: None,
         };
         let mut positions = vec![
             Vector3D::new(9.5, 0.0, 0.0),
@@ -1749,6 +1827,7 @@ mod tests {
                 j: 1,
                 distance: 20.0,
             }],
+            contiguous_water_start: None,
         };
         let positions = [Vector3D::zero(), Vector3D::new(20.0, 0.0, 0.0)];
         let masses = [1.0, 1.0];
@@ -1795,6 +1874,7 @@ mod tests {
                     distance: 10.0,
                 },
             ],
+            contiguous_water_start: None,
         };
         let ring_positions = [
             Vector3D::zero(),
@@ -1831,6 +1911,7 @@ mod tests {
                     distance: 1.0,
                 },
             ],
+            contiguous_water_start: None,
         };
         let cell = UnitCell::cubic(40.0);
         let mut positions = [

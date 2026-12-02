@@ -140,6 +140,16 @@ impl GpuProfile {
         }
     }
 
+    /// NVIDIA L4 / L40S (Ada Lovelace datacenter, compute capability 8.9), FP64 baseline.
+    pub fn l4() -> Self {
+        Self::custom("L4")
+            .compute_capability(89)
+            .block_size(256)
+            .min_atoms_for_gpu(500)
+            .max_atoms(1_000_000)
+            .build()
+    }
+
     /// NVIDIA A100 (Ampere GA100, compute capability 8.0), FP64 baseline.
     pub fn a100() -> Self {
         Self::custom("A100")
@@ -160,6 +170,16 @@ impl GpuProfile {
             .build()
     }
 
+    /// NVIDIA RTX PRO 6000 Blackwell (compute capability 12.0), 96 GB VRAM FP64 baseline.
+    pub fn rtx_pro_6000() -> Self {
+        Self::custom("RTX PRO 6000")
+            .compute_capability(120)
+            .block_size(256)
+            .min_atoms_for_gpu(500)
+            .max_atoms(2_000_000)
+            .build()
+    }
+
     /// Look up a preset profile by name (case-insensitive).
     ///
     /// Accepts preset identifiers such as `"gtx_1050"`, `"rtx_3050_ti"`, and
@@ -174,8 +194,10 @@ impl GpuProfile {
             "rtx_3050_ti" | "rtx3050ti" | "3050ti" | "turing" => Some(Self::rtx_3050_ti()),
             "rtx_3060" | "rtx3060" | "3060" | "ampere" => Some(Self::rtx_3060()),
             "rtx_4090" | "rtx4090" | "4090" | "ada" => Some(Self::rtx_4090()),
+            "l4" | "l40s" => Some(Self::l4()),
             "a100" => Some(Self::a100()),
             "h100" | "hopper" => Some(Self::h100()),
+            "rtx_pro_6000" | "rtxpro6000" | "blackwell" => Some(Self::rtx_pro_6000()),
             _ => None,
         }
     }
@@ -190,6 +212,8 @@ impl GpuProfile {
             "rtx_3050_ti",
             "rtx_3060",
             "rtx_4090",
+            "l4",
+            "l40s",
             "pascal",
             "turing",
             "ampere",
@@ -197,6 +221,8 @@ impl GpuProfile {
             "a100",
             "h100",
             "hopper",
+            "rtx_pro_6000",
+            "blackwell",
         ]
     }
 
@@ -219,6 +245,18 @@ impl GpuProfile {
             80 => Self::a100(),
             89 => Self::rtx_4090(),
             90 => Self::h100(),
+            100 => Self::custom("Blackwell")
+                .compute_capability(100)
+                .block_size(256)
+                .min_atoms_for_gpu(1000)
+                .max_atoms(2_000_000)
+                .build(),
+            120 => Self::rtx_pro_6000(),
+            _ if cc >= 80 => Self::custom(format!("CUDA {major}.{minor}"))
+                .compute_capability(cc)
+                .block_size(256)
+                .max_atoms(1_000_000)
+                .build(),
             _ => Self::custom(format!("CUDA {major}.{minor}"))
                 .compute_capability(cc)
                 .block_size(128)
@@ -351,6 +389,11 @@ mod tests {
     fn from_compute_capability_selects_preset() {
         assert_eq!(GpuProfile::from_compute_capability(6, 1), GpuProfile::gtx_1050());
         assert_eq!(GpuProfile::from_compute_capability(7, 5), GpuProfile::rtx_3050_ti());
+        assert_eq!(GpuProfile::from_compute_capability(8, 0), GpuProfile::a100());
+        assert_eq!(GpuProfile::from_compute_capability(9, 0), GpuProfile::h100());
+        assert_eq!(GpuProfile::from_compute_capability(12, 0), GpuProfile::rtx_pro_6000());
+        assert!(GpuProfile::from_compute_capability(12, 0).max_atoms >= 1_000_000);
+        assert_eq!(GpuProfile::from_name("l4").unwrap().max_atoms, 1_000_000);
     }
 
     #[test]

@@ -93,10 +93,13 @@ impl Profile {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
 enum TargetHost {
-    #[serde(rename = "rtx-pro-6000")]
     RtxPro6000,
+    A100,
+    H100,
+    L4,
 }
 
 #[derive(Deserialize)]
@@ -229,15 +232,26 @@ fn run(start: u64, end: u64) -> Result<Value> {
     {
         return Err("input digest differs".into());
     }
-    if config.target_host.is_some()
+    if config.target_host == Some(TargetHost::RtxPro6000)
         && (config.backend != Backend::StrictGpu
-            || !cfg!(feature = "gpu-coulomb-neighbors")
+            || !cfg!(feature = "gpu")
             || rayon::current_num_threads() != 4)
     {
         return Err(
             "RTX PRO 6000 segments require strict GPU, Coulomb neighbors and four Rayon threads"
                 .into(),
         );
+    }
+    if config.target_host.is_some() && config.backend != Backend::StrictGpu {
+        return Err("target_host segments require strict GPU".into());
+    }
+    let pme_spacing: f64 = env::var("GUMOL_STUDY_PME_SPACING")
+        .ok()
+        .map(|s| s.parse::<f64>())
+        .transpose()?
+        .unwrap_or(0.5);
+    if !pme_spacing.is_finite() || pme_spacing <= 0.0 {
+        return Err("invalid GUMOL_STUDY_PME_SPACING".into());
     }
     let mut system = read_amber_with_nonbonded_options(
         &top,
@@ -246,7 +260,7 @@ fn run(start: u64, end: u64) -> Result<Value> {
             cutoff: Some(10.),
             coulomb: AmberCoulomb::Pme,
             ewald_accuracy: 1e-9,
-            pme_spacing: 0.5,
+            pme_spacing,
         },
         &AmberNonbondedOptions {
             pme_order: 6,
@@ -280,10 +294,45 @@ fn run(start: u64, end: u64) -> Result<Value> {
         use gumol_gpu::{GpuAccelerator, GpuForceProvider};
         let mut accelerator = GpuAccelerator::new()?;
         let mut info = json!({"device":accelerator.device_info(), "profile":accelerator.profile().name,
-                          "compute_capability":accelerator.profile().compute_capability});
-        if let Some(TargetHost::RtxPro6000) = config.target_host {
-            info["hardware"] = rtx_pro_6000::configure(&mut accelerator, system.size())?;
-            info["rayon_threads"] = json!(rayon::current_num_threads());
+                          "compute_capability":accelerator.profile().compute_capability,
+                          "pme_spacing_angstrom": pme_spacing});
+        match config.target_host {
+            Some(TargetHost::RtxPro6000) => {
+                info["hardware"] = rtx_pro_6000::configure(&mut accelerator, system.size())?;
+                info["rayon_threads"] = json!(rayon::current_num_threads());
+            }
+            Some(TargetHost::A100) => {
+                info["hardware"] = rtx_pro_6000::configure_any_gpu(
+                    &mut accelerator,
+                    system.size(),
+                    Some("A100"),
+                    35000,
+                )?;
+                info["rayon_threads"] = json!(rayon::current_num_threads());
+            }
+            Some(TargetHost::H100) => {
+                info["hardware"] = rtx_pro_6000::configure_any_gpu(
+                    &mut accelerator,
+                    system.size(),
+                    Some("H100"),
+                    70000,
+                )?;
+                info["rayon_threads"] = json!(rayon::current_num_threads());
+            }
+            Some(TargetHost::L4) => {
+                info["hardware"] = rtx_pro_6000::configure_any_gpu(
+                    &mut accelerator,
+                    system.size(),
+                    Some("L4"),
+                    20000,
+                )?;
+                info["rayon_threads"] = json!(rayon::current_num_threads());
+            }
+            None => {
+                info["hardware"] =
+                    rtx_pro_6000::configure_any_gpu(&mut accelerator, system.size(), None, 8000)?;
+                info["rayon_threads"] = json!(rayon::current_num_threads());
+            }
         }
         let provider =
             std::sync::Arc::new(GpuForceProvider::new(accelerator).with_strict_mode(true));
