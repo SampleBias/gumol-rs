@@ -13,7 +13,7 @@ use gumol_core::{CellShape, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -26,6 +26,14 @@ struct RecoveryEnvelope {
     component: String,
     sha256: String,
     payload: String,
+}
+
+fn write_synced_envelope(file: File, envelope: &RecoveryEnvelope) -> Result<(), String> {
+    let mut writer = BufWriter::new(file);
+    serde_json::to_writer(&mut writer, envelope).map_err(|e| e.to_string())?;
+    writer.write_all(b"\n").map_err(|e| e.to_string())?;
+    writer.flush().map_err(|e| e.to_string())?;
+    writer.get_ref().sync_all().map_err(|e| e.to_string())
 }
 
 fn write_envelope(destination: &Path, component: &str, payload: String) -> Result<(), String> {
@@ -42,11 +50,8 @@ fn write_envelope(destination: &Path, component: &str, payload: String) -> Resul
         sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
         payload,
     };
-    let (mut temporary, mut file) = create_temporary(parent, destination)?;
-    serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
-    file.write_all(b"\n").map_err(|e| e.to_string())?;
-    file.sync_all().map_err(|e| e.to_string())?;
-    drop(file);
+    let (mut temporary, file) = create_temporary(parent, destination)?;
+    write_synced_envelope(file, &envelope)?;
     fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
         .map_err(|e| e.to_string())?;
     temporary.0 = None;
@@ -74,11 +79,8 @@ fn write_envelope_new(destination: &Path, component: &str, payload: String) -> R
         sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
         payload,
     };
-    let (mut temporary, mut file) = create_temporary(parent, destination)?;
-    serde_json::to_writer(&mut file, &envelope).map_err(|e| e.to_string())?;
-    file.write_all(b"\n").map_err(|e| e.to_string())?;
-    file.sync_all().map_err(|e| e.to_string())?;
-    drop(file);
+    let (mut temporary, file) = create_temporary(parent, destination)?;
+    write_synced_envelope(file, &envelope)?;
     fs::hard_link(temporary.0.as_ref().expect("owned temporary file"), destination)
         .map_err(|e| e.to_string())?;
     fs::remove_file(temporary.0.as_ref().expect("owned temporary file"))
@@ -931,6 +933,26 @@ mod tests {
 
     const INPUT_HASH: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     const BUNDLE_HASH: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+    #[test]
+    fn envelope_writers_preserve_escaped_payload_bytes_and_newline() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("checkpoint.json");
+        let payload = "\"\\\n".repeat(8193);
+        let envelope = RecoveryEnvelope {
+            version: 1,
+            component: "test".into(),
+            sha256: format!("{:x}", Sha256::digest(payload.as_bytes())),
+            payload,
+        };
+        let mut expected = serde_json::to_vec(&envelope).unwrap();
+        expected.push(b'\n');
+        write_envelope_new(&path, &envelope.component, envelope.payload.clone()).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), expected);
+        fs::write(&path, b"previous bytes").unwrap();
+        write_envelope(&path, &envelope.component, envelope.payload).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), expected);
+    }
 
     fn system() -> System {
         let mut system = System::with_cell(UnitCell::cubic(30.0));
