@@ -21,6 +21,15 @@ def call(*args):
     return json.loads(result.stdout)
 
 
+def read_core_rmsd(reader, segment):
+    """Read frames using the sealed cadence in steps and native timestep in fs."""
+    cadence = read(segment / "spec.json")["frame_every"]
+    timestep_fs = read(segment / "native.json")["timestep_fs"]
+    return json.loads(subprocess.check_output(
+        [reader, str(cadence), str(timestep_fs), segment], text=True,
+    ))
+
+
 def series_hash(paths):
     hasher = hashlib.sha256()
     for path in paths:

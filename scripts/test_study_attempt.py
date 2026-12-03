@@ -17,7 +17,7 @@ from unittest.mock import patch
 import study_attempt as runner
 import study_backup as backup
 from phase5_membrane_preflight import MEMBRANES, preflight
-from phase5_recovery_probe import probe
+from phase5_recovery_probe import probe, read_core_rmsd
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = Path(os.environ.get("PHASE5_WORKER", ROOT/"target/release/examples/study_segment")).resolve()
@@ -227,6 +227,27 @@ class StudyAttemptTests(unittest.TestCase):
         invalid.write_bytes(runner.canonical(envelope))
         with self.assertRaisesRegex(ValueError, "CSVR relaxation"):
             runner.checkpoint_boundary(invalid, self.spec, result["native"], 12)
+
+    @unittest.skipUnless(os.environ.get("PHASE5_RMSD_READER"), "set PHASE5_RMSD_READER to the native reader")
+    def test_rmsd_readback_uses_native_timestep_not_cadence(self):
+        self.spec.update(profile=runner.NVT_2FS_PROFILE, frame_every=4, total_steps=8, temperature_k=310.15)
+        # Use the noncollinear atoms of the first TIP3P molecule. The usual
+        # water recovery fixture only carries a human-readable selection label.
+        selection = self.spec["inputs"]["selections"]
+        selection_path = self.base / selection["path"]
+        selection_path.write_text("1\n2\n3\n")
+        selection["sha256"] = runner.sha(selection_path)
+        args = self.arguments("rmsd-two-fs", 8)
+        runner.run(args)
+        reader = Path(os.environ["PHASE5_RMSD_READER"]).resolve(strict=True)
+        old_call = subprocess.run([reader, "4", "4", args.attempt], capture_output=True, text=True)
+        self.assertNotEqual(old_call.returncode, 0)
+        self.assertIn("unsupported frame schedule", old_call.stderr)
+        frames = read_core_rmsd(reader, args.attempt)["frames"]
+        self.assertEqual([frame["step"] for frame in frames], [4, 8])
+        for frame, expected_ps in zip(frames, (0.008, 0.016), strict=True):
+            self.assertAlmostEqual(frame["time_ps"], expected_ps, places=8)
+            self.assertTrue(0 <= frame["rmsd_angstrom"] < float("inf"))
 
     def test_two_fs_profile_rejects_pressure_and_one_fs_parent(self):
         first = self.arguments("one-fs", 4)

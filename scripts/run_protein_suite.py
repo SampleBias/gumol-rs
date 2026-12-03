@@ -211,7 +211,7 @@ def run_cxcr4(
     verify_restart: bool = True,
 ) -> list[dict]:
     from phase5_membrane_preflight import MEMBRANES, prepared_model
-    from phase5_recovery_probe import call, probe
+    from phase5_recovery_probe import call, probe, read_core_rmsd
     from phase6_design import DESIGNS, MANUSCRIPT, screen_streams
     from study_attempt import publish, require, sha
 
@@ -305,8 +305,8 @@ def run_cxcr4(
         unint_native = json.loads((live / "uninterrupted/native.json").read_text())
         loop_s = float(unint_native["timing_seconds"]["step_loop"])
         step_s = loop_s / total
-        ns_per_day = (2.0 * 1e-6 * 86400.0) / step_s
-        rmsd_out = json.loads(subprocess.check_output([reader_rmsd, str(half), str(half), cdir / "live/uninterrupted"], text=True))
+        ns_per_day = (unint_native["timestep_fs"] * 1e-6 * 86400.0) / step_s
+        rmsd_out = read_core_rmsd(reader_rmsd, live / "uninterrupted")
         shutil.rmtree(stage)
 
         outputs.append({
