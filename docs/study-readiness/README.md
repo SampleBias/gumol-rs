@@ -51,6 +51,22 @@ scientific validation and further automated VERS runs](phase-02-development-defe
 and approved the development closeout. Equilibration and the original scientific
 acceptance gates remain open.
 
+## Future research: SOD3 and CXCR4 in MSCs for spaceflight radiation mitigation
+
+**Lead question:** Do human adipose-derived mesenchymal stromal cells (MSCs) that overexpress both SOD3 and CXCR4 preserve function in an irradiated target tissue better than MSCs that overexpress either protein alone? If they do, does the benefit depend on CXCL12-directed localization and the tissue's ability to clear hydrogen peroxide?
+
+SOD3 is a secreted enzyme that converts extracellular superoxide to hydrogen peroxide. CXCR4 is a cell-surface receptor for CXCL12, a signal that can direct cell migration. [Prior MSC research](https://pubmed.ncbi.nlm.nih.gov/18253156/) examined CXCR4-directed migration in a heart injury model; it does not establish where MSCs would go after radiation exposure. Comparing unmodified MSCs, SOD3-only MSCs, CXCR4-only MSCs, and dual-overexpression MSCs would distinguish the contribution of each protein from any added benefit of combining them. Tissue function is the proposed primary outcome; cell localization and extracellular redox measurements would help explain it. The target tissue and intended use still need to be defined.
+
+### Five follow-up questions
+
+1. **Superoxide, peroxide, and net protection.** Does extracellular SOD3 lower overall oxidative injury, or does limited peroxide clearance offset the benefit of removing superoxide? Reduced superoxide alone would not establish tissue protection. Gumol's [radiolysis and scavenging models](../../doc/VALIDATION.md#exploratory--not-a-dosimetry-product) can frame hypotheses about radiation chemistry, but they do not predict peroxide accumulation in a living tissue.
+2. **SOD3 secretion and activity during co-expression.** Does co-expression with CXCR4 change how much catalytically active SOD3 reaches the extracellular space, and does SOD3 C195S differ from reference SOD3? Distinguish secreted protein abundance from activity and from any change in surface CXCR4. The [hydrated zinc-force discrepancy](phase-03-sod3-models.md) limits interpretation of structural simulations; it is not evidence that the enzyme loses activity in cells.
+3. **Cell migration versus enzyme retention.** Does CXCL12-directed migration bring MSCs to a site where active SOD3 remains available? Could weaker extracellular-matrix binding shift activity away from the intended site? The archived SOD3 R213G comparator motivates the [matrix-binding question](https://pubmed.ncbi.nlm.nih.gov/15362977/). Cell localization and extracellular enzyme distribution are separate measurements.
+4. **CXCR4 signaling and receptor recycling.** Does E343K change CXCL12-directed migration, receptor internalization, or the ability to respond again after stimulation, relative to reference CXCR4? The [thermal study](manuscript-text-v1.md#23-structure-preparation) fits the seven-helix core and excludes the altered C-terminal residue. Similar core motion could coexist with different receptor regulation; E343K should not be assumed to improve homing or retention.
+5. **Persistence under mission-relevant exposure.** Would continuous or stress-responsive expression better preserve MSC function without disrupting baseline behavior? Long-duration galactic cosmic ray exposure and episodic solar particle events raise different questions about durability. [Mars transit measurements](https://doi.org/10.1126/science.1235989) anchor the exposure context; an acute exposure alone cannot establish benefit over a mission.
+
+These are hypotheses for a separate cell and tissue research program. The current Gumol study compares structural responses to heat in separate protein models and has no irradiation condition. Overexpression and the C195S or E343K substitutions are separate variables; the [thermal comparison](manuscript-amendment-v1.md) cannot select a therapeutic combination or establish radiation mitigation.
+
 ## Phases and progress
 
 Prior work is evidence to review; it does not automatically complete a gate.
