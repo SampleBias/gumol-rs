@@ -70,6 +70,30 @@ CPU fallback. Use `--require-gpu` to require a device pair-force calculation or
 `--require-gpu-coulomb` to require a real-space Coulomb kernel. Bonded forces
 and reciprocal-space electrostatics run on the CPU. [GPU implementation and benchmarks](docs/BENCHMARKS.md)
 
+### CPU release smoke
+
+From a full Linux checkout with stable Rust, a C/C++ toolchain, CMake 3.x
+for the bundled Chemfiles build, and Python 3.10 or newer, run:
+
+```sh
+sh scripts/ci/cpu-release-smoke.sh
+```
+
+The script builds the CLI and study examples with locked dependencies and
+CPU-only PME. It runs the Rust test for exact buffered checkpoint bytes,
+including escaped payloads and the final newline. It also uses the tracked
+water fixture (`tests/data/phase5-recovery/water.tar.xz`) to check exact
+fresh-process restart and local restore, and to verify that the native RMSD
+reader distinguishes frame cadence from timestep. Missing or skipped tests
+fail the smoke. Use `PYTHON` to select a Python interpreter or
+`CARGO_TARGET_DIR` to choose a build directory; no Python packages or CUDA
+are required.
+
+The [Villin benchmark](examples/villin-cpu/README.md) remains separate: its
+prepared Amber topology and coordinates are regenerated from pinned OpenMM
+inputs and require additional Python packages. This smoke does not benchmark
+performance, validate GPU execution, or publish a release.
+
 ## What you can use today
 
 - **Molecular simulation.** Read PDB, XYZ, and other Chemfiles-supported structures with interaction parameters supplied in TOML, or import supported Amber topology and coordinate files (`.prmtop` and `.inpcrd`). Configure pair and bonded interactions, periodic boundaries, thermostats, constraints, and outputs. Available electrostatics include Wolf, Ewald, and optional PME. The villin example runs a small protein in water on one CPU thread and measures throughput and backbone motion. [Villin benchmark](examples/villin-cpu/README.md) · [Input and workflow guide](docs/GUIDE.md)
