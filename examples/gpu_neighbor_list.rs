@@ -7,6 +7,8 @@
 //! Requires CUDA toolkit and NVIDIA GPU.
 
 #[cfg(feature = "gpu")]
+use gumol_core::{LennardJones, Molecule, PairInteraction, Particle, System, UnitCell, Vector3D};
+#[cfg(feature = "gpu")]
 use gumol_gpu::{GpuAccelerator, GpuForceProvider};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
