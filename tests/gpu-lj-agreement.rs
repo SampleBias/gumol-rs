@@ -314,11 +314,13 @@ fn spline_branches_boundaries_and_periodic_images_match_cpu() {
 
 #[test]
 fn unsupported_system_reports_fallback_and_strict_mode_fails() {
-    let Some(gpu) = accelerator() else {
+    let Some(mut gpu) = accelerator() else {
         return;
     };
-    let mut system = system(false, 4);
-    system.cell = UnitCell::triclinic(30.0, 30.0, 30.0, 80.0, 90.0, 90.0);
+    let system = system(false, 4);
+    let mut profile = gpu.profile().clone();
+    profile.min_atoms_for_gpu = system.size() + 1;
+    gpu.set_profile(profile);
     let provider = GpuForceProvider::new(gpu);
     compare(&provider.forces(&system), &reference(&system));
     assert_eq!(provider.stats().snapshot(), (0, 1, 0));

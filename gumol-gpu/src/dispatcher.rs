@@ -46,7 +46,7 @@ pub struct GpuCompatibility {
 /// - Every configured pair interaction must have an exact GPU representation
 /// - Bonded terms and global potentials are added separately on the CPU.
 ///   Real-space Coulomb has its own device path.
-/// - Periodic orthorhombic cell (or infinite)
+/// - Periodic orthorhombic, triclinic, or infinite cell
 /// - Particle count within profile limits
 ///
 /// Additionally checks if neighbor list should be used based on system size.
@@ -75,9 +75,6 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
 
     if n_atoms < 2 {
         return incompatible("At least two atoms are required".into());
-    }
-    if system.cell.shape() == CellShape::Triclinic {
-        return incompatible("Triclinic cells require the CPU force provider".into());
     }
 
     if n_atoms > profile.max_atoms {
@@ -113,9 +110,11 @@ pub fn check_gpu_compatibility(system: &System, profile: &GpuProfile) -> GpuComp
     }
     let use_neighbor_list = system.neighbor_list().is_some();
 
-    // First, try the fast path: homogeneous LJ (legacy kernel)
-    if let Some(compat) = try_homogeneous_lj(system, &kinds, use_neighbor_list) {
-        return compat;
+    // First, try the fast path: homogeneous LJ (legacy orthorhombic kernel)
+    if system.cell.shape() != CellShape::Triclinic {
+        if let Some(compat) = try_homogeneous_lj(system, &kinds, use_neighbor_list) {
+            return compat;
+        }
     }
 
     // Second, try the generalized kernel path for mixed potentials
@@ -270,10 +269,11 @@ mod tests {
     }
 
     #[test]
-    fn triclinic_geometry_requires_cpu_while_force_shift_uses_generalized_gpu() {
+    fn triclinic_geometry_and_force_shift_use_generalized_gpu() {
         let mut system = mixture();
         system.cell = UnitCell::triclinic(40.0, 40.0, 40.0, 80.0, 90.0, 90.0);
-        assert!(!check_gpu_compatibility(&system, &profile()).compatible);
+        let triclinic = check_gpu_compatibility(&system, &profile());
+        assert!(triclinic.compatible && triclinic.use_generalized_kernel);
         system.cell = UnitCell::cubic(40.0);
         system.set_pair_potential(
             ("Ar", "Ar"),

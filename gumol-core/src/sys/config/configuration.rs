@@ -3,9 +3,16 @@
 
 use std::cmp::{max, min};
 use std::marker::PhantomData;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use log::trace;
 use log_once::warn_once;
+
+static NEXT_TOPOLOGY_REVISION: AtomicU64 = AtomicU64::new(1);
+
+fn next_topology_revision() -> u64 {
+    NEXT_TOPOLOGY_REVISION.fetch_add(1, Ordering::Relaxed)
+}
 
 use crate::BondPath;
 use crate::Vector3D;
@@ -45,6 +52,8 @@ pub struct Configuration {
     bondings: Vec<Bonding>,
     /// Molecules indexes for all the particles
     molecule_ids: Vec<usize>,
+    /// Monotonic revision bumped on any structural, bond, or general mutable particle access.
+    topology_revision: u64,
 }
 
 impl Configuration {
@@ -55,7 +64,25 @@ impl Configuration {
             bondings: Vec::new(),
             molecule_ids: Vec::new(),
             cell: UnitCell::infinite(),
+            topology_revision: next_topology_revision(),
         }
+    }
+
+    /// Monotonic revision for particle identities, masses, charges, molecules, and bonds.
+    ///
+    /// Phase-space-only mutable accessors (`positions_mut`, `velocities_mut`,
+    /// `positions_and_velocities_mut`, `phase_space_with_masses_mut`) preserve this
+    /// revision because they cannot modify structural metadata. Any structural edit
+    /// or general `particles_mut` / `molecule_mut` / `molecules_mut` call bumps it.
+    #[inline]
+    pub fn topology_revision(&self) -> u64 {
+        self.topology_revision
+    }
+
+    /// Advance the topology revision after mutating auxiliary structural metadata.
+    #[inline]
+    pub fn bump_topology_revision(&mut self) {
+        self.topology_revision = next_topology_revision();
     }
 }
 
@@ -81,6 +108,7 @@ impl Configuration {
 
     /// Get an iterator over the molecules in the configuration.
     pub fn molecules_mut(&mut self) -> MoleculeIterMut<'_> {
+        self.bump_topology_revision();
         let ptr = self.particles.as_mut_ptr();
         let end = unsafe { ptr.add(self.particles.len()) };
         MoleculeIterMut {
@@ -100,6 +128,7 @@ impl Configuration {
 
     /// Get the molecule at index `id`
     pub fn molecule_mut(&mut self, id: usize) -> MoleculeRefMut<'_> {
+        self.bump_topology_revision();
         let bonding = &mut self.bondings[id];
         let particles = self.particles.slice_mut(bonding.indexes());
         MoleculeRefMut::new(bonding, particles)
@@ -138,6 +167,7 @@ impl Configuration {
 
     /// Remove the molecule at index `i`
     pub fn remove_molecule(&mut self, molid: usize) {
+        self.bump_topology_revision();
         let molecule = self.bondings.remove(molid);
         let first = molecule.start();
         let size = molecule.size();
@@ -223,6 +253,7 @@ impl Configuration {
 
         assert_eq!(self.molecule_ids[particle_i], self.molecule_ids[particle_j]);
         self.bondings[self.molecule_ids[particle_i]].add_bond(particle_i, particle_j);
+        self.bump_topology_revision();
         return permutations;
     }
 
@@ -246,6 +277,7 @@ impl Configuration {
         self.molecule_ids.append(&mut vec![self.bondings.len(); bonding.size()]);
         self.bondings.push(bonding);
         self.particles.append(&mut molecule.particles);
+        self.bump_topology_revision();
     }
 
     /// Get the number of particles in this configuration
@@ -278,8 +310,40 @@ impl Configuration {
 
     /// Get the list of particles in this configuration, as a mutable
     /// `ParticleSliceMut`.
+    ///
+    /// Because the returned slice permits mutating particle identities, masses,
+    /// and charges, this bumps [`Self::topology_revision`]. Use
+    /// [`Self::positions_mut`], [`Self::velocities_mut`], or
+    /// [`Self::positions_and_velocities_mut`] for phase-space-only updates.
     pub fn particles_mut(&mut self) -> ParticleSliceMut<'_> {
+        self.bump_topology_revision();
         self.particles.as_mut_slice()
+    }
+
+    /// Mutable view of particle positions only, preserving [`Self::topology_revision`].
+    #[inline]
+    pub fn positions_mut(&mut self) -> &mut [Vector3D] {
+        &mut self.particles.position
+    }
+
+    /// Mutable view of particle velocities only, preserving [`Self::topology_revision`].
+    #[inline]
+    pub fn velocities_mut(&mut self) -> &mut [Vector3D] {
+        &mut self.particles.velocity
+    }
+
+    /// Disjoint mutable views of particle positions and velocities, preserving
+    /// [`Self::topology_revision`].
+    #[inline]
+    pub fn positions_and_velocities_mut(&mut self) -> (&mut [Vector3D], &mut [Vector3D]) {
+        (&mut self.particles.position, &mut self.particles.velocity)
+    }
+
+    /// Read-only masses paired with mutable positions and velocities, preserving
+    /// [`Self::topology_revision`].
+    #[inline]
+    pub fn phase_space_with_masses_mut(&mut self) -> (&[f64], &mut [Vector3D], &mut [Vector3D]) {
+        (&self.particles.mass, &mut self.particles.position, &mut self.particles.velocity)
     }
 
     /// Merge the molecules at indexes `first` and `second` into one

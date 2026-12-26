@@ -10,6 +10,7 @@ use super::constraints::{
     ConstraintImpulseDiagnostic, ConstraintMonitor, ConstraintPolicy, StepConstraints,
 };
 use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace, OrthorhombicPhaseSpace};
+use crate::SimulationError;
 
 /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
 ///
@@ -178,6 +179,23 @@ impl VelocityVerletState {
 /// An integrator is an algorithm responsible for propagating the equations of
 /// motion in the system.
 pub trait Integrator {
+    /// Capture a supported unconstrained velocity-Verlet cache at a completed step.
+    fn capture_unconstrained_state(
+        &self,
+        _: &System,
+        _: &str,
+    ) -> Result<VelocityVerletState, String> {
+        Err("integrator does not expose an unconstrained velocity-Verlet state".into())
+    }
+    /// Restore an unconstrained velocity-Verlet cache in place without calling setup.
+    fn restore_unconstrained_state(
+        &mut self,
+        _: &VelocityVerletState,
+        _: &System,
+        _: &str,
+    ) -> Result<(), String> {
+        Err("integrator does not support restoring an unconstrained velocity-Verlet state".into())
+    }
     /// Capture a supported constrained cache component at a completed step.
     fn capture_constrained_state(
         &self,
@@ -186,6 +204,39 @@ pub trait Integrator {
         _: &str,
     ) -> Result<ConstrainedVelocityVerletState, String> {
         Err("integrator does not expose a constrained velocity-Verlet state".into())
+    }
+    /// Restore a constrained velocity-Verlet cache in place without calling setup.
+    fn restore_constrained_state(
+        &mut self,
+        _: &ConstrainedVelocityVerletState,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<(), String> {
+        Err("integrator does not support restoring a constrained velocity-Verlet state".into())
+    }
+    /// Whether this integrator is a C-rescale NPT barostat exposing `CRescaleState`.
+    fn is_crescale_barostat(&self) -> bool {
+        false
+    }
+    /// Capture a supported C-rescale NPT barostat state at a completed step.
+    fn capture_crescale_state(
+        &self,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<super::CRescaleState, String> {
+        Err("integrator does not expose a C-rescale NPT state".into())
+    }
+    /// Restore a C-rescale NPT barostat state in place without calling setup.
+    fn restore_crescale_state(
+        &mut self,
+        _: &super::CRescaleState,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<(), String> {
+        Err("integrator does not support restoring a C-rescale NPT state".into())
     }
     /// Whether accepted molecular volume trials can refresh this integrator's
     /// cached forces without resetting constraints or projecting velocities.
@@ -203,9 +254,19 @@ pub trait Integrator {
     /// Setup the integrator. This function is called once by every simulation
     /// run.
     fn setup(&mut self, _: &mut System) {}
+    /// Fallible integrator setup used by [`crate::Simulation::try_run`].
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.setup(system);
+        Ok(())
+    }
     /// Integrate the equations of motion. This is called at every step of the
     /// simulation.
     fn integrate(&mut self, system: &mut System);
+    /// Fallible integration step used by [`crate::Simulation::try_run`].
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.integrate(system);
+        Ok(())
+    }
     /// Degrees of freedom removed by holonomic constraints in `system`.
     ///
     /// Unconstrained integrators return 0. Velocity Verlet and the Berendsen
@@ -440,6 +501,21 @@ impl VelocityVerlet {
 }
 
 impl Integrator for VelocityVerlet {
+    fn capture_unconstrained_state(
+        &self,
+        system: &System,
+        input: &str,
+    ) -> Result<VelocityVerletState, String> {
+        VelocityVerlet::capture_state(self, system, input)
+    }
+    fn restore_unconstrained_state(
+        &mut self,
+        state: &VelocityVerletState,
+        system: &System,
+        input: &str,
+    ) -> Result<(), String> {
+        VelocityVerlet::restore_state(self, state, system, input)
+    }
     fn capture_constrained_state(
         &self,
         system: &System,
@@ -447,6 +523,15 @@ impl Integrator for VelocityVerlet {
         bundle: &str,
     ) -> Result<ConstrainedVelocityVerletState, String> {
         VelocityVerlet::capture_constrained_state(self, system, input, bundle)
+    }
+    fn restore_constrained_state(
+        &mut self,
+        state: &ConstrainedVelocityVerletState,
+        system: &System,
+        input: &str,
+        bundle: &str,
+    ) -> Result<(), String> {
+        VelocityVerlet::restore_constrained_state(self, state, system, input, bundle)
     }
     fn supports_molecular_volume_moves(&self) -> bool {
         true
@@ -477,12 +562,16 @@ impl Integrator for VelocityVerlet {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.try_setup(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
         self.impulse_diagnostic_ready = false;
         self.constraints.reset_impulse_diagnostic();
         // Project constraints before the initial forces so the first half-kick
         // starts from a satisfied geometry.
         self.constraints.prepare(system);
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
             soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
@@ -491,25 +580,31 @@ impl Integrator for VelocityVerlet {
                 *acceleration = force / mass;
             }
         }
+        Ok(())
     }
 
     fn integrate(&mut self, system: &mut System) {
+        self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         self.impulse_diagnostic_ready = false;
         let dt = self.timestep;
         self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
-        for (position, velocity, acceleration) in
-            soa_zip!(system.particles_mut(), [mut position, mut velocity], &self.accelerations)
+        let (positions, velocities) = system.positions_and_velocities_mut();
+        for ((position, velocity), acceleration) in
+            positions.iter_mut().zip(velocities.iter_mut()).zip(&self.accelerations)
         {
             *velocity += 0.5 * dt * acceleration;
-            *position += velocity * dt;
+            *position += *velocity * dt;
         }
 
         self.constraints.constrain_positions(system);
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         // Update accelerations at t + ∆t
         for (&mass, acceleration, force) in
             soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
@@ -523,13 +618,13 @@ impl Integrator for VelocityVerlet {
         }
 
         // Update velocities at t + ∆t
-        for (velocity, acceleration) in
-            soa_zip!(system.particles_mut(), [mut velocity], &self.accelerations)
+        for (velocity, acceleration) in system.velocities_mut().iter_mut().zip(&self.accelerations)
         {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
         self.impulse_diagnostic_ready = true;
+        Ok(())
     }
 }
 
@@ -733,23 +828,29 @@ impl Integrator for Verlet {
     }
 
     fn integrate(&mut self, system: &mut System) {
+        self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         system.update_neighbor_list();
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         let dt = self.timestep;
         let dt2 = dt * dt;
 
-        for (position, velocity, mass, prevpos, force) in soa_zip!(
-            system.particles_mut(),
-            [mut position, mut velocity, mass],
-            &mut self.prevpos,
-            &self.forces
-        ) {
+        let (masses, positions, velocities) = system.phase_space_with_masses_mut();
+        for ((((position, velocity), &mass), prevpos), force) in positions
+            .iter_mut()
+            .zip(velocities.iter_mut())
+            .zip(masses.iter())
+            .zip(&mut self.prevpos)
+            .zip(&self.forces)
+        {
             // Save positions at t
             let tmp = *position;
             // Update positions at t + ∆t
             // Avoid SIGFPE (division by zero) for zero mass particles
-            if *mass > 0.0 {
-                *position = 2.0 * (*position) - (*prevpos) + dt2 / *mass * force;
+            if mass > 0.0 {
+                *position = 2.0 * (*position) - (*prevpos) + dt2 / mass * force;
             } else {
                 *position = 2.0 * (*position) - (*prevpos);
             }
@@ -758,6 +859,7 @@ impl Integrator for Verlet {
             // Update saved position
             *prevpos = tmp;
         }
+        Ok(())
     }
 }
 
@@ -789,9 +891,13 @@ impl Integrator for LeapFrog {
         Some(self.timestep)
     }
     fn setup(&mut self, system: &mut System) {
+        self.try_setup(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
         // Compute the initial accelerations so the first position update does
         // not use zero forces
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
             soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
@@ -800,26 +906,33 @@ impl Integrator for LeapFrog {
                 *acceleration = force / mass;
             }
         }
+        Ok(())
     }
 
     fn integrate(&mut self, system: &mut System) {
+        self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         let dt = self.timestep;
         let dt2 = dt * dt;
 
-        for (position, velocity, acceleration) in
-            soa_zip!(system.particles_mut(), [mut position, velocity], &self.accelerations)
+        let (positions, velocities) = system.positions_and_velocities_mut();
+        for ((position, velocity), acceleration) in
+            positions.iter_mut().zip(velocities.iter()).zip(&self.accelerations)
         {
-            *position += velocity * dt + 0.5 * acceleration * dt2;
+            *position += *velocity * dt + 0.5 * acceleration * dt2;
         }
 
         system.update_neighbor_list();
-        system.forces_into(&mut self.forces);
-        for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(),
-            [mut velocity, mass],
-            &mut self.accelerations,
-            &self.forces
-        ) {
+        system.try_forces_into(&mut self.forces)?;
+        let (masses, _, velocities) = system.phase_space_with_masses_mut();
+        for (((velocity, &mass), acceleration), force) in velocities
+            .iter_mut()
+            .zip(masses.iter())
+            .zip(&mut self.accelerations)
+            .zip(&self.forces)
+        {
             // Avoid SIGFPE (division by zero) for zero mass particles
             if mass > 0.0 {
                 let new_acceleration = force / mass;
@@ -829,6 +942,7 @@ impl Integrator for LeapFrog {
                 *velocity += 0.5 * (*acceleration) * dt;
             }
         }
+        Ok(())
     }
 }
 
@@ -996,13 +1110,17 @@ impl Integrator for BerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.try_setup(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
         self.last_diagnostic = None;
         self.constraints.reset_impulse_diagnostic();
         if self.constraints.requested() {
             log::warn!("Berendsen barostat pressure omits the constraint virial; constrained pressure coupling is diagnostic only");
         }
         self.constraints.prepare(system);
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
             soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
@@ -1011,10 +1129,15 @@ impl Integrator for BerendsenBarostat {
                 *acceleration = force / mass;
             }
         }
+        Ok(())
+    }
+
+    fn integrate(&mut self, system: &mut System) {
+        self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
     }
 
     #[allow(clippy::manual_assert)]
-    fn integrate(&mut self, system: &mut System) {
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         let dt = self.timestep;
         self.last_diagnostic = None;
         let previous_cell = system.cell;
@@ -1022,25 +1145,27 @@ impl Integrator for BerendsenBarostat {
         self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
-        for (position, velocity, acceleration) in
-            soa_zip!(system.particles_mut(), [mut position, mut velocity], &self.accelerations)
+        let (positions, velocities) = system.positions_and_velocities_mut();
+        for ((position, velocity), acceleration) in
+            positions.iter_mut().zip(velocities.iter_mut()).zip(&self.accelerations)
         {
             *velocity += 0.5 * dt * acceleration;
             // Scale all positions
             *position *= self.eta;
-            *position += velocity * dt;
+            *position += *velocity * dt;
         }
 
         system.cell.scale_mut(self.eta * Matrix3::one());
 
         if let Some(maximum_cutoff) = system.maximum_cutoff() {
             if system.cell.lengths().iter().any(|&d| 0.5 * d <= maximum_cutoff) {
-                panic!(
+                return Err(SimulationError::Integration(
                     "Tried to decrease the cell size in Berendesen barostat \
                      but the new size is smaller than the interactions cut off \
                      radius. You can try to increase the cell size or the number \
                      of particles."
-                );
+                        .into(),
+                ));
             }
         }
 
@@ -1058,20 +1183,21 @@ impl Integrator for BerendsenBarostat {
             )
         });
 
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         // Update accelerations at t + ∆t and velocities at t + ∆t
-        for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(),
-            [mut velocity, mass],
-            &mut self.accelerations,
-            &self.forces
-        ) {
+        let (masses, _, velocities) = system.phase_space_with_masses_mut();
+        for (((velocity, &mass), acceleration), force) in velocities
+            .iter_mut()
+            .zip(masses.iter())
+            .zip(&mut self.accelerations)
+            .zip(&self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             } else {
                 *acceleration = Vector3D::zero();
             }
-            *velocity += 0.5 * dt * acceleration;
+            *velocity += 0.5 * dt * *acceleration;
         }
         self.constraints.constrain_velocities(system);
         if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
@@ -1091,6 +1217,7 @@ impl Integrator for BerendsenBarostat {
                     .validate()
                 }));
         }
+        Ok(())
     }
 }
 
@@ -1292,6 +1419,10 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.frozen_degrees(system)
     }
     fn setup(&mut self, system: &mut System) {
+        self.try_setup(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
         self.last_diagnostic = None;
         self.constraints.reset_impulse_diagnostic();
         if self.reference_linear_scaling {
@@ -1303,10 +1434,12 @@ impl Integrator for AnisoBerendsenBarostat {
         if self.coupling == BarostatCoupling::SemiIsotropic
             && system.cell.shape() != gumol_core::CellShape::Orthorhombic
         {
-            panic!("semi-isotropic Berendsen coupling requires an orthorhombic cell");
+            return Err(SimulationError::Validation(
+                "semi-isotropic Berendsen coupling requires an orthorhombic cell".into(),
+            ));
         }
         self.constraints.prepare(system);
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         self.accelerations = vec![Vector3D::zero(); system.size()];
         for (&mass, acceleration, force) in
             soa_zip!(system.particles(), [mass], &mut self.accelerations, &self.forces)
@@ -1315,10 +1448,15 @@ impl Integrator for AnisoBerendsenBarostat {
                 *acceleration = force / mass;
             }
         }
+        Ok(())
+    }
+
+    fn integrate(&mut self, system: &mut System) {
+        self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
     }
 
     #[allow(clippy::manual_assert)]
-    fn integrate(&mut self, system: &mut System) {
+    fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         let dt = self.timestep;
         self.last_diagnostic = None;
         let previous_cell = system.cell;
@@ -1326,25 +1464,27 @@ impl Integrator for AnisoBerendsenBarostat {
         self.constraints.save_positions(system);
 
         // Update velocities at t + ∆t/2 and positions at t + ∆t
-        for (position, velocity, acceleration) in
-            soa_zip!(system.particles_mut(), [mut position, mut velocity], &self.accelerations)
+        let (positions, velocities) = system.positions_and_velocities_mut();
+        for ((position, velocity), acceleration) in
+            positions.iter_mut().zip(velocities.iter_mut()).zip(&self.accelerations)
         {
             *velocity += 0.5 * dt * acceleration;
             // Scale all positions
             *position = self.eta * (*position);
-            *position += velocity * dt;
+            *position += *velocity * dt;
         }
 
         system.cell.scale_mut(self.eta);
 
         if let Some(maximum_cutoff) = system.maximum_cutoff() {
             if system.cell.lengths().iter().any(|&d| 0.5 * d <= maximum_cutoff) {
-                panic!(
+                return Err(SimulationError::Integration(
                     "Tried to decrease the cell size in anisotropic Berendesen \
                      barostat but the new size is smaller than the interactions \
                      cut off radius. You can try to increase the cell size or \
                      the number of particles."
-                );
+                        .into(),
+                ));
             }
         }
 
@@ -1366,20 +1506,21 @@ impl Integrator for AnisoBerendsenBarostat {
             )
         });
 
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
         // Update accelerations at t + ∆t and velocities at t + ∆t
-        for (velocity, &mass, acceleration, force) in soa_zip!(
-            system.particles_mut(),
-            [mut velocity, mass],
-            &mut self.accelerations,
-            &self.forces
-        ) {
+        let (masses, _, velocities) = system.phase_space_with_masses_mut();
+        for (((velocity, &mass), acceleration), force) in velocities
+            .iter_mut()
+            .zip(masses.iter())
+            .zip(&mut self.accelerations)
+            .zip(&self.forces)
+        {
             if mass > 0.0 {
                 *acceleration = force / mass;
             } else {
                 *acceleration = Vector3D::zero();
             }
-            *velocity += 0.5 * dt * acceleration;
+            *velocity += 0.5 * dt * *acceleration;
         }
         self.constraints.constrain_velocities(system);
         if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
@@ -1399,6 +1540,7 @@ impl Integrator for AnisoBerendsenBarostat {
                     .validate()
                 }));
         }
+        Ok(())
     }
 }
 

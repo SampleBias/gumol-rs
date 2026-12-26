@@ -171,136 +171,264 @@ fn next_fft_size(n: usize) -> usize {
 }
 
 /// Cached FFT plans for the three grid dimensions (forward and inverse).
+///
+/// Axis 2 uses half-length complex FFTs paired with precomputed twiddle factors
+/// to perform exact real-to-complex (R2C) and complex-to-real (C2R) transforms
+/// on even-length real grids, halving memory and axis-0/axis-1 FFT work.
 #[derive(Clone)]
 struct Plans {
-    forward: [Arc<dyn Fft<f64>>; 3],
-    inverse: [Arc<dyn Fft<f64>>; 3],
+    forward: [Arc<dyn Fft<f64>>; 2],
+    inverse: [Arc<dyn Fft<f64>>; 2],
+    forward_half2: Arc<dyn Fft<f64>>,
+    inverse_half2: Arc<dyn Fft<f64>>,
+    twiddle_fwd: Vec<C64>,
+    twiddle_inv: Vec<C64>,
 }
 
 impl Plans {
     fn new(grid: [usize; 3]) -> Plans {
+        assert!(
+            grid[2] >= 4 && grid[2].is_multiple_of(2),
+            "PME R2C grid axis 2 must be even and >= 4"
+        );
+        let half = grid[2] / 2;
         let mut planner = FftPlanner::new();
         let forward = [
             planner.plan_fft_forward(grid[0]),
             planner.plan_fft_forward(grid[1]),
-            planner.plan_fft_forward(grid[2]),
         ];
         let inverse = [
             planner.plan_fft_inverse(grid[0]),
             planner.plan_fft_inverse(grid[1]),
-            planner.plan_fft_inverse(grid[2]),
         ];
-        Plans { forward, inverse }
+        let forward_half2 = planner.plan_fft_forward(half);
+        let inverse_half2 = planner.plan_fft_inverse(half);
+        let mut twiddle_fwd = Vec::with_capacity(half);
+        let mut twiddle_inv = Vec::with_capacity(half);
+        for k in 0..half {
+            let angle = 2.0 * PI * (k as f64) / (grid[2] as f64);
+            let (s, c) = angle.sin_cos();
+            twiddle_fwd.push(C64::new(c, -s));
+            twiddle_inv.push(C64::new(c, s));
+        }
+        Plans {
+            forward,
+            inverse,
+            forward_half2,
+            inverse_half2,
+            twiddle_fwd,
+            twiddle_inv,
+        }
     }
 }
 
-/// A dense complex grid stored in C order: index `(i0, i1, i2)` maps to
-/// `(i0 * K1 + i1) * K2 + i2`.
+/// Real-space grid and Hermitian-half complex spectrum for 3D R2C/C2R PME FFTs.
 struct Grid {
-    data: Vec<C64>,
+    real: Vec<f64>,
+    spec: Vec<C64>,
     transpose: Vec<C64>,
     dims: [usize; 3],
 }
 
 impl Grid {
     fn zeros(dims: [usize; 3]) -> Grid {
+        let k2_c = if dims[2] == 0 { 0 } else { dims[2] / 2 + 1 };
         Grid {
-            data: vec![C64::new(0.0, 0.0); dims[0] * dims[1] * dims[2]],
+            real: vec![0.0; dims[0] * dims[1] * dims[2]],
+            spec: vec![C64::new(0.0, 0.0); dims[0] * dims[1] * k2_c],
             transpose: Vec::new(),
             dims,
         }
     }
 
-    #[inline]
-    fn index(&self, i0: usize, i1: usize, i2: usize) -> usize {
-        (i0 * self.dims[1] + i1) * self.dims[2] + i2
-    }
-
-    /// In-place 3D FFT along all three axes, using `plans` in the given
-    /// `direction` (`true` for the inverse, unnormalized transform).
-    fn transform(&mut self, plans: &Plans, inverse: bool) {
+    /// Forward 3D real-to-complex FFT: `self.real` -> `self.spec` (`[k0, k1, k2/2 + 1]`).
+    fn forward_r2c(&mut self, plans: &Plans) {
         let [k0, k1, k2] = self.dims;
-        let fft0 = if inverse {
-            &plans.inverse[0]
-        } else {
-            &plans.forward[0]
-        };
-        let fft1 = if inverse {
-            &plans.inverse[1]
-        } else {
-            &plans.forward[1]
-        };
-        let fft2 = if inverse {
-            &plans.inverse[2]
-        } else {
-            &plans.forward[2]
-        };
-        let scratch_size = [fft0, fft1, fft2]
-            .iter()
-            .map(|f| f.get_inplace_scratch_len())
-            .max()
-            .unwrap_or(0);
+        let half = k2 / 2;
+        let k2_c = half + 1;
+        let scratch_half = plans.forward_half2.get_inplace_scratch_len();
+        let scratch_1 = plans.forward[1].get_inplace_scratch_len();
+        let scratch_0 = plans.forward[0].get_inplace_scratch_len();
 
-        // Axis 2 is contiguous: process each row of length k2 in parallel.
-        self.data.par_chunks_exact_mut(k2).for_each_init(
-            || vec![C64::new(0.0, 0.0); scratch_size],
-            |scratch, row| {
-                fft2.process_with_scratch(row, scratch);
-            },
-        );
-
-        // Axis 1 has stride k2 within each disjoint i0 slab of size k1 * k2.
-        let slab_size = k1 * k2;
-        self.data.par_chunks_exact_mut(slab_size).for_each_init(
-            || (vec![C64::new(0.0, 0.0); k1], vec![C64::new(0.0, 0.0); scratch_size]),
-            |(line, scratch), slab| {
-                for i2 in 0..k2 {
-                    for j in 0..k1 {
-                        line[j] = slab[j * k2 + i2];
+        // Axis 2: exact R2C via length-(k2/2) complex FFT per real row.
+        let twiddle = &plans.twiddle_fwd;
+        self.real
+            .par_chunks_exact(k2)
+            .zip(self.spec.par_chunks_exact_mut(k2_c))
+            .for_each_init(
+                || (vec![C64::new(0.0, 0.0); half], vec![C64::new(0.0, 0.0); scratch_half]),
+                |(buf, scratch), (row, out)| {
+                    for j in 0..half {
+                        buf[j] = C64::new(row[2 * j], row[2 * j + 1]);
                     }
-                    fft1.process_with_scratch(line, scratch);
+                    plans.forward_half2.process_with_scratch(buf, scratch);
+                    out[0] = C64::new(buf[0].re + buf[0].im, 0.0);
+                    out[half] = C64::new(buf[0].re - buf[0].im, 0.0);
+                    for k in 1..half {
+                        let z_k = buf[k];
+                        let z_conj = buf[half - k].conj();
+                        let even = 0.5 * (z_k + z_conj);
+                        let diff = z_k - z_conj;
+                        let odd = C64::new(0.5 * diff.im, -0.5 * diff.re);
+                        out[k] = even + twiddle[k] * odd;
+                    }
+                },
+            );
+
+        // Axis 1: complex FFT over k1 for each of the k2_c columns within disjoint i0 slabs.
+        let slab_c = k1 * k2_c;
+        self.spec.par_chunks_exact_mut(slab_c).for_each_init(
+            || (vec![C64::new(0.0, 0.0); k1], vec![C64::new(0.0, 0.0); scratch_1]),
+            |(line, scratch), slab| {
+                for i2 in 0..k2_c {
                     for j in 0..k1 {
-                        slab[j * k2 + i2] = line[j];
+                        line[j] = slab[j * k2_c + i2];
+                    }
+                    plans.forward[1].process_with_scratch(line, scratch);
+                    for j in 0..k1 {
+                        slab[j * k2_c + i2] = line[j];
                     }
                 }
             },
         );
 
-        // Axis 0 has stride k1 * k2: gather columns into contiguous rows, transform
-        // in parallel, then scatter back across disjoint i0 slabs.
-        self.transpose.resize(k0 * slab_size, C64::new(0.0, 0.0));
+        // Axis 0: transpose into contiguous length-k0 rows, transform, scatter back.
+        self.transpose.resize(k0 * slab_c, C64::new(0.0, 0.0));
         {
-            let src = &self.data;
+            let src = &self.spec;
             self.transpose.par_chunks_exact_mut(k0).enumerate().for_each_init(
-                || vec![C64::new(0.0, 0.0); scratch_size],
+                || vec![C64::new(0.0, 0.0); scratch_0],
                 |scratch, (offset, line)| {
                     for j in 0..k0 {
-                        line[j] = src[offset + j * slab_size];
+                        line[j] = src[offset + j * slab_c];
                     }
-                    fft0.process_with_scratch(line, scratch);
+                    plans.forward[0].process_with_scratch(line, scratch);
                 },
             );
         }
         let trans = &self.transpose;
-        self.data.par_chunks_exact_mut(slab_size).enumerate().for_each(|(j, slab)| {
-            for offset in 0..slab_size {
+        self.spec.par_chunks_exact_mut(slab_c).enumerate().for_each(|(j, slab)| {
+            for offset in 0..slab_c {
                 slab[offset] = trans[offset * k0 + j];
             }
         });
+    }
+
+    /// Inverse unnormalized 3D complex-to-real FFT: `self.spec` -> `self.real`.
+    fn inverse_c2r(&mut self, plans: &Plans) {
+        let [k0, k1, k2] = self.dims;
+        let half = k2 / 2;
+        let k2_c = half + 1;
+        let slab_c = k1 * k2_c;
+        let scratch_half = plans.inverse_half2.get_inplace_scratch_len();
+        let scratch_1 = plans.inverse[1].get_inplace_scratch_len();
+        let scratch_0 = plans.inverse[0].get_inplace_scratch_len();
+
+        // Axis 0 inverse C2C on the half-spectrum.
+        self.transpose.resize(k0 * slab_c, C64::new(0.0, 0.0));
+        {
+            let src = &self.spec;
+            self.transpose.par_chunks_exact_mut(k0).enumerate().for_each_init(
+                || vec![C64::new(0.0, 0.0); scratch_0],
+                |scratch, (offset, line)| {
+                    for j in 0..k0 {
+                        line[j] = src[offset + j * slab_c];
+                    }
+                    plans.inverse[0].process_with_scratch(line, scratch);
+                },
+            );
+        }
+        let trans = &self.transpose;
+        self.spec.par_chunks_exact_mut(slab_c).enumerate().for_each(|(j, slab)| {
+            for offset in 0..slab_c {
+                slab[offset] = trans[offset * k0 + j];
+            }
+        });
+
+        // Axis 1 inverse C2C within disjoint i0 slabs.
+        self.spec.par_chunks_exact_mut(slab_c).for_each_init(
+            || (vec![C64::new(0.0, 0.0); k1], vec![C64::new(0.0, 0.0); scratch_1]),
+            |(line, scratch), slab| {
+                for i2 in 0..k2_c {
+                    for j in 0..k1 {
+                        line[j] = slab[j * k2_c + i2];
+                    }
+                    plans.inverse[1].process_with_scratch(line, scratch);
+                    for j in 0..k1 {
+                        slab[j * k2_c + i2] = line[j];
+                    }
+                }
+            },
+        );
+
+        // Axis 2 inverse C2R via length-(k2/2) complex inverse FFT.
+        let twiddle = &plans.twiddle_inv;
+        self.spec
+            .par_chunks_exact(k2_c)
+            .zip(self.real.par_chunks_exact_mut(k2))
+            .for_each_init(
+                || (vec![C64::new(0.0, 0.0); half], vec![C64::new(0.0, 0.0); scratch_half]),
+                |(buf, scratch), (row, out)| {
+                    buf[0] = C64::new(row[0].re + row[half].re, row[0].re - row[half].re);
+                    for k in 1..half {
+                        let x_k = row[k];
+                        let x_conj = row[half - k].conj();
+                        let even = x_k + x_conj;
+                        let odd = (x_k - x_conj) * twiddle[k];
+                        buf[k] = even + C64::new(-odd.im, odd.re);
+                    }
+                    plans.inverse_half2.process_with_scratch(buf, scratch);
+                    for j in 0..half {
+                        out[2 * j] = buf[j].re;
+                        out[2 * j + 1] = buf[j].im;
+                    }
+                },
+            );
+    }
+}
+
+enum SplineAxis {
+    Small([f64; 8], usize),
+    Large(Vec<f64>),
+}
+
+impl SplineAxis {
+    fn new(order: usize) -> Self {
+        if order <= 8 {
+            Self::Small([0.0; 8], order)
+        } else {
+            Self::Large(vec![0.0; order])
+        }
+    }
+
+    #[inline]
+    fn as_slice(&self) -> &[f64] {
+        match self {
+            Self::Small(arr, len) => &arr[..*len],
+            Self::Large(vec) => vec.as_slice(),
+        }
+    }
+
+    #[inline]
+    fn as_mut_slice(&mut self) -> &mut [f64] {
+        match self {
+            Self::Small(arr, len) => &mut arr[..*len],
+            Self::Large(vec) => vec.as_mut_slice(),
+        }
     }
 }
 
 struct AtomSpline {
     base: [isize; 3],
-    weights: [Vec<f64>; 3],
-    derivatives: [Vec<f64>; 3],
+    weights: [SplineAxis; 3],
+    derivatives: [SplineAxis; 3],
 }
 impl AtomSpline {
     fn new(order: usize) -> Self {
         Self {
             base: [0; 3],
-            weights: std::array::from_fn(|_| vec![0.0; order]),
-            derivatives: std::array::from_fn(|_| vec![0.0; order]),
+            weights: std::array::from_fn(|_| SplineAxis::new(order)),
+            derivatives: std::array::from_fn(|_| SplineAxis::new(order)),
         }
     }
     fn update(&mut self, fractional: Vector3D, grid: [usize; 3]) {
@@ -309,8 +437,8 @@ impl AtomSpline {
             self.base[axis] = scaled.floor() as isize;
             bspline_into(
                 scaled - scaled.floor(),
-                &mut self.weights[axis],
-                &mut self.derivatives[axis],
+                self.weights[axis].as_mut_slice(),
+                self.derivatives[axis].as_mut_slice(),
             );
         }
     }
@@ -321,9 +449,11 @@ struct MeshWorkspace {
     positions: Vec<Vector3D>,
     charges: Vec<f64>,
     grid: Grid,
+    plane_hits: Vec<Vec<(usize, usize)>>,
     stencils: Vec<AtomSpline>,
     forces: Vec<Vector3D>,
     force_valid: bool,
+    virial_valid: bool,
     energy: f64,
     virial: Matrix3,
 }
@@ -334,9 +464,11 @@ impl MeshWorkspace {
             positions: Vec::new(),
             charges: Vec::new(),
             grid: Grid::zeros([0; 3]),
+            plane_hits: Vec::new(),
             stencils: Vec::new(),
             forces: Vec::new(),
             force_valid: false,
+            virial_valid: false,
             energy: 0.0,
             virial: Matrix3::zero(),
         }
@@ -394,8 +526,8 @@ pub struct Pme {
     plans: Option<Plans>,
     /// Guard for cache invalidation of grid-dependent quantities.
     previous_cell: Option<UnitCell>,
-    /// Influence coefficients depend only on cell and solver parameters.
-    influences: Vec<(f64, Vector3D, f64)>,
+    /// Half-spectrum influence coefficients `(prefactor, k, virial_factor, multiplicity)`.
+    influences: Vec<(f64, Vector3D, f64, f64)>,
     /// Cloned solvers can share scratch safely: keys include exact coordinates,
     /// charges, cell and grid dimensions, not just the simulation step number.
     workspace: Arc<Mutex<MeshWorkspace>>,
@@ -511,80 +643,78 @@ impl Pme {
             );
         }
 
-        self.influences.clear();
-        for i0 in 0..grid[0] {
-            for i1 in 0..grid[1] {
-                for i2 in 0..grid[2] {
-                    let influence = self.influence(cell, [i0, i1, i2]).map_or(
-                        (0.0, Vector3D::zero(), 0.0),
-                        |(k, k2, prefactor)| {
-                            (prefactor, k, -2.0 * (1.0 / k2 + 0.25 / self.alpha().powi(2)))
-                        },
-                    );
-                    self.influences.push(influence);
+        let half = grid[2] / 2;
+        let k2_c = half + 1;
+        let slab_c = grid[1] * k2_c;
+        self.influences.resize(grid[0] * slab_c, (0.0, Vector3D::zero(), 0.0, 1.0));
+        let alpha_sq_inv = 0.25 / self.alpha().powi(2);
+        let moduli = &self.moduli;
+        let grid_dims = self.grid;
+        let alpha = self.alpha();
+        let four_pi_v = 4.0 * PI / cell.volume();
+        self.influences.par_chunks_exact_mut(slab_c).enumerate().for_each(|(i0, slab)| {
+            let m0 = if i0 * 2 <= grid_dims[0] {
+                i0 as isize
+            } else {
+                i0 as isize - grid_dims[0] as isize
+            } as f64;
+            let mod0 = moduli[0][i0];
+            for i1 in 0..grid_dims[1] {
+                let m1 = if i1 * 2 <= grid_dims[1] {
+                    i1 as isize
+                } else {
+                    i1 as isize - grid_dims[1] as isize
+                } as f64;
+                let mod01 = mod0 * moduli[1][i1];
+                let row_offset = i1 * k2_c;
+                for i2 in 0..k2_c {
+                    let m2 = i2 as f64;
+                    let multiplicity = if i2 == 0 || i2 == half { 1.0 } else { 2.0 };
+                    if m0 == 0.0 && m1 == 0.0 && m2 == 0.0 {
+                        slab[row_offset + i2] = (0.0, Vector3D::zero(), 0.0, multiplicity);
+                    } else {
+                        let k = cell.k_vector([m0, m1, m2]);
+                        let k2 = k.norm2();
+                        let modulus = mod01 * moduli[2][i2];
+                        let prefactor = four_pi_v * f64::exp(-k2 * alpha_sq_inv) / k2 * modulus
+                            / (2.0 * FOUR_PI_EPSILON_0);
+                        slab[row_offset + i2] = (
+                            prefactor,
+                            k,
+                            -2.0 * (1.0 / k2 + 0.25 / (alpha * alpha)),
+                            multiplicity,
+                        );
+                    }
                 }
             }
-        }
+        });
         self.previous_cell = Some(*cell);
     }
 
-    /// The signed reciprocal-lattice index and combined influence prefactor for
-    /// a grid frequency `(i0, i1, i2)`. Returns `None` for the zero vector.
-    ///
-    /// The prefactor is
-    /// `1/(2 · 4πε₀) · (4π/V) · exp(-k²/4α²) / k² · B(m)`, so that the
-    /// reciprocal energy is `Σ_m prefactor(m) · |F(Q)(m)|²`.
-    #[inline]
-    fn influence(&self, cell: &UnitCell, i: [usize; 3]) -> Option<(Vector3D, f64, f64)> {
-        let mut signed = [0.0f64; 3];
-        for dim in 0..3 {
-            let k = self.grid[dim];
-            let m = if i[dim] * 2 <= k {
-                i[dim] as isize
-            } else {
-                i[dim] as isize - k as isize
-            };
-            signed[dim] = m as f64;
-        }
-        if signed[0] == 0.0 && signed[1] == 0.0 && signed[2] == 0.0 {
-            return None;
-        }
-
-        let k_vector = cell.k_vector(signed);
-        let k2 = k_vector.norm2();
-        let alpha = self.alpha();
-        let alpha_sq_inv_fourth = 0.25 / (alpha * alpha);
-        let four_pi_v = 4.0 * PI / cell.volume();
-
-        let modulus = self.moduli[0][i[0]] * self.moduli[1][i[1]] * self.moduli[2][i[2]];
-        let base = four_pi_v * f64::exp(-k2 * alpha_sq_inv_fourth) / k2 * modulus;
-        let prefactor = base / (2.0 * FOUR_PI_EPSILON_0);
-        Some((k_vector, k2, prefactor))
-    }
-
-    /// Prepare the mesh once for a configuration, deriving energy and virial
-    /// from the same FFT. Forces lazily perform the inverse FFT and gather.
+    /// Prepare the mesh once for a configuration, deriving energy and optionally
+    /// virial from the same R2C FFT. Forces lazily perform the inverse C2R FFT and gather.
     fn mesh(
         &self,
         cell: &UnitCell,
         positions: &[Vector3D],
         charges: &[f64],
         forces: bool,
+        need_virial: bool,
     ) -> MutexGuard<'_, MeshWorkspace> {
         let _timer = crate::profiling::span("cpu_pme_mesh");
         let mut guard = self.workspace.lock().expect("PME workspace lock poisoned");
         let ws = &mut *guard;
         let [k0, k1, k2] = self.grid;
         let plans = self.plans.as_ref().expect("PME must be prepared before use");
-        if ws.cell.as_ref() != Some(cell)
+        let state_changed = ws.cell.as_ref() != Some(cell)
             || ws.positions != positions
             || ws.charges != charges
-            || ws.grid.dims != self.grid
-        {
+            || ws.grid.dims != self.grid;
+        if state_changed || (need_virial && !ws.virial_valid) {
             if ws.grid.dims != self.grid {
                 ws.grid = Grid::zeros(self.grid);
             }
-            ws.grid.data.fill(C64::new(0.0, 0.0));
+            ws.grid.real.fill(0.0);
             ws.stencils.resize_with(positions.len(), || AtomSpline::new(self.order));
             let grid_dims = self.grid;
             ws.stencils
@@ -595,58 +725,89 @@ impl Pme {
                         stencil.update(cell.fractional(position), grid_dims);
                     }
                 });
-            let mut plane_hits: Vec<Vec<(usize, usize)>> = vec![Vec::new(); k0];
+            if ws.plane_hits.len() != k0 {
+                ws.plane_hits.resize_with(k0, Vec::new);
+            }
+            for slab_hits in &mut ws.plane_hits {
+                slab_hits.clear();
+            }
             for (atom, &charge) in charges.iter().enumerate() {
                 if charge == 0.0 {
                     continue;
                 }
                 let b0 = ws.stencils[atom].base[0];
                 for t0 in 0..self.order {
-                    plane_hits[wrap(b0 - t0 as isize, k0)].push((atom, t0));
+                    ws.plane_hits[wrap(b0 - t0 as isize, k0)].push((atom, t0));
                 }
             }
             let order = self.order;
             let stencils = &ws.stencils;
-            ws.grid.data.par_chunks_exact_mut(k1 * k2).zip(plane_hits.par_iter()).for_each(
+            let plane_hits = &ws.plane_hits;
+            ws.grid.real.par_chunks_exact_mut(k1 * k2).zip(plane_hits.par_iter()).for_each(
                 |(slab, hits)| {
                     for &(atom, t0) in hits {
                         let stencil = &stencils[atom];
                         let [_, b1, b2] = stencil.base;
-                        let c_w0 = charges[atom] * stencil.weights[0][t0];
+                        let w0 = stencil.weights[0].as_slice()[t0];
+                        let w1 = stencil.weights[1].as_slice();
+                        let w2 = stencil.weights[2].as_slice();
+                        let c_w0 = charges[atom] * w0;
                         for t1 in 0..order {
                             let row_offset = wrap(b1 - t1 as isize, k1) * k2;
-                            let c_w01 = c_w0 * stencil.weights[1][t1];
+                            let c_w01 = c_w0 * w1[t1];
                             for t2 in 0..order {
                                 let col = wrap(b2 - t2 as isize, k2);
-                                slab[row_offset + col].re += c_w01 * stencil.weights[2][t2];
+                                slab[row_offset + col] += c_w01 * w2[t2];
                             }
                         }
                     }
                 },
             );
-            ws.grid.transform(plans, false);
-            let chunk_sums: Vec<(f64, Matrix3)> = ws
-                .grid
-                .data
-                .par_chunks_mut(4096)
-                .zip(self.influences.par_chunks(4096))
-                .map(|(values, influences)| {
-                    let mut e_acc = 0.0_f64;
-                    let mut v_acc = Matrix3::zero();
-                    for (value, &(prefactor, k, factor)) in values.iter_mut().zip(influences) {
-                        let weight = prefactor * value.norm_sqr();
-                        e_acc += weight;
-                        v_acc += weight * (Matrix3::one() + factor * k.tensorial(&k));
-                        *value *= prefactor;
-                    }
-                    (e_acc, v_acc)
-                })
-                .collect();
-            ws.energy = 0.0;
-            ws.virial = Matrix3::zero();
-            for (e_chunk, v_chunk) in chunk_sums {
-                ws.energy += e_chunk;
-                ws.virial += v_chunk;
+            ws.grid.forward_r2c(plans);
+            if need_virial {
+                let chunk_sums: Vec<(f64, Matrix3)> = ws
+                    .grid
+                    .spec
+                    .par_chunks_mut(4096)
+                    .zip(self.influences.par_chunks(4096))
+                    .map(|(values, influences)| {
+                        let mut e_acc = 0.0_f64;
+                        let mut v_acc = Matrix3::zero();
+                        for (value, &(prefactor, k, factor, mult)) in
+                            values.iter_mut().zip(influences)
+                        {
+                            let weight = mult * prefactor * value.norm_sqr();
+                            e_acc += weight;
+                            v_acc += weight * (Matrix3::one() + factor * k.tensorial(&k));
+                            *value *= prefactor;
+                        }
+                        (e_acc, v_acc)
+                    })
+                    .collect();
+                ws.energy = 0.0;
+                ws.virial = Matrix3::zero();
+                for (e_chunk, v_chunk) in chunk_sums {
+                    ws.energy += e_chunk;
+                    ws.virial += v_chunk;
+                }
+                ws.virial_valid = true;
+            } else {
+                let chunk_energies: Vec<f64> = ws
+                    .grid
+                    .spec
+                    .par_chunks_mut(4096)
+                    .zip(self.influences.par_chunks(4096))
+                    .map(|(values, influences)| {
+                        let mut e_acc = 0.0_f64;
+                        for (value, &(prefactor, _, _, mult)) in values.iter_mut().zip(influences) {
+                            e_acc += mult * prefactor * value.norm_sqr();
+                            *value *= prefactor;
+                        }
+                        e_acc
+                    })
+                    .collect();
+                ws.energy = chunk_energies.into_iter().sum();
+                ws.virial_valid = false;
             }
             ws.cell = Some(*cell);
             ws.positions.clear();
@@ -656,12 +817,12 @@ impl Pme {
             ws.force_valid = false;
         }
         if forces && !ws.force_valid {
-            ws.grid.transform(plans, true);
+            ws.grid.inverse_c2r(plans);
             ws.forces.resize(positions.len(), Vector3D::zero());
             let inverse = cell.matrix().inverse().transposed();
             let order = self.order;
             let grid_dims = self.grid;
-            let grid_data = &ws.grid.data;
+            let grid_data = &ws.grid.real;
             let stencils = &ws.stencils;
             ws.forces.par_iter_mut().enumerate().for_each(|(atom, force_out)| {
                 let charge = charges[atom];
@@ -671,8 +832,12 @@ impl Pme {
                 }
                 let stencil = &stencils[atom];
                 let [b0, b1, b2] = stencil.base;
-                let w = &stencil.weights;
-                let d = &stencil.derivatives;
+                let w0 = stencil.weights[0].as_slice();
+                let w1 = stencil.weights[1].as_slice();
+                let w2 = stencil.weights[2].as_slice();
+                let d0 = stencil.derivatives[0].as_slice();
+                let d1 = stencil.derivatives[1].as_slice();
+                let d2 = stencil.derivatives[2].as_slice();
                 let mut derivative = Vector3D::zero();
                 for t0 in 0..order {
                     let i0_offset = wrap(b0 - t0 as isize, k0) * k1 * k2;
@@ -680,10 +845,10 @@ impl Pme {
                         let row_offset = i0_offset + wrap(b1 - t1 as isize, k1) * k2;
                         for t2 in 0..order {
                             let idx = row_offset + wrap(b2 - t2 as isize, k2);
-                            let potential = grid_data[idx].re;
-                            derivative[0] += d[0][t0] * w[1][t1] * w[2][t2] * potential;
-                            derivative[1] += w[0][t0] * d[1][t1] * w[2][t2] * potential;
-                            derivative[2] += w[0][t0] * w[1][t1] * d[2][t2] * potential;
+                            let potential = grid_data[idx];
+                            derivative[0] += d0[t0] * w1[t1] * w2[t2] * potential;
+                            derivative[1] += w0[t0] * d1[t1] * w2[t2] * potential;
+                            derivative[2] += w0[t0] * w1[t1] * d2[t2] * potential;
                         }
                     }
                 }
@@ -703,7 +868,7 @@ impl Pme {
         positions: &[Vector3D],
         charges: &[f64],
     ) -> f64 {
-        self.mesh(cell, positions, charges, false).energy
+        self.mesh(cell, positions, charges, false, false).energy
     }
 
     fn reciprocal_energy(&self, configuration: &Configuration) -> f64 {
@@ -720,6 +885,7 @@ impl Pme {
             configuration.particles().position,
             configuration.particles().charge,
             true,
+            false,
         );
         for (force, reciprocal) in forces.iter_mut().zip(&mesh.forces) {
             *force += reciprocal;
@@ -732,6 +898,7 @@ impl Pme {
             configuration.particles().position,
             configuration.particles().charge,
             false,
+            true,
         )
         .virial
     }
@@ -860,6 +1027,29 @@ impl CoulombicPotential for SharedPme {
         let mut pme = self.write();
         pme.prepare(&configuration.cell);
         pme.reciprocal_atomic_virial(configuration)
+    }
+
+    fn pme_reciprocal_header(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<([usize; 3], usize, f64)> {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        Some((pme.grid, pme.order, pme.alpha()))
+    }
+
+    fn pme_reciprocal_params(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<crate::energy::PmeReciprocalParams> {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        Some(crate::energy::PmeReciprocalParams {
+            grid: pme.grid,
+            order: pme.order,
+            alpha: pme.alpha(),
+            influences_prefactor: pme.influences.iter().map(|&(pref, _, _, _)| pref).collect(),
+        })
     }
 }
 

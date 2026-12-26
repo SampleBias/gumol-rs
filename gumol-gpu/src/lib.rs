@@ -9,11 +9,11 @@
 //! ## Scope
 //!
 //! The GPU path handles homogeneous Lennard-Jones and generalized multi-species
-//! pair potentials, plus Wolf and Ewald/PME real-space Coulomb on orthorhombic
-//! and infinite cells. Bonded terms, reciprocal-space electrostatics, global
-//! potentials, and force capping stay on the CPU inside [`GpuForceProvider`].
-//! See [`dispatcher::check_gpu_compatibility`] for the pair path and
-//! [`coulomb_gpu_compatible`] for the Coulomb path.
+//! pair potentials, plus Wolf and Ewald/PME real-space Coulomb (and optional
+//! FP64 GPU SPME via `libcufft`) on orthorhombic, triclinic, and infinite cells.
+//! Bonded terms, global potentials, and force capping stay on the CPU inside
+//! [`GpuForceProvider`]. See [`dispatcher::check_gpu_compatibility`] for the
+//! pair path and [`coulomb_gpu_compatible`] for the Coulomb path.
 //!
 //! ## Force capping
 //!
@@ -41,6 +41,7 @@ pub mod coulomb;
 pub mod dispatcher;
 pub mod kernels;
 pub mod memory;
+mod pme_gpu;
 pub mod profile;
 
 pub use coulomb::{coulomb_gpu_compatible, CoulombDeviceOutput};
@@ -188,7 +189,9 @@ pub struct GpuAccelerator {
     dispatch: Mutex<Option<DispatchCache>>,
     neighbors: Mutex<DeviceNeighbors>,
     coulomb_neighbors: bool,
+    gpu_pme: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
+    pme_gpu: Mutex<Option<pme_gpu::GpuPmeState>>,
 }
 
 fn open_cuda_device() -> Result<Arc<cudarc::driver::CudaDevice>, GpuError> {
@@ -196,6 +199,16 @@ fn open_cuda_device() -> Result<Arc<cudarc::driver::CudaDevice>, GpuError> {
     cudarc::driver::result::init().map_err(GpuError::from_device_init)?;
     cudarc::driver::result::device::get(0).map_err(GpuError::from_device_init)?;
     cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)
+}
+
+fn gpu_pme_default() -> bool {
+    match std::env::var("GUMOL_GPU_PME") {
+        Ok(val) => {
+            let v = val.trim();
+            !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off"))
+        }
+        Err(_) => true,
+    }
 }
 
 impl GpuAccelerator {
@@ -216,7 +229,9 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
+            gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
+            pme_gpu: Mutex::new(None),
         })
     }
 
@@ -234,20 +249,50 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
+            gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
+            pme_gpu: Mutex::new(None),
         })
     }
 
     /// Real-space Coulomb on the device, plus the CPU reciprocal remainder.
     ///
-    /// `Ok(None)` means the solver stays on the CPU: a triclinic cell, no
-    /// Coulomb potential, or a solver without a device kernel.
+    /// `Ok(None)` means the solver stays on the CPU: no Coulomb potential or
+    /// a solver without a device kernel.
     pub fn evaluate_coulomb(
         &self,
         system: &System,
     ) -> Result<Option<CoulombDeviceOutput>, GpuError> {
         let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
         coulomb::evaluate(self, &mut buffers, system)
+    }
+
+    /// Force-only real-space Coulomb fast path adding into `forces`, reusing
+    /// device positions from the persistent pair state when `reuse_pair_positions` is true.
+    /// Returns `(coulomb_ran_on_gpu, pme_reciprocal_ran_on_gpu)`.
+    pub fn evaluate_coulomb_forces_into(
+        &self,
+        system: &System,
+        forces: &mut [Vector3D],
+        reuse_pair_positions: bool,
+    ) -> Result<(bool, bool), GpuError> {
+        let persistent_guard = if reuse_pair_positions {
+            Some(self.persistent.lock().expect("GPU state mutex poisoned"))
+        } else {
+            None
+        };
+        let shared_positions = persistent_guard
+            .as_ref()
+            .and_then(|g| g.as_ref())
+            .filter(|p| p.state.matches_size(system.size()))
+            .map(|p| &p.state.positions);
+        let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
+        coulomb::evaluate_forces_into(self, &mut buffers, shared_positions, system, forces)
+    }
+
+    /// Enable or disable FP64 GPU PME reciprocal-space offloading via `libcufft` (enabled by default).
+    pub fn set_gpu_pme(&mut self, enabled: bool) {
+        self.gpu_pme = enabled;
     }
 
     /// Use the cell's neighbor list for real-space Coulomb when it covers the current system.
@@ -333,7 +378,7 @@ impl GpuAccelerator {
         }
         if self.profile.block_size == 0
             || self.profile.block_size > 1024
-            || system.size() > i32::MAX as usize
+            || system.size() > (i32::MAX / 3) as usize
         {
             return Err(GpuError::DeviceNotSupported);
         }
@@ -342,9 +387,13 @@ impl GpuAccelerator {
         let lengths = [lengths[0], lengths[1], lengths[2]];
         let mut guard = self.persistent.lock().expect("GPU state mutex poisoned");
         if guard.as_ref().is_none_or(|p| !p.state.matches_size(system.size())) {
+            let mut state = GpuSystemState::upload(&self.device, positions, lengths)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            state
+                .update_cell(&self.device, &system.cell)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
             *guard = Some(PersistentState {
-                state: GpuSystemState::upload(&self.device, positions, lengths)
-                    .map_err(|e| GpuError::Driver(e.to_string()))?,
+                state,
                 atom_types: None,
                 pair_params: None,
                 host_types: Vec::new(),
@@ -356,7 +405,7 @@ impl GpuAccelerator {
                 .update_positions(&self.device, positions)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
             state
-                .update_cell_lengths(&self.device, lengths)
+                .update_cell(&self.device, &system.cell)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
         let p = guard.as_mut().unwrap();
@@ -380,7 +429,7 @@ impl GpuAccelerator {
             }
             let mut cache = self.neighbors.lock().expect("GPU neighbor mutex poisoned");
             let (offsets, atoms) = cache.for_list(&self.device, nl)?;
-            kernels::launch_general_forces_csr(
+            kernels::launch_general_forces_csr_cell(
                 &self.device,
                 &self.profile,
                 &p.state.positions,
@@ -389,21 +438,19 @@ impl GpuAccelerator {
                 p.pair_params.as_ref().unwrap(),
                 system.size(),
                 compat.n_types,
-                lengths,
+                &p.state.cell_matrix,
                 offsets,
                 atoms,
             )?;
         } else if compat.use_generalized_kernel {
-            kernels::launch_general_forces_tiled(
+            kernels::launch_general_forces_tiled_cell(
                 &self.device,
                 &self.profile,
                 &p.state.positions,
                 p.atom_types.as_ref().unwrap(),
                 &mut p.state.forces,
                 p.pair_params.as_ref().unwrap(),
-                lengths[0],
-                lengths[1],
-                lengths[2],
+                &p.state.cell_matrix,
                 system.size(),
                 compat.n_types,
             )?;
@@ -467,12 +514,13 @@ pub struct GpuForceProvider {
     strict: bool,
     stats: Arc<GpuExecutionStats>,
     exclusion_cache: Mutex<Option<ExclusionCache>>,
+    eval_lock: Mutex<()>,
 }
 
 struct ExclusionCache {
     n_atoms: usize,
     pair_revision: u64,
-    topology_signature: u64,
+    topology_revision: u64,
     candidates: Vec<(usize, usize, gumol_core::BondPath)>,
     has_molecular_exclusions: bool,
 }
@@ -486,6 +534,7 @@ pub struct GpuExecutionStats {
     coulomb_calls: AtomicU64,
     coulomb_fallback_calls: AtomicU64,
     coulomb_errors: AtomicU64,
+    pme_calls: AtomicU64,
 }
 
 impl GpuExecutionStats {
@@ -506,6 +555,11 @@ impl GpuExecutionStats {
             self.coulomb_errors.load(Ordering::Relaxed),
         )
     }
+
+    /// Return completed FP64 GPU PME reciprocal force calls.
+    pub fn pme_calls(&self) -> u64 {
+        self.pme_calls.load(Ordering::Relaxed)
+    }
 }
 
 impl GpuForceProvider {
@@ -516,12 +570,14 @@ impl GpuForceProvider {
             strict: false,
             stats: Arc::new(GpuExecutionStats::default()),
             exclusion_cache: Mutex::new(None),
+            eval_lock: Mutex::new(()),
         }
     }
 
     /// Require pair and configured Coulomb real-space work to use CUDA.
     /// Bonded terms, corrections and reciprocal work may still run on the CPU.
-    /// Failures panic and are caught by the CLI simulation boundary.
+    /// Fallible callers (`try_forces_into`, `Simulation::try_run`) receive a
+    /// typed [`gumol_core::ForceError`] instead of panicking.
     pub fn with_strict_mode(mut self, strict: bool) -> Self {
         self.strict = strict;
         self
@@ -551,12 +607,26 @@ impl gumol_core::ForceProvider for GpuForceProvider {
     }
 
     fn forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        self.try_forces_into(system, forces).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_forces_into(
+        &self,
+        system: &System,
+        forces: &mut Vec<Vector3D>,
+    ) -> Result<(), gumol_core::ForceError> {
+        // Serialize pair + Coulomb+PME evaluation on this provider so shared
+        // device positions uploaded by the pair pass cannot be overwritten by
+        // a concurrent thread before the Coulomb/PME pass reads them.
+        let _eval_guard = self.eval_lock.lock().expect("GPU evaluation mutex poisoned");
         let outcome = {
             let _timer = gumol_core::profiling::span("gpu_pair_path");
             self.accelerator.compute_pair_forces_into(system, forces)
         };
+        let mut pair_used_gpu = false;
         match outcome {
             Ok(true) => {
+                pair_used_gpu = true;
                 self.stats.gpu_calls.fetch_add(1, Ordering::Relaxed);
                 let correction_timer = gumol_core::profiling::span("cpu_gpu_pair_exclusions");
                 let mut cache =
@@ -578,7 +648,7 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                         .unwrap_or_else(|| "GPU path unavailable".into()),
                 };
                 if self.strict {
-                    panic!("GPU required but force computation fell back: {reason}");
+                    return Err(gumol_core::ForceError::GpuFallback { reason });
                 }
                 if self.stats.fallback_calls.load(Ordering::Relaxed) == 1 {
                     log::warn!("GPU force computation fell back to CPU: {reason}");
@@ -586,64 +656,67 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                 Forces.compute_without_coulomb(system, forces);
             }
         }
-        self.merge_coulomb(system, forces);
+        self.merge_coulomb(system, forces, pair_used_gpu)?;
         Forces.apply_force_capping(system, forces);
+        Ok(())
     }
 }
 
 impl GpuForceProvider {
-    fn merge_coulomb(&self, system: &System, forces: &mut [Vector3D]) {
+    fn merge_coulomb(
+        &self,
+        system: &System,
+        forces: &mut [Vector3D],
+        reuse_pair_positions: bool,
+    ) -> Result<(), gumol_core::ForceError> {
         if system.coulomb_potential().is_none() {
-            return;
+            return Ok(());
         }
-        match self.accelerator.evaluate_coulomb(system) {
-            Ok(Some(output)) => {
-                for (force, extra) in forces.iter_mut().zip(output.forces) {
-                    *force += extra;
-                }
+        match self
+            .accelerator
+            .evaluate_coulomb_forces_into(system, forces, reuse_pair_positions)
+        {
+            Ok((true, used_gpu_pme)) => {
                 self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
+                if used_gpu_pme {
+                    self.stats.pme_calls.fetch_add(1, Ordering::Relaxed);
+                }
+                Ok(())
             }
-            Ok(None) => {
+            Ok((false, _)) => {
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
-                    panic!("GPU required but Coulomb computation fell back: no supported device kernel");
+                    return Err(gumol_core::ForceError::GpuCoulombFallback {
+                        reason: "no supported device kernel".into(),
+                    });
                 }
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
                 }
+                Ok(())
             }
             Err(error) => {
                 self.stats.coulomb_errors.fetch_add(1, Ordering::Relaxed);
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
-                    panic!("GPU required but Coulomb computation failed: {error}");
+                    return Err(gumol_core::ForceError::GpuCoulombFallback {
+                        reason: error.to_string(),
+                    });
                 }
                 log::warn!("GPU Coulomb fell back to CPU: {error}");
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
                 }
+                Ok(())
             }
         }
     }
 }
 
-fn compute_topology_signature(system: &System) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    system.size().hash(&mut hasher);
-    for molecule in system.molecules() {
-        molecule.indexes().hash(&mut hasher);
-        for bond in molecule.bonds() {
-            (bond.i(), bond.j()).hash(&mut hasher);
-        }
-    }
-    hasher.finish()
-}
-
 fn build_exclusion_cache(
     system: &System,
     pair_revision: u64,
-    topology_signature: u64,
+    topology_revision: u64,
 ) -> ExclusionCache {
     use gumol_core::PairRestriction;
     use std::collections::BTreeSet;
@@ -683,7 +756,7 @@ fn build_exclusion_cache(
     ExclusionCache {
         n_atoms: system.size(),
         pair_revision,
-        topology_signature,
+        topology_revision,
         candidates,
         has_molecular_exclusions,
     }
@@ -704,16 +777,22 @@ fn correct_intramolecular_exclusions(
     use gumol_core::PairRestriction;
 
     let pair_revision = system.pair_revision();
-    let topology_signature = compute_topology_signature(system);
+    let topology_revision = system.topology_revision();
     let cache_valid = cache_slot.as_ref().is_some_and(|c| {
         c.n_atoms == system.size()
             && c.pair_revision == pair_revision
-            && c.topology_signature == topology_signature
+            && c.topology_revision == topology_revision
     });
     if !cache_valid {
-        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_signature));
+        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_revision));
     }
     let cache = cache_slot.as_ref().expect("exclusion cache initialized");
+
+    gumol_core::sys::compute::apply_pair_exclusion_deltas(system, &cache.candidates, forces);
+
+    if !cache.has_molecular_exclusions {
+        return;
+    }
 
     let correct_with_path =
         |i: usize, j: usize, path: gumol_core::BondPath, forces: &mut [Vector3D]| {
@@ -732,14 +811,6 @@ fn correct_intramolecular_exclusions(
                 forces[j] -= delta;
             }
         };
-
-    for &(i, j, path) in &cache.candidates {
-        correct_with_path(i, j, path, forces);
-    }
-
-    if !cache.has_molecular_exclusions {
-        return;
-    }
 
     let mut visit = |i: usize, j: usize| {
         let pair = (i.min(j), i.max(j));

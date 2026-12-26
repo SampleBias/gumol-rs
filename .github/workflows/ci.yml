@@ -13,6 +13,8 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Bundled Chemfiles still declares a CMake minimum below the CMake 4 policy floor.
+  CMAKE_POLICY_VERSION_MINIMUM: '3.5'
 
 jobs:
   merge-markers:

@@ -413,11 +413,40 @@ impl NeighborList {
                 pairs
             })
             .collect();
-        for pairs in cell_pairs {
-            self.pairs.extend(pairs);
+        let total_pairs: usize = cell_pairs.iter().map(Vec::len).sum();
+        // Counting-bucket sort by atom `i` followed by per-atom parallel sort of `j`
+        // yields the exact same lexicographical order as `par_sort_unstable` in O(P) time.
+        let mut counts = vec![0usize; self.natoms + 1];
+        for pairs in &cell_pairs {
+            for &(i, _) in pairs {
+                counts[i + 1] += 1;
+            }
         }
-        // Rebuilding bins after a restart must preserve the accumulation order of active pairs.
-        self.pairs.par_sort_unstable();
+        for i in 0..self.natoms {
+            counts[i + 1] += counts[i];
+        }
+        self.pairs.resize(total_pairs, (0, 0));
+        let mut cursor = counts[..self.natoms].to_vec();
+        for pairs in &cell_pairs {
+            for &(i, j) in pairs {
+                let pos = cursor[i];
+                self.pairs[pos] = (i, j);
+                cursor[i] = pos + 1;
+            }
+        }
+        let mut rest = self.pairs.as_mut_slice();
+        let mut slices: Vec<&mut [(usize, usize)]> = Vec::with_capacity(self.natoms);
+        for i in 0..self.natoms {
+            let len = counts[i + 1] - counts[i];
+            let (head, tail) = rest.split_at_mut(len);
+            if len > 1 {
+                slices.push(head);
+            }
+            rest = tail;
+        }
+        slices.into_par_iter().for_each(|bucket| {
+            bucket.sort_unstable_by_key(|&(_, j)| j);
+        });
     }
 
     fn build_adjacency(&mut self) {

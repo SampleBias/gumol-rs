@@ -78,6 +78,9 @@ pub use self::monte_carlo_barostat::{
 mod integrators;
 pub use self::integrators::{ConstrainedVelocityVerletState, Integrator};
 
+mod crescale;
+pub use self::crescale::{CRescaleBarostat, CRescaleCoupling, CRescaleState};
+
 mod synchronized_experimental;
 pub use self::synchronized_experimental::{
     ExperimentalSynchronizedBarostat, ExperimentalSynchronizedStep,

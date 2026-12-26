@@ -24,7 +24,7 @@ pub fn scale(system: &mut System, temperature: f64) {
         return;
     }
     let factor = f64::sqrt(temperature / instant_temperature);
-    for velocity in system.particles_mut().velocity {
+    for velocity in system.velocities_mut() {
         *velocity *= factor;
     }
 }

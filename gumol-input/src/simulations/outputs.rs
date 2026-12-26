@@ -329,7 +329,7 @@ fn validate_constraint_history(input: &Input, output: &Table) -> Result<(), Erro
     if !integrator.is_some_and(|i| {
         matches!(
             i.get("type").and_then(|v| v.as_str()),
-            Some("VelocityVerlet" | "BerendsenBarostat" | "AnisoBerendsenBarostat")
+            Some("VelocityVerlet" | "BerendsenBarostat" | "AnisoBerendsenBarostat" | "CRescale")
         ) && i.get("constraints").and_then(|v| v.as_str()) == Some("hydrogen-bonds")
     }) {
         return Err(Error::from(

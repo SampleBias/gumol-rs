@@ -252,6 +252,32 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     fn reciprocal_atomic_virial(&self, _configuration: &Configuration) -> Matrix3 {
         Matrix3::zero()
     }
+
+    /// Cheap O(1) header `(grid_dims, bspline_order, alpha)` when this solver is PME.
+    fn pme_reciprocal_header(
+        &self,
+        _configuration: &Configuration,
+    ) -> Option<([usize; 3], usize, f64)> {
+        None
+    }
+
+    /// Prepared PME half-spectrum influence prefactors for GPU PME offloading.
+    fn pme_reciprocal_params(&self, _configuration: &Configuration) -> Option<PmeReciprocalParams> {
+        None
+    }
+}
+
+/// Read-only snapshot of prepared PME reciprocal-mesh parameters for GPU offloading.
+#[derive(Clone, Debug)]
+pub struct PmeReciprocalParams {
+    /// Reciprocal grid dimensions `[K0, K1, K2]` (`K2` even and `>= 4`).
+    pub grid: [usize; 3],
+    /// Cardinal B-spline interpolation order (e.g. `6`).
+    pub order: usize,
+    /// Ewald splitting parameter `alpha` (in Å⁻¹).
+    pub alpha: f64,
+    /// Half-spectrum influence prefactors `prefactor(i0, i1, i2)` of length `K0 * K1 * (K2/2 + 1)`.
+    pub influences_prefactor: Vec<f64>,
 }
 
 /// Real-space electrostatic kernel a GPU can evaluate.
@@ -281,6 +307,112 @@ pub enum RealSpaceKernel {
 }
 
 impl_box_clone!(CoulombicPotential, BoxCloneCoulombic, box_clone_coulombic);
+
+/// Apply force-only real-space Coulomb exclusion/scale corrections for a cached
+/// list of `(i, j, qiqj, scale)` exception pairs without acquiring solver locks.
+///
+/// Uses Rayon parallelism with deterministic ordered accumulation for large pair
+/// lists, preserving exact agreement with `CoulombicPotential::real_space_scale_delta`.
+pub fn apply_coulomb_scale_deltas_forces_only(
+    configuration: &Configuration,
+    kernel: RealSpaceKernel,
+    pairs: &[(usize, usize, f64, f64)],
+    forces: &mut [Vector3D],
+) {
+    use crate::consts::FOUR_PI_EPSILON_0;
+    use crate::math::{erf, erfc};
+    use rayon::prelude::*;
+    use std::f64::consts::FRAC_2_SQRT_PI;
+
+    #[inline]
+    fn ewald_force_pair(alpha: f64, cutoff: f64, scale: f64, qiqj: f64, r: f64) -> f64 {
+        if r > cutoff && scale == 1.0 {
+            return 0.0;
+        }
+        let coulomb = qiqj / FOUR_PI_EPSILON_0;
+        let damping = alpha * FRAC_2_SQRT_PI * f64::exp(-alpha * alpha * r * r);
+        if scale == 1.0 {
+            coulomb / (r * r) * (damping + erfc(alpha * r) / r)
+        } else if scale == 0.0 {
+            coulomb / (r * r) * (damping - erf(alpha * r) / r)
+        } else {
+            coulomb / (r * r) * (damping + (scale - erf(alpha * r)) / r)
+        }
+    }
+
+    #[inline]
+    fn pair_delta(
+        configuration: &Configuration,
+        kernel: RealSpaceKernel,
+        i: usize,
+        j: usize,
+        qiqj: f64,
+        scale: f64,
+    ) -> Option<(usize, usize, Vector3D)> {
+        if qiqj == 0.0 || scale == 1.0 {
+            return None;
+        }
+        let rij = configuration.nearest_image(i, j);
+        let distance = rij.norm();
+        if distance < 1e-12 {
+            return None;
+        }
+        let force_scalar = match kernel {
+            RealSpaceKernel::Ewald { alpha, cutoff } => {
+                ewald_force_pair(alpha, cutoff, scale, qiqj, distance)
+                    - ewald_force_pair(alpha, cutoff, 1.0, qiqj, distance)
+            }
+            RealSpaceKernel::Wolf {
+                alpha,
+                cutoff,
+                force_shift,
+                ..
+            } => {
+                if distance > cutoff {
+                    return None;
+                }
+                let r2 = distance * distance;
+                let ar = alpha * distance;
+                let factor = erfc(ar) / r2 + alpha * FRAC_2_SQRT_PI * f64::exp(-ar * ar) / distance;
+                let force_pair = qiqj * (factor - force_shift) / (distance * FOUR_PI_EPSILON_0);
+                (scale - 1.0) * force_pair
+            }
+        };
+        if force_scalar == 0.0 {
+            None
+        } else {
+            Some((i, j, force_scalar * rij))
+        }
+    }
+
+    if pairs.len() >= 1024 {
+        let chunks: Vec<Vec<(usize, usize, Vector3D)>> = pairs
+            .par_chunks(1024)
+            .map(|chunk| {
+                let mut out = Vec::with_capacity(chunk.len());
+                for &(i, j, qiqj, scale) in chunk {
+                    if let Some(delta) = pair_delta(configuration, kernel, i, j, qiqj, scale) {
+                        out.push(delta);
+                    }
+                }
+                out
+            })
+            .collect();
+        for chunk in chunks {
+            for (i, j, force) in chunk {
+                forces[i] += force;
+                forces[j] -= force;
+            }
+        }
+    } else {
+        for &(i, j, qiqj, scale) in pairs {
+            if let Some((i, j, force)) = pair_delta(configuration, kernel, i, j, qiqj, scale) {
+                forces[i] += force;
+                forces[j] -= force;
+            }
+        }
+    }
+}
 
 mod wolf;
 pub use self::wolf::Wolf;

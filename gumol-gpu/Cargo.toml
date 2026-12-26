@@ -10,6 +10,7 @@ license = "BSD-3-Clause"
 
 [features]
 coulomb-neighbors = []
+pme = ["gumol-core/pme"]
 
 [dependencies]
 gumol-core = { path = "../gumol-core" }

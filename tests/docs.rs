@@ -5,8 +5,11 @@
 use gumol::input::Input;
 
 use std::path::Path;
-use std::sync::Once;
+use std::sync::{Mutex, Once};
 static START: Once = Once::new();
+// Tutorial inputs write relative output files (`trajectory.xyz`, `energy.dat`) into the
+// process working directory, so serialize test execution to prevent concurrent clobbering.
+static DOCS_LOCK: Mutex<()> = Mutex::new(());
 
 struct Cleaner {
     files: Vec<&'static str>,
@@ -28,7 +31,9 @@ impl Drop for Cleaner {
 
 #[test]
 fn argon() {
+    let _guard = DOCS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     START.call_once(::env_logger::init);
+    let _cleaner = Cleaner::new(vec!["energy.dat", "trajectory.xyz"]);
     let path = Path::new(file!())
         .parent()
         .unwrap()
@@ -39,14 +44,14 @@ fn argon() {
         .join("argon.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
-    let _ = Cleaner::new(vec!["energy.dat", "trajectory.xyz"]);
-
     config.simulation.run(&mut config.system, 1);
 }
 
 #[test]
 fn nacl() {
+    let _guard = DOCS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     START.call_once(::env_logger::init);
+    let _cleaner = Cleaner::new(vec!["trajectory.xyz"]);
     let path = Path::new(file!())
         .parent()
         .unwrap()
@@ -57,14 +62,14 @@ fn nacl() {
         .join("nacl.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
 
-    let _ = Cleaner::new(vec!["trajectory.xyz"]);
-
     config.simulation.run(&mut config.system, 1);
 }
 
 #[test]
 fn water() {
+    let _guard = DOCS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     START.call_once(::env_logger::init);
+    let _cleaner = Cleaner::new(vec!["trajectory.xyz"]);
     let path = Path::new(file!())
         .parent()
         .unwrap()
@@ -74,8 +79,6 @@ fn water() {
         .join("data")
         .join("water.toml");
     let mut config = Input::new(path).unwrap().read().unwrap();
-
-    let _ = Cleaner::new(vec!["trajectory.xyz"]);
 
     config.simulation.run(&mut config.system, 1);
 }

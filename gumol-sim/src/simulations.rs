@@ -1,11 +1,53 @@
 // Gumol, an extensible molecular simulation engine
 // Copyright (C) Gumol's contributors — BSD license
+use std::fmt;
+
 use log::{info, warn};
 
-use gumol_core::{DegreesOfFreedom, System, Vector3D};
+use gumol_core::{DegreesOfFreedom, ForceError, System, Vector3D};
 
 use crate::output::Output;
 use crate::propagator::{Propagator, TemperatureStrategy};
+use crate::recovery::CliCheckpoint;
+
+/// Typed error returned by fallible simulation setup, propagation, or checkpointing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SimulationError {
+    /// System or configuration failed pre-run validation.
+    Validation(String),
+    /// A strict [`gumol_core::ForceProvider`] failed or fell back to CPU.
+    Force(ForceError),
+    /// Integration, barostat, or sanity check failed during a simulation step.
+    Integration(String),
+    /// Checkpoint capture or restoration failed.
+    Checkpoint(String),
+}
+
+impl fmt::Display for SimulationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            SimulationError::Validation(msg) => write!(f, "simulation validation failed: {msg}"),
+            SimulationError::Force(err) => write!(f, "{err}"),
+            SimulationError::Integration(msg) => write!(f, "simulation integration failed: {msg}"),
+            SimulationError::Checkpoint(msg) => write!(f, "checkpoint error: {msg}"),
+        }
+    }
+}
+
+impl std::error::Error for SimulationError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            SimulationError::Force(err) => Some(err),
+            _ => None,
+        }
+    }
+}
+
+impl From<ForceError> for SimulationError {
+    fn from(error: ForceError) -> Self {
+        SimulationError::Force(error)
+    }
+}
 
 /// Writing an output at a given frequency
 struct OutputFrequency {
@@ -85,15 +127,26 @@ impl Simulation {
 
     /// Run the simulation on System for `nsteps` steps.
     pub fn run(&mut self, system: &mut System, nsteps: usize) {
+        self.try_run(system, nsteps).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    /// Fallibly run the simulation on `system` for `nsteps` steps, returning typed
+    /// [`SimulationError`] values on validation, strict-force, or numerical failures.
+    pub fn try_run(&mut self, system: &mut System, nsteps: usize) -> Result<(), SimulationError> {
         const NEIGHBOR_LIST_AUTO_THRESHOLD: usize = 500;
         if self.propagator.experimental_npt_resume_pending() {
-            assert!(nsteps > 0, "a resumed NPT segment must have at least one step");
-            assert!(
-                self.outputs.iter().all(Output::supports_experimental_npt_resume),
-                "resumed NPT segments require fresh, non-overwriting outputs"
-            );
+            if nsteps == 0 {
+                return Err(SimulationError::Validation(
+                    "a resumed NPT segment must have at least one step".into(),
+                ));
+            }
+            if !self.outputs.iter().all(Output::supports_experimental_npt_resume) {
+                return Err(SimulationError::Validation(
+                    "resumed NPT segments require fresh, non-overwriting outputs".into(),
+                ));
+            }
         }
-        self.propagator.validate_system(system).expect("unsupported simulation system");
+        self.propagator.validate_system(system).map_err(SimulationError::Validation)?;
         self.completed_steps = 0;
         self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
         if self.physical_time_fs.is_some()
@@ -135,20 +188,21 @@ impl Simulation {
 
         // Build the neighbor list before the first step if enabled
         system.update_neighbor_list();
-        self.setup(system);
+        self.try_setup(system)?;
 
         for i in 0..nsteps {
             if self.propagator.is_complete() {
                 break;
             }
             system.step += 1;
-            self.propagator.propagate(system);
+            self.propagator.try_propagate(system)?;
             self.completed_steps += 1;
             if let Some(dt) = self.propagator.timestep_fs() {
-                assert!(
-                    dt.is_finite() && dt > 0.0,
-                    "physical timestep must be finite and positive"
-                );
+                if !dt.is_finite() || dt <= 0.0 {
+                    return Err(SimulationError::Integration(
+                        "physical timestep must be finite and positive".into(),
+                    ));
+                }
                 *self.physical_time_fs.get_or_insert(0.0) += dt;
                 if !self.propagator.updates_system_time() {
                     let time = system.simulation_time_fs().map(|value| value + dt);
@@ -171,11 +225,37 @@ impl Simulation {
             }
 
             if i % 10_000 == 0 {
-                sanity_check(system);
+                try_sanity_check(system)?;
             }
         }
         self.finish(system);
-        sanity_check(system);
+        try_sanity_check(system)?;
+        Ok(())
+    }
+
+    /// Capture a unified CLI checkpoint after a completed simulation segment.
+    pub fn capture_cli_checkpoint(
+        &self,
+        system: &System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<CliCheckpoint, SimulationError> {
+        self.propagator
+            .capture_cli_checkpoint(system, input_sha256, bundle_sha256)
+            .map_err(SimulationError::Checkpoint)
+    }
+
+    /// Restore a unified CLI checkpoint into this simulation and `system` prior to `try_run`.
+    pub fn restore_cli_checkpoint(
+        &mut self,
+        checkpoint: &CliCheckpoint,
+        system: &mut System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<(), SimulationError> {
+        self.propagator
+            .restore_cli_checkpoint(checkpoint, system, input_sha256, bundle_sha256)
+            .map_err(SimulationError::Checkpoint)
     }
 
     /// Integration steps actually completed in the last run.
@@ -224,11 +304,12 @@ impl Simulation {
         self.outputs.push(OutputFrequency::with_frequency(output, frequency));
     }
 
-    fn setup(&mut self, system: &mut System) {
-        self.propagator.setup(system);
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.propagator.try_setup(system)?;
         for output in &mut self.outputs {
             output.setup(system);
         }
+        Ok(())
     }
 
     fn finish(&mut self, system: &mut System) {
@@ -240,16 +321,18 @@ impl Simulation {
 }
 
 /// Perform some sanity checks on the system
-fn sanity_check(system: &System) {
-    assert!(
-        system
-            .particles()
-            .position
-            .iter()
-            .chain(system.particles().velocity.iter())
-            .all(|v| v.iter().all(|x| x.is_finite())),
-        "simulation contains non-finite positions or velocities"
-    );
+fn try_sanity_check(system: &System) -> Result<(), SimulationError> {
+    if !system
+        .particles()
+        .position
+        .iter()
+        .chain(system.particles().velocity.iter())
+        .all(|v| v.iter().all(|x| x.is_finite()))
+    {
+        return Err(SimulationError::Integration(
+            "simulation contains non-finite positions or velocities".into(),
+        ));
+    }
     for position in system.particles().position {
         // The value of 1e6 A should be a good enough threshold. Even with
         // big boxes (100 A), and going through the boxes multiple time,
@@ -261,7 +344,7 @@ fn sanity_check(system: &System) {
             );
             // we don't want to spam the output, so we return early if a
             // problem was found
-            return;
+            return Ok(());
         }
     }
 
@@ -272,9 +355,10 @@ fn sanity_check(system: &System) {
                 "Some particles have a very high velocity, \
                  the simulation might be exploding"
             );
-            return;
+            return Ok(());
         }
     }
+    Ok(())
 }
 
 fn any<F: Fn(f64) -> bool>(vector: &Vector3D, function: F) -> bool {
@@ -410,6 +494,36 @@ mod time_tests {
                 "Gumol t= 0.00200000",
                 "Gumol t= 0.00250000"
             ]
+        );
+    }
+
+    #[test]
+    fn try_run_propagates_typed_force_error_without_panicking() {
+        use crate::md::MolecularDynamics;
+        use gumol_core::{ForceError, ForceProvider};
+        use std::sync::Arc;
+
+        struct StrictFailProvider;
+        impl ForceProvider for StrictFailProvider {
+            fn forces(&self, _: &System) -> Vec<Vector3D> {
+                panic!("infallible forces() must not be called by try_run")
+            }
+            fn try_forces_into(&self, _: &System, _: &mut Vec<Vector3D>) -> Result<(), ForceError> {
+                Err(ForceError::GpuFallback {
+                    reason: "synthetic strict fallback".into(),
+                })
+            }
+        }
+
+        let mut sys = system();
+        sys.set_force_provider(Arc::new(StrictFailProvider));
+        let mut sim = Simulation::new(Box::new(MolecularDynamics::new(1.0)));
+        let err = sim.try_run(&mut sys, 2).unwrap_err();
+        assert_eq!(
+            err,
+            SimulationError::Force(ForceError::GpuFallback {
+                reason: "synthetic strict fallback".into(),
+            })
         );
     }
 }

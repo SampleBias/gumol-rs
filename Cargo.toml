@@ -36,8 +36,8 @@ bench = false
 
 [features]
 default = []
-gpu = ["gumol-gpu"]
-gpu-coulomb-neighbors = ["gpu", "gumol-gpu/coulomb-neighbors"]
+gpu = ["gumol-gpu", "gumol-gpu/coulomb-neighbors"]
+gpu-coulomb-neighbors = ["gpu"]
 step-profiling = ["gumol-core/step-profiling"]
 pme = ["gumol-core/pme", "gumol-input/pme"]
 
