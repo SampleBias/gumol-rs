@@ -259,6 +259,10 @@ pub struct Ewald {
     /// only the reciprocal-space correction. Absent pairs use `restriction`.
     /// A 1–2 or 1–3 pair never consults this map.
     coulomb_scales: HashMap<(usize, usize), f64>,
+    /// Fast per-atom membership mask for `coulomb_scales` to skip HashMap probes on unscaled pairs.
+    coulomb_scale_mask: Vec<bool>,
+    /// Cached exception pairs `(i, j, scale)` keyed by `(topology_revision, natoms)`.
+    cached_exceptions: RwLock<Option<(u64, usize, Vec<(usize, usize, f64)>)>>,
     /// Cached phase factors (e^{i k r})
     eikr: Ewald3DArray,
     /// Fourier transform of the electrostatic density (\sum q_i e^{i k r})
@@ -287,6 +291,8 @@ impl Clone for Ewald {
             factors: self.factors.clone(),
             restriction: self.restriction,
             coulomb_scales: self.coulomb_scales.clone(),
+            coulomb_scale_mask: self.coulomb_scale_mask.clone(),
+            cached_exceptions: RwLock::new(None),
             eikr: self.eikr.clone(),
             rho: self.rho.clone(),
             field: self.field.clone(),
@@ -329,6 +335,8 @@ impl Ewald {
             parameters: parameters,
             restriction: PairRestriction::None,
             coulomb_scales: HashMap::new(),
+            coulomb_scale_mask: Vec::new(),
+            cached_exceptions: RwLock::new(None),
             factors: EwaldFactorVec::new(),
             eikr: Ewald3DArray::zeros((0..0, 0, 0)),
             rho: Vec::new(),
@@ -419,6 +427,7 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
     /// Set the pair restriction scheme for real-space interactions.
     pub fn set_restriction(&mut self, restriction: PairRestriction) {
         self.restriction = restriction;
+        *self.cached_exceptions.write().expect("Ewald exception cache lock poisoned") = None;
     }
 
     /// Replace the per-pair Coulomb scales.
@@ -429,19 +438,29 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
     /// excludes the direct interaction. 1–2 and 1–3 pairs ignore this table
     /// and follow [`set_restriction`](Self::set_restriction).
     pub fn set_coulomb_pair_scales(&mut self, scales: HashMap<(usize, usize), f64>) {
+        let mut max_atom = 0usize;
         self.coulomb_scales = scales
             .into_iter()
             .map(|((i, j), scale)| {
                 let key = if i < j { (i, j) } else { (j, i) };
+                max_atom = max_atom.max(key.1 + 1);
                 (key, scale)
             })
             .collect();
+        self.coulomb_scale_mask.clear();
+        self.coulomb_scale_mask.resize(max_atom, false);
+        for &(i, j) in self.coulomb_scales.keys() {
+            self.coulomb_scale_mask[i] = true;
+            self.coulomb_scale_mask[j] = true;
+        }
+        *self.cached_exceptions.write().expect("Ewald exception cache lock poisoned") = None;
     }
 
     /// Coulomb scale for atoms `i` and `j`.
     ///
     /// `1` is the full direct interaction. `0` cancels it, leaving the
     /// reciprocal-space correction that makes the net pair energy zero.
+    #[inline]
     pub(crate) fn coulomb_pair_scale(
         &self,
         configuration: &Configuration,
@@ -451,7 +470,12 @@ You can manually set alpha to a slightly higher value (current alpha is {})",
         let path = configuration.bond_path(i, j);
         let bonded =
             matches!(path, BondPath::OneBond | BondPath::TwoBonds | BondPath::SameParticle);
-        if !bonded {
+        if !bonded
+            && i < self.coulomb_scale_mask.len()
+            && j < self.coulomb_scale_mask.len()
+            && self.coulomb_scale_mask[i]
+            && self.coulomb_scale_mask[j]
+        {
             let key = if i < j { (i, j) } else { (j, i) };
             if let Some(&scale) = self.coulomb_scales.get(&key) {
                 return scale;
@@ -603,21 +627,45 @@ impl Ewald {
         configuration: &Configuration,
         mut apply: impl FnMut(usize, usize, f64, Vector3D),
     ) {
+        let rev = configuration.topology_revision();
+        let natoms = configuration.size();
+        let rc2 = self.rc * self.rc;
         let charges = configuration.particles().charge;
-        for (i, j) in self.exception_pairs(configuration) {
-            let qiqj = charges[i] * charges[j];
-            if qiqj == 0.0 {
-                continue;
+        {
+            let guard = self.cached_exceptions.read().expect("Ewald exception cache lock poisoned");
+            if let Some((cached_rev, cached_n, ref pairs)) = *guard {
+                if cached_rev == rev && cached_n == natoms {
+                    for &(i, j, scale) in pairs {
+                        if charges[i] == 0.0 || charges[j] == 0.0 {
+                            continue;
+                        }
+                        let rij = configuration.nearest_image(i, j);
+                        if rij.norm2() > rc2 {
+                            apply(i, j, scale, rij);
+                        }
+                    }
+                    return;
+                }
             }
+        }
+        let mut built = Vec::new();
+        for (i, j) in self.exception_pairs(configuration) {
             let scale = self.coulomb_pair_scale(configuration, i, j);
-            if scale.to_bits() == 1.0_f64.to_bits() {
+            if scale.to_bits() != 1.0_f64.to_bits() {
+                built.push((i, j, scale));
+            }
+        }
+        for &(i, j, scale) in &built {
+            if charges[i] == 0.0 || charges[j] == 0.0 {
                 continue;
             }
             let rij = configuration.nearest_image(i, j);
-            if rij.norm() > self.rc {
+            if rij.norm2() > rc2 {
                 apply(i, j, scale, rij);
             }
         }
+        *self.cached_exceptions.write().expect("Ewald exception cache lock poisoned") =
+            Some((rev, natoms, built));
     }
 
     /// Access the cached neighbor list at the Ewald real-space cutoff,
@@ -785,25 +833,44 @@ impl Ewald {
 
         let charges = configuration.particles().charge;
         let thread_local_forces = ThreadLocalVec::with_size(configuration.size());
+        let rc2 = self.rc * self.rc;
+        let alpha = self.alpha;
+        let alpha2 = alpha * alpha;
+        let alpha_pref = alpha * FRAC_2_SQRT_PI;
+        let inv_4pi_eps0 = 1.0 / FOUR_PI_EPSILON_0;
 
         self.with_neighbor_list(configuration, |neighbor_list| {
-            neighbor_list.pairs_slice().par_iter().for_each(|&(i, j)| {
-                let qi = charges[i];
-                let qj = charges[j];
-                if qi == 0.0 || qj == 0.0 {
-                    return;
-                }
-
+            neighbor_list.pairs_slice().par_chunks(512).for_each(|pairs| {
                 let mut forces = thread_local_forces.borrow_mut();
-                let scale = self.coulomb_pair_scale(configuration, i, j);
+                for &(i, j) in pairs {
+                    let qi = charges[i];
+                    let qj = charges[j];
+                    if qi == 0.0 || qj == 0.0 {
+                        continue;
+                    }
 
-                let rij = configuration.nearest_image(i, j);
-                if rij.norm() > self.rc {
-                    return;
+                    let rij = configuration.nearest_image(i, j);
+                    let r2 = rij.norm2();
+                    if r2 > rc2 {
+                        continue;
+                    }
+                    let scale = self.coulomb_pair_scale(configuration, i, j);
+                    let r = r2.sqrt();
+                    let inv_r = 1.0 / r;
+                    let ar = alpha * r;
+                    let damping = alpha_pref * f64::exp(-alpha2 * r2);
+                    let coulomb = (qi * qj) * inv_4pi_eps0;
+                    let scalar = if scale == 1.0 {
+                        coulomb / r2 * (damping + erfc(ar) * inv_r)
+                    } else if scale == 0.0 {
+                        coulomb / r2 * (damping - erf(ar) * inv_r)
+                    } else {
+                        coulomb / r2 * (damping + (scale - erf(ar)) * inv_r)
+                    };
+                    let force = scalar * rij;
+                    forces[i] += force;
+                    forces[j] -= force;
                 }
-                let force = self.real_space_force_pair(scale, qi * qj, rij.norm()) * rij;
-                forces[i] += force;
-                forces[j] -= force;
             });
         });
 

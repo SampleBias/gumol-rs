@@ -5162,3 +5162,99 @@ fn cli_constrained_nvt_checkpoint_save_and_resume_is_byte_exact() {
         fs::read(split_dir.join("out.xyz")).unwrap()
     );
 }
+
+#[test]
+fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
+    let dir = tempfile::tempdir().unwrap();
+    let water = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/md-water");
+    let pdb = water.join("small.pdb");
+    let pot = water.join("wolf.toml");
+
+    let input = dir.path().join("water_binary.toml");
+    let text = format!(
+        "[input]\nversion = 1\n\n\
+         [[systems]]\nfile = {:?}\npotentials = {:?}\n\
+         velocities = {{init = \"300 K\", seed = 4242}}\n\n\
+         [[simulations]]\nnsteps = 6\n\
+         outputs = [{{type = \"Trajectory\", file = \"out.xyz\", frequency = 6}}]\n\n\
+         [simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\n\
+         integrator = {{type = \"VelocityVerlet\", constraints = \"hydrogen-bonds\"}}\n\
+         thermostat = {{type = \"CSVR\", temperature = \"300 K\", timestep = 50, seed = 9001}}\n",
+        pdb, pot
+    );
+    fs::write(&input, text).unwrap();
+
+    let json_dir = dir.path().join("json");
+    let bin_dir = dir.path().join("bin");
+    fs::create_dir_all(&json_dir).unwrap();
+    fs::create_dir_all(&bin_dir).unwrap();
+    let json_final = json_dir.join("final.gckpt.json");
+    let bin_mid = bin_dir.join("mid.gckpt");
+    let bin_final = bin_dir.join("final.gckpt");
+
+    let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&json_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .arg(&json_final)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(direct.status.success());
+
+    let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&bin_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .arg(&bin_mid)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(seg1.status.success());
+
+    let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&bin_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .arg(&bin_mid)
+        .arg("--save-checkpoint")
+        .arg(&bin_final)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(seg2.status.success());
+
+    // Binary .gckpt must be significantly smaller than JSON envelope and reproduce exact trajectory.
+    let bin_bytes = fs::read(&bin_final).unwrap();
+    let json_bytes = fs::read(&json_final).unwrap();
+    assert!(bin_bytes.starts_with(b"GCKPT01\0"));
+    assert!(
+        bin_bytes.len() * 2 < json_bytes.len(),
+        "expected binary checkpoint ({} B) < half of JSON ({} B)",
+        bin_bytes.len(),
+        json_bytes.len()
+    );
+    assert_eq!(
+        fs::read(json_dir.join("out.xyz")).unwrap(),
+        fs::read(bin_dir.join("out.xyz")).unwrap()
+    );
+
+    // Flipping a byte in the binary payload must be rejected cleanly with phase="checkpoint".
+    let mut bad = fs::read(&bin_mid).unwrap();
+    let idx = bad.len() / 2;
+    bad[idx] ^= 0x80;
+    let bad_path = bin_dir.join("corrupt.gckpt");
+    fs::write(&bad_path, bad).unwrap();
+    let rejected = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&bin_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "1", "--resume-checkpoint"])
+        .arg(&bad_path)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!rejected.status.success());
+    let err_json: serde_json::Value = serde_json::from_slice(&rejected.stdout).unwrap();
+    assert_eq!(err_json["status"], "error");
+    assert_eq!(err_json["phase"], "checkpoint");
+}

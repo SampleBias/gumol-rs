@@ -308,7 +308,10 @@ mod restrictions;
 pub use self::restrictions::{BondPath, PairRestriction, RestrictionInfo};
 
 mod global;
-pub use self::global::{CoulombicPotential, GlobalCache, GlobalPotential, RealSpaceKernel};
+pub use self::global::{
+    apply_coulomb_scale_deltas_forces_only, CoulombicPotential, GlobalCache, GlobalPotential,
+    RealSpaceKernel,
+};
 pub use self::global::{Ewald, SharedEwald, Wolf};
 #[cfg(feature = "pme")]
 pub use self::global::{Pme, SharedPme};

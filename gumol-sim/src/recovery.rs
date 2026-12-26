@@ -623,16 +623,213 @@ pub enum CliCheckpoint {
     },
 }
 
+const BINARY_CHECKPOINT_MAGIC: &[u8; 8] = b"GCKPT01\0";
+const BINARY_ARRAY_KEYS: &[&str] = &["position_bits", "velocity_bits", "acceleration_bits"];
+
+fn extract_binary_arrays(
+    value: &mut serde_json::Value,
+    blocks: &mut Vec<Vec<u64>>,
+) -> Result<(), String> {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (k, v) in map.iter_mut() {
+                if BINARY_ARRAY_KEYS.contains(&k.as_str()) {
+                    let rows = v
+                        .as_array()
+                        .ok_or_else(|| format!("expected array for checkpoint field `{k}`"))?;
+                    let mut words = Vec::with_capacity(rows.len() * 3);
+                    for row in rows {
+                        let triple = row
+                            .as_array()
+                            .filter(|t| t.len() == 3)
+                            .ok_or_else(|| format!("invalid triple in checkpoint field `{k}`"))?;
+                        for elem in triple {
+                            let hex = elem
+                                .as_str()
+                                .ok_or_else(|| format!("non-string bit value in `{k}`"))?;
+                            let word = u64::from_str_radix(hex, 16)
+                                .map_err(|_| format!("invalid hex bit value in `{k}`"))?;
+                            words.push(word);
+                        }
+                    }
+                    let idx = blocks.len();
+                    blocks.push(words);
+                    *v = serde_json::Value::from(idx as u64);
+                } else {
+                    extract_binary_arrays(v, blocks)?;
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                extract_binary_arrays(item, blocks)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn restore_binary_arrays(
+    value: &mut serde_json::Value,
+    blocks: &[Vec<u64>],
+) -> Result<(), String> {
+    match value {
+        serde_json::Value::Object(map) => {
+            for (k, v) in map.iter_mut() {
+                if BINARY_ARRAY_KEYS.contains(&k.as_str()) {
+                    let idx = v
+                        .as_u64()
+                        .ok_or_else(|| format!("invalid binary block index for `{k}`"))?
+                        as usize;
+                    let words = blocks
+                        .get(idx)
+                        .ok_or_else(|| format!("missing binary block {idx} for `{k}`"))?;
+                    if !words.len().is_multiple_of(3) {
+                        return Err(format!("binary block {idx} length not divisible by 3"));
+                    }
+                    let mut rows = Vec::with_capacity(words.len() / 3);
+                    for triple in words.chunks_exact(3) {
+                        rows.push(serde_json::Value::Array(vec![
+                            serde_json::Value::String(format!("{:016x}", triple[0])),
+                            serde_json::Value::String(format!("{:016x}", triple[1])),
+                            serde_json::Value::String(format!("{:016x}", triple[2])),
+                        ]));
+                    }
+                    *v = serde_json::Value::Array(rows);
+                } else {
+                    restore_binary_arrays(v, blocks)?;
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                restore_binary_arrays(item, blocks)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn write_binary_checkpoint(destination: &Path, checkpoint: &CliCheckpoint) -> Result<(), String> {
+    use std::io::Write;
+    let parent = destination
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    if !parent.is_dir() {
+        return Err("checkpoint parent directory does not exist".into());
+    }
+    let mut meta = serde_json::to_value(checkpoint).map_err(|e| e.to_string())?;
+    let mut blocks = Vec::new();
+    extract_binary_arrays(&mut meta, &mut blocks)?;
+    let meta_bytes = serde_json::to_vec(&meta).map_err(|e| e.to_string())?;
+
+    let (mut temporary, file) = create_temporary(parent, destination)?;
+    let mut writer = BufWriter::with_capacity(1 << 20, file);
+    let mut hasher = Sha256::new();
+
+    let mut write_hashed = |bytes: &[u8]| -> Result<(), String> {
+        hasher.update(bytes);
+        writer.write_all(bytes).map_err(|e| e.to_string())
+    };
+
+    write_hashed(BINARY_CHECKPOINT_MAGIC)?;
+    write_hashed(&(meta_bytes.len() as u64).to_le_bytes())?;
+    write_hashed(&meta_bytes)?;
+    write_hashed(&(blocks.len() as u64).to_le_bytes())?;
+    for block in &blocks {
+        write_hashed(&(block.len() as u64).to_le_bytes())?;
+        for &word in block {
+            write_hashed(&word.to_le_bytes())?;
+        }
+    }
+    let digest = hasher.finalize();
+    writer.write_all(&digest).map_err(|e| e.to_string())?;
+    writer.flush().map_err(|e| e.to_string())?;
+    let file = writer.into_inner().map_err(|e| e.into_error().to_string())?;
+    file.sync_all().map_err(|e| e.to_string())?;
+    fs::rename(temporary.0.as_ref().expect("owned temporary file"), destination)
+        .map_err(|e| e.to_string())?;
+    temporary.0 = None;
+    File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn read_binary_checkpoint(bytes: &[u8]) -> Result<CliCheckpoint, String> {
+    if bytes.len() < BINARY_CHECKPOINT_MAGIC.len() + 32 {
+        return Err("binary checkpoint file is truncated".into());
+    }
+    let (body, trailing_sha) = bytes.split_at(bytes.len() - 32);
+    let computed = Sha256::digest(body);
+    if computed.as_slice() != trailing_sha {
+        return Err("binary checkpoint SHA-256 digest mismatch".into());
+    }
+    let mut cursor = BINARY_CHECKPOINT_MAGIC.len();
+    let read_u64 = |cursor: &mut usize| -> Result<u64, String> {
+        let slice = body
+            .get(*cursor..*cursor + 8)
+            .ok_or_else(|| "truncated binary checkpoint header".to_string())?;
+        *cursor += 8;
+        Ok(u64::from_le_bytes(slice.try_into().expect("8 bytes")))
+    };
+    let meta_len = read_u64(&mut cursor)? as usize;
+    let meta_bytes = body
+        .get(cursor..cursor + meta_len)
+        .ok_or_else(|| "truncated binary checkpoint metadata".to_string())?;
+    cursor += meta_len;
+    let mut meta: serde_json::Value =
+        serde_json::from_slice(meta_bytes).map_err(|e| e.to_string())?;
+
+    let block_count = read_u64(&mut cursor)? as usize;
+    let mut blocks = Vec::with_capacity(block_count);
+    for _ in 0..block_count {
+        let word_count = read_u64(&mut cursor)? as usize;
+        let byte_len = word_count
+            .checked_mul(8)
+            .ok_or_else(|| "binary checkpoint block size overflow".to_string())?;
+        let raw = body
+            .get(cursor..cursor + byte_len)
+            .ok_or_else(|| "truncated binary checkpoint payload".to_string())?;
+        cursor += byte_len;
+        let mut words = Vec::with_capacity(word_count);
+        for chunk in raw.chunks_exact(8) {
+            words.push(u64::from_le_bytes(chunk.try_into().expect("8 bytes")));
+        }
+        blocks.push(words);
+    }
+    if cursor != body.len() {
+        return Err("unexpected trailing bytes in binary checkpoint".into());
+    }
+    restore_binary_arrays(&mut meta, &blocks)?;
+    serde_json::from_value(meta).map_err(|e| e.to_string())
+}
+
 impl CliCheckpoint {
     /// Atomically write a checksummed CLI checkpoint using buffered I/O and directory sync.
+    ///
+    /// Paths ending in `.gckpt` use the compact IEEE-754 binary container (`GCKPT01`);
+    /// other extensions use the JSON recovery envelope.
     pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        let path = path.as_ref();
+        if path.extension().and_then(|ext| ext.to_str()) == Some("gckpt") {
+            return write_binary_checkpoint(path, self);
+        }
         let payload = serde_json::to_string(self).map_err(|e| e.to_string())?;
-        write_envelope(path.as_ref(), "cli-checkpoint", payload)
+        write_envelope(path, "cli-checkpoint", payload)
     }
 
-    /// Read and verify a checksummed CLI checkpoint envelope.
+    /// Read and verify a checksummed CLI checkpoint (auto-detecting binary `.gckpt` or JSON).
     pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
-        let payload = read_envelope(path.as_ref(), "cli-checkpoint")?;
+        let path = path.as_ref();
+        let bytes = fs::read(path).map_err(|e| e.to_string())?;
+        if bytes.starts_with(BINARY_CHECKPOINT_MAGIC) {
+            return read_binary_checkpoint(&bytes);
+        }
+        let payload = read_envelope(path, "cli-checkpoint")?;
         serde_json::from_str(&payload).map_err(|e| e.to_string())
     }
 }

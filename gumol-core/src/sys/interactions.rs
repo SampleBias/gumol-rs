@@ -84,6 +84,12 @@ pub struct Interactions {
     /// Per-pair Lennard-Jones factor. `0` excludes the pair. Absent pairs use
     /// the pair-potential restriction.
     lj_scales: BTreeMap<(usize, usize), f64>,
+    /// Fast per-atom membership mask for `lj_scales` to skip BTreeMap probes on
+    /// unscaled pairs (99.9%+ of pairs in solvated systems).
+    lj_scale_mask: Vec<bool>,
+    /// Dense O(1) lookup table for `pairs` indexed by `(kind_i * pair_table_stride + kind_j)`.
+    pair_table: Vec<Option<PairInteraction>>,
+    pair_table_stride: usize,
     /// Association particles names to particle kinds
     kinds: BTreeMap<String, ParticleKind>,
 }
@@ -121,7 +127,24 @@ impl Interactions {
             indexed_dihedrals: BTreeMap::new(),
             impropers: Vec::new(),
             lj_scales: BTreeMap::new(),
+            lj_scale_mask: Vec::new(),
+            pair_table: Vec::new(),
+            pair_table_stride: 0,
             kinds: BTreeMap::new(),
+        }
+    }
+
+    fn rebuild_pair_table(&mut self) {
+        let stride = self.kinds.len();
+        self.pair_table_stride = stride;
+        self.pair_table = vec![None; stride * stride];
+        for (&(a, b), pot) in &self.pairs {
+            let ia = a.0 as usize;
+            let ib = b.0 as usize;
+            if ia < stride && ib < stride {
+                self.pair_table[ia * stride + ib] = Some(pot.clone());
+                self.pair_table[ib * stride + ia] = Some(pot.clone());
+            }
         }
     }
 
@@ -142,6 +165,7 @@ impl Interactions {
         if self.pairs.insert(kind, potential).is_some() {
             warn!("replaced pair potential for ({i}, {j})");
         }
+        self.rebuild_pair_table();
     }
 
     /// Set the bond interaction `potential` for atoms with types `i` and `j`
@@ -223,12 +247,24 @@ impl Interactions {
     pub fn set_lj_scale(&mut self, i: usize, j: usize, scale: f64) {
         let key = if i < j { (i, j) } else { (j, i) };
         let _ = self.lj_scales.insert(key, scale);
+        let needed = key.1 + 1;
+        if self.lj_scale_mask.len() < needed {
+            self.lj_scale_mask.resize(needed, false);
+        }
+        self.lj_scale_mask[key.0] = true;
+        self.lj_scale_mask[key.1] = true;
     }
 }
 
 impl Interactions {
     /// Get the pair interactions corresponding to the `pair`, if any exists.
+    #[inline]
     pub fn pair(&self, pair: PairKind) -> Option<&PairInteraction> {
+        let ia = pair.0 .0 as usize;
+        let ib = pair.1 .0 as usize;
+        if ia < self.pair_table_stride && ib < self.pair_table_stride {
+            return self.pair_table[ia * self.pair_table_stride + ib].as_ref();
+        }
         let kind = normalize_pair(pair);
         self.pairs.get(&kind)
     }
@@ -280,7 +316,14 @@ impl Interactions {
     }
 
     /// Lennard-Jones scale recorded for the unordered pair, if any.
+    #[inline]
     pub fn lj_scale(&self, i: usize, j: usize) -> Option<f64> {
+        if i >= self.lj_scale_mask.len()
+            || j >= self.lj_scale_mask.len()
+            || !(self.lj_scale_mask[i] && self.lj_scale_mask[j])
+        {
+            return None;
+        }
         let key = if i < j { (i, j) } else { (j, i) };
         self.lj_scales.get(&key).copied()
     }

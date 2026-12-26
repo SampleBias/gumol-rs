@@ -637,6 +637,21 @@ fn main() -> ExitCode {
         };
         return report_error(json, 4, "execution", input, message);
     }
+    #[cfg(feature = "step-profiling")]
+    if std::env::var_os("GUMOL_PRINT_PROFILE").is_some() {
+        let wall = timer.elapsed().as_secs_f64();
+        let mut entries: Vec<_> = gumol_core::profiling::take().into_iter().collect();
+        entries.sort_by(|a, b| b.1 .1.cmp(&a.1 .1));
+        eprintln!("=== STEP PROFILE (wall={wall:.4}s) ===");
+        for (name, (calls, dur)) in entries {
+            let secs = dur.as_secs_f64();
+            eprintln!(
+                "  {name:<36} calls={calls:<6} total={secs:.4}s ({:.3} ms/call, {:.1}%)",
+                secs * 1000.0 / calls.max(1) as f64,
+                100.0 * secs / wall.max(1e-9),
+            );
+        }
+    }
     let end = Local::now();
     info!(
         "\nSimulation ended the {} at {}",

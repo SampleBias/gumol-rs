@@ -29,13 +29,255 @@ pub struct CoulombDeviceOutput {
     pub virial: Matrix3,
 }
 
+struct CoulombExceptionCache {
+    n: usize,
+    topology_revision: u64,
+    alpha_bits: u64,
+    cutoff_bits: u64,
+    mode: i32,
+    /// Cached `(i, j, qiqj, scale)` exception tuples for O(1)-lookup host corrections.
+    /// `None` means molecule-wide restriction requiring O(N²) pair scan.
+    pairs: Option<Vec<(usize, usize, f64, f64)>>,
+}
+
 pub(crate) struct CoulombBuffers {
     n: usize,
     positions: CudaSlice<f64>,
     charges: CudaSlice<f64>,
+    charges_topology_revision: Option<u64>,
+    host_positions: Vec<f64>,
     forces: CudaSlice<f64>,
     energy: CudaSlice<f64>,
     virial: CudaSlice<f64>,
+    exception_cache: Option<CoulombExceptionCache>,
+}
+
+fn ensure_buffers<'a>(
+    device: &std::sync::Arc<cudarc::driver::CudaDevice>,
+    buffers: &'a mut Option<CoulombBuffers>,
+    n: usize,
+) -> Result<&'a mut CoulombBuffers, GpuError> {
+    let needs_alloc = !matches!(buffers, Some(cached) if cached.n == n);
+    if needs_alloc {
+        *buffers = Some(CoulombBuffers {
+            n,
+            positions: device
+                .alloc_zeros::<f64>(3 * n)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            charges: device
+                .alloc_zeros::<f64>(n)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            charges_topology_revision: None,
+            host_positions: Vec::with_capacity(3 * n),
+            forces: device
+                .alloc_zeros::<f64>(3 * n)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            energy: device
+                .alloc_zeros::<f64>(n)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            virial: device
+                .alloc_zeros::<f64>(9 * n)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            exception_cache: None,
+        });
+    }
+    Ok(buffers.as_mut().expect("buffer just inserted"))
+}
+
+fn sync_charges(
+    device: &std::sync::Arc<cudarc::driver::CudaDevice>,
+    cached: &mut CoulombBuffers,
+    system: &System,
+) -> Result<(), GpuError> {
+    let rev = system.topology_revision();
+    if cached.charges_topology_revision != Some(rev) {
+        let charges = system.particles().charge;
+        device
+            .htod_sync_copy_into(charges, &mut cached.charges)
+            .map_err(|error| GpuError::Driver(error.to_string()))?;
+        cached.charges_topology_revision = Some(rev);
+    }
+    Ok(())
+}
+
+fn ensure_exception_cache<'a>(
+    cached: &'a mut CoulombBuffers,
+    system: &System,
+    alpha: f64,
+    cutoff: f64,
+    mode: i32,
+) -> &'a CoulombExceptionCache {
+    let n = system.size();
+    let rev = system.topology_revision();
+    let alpha_bits = alpha.to_bits();
+    let cutoff_bits = cutoff.to_bits();
+    let valid = cached.exception_cache.as_ref().is_some_and(|c| {
+        c.n == n
+            && c.topology_revision == rev
+            && c.alpha_bits == alpha_bits
+            && c.cutoff_bits == cutoff_bits
+            && c.mode == mode
+    });
+    if !valid {
+        let pairs = system.coulomb_potential().and_then(|coulomb| {
+            let raw = coulomb.real_space_exception_pairs(system)?;
+            let charges = system.particles().charge;
+            let mut entries = Vec::with_capacity(raw.len());
+            for (i, j) in raw {
+                let qiqj = charges[i] * charges[j];
+                if qiqj == 0.0 {
+                    continue;
+                }
+                let scale = coulomb.coulomb_scale(system, i, j);
+                if scale != 1.0 {
+                    entries.push((i, j, qiqj, scale));
+                }
+            }
+            Some(entries)
+        });
+        cached.exception_cache = Some(CoulombExceptionCache {
+            n,
+            topology_revision: rev,
+            alpha_bits,
+            cutoff_bits,
+            mode,
+            pairs,
+        });
+    }
+    cached.exception_cache.as_ref().expect("exception cache initialized")
+}
+
+/// Force-only real-space Coulomb fast path for MD integration.
+///
+/// Reuses device positions uploaded by the pair kernel when supplied, caches
+/// static device charges and host exception tuples by `topology_revision`,
+/// skips energy/virial DtoH copies, and omits reciprocal energy/virial calls.
+/// Returns `Ok(false)` when this configuration should fall back to the CPU solver.
+pub(crate) fn evaluate_forces_into(
+    accelerator: &GpuAccelerator,
+    buffers: &mut Option<CoulombBuffers>,
+    shared_positions: Option<&CudaSlice<f64>>,
+    system: &System,
+    forces_out: &mut [Vector3D],
+) -> Result<bool, GpuError> {
+    let device = &accelerator.device;
+    if system.cell.shape() == CellShape::Triclinic {
+        return Ok(false);
+    }
+    let Some(coulomb) = system.coulomb_potential() else {
+        return Ok(false);
+    };
+    let Some(kernel) = coulomb.real_space_kernel() else {
+        return Ok(false);
+    };
+
+    let n = system.size();
+    assert_eq!(forces_out.len(), n);
+    if n == 0 {
+        return Ok(true);
+    }
+
+    let device_timer = gumol_core::profiling::span("gpu_real_space_coulomb_path");
+    let (alpha, cutoff, energy_shift, force_shift, mode) = match kernel {
+        RealSpaceKernel::Wolf {
+            alpha,
+            cutoff,
+            energy_shift,
+            force_shift,
+        } => (alpha, cutoff, energy_shift, force_shift, 0),
+        RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 0.0, 0.0, 1),
+    };
+    let lengths = system.cell.lengths();
+    let params = [
+        alpha,
+        cutoff,
+        energy_shift,
+        force_shift,
+        1.0 / FOUR_PI_EPSILON_0,
+        std::f64::consts::FRAC_2_SQRT_PI,
+        lengths[0],
+        lengths[1],
+        lengths[2],
+    ];
+
+    let cached = ensure_buffers(device, buffers, n)?;
+    if shared_positions.is_none() {
+        cached.host_positions.clear();
+        for pos in system.particles().position {
+            cached.host_positions.push(pos[0]);
+            cached.host_positions.push(pos[1]);
+            cached.host_positions.push(pos[2]);
+        }
+        device
+            .htod_sync_copy_into(&cached.host_positions, &mut cached.positions)
+            .map_err(|error| GpuError::Driver(error.to_string()))?;
+    }
+    sync_charges(device, cached, system)?;
+    let positions_dev: &CudaSlice<f64> = shared_positions.unwrap_or(&cached.positions);
+    let params_dev = device
+        .htod_sync_copy(&params)
+        .map_err(|error| GpuError::Driver(error.to_string()))?;
+
+    let force_flat = {
+        let list = system
+            .neighbor_list()
+            .filter(|list| accelerator.coulomb_neighbors && list.covers(system, cutoff));
+        let mut adjacency;
+        let neighbors = if let Some(list) = list {
+            adjacency = accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
+            Some(adjacency.for_list(device, list)?)
+        } else {
+            None
+        };
+        kernels::launch_coulomb(
+            device,
+            &accelerator.profile,
+            positions_dev,
+            &cached.charges,
+            &mut cached.forces,
+            &mut cached.energy,
+            &mut cached.virial,
+            &params_dev,
+            n,
+            mode,
+            neighbors,
+        )?;
+
+        device
+            .dtoh_sync_copy(&cached.forces)
+            .map_err(|error| GpuError::Driver(error.to_string()))?
+    };
+    drop(device_timer);
+
+    for (dst, chunk) in forces_out.iter_mut().zip(force_flat.chunks_exact(3)) {
+        *dst += Vector3D::new(chunk[0], chunk[1], chunk[2]);
+    }
+
+    {
+        let _timer = gumol_core::profiling::span("cpu_gpu_coulomb_scales");
+        let cache = ensure_exception_cache(cached, system, alpha, cutoff, mode);
+        if let Some(ref pairs) = cache.pairs {
+            gumol_core::energy::apply_coulomb_scale_deltas_forces_only(
+                system,
+                kernel,
+                pairs,
+                forces_out,
+            );
+        } else {
+            let mut dummy_energy = 0.0;
+            let mut dummy_virial = Matrix3::zero();
+            correct_scales(
+                system,
+                cutoff,
+                mode == 1,
+                forces_out,
+                &mut dummy_energy,
+                &mut dummy_virial,
+            );
+        }
+    }
+    coulomb.add_reciprocal_forces(system, forces_out);
+    Ok(true)
 }
 
 /// `None` means this configuration stays on the CPU solver.
@@ -87,45 +329,17 @@ pub(crate) fn evaluate(
         lengths[2],
     ];
 
-    let positions: Vec<f64> = system
-        .particles()
-        .position
-        .iter()
-        .flat_map(|position| [position[0], position[1], position[2]])
-        .collect();
-    let charges: Vec<f64> = system.particles().charge.to_vec();
-
-    let cached = match buffers {
-        Some(cached) if cached.n == n => cached,
-        _ => {
-            *buffers = Some(CoulombBuffers {
-                n,
-                positions: device
-                    .alloc_zeros::<f64>(3 * n)
-                    .map_err(|error| GpuError::Driver(error.to_string()))?,
-                charges: device
-                    .alloc_zeros::<f64>(n)
-                    .map_err(|error| GpuError::Driver(error.to_string()))?,
-                forces: device
-                    .alloc_zeros::<f64>(3 * n)
-                    .map_err(|error| GpuError::Driver(error.to_string()))?,
-                energy: device
-                    .alloc_zeros::<f64>(n)
-                    .map_err(|error| GpuError::Driver(error.to_string()))?,
-                virial: device
-                    .alloc_zeros::<f64>(9 * n)
-                    .map_err(|error| GpuError::Driver(error.to_string()))?,
-            });
-            buffers.as_mut().expect("buffer just inserted")
-        }
-    };
-
+    let cached = ensure_buffers(device, buffers, n)?;
+    cached.host_positions.clear();
+    for pos in system.particles().position {
+        cached.host_positions.push(pos[0]);
+        cached.host_positions.push(pos[1]);
+        cached.host_positions.push(pos[2]);
+    }
     device
-        .htod_sync_copy_into(&positions, &mut cached.positions)
+        .htod_sync_copy_into(&cached.host_positions, &mut cached.positions)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
-    device
-        .htod_sync_copy_into(&charges, &mut cached.charges)
-        .map_err(|error| GpuError::Driver(error.to_string()))?;
+    sync_charges(device, cached, system)?;
     let params_dev = device
         .htod_sync_copy(&params)
         .map_err(|error| GpuError::Driver(error.to_string()))?;

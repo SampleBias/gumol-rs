@@ -74,21 +74,25 @@ impl Forces {
             // Use neighbor list if available, otherwise use naive O(N²) approach
             if let Some(neighbor_list) = system.neighbor_list() {
                 // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
-                neighbor_list.pairs_slice().par_chunks(256).for_each(|pairs| {
+                neighbor_list.pairs_slice().par_chunks(512).for_each(|pairs| {
                     let mut forces = thread_local_forces.borrow_mut();
                     for &(i, j) in pairs {
-                        let path = system.bond_path(i, j);
+                        let Some(potential) = system.pair_potential(i, j) else {
+                            continue;
+                        };
                         let d = system.nearest_image(i, j);
-                        let r = d.norm();
-                        if let Some(potential) = system.pair_potential(i, j) {
-                            if let Some(scale) = system.pair_scale(i, j, path) {
-                                if r > 1e-10 {
-                                    // f(r) * d / r avoids a second sqrt from normalized()
-                                    let force = scale * potential.force(r) / r * d;
-                                    forces[i] += force;
-                                    forces[j] -= force;
-                                }
-                            }
+                        let r2 = d.norm2();
+                        let rc = potential.cutoff();
+                        if r2 >= rc * rc || r2 <= 1e-20 {
+                            continue;
+                        }
+                        let path = system.bond_path(i, j);
+                        if let Some(scale) = system.pair_scale(i, j, path) {
+                            let r = r2.sqrt();
+                            // f(r) * d / r avoids a second sqrt from normalized()
+                            let force = scale * potential.force(r) / r * d;
+                            forces[i] += force;
+                            forces[j] -= force;
                         }
                     }
                 });
@@ -134,52 +138,182 @@ impl Forces {
     pub fn add_non_coulomb_forces(&self, system: &System, forces: &mut [Vector3D]) {
         let _timer = crate::profiling::span("cpu_bonded_and_global_forces");
         assert_eq!(forces.len(), system.size());
-        for molecule in system.molecules() {
-            for bond in &molecule.ordered_terms().bonds {
-                let (i, j) = (bond.i(), bond.j());
-                let d = system.nearest_image(i, j);
-                let r = d.norm();
-                if let Some(potential) = system.bond_potential(i, j) {
-                    if r > 1e-10 {
-                        let force = potential.force(r) / r * d;
-                        forces[i] += force;
-                        forces[j] -= force;
+        let molecules: Vec<_> = system.molecules().collect();
+        let contiguous = {
+            let mut cursor = 0usize;
+            molecules.iter().all(|molecule| {
+                let range = molecule.indexes();
+                let ok = range.start == cursor && range.end <= forces.len();
+                cursor = range.end;
+                ok
+            })
+        };
+
+        if contiguous && molecules.len() >= 16 {
+            let mut slices: Vec<(usize, usize, &mut [Vector3D])> =
+                Vec::with_capacity(molecules.len());
+            let mut rest = &mut *forces;
+            for (mol_idx, molecule) in molecules.iter().enumerate() {
+                let range = molecule.indexes();
+                let len = range.end - range.start;
+                let (head, tail) = rest.split_at_mut(len);
+                slices.push((mol_idx, range.start, head));
+                rest = tail;
+            }
+            slices.into_par_iter().for_each(|(mol_idx, base, mol_forces)| {
+                let terms = molecules[mol_idx].ordered_terms();
+                for bond in &terms.bonds {
+                    let (i, j) = (bond.i(), bond.j());
+                    let d = system.nearest_image(i, j);
+                    let r = d.norm();
+                    if let Some(potential) = system.bond_potential(i, j) {
+                        if r > 1e-10 {
+                            let force = potential.force(r) / r * d;
+                            mol_forces[i - base] += force;
+                            mol_forces[j - base] -= force;
+                        }
                     }
                 }
-            }
 
-            for angle in &molecule.ordered_terms().angles {
-                let (i, j, k) = (angle.i(), angle.j(), angle.k());
-                let (theta, d1, d2, d3) = system.angle_and_derivatives(i, j, k);
-                if let Some(potential) = system.angle_potential(i, j, k) {
-                    let force = potential.force(theta);
-                    forces[i] += force * d1;
-                    forces[j] += force * d2;
-                    forces[k] += force * d3;
+                for angle in &terms.angles {
+                    let (i, j, k) = (angle.i(), angle.j(), angle.k());
+                    let (theta, d1, d2, d3) = system.angle_and_derivatives(i, j, k);
+                    if let Some(potential) = system.angle_potential(i, j, k) {
+                        let force = potential.force(theta);
+                        mol_forces[i - base] += force * d1;
+                        mol_forces[j - base] += force * d2;
+                        mol_forces[k - base] += force * d3;
+                    }
                 }
-            }
 
-            for dihedral in &molecule.ordered_terms().dihedrals {
-                let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
-                let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
-                if let Some(potential) = system.dihedral_potential(i, j, k, m) {
-                    let force = potential.force(phi);
-                    forces[i] += force * d1;
-                    forces[j] += force * d2;
-                    forces[k] += force * d3;
-                    forces[m] += force * d4;
+                // For very large single chains (e.g., protein chains with >1024 dihedrals),
+                // compute trigonometric derivatives in parallel and reduce in deterministic order.
+                if terms.dihedrals.len() >= 1024 {
+                    let deltas: Vec<(usize, usize, usize, usize, Vector3D, Vector3D, Vector3D, Vector3D)> =
+                        terms
+                            .dihedrals
+                            .par_iter()
+                            .filter_map(|dihedral| {
+                                let (i, j, k, m) =
+                                    (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                                let potential = system.dihedral_potential(i, j, k, m)?;
+                                let (phi, d1, d2, d3, d4) =
+                                    system.dihedral_and_derivatives(i, j, k, m);
+                                let force = potential.force(phi);
+                                Some((
+                                    i - base,
+                                    j - base,
+                                    k - base,
+                                    m - base,
+                                    force * d1,
+                                    force * d2,
+                                    force * d3,
+                                    force * d4,
+                                ))
+                            })
+                            .collect();
+                    for (i, j, k, m, fi, fj, fk, fm) in deltas {
+                        mol_forces[i] += fi;
+                        mol_forces[j] += fj;
+                        mol_forces[k] += fk;
+                        mol_forces[m] += fm;
+                    }
+                } else {
+                    for dihedral in &terms.dihedrals {
+                        let (i, j, k, m) =
+                            (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                        let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                        if let Some(potential) = system.dihedral_potential(i, j, k, m) {
+                            let force = potential.force(phi);
+                            mol_forces[i - base] += force * d1;
+                            mol_forces[j - base] += force * d2;
+                            mol_forces[k - base] += force * d3;
+                            mol_forces[m - base] += force * d4;
+                        }
+                    }
+                }
+            });
+        } else {
+            for molecule in molecules {
+                for bond in &molecule.ordered_terms().bonds {
+                    let (i, j) = (bond.i(), bond.j());
+                    let d = system.nearest_image(i, j);
+                    let r = d.norm();
+                    if let Some(potential) = system.bond_potential(i, j) {
+                        if r > 1e-10 {
+                            let force = potential.force(r) / r * d;
+                            forces[i] += force;
+                            forces[j] -= force;
+                        }
+                    }
+                }
+
+                for angle in &molecule.ordered_terms().angles {
+                    let (i, j, k) = (angle.i(), angle.j(), angle.k());
+                    let (theta, d1, d2, d3) = system.angle_and_derivatives(i, j, k);
+                    if let Some(potential) = system.angle_potential(i, j, k) {
+                        let force = potential.force(theta);
+                        forces[i] += force * d1;
+                        forces[j] += force * d2;
+                        forces[k] += force * d3;
+                    }
+                }
+
+                for dihedral in &molecule.ordered_terms().dihedrals {
+                    let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                    let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                    if let Some(potential) = system.dihedral_potential(i, j, k, m) {
+                        let force = potential.force(phi);
+                        forces[i] += force * d1;
+                        forces[j] += force * d2;
+                        forces[k] += force * d3;
+                        forces[m] += force * d4;
+                    }
                 }
             }
         }
 
-        for improper in system.interactions().impropers() {
-            let (phi, d1, d2, d3, d4) =
-                system.dihedral_and_derivatives(improper.i, improper.j, improper.k, improper.m);
-            let force = improper.potential.force(phi);
-            forces[improper.i] += force * d1;
-            forces[improper.j] += force * d2;
-            forces[improper.k] += force * d3;
-            forces[improper.m] += force * d4;
+        let impropers = system.interactions().impropers();
+        if impropers.len() >= 512 {
+            let deltas: Vec<(usize, usize, usize, usize, Vector3D, Vector3D, Vector3D, Vector3D)> =
+                impropers
+                    .par_iter()
+                    .map(|improper| {
+                        let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(
+                            improper.i,
+                            improper.j,
+                            improper.k,
+                            improper.m,
+                        );
+                        let force = improper.potential.force(phi);
+                        (
+                            improper.i,
+                            improper.j,
+                            improper.k,
+                            improper.m,
+                            force * d1,
+                            force * d2,
+                            force * d3,
+                            force * d4,
+                        )
+                    })
+                    .collect();
+            for (i, j, k, m, fi, fj, fk, fm) in deltas {
+                forces[i] += fi;
+                forces[j] += fj;
+                forces[k] += fk;
+                forces[m] += fm;
+            }
+        } else {
+            for improper in impropers {
+                let (phi, d1, d2, d3, d4) =
+                    system.dihedral_and_derivatives(improper.i, improper.j, improper.k, improper.m);
+                let force = improper.potential.force(phi);
+                forces[improper.i] += force * d1;
+                forces[improper.j] += force * d2;
+                forces[improper.k] += force * d3;
+                forces[improper.m] += force * d4;
+            }
         }
 
         add_cmap_forces(system, forces);
@@ -239,6 +373,64 @@ impl Compute for Forces {
         let mut forces = Vec::with_capacity(system.size());
         self.compute_into(system, &mut forces);
         forces
+    }
+}
+
+/// Apply GPU intramolecular pair-exclusion/scaling deltas in parallel with deterministic reduction.
+pub fn apply_pair_exclusion_deltas(
+    system: &System,
+    candidates: &[(usize, usize, crate::BondPath)],
+    forces: &mut [Vector3D],
+) {
+    #[inline]
+    fn pair_delta(
+        system: &System,
+        i: usize,
+        j: usize,
+        path: crate::BondPath,
+    ) -> Option<(usize, usize, Vector3D)> {
+        let potential = system.pair_potential(i, j)?;
+        let scale = system.pair_scale(i, j, path).unwrap_or(0.0);
+        if scale == 1.0 {
+            return None;
+        }
+        let d = system.nearest_image(i, j);
+        let r2 = d.norm2();
+        let rc = potential.cutoff();
+        if r2 <= 1e-20 || r2 >= rc * rc {
+            return None;
+        }
+        let r = r2.sqrt();
+        let f_full = potential.force(r) / r * d;
+        Some((i, j, (scale - 1.0) * f_full))
+    }
+
+    if candidates.len() >= 1024 {
+        let chunks: Vec<Vec<(usize, usize, Vector3D)>> = candidates
+            .par_chunks(1024)
+            .map(|chunk| {
+                let mut out = Vec::with_capacity(chunk.len());
+                for &(i, j, path) in chunk {
+                    if let Some(delta) = pair_delta(system, i, j, path) {
+                        out.push(delta);
+                    }
+                }
+                out
+            })
+            .collect();
+        for chunk in chunks {
+            for (i, j, delta) in chunk {
+                forces[i] += delta;
+                forces[j] -= delta;
+            }
+        }
+    } else {
+        for &(i, j, path) in candidates {
+            if let Some((i, j, delta)) = pair_delta(system, i, j, path) {
+                forces[i] += delta;
+                forces[j] -= delta;
+            }
+        }
     }
 }
 

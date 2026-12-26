@@ -250,6 +250,28 @@ impl GpuAccelerator {
         coulomb::evaluate(self, &mut buffers, system)
     }
 
+    /// Force-only real-space Coulomb fast path adding into `forces`, reusing
+    /// device positions from the persistent pair state when `reuse_pair_positions` is true.
+    pub fn evaluate_coulomb_forces_into(
+        &self,
+        system: &System,
+        forces: &mut [Vector3D],
+        reuse_pair_positions: bool,
+    ) -> Result<bool, GpuError> {
+        let persistent_guard = if reuse_pair_positions {
+            Some(self.persistent.lock().expect("GPU state mutex poisoned"))
+        } else {
+            None
+        };
+        let shared_positions = persistent_guard
+            .as_ref()
+            .and_then(|g| g.as_ref())
+            .filter(|p| p.state.matches_size(system.size()))
+            .map(|p| &p.state.positions);
+        let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
+        coulomb::evaluate_forces_into(self, &mut buffers, shared_positions, system, forces)
+    }
+
     /// Use the cell's neighbor list for real-space Coulomb when it covers the current system.
     /// Disable this to select the all-pairs reference even when a list is present.
     pub fn set_coulomb_neighbor_list(&mut self, enabled: bool) {
@@ -472,7 +494,7 @@ pub struct GpuForceProvider {
 struct ExclusionCache {
     n_atoms: usize,
     pair_revision: u64,
-    topology_signature: u64,
+    topology_revision: u64,
     candidates: Vec<(usize, usize, gumol_core::BondPath)>,
     has_molecular_exclusions: bool,
 }
@@ -564,8 +586,10 @@ impl gumol_core::ForceProvider for GpuForceProvider {
             let _timer = gumol_core::profiling::span("gpu_pair_path");
             self.accelerator.compute_pair_forces_into(system, forces)
         };
+        let mut pair_used_gpu = false;
         match outcome {
             Ok(true) => {
+                pair_used_gpu = true;
                 self.stats.gpu_calls.fetch_add(1, Ordering::Relaxed);
                 let correction_timer = gumol_core::profiling::span("cpu_gpu_pair_exclusions");
                 let mut cache =
@@ -595,7 +619,7 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                 Forces.compute_without_coulomb(system, forces);
             }
         }
-        self.merge_coulomb(system, forces)?;
+        self.merge_coulomb(system, forces, pair_used_gpu)?;
         Forces.apply_force_capping(system, forces);
         Ok(())
     }
@@ -606,19 +630,17 @@ impl GpuForceProvider {
         &self,
         system: &System,
         forces: &mut [Vector3D],
+        reuse_pair_positions: bool,
     ) -> Result<(), gumol_core::ForceError> {
         if system.coulomb_potential().is_none() {
             return Ok(());
         }
-        match self.accelerator.evaluate_coulomb(system) {
-            Ok(Some(output)) => {
-                for (force, extra) in forces.iter_mut().zip(output.forces) {
-                    *force += extra;
-                }
+        match self.accelerator.evaluate_coulomb_forces_into(system, forces, reuse_pair_positions) {
+            Ok(true) => {
                 self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
                 Ok(())
             }
-            Ok(None) => {
+            Ok(false) => {
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
                     return Err(gumol_core::ForceError::GpuCoulombFallback {
@@ -648,23 +670,10 @@ impl GpuForceProvider {
     }
 }
 
-fn compute_topology_signature(system: &System) -> u64 {
-    use std::hash::{Hash, Hasher};
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    system.size().hash(&mut hasher);
-    for molecule in system.molecules() {
-        molecule.indexes().hash(&mut hasher);
-        for bond in molecule.bonds() {
-            (bond.i(), bond.j()).hash(&mut hasher);
-        }
-    }
-    hasher.finish()
-}
-
 fn build_exclusion_cache(
     system: &System,
     pair_revision: u64,
-    topology_signature: u64,
+    topology_revision: u64,
 ) -> ExclusionCache {
     use gumol_core::PairRestriction;
     use std::collections::BTreeSet;
@@ -704,7 +713,7 @@ fn build_exclusion_cache(
     ExclusionCache {
         n_atoms: system.size(),
         pair_revision,
-        topology_signature,
+        topology_revision,
         candidates,
         has_molecular_exclusions,
     }
@@ -725,16 +734,22 @@ fn correct_intramolecular_exclusions(
     use gumol_core::PairRestriction;
 
     let pair_revision = system.pair_revision();
-    let topology_signature = compute_topology_signature(system);
+    let topology_revision = system.topology_revision();
     let cache_valid = cache_slot.as_ref().is_some_and(|c| {
         c.n_atoms == system.size()
             && c.pair_revision == pair_revision
-            && c.topology_signature == topology_signature
+            && c.topology_revision == topology_revision
     });
     if !cache_valid {
-        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_signature));
+        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_revision));
     }
     let cache = cache_slot.as_ref().expect("exclusion cache initialized");
+
+    gumol_core::sys::compute::apply_pair_exclusion_deltas(system, &cache.candidates, forces);
+
+    if !cache.has_molecular_exclusions {
+        return;
+    }
 
     let correct_with_path =
         |i: usize, j: usize, path: gumol_core::BondPath, forces: &mut [Vector3D]| {
@@ -753,14 +768,6 @@ fn correct_intramolecular_exclusions(
                 forces[j] -= delta;
             }
         };
-
-    for &(i, j, path) in &cache.candidates {
-        correct_with_path(i, j, path, forces);
-    }
-
-    if !cache.has_molecular_exclusions {
-        return;
-    }
 
     let mut visit = |i: usize, j: usize| {
         let pair = (i.min(j), i.max(j));
