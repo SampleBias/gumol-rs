@@ -254,7 +254,10 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     }
 
     /// Cheap O(1) header `(grid_dims, bspline_order, alpha)` when this solver is PME.
-    fn pme_reciprocal_header(&self, _configuration: &Configuration) -> Option<([usize; 3], usize, f64)> {
+    fn pme_reciprocal_header(
+        &self,
+        _configuration: &Configuration,
+    ) -> Option<([usize; 3], usize, f64)> {
         None
     }
 
@@ -316,10 +319,10 @@ pub fn apply_coulomb_scale_deltas_forces_only(
     pairs: &[(usize, usize, f64, f64)],
     forces: &mut [Vector3D],
 ) {
-    use std::f64::consts::FRAC_2_SQRT_PI;
-    use rayon::prelude::*;
     use crate::consts::FOUR_PI_EPSILON_0;
     use crate::math::{erf, erfc};
+    use rayon::prelude::*;
+    use std::f64::consts::FRAC_2_SQRT_PI;
 
     #[inline]
     fn ewald_force_pair(alpha: f64, cutoff: f64, scale: f64, qiqj: f64, r: f64) -> f64 {

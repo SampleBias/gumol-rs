@@ -62,7 +62,11 @@ pub trait ForceProvider: Send + Sync {
     ///
     /// Providers with strict execution requirements should override this method
     /// to return a typed [`ForceError`] rather than panicking.
-    fn try_forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) -> Result<(), ForceError> {
+    fn try_forces_into(
+        &self,
+        system: &System,
+        forces: &mut Vec<Vector3D>,
+    ) -> Result<(), ForceError> {
         self.forces_into(system, forces);
         Ok(())
     }

@@ -93,11 +93,9 @@ fn write_envelope_new(destination: &Path, component: &str, payload: String) -> R
     Ok(())
 }
 
-fn read_envelope(path: &Path, component: &str) -> Result<String, String> {
-    let mut file = File::open(path).map_err(|e| e.to_string())?;
-    let mut text = String::new();
-    let _ = file.read_to_string(&mut text).map_err(|e| e.to_string())?;
-    let envelope: RecoveryEnvelope = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+fn read_envelope_bytes(bytes: &[u8], component: &str) -> Result<String, String> {
+    let text = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;
+    let envelope: RecoveryEnvelope = serde_json::from_str(text).map_err(|e| e.to_string())?;
     if envelope.version != 1 || envelope.component != component || !valid_digest(&envelope.sha256) {
         return Err("invalid recovery file version, component or digest".into());
     }
@@ -106,6 +104,11 @@ fn read_envelope(path: &Path, component: &str) -> Result<String, String> {
         return Err("recovery file digest mismatch".into());
     }
     Ok(envelope.payload)
+}
+
+fn read_envelope(path: &Path, component: &str) -> Result<String, String> {
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    read_envelope_bytes(&bytes, component)
 }
 
 struct TemporaryFile(Option<PathBuf>);
@@ -681,18 +684,14 @@ fn extract_binary_arrays(
     Ok(())
 }
 
-fn restore_binary_arrays(
-    value: &mut serde_json::Value,
-    blocks: &[Vec<u64>],
-) -> Result<(), String> {
+fn restore_binary_arrays(value: &mut serde_json::Value, blocks: &[Vec<u64>]) -> Result<(), String> {
     match value {
         serde_json::Value::Object(map) => {
             for (k, v) in map.iter_mut() {
                 if BINARY_ARRAY_KEYS.contains(&k.as_str()) {
-                    let idx = v
-                        .as_u64()
-                        .ok_or_else(|| format!("invalid binary block index for `{k}`"))?
-                        as usize;
+                    let idx =
+                        v.as_u64().ok_or_else(|| format!("invalid binary block index for `{k}`"))?
+                            as usize;
                     let words = blocks
                         .get(idx)
                         .ok_or_else(|| format!("missing binary block {idx} for `{k}`"))?;
@@ -781,31 +780,50 @@ fn read_binary_checkpoint(bytes: &[u8]) -> Result<CliCheckpoint, String> {
     }
     let mut cursor = BINARY_CHECKPOINT_MAGIC.len();
     let read_u64 = |cursor: &mut usize| -> Result<u64, String> {
+        let end = cursor
+            .checked_add(8)
+            .ok_or_else(|| "binary checkpoint cursor overflow".to_string())?;
         let slice = body
-            .get(*cursor..*cursor + 8)
+            .get(*cursor..end)
             .ok_or_else(|| "truncated binary checkpoint header".to_string())?;
-        *cursor += 8;
+        *cursor = end;
         Ok(u64::from_le_bytes(slice.try_into().expect("8 bytes")))
     };
-    let meta_len = read_u64(&mut cursor)? as usize;
+    let meta_len_u64 = read_u64(&mut cursor)?;
+    let meta_len = usize::try_from(meta_len_u64)
+        .map_err(|_| "binary checkpoint metadata length overflow".to_string())?;
+    let meta_end = cursor
+        .checked_add(meta_len)
+        .ok_or_else(|| "binary checkpoint metadata end overflow".to_string())?;
     let meta_bytes = body
-        .get(cursor..cursor + meta_len)
+        .get(cursor..meta_end)
         .ok_or_else(|| "truncated binary checkpoint metadata".to_string())?;
-    cursor += meta_len;
+    cursor = meta_end;
     let mut meta: serde_json::Value =
         serde_json::from_slice(meta_bytes).map_err(|e| e.to_string())?;
 
-    let block_count = read_u64(&mut cursor)? as usize;
+    let block_count_u64 = read_u64(&mut cursor)?;
+    let remaining = body.len().saturating_sub(cursor);
+    let max_blocks = remaining / 8;
+    let block_count = usize::try_from(block_count_u64)
+        .ok()
+        .filter(|&count| count <= max_blocks)
+        .ok_or_else(|| "binary checkpoint block count exceeds remaining payload".to_string())?;
     let mut blocks = Vec::with_capacity(block_count);
     for _ in 0..block_count {
-        let word_count = read_u64(&mut cursor)? as usize;
+        let word_count_u64 = read_u64(&mut cursor)?;
+        let word_count = usize::try_from(word_count_u64)
+            .map_err(|_| "binary checkpoint block size overflow".to_string())?;
         let byte_len = word_count
             .checked_mul(8)
             .ok_or_else(|| "binary checkpoint block size overflow".to_string())?;
+        let block_end = cursor
+            .checked_add(byte_len)
+            .ok_or_else(|| "binary checkpoint payload end overflow".to_string())?;
         let raw = body
-            .get(cursor..cursor + byte_len)
+            .get(cursor..block_end)
             .ok_or_else(|| "truncated binary checkpoint payload".to_string())?;
-        cursor += byte_len;
+        cursor = block_end;
         let mut words = Vec::with_capacity(word_count);
         for chunk in raw.chunks_exact(8) {
             words.push(u64::from_le_bytes(chunk.try_into().expect("8 bytes")));
@@ -835,12 +853,11 @@ impl CliCheckpoint {
 
     /// Read and verify a checksummed CLI checkpoint (auto-detecting binary `.gckpt` or JSON).
     pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
-        let path = path.as_ref();
-        let bytes = fs::read(path).map_err(|e| e.to_string())?;
+        let bytes = fs::read(path.as_ref()).map_err(|e| e.to_string())?;
         if bytes.starts_with(BINARY_CHECKPOINT_MAGIC) {
             return read_binary_checkpoint(&bytes);
         }
-        let payload = read_envelope(path, "cli-checkpoint")?;
+        let payload = read_envelope_bytes(&bytes, "cli-checkpoint")?;
         serde_json::from_str(&payload).map_err(|e| e.to_string())
     }
 }
@@ -1881,5 +1898,31 @@ mod tests {
         assert_eq!(fs::read(&destination).unwrap(), original);
         assert!(FixedCellPhaseSpace::read_file(&destination).is_ok());
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn binary_checkpoint_rejects_crafted_huge_block_count_without_oom() {
+        let mut crafted = Vec::new();
+        crafted.extend_from_slice(BINARY_CHECKPOINT_MAGIC);
+        let meta = b"{}";
+        crafted.extend_from_slice(&(meta.len() as u64).to_le_bytes());
+        crafted.extend_from_slice(meta);
+        // Crafted absurd block_count that would OOM Vec::with_capacity if unvalidated.
+        crafted.extend_from_slice(&(1u64 << 60).to_le_bytes());
+        let sha = Sha256::digest(&crafted);
+        crafted.extend_from_slice(sha.as_slice());
+
+        let err = read_binary_checkpoint(&crafted)
+            .err()
+            .expect("crafted huge block_count must fail cleanly without OOM");
+        assert!(err.contains("exceeds remaining payload"), "unexpected error: {err}");
+
+        // Crafted metadata length overflow (`u64::MAX`) with valid SHA-256 trailer.
+        let mut crafted_meta = Vec::new();
+        crafted_meta.extend_from_slice(BINARY_CHECKPOINT_MAGIC);
+        crafted_meta.extend_from_slice(&u64::MAX.to_le_bytes());
+        let sha_meta = Sha256::digest(&crafted_meta);
+        crafted_meta.extend_from_slice(sha_meta.as_slice());
+        assert!(read_binary_checkpoint(&crafted_meta).is_err());
     }
 }

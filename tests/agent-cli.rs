@@ -5008,7 +5008,13 @@ fn cli_checkpoint_save_and_resume_reproduces_uninterrupted_md_exactly() {
     let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&direct_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "10", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "10",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_direct)
         .arg(&input)
         .output()
@@ -5024,7 +5030,13 @@ fn cli_checkpoint_save_and_resume_reproduces_uninterrupted_md_exactly() {
     let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "5", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "5",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_mid)
         .arg(&input)
         .output()
@@ -5074,7 +5086,13 @@ fn cli_checkpoint_save_and_resume_reproduces_uninterrupted_md_exactly() {
     fs::write(&bad_path, bad).unwrap();
     let rejected = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
-        .args(["--output-format", "json", "--steps", "1", "--resume-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "1",
+            "--resume-checkpoint",
+        ])
         .arg(&bad_path)
         .arg(&input)
         .output()
@@ -5117,7 +5135,13 @@ fn cli_constrained_nvt_checkpoint_save_and_resume_is_byte_exact() {
     let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&direct_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "6",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_direct)
         .arg(&input)
         .output()
@@ -5132,7 +5156,13 @@ fn cli_constrained_nvt_checkpoint_save_and_resume_is_byte_exact() {
     let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_mid)
         .arg(&input)
         .output()
@@ -5142,7 +5172,13 @@ fn cli_constrained_nvt_checkpoint_save_and_resume_is_byte_exact() {
     let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--resume-checkpoint",
+        ])
         .arg(&ckpt_mid)
         .arg("--save-checkpoint")
         .arg(&ckpt_split)
@@ -5195,7 +5231,13 @@ fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
     let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&json_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "6",
+            "--save-checkpoint",
+        ])
         .arg(&json_final)
         .arg(&input)
         .output()
@@ -5205,7 +5247,13 @@ fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
     let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&bin_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--save-checkpoint",
+        ])
         .arg(&bin_mid)
         .arg(&input)
         .output()
@@ -5215,7 +5263,13 @@ fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
     let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&bin_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--resume-checkpoint",
+        ])
         .arg(&bin_mid)
         .arg("--save-checkpoint")
         .arg(&bin_final)
@@ -5248,7 +5302,13 @@ fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
     let rejected = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&bin_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "1", "--resume-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "1",
+            "--resume-checkpoint",
+        ])
         .arg(&bad_path)
         .arg(&input)
         .output()
@@ -5294,7 +5354,13 @@ fn cli_constrained_crescale_npt_binary_checkpoint_is_bit_exact() {
     let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&direct_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "6",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_direct)
         .arg(&input)
         .output()
@@ -5309,7 +5375,13 @@ fn cli_constrained_crescale_npt_binary_checkpoint_is_bit_exact() {
     let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--save-checkpoint",
+        ])
         .arg(&ckpt_mid)
         .arg(&input)
         .output()
@@ -5319,7 +5391,13 @@ fn cli_constrained_crescale_npt_binary_checkpoint_is_bit_exact() {
     let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
         .current_dir(&split_dir)
         .env("RAYON_NUM_THREADS", "1")
-        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "3",
+            "--resume-checkpoint",
+        ])
         .arg(&ckpt_mid)
         .arg("--save-checkpoint")
         .arg(&ckpt_split)

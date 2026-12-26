@@ -320,20 +320,17 @@ impl Propagator for MolecularDynamics {
         bundle_sha256: &str,
     ) -> Result<CliCheckpoint, String> {
         if self.molecular_barostat.is_some() {
-            let checkpoint = self.capture_experimental_npt_checkpoint(
-                system,
-                input_sha256,
-                bundle_sha256,
-            )?;
+            let checkpoint =
+                self.capture_experimental_npt_checkpoint(system, input_sha256, bundle_sha256)?;
             return Ok(CliCheckpoint::ExperimentalNpt { checkpoint });
         }
         let thermostat_json = match &self.thermostat {
             Some(t) => Some(t.csvr_random_state().map_err(str::to_owned)?.to_json()),
             None => None,
         };
-        if let Ok(integrator) =
-            self.integrator.capture_crescale_state(system, input_sha256, bundle_sha256)
-        {
+        if self.integrator.is_crescale_barostat() {
+            let integrator =
+                self.integrator.capture_crescale_state(system, input_sha256, bundle_sha256)?;
             let phase = OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?;
             return Ok(CliCheckpoint::CRescaleNpt {
                 version: 1,
@@ -384,7 +381,9 @@ impl Propagator for MolecularDynamics {
                     return Err("unsupported unconstrained NVT checkpoint version".into());
                 }
                 if input_bundle_sha256 != bundle_sha256 {
-                    return Err("checkpoint input bundle digest does not match current input".into());
+                    return Err(
+                        "checkpoint input bundle digest does not match current input".into()
+                    );
                 }
                 if self.molecular_barostat.is_some()
                     || self.integrator.constrained_degrees_of_freedom(system) > 0
@@ -402,10 +401,15 @@ impl Propagator for MolecularDynamics {
                             .map_err(str::to_owned)?;
                     }
                     (None, None) => {}
-                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                    _ => {
+                        return Err("checkpoint thermostat configuration differs from input".into())
+                    }
                 }
-                self.integrator
-                    .restore_unconstrained_state(integrator, &restored_system, input_sha256)?;
+                self.integrator.restore_unconstrained_state(
+                    integrator,
+                    &restored_system,
+                    input_sha256,
+                )?;
                 *system = restored_system;
                 self.pending_cli_resume = true;
                 Ok(())
@@ -423,7 +427,8 @@ impl Propagator for MolecularDynamics {
                     || self.integrator.constrained_degrees_of_freedom(system) == 0
                 {
                     return Err(
-                        "constrained NVT checkpoint requires constrained fixed-cell dynamics".into(),
+                        "constrained NVT checkpoint requires constrained fixed-cell dynamics"
+                            .into(),
                     );
                 }
                 let mut restored_system = system.clone();
@@ -436,7 +441,9 @@ impl Propagator for MolecularDynamics {
                             .map_err(str::to_owned)?;
                     }
                     (None, None) => {}
-                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                    _ => {
+                        return Err("checkpoint thermostat configuration differs from input".into())
+                    }
                 }
                 self.integrator.restore_constrained_state(
                     integrator,
@@ -496,7 +503,7 @@ impl Propagator for MolecularDynamics {
                 }
                 if self.molecular_barostat.is_some() {
                     return Err(
-                        "C-rescale NPT checkpoint cannot restore a molecular MC barostat".into(),
+                        "C-rescale NPT checkpoint cannot restore a molecular MC barostat".into()
                     );
                 }
                 let mut restored_system = system.clone();
@@ -513,7 +520,9 @@ impl Propagator for MolecularDynamics {
                             .map_err(str::to_owned)?;
                     }
                     (None, None) => {}
-                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                    _ => {
+                        return Err("checkpoint thermostat configuration differs from input".into())
+                    }
                 }
                 self.integrator.restore_crescale_state(
                     integrator,

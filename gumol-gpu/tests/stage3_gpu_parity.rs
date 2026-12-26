@@ -11,7 +11,7 @@
 
 use gumol_core::energy::{LennardJones, PairInteraction, PairRestriction};
 use gumol_core::{ForceProvider, Particle, System, UnitCell, Vector3D};
-use gumol_gpu::{GpuAccelerator, GpuForceProvider, GpuProfile};
+use gumol_gpu::{GpuAccelerator, GpuForceProvider};
 
 fn eval_gpu_forces(provider: &GpuForceProvider, system: &System) -> Vec<Vector3D> {
     let mut forces = vec![Vector3D::zero(); system.size()];
@@ -28,10 +28,13 @@ fn require_gpu_env() -> bool {
 }
 
 fn try_accelerator() -> Option<GpuAccelerator> {
-    let mut profile = GpuProfile::rtx_4090();
-    profile.min_atoms_for_gpu = 1;
-    match GpuAccelerator::with_profile(profile) {
-        Ok(acc) => Some(acc),
+    match GpuAccelerator::new() {
+        Ok(mut acc) => {
+            let mut profile = acc.profile().clone();
+            profile.min_atoms_for_gpu = 1;
+            acc.set_profile(profile);
+            Some(acc)
+        }
         Err(err) => {
             if require_gpu_env() {
                 panic!("GUMOL_REQUIRE_GPU=1 set, but GPU initialization failed: {err}");
@@ -137,10 +140,7 @@ fn triclinic_gpu_pair_forces_match_cpu_tiled_and_csr() {
     assert_eq!(fallbacks2, 0);
     assert_eq!(errors2, 0);
     let diff_csr = max_force_diff(&cpu_forces, &gpu_csr);
-    assert!(
-        diff_csr < 1e-10,
-        "triclinic CSR GPU vs CPU max force diff = {diff_csr:.3e}"
-    );
+    assert!(diff_csr < 1e-10, "triclinic CSR GPU vs CPU max force diff = {diff_csr:.3e}");
 }
 
 #[test]
@@ -161,10 +161,7 @@ fn triclinic_gpu_wolf_coulomb_matches_cpu() {
     assert_eq!(coul_err, 0);
 
     let diff = max_force_diff(&cpu_forces, &gpu_forces);
-    assert!(
-        diff < 1e-10,
-        "triclinic Wolf GPU vs CPU max force diff = {diff:.3e}"
-    );
+    assert!(diff < 1e-10, "triclinic Wolf GPU vs CPU max force diff = {diff:.3e}");
 }
 
 #[cfg(feature = "pme")]
@@ -182,12 +179,8 @@ fn fp64_gpu_pme_matches_cpu_orthorhombic_and_triclinic() {
         let mut system = triclinic_charged_system();
         // Rebuild coordinates in the target cell preserving fractional lattice.
         let old_inv = system.cell.matrix().inverse();
-        let fracs: Vec<Vector3D> = system
-            .particles()
-            .position
-            .iter()
-            .map(|&r| old_inv * r)
-            .collect();
+        let fracs: Vec<Vector3D> =
+            system.particles().position.iter().map(|&r| old_inv * r).collect();
         let cell_mat = cell.matrix();
         system.cell = cell;
         for (dst, frac) in system.particles_mut().position.iter_mut().zip(fracs) {
@@ -209,9 +202,6 @@ fn fp64_gpu_pme_matches_cpu_orthorhombic_and_triclinic() {
             );
         }
         let diff = max_force_diff(&cpu_forces, &gpu_forces);
-        assert!(
-            diff < 1e-9,
-            "{label} FP64 GPU PME vs CPU R2C PME max force diff = {diff:.3e}"
-        );
+        assert!(diff < 1e-9, "{label} FP64 GPU PME vs CPU R2C PME max force diff = {diff:.3e}");
     }
 }

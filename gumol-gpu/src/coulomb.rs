@@ -1,12 +1,13 @@
 // Gumol - GPU-Accelerated Radiation Simulation Engine
 // Copyright (C) Gumol's contributors — BSD license
 
-//! Real-space Coulomb on the device.
+//! Real-space Coulomb on the device (orthorhombic, triclinic, and infinite cells).
 //!
-//! Wolf and the Ewald/PME erfc sum use all pairs or a cutoff-covering neighbor list. Reciprocal
-//! Ewald and the PME mesh stay on the CPU solvers. Exclusions and 1–4 scales
-//! are applied on the host from the CPU pair formula, so the device sums every
-//! pair at scale 1. Triclinic cells and unknown solvers return [`None`].
+//! Wolf and the Ewald/PME erfc sum use all pairs or a cutoff-covering neighbor list.
+//! For PME, reciprocal forces may also run in FP64 on the device via `pme_gpu`
+//! (`libcufft`) when enabled; otherwise reciprocal Ewald/PME stays on the CPU solver.
+//! Exclusions and 1–4 scales are applied on the host from the CPU pair formula, so
+//! the device sums every pair at scale 1. Unknown solvers return [`None`].
 
 use cudarc::driver::CudaSlice;
 use gumol_core::consts::FOUR_PI_EPSILON_0;
@@ -32,6 +33,7 @@ pub struct CoulombDeviceOutput {
 struct CoulombExceptionCache {
     n: usize,
     topology_revision: u64,
+    coulomb_revision: u64,
     alpha_bits: u64,
     cutoff_bits: u64,
     mode: i32,
@@ -109,11 +111,13 @@ fn ensure_exception_cache<'a>(
 ) -> &'a CoulombExceptionCache {
     let n = system.size();
     let rev = system.topology_revision();
+    let coulomb_rev = system.coulomb_revision();
     let alpha_bits = alpha.to_bits();
     let cutoff_bits = cutoff.to_bits();
     let valid = cached.exception_cache.as_ref().is_some_and(|c| {
         c.n == n
             && c.topology_revision == rev
+            && c.coulomb_revision == coulomb_rev
             && c.alpha_bits == alpha_bits
             && c.cutoff_bits == cutoff_bits
             && c.mode == mode
@@ -138,6 +142,7 @@ fn ensure_exception_cache<'a>(
         cached.exception_cache = Some(CoulombExceptionCache {
             n,
             topology_revision: rev,
+            coulomb_revision: coulomb_rev,
             alpha_bits,
             cutoff_bits,
             mode,
@@ -191,6 +196,9 @@ pub(crate) fn evaluate_forces_into(
     assert_eq!(forces_out.len(), n);
     if n == 0 {
         return Ok((true, false));
+    }
+    if n > (i32::MAX / 3) as usize {
+        return Err(GpuError::DeviceNotSupported);
     }
 
     let device_timer = gumol_core::profiling::span("gpu_real_space_coulomb_path");
@@ -277,10 +285,7 @@ pub(crate) fn evaluate_forces_into(
         let cache = ensure_exception_cache(cached, system, alpha, cutoff, mode);
         if let Some(ref pairs) = cache.pairs {
             gumol_core::energy::apply_coulomb_scale_deltas_forces_only(
-                system,
-                kernel,
-                pairs,
-                forces_out,
+                system, kernel, pairs, forces_out,
             );
         } else {
             let mut dummy_energy = 0.0;

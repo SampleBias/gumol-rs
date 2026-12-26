@@ -6,6 +6,7 @@ use std::ops::{Deref, DerefMut};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_PAIR_REVISION: AtomicU64 = AtomicU64::new(1);
+static NEXT_COULOMB_REVISION: AtomicU64 = AtomicU64::new(1);
 
 use log_once::warn_once;
 use soa_derive::soa_zip;
@@ -52,6 +53,7 @@ pub struct System {
     /// All the interactions in this system
     interactions: Interactions,
     pair_revision: u64,
+    coulomb_revision: u64,
     /// Externally managed temperature for the system
     external_temperature: Option<f64>,
     /// Number of degrees of freedom simulated in the system. This default to
@@ -96,6 +98,7 @@ impl System {
             configuration,
             interactions: Interactions::new(),
             pair_revision: NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed),
+            coulomb_revision: NEXT_COULOMB_REVISION.fetch_add(1, Ordering::Relaxed),
             step: 0,
             simulation_time_fs: None,
             external_temperature: None,
@@ -361,6 +364,11 @@ impl System {
         self.pair_revision
     }
 
+    /// Monotonic revision bumped whenever the Coulomb solver changes.
+    pub fn coulomb_revision(&self) -> u64 {
+        self.coulomb_revision
+    }
+
     /// Set the bond interaction `potential` for atoms with types `i` and `j`
     pub fn set_bond_potential(&mut self, (i, j): (&str, &str), potential: Box<dyn BondPotential>) {
         self.interactions.set_bond((i, j), potential);
@@ -398,6 +406,7 @@ impl System {
             }
         }
         self.interactions.coulomb = Some(potential);
+        self.coulomb_revision = NEXT_COULOMB_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Add the `potential` global interaction

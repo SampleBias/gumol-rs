@@ -9,11 +9,11 @@
 //! ## Scope
 //!
 //! The GPU path handles homogeneous Lennard-Jones and generalized multi-species
-//! pair potentials, plus Wolf and Ewald/PME real-space Coulomb on orthorhombic
-//! and infinite cells. Bonded terms, reciprocal-space electrostatics, global
-//! potentials, and force capping stay on the CPU inside [`GpuForceProvider`].
-//! See [`dispatcher::check_gpu_compatibility`] for the pair path and
-//! [`coulomb_gpu_compatible`] for the Coulomb path.
+//! pair potentials, plus Wolf and Ewald/PME real-space Coulomb (and optional
+//! FP64 GPU SPME via `libcufft`) on orthorhombic, triclinic, and infinite cells.
+//! Bonded terms, global potentials, and force capping stay on the CPU inside
+//! [`GpuForceProvider`]. See [`dispatcher::check_gpu_compatibility`] for the
+//! pair path and [`coulomb_gpu_compatible`] for the Coulomb path.
 //!
 //! ## Force capping
 //!
@@ -201,6 +201,16 @@ fn open_cuda_device() -> Result<Arc<cudarc::driver::CudaDevice>, GpuError> {
     cudarc::driver::CudaDevice::new(0).map_err(GpuError::from_device_init)
 }
 
+fn gpu_pme_default() -> bool {
+    match std::env::var("GUMOL_GPU_PME") {
+        Ok(val) => {
+            let v = val.trim();
+            !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off"))
+        }
+        Err(_) => true,
+    }
+}
+
 impl GpuAccelerator {
     /// Create an accelerator using the actual device compute capability.
     pub fn new() -> Result<Self, GpuError> {
@@ -219,7 +229,7 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
-            gpu_pme: true,
+            gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -239,7 +249,7 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
-            gpu_pme: true,
+            gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -247,8 +257,8 @@ impl GpuAccelerator {
 
     /// Real-space Coulomb on the device, plus the CPU reciprocal remainder.
     ///
-    /// `Ok(None)` means the solver stays on the CPU: a triclinic cell, no
-    /// Coulomb potential, or a solver without a device kernel.
+    /// `Ok(None)` means the solver stays on the CPU: no Coulomb potential or
+    /// a solver without a device kernel.
     pub fn evaluate_coulomb(
         &self,
         system: &System,
@@ -368,7 +378,7 @@ impl GpuAccelerator {
         }
         if self.profile.block_size == 0
             || self.profile.block_size > 1024
-            || system.size() > i32::MAX as usize
+            || system.size() > (i32::MAX / 3) as usize
         {
             return Err(GpuError::DeviceNotSupported);
         }
@@ -504,6 +514,7 @@ pub struct GpuForceProvider {
     strict: bool,
     stats: Arc<GpuExecutionStats>,
     exclusion_cache: Mutex<Option<ExclusionCache>>,
+    eval_lock: Mutex<()>,
 }
 
 struct ExclusionCache {
@@ -559,6 +570,7 @@ impl GpuForceProvider {
             strict: false,
             stats: Arc::new(GpuExecutionStats::default()),
             exclusion_cache: Mutex::new(None),
+            eval_lock: Mutex::new(()),
         }
     }
 
@@ -603,6 +615,10 @@ impl gumol_core::ForceProvider for GpuForceProvider {
         system: &System,
         forces: &mut Vec<Vector3D>,
     ) -> Result<(), gumol_core::ForceError> {
+        // Serialize pair + Coulomb+PME evaluation on this provider so shared
+        // device positions uploaded by the pair pass cannot be overwritten by
+        // a concurrent thread before the Coulomb/PME pass reads them.
+        let _eval_guard = self.eval_lock.lock().expect("GPU evaluation mutex poisoned");
         let outcome = {
             let _timer = gumol_core::profiling::span("gpu_pair_path");
             self.accelerator.compute_pair_forces_into(system, forces)
@@ -656,7 +672,10 @@ impl GpuForceProvider {
         if system.coulomb_potential().is_none() {
             return Ok(());
         }
-        match self.accelerator.evaluate_coulomb_forces_into(system, forces, reuse_pair_positions) {
+        match self
+            .accelerator
+            .evaluate_coulomb_forces_into(system, forces, reuse_pair_positions)
+        {
             Ok((true, used_gpu_pme)) => {
                 self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
                 if used_gpu_pme {

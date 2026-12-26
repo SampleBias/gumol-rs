@@ -320,6 +320,23 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
 impl FromTomlWithData for CRescaleBarostat {
     type Data = f64;
     fn from_toml(config: &Table, timestep: f64) -> Result<CRescaleBarostat, Error> {
+        const ALLOWED_KEYS: &[&str] = &[
+            "type",
+            "pressure",
+            "temperature",
+            "timestep",
+            "coupling",
+            "compressibility",
+            "constraints",
+            "seed",
+        ];
+        for key in config.keys() {
+            if !ALLOWED_KEYS.contains(&key.as_str()) {
+                return Err(Error::from(format!(
+                    "unknown key '{key}' in C-rescale barostat configuration"
+                )));
+            }
+        }
         let pressure = extract::str("pressure", config, "C-rescale barostat")?;
         let pressure = units::from_str(pressure)?;
         let temperature = extract::str("temperature", config, "C-rescale barostat")?;
@@ -359,10 +376,9 @@ impl FromTomlWithData for CRescaleBarostat {
             }
         };
         if let Some(seed_val) = config.get("seed") {
-            let seed = seed_val
-                .as_integer()
-                .filter(|&s| s >= 0)
-                .ok_or_else(|| Error::from("'seed' must be a non-negative integer in C-rescale barostat"))?;
+            let seed = seed_val.as_integer().filter(|&s| s >= 0).ok_or_else(|| {
+                Error::from("'seed' must be a non-negative integer in C-rescale barostat")
+            })?;
             barostat = barostat.with_seed(seed as u64);
         }
         // CRescaleBarostat includes the full step-averaged constraint virial directly.

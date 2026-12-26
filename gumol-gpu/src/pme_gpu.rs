@@ -27,8 +27,8 @@ const CUFFT_SUCCESS: c_int = 0;
 const MAX_GPU_PME_ORDER: usize = 8;
 
 type CufftHandle = c_int;
-type CufftPlan3dFn =
-    unsafe extern "C" fn(*mut CufftHandle, c_int, c_int, c_int, c_int) -> c_int;
+type CufftPlan3dFn = unsafe extern "C" fn(*mut CufftHandle, c_int, c_int, c_int, c_int) -> c_int;
+type CufftSetStreamFn = unsafe extern "C" fn(CufftHandle, *mut c_void) -> c_int;
 type CufftDestroyFn = unsafe extern "C" fn(CufftHandle) -> c_int;
 type CufftExecD2ZFn = unsafe extern "C" fn(CufftHandle, *mut f64, *mut f64) -> c_int;
 type CufftExecZ2DFn = unsafe extern "C" fn(CufftHandle, *mut f64, *mut f64) -> c_int;
@@ -48,6 +48,7 @@ mod dl {
 
 struct CufftApi {
     plan_3d: CufftPlan3dFn,
+    set_stream: CufftSetStreamFn,
     destroy: CufftDestroyFn,
     exec_d2z: CufftExecD2ZFn,
     exec_z2d: CufftExecZ2DFn,
@@ -63,17 +64,29 @@ static CUFFT_API: OnceLock<Result<CufftApi, String>> = OnceLock::new();
 fn load_cufft_api() -> Result<&'static CufftApi, String> {
     CUFFT_API
         .get_or_init(|| {
-            let candidates = [
+            let mut candidates: Vec<String> = Vec::new();
+            if let Ok(custom) = std::env::var("GUMOL_CUFFT_LIB") {
+                if !custom.is_empty() {
+                    candidates.push(custom);
+                }
+            }
+            for default_path in [
                 "libcufft.so",
+                "libcufft.so.12",
                 "libcufft.so.11",
                 "libcufft.so.10",
                 "/usr/local/cuda/lib64/libcufft.so",
+                "/usr/local/cuda/lib64/libcufft.so.12",
                 "/usr/local/cuda/lib64/libcufft.so.11",
                 "/usr/lib/x86_64-linux-gnu/libcufft.so",
-            ];
+            ] {
+                candidates.push(default_path.to_string());
+            }
             let mut handle: *mut c_void = std::ptr::null_mut();
-            for path in candidates {
-                let cpath = CString::new(path).expect("static path has no NUL");
+            for path in &candidates {
+                let Ok(cpath) = CString::new(path.as_str()) else {
+                    continue;
+                };
                 // SAFETY: valid NUL-terminated path passed to POSIX dlopen.
                 let h = unsafe { dl::dlopen(cpath.as_ptr(), dl::RTLD_LAZY | dl::RTLD_LOCAL) };
                 if !h.is_null() {
@@ -97,8 +110,9 @@ fn load_cufft_api() -> Result<&'static CufftApi, String> {
             // SAFETY: each symbol signature matches NVIDIA's cufft.h ABI.
             unsafe {
                 Ok(CufftApi {
-                    plan_3d: std::mem::transmute::<*mut c_void, CufftPlan3dFn>(sym(
-                        "cufftPlan3d",
+                    plan_3d: std::mem::transmute::<*mut c_void, CufftPlan3dFn>(sym("cufftPlan3d")?),
+                    set_stream: std::mem::transmute::<*mut c_void, CufftSetStreamFn>(sym(
+                        "cufftSetStream",
                     )?),
                     destroy: std::mem::transmute::<*mut c_void, CufftDestroyFn>(sym(
                         "cufftDestroy",
@@ -122,6 +136,7 @@ fn load_cufft_api() -> Result<&'static CufftApi, String> {
 }
 
 struct CufftPlanPair {
+    device: Arc<CudaDevice>,
     api: &'static CufftApi,
     dims: [usize; 3],
     plan_d2z: CufftHandle,
@@ -129,7 +144,13 @@ struct CufftPlanPair {
 }
 
 impl CufftPlanPair {
-    fn new(api: &'static CufftApi, dims: [usize; 3]) -> Result<Self, GpuError> {
+    fn new(
+        device: &Arc<CudaDevice>,
+        api: &'static CufftApi,
+        dims: [usize; 3],
+    ) -> Result<Self, GpuError> {
+        device.bind_to_thread().map_err(|e| GpuError::Driver(e.to_string()))?;
+        let stream = *device.cu_stream() as *mut c_void;
         let mut plan_d2z: CufftHandle = 0;
         let mut plan_z2d: CufftHandle = 0;
         let rc1 = unsafe {
@@ -143,6 +164,13 @@ impl CufftPlanPair {
         };
         if rc1 != CUFFT_SUCCESS {
             return Err(GpuError::Driver(format!("cufftPlan3d(D2Z) failed with code {rc1}")));
+        }
+        let rc_s1 = unsafe { (api.set_stream)(plan_d2z, stream) };
+        if rc_s1 != CUFFT_SUCCESS {
+            unsafe {
+                let _ = (api.destroy)(plan_d2z);
+            }
+            return Err(GpuError::Driver(format!("cufftSetStream(D2Z) failed with code {rc_s1}")));
         }
         let rc2 = unsafe {
             (api.plan_3d)(
@@ -159,7 +187,16 @@ impl CufftPlanPair {
             }
             return Err(GpuError::Driver(format!("cufftPlan3d(Z2D) failed with code {rc2}")));
         }
+        let rc_s2 = unsafe { (api.set_stream)(plan_z2d, stream) };
+        if rc_s2 != CUFFT_SUCCESS {
+            unsafe {
+                let _ = (api.destroy)(plan_d2z);
+                let _ = (api.destroy)(plan_z2d);
+            }
+            return Err(GpuError::Driver(format!("cufftSetStream(Z2D) failed with code {rc_s2}")));
+        }
         Ok(Self {
+            device: Arc::clone(device),
             api,
             dims,
             plan_d2z,
@@ -170,6 +207,7 @@ impl CufftPlanPair {
 
 impl Drop for CufftPlanPair {
     fn drop(&mut self) {
+        let _ = self.device.bind_to_thread();
         unsafe {
             let _ = (self.api.destroy)(self.plan_d2z);
             let _ = (self.api.destroy)(self.plan_z2d);
@@ -399,7 +437,11 @@ fn load_pme_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<()
         .load_ptx(
             ptx,
             "gumol_pme_fp64",
-            &["pme_bspline_spread", "pme_influence_convolve", "pme_bspline_gather_add"],
+            &[
+                "pme_bspline_spread",
+                "pme_influence_convolve",
+                "pme_bspline_gather_add",
+            ],
         )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
@@ -427,7 +469,10 @@ pub(crate) struct GpuPmeState {
 ///
 /// Returns `Ok(true)` when GPU PME completed, or `Ok(false)` when this system should
 /// fall back to the CPU reciprocal solver (non-PME Coulomb, `order > 8`, or missing `libcufft`).
-#[expect(clippy::too_many_arguments, reason = "device buffer handles for GPU PME")]
+/// Note: device B-spline charge spreading uses hardware FP64 `atomicAdd`, which is numerically
+/// accurate to machine precision (`< 1e-12`) while allowing 1–few ULP ordering variance across
+/// runs; disable GPU PME (`GUMOL_GPU_PME=0` or `--no-gpu-pme`) when strict bit-exact trajectory
+/// hashes are required.
 pub(crate) fn add_reciprocal_forces_on_device(
     device: &Arc<CudaDevice>,
     profile: &GpuProfile,
@@ -443,7 +488,19 @@ pub(crate) fn add_reciprocal_forces_on_device(
     let Some((grid, order, alpha)) = coulomb.pme_reciprocal_header(system) else {
         return Ok(false);
     };
-    if !(2..=MAX_GPU_PME_ORDER).contains(&order) || !grid[2].is_multiple_of(2) || grid[2] < 4 {
+    let [k0, k1, k2] = grid;
+    let Some(n_real) = k0.checked_mul(k1).and_then(|v| v.checked_mul(k2)) else {
+        return Ok(false);
+    };
+    if !(2..=MAX_GPU_PME_ORDER).contains(&order)
+        || !k2.is_multiple_of(2)
+        || k2 < 4
+        || n_real > i32::MAX as usize
+    {
+        return Ok(false);
+    }
+    let n_atoms = system.size();
+    if n_atoms > (i32::MAX / 3) as usize {
         return Ok(false);
     }
     let api = match load_cufft_api() {
@@ -455,12 +512,10 @@ pub(crate) fn add_reciprocal_forces_on_device(
     };
 
     let _timer = gumol_core::profiling::span("gpu_pme_fp64");
+    device.bind_to_thread().map_err(|e| GpuError::Driver(e.to_string()))?;
     load_pme_kernels(device, profile)?;
 
-    let n_atoms = system.size();
-    let [k0, k1, k2] = grid;
     let k2_c = k2 / 2 + 1;
-    let n_real = k0 * k1 * k2;
     let n_complex = k0 * k1 * k2_c;
     let alpha_bits = alpha.to_bits();
 
@@ -469,7 +524,7 @@ pub(crate) fn add_reciprocal_forces_on_device(
         Some(s) if s.plans.dims == grid && s.n_atoms == n_atoms && s.order == order
     );
     if needs_reinit {
-        let plans = CufftPlanPair::new(api, grid)?;
+        let plans = CufftPlanPair::new(device, api, grid)?;
         let state = GpuPmeState {
             plans,
             n_atoms,
@@ -494,9 +549,7 @@ pub(crate) fn add_reciprocal_forces_on_device(
             spline_d: device
                 .alloc_zeros::<f64>(3 * order * n_atoms)
                 .map_err(|e| GpuError::Driver(e.to_string()))?,
-            cell_inv: device
-                .alloc_zeros::<f64>(9)
-                .map_err(|e| GpuError::Driver(e.to_string()))?,
+            cell_inv: device.alloc_zeros::<f64>(9).map_err(|e| GpuError::Driver(e.to_string()))?,
             cell_inv_t: device
                 .alloc_zeros::<f64>(9)
                 .map_err(|e| GpuError::Driver(e.to_string()))?,
@@ -572,6 +625,7 @@ pub(crate) fn add_reciprocal_forces_on_device(
     .map_err(|e| GpuError::Driver(e.to_string()))?;
 
     // 2. Forward 3D FP64 R2C cuFFT (`real_grid` -> `spec_complex`).
+    device.bind_to_thread().map_err(|e| GpuError::Driver(e.to_string()))?;
     let rc_fwd = unsafe {
         (state.plans.api.exec_d2z)(
             state.plans.plan_d2z,

@@ -473,7 +473,10 @@ fn intern_arch_string(arch: &str) -> &'static str {
 }
 
 /// Compile a kernel PTX for the given profile using safe static arch strings.
-pub(crate) fn compile_kernel_for_profile(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
+pub(crate) fn compile_kernel_for_profile(
+    source: &str,
+    profile: &GpuProfile,
+) -> Result<Ptx, GpuError> {
     compile_kernel(source, profile)
 }
 
@@ -642,6 +645,18 @@ pub(crate) fn launch_general_forces_csr_cell(
     offsets: &CudaSlice<i32>,
     neighbors: &CudaSlice<i32>,
 ) -> Result<(), GpuError> {
+    assert!(positions.len() >= 3 * n_atoms, "positions buffer too small");
+    assert!(atom_types.len() >= n_atoms, "atom_types buffer too small");
+    assert!(forces.len() >= 3 * n_atoms, "forces buffer too small");
+    assert!(
+        pair_params.len() >= n_types * n_types * PAIR_PARAMS_SIZE,
+        "pair_params buffer too small"
+    );
+    assert!(
+        cell_matrix.len() >= crate::memory::CELL_MATRIX_LEN,
+        "cell_matrix buffer too small"
+    );
+    assert!(offsets.len() > n_atoms, "CSR offsets buffer too small");
     load_generalized_kernel(device, profile)?;
     let func = device
         .get_func("gumol_general", "general_forces_csr_cell")
@@ -684,17 +699,27 @@ pub(crate) fn launch_general_forces_tiled_cell(
     n_atoms: usize,
     n_types: usize,
 ) -> Result<(), GpuError> {
+    assert!(positions.len() >= 3 * n_atoms, "positions buffer too small");
+    assert!(atom_types.len() >= n_atoms, "atom_types buffer too small");
+    assert!(forces.len() >= 3 * n_atoms, "forces buffer too small");
+    assert!(
+        pair_params.len() >= n_types * n_types * PAIR_PARAMS_SIZE,
+        "pair_params buffer too small"
+    );
+    assert!(
+        cell_matrix.len() >= crate::memory::CELL_MATRIX_LEN,
+        "cell_matrix buffer too small"
+    );
     load_generalized_kernel(device, profile)?;
     let func: CudaFunction = device
         .get_func("gumol_general", "general_forces_tiled_cell")
         .ok_or(GpuError::KernelLaunchFailed)?;
     let block_size = 128_u32;
     let grid_size = (n_atoms as u32).div_ceil(block_size).max(1);
-    let shared_mem = block_size * 3 * 8 + block_size * 4;
     let cfg = LaunchConfig {
         grid_dim: (grid_size, 1, 1),
         block_dim: (block_size, 1, 1),
-        shared_mem_bytes: shared_mem,
+        shared_mem_bytes: 0,
     };
     unsafe {
         func.launch(
@@ -1175,17 +1200,23 @@ pub fn launch_coulomb_real_space(
     mode: i32,
 ) -> Result<(), GpuError> {
     if params.len() == 9 {
-        let legacy = device
-            .dtoh_sync_copy(params)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let legacy = device.dtoh_sync_copy(params).map_err(|e| GpuError::Driver(e.to_string()))?;
         let mut padded = [0.0; 28];
         padded[..9].copy_from_slice(&legacy);
-        let padded_dev = device
-            .htod_sync_copy(&padded)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let padded_dev =
+            device.htod_sync_copy(&padded).map_err(|e| GpuError::Driver(e.to_string()))?;
         return launch_coulomb(
-            device, profile, positions, charges, forces, energy, virial, &padded_dev, n_atoms,
-            mode, None,
+            device,
+            profile,
+            positions,
+            charges,
+            forces,
+            energy,
+            virial,
+            &padded_dev,
+            n_atoms,
+            mode,
+            None,
         );
     }
     launch_coulomb(

@@ -61,6 +61,12 @@ fn parse_args() -> Result<ArgMatches, clap::Error> {
                 .help("Require a real-space Coulomb kernel on the device; fail if it does not run"),
         )
         .arg(
+            Arg::new("no-gpu-pme")
+                .long("no-gpu-pme")
+                .action(clap::ArgAction::SetTrue)
+                .help("Keep PME reciprocal mesh on CPU for deterministic bit-exact GPU replay"),
+        )
+        .arg(
             Arg::new("validate")
                 .long("validate")
                 .action(clap::ArgAction::SetTrue)
@@ -503,12 +509,14 @@ fn main() -> ExitCode {
 
     // Set up GPU acceleration if requested
     // NOTE: This must come AFTER input.read() so the logger is initialized
+    let no_gpu_pme = args.get_flag("no-gpu-pme");
     let gpu_session = if use_gpu {
         match setup_gpu_acceleration(
             &mut config.system,
             config.gpu_profile.as_deref(),
             require_gpu,
             require_gpu_coulomb,
+            !no_gpu_pme,
         ) {
             Ok(session) => session,
             Err(message) => {
@@ -585,12 +593,12 @@ fn main() -> ExitCode {
         Ok(Err(error)) => {
             let phase = match &error {
                 gumol_sim::SimulationError::Validation(_) => "configuration",
-                gumol_sim::SimulationError::Force(gumol_core::ForceError::GpuFallback { .. }) => {
-                    "gpu"
-                }
-                gumol_sim::SimulationError::Force(
-                    gumol_core::ForceError::GpuCoulombFallback { .. },
-                ) => "execution",
+                gumol_sim::SimulationError::Force(gumol_core::ForceError::GpuFallback {
+                    ..
+                }) => "gpu",
+                gumol_sim::SimulationError::Force(gumol_core::ForceError::GpuCoulombFallback {
+                    ..
+                }) => "execution",
                 gumol_sim::SimulationError::Force(gumol_core::ForceError::Provider(_))
                 | gumol_sim::SimulationError::Integration(_) => "simulation",
                 gumol_sim::SimulationError::Checkpoint(_) => "checkpoint",
@@ -605,14 +613,11 @@ fn main() -> ExitCode {
 
     if let Some(path) = save_checkpoint.as_deref() {
         let (input_sha, bundle_sha) = checkpoint_digests.as_ref().expect("digests computed");
-        let checkpoint = match config.simulation.capture_cli_checkpoint(
-            &config.system,
-            input_sha,
-            bundle_sha,
-        ) {
-            Ok(checkpoint) => checkpoint,
-            Err(err) => return report_error(json, 4, "checkpoint", input, &err.to_string()),
-        };
+        let checkpoint =
+            match config.simulation.capture_cli_checkpoint(&config.system, input_sha, bundle_sha) {
+                Ok(checkpoint) => checkpoint,
+                Err(err) => return report_error(json, 4, "checkpoint", input, &err.to_string()),
+            };
         if let Err(message) = checkpoint.write_file_atomic(path) {
             return report_error(json, 4, "checkpoint", input, &message);
         }
@@ -797,6 +802,7 @@ fn setup_gpu_acceleration(
     profile_name: Option<&str>,
     strict: bool,
     require_coulomb: bool,
+    gpu_pme: bool,
 ) -> Result<GpuSession, String> {
     use gumol_gpu::{
         check_gpu_compatibility, coulomb_gpu_compatible, GpuAccelerator, GpuForceProvider,
@@ -814,7 +820,10 @@ fn setup_gpu_acceleration(
         None => GpuAccelerator::new(),
     };
     match accelerator {
-        Ok(accelerator) => {
+        Ok(mut accelerator) => {
+            if !gpu_pme {
+                accelerator.set_gpu_pme(false);
+            }
             let compat = check_gpu_compatibility(system, accelerator.profile());
             let coulomb_ok = coulomb_gpu_compatible(system);
             if strict && !compat.compatible {
@@ -823,7 +832,7 @@ fn setup_gpu_acceleration(
             }
             if require_coulomb && !coulomb_ok {
                 return Err(
-                    "GPU Coulomb required but no device kernel applies (triclinic cell, no Coulomb solver, or an unsupported solver)"
+                    "GPU Coulomb required but no device kernel applies (no Coulomb solver or an unsupported solver)"
                         .into(),
                 );
             }
@@ -862,6 +871,7 @@ fn setup_gpu_acceleration(
     _profile_name: Option<&str>,
     strict: bool,
     require_coulomb: bool,
+    _gpu_pme: bool,
 ) -> Result<GpuSession, String> {
     let message = "Gumol was built without CUDA support; build with --features gpu";
     if strict || require_coulomb {
@@ -897,8 +907,9 @@ fn format_elapsed(elapsed: Duration) -> String {
 fn cli_checkpoint_digests(input: &str) -> Result<(String, String), String> {
     use sha2::{Digest, Sha256};
 
-    let bytes = std::fs::read(input)
-        .map_err(|error| format!("cannot read input file '{input}' for checkpoint digest: {error}"))?;
+    let bytes = std::fs::read(input).map_err(|error| {
+        format!("cannot read input file '{input}' for checkpoint digest: {error}")
+    })?;
     let input_sha = format!("{:x}", Sha256::digest(&bytes));
     let mut bundle = Sha256::new();
     bundle.update(b"gumol-cli-checkpoint-bundle-v1\0");

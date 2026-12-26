@@ -46,7 +46,7 @@ pub struct GpuCompatibility {
 /// - Every configured pair interaction must have an exact GPU representation
 /// - Bonded terms and global potentials are added separately on the CPU.
 ///   Real-space Coulomb has its own device path.
-/// - Periodic orthorhombic cell (or infinite)
+/// - Periodic orthorhombic, triclinic, or infinite cell
 /// - Particle count within profile limits
 ///
 /// Additionally checks if neighbor list should be used based on system size.

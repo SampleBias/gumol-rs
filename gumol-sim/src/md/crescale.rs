@@ -269,8 +269,9 @@ impl CRescaleBarostat {
         (-2.0 * u1.ln()).sqrt() * (2.0 * std::f64::consts::PI * u2).cos()
     }
 
-    /// Scale the orthorhombic cell and shift whole-molecule COM positions and velocities
-    /// rigidly so intramolecular bond lengths and radial velocities stay invariant.
+    /// Scale the orthorhombic cell and shift bond-graph unwrapped whole-molecule
+    /// COM positions and velocities rigidly so intramolecular bond lengths and
+    /// radial velocities stay invariant even for molecules straddling PBC.
     fn apply_molecular_cell_scale(
         system: &mut System,
         scale: [f64; 3],
@@ -279,40 +280,107 @@ impl CRescaleBarostat {
             return Ok(());
         }
         let cell = system.cell;
-        let ranges: Vec<(usize, usize)> =
-            system.molecules().map(|m| (m.indexes().start, m.indexes().end)).collect();
+        let lengths = cell.lengths();
+        let new_lengths = [
+            lengths[0] * scale[0],
+            lengths[1] * scale[1],
+            lengths[2] * scale[2],
+        ];
+        if new_lengths.iter().any(|&d| !d.is_finite() || d <= 0.0) {
+            return Err(SimulationError::Integration(
+                "C-rescale barostat produced non-positive or non-finite cell lengths".into(),
+            ));
+        }
+        if let Some(maximum_cutoff) = system.maximum_cutoff() {
+            if new_lengths.iter().any(|&d| 0.5 * d <= maximum_cutoff) {
+                return Err(SimulationError::Integration(
+                    "C-rescale barostat shrank the cell below twice the maximum interaction cutoff"
+                        .into(),
+                ));
+            }
+        }
 
-        // Compute unwrapped molecular COMs and COM velocities before mutating cell/coords.
+        // Snapshot molecule ranges and covalent bond adjacency before mutating coordinates.
+        let mol_topology: Vec<(usize, usize, Vec<Vec<usize>>)> = system
+            .molecules()
+            .map(|m| {
+                let start = m.indexes().start;
+                let end = m.indexes().end;
+                let len = end.saturating_sub(start);
+                let mut adj = vec![Vec::new(); len];
+                for bond in m.bonds() {
+                    let i = bond.i();
+                    let j = bond.j();
+                    if i >= start && i < end && j >= start && j < end {
+                        adj[i - start].push(j - start);
+                        adj[j - start].push(i - start);
+                    }
+                }
+                (start, end, adj)
+            })
+            .collect();
+
         let (masses, positions, velocities) = system.phase_space_with_masses_mut();
-        for (start, end) in ranges {
-            if start >= end {
+        let mut whole = Vec::new();
+        let mut visited = Vec::new();
+        let mut queue = std::collections::VecDeque::new();
+
+        for (start, end, adj) in mol_topology {
+            let len = end.saturating_sub(start);
+            if len == 0 {
                 continue;
             }
-            let anchor = positions[start];
+            // BFS bond-graph unwrapping keeps both PBC-straddling small molecules
+            // and macromolecules wider than L/2 intact across periodic boundaries.
+            whole.clear();
+            whole.resize(len, Vector3D::zero());
+            visited.clear();
+            visited.resize(len, false);
+            queue.clear();
+
+            whole[0] = positions[start];
+            visited[0] = true;
+            queue.push_back(0);
+            while let Some(u) = queue.pop_front() {
+                let raw_u = positions[start + u];
+                for &v in &adj[u] {
+                    if !visited[v] {
+                        let mut delta = positions[start + v] - raw_u;
+                        cell.vector_image(&mut delta);
+                        whole[v] = whole[u] + delta;
+                        visited[v] = true;
+                        queue.push_back(v);
+                    }
+                }
+            }
+            // Fallback for any disconnected non-bonded atoms inside a molecule group.
+            for local in 0..len {
+                if !visited[local] {
+                    let mut delta = positions[start + local] - positions[start];
+                    cell.vector_image(&mut delta);
+                    whole[local] = whole[0] + delta;
+                }
+            }
+
             let mut total_mass = 0.0;
-            let mut com_rel = Vector3D::zero();
+            let mut com_sum = Vector3D::zero();
             let mut v_com = Vector3D::zero();
-            for idx in start..end {
+            for local in 0..len {
+                let idx = start + local;
                 let m = masses[idx];
-                let mut rel = positions[idx] - anchor;
-                cell.vector_image(&mut rel);
                 total_mass += m;
-                com_rel += m * rel;
+                com_sum += m * whole[local];
                 v_com += m * velocities[idx];
             }
             let (com, com_vel) = if total_mass > 0.0 {
-                (anchor + com_rel / total_mass, v_com / total_mass)
+                (com_sum / total_mass, v_com / total_mass)
             } else {
-                let n = (end - start) as f64;
-                let mut avg_rel = Vector3D::zero();
-                let mut avg_v = Vector3D::zero();
-                for idx in start..end {
-                    let mut rel = positions[idx] - anchor;
-                    cell.vector_image(&mut rel);
-                    avg_rel += rel;
-                    avg_v += velocities[idx];
-                }
-                (anchor + avg_rel / n, avg_v / n)
+                let n = len as f64;
+                let avg_pos = whole.iter().copied().fold(Vector3D::zero(), |a, b| a + b) / n;
+                let avg_v =
+                    (start..end).map(|idx| velocities[idx]).fold(Vector3D::zero(), |a, b| a + b)
+                        / n;
+                (avg_pos, avg_v)
             };
             let pos_shift = Vector3D::new(
                 (scale[0] - 1.0) * com[0],
@@ -324,8 +392,10 @@ impl CRescaleBarostat {
                 (1.0 / scale[1] - 1.0) * com_vel[1],
                 (1.0 / scale[2] - 1.0) * com_vel[2],
             );
-            for idx in start..end {
-                positions[idx] += pos_shift;
+            // Write unwrapped shifted positions so PBC-straddling bonds stay exact after box resize.
+            for local in 0..len {
+                let idx = start + local;
+                positions[idx] = whole[local] + pos_shift;
                 velocities[idx] += vel_shift;
             }
         }
@@ -336,20 +406,16 @@ impl CRescaleBarostat {
             [0.0, 0.0, scale[2]],
         ]);
         system.cell.scale_mut(scale_matrix);
-        if let Some(maximum_cutoff) = system.maximum_cutoff() {
-            if system.cell.lengths().iter().any(|&d| 0.5 * d <= maximum_cutoff) {
-                return Err(SimulationError::Integration(
-                    "C-rescale barostat shrank the cell below twice the maximum interaction cutoff"
-                        .into(),
-                ));
-            }
-        }
         Ok(())
     }
 
     /// Compute the next step's Bernetti-Bussi (2020) stochastic scaling factors from the
     /// completed full-step stress tensor and current volume.
-    fn compute_next_scale(&mut self, stress: Matrix3, volume: f64) -> Result<[f64; 3], SimulationError> {
+    fn compute_next_scale(
+        &mut self,
+        stress: Matrix3,
+        volume: f64,
+    ) -> Result<[f64; 3], SimulationError> {
         if !volume.is_finite() || volume <= 0.0 {
             return Err(SimulationError::Integration(
                 "C-rescale requires a finite positive cell volume".into(),
@@ -376,9 +442,9 @@ impl CRescaleBarostat {
                 let xi_z = self.sample_standard_normal();
                 let drift_a =
                     -(2.0 / 3.0) * self.compressibility * dt_over_tau * (self.pressure - p_xy);
-                let noise_a =
-                    ((4.0 / 3.0) * kbt * self.compressibility * dt_over_tau / volume).sqrt()
-                        * xi_xy;
+                let noise_a = ((4.0 / 3.0) * kbt * self.compressibility * dt_over_tau / volume)
+                    .sqrt()
+                    * xi_xy;
                 let eps_xy = (0.5 * (drift_a + noise_a))
                     .clamp(-MAX_LOG_STRAIN_PER_STEP, MAX_LOG_STRAIN_PER_STEP);
                 let drift_z =
@@ -515,6 +581,10 @@ impl Integrator for CRescaleBarostat {
         self.constraints.frozen_degrees(system)
     }
 
+    fn is_crescale_barostat(&self) -> bool {
+        true
+    }
+
     fn capture_crescale_state(
         &self,
         system: &System,
@@ -554,12 +624,8 @@ impl Integrator for CRescaleBarostat {
         self.constraints.prepare(system);
         system.try_forces_into(&mut self.forces)?;
         self.accelerations = vec![Vector3D::zero(); system.size()];
-        for ((&mass, acceleration), force) in system
-            .particles()
-            .mass
-            .iter()
-            .zip(&mut self.accelerations)
-            .zip(&self.forces)
+        for ((&mass, acceleration), force) in
+            system.particles().mass.iter().zip(&mut self.accelerations).zip(&self.forces)
         {
             if mass > 0.0 {
                 *acceleration = force / mass;
@@ -617,6 +683,8 @@ impl Integrator for CRescaleBarostat {
         self.constraints.constrain_velocities(system);
 
         // Compute completed full-step stress tensor including exact constraint virial.
+        // Note: `system.stress()` evaluates the CPU atomic virial; GPU virial
+        // offloading for large membrane NPT runs is tracked separately.
         let volume = system.volume();
         let atomic_stress = system.stress();
         let constraint_virial = if self.constraints.requested() {
@@ -880,5 +948,52 @@ mod tests {
             assert_eq!(a[1].to_bits(), b[1].to_bits());
             assert_eq!(a[2].to_bits(), b[2].to_bits());
         }
+    }
+
+    #[test]
+    fn crescale_preserves_pbc_straddling_water_bond_lengths() {
+        let mut system = System::with_cell(UnitCell::cubic(20.0));
+        // Place a water molecule straddling the x = 0 / x = 20 periodic boundary in raw coordinates:
+        // O at x = 19.80, H1 wrapped to x = 0.7572 (minimum-image dx = +0.9572),
+        // H2 at x = 19.5600, y = 0.9267 (angle ~ 104.52 deg).
+        let angle = 104.52_f64.to_radians();
+        let o_pos = Vector3D::new(19.80, 10.0, 10.0);
+        let h1_pos = Vector3D::new(0.7572, 10.0, 10.0);
+        let h2_pos = Vector3D::new(19.80 + 0.9572 * angle.cos(), 10.0 + 0.9572 * angle.sin(), 10.0);
+
+        let mut o = Particle::with_position("O", o_pos);
+        o.mass = 15.9994;
+        let mut h1 = Particle::with_position("H", h1_pos);
+        h1.mass = 1.008;
+        let mut h2 = Particle::with_position("H", h2_pos);
+        h2.mass = 1.008;
+        let mut water = Molecule::new(o);
+        water.add_particle_bonded_to(0, h1);
+        water.add_particle_bonded_to(0, h2);
+        system.add_molecule(water);
+
+        let d_oh1_before = system.distance(0, 1);
+        let d_oh2_before = system.distance(0, 2);
+        let d_hh_before = system.distance(1, 2);
+
+        CRescaleBarostat::apply_molecular_cell_scale(&mut system, [1.04, 0.97, 1.02])
+            .expect("PBC-straddling molecular scale should succeed");
+
+        let d_oh1_after = system.distance(0, 1);
+        let d_oh2_after = system.distance(0, 2);
+        let d_hh_after = system.distance(1, 2);
+
+        assert!(
+            (d_oh1_after - d_oh1_before).abs() < 1e-12,
+            "PBC-straddling O-H1 bond stretched: before={d_oh1_before}, after={d_oh1_after}"
+        );
+        assert!(
+            (d_oh2_after - d_oh2_before).abs() < 1e-12,
+            "PBC-straddling O-H2 bond stretched: before={d_oh2_before}, after={d_oh2_after}"
+        );
+        assert!(
+            (d_hh_after - d_hh_before).abs() < 1e-12,
+            "PBC-straddling H-H distance changed: before={d_hh_before}, after={d_hh_after}"
+        );
     }
 }

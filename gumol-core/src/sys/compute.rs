@@ -189,29 +189,36 @@ impl Forces {
                 // For very large single chains (e.g., protein chains with >1024 dihedrals),
                 // compute trigonometric derivatives in parallel and reduce in deterministic order.
                 if terms.dihedrals.len() >= 1024 {
-                    let deltas: Vec<(usize, usize, usize, usize, Vector3D, Vector3D, Vector3D, Vector3D)> =
-                        terms
-                            .dihedrals
-                            .par_iter()
-                            .filter_map(|dihedral| {
-                                let (i, j, k, m) =
-                                    (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
-                                let potential = system.dihedral_potential(i, j, k, m)?;
-                                let (phi, d1, d2, d3, d4) =
-                                    system.dihedral_and_derivatives(i, j, k, m);
-                                let force = potential.force(phi);
-                                Some((
-                                    i - base,
-                                    j - base,
-                                    k - base,
-                                    m - base,
-                                    force * d1,
-                                    force * d2,
-                                    force * d3,
-                                    force * d4,
-                                ))
-                            })
-                            .collect();
+                    let deltas: Vec<(
+                        usize,
+                        usize,
+                        usize,
+                        usize,
+                        Vector3D,
+                        Vector3D,
+                        Vector3D,
+                        Vector3D,
+                    )> = terms
+                        .dihedrals
+                        .par_iter()
+                        .filter_map(|dihedral| {
+                            let (i, j, k, m) =
+                                (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                            let potential = system.dihedral_potential(i, j, k, m)?;
+                            let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                            let force = potential.force(phi);
+                            Some((
+                                i - base,
+                                j - base,
+                                k - base,
+                                m - base,
+                                force * d1,
+                                force * d2,
+                                force * d3,
+                                force * d4,
+                            ))
+                        })
+                        .collect();
                     for (i, j, k, m, fi, fj, fk, fm) in deltas {
                         mol_forces[i] += fi;
                         mol_forces[j] += fj;
@@ -220,8 +227,7 @@ impl Forces {
                     }
                 } else {
                     for dihedral in &terms.dihedrals {
-                        let (i, j, k, m) =
-                            (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+                        let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
                         let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
                         if let Some(potential) = system.dihedral_potential(i, j, k, m) {
                             let force = potential.force(phi);
@@ -280,10 +286,7 @@ impl Forces {
                     .par_iter()
                     .map(|improper| {
                         let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(
-                            improper.i,
-                            improper.j,
-                            improper.k,
-                            improper.m,
+                            improper.i, improper.j, improper.k, improper.m,
                         );
                         let force = improper.potential.force(phi);
                         (

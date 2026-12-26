@@ -191,9 +191,9 @@ impl ConstraintModel {
             model.add_molecule(system, molecule.bonds(), molecule.angles(), molecule.size());
             if model.bonds.len() > before {
                 let range = molecule.indexes();
-                let in_range = model.bonds[before..]
-                    .iter()
-                    .all(|b| b.i >= range.start && b.i < range.end && b.j >= range.start && b.j < range.end);
+                let in_range = model.bonds[before..].iter().all(|b| {
+                    b.i >= range.start && b.i < range.end && b.j >= range.start && b.j < range.end
+                });
                 if range.start >= prev_end && in_range {
                     let local_bonds = model.bonds[before..]
                         .iter()
@@ -412,9 +412,10 @@ impl ConstraintModel {
         let bond_worst = if self.bonds.len() >= 256 {
             self.bonds
                 .par_iter()
-                .try_fold(|| 0.0_f64, |acc, &constraint| -> Result<f64, String> {
-                    Ok(acc.max(check(constraint)?))
-                })
+                .try_fold(
+                    || 0.0_f64,
+                    |acc, &constraint| -> Result<f64, String> { Ok(acc.max(check(constraint)?)) },
+                )
                 .try_reduce(|| 0.0_f64, |a, b| Ok(a.max(b)))?
         } else {
             let mut worst = 0.0_f64;
@@ -528,9 +529,8 @@ impl ConstraintModel {
                         }
                         worst = 0.0_f64;
                         for constraint in constraints {
-                            worst = worst.max(radial_velocity(
-                                cell, pos_slice, water_vel, constraint,
-                            ));
+                            worst =
+                                worst.max(radial_velocity(cell, pos_slice, water_vel, constraint));
                         }
                         if worst < RADIAL_VELOCITY_TOLERANCE {
                             return Ok(());

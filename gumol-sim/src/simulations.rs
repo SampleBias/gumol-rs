@@ -146,9 +146,7 @@ impl Simulation {
                 ));
             }
         }
-        self.propagator
-            .validate_system(system)
-            .map_err(SimulationError::Validation)?;
+        self.propagator.validate_system(system).map_err(SimulationError::Validation)?;
         self.completed_steps = 0;
         self.physical_time_fs = self.propagator.timestep_fs().map(|_| 0.0);
         if self.physical_time_fs.is_some()

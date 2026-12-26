@@ -773,7 +773,8 @@ impl Pme {
                     .map(|(values, influences)| {
                         let mut e_acc = 0.0_f64;
                         let mut v_acc = Matrix3::zero();
-                        for (value, &(prefactor, k, factor, mult)) in values.iter_mut().zip(influences)
+                        for (value, &(prefactor, k, factor, mult)) in
+                            values.iter_mut().zip(influences)
                         {
                             let weight = mult * prefactor * value.norm_sqr();
                             e_acc += weight;
@@ -1028,7 +1029,10 @@ impl CoulombicPotential for SharedPme {
         pme.reciprocal_atomic_virial(configuration)
     }
 
-    fn pme_reciprocal_header(&self, configuration: &Configuration) -> Option<([usize; 3], usize, f64)> {
+    fn pme_reciprocal_header(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<([usize; 3], usize, f64)> {
         let mut pme = self.write();
         pme.prepare(&configuration.cell);
         Some((pme.grid, pme.order, pme.alpha()))

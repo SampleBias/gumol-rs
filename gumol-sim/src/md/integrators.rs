@@ -215,6 +215,10 @@ pub trait Integrator {
     ) -> Result<(), String> {
         Err("integrator does not support restoring a constrained velocity-Verlet state".into())
     }
+    /// Whether this integrator is a C-rescale NPT barostat exposing `CRescaleState`.
+    fn is_crescale_barostat(&self) -> bool {
+        false
+    }
     /// Capture a supported C-rescale NPT barostat state at a completed step.
     fn capture_crescale_state(
         &self,
@@ -614,7 +618,8 @@ impl Integrator for VelocityVerlet {
         }
 
         // Update velocities at t + ∆t
-        for (velocity, acceleration) in system.velocities_mut().iter_mut().zip(&self.accelerations) {
+        for (velocity, acceleration) in system.velocities_mut().iter_mut().zip(&self.accelerations)
+        {
             *velocity += 0.5 * dt * acceleration;
         }
         self.constraints.constrain_velocities(system);
