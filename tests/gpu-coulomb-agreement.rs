@@ -165,7 +165,7 @@ fn wolf_infinite_cell_matches_cpu() {
 }
 
 #[test]
-fn wolf_triclinic_stays_on_cpu() {
+fn wolf_triclinic_matches_cpu() {
     let Some(gpu) = accelerator() else { return };
     let mut system = System::with_cell(UnitCell::triclinic(18.0, 16.0, 14.0, 75.0, 80.0, 85.0));
     for (charge, position) in [
@@ -181,7 +181,7 @@ fn wolf_triclinic_stays_on_cpu() {
     }
     system.set_coulomb_potential(Box::new(Wolf::new(6.0)));
 
-    assert!(gpu.evaluate_coulomb(&system).expect("dispatch").is_none());
+    assert!(gpu.evaluate_coulomb(&system).expect("dispatch").is_some());
     let mut provider = GpuForceProvider::new(gpu);
     let mut profile = provider.accelerator().profile().clone();
     profile.min_atoms_for_gpu = 2;
@@ -190,9 +190,10 @@ fn wolf_triclinic_stays_on_cpu() {
     let mut want = Vec::new();
     Forces.compute_into(&system, &mut want);
     close_forces(&got, &want);
-    let (calls, fallbacks, _) = provider.stats().coulomb_snapshot();
-    assert_eq!(calls, 0);
-    assert!(fallbacks > 0);
+    let (calls, fallbacks, errors) = provider.stats().coulomb_snapshot();
+    assert_eq!(calls, 1);
+    assert_eq!(fallbacks, 0);
+    assert_eq!(errors, 0);
 }
 
 #[test]

@@ -383,7 +383,19 @@ def execute(worker, root, spec, start, end, lock_fd):
         for kind, key in ((resource.RLIMIT_AS, "address_space_mib"), (resource.RLIMIT_FSIZE, "file_limit_mib")):
             bound = spec[key]*1024**2
             resource.setrlimit(kind, (bound, bound))
-    env = {k: os.environ[k] for k in ("PATH", "LD_LIBRARY_PATH", "CUDA_VISIBLE_DEVICES", "GUMOL_STUDY_PME_SPACING") if k in os.environ}
+    env = {
+        k: os.environ[k]
+        for k in (
+            "PATH",
+            "LD_LIBRARY_PATH",
+            "CUDA_VISIBLE_DEVICES",
+            "GUMOL_STUDY_PME_SPACING",
+            "GUMOL_GPU_PME",
+            "GUMOL_CUFFT_LIB",
+            "GUMOL_PRINT_PROFILE",
+        )
+        if k in os.environ
+    }
     threads = spec.get("rayon_threads", 4 if "target_host" in spec else 1)
     env.update(RAYON_NUM_THREADS=str(threads), LC_ALL="C")
     before = time.monotonic()
