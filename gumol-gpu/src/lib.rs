@@ -521,7 +521,8 @@ impl GpuForceProvider {
 
     /// Require pair and configured Coulomb real-space work to use CUDA.
     /// Bonded terms, corrections and reciprocal work may still run on the CPU.
-    /// Failures panic and are caught by the CLI simulation boundary.
+    /// Fallible callers (`try_forces_into`, `Simulation::try_run`) receive a
+    /// typed [`gumol_core::ForceError`] instead of panicking.
     pub fn with_strict_mode(mut self, strict: bool) -> Self {
         self.strict = strict;
         self
@@ -551,6 +552,14 @@ impl gumol_core::ForceProvider for GpuForceProvider {
     }
 
     fn forces_into(&self, system: &System, forces: &mut Vec<Vector3D>) {
+        self.try_forces_into(system, forces).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_forces_into(
+        &self,
+        system: &System,
+        forces: &mut Vec<Vector3D>,
+    ) -> Result<(), gumol_core::ForceError> {
         let outcome = {
             let _timer = gumol_core::profiling::span("gpu_pair_path");
             self.accelerator.compute_pair_forces_into(system, forces)
@@ -578,7 +587,7 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                         .unwrap_or_else(|| "GPU path unavailable".into()),
                 };
                 if self.strict {
-                    panic!("GPU required but force computation fell back: {reason}");
+                    return Err(gumol_core::ForceError::GpuFallback { reason });
                 }
                 if self.stats.fallback_calls.load(Ordering::Relaxed) == 1 {
                     log::warn!("GPU force computation fell back to CPU: {reason}");
@@ -586,15 +595,20 @@ impl gumol_core::ForceProvider for GpuForceProvider {
                 Forces.compute_without_coulomb(system, forces);
             }
         }
-        self.merge_coulomb(system, forces);
+        self.merge_coulomb(system, forces)?;
         Forces.apply_force_capping(system, forces);
+        Ok(())
     }
 }
 
 impl GpuForceProvider {
-    fn merge_coulomb(&self, system: &System, forces: &mut [Vector3D]) {
+    fn merge_coulomb(
+        &self,
+        system: &System,
+        forces: &mut [Vector3D],
+    ) -> Result<(), gumol_core::ForceError> {
         if system.coulomb_potential().is_none() {
-            return;
+            return Ok(());
         }
         match self.accelerator.evaluate_coulomb(system) {
             Ok(Some(output)) => {
@@ -602,26 +616,33 @@ impl GpuForceProvider {
                     *force += extra;
                 }
                 self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
+                Ok(())
             }
             Ok(None) => {
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
-                    panic!("GPU required but Coulomb computation fell back: no supported device kernel");
+                    return Err(gumol_core::ForceError::GpuCoulombFallback {
+                        reason: "no supported device kernel".into(),
+                    });
                 }
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
                 }
+                Ok(())
             }
             Err(error) => {
                 self.stats.coulomb_errors.fetch_add(1, Ordering::Relaxed);
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
-                    panic!("GPU required but Coulomb computation failed: {error}");
+                    return Err(gumol_core::ForceError::GpuCoulombFallback {
+                        reason: error.to_string(),
+                    });
                 }
                 log::warn!("GPU Coulomb fell back to CPU: {error}");
                 if let Some(coulomb) = system.coulomb_potential() {
                     coulomb.forces(system, forces);
                 }
+                Ok(())
             }
         }
     }

@@ -2,7 +2,10 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use crate::propagator::{Propagator, TemperatureStrategy};
-use crate::recovery::ExperimentalNptCheckpoint;
+use crate::recovery::{
+    CliCheckpoint, ExperimentalNptCheckpoint, FixedCellPhaseSpace, OrthorhombicPhaseSpace,
+};
+use crate::SimulationError;
 use gumol_core::{DegreesOfFreedom, System};
 
 use super::VelocityVerlet;
@@ -20,6 +23,7 @@ pub struct MolecularDynamics {
     molecular_barostat: Option<ExperimentalMolecularMonteCarloBarostat>,
     pending_npt_resume: Option<(ExperimentalNptCheckpoint, String, String)>,
     resumed_npt_segment_consumed: bool,
+    pending_cli_resume: bool,
 }
 
 impl MolecularDynamics {
@@ -39,6 +43,7 @@ impl MolecularDynamics {
             molecular_barostat: None,
             pending_npt_resume: None,
             resumed_npt_segment_consumed: false,
+            pending_cli_resume: false,
         }
     }
 
@@ -176,6 +181,7 @@ impl MolecularDynamics {
             molecular_barostat: Some(barostat),
             pending_npt_resume: Some((checkpoint.clone(), input.into(), bundle.into())),
             resumed_npt_segment_consumed: false,
+            pending_cli_resume: false,
         };
         system.simulated_degrees_of_freedom = md.degrees_of_freedom(&system);
         Ok((md, system))
@@ -240,35 +246,55 @@ impl Propagator for MolecularDynamics {
     }
 
     fn setup(&mut self, system: &mut System) {
-        self.validate_system(system).expect("experimental molecular NPT system");
+        self.try_setup(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.validate_system(system).map_err(SimulationError::Validation)?;
         if let Some(barostat) = &self.molecular_barostat {
-            self.check_molecular_barostat(barostat)
-                .expect("experimental molecular NPT settings");
+            self.check_molecular_barostat(barostat).map_err(SimulationError::Validation)?;
         }
         if self.pending_npt_resume.take().is_some() {
             self.resumed_npt_segment_consumed = true;
-            return;
+            return Ok(());
         }
-        self.integrator.setup(system);
+        if self.pending_cli_resume {
+            self.pending_cli_resume = false;
+            for control in &mut self.controls {
+                control.setup(system);
+            }
+            return Ok(());
+        }
+        self.integrator.try_setup(system)?;
         if self.molecular_barostat.is_some() {
             let kinetic = system.kinetic_energy();
-            assert!(kinetic.is_finite() && kinetic > 1e-10,
-                "experimental molecular NPT requires nonzero kinetic energy after constraint projection");
+            if !kinetic.is_finite() || kinetic <= 1e-10 {
+                return Err(SimulationError::Validation(
+                    "experimental molecular NPT requires nonzero kinetic energy after constraint projection"
+                        .into(),
+                ));
+            }
         }
         for control in &mut self.controls {
             control.setup(system);
         }
         if let Some(barostat) = &mut self.molecular_barostat {
-            barostat.setup(system).expect("experimental molecular NPT setup");
+            barostat.setup(system).map_err(SimulationError::Validation)?;
         }
+        Ok(())
     }
 
     fn propagate(&mut self, system: &mut System) {
-        assert!(
-            self.pending_npt_resume.is_none(),
-            "NPT resume must pass setup before propagation"
-        );
-        self.integrator.integrate(system);
+        self.try_propagate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_propagate(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        if self.pending_npt_resume.is_some() {
+            return Err(SimulationError::Validation(
+                "NPT resume must pass setup before propagation".into(),
+            ));
+        }
+        self.integrator.try_integrate(system)?;
 
         if let Some(ref mut thermostat) = self.thermostat {
             thermostat.apply(system);
@@ -278,10 +304,175 @@ impl Propagator for MolecularDynamics {
             control.control(system);
         }
         if let Some(barostat) = &mut self.molecular_barostat {
-            if barostat.advance(system).expect("experimental molecular volume trial") {
+            if barostat.advance(system).map_err(SimulationError::Integration)? {
                 self.integrator
                     .refresh_after_volume_move(system)
-                    .expect("refresh forces after accepted molecular volume trial");
+                    .map_err(|msg| SimulationError::Integration(msg.into()))?;
+            }
+        }
+        Ok(())
+    }
+
+    fn capture_cli_checkpoint(
+        &self,
+        system: &System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<CliCheckpoint, String> {
+        if self.molecular_barostat.is_some() {
+            let checkpoint = self.capture_experimental_npt_checkpoint(
+                system,
+                input_sha256,
+                bundle_sha256,
+            )?;
+            return Ok(CliCheckpoint::ExperimentalNpt { checkpoint });
+        }
+        let thermostat_json = match &self.thermostat {
+            Some(t) => Some(t.csvr_random_state().map_err(str::to_owned)?.to_json()),
+            None => None,
+        };
+        if self.integrator.constrained_degrees_of_freedom(system) > 0 {
+            let phase = FixedCellPhaseSpace::capture(system, input_sha256)?;
+            let integrator =
+                self.integrator.capture_constrained_state(system, input_sha256, bundle_sha256)?;
+            Ok(CliCheckpoint::ConstrainedNvt {
+                version: 1,
+                phase,
+                integrator,
+                thermostat: thermostat_json,
+            })
+        } else {
+            let phase = FixedCellPhaseSpace::capture(system, input_sha256)?;
+            let integrator = self.integrator.capture_unconstrained_state(system, input_sha256)?;
+            Ok(CliCheckpoint::UnconstrainedNvt {
+                version: 1,
+                input_bundle_sha256: bundle_sha256.to_owned(),
+                phase,
+                integrator,
+                thermostat: thermostat_json,
+            })
+        }
+    }
+
+    fn restore_cli_checkpoint(
+        &mut self,
+        checkpoint: &CliCheckpoint,
+        system: &mut System,
+        input_sha256: &str,
+        bundle_sha256: &str,
+    ) -> Result<(), String> {
+        match checkpoint {
+            CliCheckpoint::UnconstrainedNvt {
+                version,
+                input_bundle_sha256,
+                phase,
+                integrator,
+                thermostat,
+            } => {
+                if *version != 1 {
+                    return Err("unsupported unconstrained NVT checkpoint version".into());
+                }
+                if input_bundle_sha256 != bundle_sha256 {
+                    return Err("checkpoint input bundle digest does not match current input".into());
+                }
+                if self.molecular_barostat.is_some()
+                    || self.integrator.constrained_degrees_of_freedom(system) > 0
+                {
+                    return Err(
+                        "unconstrained NVT checkpoint cannot restore constrained or NPT dynamics"
+                            .into(),
+                    );
+                }
+                let mut restored_system = system.clone();
+                phase.restore(&mut restored_system, input_sha256)?;
+                match (&mut self.thermostat, thermostat) {
+                    (Some(t), Some(val)) => {
+                        t.restore_csvr_random_state(&CSVRRandomState::from_json(val)?)
+                            .map_err(str::to_owned)?;
+                    }
+                    (None, None) => {}
+                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                }
+                self.integrator
+                    .restore_unconstrained_state(integrator, &restored_system, input_sha256)?;
+                *system = restored_system;
+                self.pending_cli_resume = true;
+                Ok(())
+            }
+            CliCheckpoint::ConstrainedNvt {
+                version,
+                phase,
+                integrator,
+                thermostat,
+            } => {
+                if *version != 1 {
+                    return Err("unsupported constrained NVT checkpoint version".into());
+                }
+                if self.molecular_barostat.is_some()
+                    || self.integrator.constrained_degrees_of_freedom(system) == 0
+                {
+                    return Err(
+                        "constrained NVT checkpoint requires constrained fixed-cell dynamics".into(),
+                    );
+                }
+                let mut restored_system = system.clone();
+                phase.restore(&mut restored_system, input_sha256)?;
+                let count = self.integrator.constrained_degrees_of_freedom(&restored_system);
+                restored_system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(count);
+                match (&mut self.thermostat, thermostat) {
+                    (Some(t), Some(val)) => {
+                        t.restore_csvr_random_state(&CSVRRandomState::from_json(val)?)
+                            .map_err(str::to_owned)?;
+                    }
+                    (None, None) => {}
+                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                }
+                self.integrator.restore_constrained_state(
+                    integrator,
+                    &restored_system,
+                    input_sha256,
+                    bundle_sha256,
+                )?;
+                *system = restored_system;
+                self.pending_cli_resume = true;
+                Ok(())
+            }
+            CliCheckpoint::ExperimentalNpt { checkpoint } => {
+                let barostat = self
+                    .molecular_barostat
+                    .as_mut()
+                    .ok_or("NPT checkpoint requires molecular Monte Carlo barostat in input")?;
+                let thermostat = self
+                    .thermostat
+                    .as_mut()
+                    .ok_or("NPT checkpoint requires a CSVR thermostat in input")?;
+                let (phase_json, integrator_json, thermostat_val, barostat_val) =
+                    checkpoint.validated_parts()?;
+                let mut restored_system = system.clone();
+                OrthorhombicPhaseSpace::from_json(phase_json)?.restore(
+                    &mut restored_system,
+                    input_sha256,
+                    bundle_sha256,
+                )?;
+                let count = self.integrator.constrained_degrees_of_freedom(&restored_system);
+                restored_system.simulated_degrees_of_freedom = DegreesOfFreedom::Frozen(count);
+                self.integrator.restore_constrained_state(
+                    &crate::md::ConstrainedVelocityVerletState::from_json(integrator_json)?,
+                    &restored_system,
+                    input_sha256,
+                    bundle_sha256,
+                )?;
+                thermostat
+                    .restore_csvr_random_state(&CSVRRandomState::from_json(thermostat_val)?)
+                    .map_err(str::to_owned)?;
+                barostat.setup(&restored_system)?;
+                barostat.restore_random_state(
+                    &crate::md::MolecularBarostatState::from_json(barostat_val)?,
+                    &restored_system,
+                )?;
+                *system = restored_system;
+                self.pending_cli_resume = true;
+                Ok(())
             }
         }
     }

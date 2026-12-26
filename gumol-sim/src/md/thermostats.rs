@@ -139,7 +139,7 @@ impl BerendsenThermostat {
             return Err("invalid reference-bounded thermostat scale".into());
         }
         let factor = factor.clamp(0.8, 1.25);
-        for velocity in system.particles_mut().velocity {
+        for velocity in system.velocities_mut() {
             *velocity *= factor;
         }
         Ok(())
@@ -154,7 +154,7 @@ impl Thermostat for BerendsenThermostat {
             return;
         }
         let factor = f64::sqrt(1.0 + (self.temperature / instant_temperature - 1.0) / self.tau);
-        for velocity in system.particles_mut().velocity {
+        for velocity in system.velocities_mut() {
             *velocity *= factor;
         }
     }
@@ -435,7 +435,7 @@ impl Thermostat for CSVRThermostat {
             1.0
         };
         let alpha = sign * f64::sqrt(scale.max(0.0));
-        for velocity in system.particles_mut().velocity {
+        for velocity in system.velocities_mut() {
             *velocity *= alpha;
         }
     }

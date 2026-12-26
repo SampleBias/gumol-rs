@@ -16,7 +16,7 @@ use crate::energy::{CmapGrid, CmapTerm};
 use crate::sys::NeighborList;
 use crate::Dihedral;
 use crate::{AnglePotential, BondPath, BondPotential, DihedralPotential, PairInteraction};
-use crate::{Composition, EnergyEvaluator, ForceProvider, Interactions};
+use crate::{Composition, EnergyEvaluator, ForceError, ForceProvider, Interactions};
 use crate::{Configuration, Molecule, UnitCell};
 use crate::{CoulombicPotential, GlobalPotential};
 use crate::{Matrix3, Vector3D};
@@ -161,6 +161,7 @@ impl System {
             self.size()
         );
         self.atom_labels = labels;
+        self.configuration.bump_topology_revision();
     }
 
     /// Chemical labels, or an empty slice when this system has none.
@@ -675,11 +676,16 @@ impl System {
 
     /// Get the forces acting on all the particles in the system
     pub fn forces(&self) -> Vec<Vector3D> {
-        if let Some(ref provider) = self.force_provider {
-            provider.forces(self)
-        } else {
-            Forces.compute(self)
-        }
+        let mut forces = Vec::with_capacity(self.size());
+        self.forces_into(&mut forces);
+        forces
+    }
+
+    /// Fallibly compute the forces acting on all the particles in the system.
+    pub fn try_forces(&self) -> Result<Vec<Vector3D>, ForceError> {
+        let mut forces = Vec::with_capacity(self.size());
+        self.try_forces_into(&mut forces)?;
+        Ok(forces)
     }
 
     /// Compute the forces acting on all the particles in the system, reusing
@@ -687,10 +693,17 @@ impl System {
     /// `Vec` on every step of a simulation. On the default CPU path the
     /// buffer's storage is reused in place.
     pub fn forces_into(&self, buffer: &mut Vec<Vector3D>) {
+        self.try_forces_into(buffer).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    /// Fallibly compute forces into reusable `buffer`, propagating typed
+    /// [`ForceError`] failures from strict force providers without panicking.
+    pub fn try_forces_into(&self, buffer: &mut Vec<Vector3D>) -> Result<(), ForceError> {
         if let Some(ref provider) = self.force_provider {
-            provider.forces_into(self, buffer);
+            provider.try_forces_into(self, buffer)
         } else {
             Forces.compute_into(self, buffer);
+            Ok(())
         }
     }
 }
@@ -1075,5 +1088,84 @@ no potential defined for the dihedral angle ("Ar", "Ar", "He", "He")
         for line in messages.lines() {
             assert!(expected_warnings.contains(line));
         }
+    }
+
+    #[test]
+    fn topology_revision_tracks_structural_but_not_phase_space_mutations() {
+        let mut system = System::with_cell(crate::UnitCell::cubic(20.0));
+        let r0 = system.topology_revision();
+        system.add_molecule(Molecule::new(Particle::new("O")));
+        let r1 = system.topology_revision();
+        assert_ne!(r0, r1);
+        system.add_molecule(Molecule::new(Particle::new("H")));
+        let r2 = system.topology_revision();
+        assert_ne!(r1, r2);
+
+        // Phase-space-only mutation preserves topology_revision.
+        system.positions_mut()[0] = Vector3D::new(1.0, 2.0, 3.0);
+        system.velocities_mut()[0] = Vector3D::new(0.1, 0.2, 0.3);
+        let (pos, vel) = system.positions_and_velocities_mut();
+        pos[1] = Vector3D::new(2.0, 2.0, 3.0);
+        vel[1] = Vector3D::new(-0.1, 0.0, 0.0);
+        let (masses, pos2, vel2) = system.phase_space_with_masses_mut();
+        assert_eq!(masses.len(), 2);
+        pos2[0][0] += 0.5;
+        vel2[0][0] += 0.01;
+        assert_eq!(system.topology_revision(), r2);
+
+        // Structural mutations and general particles_mut bump topology_revision.
+        let _ = system.add_bond(0, 1);
+        let r3 = system.topology_revision();
+        assert_ne!(r2, r3);
+        system.particles_mut().charge[0] = -0.8;
+        let r4 = system.topology_revision();
+        assert_ne!(r3, r4);
+        system.set_atom_labels(vec![
+            crate::AtomLabel {
+                atom: "O".into(),
+                residue: "WAT".into(),
+                residue_number: 1,
+                atomic_number: 8,
+            },
+            crate::AtomLabel {
+                atom: "H".into(),
+                residue: "WAT".into(),
+                residue_number: 1,
+                atomic_number: 1,
+            },
+        ]);
+        let r5 = system.topology_revision();
+        assert_ne!(r4, r5);
+    }
+
+    #[test]
+    fn try_forces_into_propagates_typed_provider_error_without_panicking() {
+        use crate::{ForceError, ForceProvider};
+        use std::sync::Arc;
+
+        struct FailingProvider;
+        impl ForceProvider for FailingProvider {
+            fn forces(&self, _: &System) -> Vec<Vector3D> {
+                panic!("infallible forces() should not be called by try_forces_into")
+            }
+            fn try_forces_into(&self, _: &System, _: &mut Vec<Vector3D>) -> Result<(), ForceError> {
+                Err(ForceError::GpuFallback {
+                    reason: "triclinic test cell".into(),
+                })
+            }
+        }
+
+        let mut system = System::with_cell(crate::UnitCell::cubic(10.0));
+        system.add_molecule(Molecule::new(Particle::new("Ar")));
+        system.set_force_provider(Arc::new(FailingProvider));
+
+        let mut buf = Vec::new();
+        let err = system.try_forces_into(&mut buf).unwrap_err();
+        assert_eq!(
+            err,
+            ForceError::GpuFallback {
+                reason: "triclinic test cell".into(),
+            }
+        );
     }
 }

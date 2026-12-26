@@ -65,7 +65,7 @@ mod simulations;
 pub use self::mc::MonteCarlo;
 pub use self::md::MolecularDynamics;
 pub use self::min::Minimization;
-pub use self::simulations::Simulation;
+pub use self::simulations::{Simulation, SimulationError};
 
 mod velocities;
 pub use self::velocities::{BoltzmannVelocities, InitVelocities, UniformVelocities};

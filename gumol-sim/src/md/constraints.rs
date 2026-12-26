@@ -740,8 +740,7 @@ impl StepConstraints {
             return;
         }
         let inv_dt = 1.0 / timestep;
-        let particles = system.particles_mut();
-        for (velocity, correction) in particles.velocity.iter_mut().zip(&self.correction) {
+        for (velocity, correction) in system.velocities_mut().iter_mut().zip(&self.correction) {
             *velocity += *correction * inv_dt;
         }
     }
@@ -795,17 +794,11 @@ fn collect_velocities(system: &System) -> Vec<Vector3D> {
 }
 
 fn store_positions(system: &mut System, positions: &[Vector3D]) {
-    let particles = system.particles_mut();
-    for (index, position) in positions.iter().enumerate() {
-        particles.position[index] = *position;
-    }
+    system.positions_mut().copy_from_slice(positions);
 }
 
 fn store_velocities(system: &mut System, velocities: &[Vector3D]) {
-    let particles = system.particles_mut();
-    for (index, velocity) in velocities.iter().enumerate() {
-        particles.velocity[index] = *velocity;
-    }
+    system.velocities_mut().copy_from_slice(velocities);
 }
 
 fn light_atom(system: &System, i: usize, j: usize) -> Option<usize> {

@@ -4,6 +4,9 @@
 //! A propagator is responsible for updating the system during a simulation
 use gumol_core::{DegreesOfFreedom, System};
 
+use crate::recovery::CliCheckpoint;
+use crate::SimulationError;
+
 /// Possible temperature computation strategies. Different propagators needs
 /// different ways to compute the temperature: Monte Carlo temperature is a
 /// constant of the simulation, whereas for molecular dynamics we use the
@@ -88,8 +91,41 @@ pub trait Propagator {
     /// simulation.
     fn setup(&mut self, _: &mut System) {}
 
+    /// Fallible setup hook used by [`crate::Simulation::try_run`].
+    fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.setup(system);
+        Ok(())
+    }
+
     /// Propagate the system for one simulation step.
     fn propagate(&mut self, system: &mut System);
+
+    /// Fallible step propagation used by [`crate::Simulation::try_run`].
+    fn try_propagate(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        self.propagate(system);
+        Ok(())
+    }
+
+    /// Capture a unified CLI checkpoint when supported by this propagator.
+    fn capture_cli_checkpoint(
+        &self,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<CliCheckpoint, String> {
+        Err("propagator does not support CLI checkpoints".into())
+    }
+
+    /// Restore a unified CLI checkpoint prior to [`Self::try_setup`].
+    fn restore_cli_checkpoint(
+        &mut self,
+        _: &CliCheckpoint,
+        _: &mut System,
+        _: &str,
+        _: &str,
+    ) -> Result<(), String> {
+        Err("propagator does not support CLI checkpoints".into())
+    }
 
     /// Finish the simulation, and maybe output some information about it
     fn finish(&mut self, _: &System) {}

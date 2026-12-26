@@ -87,6 +87,6 @@ pub(super) fn configure(
         "memory_MiB": memory_mib,
         "compute_capability": 120,
         "max_atoms": atoms,
-        "coulomb_neighbors_feature": cfg!(feature = "gpu-coulomb-neighbors")
+        "coulomb_neighbors_feature": cfg!(feature = "gpu-coulomb-neighbors") || cfg!(feature = "gpu")
     }))
 }

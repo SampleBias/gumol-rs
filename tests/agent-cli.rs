@@ -4968,3 +4968,197 @@ fn larger_variable_smoke_rejects_over_budget_before_validation() {
     assert!(record["failure"].as_str().unwrap().contains("particle-step budget"));
     assert!(record.get("validation").is_none());
 }
+
+#[test]
+fn cli_checkpoint_save_and_resume_reproduces_uninterrupted_md_exactly() {
+    let dir = tempfile::tempdir().unwrap();
+    let helium = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/md-helium");
+    let xyz = helium.join("helium.xyz");
+
+    let make_input = |name: &str, out_xyz: &str| {
+        let path = dir.path().join(name);
+        let text = format!(
+            "[input]\nversion = 1\n\n\
+             [[systems]]\nfile = {:?}\ncell = 10.0\n\
+             velocities = {{init = \"300 K\", seed = 12345}}\n\n\
+             [systems.potentials.pairs]\n\
+             He-He = {{type = \"lj\", sigma = \"2 A\", epsilon = \"0.2 kJ/mol\", cutoff = \"4.5 A\"}}\n\n\
+             [[simulations]]\nnsteps = 10\n\
+             outputs = [{{type = \"Trajectory\", file = {:?}, frequency = 10}}]\n\n\
+             [simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"1 fs\"\n\
+             integrator = {{type = \"VelocityVerlet\"}}\n\
+             thermostat = {{type = \"CSVR\", temperature = \"300 K\", timestep = 100, seed = 67890}}\n",
+            xyz, out_xyz
+        );
+        fs::write(&path, text).unwrap();
+        path
+    };
+
+    let direct_dir = dir.path().join("direct");
+    let split_dir = dir.path().join("split");
+    fs::create_dir_all(&direct_dir).unwrap();
+    fs::create_dir_all(&split_dir).unwrap();
+
+    let input = make_input("helium_ckpt.toml", "out.xyz");
+    let ckpt_mid = split_dir.join("mid.gckpt.json");
+    let ckpt_direct = direct_dir.join("final.gckpt.json");
+    let ckpt_split = split_dir.join("final.gckpt.json");
+
+    // Uninterrupted 10-step run (pinned to 1 thread for bit-exact CPU pair summation).
+    let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&direct_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "10", "--save-checkpoint"])
+        .arg(&ckpt_direct)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        direct.status.success(),
+        "direct run failed: {} / {}",
+        String::from_utf8_lossy(&direct.stdout),
+        String::from_utf8_lossy(&direct.stderr)
+    );
+
+    // Split 5 + 5 run using --save-checkpoint and --resume-checkpoint in fresh processes.
+    let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "5", "--save-checkpoint"])
+        .arg(&ckpt_mid)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        seg1.status.success(),
+        "segment 1 failed: {} / {}",
+        String::from_utf8_lossy(&seg1.stdout),
+        String::from_utf8_lossy(&seg1.stderr)
+    );
+
+    let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args([
+            "--output-format",
+            "json",
+            "--steps",
+            "5",
+            "--resume-checkpoint",
+        ])
+        .arg(&ckpt_mid)
+        .arg("--save-checkpoint")
+        .arg(&ckpt_split)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        seg2.status.success(),
+        "segment 2 failed: {} / {}",
+        String::from_utf8_lossy(&seg2.stdout),
+        String::from_utf8_lossy(&seg2.stderr)
+    );
+
+    // Terminal checkpoints and saved step-10 trajectories must match byte for byte.
+    assert_eq!(fs::read(&ckpt_direct).unwrap(), fs::read(&ckpt_split).unwrap());
+    assert_eq!(
+        fs::read(direct_dir.join("out.xyz")).unwrap(),
+        fs::read(split_dir.join("out.xyz")).unwrap()
+    );
+
+    // Tampering with checkpoint bytes must be rejected cleanly with JSON status error.
+    let mut bad = fs::read(&ckpt_mid).unwrap();
+    let idx = bad.len() / 2;
+    bad[idx] ^= 0x01;
+    let bad_path = split_dir.join("tampered.gckpt.json");
+    fs::write(&bad_path, bad).unwrap();
+    let rejected = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .args(["--output-format", "json", "--steps", "1", "--resume-checkpoint"])
+        .arg(&bad_path)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!rejected.status.success());
+    let err_json: serde_json::Value = serde_json::from_slice(&rejected.stdout).unwrap();
+    assert_eq!(err_json["status"], "error");
+    assert_eq!(err_json["phase"], "checkpoint");
+}
+
+#[test]
+fn cli_constrained_nvt_checkpoint_save_and_resume_is_byte_exact() {
+    let dir = tempfile::tempdir().unwrap();
+    let water = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/md-water");
+    let pdb = water.join("small.pdb");
+    let pot = water.join("wolf.toml");
+
+    let input = dir.path().join("water_constrained.toml");
+    let text = format!(
+        "[input]\nversion = 1\n\n\
+         [[systems]]\nfile = {:?}\npotentials = {:?}\n\
+         velocities = {{init = \"300 K\", seed = 4242}}\n\n\
+         [[simulations]]\nnsteps = 6\n\
+         outputs = [{{type = \"Trajectory\", file = \"out.xyz\", frequency = 6}}]\n\n\
+         [simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\n\
+         integrator = {{type = \"VelocityVerlet\", constraints = \"hydrogen-bonds\"}}\n\
+         thermostat = {{type = \"CSVR\", temperature = \"300 K\", timestep = 50, seed = 9001}}\n",
+        pdb, pot
+    );
+    fs::write(&input, text).unwrap();
+
+    let direct_dir = dir.path().join("direct");
+    let split_dir = dir.path().join("split");
+    fs::create_dir_all(&direct_dir).unwrap();
+    fs::create_dir_all(&split_dir).unwrap();
+    let ckpt_direct = direct_dir.join("final.gckpt.json");
+    let ckpt_mid = split_dir.join("mid.gckpt.json");
+    let ckpt_split = split_dir.join("final.gckpt.json");
+
+    let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&direct_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .arg(&ckpt_direct)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        direct.status.success(),
+        "direct constrained run failed: {} / {}",
+        String::from_utf8_lossy(&direct.stdout),
+        String::from_utf8_lossy(&direct.stderr)
+    );
+
+    let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .arg(&ckpt_mid)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(seg1.status.success());
+
+    let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .arg(&ckpt_mid)
+        .arg("--save-checkpoint")
+        .arg(&ckpt_split)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        seg2.status.success(),
+        "resumed constrained run failed: {} / {}",
+        String::from_utf8_lossy(&seg2.stdout),
+        String::from_utf8_lossy(&seg2.stderr)
+    );
+
+    assert_eq!(fs::read(&ckpt_direct).unwrap(), fs::read(&ckpt_split).unwrap());
+    assert_eq!(
+        fs::read(direct_dir.join("out.xyz")).unwrap(),
+        fs::read(split_dir.join("out.xyz")).unwrap()
+    );
+}

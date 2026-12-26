@@ -7,7 +7,7 @@ mod config;
 pub use self::config::*;
 
 mod force_provider;
-pub use self::force_provider::ForceProvider;
+pub use self::force_provider::{ForceError, ForceProvider};
 
 mod atom_label;
 mod bilayer;

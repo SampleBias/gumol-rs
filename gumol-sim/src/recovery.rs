@@ -587,6 +587,56 @@ impl ConstrainedNvtCheckpoint {
     }
 }
 
+/// Unified CLI simulation checkpoint covering unconstrained NVT/NVE, constrained NVT,
+/// and experimental molecular NPT runs.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum CliCheckpoint {
+    /// Fixed-cell unconstrained velocity-Verlet state with optional CSVR random stream.
+    UnconstrainedNvt {
+        /// Schema version (1).
+        version: u8,
+        /// Input bundle digest supplied by the caller.
+        input_bundle_sha256: String,
+        /// Exact phase-space coordinates, velocities, step, and time.
+        phase: FixedCellPhaseSpace,
+        /// Cached velocity-Verlet accelerations and timestep.
+        integrator: VelocityVerletState,
+        /// Optional built-in CSVR thermostat state.
+        thermostat: Option<serde_json::Value>,
+    },
+    /// Fixed-cell hydrogen-constrained velocity-Verlet state with optional CSVR random stream.
+    ConstrainedNvt {
+        /// Schema version (1).
+        version: u8,
+        /// Exact phase-space coordinates, velocities, step, and time.
+        phase: FixedCellPhaseSpace,
+        /// Cached constrained velocity-Verlet accelerations and targets digest.
+        integrator: ConstrainedVelocityVerletState,
+        /// Optional built-in CSVR thermostat state.
+        thermostat: Option<serde_json::Value>,
+    },
+    /// Experimental molecular-NPT component bundle.
+    ExperimentalNpt {
+        /// Saved molecular-NPT checkpoint payload.
+        checkpoint: ExperimentalNptCheckpoint,
+    },
+}
+
+impl CliCheckpoint {
+    /// Atomically write a checksummed CLI checkpoint using buffered I/O and directory sync.
+    pub fn write_file_atomic<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
+        let payload = serde_json::to_string(self).map_err(|e| e.to_string())?;
+        write_envelope(path.as_ref(), "cli-checkpoint", payload)
+    }
+
+    /// Read and verify a checksummed CLI checkpoint envelope.
+    pub fn read_file<P: AsRef<Path>>(path: P) -> Result<Self, String> {
+        let payload = read_envelope(path.as_ref(), "cli-checkpoint")?;
+        serde_json::from_str(&payload).map_err(|e| e.to_string())
+    }
+}
+
 /// Experimental molecular-NPT component bundle, not a `Simulation` resume API.
 ///
 /// Callers must supply matching completed-step components, independently verify
@@ -727,6 +777,13 @@ impl ExperimentalNptCheckpoint {
     /// an error occurs after publication, the destination can exist despite error.
     pub fn write_file_new<P: AsRef<Path>>(&self, path: P) -> Result<(), String> {
         write_envelope_new(path.as_ref(), "experimental-molecular-npt", self.to_json()?)
+    }
+
+    pub(crate) fn validated_parts(
+        &self,
+    ) -> Result<(&str, &str, &serde_json::Value, &serde_json::Value), String> {
+        self.validate()?;
+        Ok((&self.phase, &self.integrator, &self.thermostat, &self.barostat))
     }
 
     /// Read and verify the checked envelope and component bundle.
