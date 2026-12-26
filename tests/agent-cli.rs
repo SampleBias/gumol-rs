@@ -5258,3 +5258,84 @@ fn cli_binary_gckpt_checkpoint_is_compact_bit_exact_and_rejects_corruption() {
     assert_eq!(err_json["status"], "error");
     assert_eq!(err_json["phase"], "checkpoint");
 }
+
+#[test]
+fn cli_constrained_crescale_npt_binary_checkpoint_is_bit_exact() {
+    let dir = tempfile::tempdir().unwrap();
+    let water = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/md-water");
+    let pdb = water.join("big.pdb");
+    let pot = water.join("wolf.toml");
+
+    let input = dir.path().join("water_crescale.toml");
+    let text = format!(
+        "[input]\nversion = 1\n\n\
+         [[systems]]\nfile = {:?}\npotentials = {:?}\ncell = 32.0\n\
+         velocities = {{init = \"300 K\", seed = 4242}}\n\n\
+         [[simulations]]\nnsteps = 6\n\
+         outputs = [{{type = \"Trajectory\", file = \"out.xyz\", frequency = 6}}, \
+                    {{type = \"Cell\", file = \"cell.dat\", frequency = 6}}]\n\n\
+         [simulations.propagator]\ntype = \"MolecularDynamics\"\ntimestep = \"2 fs\"\n\
+         integrator = {{type = \"CRescale\", pressure = \"1 bar\", temperature = \"300 K\", \
+                       timestep = 50, coupling = \"isotropic\", constraints = \"hydrogen-bonds\", \
+                       seed = 7777}}\n\
+         thermostat = {{type = \"CSVR\", temperature = \"300 K\", timestep = 50, seed = 9001}}\n",
+        pdb, pot
+    );
+    fs::write(&input, text).unwrap();
+
+    let direct_dir = dir.path().join("direct");
+    let split_dir = dir.path().join("split");
+    fs::create_dir_all(&direct_dir).unwrap();
+    fs::create_dir_all(&split_dir).unwrap();
+    let ckpt_direct = direct_dir.join("final.gckpt");
+    let ckpt_mid = split_dir.join("mid.gckpt");
+    let ckpt_split = split_dir.join("final.gckpt");
+
+    let direct = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&direct_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "6", "--save-checkpoint"])
+        .arg(&ckpt_direct)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        direct.status.success(),
+        "direct C-rescale NPT failed: {} / {}",
+        String::from_utf8_lossy(&direct.stdout),
+        String::from_utf8_lossy(&direct.stderr)
+    );
+
+    let seg1 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--save-checkpoint"])
+        .arg(&ckpt_mid)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(seg1.status.success());
+
+    let seg2 = Command::new(env!("CARGO_BIN_EXE_gumol"))
+        .current_dir(&split_dir)
+        .env("RAYON_NUM_THREADS", "1")
+        .args(["--output-format", "json", "--steps", "3", "--resume-checkpoint"])
+        .arg(&ckpt_mid)
+        .arg("--save-checkpoint")
+        .arg(&ckpt_split)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(
+        seg2.status.success(),
+        "resumed C-rescale NPT failed: {} / {}",
+        String::from_utf8_lossy(&seg2.stdout),
+        String::from_utf8_lossy(&seg2.stderr)
+    );
+
+    assert_eq!(fs::read(&ckpt_direct).unwrap(), fs::read(&ckpt_split).unwrap());
+    assert_eq!(
+        fs::read(direct_dir.join("out.xyz")).unwrap(),
+        fs::read(split_dir.join("out.xyz")).unwrap()
+    );
+}

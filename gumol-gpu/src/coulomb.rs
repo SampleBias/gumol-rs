@@ -10,7 +10,7 @@
 
 use cudarc::driver::CudaSlice;
 use gumol_core::consts::FOUR_PI_EPSILON_0;
-use gumol_core::{CellShape, Matrix3, RealSpaceKernel, System, Vector3D};
+use gumol_core::{Matrix3, RealSpaceKernel, System, Vector3D};
 
 use crate::kernels;
 use crate::{GpuAccelerator, GpuError};
@@ -147,34 +147,50 @@ fn ensure_exception_cache<'a>(
     cached.exception_cache.as_ref().expect("exception cache initialized")
 }
 
+fn build_coulomb_params(
+    alpha: f64,
+    cutoff: f64,
+    energy_shift: f64,
+    force_shift: f64,
+    cell: &gumol_core::UnitCell,
+) -> [f64; 6 + crate::memory::CELL_MATRIX_LEN] {
+    let mut params = [0.0; 6 + crate::memory::CELL_MATRIX_LEN];
+    params[0] = alpha;
+    params[1] = cutoff;
+    params[2] = energy_shift;
+    params[3] = force_shift;
+    params[4] = 1.0 / FOUR_PI_EPSILON_0;
+    params[5] = std::f64::consts::FRAC_2_SQRT_PI;
+    params[6..].copy_from_slice(&crate::memory::pack_cell_params(cell));
+    params
+}
+
 /// Force-only real-space Coulomb fast path for MD integration.
 ///
 /// Reuses device positions uploaded by the pair kernel when supplied, caches
 /// static device charges and host exception tuples by `topology_revision`,
-/// skips energy/virial DtoH copies, and omits reciprocal energy/virial calls.
-/// Returns `Ok(false)` when this configuration should fall back to the CPU solver.
+/// launches the force-only CUDA kernel (skipping energy/virial writes and DtoH
+/// copies), and omits reciprocal energy/virial calls. Supports both orthorhombic
+/// and triclinic unit cells.
 pub(crate) fn evaluate_forces_into(
     accelerator: &GpuAccelerator,
     buffers: &mut Option<CoulombBuffers>,
     shared_positions: Option<&CudaSlice<f64>>,
     system: &System,
     forces_out: &mut [Vector3D],
-) -> Result<bool, GpuError> {
+) -> Result<(bool, bool), GpuError> {
     let device = &accelerator.device;
-    if system.cell.shape() == CellShape::Triclinic {
-        return Ok(false);
-    }
     let Some(coulomb) = system.coulomb_potential() else {
-        return Ok(false);
+        return Ok((false, false));
     };
     let Some(kernel) = coulomb.real_space_kernel() else {
-        return Ok(false);
+        return Ok((false, false));
     };
 
     let n = system.size();
     assert_eq!(forces_out.len(), n);
     if n == 0 {
-        return Ok(true);
+        return Ok((true, false));
     }
 
     let device_timer = gumol_core::profiling::span("gpu_real_space_coulomb_path");
@@ -187,18 +203,7 @@ pub(crate) fn evaluate_forces_into(
         } => (alpha, cutoff, energy_shift, force_shift, 0),
         RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 0.0, 0.0, 1),
     };
-    let lengths = system.cell.lengths();
-    let params = [
-        alpha,
-        cutoff,
-        energy_shift,
-        force_shift,
-        1.0 / FOUR_PI_EPSILON_0,
-        std::f64::consts::FRAC_2_SQRT_PI,
-        lengths[0],
-        lengths[1],
-        lengths[2],
-    ];
+    let params = build_coulomb_params(alpha, cutoff, energy_shift, force_shift, &system.cell);
 
     let cached = ensure_buffers(device, buffers, n)?;
     if shared_positions.is_none() {
@@ -218,7 +223,7 @@ pub(crate) fn evaluate_forces_into(
         .htod_sync_copy(&params)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
 
-    let force_flat = {
+    let (force_flat, used_gpu_pme) = {
         let list = system
             .neighbor_list()
             .filter(|list| accelerator.coulomb_neighbors && list.covers(system, cutoff));
@@ -229,23 +234,37 @@ pub(crate) fn evaluate_forces_into(
         } else {
             None
         };
-        kernels::launch_coulomb(
+        kernels::launch_coulomb_forces_only(
             device,
             &accelerator.profile,
             positions_dev,
             &cached.charges,
             &mut cached.forces,
-            &mut cached.energy,
-            &mut cached.virial,
             &params_dev,
             n,
             mode,
             neighbors,
         )?;
 
-        device
+        let used_gpu_pme = if accelerator.gpu_pme && mode == 1 {
+            let mut pme_slot = accelerator.pme_gpu.lock().expect("GPU PME mutex poisoned");
+            crate::pme_gpu::add_reciprocal_forces_on_device(
+                device,
+                &accelerator.profile,
+                &mut pme_slot,
+                positions_dev,
+                &cached.charges,
+                &mut cached.forces,
+                system,
+            )?
+        } else {
+            false
+        };
+
+        let forces = device
             .dtoh_sync_copy(&cached.forces)
-            .map_err(|error| GpuError::Driver(error.to_string()))?
+            .map_err(|error| GpuError::Driver(error.to_string()))?;
+        (forces, used_gpu_pme)
     };
     drop(device_timer);
 
@@ -276,8 +295,10 @@ pub(crate) fn evaluate_forces_into(
             );
         }
     }
-    coulomb.add_reciprocal_forces(system, forces_out);
-    Ok(true)
+    if !used_gpu_pme {
+        coulomb.add_reciprocal_forces(system, forces_out);
+    }
+    Ok((true, used_gpu_pme))
 }
 
 /// `None` means this configuration stays on the CPU solver.
@@ -287,9 +308,6 @@ pub(crate) fn evaluate(
     system: &System,
 ) -> Result<Option<CoulombDeviceOutput>, GpuError> {
     let device = &accelerator.device;
-    if system.cell.shape() == CellShape::Triclinic {
-        return Ok(None);
-    }
     let Some(coulomb) = system.coulomb_potential() else {
         return Ok(None);
     };
@@ -316,18 +334,7 @@ pub(crate) fn evaluate(
         } => (alpha, cutoff, energy_shift, force_shift, 0),
         RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 0.0, 0.0, 1),
     };
-    let lengths = system.cell.lengths();
-    let params = [
-        alpha,
-        cutoff,
-        energy_shift,
-        force_shift,
-        1.0 / FOUR_PI_EPSILON_0,
-        std::f64::consts::FRAC_2_SQRT_PI,
-        lengths[0],
-        lengths[1],
-        lengths[2],
-    ];
+    let params = build_coulomb_params(alpha, cutoff, energy_shift, force_shift, &system.cell);
 
     let cached = ensure_buffers(device, buffers, n)?;
     cached.host_positions.clear();
@@ -465,9 +472,6 @@ fn correct_scales(
 
 /// Whether a real-space Coulomb kernel can run for this system.
 pub fn coulomb_gpu_compatible(system: &System) -> bool {
-    if system.cell.shape() == CellShape::Triclinic {
-        return false;
-    }
     system
         .coulomb_potential()
         .and_then(|coulomb| coulomb.real_space_kernel())

@@ -133,6 +133,7 @@ struct ProjectionMoments {
     scaled_cell: bool,
     reference_cell: Option<UnitCell>,
     reference_structure: Option<String>,
+    verified_revision: Option<u64>,
     error: Option<String>,
     position: Option<Result<Matrix3, String>>,
     velocity: Option<Result<Matrix3, String>>,
@@ -812,23 +813,29 @@ impl StepConstraints {
             } else {
                 diagnostic.reference_cell = Some(system.cell);
             }
-            match crate::recovery::structural_fingerprint(system) {
-                Ok(current) => {
-                    if let Some(reference) = &diagnostic.reference_structure {
-                        if reference != &current {
-                            diagnostic.error = Some(
-                                "constraint impulse diagnostic structure changed after setup"
-                                    .into(),
-                            );
+            let current_rev = system.topology_revision();
+            if diagnostic.verified_revision != Some(current_rev) {
+                match crate::recovery::structural_fingerprint(system) {
+                    Ok(current) => {
+                        if let Some(reference) = &diagnostic.reference_structure {
+                            if reference != &current {
+                                diagnostic.error = Some(
+                                    "constraint impulse diagnostic structure changed after setup"
+                                        .into(),
+                                );
+                            } else {
+                                diagnostic.verified_revision = Some(current_rev);
+                            }
+                        } else {
+                            diagnostic.reference_structure = Some(current);
+                            diagnostic.verified_revision = Some(current_rev);
                         }
-                    } else {
-                        diagnostic.reference_structure = Some(current);
                     }
-                }
-                Err(error) => {
-                    diagnostic.error = Some(format!(
-                        "constraint impulse diagnostic structure is invalid: {error}"
-                    ));
+                    Err(error) => {
+                        diagnostic.error = Some(format!(
+                            "constraint impulse diagnostic structure is invalid: {error}"
+                        ));
+                    }
                 }
             }
             diagnostic.position = None;

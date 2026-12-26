@@ -35,6 +35,7 @@ impl FromToml for MolecularDynamics {
                 "AnisoBerendsenBarostat" => {
                     Box::new(AnisoBerendsenBarostat::from_toml(integrator, timestep)?)
                 }
+                "CRescale" => Box::new(CRescaleBarostat::from_toml(integrator, timestep)?),
                 "Verlet" => Box::new(Verlet::from_toml(integrator, timestep)?),
                 "VelocityVerlet" => Box::new(VelocityVerlet::from_toml(integrator, timestep)?),
                 "LeapFrog" => Box::new(LeapFrog::from_toml(integrator, timestep)?),
@@ -312,6 +313,60 @@ impl FromTomlWithData for AnisoBerendsenBarostat {
             }
         };
         let policy = barostat_constraint_policy(config, "anisotropic Berendsen barostat")?;
+        Ok(barostat.with_constraint_policy(policy))
+    }
+}
+
+impl FromTomlWithData for CRescaleBarostat {
+    type Data = f64;
+    fn from_toml(config: &Table, timestep: f64) -> Result<CRescaleBarostat, Error> {
+        let pressure = extract::str("pressure", config, "C-rescale barostat")?;
+        let pressure = units::from_str(pressure)?;
+        let temperature = extract::str("temperature", config, "C-rescale barostat")?;
+        let temperature = units::from_str(temperature)?;
+        if !temperature.is_finite() || temperature <= 0.0 {
+            return Err(Error::from("'temperature' must be positive in C-rescale barostat"));
+        }
+        let tau = extract::number("timestep", config, "C-rescale barostat")?;
+        if !tau.is_finite() || tau <= 0.0 {
+            return Err(Error::from("'timestep' must be positive in C-rescale barostat"));
+        }
+        let coupling = match config.get("coupling") {
+            None => CRescaleCoupling::Isotropic,
+            Some(value) => match value.as_str() {
+                Some("isotropic") => CRescaleCoupling::Isotropic,
+                Some("semi-isotropic") => CRescaleCoupling::SemiIsotropic,
+                Some(other) => {
+                    return Err(Error::from(format!(
+                        "unknown C-rescale coupling '{other}' (use isotropic or semi-isotropic)"
+                    )))
+                }
+                None => {
+                    return Err(Error::from("'coupling' must be a string in C-rescale barostat"))
+                }
+            },
+        };
+        let compressibility = extract_optional_compressibility(config, "C-rescale barostat")?;
+        let mut barostat = match (coupling, compressibility) {
+            (CRescaleCoupling::Isotropic, None) => {
+                CRescaleBarostat::isotropic(timestep, pressure, temperature, tau)
+            }
+            (CRescaleCoupling::SemiIsotropic, None) => {
+                CRescaleBarostat::semi_isotropic(timestep, pressure, temperature, tau)
+            }
+            (mode, Some(comp)) => {
+                CRescaleBarostat::new(timestep, pressure, temperature, tau, comp, mode)
+            }
+        };
+        if let Some(seed_val) = config.get("seed") {
+            let seed = seed_val
+                .as_integer()
+                .filter(|&s| s >= 0)
+                .ok_or_else(|| Error::from("'seed' must be a non-negative integer in C-rescale barostat"))?;
+            barostat = barostat.with_seed(seed as u64);
+        }
+        // CRescaleBarostat includes the full step-averaged constraint virial directly.
+        let policy = constraint_policy(config, "C-rescale barostat")?;
         Ok(barostat.with_constraint_policy(policy))
     }
 }

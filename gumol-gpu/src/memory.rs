@@ -26,13 +26,39 @@ pub struct NeighborListParams {
     pub cell_size: f64,
 }
 
-/// GPU-resident system state for LJ pair force computation.
+/// Packed unit-cell descriptor uploaded to CUDA kernels:
+/// `[a, b, c, is_triclinic, H00..H22 (row-major 9), Hinv00..Hinv22 (row-major 9)]`.
+pub const CELL_MATRIX_LEN: usize = 22;
+
+/// Encode a `UnitCell` into the 22-double descriptor consumed by CUDA PBC helpers.
+pub fn pack_cell_params(cell: &gumol_core::UnitCell) -> [f64; CELL_MATRIX_LEN] {
+    let lengths = cell.lengths();
+    let mut out = [0.0; CELL_MATRIX_LEN];
+    out[0] = lengths[0];
+    out[1] = lengths[1];
+    out[2] = lengths[2];
+    if cell.shape() == gumol_core::CellShape::Triclinic {
+        out[3] = 1.0;
+        let h = cell.matrix();
+        let h_inv = h.inverse();
+        for r in 0..3 {
+            for c in 0..3 {
+                out[4 + 3 * r + c] = h[r][c];
+                out[13 + 3 * r + c] = h_inv[r][c];
+            }
+        }
+    }
+    out
+}
+
+/// GPU-resident system state for pair force computation.
 ///
-/// Stores positions (3*N), forces (3*N), and homogeneous LJ parameters.
+/// Stores positions (3*N), forces (3*N), and orthorhombic/triclinic cell parameters.
 pub struct GpuSystemState {
     position_staging: Vec<f64>,
     force_staging: Vec<f64>,
     host_cell: [f64; 3],
+    host_cell_matrix: [f64; CELL_MATRIX_LEN],
     /// Number of atoms
     pub n_atoms: usize,
 
@@ -42,8 +68,11 @@ pub struct GpuSystemState {
     /// Device forces: [fx0,fy0,fz0, fx1,fy1,fz1, ...] (3*N f64)
     pub forces: CudaSlice<f64>,
 
-    /// Device cell lengths [a, b, c] for PBC
+    /// Device cell lengths [a, b, c] for legacy orthorhombic kernels
     pub cell_lengths: CudaSlice<f64>,
+
+    /// Device 22-double cell descriptor supporting both orthorhombic and triclinic PBC
+    pub cell_matrix: CudaSlice<f64>,
 
     // Neighbor list data structures
     /// Cell parameters for neighbor list, laid out as
@@ -102,6 +131,11 @@ impl GpuSystemState {
         let positions_dev = device.htod_sync_copy(&pos_flat)?;
         let forces_dev = device.alloc_zeros::<f64>(3 * n_atoms)?;
         let cell_dev = device.htod_sync_copy(&cell_lengths)?;
+        let mut cell_matrix_host = [0.0; CELL_MATRIX_LEN];
+        cell_matrix_host[0] = cell_lengths[0];
+        cell_matrix_host[1] = cell_lengths[1];
+        cell_matrix_host[2] = cell_lengths[2];
+        let cell_matrix_dev = device.htod_sync_copy(&cell_matrix_host)?;
 
         // Initialize neighbor list structures if provided
         let (
@@ -144,10 +178,12 @@ impl GpuSystemState {
             position_staging: pos_flat,
             force_staging: vec![0.0; 3 * n_atoms],
             host_cell: cell_lengths,
+            host_cell_matrix: cell_matrix_host,
             n_atoms,
             positions: positions_dev,
             forces: forces_dev,
             cell_lengths: cell_dev,
+            cell_matrix: cell_matrix_dev,
             neighbor_cell_params,
             neighbor_cell_head,
             neighbor_next,
@@ -199,6 +235,22 @@ impl GpuSystemState {
         if self.host_cell != cell_lengths {
             device.htod_sync_copy_into(&cell_lengths, &mut self.cell_lengths)?;
             self.host_cell = cell_lengths;
+        }
+        Ok(())
+    }
+
+    /// Update the full orthorhombic/triclinic unit-cell descriptor on GPU in place.
+    pub fn update_cell(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        cell: &gumol_core::UnitCell,
+    ) -> Result<(), DriverError> {
+        let lengths = cell.lengths();
+        self.update_cell_lengths(device, [lengths[0], lengths[1], lengths[2]])?;
+        let packed = pack_cell_params(cell);
+        if self.host_cell_matrix != packed {
+            device.htod_sync_copy_into(&packed, &mut self.cell_matrix)?;
+            self.host_cell_matrix = packed;
         }
         Ok(())
     }

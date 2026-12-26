@@ -252,6 +252,29 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     fn reciprocal_atomic_virial(&self, _configuration: &Configuration) -> Matrix3 {
         Matrix3::zero()
     }
+
+    /// Cheap O(1) header `(grid_dims, bspline_order, alpha)` when this solver is PME.
+    fn pme_reciprocal_header(&self, _configuration: &Configuration) -> Option<([usize; 3], usize, f64)> {
+        None
+    }
+
+    /// Prepared PME half-spectrum influence prefactors for GPU PME offloading.
+    fn pme_reciprocal_params(&self, _configuration: &Configuration) -> Option<PmeReciprocalParams> {
+        None
+    }
+}
+
+/// Read-only snapshot of prepared PME reciprocal-mesh parameters for GPU offloading.
+#[derive(Clone, Debug)]
+pub struct PmeReciprocalParams {
+    /// Reciprocal grid dimensions `[K0, K1, K2]` (`K2` even and `>= 4`).
+    pub grid: [usize; 3],
+    /// Cardinal B-spline interpolation order (e.g. `6`).
+    pub order: usize,
+    /// Ewald splitting parameter `alpha` (in Å⁻¹).
+    pub alpha: f64,
+    /// Half-spectrum influence prefactors `prefactor(i0, i1, i2)` of length `K0 * K1 * (K2/2 + 1)`.
+    pub influences_prefactor: Vec<f64>,
 }
 
 /// Real-space electrostatic kernel a GPU can evaluate.

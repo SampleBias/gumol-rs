@@ -215,6 +215,25 @@ pub trait Integrator {
     ) -> Result<(), String> {
         Err("integrator does not support restoring a constrained velocity-Verlet state".into())
     }
+    /// Capture a supported C-rescale NPT barostat state at a completed step.
+    fn capture_crescale_state(
+        &self,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<super::CRescaleState, String> {
+        Err("integrator does not expose a C-rescale NPT state".into())
+    }
+    /// Restore a C-rescale NPT barostat state in place without calling setup.
+    fn restore_crescale_state(
+        &mut self,
+        _: &super::CRescaleState,
+        _: &System,
+        _: &str,
+        _: &str,
+    ) -> Result<(), String> {
+        Err("integrator does not support restoring a C-rescale NPT state".into())
+    }
     /// Whether accepted molecular volume trials can refresh this integrator's
     /// cached forces without resetting constraints or projecting velocities.
     fn supports_molecular_volume_moves(&self) -> bool {

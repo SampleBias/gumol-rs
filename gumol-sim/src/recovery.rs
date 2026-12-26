@@ -621,6 +621,17 @@ pub enum CliCheckpoint {
         /// Saved molecular-NPT checkpoint payload.
         checkpoint: ExperimentalNptCheckpoint,
     },
+    /// Canonical C-rescale NPT state (unconstrained or hydrogen-constrained).
+    CRescaleNpt {
+        /// Schema version (1).
+        version: u8,
+        /// Exact orthorhombic phase space, cell dimensions, step, and time.
+        phase: OrthorhombicPhaseSpace,
+        /// Cached C-rescale accelerations, next scaling factors, and PRNG stream.
+        integrator: crate::md::CRescaleState,
+        /// Optional built-in CSVR thermostat state.
+        thermostat: Option<serde_json::Value>,
+    },
 }
 
 const BINARY_CHECKPOINT_MAGIC: &[u8; 8] = b"GCKPT01\0";

@@ -34,6 +34,33 @@ const GENERALIZED_KERNEL_SRC: &str = r#"
 #define PAIR_PARAMS_SIZE 24
 #define TILE_SIZE 128
 
+// Exact orthorhombic and triclinic minimum-image PBC matching UnitCell::vector_image.
+__device__ __forceinline__ void apply_cell_pbc(
+    double& dx,
+    double& dy,
+    double& dz,
+    const double* __restrict__ cell
+) {
+    if (cell[3] > 0.5) {
+        double s0 = cell[13] * dx + cell[14] * dy + cell[15] * dz;
+        double s1 = cell[16] * dx + cell[17] * dy + cell[18] * dz;
+        double s2 = cell[19] * dx + cell[20] * dy + cell[21] * dz;
+        s0 -= round(s0);
+        s1 -= round(s1);
+        s2 -= round(s2);
+        dx = cell[4] * s0 + cell[5] * s1 + cell[6] * s2;
+        dy = cell[7] * s0 + cell[8] * s1 + cell[9] * s2;
+        dz = cell[10] * s0 + cell[11] * s1 + cell[12] * s2;
+    } else {
+        double cell_a = cell[0];
+        double cell_b = cell[1];
+        double cell_c = cell[2];
+        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx / cell_a) * cell_a;
+        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy / cell_b) * cell_b;
+        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz / cell_c) * cell_c;
+    }
+}
+
 // ---- ZBL screening function and derivative ----
 
 __device__ double zbl_phi(double x) {
@@ -201,6 +228,76 @@ extern "C" __global__ void general_forces_tiled(
         forces[3 * i + 2] = fzi;
     }
 }
+
+extern "C" __global__ void general_forces_tiled_cell(
+    const double* __restrict__ positions,
+    const int*    __restrict__ atom_types,
+    double*       __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const double* __restrict__ cell_matrix,
+    const int     n_atoms,
+    const int     n_types
+) {
+    __shared__ double s_pos[TILE_SIZE * 3];
+    __shared__ int    s_type[TILE_SIZE];
+
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    double xi = 0.0, yi = 0.0, zi = 0.0;
+    int type_i = 0;
+    if (i < n_atoms) {
+        xi = positions[3 * i];
+        yi = positions[3 * i + 1];
+        zi = positions[3 * i + 2];
+        type_i = atom_types[i];
+    }
+
+    double fxi = 0.0, fyi = 0.0, fzi = 0.0;
+    int n_tiles = (n_atoms + TILE_SIZE - 1) / TILE_SIZE;
+    for (int tile = 0; tile < n_tiles; tile++) {
+        int j_load = tile * TILE_SIZE + threadIdx.x;
+        if (j_load < n_atoms) {
+            s_pos[threadIdx.x * 3]     = positions[3 * j_load];
+            s_pos[threadIdx.x * 3 + 1] = positions[3 * j_load + 1];
+            s_pos[threadIdx.x * 3 + 2] = positions[3 * j_load + 2];
+            s_type[threadIdx.x]        = atom_types[j_load];
+        }
+        __syncthreads();
+
+        if (i < n_atoms) {
+            int tile_end = min(TILE_SIZE, n_atoms - tile * TILE_SIZE);
+            for (int s = 0; s < tile_end; s++) {
+                int j = tile * TILE_SIZE + s;
+                if (j == i) continue;
+
+                double dx = xi - s_pos[s * 3];
+                double dy = yi - s_pos[s * 3 + 1];
+                double dz = zi - s_pos[s * 3 + 2];
+                apply_cell_pbc(dx, dy, dz, cell_matrix);
+
+                double r2 = dx * dx + dy * dy + dz * dz;
+                int type_j = s_type[s];
+                const double* pp = &pair_params[(type_i * n_types + type_j) * PAIR_PARAMS_SIZE];
+                double cutoff = pp[1];
+                if (r2 >= cutoff * cutoff || r2 <= 1e-20) continue;
+
+                double r = sqrt(r2);
+                if (r <= 1e-10) continue;
+                double force_mag = compute_pair_force(r, pp);
+                double inv_r = 1.0 / r;
+                fxi += force_mag * dx * inv_r;
+                fyi += force_mag * dy * inv_r;
+                fzi += force_mag * dz * inv_r;
+            }
+        }
+        __syncthreads();
+    }
+
+    if (i < n_atoms) {
+        forces[3 * i]     = fxi;
+        forces[3 * i + 1] = fyi;
+        forces[3 * i + 2] = fzi;
+    }
+}
 "#;
 
 // ============================================================================
@@ -301,6 +398,42 @@ extern "C" __global__ void general_forces_csr(
     }
     forces[3*i] = fx; forces[3*i+1] = fy; forces[3*i+2] = fz;
 }
+
+extern "C" __global__ void general_forces_csr_cell(
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_types,
+    double* __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const int n_atoms, const int n_types,
+    const double* __restrict__ cell_matrix,
+    const int* __restrict__ offsets, const int* __restrict__ neighbors
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_atoms) return;
+    double fx = 0.0, fy = 0.0, fz = 0.0;
+    for (int k = offsets[i]; k < offsets[i + 1]; ++k) {
+        int j = neighbors[k];
+        double dx = positions[3*i] - positions[3*j];
+        double dy = positions[3*i+1] - positions[3*j+1];
+        double dz = positions[3*i+2] - positions[3*j+2];
+        apply_cell_pbc(dx, dy, dz, cell_matrix);
+        const double* pp = &pair_params[(atom_types[i]*n_types + atom_types[j])*PAIR_PARAMS_SIZE];
+        double r2 = dx*dx + dy*dy + dz*dz;
+        if (r2 >= pp[1]*pp[1] || r2 <= 1e-20) continue;
+        double scale;
+        if ((int)pp[0] == POT_LJ && pp[20] == 0.0) {
+            double inv_r2 = 1.0/r2;
+            double s2 = pp[2]*pp[2]*inv_r2;
+            double s6 = s2*s2*s2;
+            scale = 24.0*pp[3]*(2.0*s6*s6 - s6)*inv_r2;
+        } else {
+            double r = sqrt(r2);
+            scale = compute_pair_force(r, pp)/r;
+        }
+        fx += scale*dx; fy += scale*dy; fz += scale*dz;
+    }
+    forces[3*i] = fx; forces[3*i+1] = fy; forces[3*i+2] = fz;
+}
 "#;
 
 // ============================================================================
@@ -337,6 +470,11 @@ fn intern_arch_string(arch: &str) -> &'static str {
             }
         }
     }
+}
+
+/// Compile a kernel PTX for the given profile using safe static arch strings.
+pub(crate) fn compile_kernel_for_profile(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
+    compile_kernel(source, profile)
 }
 
 /// Compile a kernel PTX for the given profile using safe static arch strings.
@@ -467,14 +605,112 @@ pub fn launch_lj_forces_neighbor(
 fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
     if device.has_func("gumol_general", "general_forces_tiled")
         && device.has_func("gumol_general", "general_forces_csr")
+        && device.has_func("gumol_general", "general_forces_tiled_cell")
+        && device.has_func("gumol_general", "general_forces_csr_cell")
     {
         return Ok(());
     }
     let source = format!("{GENERALIZED_KERNEL_SRC}\n{CSR_KERNEL_SRC}");
     let ptx = compile_kernel(&source, profile)?;
     device
-        .load_ptx(ptx, "gumol_general", &["general_forces_tiled", "general_forces_csr"])
+        .load_ptx(
+            ptx,
+            "gumol_general",
+            &[
+                "general_forces_tiled",
+                "general_forces_csr",
+                "general_forces_tiled_cell",
+                "general_forces_csr_cell",
+            ],
+        )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
+    Ok(())
+}
+
+/// Launch pair forces over a Verlet adjacency list supporting orthorhombic and triclinic cells.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn launch_general_forces_csr_cell(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+    cell_matrix: &CudaSlice<f64>,
+    offsets: &CudaSlice<i32>,
+    neighbors: &CudaSlice<i32>,
+) -> Result<(), GpuError> {
+    load_generalized_kernel(device, profile)?;
+    let func = device
+        .get_func("gumol_general", "general_forces_csr_cell")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block = profile.block_size;
+    let cfg = LaunchConfig {
+        grid_dim: ((n_atoms as u32).div_ceil(block).max(1), 1, 1),
+        block_dim: (block, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                n_atoms as i32,
+                n_types as i32,
+                cell_matrix,
+                offsets,
+                neighbors,
+            ),
+        )
+    }
+    .map_err(|e| GpuError::Driver(e.to_string()))
+}
+
+/// Launch the generalized tiled force kernel supporting both orthorhombic and triclinic cells.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn launch_general_forces_tiled_cell(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    cell_matrix: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+) -> Result<(), GpuError> {
+    load_generalized_kernel(device, profile)?;
+    let func: CudaFunction = device
+        .get_func("gumol_general", "general_forces_tiled_cell")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block_size = 128_u32;
+    let grid_size = (n_atoms as u32).div_ceil(block_size).max(1);
+    let shared_mem = block_size * 3 * 8 + block_size * 4;
+    let cfg = LaunchConfig {
+        grid_dim: (grid_size, 1, 1),
+        block_dim: (block_size, 1, 1),
+        shared_mem_bytes: shared_mem,
+    };
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                cell_matrix,
+                n_atoms as i32,
+                n_types as i32,
+            ),
+        )
+    }
+    .map_err(|_| GpuError::KernelLaunchFailed)?;
     Ok(())
 }
 
@@ -730,7 +966,33 @@ pub fn build_pair_params_table(
 // ============================================================================
 
 const COULOMB_KERNEL_SRC: &str = r#"
-template<bool use_neighbors>
+__device__ __forceinline__ void apply_coulomb_pbc(
+    double& dx,
+    double& dy,
+    double& dz,
+    const double* __restrict__ cell
+) {
+    if (cell[3] > 0.5) {
+        double s0 = cell[13] * dx + cell[14] * dy + cell[15] * dz;
+        double s1 = cell[16] * dx + cell[17] * dy + cell[18] * dz;
+        double s2 = cell[19] * dx + cell[20] * dy + cell[21] * dz;
+        s0 -= round(s0);
+        s1 -= round(s1);
+        s2 -= round(s2);
+        dx = cell[4] * s0 + cell[5] * s1 + cell[6] * s2;
+        dy = cell[7] * s0 + cell[8] * s1 + cell[9] * s2;
+        dz = cell[10] * s0 + cell[11] * s1 + cell[12] * s2;
+    } else {
+        const double cell_a = cell[0];
+        const double cell_b = cell[1];
+        const double cell_c = cell[2];
+        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx / cell_a) * cell_a;
+        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy / cell_b) * cell_b;
+        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz / cell_c) * cell_c;
+    }
+}
+
+template<bool use_neighbors, bool compute_ev>
 __device__ void coulomb_sum(
     const double* __restrict__ positions,
     const double* __restrict__ charges,
@@ -750,9 +1012,7 @@ __device__ void coulomb_sum(
     const double force_shift = params[3];
     const double prefactor = params[4];
     const double two_over_sqrt_pi = params[5];
-    const double cell_a = params[6];
-    const double cell_b = params[7];
-    const double cell_c = params[8];
+    const double* cell = &params[6];
     const double cutoff2 = cutoff * cutoff;
 
     const double qi = charges[i];
@@ -766,7 +1026,7 @@ __device__ void coulomb_sum(
     double v10 = 0.0, v11 = 0.0, v12 = 0.0;
     double v20 = 0.0, v21 = 0.0, v22 = 0.0;
 
-    if (mode == 0) {
+    if (compute_ev && mode == 0) {
         // Match Wolf::self_energy_sum, which contributes the negative of this term.
         e = -qi * qi * 0.5 * (energy_shift + alpha * two_over_sqrt_pi) * prefactor;
     }
@@ -783,9 +1043,7 @@ __device__ void coulomb_sum(
         double dx = xi - positions[3 * j];
         double dy = yi - positions[3 * j + 1];
         double dz = zi - positions[3 * j + 2];
-        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= rint(dx / cell_a) * cell_a;
-        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= rint(dy / cell_b) * cell_b;
-        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= rint(dz / cell_c) * cell_c;
+        apply_coulomb_pbc(dx, dy, dz, cell);
 
         const double r2 = dx * dx + dy * dy + dz * dz;
         if (r2 > cutoff2 || r2 < 1e-24) continue;
@@ -795,14 +1053,14 @@ __device__ void coulomb_sum(
 
         double fix, fiy, fiz;
         if (mode == 0) {
-            e += 0.5 * qiqj * (erfc_ar / r - energy_shift) * prefactor;
+            if (compute_ev) e += 0.5 * qiqj * (erfc_ar / r - energy_shift) * prefactor;
             const double factor = erfc_ar / r2 + alpha * two_over_sqrt_pi * exp_term / r;
             const double scale = qiqj * (factor - force_shift) * prefactor / r;
             fix = scale * dx;
             fiy = scale * dy;
             fiz = scale * dz;
         } else {
-            e += 0.5 * qiqj * prefactor * erfc_ar / r;
+            if (compute_ev) e += 0.5 * qiqj * prefactor * erfc_ar / r;
             const double damping = alpha * two_over_sqrt_pi * exp_term;
             const double scale = qiqj * prefactor * (damping + erfc_ar / r) / r2;
             fix = scale * dx;
@@ -812,37 +1070,41 @@ __device__ void coulomb_sum(
         fx += fix;
         fy += fiy;
         fz += fiz;
-        v00 += 0.5 * fix * dx;
-        v01 += 0.5 * fix * dy;
-        v02 += 0.5 * fix * dz;
-        v10 += 0.5 * fiy * dx;
-        v11 += 0.5 * fiy * dy;
-        v12 += 0.5 * fiy * dz;
-        v20 += 0.5 * fiz * dx;
-        v21 += 0.5 * fiz * dy;
-        v22 += 0.5 * fiz * dz;
+        if (compute_ev) {
+            v00 += 0.5 * fix * dx;
+            v01 += 0.5 * fix * dy;
+            v02 += 0.5 * fix * dz;
+            v10 += 0.5 * fiy * dx;
+            v11 += 0.5 * fiy * dy;
+            v12 += 0.5 * fiy * dz;
+            v20 += 0.5 * fiz * dx;
+            v21 += 0.5 * fiz * dy;
+            v22 += 0.5 * fiz * dz;
+        }
     }
 
     forces[3 * i] = fx;
     forces[3 * i + 1] = fy;
     forces[3 * i + 2] = fz;
-    energy[i] = e;
-    virial[9 * i] = v00;
-    virial[9 * i + 1] = v01;
-    virial[9 * i + 2] = v02;
-    virial[9 * i + 3] = v10;
-    virial[9 * i + 4] = v11;
-    virial[9 * i + 5] = v12;
-    virial[9 * i + 6] = v20;
-    virial[9 * i + 7] = v21;
-    virial[9 * i + 8] = v22;
+    if (compute_ev) {
+        energy[i] = e;
+        virial[9 * i] = v00;
+        virial[9 * i + 1] = v01;
+        virial[9 * i + 2] = v02;
+        virial[9 * i + 3] = v10;
+        virial[9 * i + 4] = v11;
+        virial[9 * i + 5] = v12;
+        virial[9 * i + 6] = v20;
+        virial[9 * i + 7] = v21;
+        virial[9 * i + 8] = v22;
+    }
 }
 
 extern "C" __global__ void coulomb_real_space(
     const double* positions, const double* charges, double* forces,
     double* energy, double* virial, const double* params, int n, int mode
 ) {
-    coulomb_sum<false>(positions, charges, forces, energy, virial, params, n, mode, nullptr, nullptr);
+    coulomb_sum<false, true>(positions, charges, forces, energy, virial, params, n, mode, nullptr, nullptr);
 }
 
 extern "C" __global__ void coulomb_real_space_csr(
@@ -850,17 +1112,43 @@ extern "C" __global__ void coulomb_real_space_csr(
     double* energy, double* virial, const double* params, int n, int mode,
     const int* offsets, const int* neighbors
 ) {
-    coulomb_sum<true>(positions, charges, forces, energy, virial, params, n, mode, offsets, neighbors);
+    coulomb_sum<true, true>(positions, charges, forces, energy, virial, params, n, mode, offsets, neighbors);
+}
+
+extern "C" __global__ void coulomb_real_space_forces_only(
+    const double* positions, const double* charges, double* forces,
+    const double* params, int n, int mode
+) {
+    coulomb_sum<false, false>(positions, charges, forces, nullptr, nullptr, params, n, mode, nullptr, nullptr);
+}
+
+extern "C" __global__ void coulomb_real_space_csr_forces_only(
+    const double* positions, const double* charges, double* forces,
+    const double* params, int n, int mode,
+    const int* offsets, const int* neighbors
+) {
+    coulomb_sum<true, false>(positions, charges, forces, nullptr, nullptr, params, n, mode, offsets, neighbors);
 }
 "#;
 
 fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
-    if device.has_func("gumol_coulomb", "coulomb_real_space") {
+    if device.has_func("gumol_coulomb", "coulomb_real_space")
+        && device.has_func("gumol_coulomb", "coulomb_real_space_csr_forces_only")
+    {
         return Ok(());
     }
     let ptx = compile_kernel(COULOMB_KERNEL_SRC, profile)?;
     device
-        .load_ptx(ptx, "gumol_coulomb", &["coulomb_real_space", "coulomb_real_space_csr"])
+        .load_ptx(
+            ptx,
+            "gumol_coulomb",
+            &[
+                "coulomb_real_space",
+                "coulomb_real_space_csr",
+                "coulomb_real_space_forces_only",
+                "coulomb_real_space_csr_forces_only",
+            ],
+        )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
 }
@@ -869,7 +1157,7 @@ fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
 ///
 /// `mode` is 0 for Wolf and 1 for the Ewald/PME erfc sum. `params` is
 /// alpha, cutoff, energy shift, force shift, 1/(4 pi epsilon0), 2/sqrt(pi),
-/// and the three orthorhombic cell lengths. Non-finite lengths disable wrapping.
+/// followed by the 22-double cell descriptor (or 3 orthorhombic lengths for legacy callers).
 #[expect(
     clippy::too_many_arguments,
     reason = "preserve the existing public GPU interface"
@@ -886,6 +1174,20 @@ pub fn launch_coulomb_real_space(
     n_atoms: usize,
     mode: i32,
 ) -> Result<(), GpuError> {
+    if params.len() == 9 {
+        let legacy = device
+            .dtoh_sync_copy(params)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let mut padded = [0.0; 28];
+        padded[..9].copy_from_slice(&legacy);
+        let padded_dev = device
+            .htod_sync_copy(&padded)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        return launch_coulomb(
+            device, profile, positions, charges, forces, energy, virial, &padded_dev, n_atoms,
+            mode, None,
+        );
+    }
     launch_coulomb(
         device, profile, positions, charges, forces, energy, virial, params, n_atoms, mode, None,
     )
@@ -919,7 +1221,7 @@ pub(crate) fn launch_coulomb(
         || forces.len() < 3 * n_atoms
         || energy.len() < n_atoms
         || virial.len() < 9 * n_atoms
-        || params.len() < 9
+        || params.len() < 28
     {
         return Err(GpuError::DeviceNotSupported);
     }
@@ -945,6 +1247,58 @@ pub(crate) fn launch_coulomb(
                 (positions, charges, forces, energy, virial, params, n, mode, offsets, atoms),
             ),
             None => func.launch(cfg, (positions, charges, forces, energy, virial, params, n, mode)),
+        }
+    };
+    launched.map_err(|_| GpuError::KernelLaunchFailed)
+}
+
+/// Launch the force-only real-space Coulomb kernel (skips energy and virial computation/writes).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "mirrors the force-only CUDA entry points"
+)]
+pub(crate) fn launch_coulomb_forces_only(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    charges: &CudaSlice<f64>,
+    forces: &mut CudaSlice<f64>,
+    params: &CudaSlice<f64>,
+    n_atoms: usize,
+    mode: i32,
+    neighbors: Option<(&CudaSlice<i32>, &CudaSlice<i32>)>,
+) -> Result<(), GpuError> {
+    if n_atoms == 0 {
+        return Ok(());
+    }
+    if n_atoms > i32::MAX as usize / 3
+        || !(1..=1024).contains(&profile.block_size)
+        || positions.len() < 3 * n_atoms
+        || charges.len() < n_atoms
+        || forces.len() < 3 * n_atoms
+        || params.len() < 28
+    {
+        return Err(GpuError::DeviceNotSupported);
+    }
+    load_coulomb_kernel(device, profile)?;
+    let name = if neighbors.is_some() {
+        "coulomb_real_space_csr_forces_only"
+    } else {
+        "coulomb_real_space_forces_only"
+    };
+    let func = device.get_func("gumol_coulomb", name).ok_or(GpuError::KernelLaunchFailed)?;
+    let n = n_atoms as i32;
+    let cfg = LaunchConfig {
+        grid_dim: ((n_atoms as u32).div_ceil(profile.block_size), 1, 1),
+        block_dim: (profile.block_size, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let launched = unsafe {
+        match neighbors {
+            Some((offsets, atoms)) => {
+                func.launch(cfg, (positions, charges, forces, params, n, mode, offsets, atoms))
+            }
+            None => func.launch(cfg, (positions, charges, forces, params, n, mode)),
         }
     };
     launched.map_err(|_| GpuError::KernelLaunchFailed)

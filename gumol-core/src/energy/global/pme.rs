@@ -1027,6 +1027,26 @@ impl CoulombicPotential for SharedPme {
         pme.prepare(&configuration.cell);
         pme.reciprocal_atomic_virial(configuration)
     }
+
+    fn pme_reciprocal_header(&self, configuration: &Configuration) -> Option<([usize; 3], usize, f64)> {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        Some((pme.grid, pme.order, pme.alpha()))
+    }
+
+    fn pme_reciprocal_params(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<crate::energy::PmeReciprocalParams> {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        Some(crate::energy::PmeReciprocalParams {
+            grid: pme.grid,
+            order: pme.order,
+            alpha: pme.alpha(),
+            influences_prefactor: pme.influences.iter().map(|&(pref, _, _, _)| pref).collect(),
+        })
+    }
 }
 
 impl GlobalCache for SharedPme {

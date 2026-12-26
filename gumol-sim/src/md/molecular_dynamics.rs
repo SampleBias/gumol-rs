@@ -331,6 +331,17 @@ impl Propagator for MolecularDynamics {
             Some(t) => Some(t.csvr_random_state().map_err(str::to_owned)?.to_json()),
             None => None,
         };
+        if let Ok(integrator) =
+            self.integrator.capture_crescale_state(system, input_sha256, bundle_sha256)
+        {
+            let phase = OrthorhombicPhaseSpace::capture(system, input_sha256, bundle_sha256)?;
+            return Ok(CliCheckpoint::CRescaleNpt {
+                version: 1,
+                phase,
+                integrator,
+                thermostat: thermostat_json,
+            });
+        }
         if self.integrator.constrained_degrees_of_freedom(system) > 0 {
             let phase = FixedCellPhaseSpace::capture(system, input_sha256)?;
             let integrator =
@@ -469,6 +480,46 @@ impl Propagator for MolecularDynamics {
                 barostat.restore_random_state(
                     &crate::md::MolecularBarostatState::from_json(barostat_val)?,
                     &restored_system,
+                )?;
+                *system = restored_system;
+                self.pending_cli_resume = true;
+                Ok(())
+            }
+            CliCheckpoint::CRescaleNpt {
+                version,
+                phase,
+                integrator,
+                thermostat,
+            } => {
+                if *version != 1 {
+                    return Err("unsupported C-rescale NPT checkpoint version".into());
+                }
+                if self.molecular_barostat.is_some() {
+                    return Err(
+                        "C-rescale NPT checkpoint cannot restore a molecular MC barostat".into(),
+                    );
+                }
+                let mut restored_system = system.clone();
+                phase.restore(&mut restored_system, input_sha256, bundle_sha256)?;
+                let count = self.integrator.constrained_degrees_of_freedom(&restored_system);
+                restored_system.simulated_degrees_of_freedom = if count == 0 {
+                    DegreesOfFreedom::Particles
+                } else {
+                    DegreesOfFreedom::Frozen(count)
+                };
+                match (&mut self.thermostat, thermostat) {
+                    (Some(t), Some(val)) => {
+                        t.restore_csvr_random_state(&CSVRRandomState::from_json(val)?)
+                            .map_err(str::to_owned)?;
+                    }
+                    (None, None) => {}
+                    _ => return Err("checkpoint thermostat configuration differs from input".into()),
+                }
+                self.integrator.restore_crescale_state(
+                    integrator,
+                    &restored_system,
+                    input_sha256,
+                    bundle_sha256,
                 )?;
                 *system = restored_system;
                 self.pending_cli_resume = true;

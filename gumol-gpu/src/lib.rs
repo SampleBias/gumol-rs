@@ -41,6 +41,7 @@ pub mod coulomb;
 pub mod dispatcher;
 pub mod kernels;
 pub mod memory;
+mod pme_gpu;
 pub mod profile;
 
 pub use coulomb::{coulomb_gpu_compatible, CoulombDeviceOutput};
@@ -188,7 +189,9 @@ pub struct GpuAccelerator {
     dispatch: Mutex<Option<DispatchCache>>,
     neighbors: Mutex<DeviceNeighbors>,
     coulomb_neighbors: bool,
+    gpu_pme: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
+    pme_gpu: Mutex<Option<pme_gpu::GpuPmeState>>,
 }
 
 fn open_cuda_device() -> Result<Arc<cudarc::driver::CudaDevice>, GpuError> {
@@ -216,7 +219,9 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
+            gpu_pme: true,
             coulomb: Mutex::new(None),
+            pme_gpu: Mutex::new(None),
         })
     }
 
@@ -234,7 +239,9 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
+            gpu_pme: true,
             coulomb: Mutex::new(None),
+            pme_gpu: Mutex::new(None),
         })
     }
 
@@ -252,12 +259,13 @@ impl GpuAccelerator {
 
     /// Force-only real-space Coulomb fast path adding into `forces`, reusing
     /// device positions from the persistent pair state when `reuse_pair_positions` is true.
+    /// Returns `(coulomb_ran_on_gpu, pme_reciprocal_ran_on_gpu)`.
     pub fn evaluate_coulomb_forces_into(
         &self,
         system: &System,
         forces: &mut [Vector3D],
         reuse_pair_positions: bool,
-    ) -> Result<bool, GpuError> {
+    ) -> Result<(bool, bool), GpuError> {
         let persistent_guard = if reuse_pair_positions {
             Some(self.persistent.lock().expect("GPU state mutex poisoned"))
         } else {
@@ -270,6 +278,11 @@ impl GpuAccelerator {
             .map(|p| &p.state.positions);
         let mut buffers = self.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
         coulomb::evaluate_forces_into(self, &mut buffers, shared_positions, system, forces)
+    }
+
+    /// Enable or disable FP64 GPU PME reciprocal-space offloading via `libcufft` (enabled by default).
+    pub fn set_gpu_pme(&mut self, enabled: bool) {
+        self.gpu_pme = enabled;
     }
 
     /// Use the cell's neighbor list for real-space Coulomb when it covers the current system.
@@ -364,9 +377,13 @@ impl GpuAccelerator {
         let lengths = [lengths[0], lengths[1], lengths[2]];
         let mut guard = self.persistent.lock().expect("GPU state mutex poisoned");
         if guard.as_ref().is_none_or(|p| !p.state.matches_size(system.size())) {
+            let mut state = GpuSystemState::upload(&self.device, positions, lengths)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            state
+                .update_cell(&self.device, &system.cell)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
             *guard = Some(PersistentState {
-                state: GpuSystemState::upload(&self.device, positions, lengths)
-                    .map_err(|e| GpuError::Driver(e.to_string()))?,
+                state,
                 atom_types: None,
                 pair_params: None,
                 host_types: Vec::new(),
@@ -378,7 +395,7 @@ impl GpuAccelerator {
                 .update_positions(&self.device, positions)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
             state
-                .update_cell_lengths(&self.device, lengths)
+                .update_cell(&self.device, &system.cell)
                 .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
         let p = guard.as_mut().unwrap();
@@ -402,7 +419,7 @@ impl GpuAccelerator {
             }
             let mut cache = self.neighbors.lock().expect("GPU neighbor mutex poisoned");
             let (offsets, atoms) = cache.for_list(&self.device, nl)?;
-            kernels::launch_general_forces_csr(
+            kernels::launch_general_forces_csr_cell(
                 &self.device,
                 &self.profile,
                 &p.state.positions,
@@ -411,21 +428,19 @@ impl GpuAccelerator {
                 p.pair_params.as_ref().unwrap(),
                 system.size(),
                 compat.n_types,
-                lengths,
+                &p.state.cell_matrix,
                 offsets,
                 atoms,
             )?;
         } else if compat.use_generalized_kernel {
-            kernels::launch_general_forces_tiled(
+            kernels::launch_general_forces_tiled_cell(
                 &self.device,
                 &self.profile,
                 &p.state.positions,
                 p.atom_types.as_ref().unwrap(),
                 &mut p.state.forces,
                 p.pair_params.as_ref().unwrap(),
-                lengths[0],
-                lengths[1],
-                lengths[2],
+                &p.state.cell_matrix,
                 system.size(),
                 compat.n_types,
             )?;
@@ -508,6 +523,7 @@ pub struct GpuExecutionStats {
     coulomb_calls: AtomicU64,
     coulomb_fallback_calls: AtomicU64,
     coulomb_errors: AtomicU64,
+    pme_calls: AtomicU64,
 }
 
 impl GpuExecutionStats {
@@ -527,6 +543,11 @@ impl GpuExecutionStats {
             self.coulomb_fallback_calls.load(Ordering::Relaxed),
             self.coulomb_errors.load(Ordering::Relaxed),
         )
+    }
+
+    /// Return completed FP64 GPU PME reciprocal force calls.
+    pub fn pme_calls(&self) -> u64 {
+        self.pme_calls.load(Ordering::Relaxed)
     }
 }
 
@@ -636,11 +657,14 @@ impl GpuForceProvider {
             return Ok(());
         }
         match self.accelerator.evaluate_coulomb_forces_into(system, forces, reuse_pair_positions) {
-            Ok(true) => {
+            Ok((true, used_gpu_pme)) => {
                 self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
+                if used_gpu_pme {
+                    self.stats.pme_calls.fetch_add(1, Ordering::Relaxed);
+                }
                 Ok(())
             }
-            Ok(false) => {
+            Ok((false, _)) => {
                 self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
                 if self.strict {
                     return Err(gumol_core::ForceError::GpuCoulombFallback {
