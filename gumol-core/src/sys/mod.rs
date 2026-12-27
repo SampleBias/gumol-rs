@@ -31,7 +31,9 @@ mod spatial_bins;
 pub use self::cache::EnergyCache;
 
 mod neighbor;
-pub use self::neighbor::{NeighborList, NeighborListSource};
+pub use self::neighbor::{
+    build_cell_bins, max_displacement_squared, NeighborList, NeighborListSource,
+};
 
 mod chfl;
 pub use self::chfl::read_molecule;

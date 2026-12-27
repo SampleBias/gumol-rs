@@ -265,6 +265,8 @@ impl System {
     /// This should be called before force computation if using neighbor lists.
     pub fn update_neighbor_list(&mut self) {
         let _timer = crate::profiling::span("neighbor_list_update");
+        let gpu_managed =
+            self.force_provider.as_ref().is_some_and(|p| p.manages_own_neighbor_list());
         // Take the neighbor list temporarily to avoid borrow conflicts
         if let Some(mut neighbor_list) = self.neighbor_list.take() {
             if let Some(cutoff) = self.maximum_cutoff() {
@@ -277,9 +279,56 @@ impl System {
                     neighbor_list.set_cutoff(cutoff);
                 }
             }
-            // Get immutable reference to self by reborrowing through a scope
-            neighbor_list.update(self);
+            if gpu_managed {
+                neighbor_list.mark_host_stale();
+            } else {
+                neighbor_list.update(self);
+            }
             self.neighbor_list = Some(neighbor_list);
+        }
+    }
+
+    /// Ensure the host CPU neighbor list is freshly built when enabled, even if
+    /// the active force provider manages its own device-side neighbor list.
+    pub fn ensure_host_neighbor_list(&mut self) {
+        if self.neighbor_list.as_ref().is_some_and(NeighborList::is_host_stale) {
+            if let Some(mut neighbor_list) = self.neighbor_list.take() {
+                if let Some(cutoff) = self.maximum_cutoff() {
+                    if !cutoff.is_finite() || cutoff <= 0.0 {
+                        return;
+                    }
+                    if cutoff > neighbor_list.cutoff() {
+                        neighbor_list.set_cutoff(cutoff);
+                    }
+                }
+                neighbor_list.update(self);
+                self.neighbor_list = Some(neighbor_list);
+            }
+        }
+    }
+
+    /// Borrow a valid host neighbor list if neighbor lists are enabled.
+    ///
+    /// When a GPU force provider deferred host rebuilds (`is_host_stale()`),
+    /// this constructs a fresh host list on demand so CPU energy/virial/fallback
+    /// paths never read stale pairs or fall back to O(N²).
+    pub(crate) fn with_host_neighbor_list<R>(
+        &self,
+        f: impl FnOnce(Option<&NeighborList>) -> R,
+    ) -> R {
+        match self.neighbor_list.as_ref() {
+            None => f(None),
+            Some(nl) if !nl.is_host_stale() => f(Some(nl)),
+            Some(nl) => {
+                let cutoff = self
+                    .maximum_cutoff()
+                    .filter(|c| c.is_finite() && *c > 0.0)
+                    .map_or(nl.cutoff(), |c| c.max(nl.cutoff()));
+                let mut fresh =
+                    NeighborList::with_options(cutoff, nl.skin(), nl.update_frequency());
+                fresh.update(self);
+                f(Some(&fresh))
+            }
         }
     }
 
@@ -292,9 +341,15 @@ impl System {
                 self.clear_neighbor_list();
                 return;
             }
+            let gpu_managed =
+                self.force_provider.as_ref().is_some_and(|p| p.manages_own_neighbor_list());
             let mut neighbor_list = NeighborList::new(max_cutoff);
             drop(self.neighbor_list.take());
-            neighbor_list.update(self);
+            if gpu_managed {
+                neighbor_list.mark_host_stale();
+            } else {
+                neighbor_list.update(self);
+            }
             self.neighbor_list = Some(neighbor_list);
         }
     }

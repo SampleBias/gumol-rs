@@ -161,6 +161,10 @@ impl ForceProvider for ForceProviderWithCap {
 
         forces
     }
+
+    fn manages_own_neighbor_list(&self) -> bool {
+        self.inner.manages_own_neighbor_list()
+    }
 }
 
 #[cfg(test)]

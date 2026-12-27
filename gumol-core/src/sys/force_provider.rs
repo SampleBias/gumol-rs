@@ -70,4 +70,11 @@ pub trait ForceProvider: Send + Sync {
         self.forces_into(system, forces);
         Ok(())
     }
+
+    /// Whether this provider builds and maintains its own neighbor list (for example
+    /// on a GPU) so [`System::update_neighbor_list`] can defer host rebuilds until a
+    /// CPU consumer needs host pairs.
+    fn manages_own_neighbor_list(&self) -> bool {
+        false
+    }
 }

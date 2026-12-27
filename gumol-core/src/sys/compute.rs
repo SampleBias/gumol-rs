@@ -72,53 +72,55 @@ impl Forces {
             scratch.reset(natoms);
             let thread_local_forces = &*scratch;
             // Use neighbor list if available, otherwise use naive O(N²) approach
-            if let Some(neighbor_list) = system.neighbor_list() {
-                // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
-                neighbor_list.pairs_slice().par_chunks(512).for_each(|pairs| {
-                    let mut forces = thread_local_forces.borrow_mut();
-                    for &(i, j) in pairs {
-                        let Some(potential) = system.pair_potential(i, j) else {
-                            continue;
-                        };
-                        let d = system.nearest_image(i, j);
-                        let r2 = d.norm2();
-                        let rc = potential.cutoff();
-                        if r2 >= rc * rc || r2 <= 1e-20 {
-                            continue;
-                        }
-                        let path = system.bond_path(i, j);
-                        if let Some(scale) = system.pair_scale(i, j, path) {
-                            let r = r2.sqrt();
-                            // f(r) * d / r avoids a second sqrt from normalized()
-                            let force = scale * potential.force(r) / r * d;
-                            forces[i] += force;
-                            forces[j] -= force;
-                        }
-                    }
-                });
-            } else {
-                // Original O(N²) approach with Newton's 3rd law
-                (0..natoms).into_par_iter().for_each(|i| {
-                    let mut forces = thread_local_forces.borrow_mut();
-                    let mut force_i = Vector3D::zero();
-                    for j in (i + 1)..system.size() {
-                        let path = system.bond_path(i, j);
-                        let d = system.nearest_image(i, j);
-                        let r = d.norm();
-                        if let Some(potential) = system.pair_potential(i, j) {
+            system.with_host_neighbor_list(|maybe_nl| {
+                if let Some(neighbor_list) = maybe_nl {
+                    // Iterate unique pairs once with Newton's third law (mirrors energy.rs).
+                    neighbor_list.pairs_slice().par_chunks(512).for_each(|pairs| {
+                        let mut forces = thread_local_forces.borrow_mut();
+                        for &(i, j) in pairs {
+                            let Some(potential) = system.pair_potential(i, j) else {
+                                continue;
+                            };
+                            let d = system.nearest_image(i, j);
+                            let r2 = d.norm2();
+                            let rc = potential.cutoff();
+                            if r2 >= rc * rc || r2 <= 1e-20 {
+                                continue;
+                            }
+                            let path = system.bond_path(i, j);
                             if let Some(scale) = system.pair_scale(i, j, path) {
-                                if r > 1e-10 {
-                                    // f(r) * d / r avoids a second sqrt from normalized()
-                                    let force = scale * potential.force(r) / r * d;
-                                    force_i += force;
-                                    forces[j] -= force;
+                                let r = r2.sqrt();
+                                // f(r) * d / r avoids a second sqrt from normalized()
+                                let force = scale * potential.force(r) / r * d;
+                                forces[i] += force;
+                                forces[j] -= force;
+                            }
+                        }
+                    });
+                } else {
+                    // Original O(N²) approach with Newton's 3rd law
+                    (0..natoms).into_par_iter().for_each(|i| {
+                        let mut forces = thread_local_forces.borrow_mut();
+                        let mut force_i = Vector3D::zero();
+                        for j in (i + 1)..system.size() {
+                            let path = system.bond_path(i, j);
+                            let d = system.nearest_image(i, j);
+                            let r = d.norm();
+                            if let Some(potential) = system.pair_potential(i, j) {
+                                if let Some(scale) = system.pair_scale(i, j, path) {
+                                    if r > 1e-10 {
+                                        // f(r) * d / r avoids a second sqrt from normalized()
+                                        let force = scale * potential.force(r) / r * d;
+                                        force_i += force;
+                                        forces[j] -= force;
+                                    }
                                 }
                             }
                         }
-                    }
-                    forces[i] += force_i;
-                });
-            }
+                        forces[i] += force_i;
+                    });
+                }
+            });
 
             scratch.sum_into_reuse(forces);
         });
@@ -639,37 +641,39 @@ impl Compute for AtomicVirial {
         assert!(!system.cell.is_infinite(), "Can not compute virial for infinite cell");
 
         // Pair potentials contributions
-        let mut virial: Matrix3 = if let Some(neighbor_list) = system.neighbor_list() {
-            neighbor_list.sum_pairs(|&(i, j)| {
-                let mut local_virial = Matrix3::zero();
-                let path = system.bond_path(i, j);
-                if let Some(potential) = system.pair_potential(i, j) {
-                    if let Some(scale) = system.pair_scale(i, j, path) {
-                        let d = system.nearest_image(i, j);
-                        local_virial += scale * potential.virial(&d);
-                    }
-                }
-                local_virial
-            })
-        } else {
-            // Original O(N²) approach, parallel over the first atom
-            (0..system.size())
-                .into_par_iter()
-                .map(|i| {
+        let mut virial: Matrix3 = system.with_host_neighbor_list(|maybe_nl| {
+            if let Some(neighbor_list) = maybe_nl {
+                neighbor_list.sum_pairs(|&(i, j)| {
                     let mut local_virial = Matrix3::zero();
-                    for j in (i + 1)..system.size() {
-                        let path = system.bond_path(i, j);
-                        if let Some(potential) = system.pair_potential(i, j) {
-                            if let Some(scale) = system.pair_scale(i, j, path) {
-                                let d = system.nearest_image(i, j);
-                                local_virial += scale * potential.virial(&d);
-                            }
+                    let path = system.bond_path(i, j);
+                    if let Some(potential) = system.pair_potential(i, j) {
+                        if let Some(scale) = system.pair_scale(i, j, path) {
+                            let d = system.nearest_image(i, j);
+                            local_virial += scale * potential.virial(&d);
                         }
                     }
                     local_virial
                 })
-                .sum()
-        };
+            } else {
+                // Original O(N²) approach, parallel over the first atom
+                (0..system.size())
+                    .into_par_iter()
+                    .map(|i| {
+                        let mut local_virial = Matrix3::zero();
+                        for j in (i + 1)..system.size() {
+                            let path = system.bond_path(i, j);
+                            if let Some(potential) = system.pair_potential(i, j) {
+                                if let Some(scale) = system.pair_scale(i, j, path) {
+                                    let d = system.nearest_image(i, j);
+                                    local_virial += scale * potential.virial(&d);
+                                }
+                            }
+                        }
+                        local_virial
+                    })
+                    .sum()
+            }
+        });
 
         // Tail correction for pair potentials contribution
         let volume = system.cell.volume();

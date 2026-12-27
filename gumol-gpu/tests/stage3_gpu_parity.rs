@@ -205,3 +205,125 @@ fn fp64_gpu_pme_matches_cpu_orthorhombic_and_triclinic() {
         assert!(diff < 1e-9, "{label} FP64 GPU PME vs CPU R2C PME max force diff = {diff:.3e}");
     }
 }
+
+#[test]
+fn gpu_verlet_cell_list_matches_cpu_and_rebuilds_deterministically() {
+    let Some(mut acc_gpu_nl) = try_accelerator() else {
+        return;
+    };
+    let Some(mut acc_host_nl) = try_accelerator() else {
+        return;
+    };
+    acc_gpu_nl.set_gpu_neighbor_list(true);
+    acc_gpu_nl.set_coulomb_neighbor_list(true);
+    acc_host_nl.set_gpu_neighbor_list(false);
+    acc_host_nl.set_coulomb_neighbor_list(true);
+
+    let provider_gpu =
+        std::sync::Arc::new(GpuForceProvider::new(acc_gpu_nl).with_strict_mode(true));
+    let provider_host = GpuForceProvider::new(acc_host_nl).with_strict_mode(true);
+
+    for (label, cell) in [
+        ("orthorhombic", UnitCell::ortho(24.0, 26.0, 28.0)),
+        ("triclinic", UnitCell::triclinic(18.0, 19.0, 20.0, 82.0, 85.0, 78.0)),
+        ("thin", UnitCell::ortho(9.0, 16.0, 26.0)),
+    ] {
+        let mut system = triclinic_charged_system();
+        let old_inv = system.cell.matrix().inverse();
+        let fracs: Vec<Vector3D> =
+            system.particles().position.iter().map(|&r| old_inv * r).collect();
+        let cell_mat = cell.matrix();
+        system.cell = cell;
+        for (dst, frac) in system.particles_mut().position.iter_mut().zip(fracs) {
+            *dst = cell_mat * frac;
+        }
+        system.set_coulomb_potential(Box::new(gumol_core::energy::Wolf::new(7.5)));
+
+        // CPU reference without neighbor list deferral.
+        let cpu_forces = system.forces();
+
+        // Host-uploaded CSR path (GUMOL_GPU_NEIGHBORS=0 equivalent).
+        let mut host_sys = system.clone();
+        host_sys.enable_neighbor_list();
+        let host_gpu_forces = eval_gpu_forces(&provider_host, &host_sys);
+
+        // GPU-built Verlet cell-list path with deferred host rebuilds.
+        let mut dev_sys = system.clone();
+        let fp: std::sync::Arc<dyn ForceProvider> = provider_gpu.clone();
+        dev_sys.set_force_provider(fp);
+        dev_sys.enable_neighbor_list();
+        assert!(
+            dev_sys.neighbor_list().unwrap().is_host_stale(),
+            "{label}: host NL should stay deferred when GPU owns Verlet list"
+        );
+        let rebuilds_before = provider_gpu.accelerator().gpu_neighbor_rebuilds();
+        let dev_forces = eval_gpu_forces(&provider_gpu, &dev_sys);
+        let rebuilds_after_first = provider_gpu.accelerator().gpu_neighbor_rebuilds();
+        assert_eq!(
+            rebuilds_after_first,
+            rebuilds_before + 1,
+            "{label}: pair + Coulomb must share one GPU Verlet rebuild"
+        );
+
+        let diff_cpu = max_force_diff(&cpu_forces, &dev_forces);
+        assert!(diff_cpu < 1e-10, "{label}: GPU Verlet vs CPU diff = {diff_cpu:.3e}");
+        // Sorted GPU CSR must match sorted host-uploaded CSR bit-for-bit.
+        for (i, (a, b)) in dev_forces.iter().zip(&host_gpu_forces).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: atom {i} axis {d} bit mismatch between GPU-built and host-built CSR"
+                );
+            }
+        }
+
+        // Small sub-half-skin motion must reuse the cached GPU Verlet list AND match a fresh rebuild bit-for-bit.
+        dev_sys.particles_mut().position[0][0] += 0.2;
+        dev_sys.step = 1;
+        dev_sys.update_neighbor_list();
+        assert!(dev_sys.neighbor_list().unwrap().is_host_stale());
+        let cached_moved = eval_gpu_forces(&provider_gpu, &dev_sys);
+        assert_eq!(
+            provider_gpu.accelerator().gpu_neighbor_rebuilds(),
+            rebuilds_after_first,
+            "{label}: sub-half-skin motion should not rebuild GPU Verlet list"
+        );
+
+        let Some(mut fresh_acc) = try_accelerator() else {
+            return;
+        };
+        fresh_acc.set_gpu_neighbor_list(true);
+        fresh_acc.set_coulomb_neighbor_list(true);
+        let fresh_provider = GpuForceProvider::new(fresh_acc).with_strict_mode(true);
+        let fresh_moved = eval_gpu_forces(&fresh_provider, &dev_sys);
+        for (i, (a, b)) in cached_moved.iter().zip(&fresh_moved).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: atom {i} axis {d} cached vs fresh GPU Verlet rebuild bit mismatch"
+                );
+            }
+        }
+
+        // Exceeding half-skin must trigger a GPU Verlet rebuild and still match CPU.
+        dev_sys.particles_mut().position[0][0] += 1.5;
+        dev_sys.step = 2;
+        dev_sys.update_neighbor_list();
+        let rebuilt_moved = eval_gpu_forces(&provider_gpu, &dev_sys);
+        assert_eq!(
+            provider_gpu.accelerator().gpu_neighbor_rebuilds(),
+            rebuilds_after_first + 1,
+            "{label}: >half-skin displacement must trigger GPU Verlet rebuild"
+        );
+        let mut cpu_check = dev_sys.clone();
+        cpu_check.clear_force_provider();
+        cpu_check.clear_neighbor_list();
+        let diff_moved = max_force_diff(&cpu_check.forces(), &rebuilt_moved);
+        assert!(
+            diff_moved < 1e-10,
+            "{label}: post-rebuild GPU Verlet vs CPU diff = {diff_moved:.3e}"
+        );
+    }
+}

@@ -44,26 +44,27 @@ impl EnergyEvaluator<'_> {
     /// Uses the neighbor list when available for O(N) scaling, otherwise
     /// falls back to the O(N²) approach.
     pub fn pairs(&self) -> f64 {
-        if let Some(neighbor_list) = self.system.neighbor_list() {
-            let energies: f64 = neighbor_list.sum_pairs(|&(i, j)| {
-                let r = self.system.nearest_image(i, j).norm();
-                let path = self.system.bond_path(i, j);
-                self.pair(path, r, i, j)
-            });
-            return energies;
-        }
-
-        let energies = (0..self.system.size()).into_par_iter().map(|i| {
-            let mut local_energy = 0.0;
-
-            for j in (i + 1)..self.system.size() {
-                let r = self.system.nearest_image(i, j).norm();
-                let path = self.system.bond_path(i, j);
-                local_energy += self.pair(path, r, i, j);
+        self.system.with_host_neighbor_list(|maybe_nl| {
+            if let Some(neighbor_list) = maybe_nl {
+                return neighbor_list.sum_pairs(|&(i, j)| {
+                    let r = self.system.nearest_image(i, j).norm();
+                    let path = self.system.bond_path(i, j);
+                    self.pair(path, r, i, j)
+                });
             }
-            local_energy
-        });
-        return energies.sum();
+
+            let energies = (0..self.system.size()).into_par_iter().map(|i| {
+                let mut local_energy = 0.0;
+
+                for j in (i + 1)..self.system.size() {
+                    let r = self.system.nearest_image(i, j).norm();
+                    let path = self.system.bond_path(i, j);
+                    local_energy += self.pair(path, r, i, j);
+                }
+                local_energy
+            });
+            energies.sum()
+        })
     }
 
     /// Compute the energy due to long range corrections for the pairs
