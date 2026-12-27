@@ -7,7 +7,9 @@ mod config;
 pub use self::config::*;
 
 mod force_provider;
-pub use self::force_provider::{ForceError, ForceProvider};
+pub use self::force_provider::{
+    BondConstraintDesc, ConstraintTopologyDesc, ForceError, ForceProvider, WaterConstraintDesc,
+};
 
 mod atom_label;
 mod bilayer;

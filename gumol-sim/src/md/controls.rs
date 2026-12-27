@@ -40,7 +40,7 @@ impl Control for RemoveTranslation {
             com_velocity += velocity * mass / total_mass;
         }
 
-        for velocity in system.particles_mut().velocity {
+        for velocity in system.velocities_mut() {
             *velocity -= com_velocity;
         }
     }
@@ -79,8 +79,9 @@ impl Control for RemoveRotation {
             return;
         }
         let angular = inertia.inverse() * moment;
-        for (position, velocity) in soa_zip!(system.particles_mut(), [position, mut velocity]) {
-            *velocity -= (position - com) ^ angular;
+        let (positions, velocities) = system.positions_and_velocities_mut();
+        for (position, velocity) in positions.iter().zip(velocities.iter_mut()) {
+            *velocity -= (*position - com) ^ angular;
         }
     }
 }

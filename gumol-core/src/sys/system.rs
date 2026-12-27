@@ -183,6 +183,11 @@ impl System {
         self.force_provider = None;
     }
 
+    /// Borrow the active force provider, if one is attached.
+    pub fn force_provider(&self) -> Option<&std::sync::Arc<dyn ForceProvider>> {
+        self.force_provider.as_ref()
+    }
+
     /// Set the maximum allowed force magnitude for force capping.
     ///
     /// Forces exceeding this magnitude will be scaled down proportionally,

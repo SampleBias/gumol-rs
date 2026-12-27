@@ -389,9 +389,9 @@ impl FixedCellPhaseSpace {
         let step = self.step.parse::<u64>().map_err(|_| "invalid step")?;
         let time = number(&self.time_fs_bits)?;
         {
-            let particles = system.particles_mut();
-            particles.position.copy_from_slice(&positions);
-            particles.velocity.copy_from_slice(&velocities);
+            let (sys_pos, sys_vel) = system.positions_and_velocities_mut();
+            sys_pos.copy_from_slice(&positions);
+            sys_vel.copy_from_slice(&velocities);
         }
         system.step = step;
         system.set_simulation_time_fs(Some(time));

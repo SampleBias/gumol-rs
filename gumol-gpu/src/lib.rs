@@ -37,6 +37,7 @@ use std::sync::{Arc, Mutex};
 
 use cudarc::driver::{CudaSlice, DeviceSlice};
 
+mod constraints;
 pub mod coulomb;
 pub mod dispatcher;
 pub mod kernels;
@@ -190,8 +191,10 @@ pub struct GpuAccelerator {
     dispatch: Mutex<Option<DispatchCache>>,
     neighbors: Mutex<DeviceNeighbors>,
     verlet: Mutex<neighbors::GpuVerletList>,
+    constraints: Mutex<constraints::GpuConstraintState>,
     coulomb_neighbors: bool,
     gpu_neighbors: bool,
+    gpu_constraints: bool,
     gpu_pme: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
     pme_gpu: Mutex<Option<pme_gpu::GpuPmeState>>,
@@ -222,6 +225,10 @@ fn gpu_neighbors_default() -> bool {
     env_flag_default_true("GUMOL_GPU_NEIGHBORS")
 }
 
+fn gpu_constraints_default() -> bool {
+    env_flag_default_true("GUMOL_GPU_CONSTRAINTS")
+}
+
 impl GpuAccelerator {
     /// Create an accelerator using the actual device compute capability.
     pub fn new() -> Result<Self, GpuError> {
@@ -240,8 +247,10 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             verlet: Mutex::default(),
+            constraints: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
             gpu_neighbors: gpu_neighbors_default(),
+            gpu_constraints: gpu_constraints_default(),
             gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
@@ -262,8 +271,10 @@ impl GpuAccelerator {
             dispatch: Mutex::new(None),
             neighbors: Mutex::default(),
             verlet: Mutex::default(),
+            constraints: Mutex::default(),
             coulomb_neighbors: cfg!(feature = "coulomb-neighbors"),
             gpu_neighbors: gpu_neighbors_default(),
+            gpu_constraints: gpu_constraints_default(),
             gpu_pme: gpu_pme_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
@@ -324,6 +335,92 @@ impl GpuAccelerator {
     /// Number of CUDA Verlet cell-list rebuilds performed by this accelerator.
     pub fn gpu_neighbor_rebuilds(&self) -> u64 {
         self.verlet.lock().expect("GPU Verlet mutex poisoned").rebuilds()
+    }
+
+    /// Enable or disable CUDA-side SETTLE/SHAKE/RATTLE/Monitor constraint offload
+    /// (enabled by default; disable via `GUMOL_GPU_CONSTRAINTS=0` to run CPU constraints).
+    pub fn set_gpu_constraints(&mut self, enabled: bool) {
+        self.gpu_constraints = enabled;
+    }
+
+    /// Whether CUDA constraint offload is enabled on this accelerator.
+    pub fn uses_gpu_constraints(&self) -> bool {
+        self.gpu_constraints
+    }
+
+    /// Project constrained positions (SETTLE waters + disjoint SHAKE clusters) on CUDA.
+    #[allow(clippy::too_many_arguments)]
+    pub fn constrain_positions(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        previous_cell: &gumol_core::UnitCell,
+        previous_positions: &[Vector3D],
+        positions: &mut [Vector3D],
+        shake_tol: f64,
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, GpuError> {
+        if !self.gpu_constraints || topology.natoms < self.profile.min_atoms_for_gpu {
+            return Ok(None);
+        }
+        let mut state = self.constraints.lock().expect("GPU constraints mutex poisoned");
+        state.constrain_positions(
+            &self.device,
+            &self.profile,
+            topology,
+            cell,
+            previous_cell,
+            previous_positions,
+            positions,
+            shake_tol,
+            monitor_tol,
+        )
+    }
+
+    /// Project constrained velocities (water + cluster RATTLE) on CUDA.
+    pub fn constrain_velocities(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        positions: &[Vector3D],
+        velocities: &mut [Vector3D],
+        radial_tol: f64,
+    ) -> Result<Option<()>, GpuError> {
+        if !self.gpu_constraints || topology.natoms < self.profile.min_atoms_for_gpu {
+            return Ok(None);
+        }
+        let mut state = self.constraints.lock().expect("GPU constraints mutex poisoned");
+        state.constrain_velocities(
+            &self.device,
+            &self.profile,
+            topology,
+            cell,
+            positions,
+            velocities,
+            radial_tol,
+        )
+    }
+
+    /// Audit constrained distances on CUDA.
+    pub fn monitor_constraints(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        positions: &[Vector3D],
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, GpuError> {
+        if !self.gpu_constraints || topology.natoms < self.profile.min_atoms_for_gpu {
+            return Ok(None);
+        }
+        let mut state = self.constraints.lock().expect("GPU constraints mutex poisoned");
+        state.monitor_constraints(
+            &self.device,
+            &self.profile,
+            topology,
+            cell,
+            positions,
+            monitor_tol,
+        )
     }
 
     /// Use the cell's neighbor list for real-space Coulomb when it covers the current system.
@@ -592,6 +689,9 @@ pub struct GpuExecutionStats {
     coulomb_fallback_calls: AtomicU64,
     coulomb_errors: AtomicU64,
     pme_calls: AtomicU64,
+    constraint_pos_calls: AtomicU64,
+    constraint_vel_calls: AtomicU64,
+    constraint_monitor_calls: AtomicU64,
 }
 
 impl GpuExecutionStats {
@@ -616,6 +716,15 @@ impl GpuExecutionStats {
     /// Return completed FP64 GPU PME reciprocal force calls.
     pub fn pme_calls(&self) -> u64 {
         self.pme_calls.load(Ordering::Relaxed)
+    }
+
+    /// Return completed CUDA `(position_projection, velocity_projection, monitor)` calls.
+    pub fn constraint_snapshot(&self) -> (u64, u64, u64) {
+        (
+            self.constraint_pos_calls.load(Ordering::Relaxed),
+            self.constraint_vel_calls.load(Ordering::Relaxed),
+            self.constraint_monitor_calls.load(Ordering::Relaxed),
+        )
     }
 }
 
@@ -669,6 +778,69 @@ impl gumol_core::ForceProvider for GpuForceProvider {
 
     fn manages_own_neighbor_list(&self) -> bool {
         self.accelerator.uses_gpu_neighbor_list()
+    }
+
+    fn constrain_positions(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        previous_cell: &gumol_core::UnitCell,
+        previous_positions: &[Vector3D],
+        positions: &mut [Vector3D],
+        shake_tol: f64,
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, gumol_core::ForceError> {
+        let out = self
+            .accelerator
+            .constrain_positions(
+                topology,
+                cell,
+                previous_cell,
+                previous_positions,
+                positions,
+                shake_tol,
+                monitor_tol,
+            )
+            .map_err(|e| gumol_core::ForceError::Provider(e.to_string()))?;
+        if out.is_some() {
+            self.stats.constraint_pos_calls.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(out)
+    }
+
+    fn constrain_velocities(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        positions: &[Vector3D],
+        velocities: &mut [Vector3D],
+        radial_tol: f64,
+    ) -> Result<Option<()>, gumol_core::ForceError> {
+        let out = self
+            .accelerator
+            .constrain_velocities(topology, cell, positions, velocities, radial_tol)
+            .map_err(|e| gumol_core::ForceError::Provider(e.to_string()))?;
+        if out.is_some() {
+            self.stats.constraint_vel_calls.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(out)
+    }
+
+    fn monitor_constraints(
+        &self,
+        topology: &gumol_core::sys::ConstraintTopologyDesc,
+        cell: &gumol_core::UnitCell,
+        positions: &[Vector3D],
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, gumol_core::ForceError> {
+        let out = self
+            .accelerator
+            .monitor_constraints(topology, cell, positions, monitor_tol)
+            .map_err(|e| gumol_core::ForceError::Provider(e.to_string()))?;
+        if out.is_some() {
+            self.stats.constraint_monitor_calls.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(out)
     }
 
     fn try_forces_into(

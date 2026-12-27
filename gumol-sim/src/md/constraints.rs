@@ -12,12 +12,65 @@
 //! and Kollman, J. Comput. Chem. 13, 952–962 (1992) and Ryckaert, Ciccotti,
 //! and Berendsen, J. Comput. Phys. 23, 327–341 (1977).
 
+use std::collections::BTreeMap;
 use std::f64::consts::PI;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use log_once::warn_once;
 use rayon::prelude::*;
 
+use gumol_core::sys::{BondConstraintDesc, ConstraintTopologyDesc, WaterConstraintDesc};
 use gumol_core::{Angle, Bond, CellShape, Matrix3, System, UnitCell, Vector3D};
+
+static NEXT_CONSTRAINT_MODEL_ID: AtomicU64 = AtomicU64::new(1);
+const PARALLEL_VECTOR_THRESHOLD: usize = 4096;
+
+/// Precomputed minimum-image helper avoiding inner-loop FP64 divisions on
+/// orthorhombic boxes while falling back to exact `UnitCell::vector_image` for
+/// triclinic and infinite cells.
+#[derive(Clone, Copy)]
+enum FastPbc {
+    Orthorhombic { lengths: [f64; 3], inv: [f64; 3] },
+    General(UnitCell),
+}
+
+impl FastPbc {
+    #[inline]
+    fn from_cell(cell: &UnitCell) -> Self {
+        if cell.shape() == CellShape::Orthorhombic {
+            let l = cell.lengths();
+            if l[0] > 1e-10
+                && l[1] > 1e-10
+                && l[2] > 1e-10
+                && l[0].is_finite()
+                && l[1].is_finite()
+                && l[2].is_finite()
+            {
+                return Self::Orthorhombic {
+                    lengths: [l[0], l[1], l[2]],
+                    inv: [1.0 / l[0], 1.0 / l[1], 1.0 / l[2]],
+                };
+            }
+        }
+        Self::General(*cell)
+    }
+
+    #[inline]
+    fn wrap(&self, mut delta: Vector3D) -> Vector3D {
+        match *self {
+            Self::Orthorhombic { lengths, inv } => {
+                delta[0] -= (delta[0] * inv[0]).round() * lengths[0];
+                delta[1] -= (delta[1] * inv[1]).round() * lengths[1];
+                delta[2] -= (delta[2] * inv[2]).round() * lengths[2];
+                delta
+            }
+            Self::General(cell) => {
+                cell.vector_image(&mut delta);
+                delta
+            }
+        }
+    }
+}
 
 /// Mass at or below which an atom is treated as hydrogen.
 ///
@@ -53,7 +106,7 @@ pub struct ConstraintGeometry {
 pub struct ConstraintMonitor {
     model: ConstraintModel,
     structure: String,
-    verified_revision: u64,
+    verified_revision: AtomicU64,
 }
 
 impl ConstraintMonitor {
@@ -62,7 +115,7 @@ impl ConstraintMonitor {
         Ok(Self {
             model: ConstraintModel::hydrogen_bonds(system),
             structure: crate::recovery::structural_fingerprint(system)?,
-            verified_revision: system.topology_revision(),
+            verified_revision: AtomicU64::new(system.topology_revision()),
         })
     }
 
@@ -80,10 +133,26 @@ impl ConstraintMonitor {
 
     /// Check every distance using the current cell and in-memory coordinates.
     pub fn inspect(&self, system: &System) -> Result<ConstraintGeometry, String> {
-        if system.topology_revision() != self.verified_revision
-            && crate::recovery::structural_fingerprint(system)? != self.structure
-        {
-            return Err("constraint monitor particle identities or topology changed".into());
+        let current_rev = system.topology_revision();
+        if current_rev != self.verified_revision.load(Ordering::Relaxed) {
+            if crate::recovery::structural_fingerprint(system)? != self.structure {
+                return Err("constraint monitor particle identities or topology changed".into());
+            }
+            self.verified_revision.store(current_rev, Ordering::Relaxed);
+        }
+        if let (Some(provider), Some(desc)) = (system.force_provider(), self.model.desc.as_ref()) {
+            if let Ok(Some(maximum_relative_error)) = provider.monitor_constraints(
+                desc,
+                &system.cell,
+                system.particles().position,
+                POSITION_MONITOR_TOLERANCE,
+            ) {
+                return Ok(ConstraintGeometry {
+                    distances: self.model.frozen(),
+                    maximum_relative_error,
+                    tolerance: POSITION_MONITOR_TOLERANCE,
+                });
+            }
         }
         let maximum_relative_error =
             self.model.monitor_positions(&system.cell, system.particles().position)?;
@@ -162,18 +231,24 @@ enum ThreeSite {
     Shake([DistanceConstraint; 3]),
 }
 
-struct MoleculeBondGroup {
+struct SpanBondGroup {
     base: usize,
     len: usize,
-    local_bonds: Vec<DistanceConstraint>,
+    /// Independent connected-component clusters within `[base..base+len)`,
+    /// with atom indices shifted by `-base`.
+    clusters: Vec<Vec<DistanceConstraint>>,
 }
 
 struct ConstraintModel {
     waters: Vec<SettledWater>,
     bonds: Vec<DistanceConstraint>,
-    /// Disjoint per-molecule SHAKE/RATTLE groups for parallel non-water solving.
-    bond_groups: Vec<MoleculeBondGroup>,
+    /// Strictly disjoint atom-index spans for safe parallel CPU SHAKE/RATTLE,
+    /// built from connected H-bond components (splitting large proteins into
+    /// independent X-H / X-H2 / X-H3 clusters).
+    span_groups: Vec<SpanBondGroup>,
     contiguous_water_start: Option<usize>,
+    /// Plain-data CSR description of disjoint water and bond clusters for GPU offload.
+    desc: Option<ConstraintTopologyDesc>,
 }
 
 impl ConstraintModel {
@@ -181,41 +256,12 @@ impl ConstraintModel {
         let mut model = ConstraintModel {
             waters: Vec::new(),
             bonds: Vec::new(),
-            bond_groups: Vec::new(),
+            span_groups: Vec::new(),
             contiguous_water_start: None,
+            desc: None,
         };
-        let mut all_groups_disjoint = true;
-        let mut prev_end = 0usize;
         for molecule in system.molecules() {
-            let before = model.bonds.len();
             model.add_molecule(system, molecule.bonds(), molecule.angles(), molecule.size());
-            if model.bonds.len() > before {
-                let range = molecule.indexes();
-                let in_range = model.bonds[before..].iter().all(|b| {
-                    b.i >= range.start && b.i < range.end && b.j >= range.start && b.j < range.end
-                });
-                if range.start >= prev_end && in_range {
-                    let local_bonds = model.bonds[before..]
-                        .iter()
-                        .map(|b| DistanceConstraint {
-                            i: b.i - range.start,
-                            j: b.j - range.start,
-                            distance: b.distance,
-                        })
-                        .collect();
-                    model.bond_groups.push(MoleculeBondGroup {
-                        base: range.start,
-                        len: range.end - range.start,
-                        local_bonds,
-                    });
-                    prev_end = range.end;
-                } else {
-                    all_groups_disjoint = false;
-                }
-            }
-        }
-        if !all_groups_disjoint {
-            model.bond_groups.clear();
         }
         if model.waters.len() >= 64 {
             let start = model.waters[0].oxygen;
@@ -231,7 +277,144 @@ impl ConstraintModel {
                 model.contiguous_water_start = Some(start);
             }
         }
+        model.build_clusters_and_desc(system);
         model
+    }
+
+    fn build_clusters_and_desc(&mut self, system: &System) {
+        // Decompose `self.bonds` into deterministic disjoint connected components.
+        let mut atom_to_bonds: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
+        for (bond_idx, b) in self.bonds.iter().enumerate() {
+            atom_to_bonds.entry(b.i).or_default().push(bond_idx);
+            atom_to_bonds.entry(b.j).or_default().push(bond_idx);
+        }
+
+        let mut bond_visited = vec![false; self.bonds.len()];
+        let mut components: Vec<(usize, usize, Vec<usize>)> = Vec::new();
+        let mut queue: Vec<usize> = Vec::new();
+
+        for (&start_atom, start_bonds) in &atom_to_bonds {
+            if start_bonds.iter().all(|&b| bond_visited[b]) {
+                continue;
+            }
+            let mut comp_bonds = Vec::new();
+            let mut min_atom = start_atom;
+            let mut max_atom = start_atom;
+            queue.clear();
+            queue.push(start_atom);
+
+            let mut head = 0;
+            while head < queue.len() {
+                let u = queue[head];
+                head += 1;
+                if let Some(incident) = atom_to_bonds.get(&u) {
+                    for &b_idx in incident {
+                        if bond_visited[b_idx] {
+                            continue;
+                        }
+                        bond_visited[b_idx] = true;
+                        comp_bonds.push(b_idx);
+                        let b = self.bonds[b_idx];
+                        let other = if b.i == u { b.j } else { b.i };
+                        min_atom = min_atom.min(other);
+                        max_atom = max_atom.max(other);
+                        queue.push(other);
+                    }
+                }
+            }
+            comp_bonds.sort_unstable();
+            components.push((min_atom, max_atom, comp_bonds));
+        }
+
+        // Build strictly disjoint CPU slice groups by coalescing any overlapping
+        // `[min_atom..=max_atom]` intervals in sorted `min_atom` order.
+        components.sort_unstable_by_key(|&(min_a, max_a, _)| (min_a, max_a));
+        for &(min_a, max_a, ref b_indices) in &components {
+            if let Some(last) = self.span_groups.last_mut() {
+                let last_end = last.base + last.len;
+                if min_a < last_end {
+                    let new_end = last_end.max(max_a + 1);
+                    last.len = new_end - last.base;
+                    let base = last.base;
+                    last.clusters.push(
+                        b_indices
+                            .iter()
+                            .map(|&idx| {
+                                let b = self.bonds[idx];
+                                DistanceConstraint {
+                                    i: b.i - base,
+                                    j: b.j - base,
+                                    distance: b.distance,
+                                }
+                            })
+                            .collect(),
+                    );
+                    continue;
+                }
+            }
+            let base = min_a;
+            let len = max_a + 1 - min_a;
+            let local = b_indices
+                .iter()
+                .map(|&idx| {
+                    let b = self.bonds[idx];
+                    DistanceConstraint {
+                        i: b.i - base,
+                        j: b.j - base,
+                        distance: b.distance,
+                    }
+                })
+                .collect();
+            self.span_groups.push(SpanBondGroup {
+                base,
+                len,
+                clusters: vec![local],
+            });
+        }
+
+        // Build flat CSR topology descriptor for optional GPU offload.
+        let natoms = system.size();
+        if natoms <= u32::MAX as usize && self.bonds.len() <= u32::MAX as usize {
+            let masses = system.particles().mass;
+            let waters: Vec<WaterConstraintDesc> = self
+                .waters
+                .iter()
+                .map(|w| WaterConstraintDesc {
+                    oxygen: w.oxygen as u32,
+                    hydrogen_a: w.hydrogen_a as u32,
+                    hydrogen_b: w.hydrogen_b as u32,
+                    oxygen_hydrogen: w.oxygen_hydrogen,
+                    hydrogen_hydrogen: w.hydrogen_hydrogen,
+                    inv_mass_oxygen: 1.0 / w.mass_oxygen,
+                    inv_mass_hydrogen: 1.0 / w.mass_hydrogen,
+                })
+                .collect();
+
+            let mut flat_bonds = Vec::with_capacity(self.bonds.len());
+            let mut cluster_offsets = Vec::with_capacity(components.len() + 1);
+            cluster_offsets.push(0_u32);
+            for (_, _, b_indices) in &components {
+                for &idx in b_indices {
+                    let b = self.bonds[idx];
+                    flat_bonds.push(BondConstraintDesc {
+                        i: b.i as u32,
+                        j: b.j as u32,
+                        distance: b.distance,
+                        inv_mass_i: 1.0 / masses[b.i],
+                        inv_mass_j: 1.0 / masses[b.j],
+                    });
+                }
+                cluster_offsets.push(flat_bonds.len() as u32);
+            }
+            debug_assert_eq!(flat_bonds.len(), self.bonds.len());
+            self.desc = Some(ConstraintTopologyDesc {
+                topology_revision: NEXT_CONSTRAINT_MODEL_ID.fetch_add(1, Ordering::Relaxed),
+                natoms,
+                waters,
+                bonds: flat_bonds,
+                cluster_offsets,
+            });
+        }
     }
 
     fn add_molecule(
@@ -360,6 +543,7 @@ impl ConstraintModel {
 
     /// Check every active distance after all position projections complete.
     fn monitor_positions(&self, cell: &UnitCell, positions: &[Vector3D]) -> Result<f64, String> {
+        let pbc = FastPbc::from_cell(cell);
         let check = |constraint: DistanceConstraint| -> Result<f64, String> {
             let target = constraint.distance;
             if !target.is_finite() || target <= 0.0 {
@@ -368,7 +552,7 @@ impl ConstraintModel {
                     constraint.i, constraint.j
                 ));
             }
-            let displacement = wrapped(cell, positions[constraint.i] - positions[constraint.j]);
+            let displacement = pbc.wrap(positions[constraint.i] - positions[constraint.j]);
             let distance = displacement.norm();
             let relative_error = (distance - target).abs() / target;
             if !distance.is_finite() || !relative_error.is_finite() {
@@ -436,6 +620,8 @@ impl ConstraintModel {
         old: &[Vector3D],
         positions: &mut [Vector3D],
     ) {
+        let pbc = FastPbc::from_cell(cell);
+        let prev_pbc = FastPbc::from_cell(previous_cell);
         let mut fallback = Vec::new();
         if let Some(start) = self.contiguous_water_start {
             let end = start + 3 * self.waters.len();
@@ -450,7 +636,7 @@ impl ConstraintModel {
                         ..*water
                     };
                     let old_slice = &old[water.oxygen..water.oxygen + 3];
-                    (!settle_water(&local_water, cell, previous_cell, old_slice, water_pos))
+                    (!settle_water_fast(&local_water, pbc, prev_pbc, old_slice, water_pos))
                         .then_some(idx)
                 })
                 .collect();
@@ -462,18 +648,20 @@ impl ConstraintModel {
             }
         } else {
             for water in &self.waters {
-                if !settle_water(water, cell, previous_cell, old, positions) {
+                if !settle_water_fast(water, pbc, prev_pbc, old, positions) {
                     warn_once!("SETTLE did not converge; that water was constrained with SHAKE");
                     fallback.extend(water_distances(water));
                 }
             }
         }
-        if self.bond_groups.len() >= 4 {
-            let mut tasks: Vec<(&MoleculeBondGroup, &mut [Vector3D])> =
-                Vec::with_capacity(self.bond_groups.len());
+        if self.span_groups.is_empty() {
+            shake_distances_fast(&self.bonds, pbc, prev_pbc, masses, old, positions);
+        } else if self.span_groups.len() >= 4 {
+            let mut tasks: Vec<(&SpanBondGroup, &mut [Vector3D])> =
+                Vec::with_capacity(self.span_groups.len());
             let mut rest = &mut *positions;
             let mut cursor = 0usize;
-            for group in &self.bond_groups {
+            for group in &self.span_groups {
                 let (_, tail) = rest.split_at_mut(group.base - cursor);
                 let (slice, next) = tail.split_at_mut(group.len);
                 tasks.push((group, slice));
@@ -482,19 +670,24 @@ impl ConstraintModel {
             }
             tasks.into_par_iter().for_each(|(group, pos_slice)| {
                 let end = group.base + group.len;
-                shake_distances(
-                    &group.local_bonds,
-                    cell,
-                    previous_cell,
-                    &masses[group.base..end],
-                    &old[group.base..end],
-                    pos_slice,
-                );
+                let mass_slice = &masses[group.base..end];
+                let old_slice = &old[group.base..end];
+                for cluster in &group.clusters {
+                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice);
+                }
             });
         } else {
-            shake_distances(&self.bonds, cell, previous_cell, masses, old, positions);
+            for group in &self.span_groups {
+                let end = group.base + group.len;
+                let pos_slice = &mut positions[group.base..end];
+                let mass_slice = &masses[group.base..end];
+                let old_slice = &old[group.base..end];
+                for cluster in &group.clusters {
+                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice);
+                }
+            }
         }
-        shake_distances(&fallback, cell, previous_cell, masses, old, positions);
+        shake_distances_fast(&fallback, pbc, prev_pbc, masses, old, positions);
     }
 
     fn apply_velocities(
@@ -504,6 +697,7 @@ impl ConstraintModel {
         positions: &[Vector3D],
         velocities: &mut [Vector3D],
     ) {
+        let pbc = FastPbc::from_cell(cell);
         // Solve each contiguous three-site water independently to convergence in a single
         // parallel pass instead of synchronizing globally across Rayon on every iteration.
         if let Some(start) = self.contiguous_water_start {
@@ -522,21 +716,7 @@ impl ConstraintModel {
                         ..*water
                     };
                     let constraints = water_distances(&local_water);
-                    let mut worst = f64::MAX;
-                    for _ in 0..SHAKE_MAX_ITERATIONS {
-                        for constraint in constraints {
-                            rattle_one(cell, mass_slice, pos_slice, water_vel, constraint);
-                        }
-                        worst = 0.0_f64;
-                        for constraint in constraints {
-                            worst =
-                                worst.max(radial_velocity(cell, pos_slice, water_vel, constraint));
-                        }
-                        if worst < RADIAL_VELOCITY_TOLERANCE {
-                            return Ok(());
-                        }
-                    }
-                    Err(worst)
+                    rattle_cluster_fast(&constraints, pbc, mass_slice, pos_slice, water_vel)
                 });
             if let Err(worst) = water_err {
                 panic!(
@@ -546,22 +726,9 @@ impl ConstraintModel {
         } else if !self.waters.is_empty() {
             for water in &self.waters {
                 let constraints = water_distances(water);
-                let mut worst = f64::MAX;
-                let mut converged = false;
-                for _ in 0..SHAKE_MAX_ITERATIONS {
-                    for constraint in constraints {
-                        rattle_one(cell, masses, positions, velocities, constraint);
-                    }
-                    worst = 0.0_f64;
-                    for constraint in constraints {
-                        worst = worst.max(radial_velocity(cell, positions, velocities, constraint));
-                    }
-                    if worst < RADIAL_VELOCITY_TOLERANCE {
-                        converged = true;
-                        break;
-                    }
-                }
-                if !converged {
+                if let Err(worst) =
+                    rattle_cluster_fast(&constraints, pbc, masses, positions, velocities)
+                {
                     panic!(
                         "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
                     );
@@ -569,12 +736,19 @@ impl ConstraintModel {
             }
         }
 
-        if self.bond_groups.len() >= 4 {
-            let mut tasks: Vec<(&MoleculeBondGroup, &mut [Vector3D])> =
-                Vec::with_capacity(self.bond_groups.len());
+        if self.span_groups.is_empty() && !self.bonds.is_empty() {
+            if let Err(worst) = rattle_cluster_fast(&self.bonds, pbc, masses, positions, velocities)
+            {
+                panic!(
+                    "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
+                );
+            }
+        } else if self.span_groups.len() >= 4 {
+            let mut tasks: Vec<(&SpanBondGroup, &mut [Vector3D])> =
+                Vec::with_capacity(self.span_groups.len());
             let mut rest = velocities;
             let mut cursor = 0usize;
-            for group in &self.bond_groups {
+            for group in &self.span_groups {
                 let (_, tail) = rest.split_at_mut(group.base - cursor);
                 let (slice, next) = tail.split_at_mut(group.len);
                 tasks.push((group, slice));
@@ -586,44 +760,32 @@ impl ConstraintModel {
                     let end = group.base + group.len;
                     let pos_slice = &positions[group.base..end];
                     let mass_slice = &masses[group.base..end];
-                    let mut worst = f64::MAX;
-                    for _ in 0..SHAKE_MAX_ITERATIONS {
-                        for &constraint in &group.local_bonds {
-                            rattle_one(cell, mass_slice, pos_slice, vel_slice, constraint);
-                        }
-                        worst = 0.0_f64;
-                        for &constraint in &group.local_bonds {
-                            worst =
-                                worst.max(radial_velocity(cell, pos_slice, vel_slice, constraint));
-                        }
-                        if worst < RADIAL_VELOCITY_TOLERANCE {
-                            return Ok(());
-                        }
+                    for cluster in &group.clusters {
+                        rattle_cluster_fast(cluster, pbc, mass_slice, pos_slice, vel_slice)?;
                     }
-                    Err(worst)
+                    Ok(())
                 });
             if let Err(worst) = bond_err {
                 panic!(
                     "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
                 );
             }
-        } else if !self.bonds.is_empty() {
-            let mut worst = f64::MAX;
-            for _ in 0..SHAKE_MAX_ITERATIONS {
-                for &constraint in &self.bonds {
-                    rattle_one(cell, masses, positions, velocities, constraint);
-                }
-                worst = 0.0_f64;
-                for &constraint in &self.bonds {
-                    worst = worst.max(radial_velocity(cell, positions, velocities, constraint));
-                }
-                if worst < RADIAL_VELOCITY_TOLERANCE {
-                    return;
+        } else {
+            for group in &self.span_groups {
+                let end = group.base + group.len;
+                let vel_slice = &mut velocities[group.base..end];
+                let pos_slice = &positions[group.base..end];
+                let mass_slice = &masses[group.base..end];
+                for cluster in &group.clusters {
+                    if let Err(worst) =
+                        rattle_cluster_fast(cluster, pbc, mass_slice, pos_slice, vel_slice)
+                    {
+                        panic!(
+                            "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
+                        );
+                    }
                 }
             }
-            panic!(
-                "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-            );
         }
     }
 }
@@ -843,9 +1005,7 @@ impl StepConstraints {
         }
         self.previous.clear();
         self.previous_cell = Some(system.cell);
-        for index in 0..system.size() {
-            self.previous.push(system.particles().position[index]);
-        }
+        self.previous.extend_from_slice(system.particles().position);
     }
 
     pub(crate) fn constrain_positions(&mut self, system: &mut System) {
@@ -862,22 +1022,50 @@ impl StepConstraints {
         self.correction.extend_from_slice(system.particles().position);
         let cell = system.cell;
         let previous_cell = self.previous_cell.unwrap_or(cell);
+        let provider = system.force_provider().cloned();
         {
             let positions = system.positions_mut();
             if let Some(model) = self.model.as_ref() {
-                model.apply_positions(
-                    &cell,
-                    &previous_cell,
-                    &self.masses,
-                    &self.previous,
-                    positions,
-                );
-                if let Err(error) = model.monitor_positions(&cell, positions) {
-                    panic!("constraint position monitor failed: {error}");
+                let mut handled_on_device = false;
+                if let (Some(fp), Some(desc)) = (provider.as_ref(), model.desc.as_ref()) {
+                    if let Ok(Some(_max_rel_err)) = fp.constrain_positions(
+                        desc,
+                        &cell,
+                        &previous_cell,
+                        &self.previous,
+                        positions,
+                        SHAKE_TOLERANCE,
+                        POSITION_MONITOR_TOLERANCE,
+                    ) {
+                        handled_on_device = true;
+                    }
+                }
+                if !handled_on_device {
+                    model.apply_positions(
+                        &cell,
+                        &previous_cell,
+                        &self.masses,
+                        &self.previous,
+                        positions,
+                    );
+                    if let Err(error) = model.monitor_positions(&cell, positions) {
+                        panic!("constraint position monitor failed: {error}");
+                    }
                 }
             }
-            for (corr, pos) in self.correction.iter_mut().zip(positions.iter()) {
-                *corr = *pos - *corr;
+            if positions.len() >= PARALLEL_VECTOR_THRESHOLD {
+                self.correction
+                    .par_chunks_mut(PARALLEL_VECTOR_THRESHOLD)
+                    .zip(positions.par_chunks(PARALLEL_VECTOR_THRESHOLD))
+                    .for_each(|(corrs, pos)| {
+                        for (corr, p) in corrs.iter_mut().zip(pos.iter()) {
+                            *corr = *p - *corr;
+                        }
+                    });
+            } else {
+                for (corr, pos) in self.correction.iter_mut().zip(positions.iter()) {
+                    *corr = *pos - *corr;
+                }
             }
         }
         if let (Some(model), Some(diagnostic)) = (self.model.as_ref(), self.diagnostic.as_mut()) {
@@ -900,8 +1088,20 @@ impl StepConstraints {
             return;
         }
         let inv_dt = 1.0 / timestep;
-        for (velocity, correction) in system.velocities_mut().iter_mut().zip(&self.correction) {
-            *velocity += *correction * inv_dt;
+        let velocities = system.velocities_mut();
+        if velocities.len() >= PARALLEL_VECTOR_THRESHOLD {
+            velocities
+                .par_chunks_mut(PARALLEL_VECTOR_THRESHOLD)
+                .zip(self.correction.par_chunks(PARALLEL_VECTOR_THRESHOLD))
+                .for_each(|(vels, corrs)| {
+                    for (v, c) in vels.iter_mut().zip(corrs.iter()) {
+                        *v += *c * inv_dt;
+                    }
+                });
+        } else {
+            for (velocity, correction) in velocities.iter_mut().zip(&self.correction) {
+                *velocity += *correction * inv_dt;
+            }
         }
     }
 
@@ -913,10 +1113,25 @@ impl StepConstraints {
         }
         let before = self.diagnostic.as_ref().map(|_| system.particles().velocity.to_vec());
         let cell = system.cell;
+        let provider = system.force_provider().cloned();
         {
             let (positions, velocities) = system.positions_and_velocities_mut();
             if let Some(model) = self.model.as_ref() {
-                model.apply_velocities(&cell, &self.masses, positions, velocities);
+                let mut handled_on_device = false;
+                if let (Some(fp), Some(desc)) = (provider.as_ref(), model.desc.as_ref()) {
+                    if let Ok(Some(())) = fp.constrain_velocities(
+                        desc,
+                        &cell,
+                        positions,
+                        velocities,
+                        RADIAL_VELOCITY_TOLERANCE,
+                    ) {
+                        handled_on_device = true;
+                    }
+                }
+                if !handled_on_device {
+                    model.apply_velocities(&cell, &self.masses, positions, velocities);
+                }
             }
         }
         if let (Some(model), Some(diagnostic), Some(before)) =
@@ -1155,10 +1370,29 @@ fn wrapped(cell: &UnitCell, mut delta: Vector3D) -> Vector3D {
     delta
 }
 
+#[cfg(test)]
 fn shake_distances(
     constraints: &[DistanceConstraint],
     cell: &UnitCell,
     previous_cell: &UnitCell,
+    masses: &[f64],
+    old: &[Vector3D],
+    positions: &mut [Vector3D],
+) {
+    shake_distances_fast(
+        constraints,
+        FastPbc::from_cell(cell),
+        FastPbc::from_cell(previous_cell),
+        masses,
+        old,
+        positions,
+    );
+}
+
+fn shake_distances_fast(
+    constraints: &[DistanceConstraint],
+    pbc: FastPbc,
+    prev_pbc: FastPbc,
     masses: &[f64],
     old: &[Vector3D],
     positions: &mut [Vector3D],
@@ -1169,9 +1403,9 @@ fn shake_distances(
     let mut worst = f64::MAX;
     for _ in 0..SHAKE_MAX_ITERATIONS {
         for constraint in constraints {
-            shake_one(cell, previous_cell, masses, old, positions, *constraint);
+            shake_one_fast(pbc, prev_pbc, masses, old, positions, *constraint);
         }
-        worst = worst_distance_error(constraints, cell, positions);
+        worst = worst_distance_error_fast(constraints, pbc, positions);
         if worst < SHAKE_TOLERANCE {
             return;
         }
@@ -1181,9 +1415,10 @@ fn shake_distances(
     );
 }
 
-fn shake_one(
-    cell: &UnitCell,
-    previous_cell: &UnitCell,
+#[inline]
+fn shake_one_fast(
+    pbc: FastPbc,
+    prev_pbc: FastPbc,
     masses: &[f64],
     old: &[Vector3D],
     positions: &mut [Vector3D],
@@ -1191,31 +1426,61 @@ fn shake_one(
 ) {
     let i = constraint.i;
     let j = constraint.j;
-    let direction = wrapped(previous_cell, old[i] - old[j]);
-    let separation = wrapped(cell, positions[i] - positions[j]);
-    let reduced = 1.0 / masses[i] + 1.0 / masses[j];
+    let direction = prev_pbc.wrap(old[i] - old[j]);
+    let separation = pbc.wrap(positions[i] - positions[j]);
+    let inv_mi = 1.0 / masses[i];
+    let inv_mj = 1.0 / masses[j];
+    let reduced = inv_mi + inv_mj;
     let denominator = 2.0 * reduced * (direction * separation);
     assert!(denominator.abs() > 1e-18, "SHAKE direction vanished for atoms {i} and {j}");
     let lambda = (constraint.distance * constraint.distance - separation.norm2()) / denominator;
-    positions[i] += direction * (lambda / masses[i]);
-    positions[j] -= direction * (lambda / masses[j]);
+    positions[i] += direction * (lambda * inv_mi);
+    positions[j] -= direction * (lambda * inv_mj);
 }
 
-fn worst_distance_error(
+#[inline]
+fn worst_distance_error_fast(
     constraints: &[DistanceConstraint],
-    cell: &UnitCell,
+    pbc: FastPbc,
     positions: &[Vector3D],
 ) -> f64 {
     let mut worst = 0.0_f64;
     for constraint in constraints {
-        let separation = wrapped(cell, positions[constraint.i] - positions[constraint.j]).norm();
+        let separation = pbc.wrap(positions[constraint.i] - positions[constraint.j]).norm();
         worst = worst.max((separation - constraint.distance).abs() / constraint.distance);
     }
     worst
 }
 
-fn rattle_one(
-    cell: &UnitCell,
+fn rattle_cluster_fast(
+    constraints: &[DistanceConstraint],
+    pbc: FastPbc,
+    masses: &[f64],
+    positions: &[Vector3D],
+    velocities: &mut [Vector3D],
+) -> Result<(), f64> {
+    if constraints.is_empty() {
+        return Ok(());
+    }
+    let mut worst = f64::MAX;
+    for _ in 0..SHAKE_MAX_ITERATIONS {
+        for &constraint in constraints {
+            rattle_one_fast(pbc, masses, positions, velocities, constraint);
+        }
+        worst = 0.0_f64;
+        for &constraint in constraints {
+            worst = worst.max(radial_velocity_fast(pbc, positions, velocities, constraint));
+        }
+        if worst < RADIAL_VELOCITY_TOLERANCE {
+            return Ok(());
+        }
+    }
+    Err(worst)
+}
+
+#[inline]
+fn rattle_one_fast(
+    pbc: FastPbc,
     masses: &[f64],
     positions: &[Vector3D],
     velocities: &mut [Vector3D],
@@ -1223,23 +1488,26 @@ fn rattle_one(
 ) {
     let i = constraint.i;
     let j = constraint.j;
-    let direction = wrapped(cell, positions[i] - positions[j]);
+    let direction = pbc.wrap(positions[i] - positions[j]);
     let relative = velocities[i] - velocities[j];
-    let reduced = 1.0 / masses[i] + 1.0 / masses[j];
+    let inv_mi = 1.0 / masses[i];
+    let inv_mj = 1.0 / masses[j];
+    let reduced = inv_mi + inv_mj;
     let denominator = reduced * direction.norm2();
     assert!(denominator > 1e-18, "RATTLE direction vanished for atoms {i} and {j}");
     let kappa = -(relative * direction) / denominator;
-    velocities[i] += direction * (kappa / masses[i]);
-    velocities[j] -= direction * (kappa / masses[j]);
+    velocities[i] += direction * (kappa * inv_mi);
+    velocities[j] -= direction * (kappa * inv_mj);
 }
 
-fn radial_velocity(
-    cell: &UnitCell,
+#[inline]
+fn radial_velocity_fast(
+    pbc: FastPbc,
     positions: &[Vector3D],
     velocities: &[Vector3D],
     constraint: DistanceConstraint,
 ) -> f64 {
-    let direction = wrapped(cell, positions[constraint.i] - positions[constraint.j]);
+    let direction = pbc.wrap(positions[constraint.i] - positions[constraint.j]);
     let norm = direction.norm();
     if norm < 1e-14 {
         return f64::MAX;
@@ -1280,10 +1548,27 @@ fn solve3(matrix: [[f64; 3]; 3], mut rhs: [f64; 3]) -> Option<[f64; 3]> {
     Some(rhs)
 }
 
+#[cfg(test)]
 fn settle_water(
     water: &SettledWater,
     cell: &UnitCell,
     previous_cell: &UnitCell,
+    old: &[Vector3D],
+    positions: &mut [Vector3D],
+) -> bool {
+    settle_water_fast(
+        water,
+        FastPbc::from_cell(cell),
+        FastPbc::from_cell(previous_cell),
+        old,
+        positions,
+    )
+}
+
+fn settle_water_fast(
+    water: &SettledWater,
+    pbc: FastPbc,
+    prev_pbc: FastPbc,
     old: &[Vector3D],
     positions: &mut [Vector3D],
 ) -> bool {
@@ -1296,12 +1581,12 @@ fn settle_water(
     let hydrogen_b = water.hydrogen_b;
     let free = [
         positions[oxygen],
-        positions[oxygen] + wrapped(cell, positions[hydrogen_a] - positions[oxygen]),
-        positions[oxygen] + wrapped(cell, positions[hydrogen_b] - positions[oxygen]),
+        positions[oxygen] + pbc.wrap(positions[hydrogen_a] - positions[oxygen]),
+        positions[oxygen] + pbc.wrap(positions[hydrogen_b] - positions[oxygen]),
     ];
     let old_oxygen = old[oxygen];
-    let old_a = old_oxygen + wrapped(previous_cell, old[hydrogen_a] - old_oxygen);
-    let old_b = old_oxygen + wrapped(previous_cell, old[hydrogen_b] - old_oxygen);
+    let old_a = old_oxygen + prev_pbc.wrap(old[hydrogen_a] - old_oxygen);
+    let old_b = old_oxygen + prev_pbc.wrap(old[hydrogen_b] - old_oxygen);
     let bond_a = old_a - old_oxygen;
     let bond_b = old_b - old_oxygen;
     let bond_h = old_a - old_b;
@@ -1546,8 +1831,9 @@ mod tests {
                 j: 1,
                 distance: 1.0,
             }],
-            bond_groups: Vec::new(),
+            span_groups: Vec::new(),
             contiguous_water_start: None,
+            desc: None,
         };
         let mut positions = vec![
             Vector3D::new(9.5, 0.0, 0.0),
@@ -1973,8 +2259,9 @@ mod tests {
                 j: 1,
                 distance: 20.0,
             }],
-            bond_groups: Vec::new(),
+            span_groups: Vec::new(),
             contiguous_water_start: None,
+            desc: None,
         };
         let positions = [Vector3D::zero(), Vector3D::new(20.0, 0.0, 0.0)];
         let masses = [1.0, 1.0];
@@ -2021,8 +2308,9 @@ mod tests {
                     distance: 10.0,
                 },
             ],
-            bond_groups: Vec::new(),
+            span_groups: Vec::new(),
             contiguous_water_start: None,
+            desc: None,
         };
         let ring_positions = [
             Vector3D::zero(),
@@ -2059,8 +2347,9 @@ mod tests {
                     distance: 1.0,
                 },
             ],
-            bond_groups: Vec::new(),
+            span_groups: Vec::new(),
             contiguous_water_start: None,
+            desc: None,
         };
         let cell = UnitCell::cubic(40.0);
         let mut positions = [
@@ -2760,5 +3049,182 @@ mod tests {
             worst < RELATIVE_ENERGY_DRIFT,
             "relative energy drift {worst} over 1 ns exceeded {RELATIVE_ENERGY_DRIFT}"
         );
+    }
+
+    #[test]
+    fn monitor_caches_verified_revision_and_detects_real_mutation() {
+        use super::ConstraintMonitor;
+        use std::sync::atomic::Ordering;
+
+        let mut system = one_water();
+        let monitor = ConstraintMonitor::hydrogen_bonds(&system).unwrap();
+        let r0 = system.topology_revision();
+        assert_eq!(monitor.verified_revision.load(Ordering::Relaxed), r0);
+
+        // Non-structural particles_mut() bumps topology_revision, but inspect re-verifies
+        // once and caches the new revision instead of re-fingerprinting every step.
+        let _ = system.particles_mut();
+        let r1 = system.topology_revision();
+        assert_ne!(r1, r0);
+        assert!(monitor.inspect(&system).is_ok());
+        assert_eq!(monitor.verified_revision.load(Ordering::Relaxed), r1);
+
+        // Real structural mutation must still be rejected.
+        system.particles_mut().mass[0] += 1.0;
+        assert!(monitor.inspect(&system).is_err());
+    }
+
+    #[test]
+    fn connected_clusters_split_single_molecule_and_match_serial_shake() {
+        let mut system = System::with_cell(UnitCell::cubic(30.0));
+        let mut c0 = Particle::with_position("C", Vector3D::new(2.0, 2.0, 2.0));
+        c0.mass = 12.011;
+        let mut mol = Molecule::new(c0);
+        let add_h = |m: &mut Molecule, heavy: usize, offset: Vector3D| {
+            let base = m.particles().position[heavy];
+            let mut h = Particle::with_position("H", base + offset);
+            h.mass = 1.008;
+            m.add_particle_bonded_to(heavy, h);
+        };
+        let add_c = |m: &mut Molecule, prev: usize, pos: Vector3D| -> usize {
+            let mut c = Particle::with_position("C", pos);
+            c.mass = 12.011;
+            let idx = m.size();
+            m.add_particle_bonded_to(prev, c);
+            idx
+        };
+        // Cluster 0: CH (1 bond)
+        add_h(&mut mol, 0, Vector3D::new(1.09, 0.0, 0.0));
+        // Cluster 1: CH2 (2 bonds)
+        let c1 = add_c(&mut mol, 0, Vector3D::new(3.5, 2.0, 2.0));
+        add_h(&mut mol, c1, Vector3D::new(0.0, 1.09, 0.0));
+        add_h(&mut mol, c1, Vector3D::new(0.0, -1.09, 0.0));
+        // Cluster 2: CH3 (3 bonds)
+        let c2 = add_c(&mut mol, c1, Vector3D::new(5.0, 2.0, 2.0));
+        add_h(&mut mol, c2, Vector3D::new(0.6, 0.8, 0.42));
+        add_h(&mut mol, c2, Vector3D::new(0.6, -0.8, 0.42));
+        add_h(&mut mol, c2, Vector3D::new(-0.5, 0.0, -0.968));
+        // Cluster 3: CH2 (2 bonds)
+        let c3 = add_c(&mut mol, c2, Vector3D::new(6.5, 2.0, 2.0));
+        add_h(&mut mol, c3, Vector3D::new(0.0, 0.77, 0.77));
+        add_h(&mut mol, c3, Vector3D::new(0.0, -0.77, 0.77));
+
+        system.add_molecule(mol);
+        system.set_bond_potential(("C", "H"), Box::new(Harmonic { k: 1.0, x0: 1.09 }));
+        system.set_bond_potential(("C", "C"), Box::new(Harmonic { k: 1.0, x0: 1.54 }));
+
+        let model = ConstraintModel::hydrogen_bonds(&system);
+        assert_eq!(
+            model.span_groups.len(),
+            4,
+            "single molecule should split into 4 disjoint clusters"
+        );
+        let desc = model.desc.as_ref().expect("topology descriptor");
+        assert_eq!(desc.cluster_offsets, vec![0, 1, 3, 6, 8]);
+
+        let old = collect_positions(&system);
+        let masses = collect_masses(&system);
+        let mut perturbed = old.clone();
+        for (idx, p) in perturbed.iter_mut().enumerate() {
+            p[0] += 0.015 * ((idx % 3) as f64 - 1.0);
+            p[1] -= 0.012 * ((idx % 5) as f64 - 2.0);
+            p[2] += 0.008 * ((idx % 2) as f64 - 0.5);
+        }
+        let mut by_clusters = perturbed.clone();
+        let mut by_serial = perturbed.clone();
+        model.apply_positions(&system.cell, &system.cell, &masses, &old, &mut by_clusters);
+        shake_distances(&model.bonds, &system.cell, &system.cell, &masses, &old, &mut by_serial);
+        for (a, b) in by_clusters.iter().zip(&by_serial) {
+            assert!((*a - *b).norm() < 1e-9, "cluster vs serial SHAKE diff = {}", (*a - *b).norm());
+        }
+    }
+
+    #[test]
+    fn force_provider_constraint_hooks_dispatch_and_fallback_cleanly() {
+        use super::{ConstraintMonitor, StepConstraints};
+        use gumol_core::sys::{ConstraintTopologyDesc, ForceError, ForceProvider};
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+        use std::sync::Arc;
+
+        struct MockConstraintProvider {
+            handle: AtomicBool,
+            pos_calls: AtomicUsize,
+            vel_calls: AtomicUsize,
+            mon_calls: AtomicUsize,
+        }
+
+        impl ForceProvider for MockConstraintProvider {
+            fn forces(&self, system: &System) -> Vec<Vector3D> {
+                vec![Vector3D::zero(); system.size()]
+            }
+
+            fn constrain_positions(
+                &self,
+                _topology: &ConstraintTopologyDesc,
+                _cell: &UnitCell,
+                _previous_cell: &UnitCell,
+                _previous_positions: &[Vector3D],
+                _positions: &mut [Vector3D],
+                _shake_tol: f64,
+                _monitor_tol: f64,
+            ) -> Result<Option<f64>, ForceError> {
+                let _ = self.pos_calls.fetch_add(1, Ordering::Relaxed);
+                Ok(self.handle.load(Ordering::Relaxed).then_some(0.0))
+            }
+
+            fn constrain_velocities(
+                &self,
+                _topology: &ConstraintTopologyDesc,
+                _cell: &UnitCell,
+                _positions: &[Vector3D],
+                _velocities: &mut [Vector3D],
+                _radial_tol: f64,
+            ) -> Result<Option<()>, ForceError> {
+                let _ = self.vel_calls.fetch_add(1, Ordering::Relaxed);
+                Ok(self.handle.load(Ordering::Relaxed).then_some(()))
+            }
+
+            fn monitor_constraints(
+                &self,
+                _topology: &ConstraintTopologyDesc,
+                _cell: &UnitCell,
+                _positions: &[Vector3D],
+                _monitor_tol: f64,
+            ) -> Result<Option<f64>, ForceError> {
+                let _ = self.mon_calls.fetch_add(1, Ordering::Relaxed);
+                Ok(self.handle.load(Ordering::Relaxed).then_some(1e-12))
+            }
+        }
+
+        let mut system = one_water();
+        let mock = Arc::new(MockConstraintProvider {
+            handle: AtomicBool::new(true),
+            pos_calls: AtomicUsize::new(0),
+            vel_calls: AtomicUsize::new(0),
+            mon_calls: AtomicUsize::new(0),
+        });
+        let fp: Arc<dyn ForceProvider> = mock.clone();
+        system.set_force_provider(fp);
+
+        let monitor = ConstraintMonitor::hydrogen_bonds(&system).unwrap();
+        let geom = monitor.inspect(&system).unwrap();
+        assert_eq!(geom.maximum_relative_error, 1e-12);
+        assert_eq!(mock.mon_calls.load(Ordering::Relaxed), 1);
+
+        let mut step_c = StepConstraints::new(ConstraintPolicy::HydrogenBonds);
+        step_c.prepare(&mut system);
+        assert_eq!(mock.pos_calls.load(Ordering::Relaxed), 1);
+        assert_eq!(mock.vel_calls.load(Ordering::Relaxed), 1);
+
+        // Returning Ok(None) must seamlessly fall back to CPU projection & monitor.
+        mock.handle.store(false, Ordering::Relaxed);
+        system.positions_mut()[1][0] += 0.02;
+        step_c.constrain_positions(&mut system);
+        step_c.constrain_velocities(&mut system);
+        assert_tip3p_geometry(&system);
+        assert!(monitor.inspect(&system).unwrap().maximum_relative_error < 1e-9);
+        assert_eq!(mock.pos_calls.load(Ordering::Relaxed), 2);
+        assert_eq!(mock.vel_calls.load(Ordering::Relaxed), 2);
+        assert_eq!(mock.mon_calls.load(Ordering::Relaxed), 2);
     }
 }

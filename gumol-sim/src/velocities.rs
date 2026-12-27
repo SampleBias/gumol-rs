@@ -62,12 +62,13 @@ impl BoltzmannVelocities {
 
 impl InitVelocities for BoltzmannVelocities {
     fn init(&mut self, system: &mut System) {
-        for particle in system.particles_mut() {
-            let m_inv = 1.0 / (*particle.mass);
+        let (masses, _, velocities) = system.phase_space_with_masses_mut();
+        for (&mass, velocity) in masses.iter().zip(velocities.iter_mut()) {
+            let m_inv = 1.0 / mass;
             let x = f64::sqrt(m_inv) * self.dist.sample(&mut self.rng);
             let y = f64::sqrt(m_inv) * self.dist.sample(&mut self.rng);
             let z = f64::sqrt(m_inv) * self.dist.sample(&mut self.rng);
-            *particle.velocity = Vector3D::new(x, y, z);
+            *velocity = Vector3D::new(x, y, z);
         }
         RemoveTranslation.control(system);
         RemoveRotation.control(system);
@@ -114,9 +115,10 @@ impl UniformVelocities {
 
 impl InitVelocities for UniformVelocities {
     fn init(&mut self, system: &mut System) {
-        for particle in system.particles_mut() {
-            let m_inv = 1.0 / (*particle.mass);
-            *particle.velocity = f64::sqrt(m_inv)
+        let (masses, _, velocities) = system.phase_space_with_masses_mut();
+        for (&mass, velocity) in masses.iter().zip(velocities.iter_mut()) {
+            let m_inv = 1.0 / mass;
+            *velocity = f64::sqrt(m_inv)
                 * Vector3D::new(
                     self.dist.sample(&mut self.rng),
                     self.dist.sample(&mut self.rng),

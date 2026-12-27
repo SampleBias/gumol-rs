@@ -165,6 +165,49 @@ impl ForceProvider for ForceProviderWithCap {
     fn manages_own_neighbor_list(&self) -> bool {
         self.inner.manages_own_neighbor_list()
     }
+
+    fn constrain_positions(
+        &self,
+        topology: &crate::sys::ConstraintTopologyDesc,
+        cell: &crate::UnitCell,
+        previous_cell: &crate::UnitCell,
+        previous_positions: &[Vector3D],
+        positions: &mut [Vector3D],
+        shake_tol: f64,
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, crate::sys::ForceError> {
+        self.inner.constrain_positions(
+            topology,
+            cell,
+            previous_cell,
+            previous_positions,
+            positions,
+            shake_tol,
+            monitor_tol,
+        )
+    }
+
+    fn constrain_velocities(
+        &self,
+        topology: &crate::sys::ConstraintTopologyDesc,
+        cell: &crate::UnitCell,
+        positions: &[Vector3D],
+        velocities: &mut [Vector3D],
+        radial_tol: f64,
+    ) -> Result<Option<()>, crate::sys::ForceError> {
+        self.inner
+            .constrain_velocities(topology, cell, positions, velocities, radial_tol)
+    }
+
+    fn monitor_constraints(
+        &self,
+        topology: &crate::sys::ConstraintTopologyDesc,
+        cell: &crate::UnitCell,
+        positions: &[Vector3D],
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, crate::sys::ForceError> {
+        self.inner.monitor_constraints(topology, cell, positions, monitor_tol)
+    }
 }
 
 #[cfg(test)]
