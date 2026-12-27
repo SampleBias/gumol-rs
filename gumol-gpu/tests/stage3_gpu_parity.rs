@@ -226,7 +226,9 @@ fn gpu_verlet_cell_list_matches_cpu_and_rebuilds_deterministically() {
     for (label, cell) in [
         ("orthorhombic", UnitCell::ortho(24.0, 26.0, 28.0)),
         ("triclinic", UnitCell::triclinic(18.0, 19.0, 20.0, 82.0, 85.0, 78.0)),
-        ("thin", UnitCell::ortho(9.0, 16.0, 26.0)),
+        // 16.0 > 2 * 7.5 satisfies Wolf's minimum-image requirement while
+        // producing thin periodic grids (nx=1, ny=1, nz=2 < 3) at r_eff=9.5 Å.
+        ("thin", UnitCell::ortho(16.0, 18.0, 26.0)),
     ] {
         let mut system = triclinic_charged_system();
         let old_inv = system.cell.matrix().inverse();
