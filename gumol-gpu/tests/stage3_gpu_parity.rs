@@ -340,7 +340,9 @@ fn gpu_constraints_settle_shake_rattle_and_monitor_match_cpu() {
     acc.set_gpu_constraints(true);
     let provider = GpuForceProvider::new(acc).with_strict_mode(true);
 
-    // Build a mixed topology: 16 rigid TIP3P waters + 8 disjoint CH/CH2/CH3 clusters.
+    // Build a mixed topology exceeding both A100's 1000-atom threshold and one 256-thread
+    // CUDA block so multi-block shared-memory reduction & partial tail blocks are exercised:
+    // 300 rigid TIP3P waters (900 atoms) + 300 disjoint CH/CH2/CH3 clusters (900 atoms) = 1800 atoms.
     const R_OH: f64 = 0.9572;
     const ANGLE_RAD: f64 = 104.52 * std::f64::consts::PI / 180.0;
     let r_hh = R_OH * (2.0 * (1.0 - ANGLE_RAD.cos())).sqrt();
@@ -354,11 +356,11 @@ fn gpu_constraints_settle_shake_rattle_and_monitor_match_cpu() {
     let mut bonds = Vec::new();
     let mut cluster_offsets = vec![0_u32];
 
-    for w in 0..16_u32 {
+    for w in 0..300_u32 {
         let origin = Vector3D::new(
-            2.0 + 4.5 * (w % 4) as f64,
-            2.0 + 4.5 * ((w / 4) % 4) as f64,
-            3.0 + 0.5 * w as f64,
+            1.5 + 2.2 * (w % 10) as f64,
+            1.5 + 2.2 * ((w / 10) % 10) as f64,
+            2.0 + 3.0 * (w / 100) as f64,
         );
         let o = base_pos.len() as u32;
         base_pos.push(origin);
@@ -378,8 +380,12 @@ fn gpu_constraints_settle_shake_rattle_and_monitor_match_cpu() {
         });
     }
 
-    for c in 0..8_u32 {
-        let origin = Vector3D::new(1.5 + 2.2 * c as f64, 14.0, 8.0 + 0.7 * c as f64);
+    for c in 0..300_u32 {
+        let origin = Vector3D::new(
+            1.5 + 2.2 * (c % 10) as f64,
+            1.5 + 2.2 * ((c / 10) % 10) as f64,
+            13.0 + 3.5 * (c / 100) as f64,
+        );
         let heavy = base_pos.len() as u32;
         base_pos.push(origin);
         base_vel.push(Vector3D::new(0.009, -0.007, 0.004));
