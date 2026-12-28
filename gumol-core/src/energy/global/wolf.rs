@@ -571,6 +571,48 @@ impl CoulombicPotential for Wolf {
         let force = self.force_pair(qiqj, distance);
         ((scale - 1.0) * energy, (scale - 1.0) * force)
     }
+
+    fn real_space_exception_pairs(
+        &self,
+        configuration: &Configuration,
+    ) -> Option<Vec<(usize, usize)>> {
+        use std::collections::BTreeSet;
+        match self.restriction {
+            PairRestriction::None => Some(Vec::new()),
+            PairRestriction::IntraMolecular | PairRestriction::InterMolecular => None,
+            PairRestriction::Exclude12
+            | PairRestriction::Exclude13
+            | PairRestriction::Exclude14
+            | PairRestriction::Scale14(_) => {
+                let mut pairs = BTreeSet::new();
+                for molecule in configuration.molecules() {
+                    if molecule.size() < 2 {
+                        continue;
+                    }
+                    for bond in molecule.bonds() {
+                        let (i, j) = (bond.i(), bond.j());
+                        let _ = pairs.insert((i.min(j), i.max(j)));
+                    }
+                    if !matches!(self.restriction, PairRestriction::Exclude12) {
+                        for angle in molecule.angles() {
+                            let (i, j) = (angle.i(), angle.k());
+                            let _ = pairs.insert((i.min(j), i.max(j)));
+                        }
+                    }
+                    if matches!(
+                        self.restriction,
+                        PairRestriction::Exclude14 | PairRestriction::Scale14(_)
+                    ) {
+                        for dihedral in molecule.dihedrals() {
+                            let (i, j) = (dihedral.i(), dihedral.m());
+                            let _ = pairs.insert((i.min(j), i.max(j)));
+                        }
+                    }
+                }
+                Some(pairs.into_iter().collect())
+            }
+        }
+    }
 }
 
 #[cfg(test)]
