@@ -573,3 +573,234 @@ fn gpu_constraints_settle_shake_rattle_and_monitor_match_cpu() {
     assert_eq!(vel_c, 6);
     assert_eq!(mon_c, 3);
 }
+
+#[test]
+fn gpu_bonded_and_exclusions_match_cpu_orthorhombic_triclinic_and_deterministic() {
+    use gumol_core::energy::{
+        CosineHarmonic, Ewald, Harmonic, Morse, SharedEwald, Torsion, TorsionSum, Wolf,
+    };
+    use gumol_core::{CoulombicPotential, Molecule};
+
+    fn build_bonded_system(cell: UnitCell) -> System {
+        let mut system = System::with_cell(cell);
+        let offsets = [
+            Vector3D::new(0.0, 0.0, 0.0),
+            Vector3D::new(1.52, 0.08, -0.05),
+            Vector3D::new(2.35, 1.24, 0.15),
+            Vector3D::new(3.78, 1.10, -0.45),
+            Vector3D::new(4.52, 2.25, 0.32),
+            Vector3D::new(1.48, -0.82, 1.05), // branched for improper dihedral
+        ];
+        let names = ["C", "N", "C", "O", "C", "H"];
+        let charges = [-0.25, 0.30, -0.15, -0.40, 0.25, 0.25];
+
+        // 16 branched 6-atom chains (96 atoms), spanning periodic boundaries
+        for c in 0..16 {
+            let base = Vector3D::new(
+                (c % 4) as f64 * 5.8 + 0.4,
+                ((c / 4) % 4) as f64 * 5.8 + 0.4,
+                (c as f64) * 1.15 + 0.5,
+            );
+            let mut p0 = Particle::with_position(names[0], base + offsets[0]);
+            p0.charge = charges[0];
+            let mut mol = Molecule::new(p0);
+            for k in 1..6 {
+                let mut pk = Particle::with_position(names[k], base + offsets[k]);
+                pk.charge = charges[k];
+                let parent = if k == 5 { 1 } else { k - 1 };
+                mol.add_particle_bonded_to(parent, pk);
+            }
+            system.add_molecule(mol);
+        }
+
+        // Mixed LJ pairs with 1-4 scaling + explicit per-pair scale override
+        for &(a, b, sig, eps) in &[
+            ("C", "C", 3.4, 0.45),
+            ("C", "N", 3.3, 0.50),
+            ("C", "O", 3.1, 0.55),
+            ("C", "H", 2.9, 0.18),
+            ("N", "N", 3.2, 0.60),
+            ("N", "O", 3.0, 0.65),
+            ("N", "H", 2.8, 0.20),
+            ("O", "O", 2.9, 0.70),
+            ("O", "H", 2.7, 0.22),
+            ("H", "H", 2.5, 0.08),
+        ] {
+            let mut pair = PairInteraction::new(
+                Box::new(LennardJones {
+                    sigma: sig,
+                    epsilon: eps,
+                }),
+                8.0,
+            );
+            pair.set_restriction(PairRestriction::Scale14(0.5));
+            system.set_pair_potential((a, b), pair);
+        }
+        system.set_lennard_jones_scale(0, 3, 0.25);
+
+        // Bonds: Harmonic + Morse
+        system.set_bond_potential(("C", "N"), Box::new(Harmonic { k: 310.0, x0: 1.46 }));
+        system.set_bond_potential(("C", "O"), Box::new(Harmonic { k: 420.0, x0: 1.42 }));
+        system.set_bond_potential(
+            ("N", "H"),
+            Box::new(Morse {
+                a: 1.8,
+                depth: 85.0,
+                x0: 1.01,
+            }),
+        );
+
+        // Angles: Harmonic + CosineHarmonic + Morse
+        system.set_angle_potential(("C", "N", "C"), Box::new(Harmonic { k: 65.0, x0: 2.02 }));
+        system.set_angle_potential(("N", "C", "O"), Box::new(CosineHarmonic::new(55.0, 1.94)));
+        system.set_angle_potential(("C", "O", "C"), Box::new(Harmonic { k: 72.0, x0: 1.98 }));
+        system.set_angle_potential(
+            ("C", "N", "H"),
+            Box::new(Morse {
+                a: 1.2,
+                depth: 18.0,
+                x0: 1.91,
+            }),
+        );
+
+        // Proper dihedrals: Torsion + multi-term TorsionSum + Harmonic
+        system.set_dihedral_potential(
+            ("C", "N", "C", "O"),
+            Box::new(TorsionSum::new(vec![
+                Torsion {
+                    n: 1,
+                    k: 1.2,
+                    delta: 0.0,
+                },
+                Torsion {
+                    n: 2,
+                    k: 2.5,
+                    delta: std::f64::consts::PI,
+                },
+                Torsion {
+                    n: 3,
+                    k: 0.65,
+                    delta: 0.3,
+                },
+            ])),
+        );
+        system.set_dihedral_potential(
+            ("N", "C", "O", "C"),
+            Box::new(Torsion {
+                n: 2,
+                k: 1.8,
+                delta: 0.5,
+            }),
+        );
+        system
+            .set_dihedral_potential(("H", "N", "C", "O"), Box::new(Harmonic { k: 12.0, x0: 1.1 }));
+
+        // Improper dihedrals on every chain
+        for c in 0..16 {
+            let b = c * 6;
+            system.add_improper_dihedral(
+                b,
+                b + 2,
+                b + 1,
+                b + 5,
+                Box::new(Torsion {
+                    n: 2,
+                    k: 4.5,
+                    delta: std::f64::consts::PI,
+                }),
+            );
+        }
+
+        let mut wolf = Wolf::new(8.0);
+        wolf.set_restriction(PairRestriction::Scale14(1.0 / 1.2));
+        system.set_coulomb_potential(Box::new(wolf));
+        system.enable_neighbor_list();
+        system
+    }
+
+    for (label, cell) in [
+        ("orthorhombic", UnitCell::ortho(24.0, 24.0, 22.0)),
+        ("triclinic", UnitCell::triclinic(24.0, 24.0, 22.0, 82.0, 85.0, 78.0)),
+    ] {
+        let mut system = build_bonded_system(cell);
+        let cpu_forces = system.forces();
+
+        let Some(mut acc) = try_accelerator() else {
+            return;
+        };
+        acc.set_gpu_bonded(true);
+        acc.set_gpu_exclusions(true);
+        acc.set_gpu_neighbor_list(true);
+        acc.set_coulomb_neighbor_list(true);
+        let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+        let gpu_f1 = eval_gpu_forces(&provider, &system);
+        let gpu_f2 = eval_gpu_forces(&provider, &system);
+
+        let diff = max_force_diff(&cpu_forces, &gpu_f1);
+        assert!(diff < 1e-10, "{label}: GPU bonded+exclusions vs CPU max diff = {diff:.3e}");
+        for (i, (a, b)) in gpu_f1.iter().zip(&gpu_f2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: atom {i} axis {d} GPU bonded+exclusions bit determinism"
+                );
+            }
+        }
+        let (b_calls, lj_calls, coul_calls) = provider.stats().bonded_snapshot();
+        assert_eq!(b_calls, 2);
+        assert_eq!(lj_calls, 2);
+        assert_eq!(coul_calls, 2);
+
+        // Mutating bonded potential & LJ scale must invalidate device caches immediately.
+        system.set_bond_potential(("C", "N"), Box::new(Harmonic { k: 515.0, x0: 1.38 }));
+        system.add_improper_dihedral(
+            0,
+            2,
+            1,
+            5,
+            Box::new(Torsion {
+                n: 3,
+                k: 2.1,
+                delta: 0.4,
+            }),
+        );
+        system.set_lennard_jones_scale(0, 3, 0.75);
+        let cpu_mut = system.forces();
+        let gpu_mut = eval_gpu_forces(&provider, &system);
+        let diff_mut = max_force_diff(&cpu_mut, &gpu_mut);
+        assert!(
+            diff_mut < 1e-10,
+            "{label}: post-mutation GPU bonded+exclusions vs CPU diff = {diff_mut:.3e}"
+        );
+
+        // Also verify Ewald/PME (mode == 1) Coulomb exclusions on device with bit determinism.
+        let mut ewald = SharedEwald::new(Ewald::new(8.0, 5, Some(0.32)));
+        ewald.set_restriction(PairRestriction::Scale14(1.0 / 1.2));
+        system.set_coulomb_potential(Box::new(ewald));
+        let cpu_ewald = system.forces();
+        let Some(mut acc_e) = try_accelerator() else {
+            return;
+        };
+        acc_e.set_gpu_bonded(true);
+        acc_e.set_gpu_exclusions(true);
+        acc_e.set_gpu_pme(false);
+        acc_e.set_gpu_neighbor_list(true);
+        acc_e.set_coulomb_neighbor_list(true);
+        let provider_e = GpuForceProvider::new(acc_e).with_strict_mode(true);
+        let gpu_e1 = eval_gpu_forces(&provider_e, &system);
+        let gpu_e2 = eval_gpu_forces(&provider_e, &system);
+        let diff_e = max_force_diff(&cpu_ewald, &gpu_e1);
+        assert!(diff_e < 1e-9, "{label}: Ewald GPU bonded+exclusions vs CPU diff = {diff_e:.3e}");
+        for (i, (a, b)) in gpu_e1.iter().zip(&gpu_e2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: Ewald atom {i} axis {d} determinism"
+                );
+            }
+        }
+    }
+}

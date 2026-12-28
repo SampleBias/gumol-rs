@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_PAIR_REVISION: AtomicU64 = AtomicU64::new(1);
 static NEXT_COULOMB_REVISION: AtomicU64 = AtomicU64::new(1);
+static NEXT_BONDED_REVISION: AtomicU64 = AtomicU64::new(1);
 
 use log_once::warn_once;
 use soa_derive::soa_zip;
@@ -54,6 +55,7 @@ pub struct System {
     interactions: Interactions,
     pair_revision: u64,
     coulomb_revision: u64,
+    bonded_revision: u64,
     /// Externally managed temperature for the system
     external_temperature: Option<f64>,
     /// Number of degrees of freedom simulated in the system. This default to
@@ -99,6 +101,7 @@ impl System {
             interactions: Interactions::new(),
             pair_revision: NEXT_PAIR_REVISION.fetch_add(1, Ordering::Relaxed),
             coulomb_revision: NEXT_COULOMB_REVISION.fetch_add(1, Ordering::Relaxed),
+            bonded_revision: NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed),
             step: 0,
             simulation_time_fs: None,
             external_temperature: None,
@@ -429,9 +432,15 @@ impl System {
         self.coulomb_revision
     }
 
+    /// Monotonic revision bumped whenever any bond, angle, dihedral, or improper potential changes.
+    pub fn bonded_revision(&self) -> u64 {
+        self.bonded_revision
+    }
+
     /// Set the bond interaction `potential` for atoms with types `i` and `j`
     pub fn set_bond_potential(&mut self, (i, j): (&str, &str), potential: Box<dyn BondPotential>) {
         self.interactions.set_bond((i, j), potential);
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Set the angle interaction `potential` for atoms with types `i`, `j`, and `k`
@@ -441,6 +450,7 @@ impl System {
         potential: Box<dyn AnglePotential>,
     ) {
         self.interactions.set_angle((i, j, k), potential);
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Set the dihedral angle interaction `potential` for atoms with types
@@ -451,6 +461,7 @@ impl System {
         potential: Box<dyn DihedralPotential>,
     ) {
         self.interactions.set_dihedral((i, j, k, m), potential);
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Set the coulombic interaction for all pairs to `potential`
@@ -494,6 +505,7 @@ impl System {
         potential: Box<dyn BondPotential>,
     ) {
         self.interactions.set_indexed_bond(i, j, potential);
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Set the angle potential for atoms `i`, `j`, and `k`, with `j` central.
@@ -507,6 +519,7 @@ impl System {
         potential: Box<dyn AnglePotential>,
     ) {
         self.interactions.set_indexed_angle(i, j, k, potential);
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Set the proper-dihedral potential for the canonical order of `(i, j, k, m)`.
@@ -529,6 +542,7 @@ impl System {
             dihedral.m(),
             potential,
         );
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Add an improper dihedral. It does not change bond-path exclusions.
@@ -547,6 +561,7 @@ impl System {
             m,
             potential,
         });
+        self.bonded_revision = NEXT_BONDED_REVISION.fetch_add(1, Ordering::Relaxed);
     }
 
     /// Record a Lennard-Jones multiplier for the unordered pair `(i, j)`.
@@ -1236,5 +1251,117 @@ no potential defined for the dihedral angle ("Ar", "Ar", "He", "He")
                 reason: "triclinic test cell".into(),
             }
         );
+    }
+
+    #[test]
+    fn bonded_revision_and_gpu_bonded_desc_cover_all_builtin_potentials() {
+        use crate::energy::{
+            CosineHarmonic, GpuBondedPotential, Harmonic, Morse, NullPotential, Potential, Torsion,
+            TorsionSum,
+        };
+
+        assert_eq!(NullPotential.gpu_bonded_desc(), Some(GpuBondedPotential::Null));
+        assert_eq!(
+            Harmonic { k: 10.0, x0: 1.5 }.gpu_bonded_desc(),
+            Some(GpuBondedPotential::Harmonic { k: 10.0, x0: 1.5 })
+        );
+        assert_eq!(
+            CosineHarmonic::new(20.0, 1.2).gpu_bonded_desc(),
+            Some(GpuBondedPotential::CosineHarmonic {
+                k: 20.0,
+                cos_x0: 1.2_f64.cos(),
+            })
+        );
+        assert_eq!(
+            Morse {
+                a: 2.0,
+                depth: 3.0,
+                x0: 1.1
+            }
+            .gpu_bonded_desc(),
+            Some(GpuBondedPotential::Morse {
+                a: 2.0,
+                depth: 3.0,
+                x0: 1.1,
+            })
+        );
+        assert_eq!(
+            Torsion {
+                n: 3,
+                k: 0.5,
+                delta: 0.25
+            }
+            .gpu_bonded_desc(),
+            Some(GpuBondedPotential::Torsion {
+                n: 3,
+                k: 0.5,
+                delta: 0.25,
+            })
+        );
+        assert_eq!(
+            TorsionSum::new(vec![
+                Torsion {
+                    n: 1,
+                    k: 0.2,
+                    delta: 0.0
+                },
+                Torsion {
+                    n: 2,
+                    k: 0.4,
+                    delta: 3.14
+                },
+            ])
+            .gpu_bonded_desc(),
+            Some(GpuBondedPotential::TorsionSum(vec![(1, 0.2, 0.0), (2, 0.4, 3.14)]))
+        );
+
+        let mut system = System::with_cell(crate::UnitCell::cubic(20.0));
+        let mut r = system.bonded_revision();
+        let next = |sys: &System, prev: &mut u64| {
+            let cur = sys.bonded_revision();
+            assert!(cur > *prev, "expected bonded_revision to advance");
+            *prev = cur;
+        };
+        system.set_bond_potential(("A", "B"), Box::new(Harmonic { k: 1.0, x0: 1.0 }));
+        next(&system, &mut r);
+        system.set_angle_potential(("A", "B", "C"), Box::new(CosineHarmonic::new(2.0, 1.8)));
+        next(&system, &mut r);
+        system.set_dihedral_potential(
+            ("A", "B", "C", "D"),
+            Box::new(Torsion {
+                n: 2,
+                k: 0.5,
+                delta: 0.0,
+            }),
+        );
+        next(&system, &mut r);
+        system.set_indexed_bond_potential(0, 1, Box::new(Harmonic { k: 2.0, x0: 1.1 }));
+        next(&system, &mut r);
+        system.set_indexed_angle_potential(0, 1, 2, Box::new(Harmonic { k: 3.0, x0: 1.9 }));
+        next(&system, &mut r);
+        system.set_indexed_dihedral_potential(
+            0,
+            1,
+            2,
+            3,
+            Box::new(Torsion {
+                n: 3,
+                k: 0.3,
+                delta: 0.1,
+            }),
+        );
+        next(&system, &mut r);
+        system.add_improper_dihedral(
+            0,
+            1,
+            2,
+            3,
+            Box::new(Torsion {
+                n: 2,
+                k: 1.0,
+                delta: std::f64::consts::PI,
+            }),
+        );
+        next(&system, &mut r);
     }
 }

@@ -321,6 +321,12 @@ impl Forces {
             }
         }
 
+        self.add_cmap_and_global_forces(system, forces);
+    }
+
+    /// Add CMAP and non-Coulomb global forces (used when bonds/angles/dihedrals ran on GPU).
+    pub fn add_cmap_and_global_forces(&self, system: &System, forces: &mut [Vector3D]) {
+        assert_eq!(forces.len(), system.size());
         add_cmap_forces(system, forces);
 
         for global in system.global_potentials() {

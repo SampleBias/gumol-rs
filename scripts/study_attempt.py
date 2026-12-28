@@ -392,6 +392,8 @@ def execute(worker, root, spec, start, end, lock_fd):
             "GUMOL_STUDY_PME_SPACING",
             "GUMOL_GPU_NEIGHBORS",
             "GUMOL_GPU_CONSTRAINTS",
+            "GUMOL_GPU_BONDED",
+            "GUMOL_GPU_EXCLUSIONS",
             "GUMOL_GPU_PME",
             "GUMOL_CUFFT_LIB",
             "GUMOL_PRINT_PROFILE",

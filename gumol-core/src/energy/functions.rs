@@ -35,6 +35,9 @@ impl Potential for NullPotential {
     fn force(&self, _: f64) -> f64 {
         0.0
     }
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        Some(super::GpuBondedPotential::Null)
+    }
 }
 
 impl PairPotential for NullPotential {
@@ -210,6 +213,13 @@ impl Potential for Harmonic {
     fn equilibrium(&self) -> Option<f64> {
         Some(self.x0)
     }
+
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        Some(super::GpuBondedPotential::Harmonic {
+            k: self.k,
+            x0: self.x0,
+        })
+    }
 }
 
 impl PairPotential for Harmonic {
@@ -277,6 +287,13 @@ impl Potential for CosineHarmonic {
     fn equilibrium(&self) -> Option<f64> {
         Some(self.cos_x0.clamp(-1.0, 1.0).acos())
     }
+
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        Some(super::GpuBondedPotential::CosineHarmonic {
+            k: self.k,
+            cos_x0: self.cos_x0,
+        })
+    }
 }
 
 impl AnglePotential for CosineHarmonic {}
@@ -326,6 +343,15 @@ impl Potential for Torsion {
         let sin = f64::sin(n * phi - self.delta);
         self.k * n * sin
     }
+
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        let n = u32::try_from(self.n).ok()?;
+        Some(super::GpuBondedPotential::Torsion {
+            n,
+            k: self.k,
+            delta: self.delta,
+        })
+    }
 }
 
 impl DihedralPotential for Torsion {}
@@ -357,6 +383,14 @@ impl Potential for TorsionSum {
 
     fn force(&self, phi: f64) -> f64 {
         self.terms.iter().map(|term| term.force(phi)).sum()
+    }
+
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        let mut terms = Vec::with_capacity(self.terms.len());
+        for t in &self.terms {
+            terms.push((u32::try_from(t.n).ok()?, t.k, t.delta));
+        }
+        Some(super::GpuBondedPotential::TorsionSum(terms))
     }
 }
 
@@ -528,6 +562,14 @@ impl Potential for Morse {
     fn force(&self, r: f64) -> f64 {
         let exp = f64::exp((self.x0 - r) * self.a);
         2.0 * self.depth * self.a * exp * (exp - 1.0)
+    }
+
+    fn gpu_bonded_desc(&self) -> Option<super::GpuBondedPotential> {
+        Some(super::GpuBondedPotential::Morse {
+            a: self.a,
+            depth: self.depth,
+            x0: self.x0,
+        })
     }
 }
 

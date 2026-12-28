@@ -62,6 +62,47 @@
 //! [CoulombicPotential]: trait.CoulombicPotential.html
 use crate::{Matrix3, Vector3D};
 
+/// Plain-data representation of built-in bonded potentials for device offload.
+#[derive(Clone, Debug, PartialEq)]
+pub enum GpuBondedPotential {
+    /// Zero-force potential (`NullPotential`).
+    Null,
+    /// Harmonic potential `V(x) = 0.5 * k * (x - x0)^2`.
+    Harmonic {
+        /// Force constant `k`.
+        k: f64,
+        /// Equilibrium distance or angle `x0`.
+        x0: f64,
+    },
+    /// Cosine harmonic potential `V(x) = 0.5 * k * (cos(x) - cos_x0)^2`.
+    CosineHarmonic {
+        /// Force constant `k`.
+        k: f64,
+        /// Precomputed `cos(x0)`.
+        cos_x0: f64,
+    },
+    /// Morse potential `V(x) = depth * (1 - exp(a * (x0 - x)))^2`.
+    Morse {
+        /// Well width `a`.
+        a: f64,
+        /// Well depth.
+        depth: f64,
+        /// Equilibrium distance or angle `x0`.
+        x0: f64,
+    },
+    /// Single periodic torsion `V(phi) = k * (1 + cos(n * phi - delta))`.
+    Torsion {
+        /// Multiplicity `n`.
+        n: u32,
+        /// Force constant `k`.
+        k: f64,
+        /// Phase offset `delta`.
+        delta: f64,
+    },
+    /// Sum of periodic torsions `(n, k, delta)`.
+    TorsionSum(Vec<(u32, f64, f64)>),
+}
+
 /// A potential for force and energy computations.
 ///
 /// A potential is defined with two functions that takes a single scalar
@@ -108,6 +149,10 @@ pub trait Potential: Sync + Send {
     /// Potentials without a defined equilibrium return `None`, and the
     /// constraint then keeps the distance from the configuration at setup.
     fn equilibrium(&self) -> Option<f64> {
+        None
+    }
+    /// Plain-data parameters for GPU bonded force evaluation when supported.
+    fn gpu_bonded_desc(&self) -> Option<GpuBondedPotential> {
         None
     }
 }
