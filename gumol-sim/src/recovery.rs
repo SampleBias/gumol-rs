@@ -13,7 +13,7 @@ use gumol_core::{CellShape, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
-use std::io::{BufWriter, Read, Write};
+use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -389,9 +389,9 @@ impl FixedCellPhaseSpace {
         let step = self.step.parse::<u64>().map_err(|_| "invalid step")?;
         let time = number(&self.time_fs_bits)?;
         {
-            let particles = system.particles_mut();
-            particles.position.copy_from_slice(&positions);
-            particles.velocity.copy_from_slice(&velocities);
+            let (sys_pos, sys_vel) = system.positions_and_velocities_mut();
+            sys_pos.copy_from_slice(&positions);
+            sys_vel.copy_from_slice(&velocities);
         }
         system.step = step;
         system.set_simulation_time_fs(Some(time));

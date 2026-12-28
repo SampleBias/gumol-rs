@@ -205,3 +205,371 @@ fn fp64_gpu_pme_matches_cpu_orthorhombic_and_triclinic() {
         assert!(diff < 1e-9, "{label} FP64 GPU PME vs CPU R2C PME max force diff = {diff:.3e}");
     }
 }
+
+#[test]
+fn gpu_verlet_cell_list_matches_cpu_and_rebuilds_deterministically() {
+    let Some(mut acc_gpu_nl) = try_accelerator() else {
+        return;
+    };
+    let Some(mut acc_host_nl) = try_accelerator() else {
+        return;
+    };
+    acc_gpu_nl.set_gpu_neighbor_list(true);
+    acc_gpu_nl.set_coulomb_neighbor_list(true);
+    acc_host_nl.set_gpu_neighbor_list(false);
+    acc_host_nl.set_coulomb_neighbor_list(true);
+
+    let provider_gpu =
+        std::sync::Arc::new(GpuForceProvider::new(acc_gpu_nl).with_strict_mode(true));
+    let provider_host = GpuForceProvider::new(acc_host_nl).with_strict_mode(true);
+
+    for (label, cell) in [
+        ("orthorhombic", UnitCell::ortho(24.0, 26.0, 28.0)),
+        ("triclinic", UnitCell::triclinic(18.0, 19.0, 20.0, 82.0, 85.0, 78.0)),
+        // 16.0 > 2 * 7.5 satisfies Wolf's minimum-image requirement while
+        // producing thin periodic grids (nx=1, ny=1, nz=2 < 3) at r_eff=9.5 Å.
+        ("thin", UnitCell::ortho(16.0, 18.0, 26.0)),
+    ] {
+        let mut system = triclinic_charged_system();
+        let old_inv = system.cell.matrix().inverse();
+        let fracs: Vec<Vector3D> =
+            system.particles().position.iter().map(|&r| old_inv * r).collect();
+        let cell_mat = cell.matrix();
+        system.cell = cell;
+        for (dst, frac) in system.particles_mut().position.iter_mut().zip(fracs) {
+            *dst = cell_mat * frac;
+        }
+        system.set_coulomb_potential(Box::new(gumol_core::energy::Wolf::new(7.5)));
+
+        // CPU reference without neighbor list deferral.
+        let cpu_forces = system.forces();
+
+        // Host-uploaded CSR path (GUMOL_GPU_NEIGHBORS=0 equivalent).
+        let mut host_sys = system.clone();
+        host_sys.enable_neighbor_list();
+        let host_gpu_forces = eval_gpu_forces(&provider_host, &host_sys);
+
+        // GPU-built Verlet cell-list path with deferred host rebuilds.
+        let mut dev_sys = system.clone();
+        let fp: std::sync::Arc<dyn ForceProvider> = provider_gpu.clone();
+        dev_sys.set_force_provider(fp);
+        dev_sys.enable_neighbor_list();
+        assert!(
+            dev_sys.neighbor_list().unwrap().is_host_stale(),
+            "{label}: host NL should stay deferred when GPU owns Verlet list"
+        );
+        let rebuilds_before = provider_gpu.accelerator().gpu_neighbor_rebuilds();
+        let dev_forces = eval_gpu_forces(&provider_gpu, &dev_sys);
+        let rebuilds_after_first = provider_gpu.accelerator().gpu_neighbor_rebuilds();
+        assert_eq!(
+            rebuilds_after_first,
+            rebuilds_before + 1,
+            "{label}: pair + Coulomb must share one GPU Verlet rebuild"
+        );
+
+        let diff_cpu = max_force_diff(&cpu_forces, &dev_forces);
+        assert!(diff_cpu < 1e-10, "{label}: GPU Verlet vs CPU diff = {diff_cpu:.3e}");
+        // Sorted GPU CSR must match sorted host-uploaded CSR bit-for-bit.
+        for (i, (a, b)) in dev_forces.iter().zip(&host_gpu_forces).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: atom {i} axis {d} bit mismatch between GPU-built and host-built CSR"
+                );
+            }
+        }
+
+        // Small sub-half-skin motion must reuse the cached GPU Verlet list AND match a fresh rebuild bit-for-bit.
+        dev_sys.particles_mut().position[0][0] += 0.2;
+        dev_sys.step = 1;
+        dev_sys.update_neighbor_list();
+        assert!(dev_sys.neighbor_list().unwrap().is_host_stale());
+        let cached_moved = eval_gpu_forces(&provider_gpu, &dev_sys);
+        assert_eq!(
+            provider_gpu.accelerator().gpu_neighbor_rebuilds(),
+            rebuilds_after_first,
+            "{label}: sub-half-skin motion should not rebuild GPU Verlet list"
+        );
+
+        let Some(mut fresh_acc) = try_accelerator() else {
+            return;
+        };
+        fresh_acc.set_gpu_neighbor_list(true);
+        fresh_acc.set_coulomb_neighbor_list(true);
+        let fresh_provider = GpuForceProvider::new(fresh_acc).with_strict_mode(true);
+        let fresh_moved = eval_gpu_forces(&fresh_provider, &dev_sys);
+        for (i, (a, b)) in cached_moved.iter().zip(&fresh_moved).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: atom {i} axis {d} cached vs fresh GPU Verlet rebuild bit mismatch"
+                );
+            }
+        }
+
+        // Exceeding half-skin must trigger a GPU Verlet rebuild and still match CPU.
+        dev_sys.particles_mut().position[0][0] += 1.5;
+        dev_sys.step = 2;
+        dev_sys.update_neighbor_list();
+        let rebuilt_moved = eval_gpu_forces(&provider_gpu, &dev_sys);
+        assert_eq!(
+            provider_gpu.accelerator().gpu_neighbor_rebuilds(),
+            rebuilds_after_first + 1,
+            "{label}: >half-skin displacement must trigger GPU Verlet rebuild"
+        );
+        let mut cpu_check = dev_sys.clone();
+        cpu_check.clear_force_provider();
+        cpu_check.clear_neighbor_list();
+        let diff_moved = max_force_diff(&cpu_check.forces(), &rebuilt_moved);
+        assert!(
+            diff_moved < 1e-10,
+            "{label}: post-rebuild GPU Verlet vs CPU diff = {diff_moved:.3e}"
+        );
+    }
+}
+
+#[test]
+fn gpu_constraints_settle_shake_rattle_and_monitor_match_cpu() {
+    use gumol_core::sys::{BondConstraintDesc, ConstraintTopologyDesc, WaterConstraintDesc};
+
+    let Some(mut acc) = try_accelerator() else {
+        return;
+    };
+    acc.set_gpu_constraints(true);
+    let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+    // Build a mixed topology exceeding both A100's 1000-atom threshold and one 256-thread
+    // CUDA block so multi-block shared-memory reduction & partial tail blocks are exercised:
+    // 300 rigid TIP3P waters (900 atoms) + 300 disjoint CH/CH2/CH3 clusters (900 atoms) = 1800 atoms.
+    const R_OH: f64 = 0.9572;
+    const ANGLE_RAD: f64 = 104.52 * std::f64::consts::PI / 180.0;
+    let r_hh = R_OH * (2.0 * (1.0 - ANGLE_RAD.cos())).sqrt();
+    let inv_mo = 1.0 / 15.9994;
+    let inv_mh = 1.0 / 1.008;
+    let inv_mc = 1.0 / 12.011;
+
+    let mut base_pos = Vec::new();
+    let mut base_vel = Vec::new();
+    let mut waters = Vec::new();
+    let mut bonds = Vec::new();
+    let mut cluster_offsets = vec![0_u32];
+
+    for w in 0..300_u32 {
+        let origin = Vector3D::new(
+            1.5 + 2.2 * (w % 10) as f64,
+            1.5 + 2.2 * ((w / 10) % 10) as f64,
+            2.0 + 3.0 * (w / 100) as f64,
+        );
+        let o = base_pos.len() as u32;
+        base_pos.push(origin);
+        base_pos.push(origin + Vector3D::new(R_OH, 0.0, 0.0));
+        base_pos.push(origin + Vector3D::new(R_OH * ANGLE_RAD.cos(), R_OH * ANGLE_RAD.sin(), 0.0));
+        base_vel.push(Vector3D::new(0.012, -0.008, 0.005));
+        base_vel.push(Vector3D::new(-0.031, 0.024, -0.011));
+        base_vel.push(Vector3D::new(0.019, -0.017, 0.029));
+        waters.push(WaterConstraintDesc {
+            oxygen: o,
+            hydrogen_a: o + 1,
+            hydrogen_b: o + 2,
+            oxygen_hydrogen: R_OH,
+            hydrogen_hydrogen: r_hh,
+            inv_mass_oxygen: inv_mo,
+            inv_mass_hydrogen: inv_mh,
+        });
+    }
+
+    for c in 0..300_u32 {
+        let origin = Vector3D::new(
+            1.5 + 2.2 * (c % 10) as f64,
+            1.5 + 2.2 * ((c / 10) % 10) as f64,
+            13.0 + 3.5 * (c / 100) as f64,
+        );
+        let heavy = base_pos.len() as u32;
+        base_pos.push(origin);
+        base_vel.push(Vector3D::new(0.009, -0.007, 0.004));
+        let n_h = (c % 3) + 1; // cycles CH, CH2, CH3
+        let dirs = [
+            Vector3D::new(1.09, 0.0, 0.0),
+            Vector3D::new(-0.363, 1.028, 0.0),
+            Vector3D::new(-0.363, -0.514, 0.890),
+        ];
+        for h_k in 0..n_h {
+            let h_idx = base_pos.len() as u32;
+            let d = dirs[h_k as usize];
+            let target = d.norm();
+            base_pos.push(origin + d);
+            base_vel.push(Vector3D::new(-0.02 * (h_k as f64 + 1.0), 0.015, -0.018));
+            bonds.push(BondConstraintDesc {
+                i: heavy,
+                j: h_idx,
+                distance: target,
+                inv_mass_i: inv_mc,
+                inv_mass_j: inv_mh,
+            });
+        }
+        cluster_offsets.push(bonds.len() as u32);
+    }
+
+    let topology = ConstraintTopologyDesc {
+        topology_revision: 777,
+        natoms: base_pos.len(),
+        waters,
+        bonds,
+        cluster_offsets,
+    };
+
+    for (label, prev_cell, cell) in [
+        (
+            "orthorhombic",
+            UnitCell::ortho(24.0, 25.0, 26.0),
+            UnitCell::ortho(24.0, 25.0, 26.0),
+        ),
+        (
+            "scaled_npt",
+            UnitCell::ortho(24.0, 25.0, 26.0),
+            UnitCell::ortho(24.12, 25.125, 26.13),
+        ),
+        (
+            "triclinic",
+            UnitCell::triclinic(24.0, 25.0, 26.0, 82.0, 85.0, 78.0),
+            UnitCell::triclinic(24.0, 25.0, 26.0, 82.0, 85.0, 78.0),
+        ),
+    ] {
+        let mut unconstrained = base_pos.clone();
+        for (idx, p) in unconstrained.iter_mut().enumerate() {
+            p[0] += 0.018 * (((idx % 5) as f64) - 2.0) * 0.5;
+            p[1] -= 0.014 * (((idx % 3) as f64) - 1.0);
+            p[2] += 0.011 * (((idx % 4) as f64) - 1.5) * 0.5;
+        }
+        // Shift one water's H across a periodic boundary to verify PBC wrapping.
+        let shift = prev_cell.matrix() * Vector3D::new(1.0, 0.0, 0.0);
+        unconstrained[1] += shift;
+
+        let mut pos_run1 = unconstrained.clone();
+        let mut pos_run2 = unconstrained.clone();
+        let err1 = provider
+            .constrain_positions(
+                &topology,
+                &cell,
+                &prev_cell,
+                &base_pos,
+                &mut pos_run1,
+                1e-10,
+                1e-4,
+            )
+            .expect("GPU constrain_positions ok")
+            .expect("GPU constrain_positions ran on device");
+        let err2 = provider
+            .constrain_positions(
+                &topology,
+                &cell,
+                &prev_cell,
+                &base_pos,
+                &mut pos_run2,
+                1e-10,
+                1e-4,
+            )
+            .expect("GPU constrain_positions repeat ok")
+            .expect("GPU constrain_positions repeat ran on device");
+
+        assert!(err1 < 1e-9, "{label}: GPU SETTLE+SHAKE relative error {err1:.3e}");
+        assert_eq!(err1.to_bits(), err2.to_bits(), "{label}: max_err must be bit-deterministic");
+        for (i, (a, b)) in pos_run1.iter().zip(&pos_run2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: pos atom {i} axis {d} determinism"
+                );
+            }
+        }
+
+        // Independently verify every water and bond distance on CPU.
+        let mut cpu_max_err = 0.0_f64;
+        for w in &topology.waters {
+            for (i, j, tgt) in [
+                (w.oxygen as usize, w.hydrogen_a as usize, w.oxygen_hydrogen),
+                (w.oxygen as usize, w.hydrogen_b as usize, w.oxygen_hydrogen),
+                (w.hydrogen_a as usize, w.hydrogen_b as usize, w.hydrogen_hydrogen),
+            ] {
+                let mut d = pos_run1[i] - pos_run1[j];
+                cell.vector_image(&mut d);
+                let rel = (d.norm() - tgt).abs() / tgt;
+                assert!(rel < 1e-9, "{label}: water {i}-{j} rel err {rel:.3e}");
+                cpu_max_err = cpu_max_err.max(rel);
+            }
+        }
+        for b in &topology.bonds {
+            let mut d = pos_run1[b.i as usize] - pos_run1[b.j as usize];
+            cell.vector_image(&mut d);
+            let rel = (d.norm() - b.distance).abs() / b.distance;
+            assert!(rel < 1e-9, "{label}: bond {}-{} rel err {rel:.3e}", b.i, b.j);
+            cpu_max_err = cpu_max_err.max(rel);
+        }
+
+        // GPU monitor must agree with CPU audit and return None when a bond violates tolerance.
+        let gpu_mon = provider
+            .monitor_constraints(&topology, &cell, &pos_run1, 1e-4)
+            .expect("GPU monitor ok")
+            .expect("GPU monitor ran on device");
+        assert!(
+            (gpu_mon - cpu_max_err).abs() < 1e-12,
+            "{label}: GPU monitor {gpu_mon:.3e} vs CPU {cpu_max_err:.3e}"
+        );
+        let mut broken = pos_run1.clone();
+        broken[1][0] += 0.25;
+        assert!(
+            provider
+                .monitor_constraints(&topology, &cell, &broken, 1e-4)
+                .expect("GPU monitor fallback ok")
+                .is_none(),
+            "{label}: broken bond must trigger CPU diagnostic fallback"
+        );
+
+        // GPU RATTLE velocity projection: determinism + radial velocity < 1e-11.
+        let mut vel_run1 = base_vel.clone();
+        let mut vel_run2 = base_vel.clone();
+        provider
+            .constrain_velocities(&topology, &cell, &pos_run1, &mut vel_run1, 1e-12)
+            .expect("GPU RATTLE ok")
+            .expect("GPU RATTLE ran on device");
+        provider
+            .constrain_velocities(&topology, &cell, &pos_run1, &mut vel_run2, 1e-12)
+            .expect("GPU RATTLE repeat ok")
+            .expect("GPU RATTLE repeat ran on device");
+        for (i, (a, b)) in vel_run1.iter().zip(&vel_run2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: vel atom {i} axis {d} determinism"
+                );
+            }
+        }
+        for w in &topology.waters {
+            for (i, j) in [
+                (w.oxygen as usize, w.hydrogen_a as usize),
+                (w.oxygen as usize, w.hydrogen_b as usize),
+                (w.hydrogen_a as usize, w.hydrogen_b as usize),
+            ] {
+                let mut d = pos_run1[i] - pos_run1[j];
+                cell.vector_image(&mut d);
+                let rv = ((vel_run1[i] - vel_run1[j]) * d).abs() / d.norm();
+                assert!(rv < 1e-11, "{label}: water {i}-{j} radial vel {rv:.3e}");
+            }
+        }
+        for b in &topology.bonds {
+            let mut d = pos_run1[b.i as usize] - pos_run1[b.j as usize];
+            cell.vector_image(&mut d);
+            let rv = ((vel_run1[b.i as usize] - vel_run1[b.j as usize]) * d).abs() / d.norm();
+            assert!(rv < 1e-11, "{label}: bond {}-{} radial vel {rv:.3e}", b.i, b.j);
+        }
+    }
+
+    let (pos_c, vel_c, mon_c) = provider.stats().constraint_snapshot();
+    assert_eq!(pos_c, 6);
+    assert_eq!(vel_c, 6);
+    assert_eq!(mon_c, 3);
+}

@@ -232,13 +232,29 @@ pub(crate) fn evaluate_forces_into(
         .map_err(|error| GpuError::Driver(error.to_string()))?;
 
     let (force_flat, used_gpu_pme) = {
-        let list = system
-            .neighbor_list()
-            .filter(|list| accelerator.coulomb_neighbors && list.covers(system, cutoff));
-        let mut adjacency;
-        let neighbors = if let Some(list) = list {
-            adjacency = accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
-            Some(adjacency.for_list(device, list)?)
+        let mut adjacency_guard;
+        let mut verlet_guard;
+        let neighbors = if accelerator.coulomb_neighbors {
+            if let Some(list) = system.neighbor_list() {
+                if accelerator.gpu_neighbors && list.cutoff() >= cutoff {
+                    verlet_guard = accelerator.verlet.lock().expect("GPU Verlet mutex poisoned");
+                    Some(verlet_guard.for_system(
+                        device,
+                        &accelerator.profile,
+                        positions_dev,
+                        system,
+                        cutoff,
+                    )?)
+                } else if list.covers(system, cutoff) {
+                    adjacency_guard =
+                        accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
+                    Some(adjacency_guard.for_list(device, list)?)
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
         } else {
             None
         };
@@ -357,13 +373,32 @@ pub(crate) fn evaluate(
         .map_err(|error| GpuError::Driver(error.to_string()))?;
 
     let force_flat = {
-        let list = system
-            .neighbor_list()
-            .filter(|list| accelerator.coulomb_neighbors && list.covers(system, cutoff));
-        let mut adjacency;
-        let neighbors = if let Some(list) = list {
-            adjacency = accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
-            Some(adjacency.for_list(device, list)?)
+        let mut adjacency_guard;
+        let mut verlet_guard;
+        let neighbors = if accelerator.coulomb_neighbors {
+            if let Some(list) = system.neighbor_list() {
+                if list.covers(system, cutoff) {
+                    adjacency_guard =
+                        accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
+                    Some(adjacency_guard.for_list(device, list)?)
+                } else if list.is_host_stale()
+                    && accelerator.gpu_neighbors
+                    && list.cutoff() >= cutoff
+                {
+                    verlet_guard = accelerator.verlet.lock().expect("GPU Verlet mutex poisoned");
+                    Some(verlet_guard.for_system(
+                        device,
+                        &accelerator.profile,
+                        &cached.positions,
+                        system,
+                        cutoff,
+                    )?)
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
         } else {
             None
         };

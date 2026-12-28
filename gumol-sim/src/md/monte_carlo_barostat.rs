@@ -373,6 +373,7 @@ impl ExperimentalMolecularMonteCarloBarostat {
         }
         // Construct the complete candidate before touching the current state.
         let candidate = molecular_scaling::scaled_positions(system, scale)?;
+        system.ensure_host_neighbor_list();
         let old_energy = system.potential_energy();
         if !old_energy.is_finite() {
             return Err("molecular Monte Carlo initial potential energy is non-finite".into());
@@ -383,6 +384,7 @@ impl ExperimentalMolecularMonteCarloBarostat {
         }
         system.cell = new_cell;
         system.update_neighbor_list();
+        system.ensure_host_neighbor_list();
         let new_energy = system.potential_energy();
         let delta_energy = new_energy - old_energy;
         // Use the actual rounded cell volume in energy, pressure-work and Jacobian.

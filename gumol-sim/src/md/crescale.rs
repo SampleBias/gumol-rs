@@ -685,6 +685,7 @@ impl Integrator for CRescaleBarostat {
         // Compute completed full-step stress tensor including exact constraint virial.
         // Note: `system.stress()` evaluates the CPU atomic virial; GPU virial
         // offloading for large membrane NPT runs is tracked separately.
+        system.ensure_host_neighbor_list();
         let volume = system.volume();
         let atomic_stress = system.stress();
         let constraint_virial = if self.constraints.requested() {
