@@ -1291,4 +1291,90 @@ fn gpu_fused_nonbonded_and_resident_nvt_match_cpu_and_restart_byte_exact() {
         max_vel_err < 1e-11,
         "10-step GPU-resident vs host-coordinated max vel diff = {max_vel_err:.3e}"
     );
+
+    // 4. Regression test for GPU-resident Verlet rebuilds when host positions stay unsynced:
+    //    boost thermal velocities so atoms move > 1.5 A across 40 deferred-sync steps,
+    //    requiring multiple device-side Verlet rebuilds while sync_pv == false!
+    let mut sys_drift_res = base_sys.clone();
+    for v in sys_drift_res.velocities_mut() {
+        *v *= 18.0;
+    }
+    let drift_init_forces = sys_drift_res.forces();
+    let drift_init_accel: Vec<Vector3D> = sys_drift_res
+        .particles()
+        .mass
+        .iter()
+        .zip(&drift_init_forces)
+        .map(|(&m, &f)| if m > 0.0 { f / m } else { Vector3D::zero() })
+        .collect();
+    let mut sys_drift_sync = sys_drift_res.clone();
+    let mut acc_drift_res = drift_init_accel.clone();
+    let mut acc_drift_sync = drift_init_accel;
+
+    let Some(prov_drift_res) = make_provider() else {
+        return;
+    };
+    let Some(prov_drift_sync) = make_provider() else {
+        return;
+    };
+    sys_drift_res.set_force_provider(prov_drift_res.clone());
+    sys_drift_sync.set_force_provider(prov_drift_sync.clone());
+
+    for step in 1..=40 {
+        let mut s1 = |_: f64| 1.0_f64;
+        prov_drift_res
+            .gpu_resident_nvt_step(
+                &mut sys_drift_res,
+                301,
+                &mut acc_drift_res,
+                dt,
+                Some((&topo, 1e-10, 1e-4, 1e-12)),
+                &mut s1,
+                step == 40,
+                step == 40,
+            )
+            .expect("deferred-sync resident step ok")
+            .expect("deferred-sync resident step ran on device");
+
+        let mut s2 = |_: f64| 1.0_f64;
+        prov_drift_sync
+            .gpu_resident_nvt_step(
+                &mut sys_drift_sync,
+                302,
+                &mut acc_drift_sync,
+                dt,
+                Some((&topo, 1e-10, 1e-4, 1e-12)),
+                &mut s2,
+                true,
+                step == 40,
+            )
+            .expect("every-step-synced resident step ok")
+            .expect("every-step-synced resident step ran on device");
+    }
+
+    let rebuilds_res = prov_drift_res.accelerator().gpu_neighbor_rebuilds();
+    let rebuilds_sync = prov_drift_sync.accelerator().gpu_neighbor_rebuilds();
+    assert!(
+        rebuilds_res >= 2,
+        "GPU-resident Verlet must rebuild on device while host positions are unsynced (got {rebuilds_res})"
+    );
+    assert_eq!(
+        rebuilds_res, rebuilds_sync,
+        "deferred-sync rebuild count ({rebuilds_res}) must match every-step-synced ({rebuilds_sync})"
+    );
+    for (i, (p1, p2)) in sys_drift_res
+        .particles()
+        .position
+        .iter()
+        .zip(sys_drift_sync.particles().position)
+        .enumerate()
+    {
+        for d in 0..3 {
+            assert_eq!(
+                p1[d].to_bits(),
+                p2[d].to_bits(),
+                "40-step deferred vs synced atom {i} axis {d} bit-exactness"
+            );
+        }
+    }
 }

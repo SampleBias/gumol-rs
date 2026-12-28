@@ -247,6 +247,28 @@ extern "C" __global__ void nl_fill_neighbors(
         h /= 3;
     }
 }
+
+// Device-side Verlet displacement check against reference positions captured at
+// the last rebuild. Uses an integer boolean flag (zero FP atomics) so rebuild
+// decisions remain bit-deterministic even while positions stay GPU-resident.
+extern "C" __global__ void nl_check_displacement(
+    const double* __restrict__ positions,
+    const double* __restrict__ ref_positions,
+    const double half_skin2,
+    const int n,
+    int* __restrict__ rebuild_flag
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    long long base = (long long)i * 3LL;
+    double dx = positions[base]     - ref_positions[base];
+    double dy = positions[base + 1] - ref_positions[base + 1];
+    double dz = positions[base + 2] - ref_positions[base + 2];
+    double d2 = dx * dx + dy * dy + dz * dz;
+    if (!(d2 < half_skin2)) {
+        atomicOr(rebuild_flag, 1);
+    }
+}
 "#;
 
 const MODULE_NAME: &str = "gumol_neighbors";
@@ -255,6 +277,7 @@ fn load_neighbor_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Resu
     if device.has_func(MODULE_NAME, "nl_gather_sorted_positions")
         && device.has_func(MODULE_NAME, "nl_count_neighbors")
         && device.has_func(MODULE_NAME, "nl_fill_neighbors")
+        && device.has_func(MODULE_NAME, "nl_check_displacement")
     {
         return Ok(());
     }
@@ -267,6 +290,7 @@ fn load_neighbor_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Resu
                 "nl_gather_sorted_positions",
                 "nl_count_neighbors",
                 "nl_fill_neighbors",
+                "nl_check_displacement",
             ],
         )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
@@ -309,11 +333,14 @@ pub(crate) struct GpuVerletList {
     skin: f64,
     reference_cell: Option<UnitCell>,
     reference_positions: Vec<Vector3D>,
+    host_pos_flat: Vec<f64>,
     host_atom_cell: Vec<i32>,
     host_cell_offsets: Vec<i32>,
     host_cell_atoms: Vec<i32>,
     host_degrees: Vec<i32>,
     host_offsets: Vec<i32>,
+    d_ref_positions: Option<CudaSlice<f64>>,
+    d_rebuild_flag: Option<CudaSlice<i32>>,
     d_cell_matrix: Option<CudaSlice<f64>>,
     d_grid_dims: Option<CudaSlice<i32>>,
     d_atom_cell: Option<CudaSlice<i32>>,
@@ -333,7 +360,8 @@ impl GpuVerletList {
     }
 
     /// Return device `(offsets, neighbors)` covering `(system, required_cutoff)`,
-    /// rebuilding on CUDA only when geometry, cutoff, skin, or displacement requires it.
+    /// rebuilding on CUDA only when geometry, cutoff, skin, or device-side
+    /// displacement against `positions_dev` requires it.
     pub(crate) fn for_system(
         &mut self,
         device: &Arc<CudaDevice>,
@@ -360,20 +388,58 @@ impl GpuVerletList {
         let needed_cutoff = required_cutoff.max(nl_cutoff);
         let target_cutoff = needed_cutoff.max(sys_max_cutoff);
 
-        let positions = system.particles().position;
         let half_skin2 = (0.5 * self.skin).powi(2);
-        let cache_valid = self.d_offsets.is_some()
+        let meta_valid = self.d_offsets.is_some()
             && self.d_neighbors.is_some()
             && self.natoms == n
             && self.cutoff >= needed_cutoff
             && self.skin == target_skin
             && self.reference_cell.as_ref() == Some(&system.cell)
-            && self.reference_positions.len() == n
-            && (n == 0
-                || gumol_core::sys::max_displacement_squared(positions, &self.reference_positions)
-                    < half_skin2);
+            && (n == 0 || self.d_ref_positions.as_ref().is_some_and(|b| b.len() == 3 * n));
 
-        if !cache_valid {
+        let needs_rebuild = if !meta_valid {
+            true
+        } else if n == 0 {
+            false
+        } else {
+            if positions_dev.len() < 3 * n {
+                return Err(GpuError::Driver("device positions buffer smaller than system".into()));
+            }
+            load_neighbor_kernels(device, profile)?;
+            ensure_exact_zeros(device, &mut self.d_rebuild_flag, 1)?;
+            device
+                .memset_zeros(self.d_rebuild_flag.as_mut().unwrap())
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            let block = profile.block_size.clamp(64, 512);
+            let cfg = LaunchConfig {
+                grid_dim: ((n as u32).div_ceil(block).max(1), 1, 1),
+                block_dim: (block, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            let check_fn = device
+                .get_func(MODULE_NAME, "nl_check_displacement")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            unsafe {
+                check_fn.launch(
+                    cfg,
+                    (
+                        positions_dev,
+                        self.d_ref_positions.as_ref().unwrap(),
+                        half_skin2,
+                        n as i32,
+                        self.d_rebuild_flag.as_mut().unwrap(),
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            let mut flag = [0_i32];
+            device
+                .dtoh_sync_copy_into(self.d_rebuild_flag.as_ref().unwrap(), &mut flag)
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            flag[0] != 0
+        };
+
+        if needs_rebuild {
             self.rebuild(device, profile, positions_dev, system, target_cutoff, target_skin)?;
         }
 
@@ -394,16 +460,14 @@ impl GpuVerletList {
     ) -> Result<(), GpuError> {
         let _timer = gumol_core::profiling::span("gpu_neighbor_list_build");
         let n = system.size();
-        let positions = system.particles().position;
 
-        self.reference_positions.clear();
-        self.reference_positions.extend_from_slice(positions);
         self.reference_cell = Some(system.cell);
         self.natoms = n;
         self.cutoff = cutoff;
         self.skin = skin;
 
         if n == 0 {
+            self.reference_positions.clear();
             upload_exact(device, &mut self.d_offsets, &[0_i32])?;
             ensure_exact_zeros(device, &mut self.d_neighbors, 1)?;
             self.rebuilds += 1;
@@ -414,11 +478,28 @@ impl GpuVerletList {
             return Err(GpuError::Driver("device positions buffer smaller than system".into()));
         }
 
+        // Snapshot current device positions so cell binning and reference
+        // coordinates match `positions_dev` even when host positions are
+        // deferred under GPU-resident integration.
+        self.host_pos_flat.resize(3 * n, 0.0);
+        device
+            .dtoh_sync_copy_into(&positions_dev.slice(0..3 * n), &mut self.host_pos_flat)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        self.reference_positions.clear();
+        self.reference_positions.reserve(n);
+        for &[x, y, z] in self.host_pos_flat.as_chunks::<3>().0 {
+            self.reference_positions.push(Vector3D::new(x, y, z));
+        }
+        ensure_exact_zeros(device, &mut self.d_ref_positions, 3 * n)?;
+        device
+            .dtod_copy(&positions_dev.slice(0..3 * n), self.d_ref_positions.as_mut().unwrap())
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+
         let r_eff = cutoff + skin;
         let r_eff2 = r_eff * r_eff;
         let [nx, ny, nz] = gumol_core::sys::build_cell_bins(
             &system.cell,
-            positions,
+            &self.reference_positions,
             r_eff,
             &mut self.host_atom_cell,
             &mut self.host_cell_offsets,
