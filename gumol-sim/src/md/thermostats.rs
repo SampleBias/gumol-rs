@@ -24,6 +24,19 @@ pub trait Thermostat {
     /// in some way to produce constant temperature
     fn apply(&mut self, system: &mut System);
 
+    /// Whether this thermostat implements uniform scalar velocity rescaling via
+    /// [`Self::compute_velocity_scale_factor`] for GPU-resident integration.
+    fn supports_velocity_scale_factor(&self) -> bool {
+        false
+    }
+
+    /// Compute the uniform velocity rescaling factor `alpha` from instantaneous
+    /// `kinetic_energy` and `dof` (advancing any internal RNG state identically
+    /// to [`Self::apply`]). Returns `None` if unsupported.
+    fn compute_velocity_scale_factor(&mut self, _kinetic_energy: f64, _dof: usize) -> Option<f64> {
+        None
+    }
+
     /// Capture the CSVR random stream when supported by this thermostat.
     fn csvr_random_state(&self) -> Result<CSVRRandomState, &'static str> {
         Err("thermostat does not expose a CSVR random stream")
@@ -147,6 +160,22 @@ impl BerendsenThermostat {
 }
 
 impl Thermostat for BerendsenThermostat {
+    fn supports_velocity_scale_factor(&self) -> bool {
+        true
+    }
+
+    fn compute_velocity_scale_factor(&mut self, kinetic_energy: f64, dof: usize) -> Option<f64> {
+        let dof = dof as f64;
+        if dof < 1.0 {
+            return Some(1.0);
+        }
+        let instant_temperature = 2.0 * kinetic_energy / (dof * K_BOLTZMANN);
+        if instant_temperature < 1e-10 {
+            return Some(1.0);
+        }
+        Some(f64::sqrt(1.0 + (self.temperature / instant_temperature - 1.0) / self.tau))
+    }
+
     fn apply(&mut self, system: &mut System) {
         let instant_temperature = system.temperature();
         // Avoid SIGFPE (division by zero) when instant_temperature is near zero
@@ -414,17 +443,18 @@ impl Thermostat for CSVRThermostat {
         self.restore_random_state(state)
     }
 
-    fn apply(&mut self, system: &mut System) {
-        let kinetic = system.kinetic_energy();
-        // Avoid SIGFPE (division by zero) when kinetic energy is near zero
+    fn supports_velocity_scale_factor(&self) -> bool {
+        true
+    }
+
+    fn compute_velocity_scale_factor(&mut self, kinetic: f64, dof: usize) -> Option<f64> {
         if kinetic < 1e-10 {
-            return;
+            return Some(1.0);
         }
         let kinetic_factor = self.target_kinetic_per_dof / kinetic;
         let exp_1 = f64::exp(-1.0 / self.tau);
         let exp_2 = (1.0 - exp_1) * kinetic_factor;
 
-        let dof = system.degrees_of_freedom();
         let (gauss, wiener) = self.sum_noises(dof - 1);
 
         let scale =
@@ -434,7 +464,18 @@ impl Thermostat for CSVRThermostat {
         } else {
             1.0
         };
-        let alpha = sign * f64::sqrt(scale.max(0.0));
+        Some(sign * f64::sqrt(scale.max(0.0)))
+    }
+
+    fn apply(&mut self, system: &mut System) {
+        let kinetic = system.kinetic_energy();
+        let dof = system.degrees_of_freedom();
+        let Some(alpha) = self.compute_velocity_scale_factor(kinetic, dof) else {
+            return;
+        };
+        if alpha.to_bits() == 1.0_f64.to_bits() && kinetic < 1e-10 {
+            return;
+        }
         for velocity in system.velocities_mut() {
             *velocity *= alpha;
         }

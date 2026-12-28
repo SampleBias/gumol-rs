@@ -359,10 +359,17 @@ fn run(start: u64, end: u64) -> Result<Value> {
     for step in start + 1..=end {
         system.step = step;
         let mut trial = None;
+        let sync_pv = (step % config.frame_every == 0) || (step == end);
+        let sync_acc = step == end;
+        let mut resident_out = None;
         match &mut md {
             Dynamics::Fixed(vv, thermostat) => {
-                vv.integrate(&mut system);
-                thermostat.apply(&mut system);
+                resident_out =
+                    vv.try_gpu_resident_nvt_step(&mut system, Some(thermostat), sync_pv, sync_acc)?;
+                if resident_out.is_none() {
+                    vv.try_integrate(&mut system)?;
+                    thermostat.apply(&mut system);
+                }
             }
             Dynamics::Pressure(md) => {
                 md.propagate(&mut system);
@@ -376,11 +383,42 @@ fn run(start: u64, end: u64) -> Result<Value> {
         }
         let time_fs = step * timestep_fs;
         system.set_simulation_time_fs(Some(time_fs as f64));
-        let geometry = {
-            let _timer = gumol_core::profiling::span("constraint_monitor");
-            monitor.inspect(&system)?
+        let (geometry, temperature) = if let Some(res) = resident_out {
+            // On final segment step, independently verify synced host coordinates
+            // with `monitor.inspect` while keeping the GPU-reported geometry value
+            // identical across segment boundaries for byte-exact replay.
+            if step == end {
+                let host_geom = {
+                    let _timer = gumol_core::profiling::span("constraint_monitor");
+                    monitor.inspect(&system)?
+                };
+                if !host_geom.maximum_relative_error.is_finite()
+                    || host_geom.maximum_relative_error > host_geom.tolerance
+                {
+                    return Err("nonfinite state or failed constraint".into());
+                }
+            }
+            let dof = system.degrees_of_freedom() as f64;
+            let temp = if dof < 1.0 {
+                0.0
+            } else {
+                2.0 * res.kinetic_energy / (dof * gumol_core::consts::K_BOLTZMANN)
+            };
+            (
+                gumol_sim::md::ConstraintGeometry {
+                    distances: res.constraint_distances,
+                    maximum_relative_error: res.max_constraint_rel_err,
+                    tolerance: 1e-4,
+                },
+                temp,
+            )
+        } else {
+            let geometry = {
+                let _timer = gumol_core::profiling::span("constraint_monitor");
+                monitor.inspect(&system)?
+            };
+            (geometry, system.temperature())
         };
-        let temperature = system.temperature();
         let volume = system.volume();
         if !temperature.is_finite()
             || temperature <= 0.

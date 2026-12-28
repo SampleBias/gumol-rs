@@ -8,7 +8,8 @@ pub use self::config::*;
 
 mod force_provider;
 pub use self::force_provider::{
-    BondConstraintDesc, ConstraintTopologyDesc, ForceError, ForceProvider, WaterConstraintDesc,
+    BondConstraintDesc, ConstraintTopologyDesc, ForceError, ForceProvider, GpuResidentStepOutput,
+    WaterConstraintDesc,
 };
 
 mod atom_label;

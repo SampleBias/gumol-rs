@@ -450,11 +450,22 @@ extern "C" __global__ void gpu_eval_lj_exclusions(
     }
 
     double f_full;
-    if ((int)pp[0] == POT_LJ && pp[20] == 0.0) {
-        double inv_r2 = 1.0 / r2;
+    int pot_type = (int)pp[0];
+    if (pot_type == POT_LJ && pp[20] == 0.0) {
+        double inv_r = rsqrt(r2);
+        double inv_r2 = inv_r * inv_r;
         double s2 = pp[2] * pp[2] * inv_r2;
         double s6 = s2 * s2 * s2;
         f_full = 24.0 * pp[3] * (2.0 * s6 * s6 - s6) * inv_r2;
+    } else if (pot_type == POT_LJ_AB && pp[20] == 0.0) {
+        if (pp[2] == 0.0 && pp[3] == 0.0) {
+            f_full = 0.0;
+        } else {
+            double inv_r = rsqrt(r2);
+            double inv_r2 = inv_r * inv_r;
+            double inv_r6 = inv_r2 * inv_r2 * inv_r2;
+            f_full = (12.0 * pp[2] * inv_r6 - 6.0 * pp[3]) * inv_r6 * inv_r2;
+        }
     } else {
         double r = sqrt(r2);
         f_full = compute_pair_force(r, pp) / r;

@@ -45,8 +45,10 @@ struct CoulombExceptionCache {
 pub(crate) struct CoulombBuffers {
     n: usize,
     positions: CudaSlice<f64>,
-    charges: CudaSlice<f64>,
+    pub(crate) charges: CudaSlice<f64>,
     charges_topology_revision: Option<u64>,
+    pub(crate) params_dev: CudaSlice<f64>,
+    cached_params: Option<[f64; 6 + crate::memory::CELL_MATRIX_LEN]>,
     host_positions: Vec<f64>,
     forces: CudaSlice<f64>,
     energy: CudaSlice<f64>,
@@ -70,6 +72,10 @@ fn ensure_buffers<'a>(
                 .alloc_zeros::<f64>(n)
                 .map_err(|error| GpuError::Driver(error.to_string()))?,
             charges_topology_revision: None,
+            params_dev: device
+                .alloc_zeros::<f64>(6 + crate::memory::CELL_MATRIX_LEN)
+                .map_err(|error| GpuError::Driver(error.to_string()))?,
+            cached_params: None,
             host_positions: Vec::with_capacity(3 * n),
             forces: device
                 .alloc_zeros::<f64>(3 * n)
@@ -84,6 +90,23 @@ fn ensure_buffers<'a>(
         });
     }
     Ok(buffers.as_mut().expect("buffer just inserted"))
+}
+
+fn sync_coulomb_params(
+    device: &std::sync::Arc<cudarc::driver::CudaDevice>,
+    cached: &mut CoulombBuffers,
+    params: &[f64; 6 + crate::memory::CELL_MATRIX_LEN],
+) -> Result<(), GpuError> {
+    let same = cached.cached_params.as_ref().is_some_and(|prev| {
+        prev.iter().zip(params.iter()).all(|(a, b)| a.to_bits() == b.to_bits())
+    });
+    if !same {
+        device
+            .htod_sync_copy_into(params, &mut cached.params_dev)
+            .map_err(|error| GpuError::Driver(error.to_string()))?;
+        cached.cached_params = Some(*params);
+    }
+    Ok(())
 }
 
 fn sync_charges(
@@ -168,6 +191,126 @@ fn build_coulomb_params(
     params[5] = std::f64::consts::FRAC_2_SQRT_PI;
     params[6..].copy_from_slice(&crate::memory::pack_cell_params(cell));
     params
+}
+
+/// Prepared Coulomb parameters and synced device buffers for the fused
+/// LJ + real-space Coulomb CSR traversal.
+#[derive(Clone, Copy)]
+pub(crate) struct PreparedFusedCoulomb {
+    pub alpha: f64,
+    pub cutoff: f64,
+    pub mode: i32,
+}
+
+/// Sync device charges and cached Coulomb parameters for a fused nonbonded
+/// launch. Returns `Ok(None)` when no supported Coulomb real-space kernel is
+/// present on `system`.
+pub(crate) fn prepare_fused_coulomb(
+    device: &std::sync::Arc<cudarc::driver::CudaDevice>,
+    buffers: &mut Option<CoulombBuffers>,
+    system: &System,
+) -> Result<Option<PreparedFusedCoulomb>, GpuError> {
+    let Some(coulomb) = system.coulomb_potential() else {
+        return Ok(None);
+    };
+    let Some(kernel) = coulomb.real_space_kernel() else {
+        return Ok(None);
+    };
+    let n = system.size();
+    if n > (i32::MAX / 3) as usize {
+        return Err(GpuError::DeviceNotSupported);
+    }
+    let (alpha, cutoff, energy_shift, force_shift, mode) = match kernel {
+        RealSpaceKernel::Wolf {
+            alpha,
+            cutoff,
+            energy_shift,
+            force_shift,
+        } => (alpha, cutoff, energy_shift, force_shift, 0),
+        RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 0.0, 0.0, 1),
+    };
+    let params = build_coulomb_params(alpha, cutoff, energy_shift, force_shift, &system.cell);
+    let cached = ensure_buffers(device, buffers, n.max(1))?;
+    if n > 0 {
+        sync_charges(device, cached, system)?;
+    }
+    sync_coulomb_params(device, cached, &params)?;
+    Ok(Some(PreparedFusedCoulomb {
+        alpha,
+        cutoff,
+        mode,
+    }))
+}
+
+/// Complete Coulomb terms after `fused_nonbonded_csr_cell` has already added
+/// real-space Coulomb directly into `target_forces_dev`: runs FP64 GPU PME
+/// reciprocal forces and GPU Coulomb exclusion/1-4 deltas directly into
+/// `target_forces_dev` (zero `cached.forces` write or `add_forces_inplace`).
+pub(crate) fn finish_fused_coulomb_on_device(
+    accelerator: &GpuAccelerator,
+    buffers: &mut Option<CoulombBuffers>,
+    shared_positions: &CudaSlice<f64>,
+    target_forces_dev: &mut CudaSlice<f64>,
+    system: &System,
+    prepared: PreparedFusedCoulomb,
+) -> Result<(bool, bool), GpuError> {
+    let device = &accelerator.device;
+    let n = system.size();
+    if n == 0 {
+        return Ok((false, true));
+    }
+    let cached = buffers.as_mut().expect("fused Coulomb buffers prepared");
+
+    let used_gpu_pme = if accelerator.gpu_pme && prepared.mode == 1 {
+        let mut pme_slot = accelerator.pme_gpu.lock().expect("GPU PME mutex poisoned");
+        crate::pme_gpu::add_reciprocal_forces_on_device(
+            device,
+            &accelerator.profile,
+            &mut pme_slot,
+            shared_positions,
+            &cached.charges,
+            target_forces_dev,
+            system,
+        )?
+    } else {
+        false
+    };
+
+    let used_gpu_exclusions = if accelerator.gpu_exclusions {
+        let cache = ensure_exception_cache(
+            &mut cached.exception_cache,
+            system,
+            prepared.alpha,
+            prepared.cutoff,
+            prepared.mode,
+        );
+        if let Some(ref pairs) = cache.pairs {
+            let mut excl_state = accelerator
+                .coulomb_exclusions
+                .lock()
+                .expect("GPU Coulomb exclusions mutex poisoned");
+            excl_state.add_coulomb_exclusion_deltas_on_device(
+                device,
+                &accelerator.profile,
+                shared_positions,
+                &cached.params_dev,
+                target_forces_dev,
+                n,
+                cache.topology_revision,
+                cache.coulomb_revision,
+                cache.alpha_bits,
+                cache.cutoff_bits,
+                prepared.mode,
+                pairs,
+            )?
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+
+    Ok((used_gpu_pme, used_gpu_exclusions))
 }
 
 /// Outcome of the force-only device Coulomb evaluation.
@@ -264,9 +407,7 @@ pub(crate) fn evaluate_forces_fused_into_device(
 
     let cached = ensure_buffers(device, buffers, n)?;
     sync_charges(device, cached, system)?;
-    let params_dev = device
-        .htod_sync_copy(&params)
-        .map_err(|error| GpuError::Driver(error.to_string()))?;
+    sync_coulomb_params(device, cached, &params)?;
 
     {
         let mut adjacency_guard;
@@ -301,7 +442,7 @@ pub(crate) fn evaluate_forces_fused_into_device(
             shared_positions,
             &cached.charges,
             &mut cached.forces,
-            &params_dev,
+            &cached.params_dev,
             n,
             mode,
             neighbors,
@@ -335,7 +476,7 @@ pub(crate) fn evaluate_forces_fused_into_device(
                 device,
                 &accelerator.profile,
                 shared_positions,
-                &params_dev,
+                &cached.params_dev,
                 &mut cached.forces,
                 n,
                 cache.topology_revision,
@@ -424,10 +565,8 @@ pub(crate) fn evaluate_forces_into(
             .map_err(|error| GpuError::Driver(error.to_string()))?;
     }
     sync_charges(device, cached, system)?;
+    sync_coulomb_params(device, cached, &params)?;
     let positions_dev: &CudaSlice<f64> = shared_positions.unwrap_or(&cached.positions);
-    let params_dev = device
-        .htod_sync_copy(&params)
-        .map_err(|error| GpuError::Driver(error.to_string()))?;
 
     let (force_flat, used_gpu_pme, used_gpu_exclusions) = {
         let mut adjacency_guard;
@@ -462,7 +601,7 @@ pub(crate) fn evaluate_forces_into(
             positions_dev,
             &cached.charges,
             &mut cached.forces,
-            &params_dev,
+            &cached.params_dev,
             n,
             mode,
             neighbors,
@@ -495,7 +634,7 @@ pub(crate) fn evaluate_forces_into(
                     device,
                     &accelerator.profile,
                     positions_dev,
-                    &params_dev,
+                    &cached.params_dev,
                     &mut cached.forces,
                     n,
                     cache.topology_revision,
@@ -596,9 +735,7 @@ pub(crate) fn evaluate(
         .htod_sync_copy_into(&cached.host_positions, &mut cached.positions)
         .map_err(|error| GpuError::Driver(error.to_string()))?;
     sync_charges(device, cached, system)?;
-    let params_dev = device
-        .htod_sync_copy(&params)
-        .map_err(|error| GpuError::Driver(error.to_string()))?;
+    sync_coulomb_params(device, cached, &params)?;
 
     let force_flat = {
         let mut adjacency_guard;
@@ -638,7 +775,7 @@ pub(crate) fn evaluate(
             &mut cached.forces,
             &mut cached.energy,
             &mut cached.virial,
-            &params_dev,
+            &cached.params_dev,
             n,
             mode,
             neighbors,

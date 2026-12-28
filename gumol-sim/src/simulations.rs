@@ -195,7 +195,10 @@ impl Simulation {
                 break;
             }
             system.step += 1;
-            self.propagator.try_propagate(system)?;
+            let output_due = self.outputs.iter().any(|o| system.step.is_multiple_of(o.frequency));
+            let sync_pv = output_due || (i + 1 == nsteps) || (i % 10_000 == 0);
+            let sync_acc = i + 1 == nsteps;
+            self.propagator.try_propagate_step(system, sync_pv, sync_acc)?;
             self.completed_steps += 1;
             if let Some(dt) = self.propagator.timestep_fs() {
                 if !dt.is_finite() || dt <= 0.0 {

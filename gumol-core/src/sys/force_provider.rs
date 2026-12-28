@@ -59,6 +59,17 @@ pub struct ConstraintTopologyDesc {
     pub cluster_offsets: Vec<u32>,
 }
 
+/// Per-step diagnostics returned by [`ForceProvider::gpu_resident_nvt_step`].
+#[derive(Clone, Copy, Debug)]
+pub struct GpuResidentStepOutput {
+    /// Post-thermostat kinetic energy computed deterministically on the device.
+    pub kinetic_energy: f64,
+    /// Maximum relative distance error after position constraint projection (0.0 if unconstrained).
+    pub max_constraint_rel_err: f64,
+    /// Number of constrained distances audited (0 if unconstrained).
+    pub constraint_distances: usize,
+}
+
 /// Typed failure returned by a [`ForceProvider`] when force evaluation cannot complete.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ForceError {
@@ -178,4 +189,31 @@ pub trait ForceProvider: Send + Sync {
     ) -> Result<Option<f64>, ForceError> {
         Ok(None)
     }
+
+    /// Optional GPU-resident fixed-cell NVT velocity-Verlet + constraint +
+    /// velocity-rescaling thermostat step.
+    ///
+    /// Keeps positions, velocities, accelerations, and forces on the device
+    /// across steps to eliminate per-step PCIe round-trips. Host arrays are
+    /// synchronized back only when `sync_host_positions_velocities` or
+    /// `sync_host_accelerations` is true. Returns `Ok(None)` to fall back cleanly
+    /// to the standard host-coordinated step (leaving host state valid).
+    #[allow(clippy::too_many_arguments)]
+    fn gpu_resident_nvt_step(
+        &self,
+        _system: &mut System,
+        _owner_id: u64,
+        _accelerations: &mut Vec<Vector3D>,
+        _dt: f64,
+        _constraints: Option<(&ConstraintTopologyDesc, f64, f64, f64)>,
+        _thermostat_scale: &mut dyn FnMut(f64) -> f64,
+        _sync_host_positions_velocities: bool,
+        _sync_host_accelerations: bool,
+    ) -> Result<Option<GpuResidentStepOutput>, ForceError> {
+        Ok(None)
+    }
+
+    /// Invalidate any device-resident integrator cache after host-side state
+    /// mutations (e.g., setup, checkpoint restore, or cell changes).
+    fn invalidate_resident_state(&self) {}
 }

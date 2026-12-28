@@ -313,6 +313,31 @@ impl Propagator for MolecularDynamics {
         Ok(())
     }
 
+    fn try_propagate_step(
+        &mut self,
+        system: &mut System,
+        sync_host_positions_velocities: bool,
+        sync_host_accelerations: bool,
+    ) -> Result<(), SimulationError> {
+        if self.pending_npt_resume.is_some() {
+            return Err(SimulationError::Validation(
+                "NPT resume must pass setup before propagation".into(),
+            ));
+        }
+        if self.controls.is_empty() && self.molecular_barostat.is_none() {
+            let ran = self.integrator.try_gpu_resident_nvt_step(
+                system,
+                self.thermostat.as_deref_mut(),
+                sync_host_positions_velocities,
+                sync_host_accelerations,
+            )?;
+            if ran.is_some() {
+                return Ok(());
+            }
+        }
+        self.try_propagate(system)
+    }
+
     fn capture_cli_checkpoint(
         &self,
         system: &System,

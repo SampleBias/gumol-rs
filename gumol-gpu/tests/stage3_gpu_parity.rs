@@ -805,3 +805,481 @@ fn gpu_bonded_and_exclusions_match_cpu_orthorhombic_triclinic_and_deterministic(
         }
     }
 }
+
+/// Verify O4 single-pass fused LJ (`LennardJonesAB` + `LennardJones`) + real-space
+/// Coulomb (Wolf & Ewald) on orthorhombic and triclinic cells, plus 10-step
+/// GPU-resident constrained NVT trajectory parity and byte-exact fresh-provider
+/// segmented restart (`0->10` vs `0->5 + 5->10`).
+#[test]
+fn gpu_fused_nonbonded_and_resident_nvt_match_cpu_and_restart_byte_exact() {
+    use gumol_core::sys::{BondConstraintDesc, ConstraintTopologyDesc, WaterConstraintDesc};
+    use gumol_core::{
+        CoulombicPotential, Ewald, Harmonic, LennardJones, LennardJonesAB, Molecule,
+        PairInteraction, PairRestriction, Particle, SharedEwald, Torsion, Wolf,
+    };
+    use std::sync::Arc;
+
+    fn build_amber_ab_water_alkane_system(cell: UnitCell) -> (System, ConstraintTopologyDesc) {
+        let mut system = System::with_cell(cell);
+        let oh = 0.9572_f64;
+        let half_ang = (104.52_f64 / 2.0).to_radians();
+        let hh = 2.0 * oh * half_ang.sin();
+        let hx = oh * half_ang.sin();
+        let hz = oh * half_ang.cos();
+
+        let mut waters = Vec::new();
+        let mut bonds_desc = Vec::new();
+        let mut cluster_offsets = vec![0_u32];
+        let mut idx = 0_u32;
+
+        // 4x4x4 = 64 rigid waters (192 atoms) + 16 4-atom chains (64 atoms) = 256 atoms.
+        for ix in 0..4 {
+            for iy in 0..4 {
+                for iz in 0..4 {
+                    let base = Vector3D::new(
+                        1.8 + 4.8 * ix as f64 + 0.1 * ((iy + iz) as f64),
+                        1.8 + 4.8 * iy as f64 + 0.08 * (ix as f64),
+                        1.8 + 4.8 * iz as f64 - 0.07 * (iy as f64),
+                    );
+                    let mut o = Particle::new("OW");
+                    o.position = base;
+                    o.velocity = Vector3D::new(
+                        0.002 * ((ix as f64) - 1.5),
+                        -0.0015 * ((iy as f64) - 1.5),
+                        0.001 * ((iz as f64) - 1.5),
+                    );
+                    o.mass = 15.9994;
+                    o.charge = -0.834;
+                    let mut h1 = Particle::new("HW");
+                    h1.position = base + Vector3D::new(hx, 0.0, hz);
+                    h1.velocity = o.velocity + Vector3D::new(0.0005, -0.0003, 0.0002);
+                    h1.mass = 1.008;
+                    h1.charge = 0.417;
+                    let mut h2 = Particle::new("HW");
+                    h2.position = base + Vector3D::new(-hx, 0.0, hz);
+                    h2.velocity = o.velocity + Vector3D::new(-0.0004, 0.0004, -0.0002);
+                    h2.mass = 1.008;
+                    h2.charge = 0.417;
+                    let mut mol = Molecule::new(o);
+                    mol.add_particle_bonded_to(0, h1);
+                    mol.add_particle_bonded_to(0, h2);
+                    system.add_molecule(mol);
+                    waters.push(WaterConstraintDesc {
+                        oxygen: idx,
+                        hydrogen_a: idx + 1,
+                        hydrogen_b: idx + 2,
+                        oxygen_hydrogen: oh,
+                        hydrogen_hydrogen: hh,
+                        inv_mass_oxygen: 1.0 / 15.9994,
+                        inv_mass_hydrogen: 1.0 / 1.008,
+                    });
+                    idx += 3;
+                }
+            }
+        }
+
+        // 16 small C-C-N-H chains with SHAKE N-H bond + AmberAB + LennardJones pairs.
+        let ch = 1.09_f64;
+        for c in 0..16 {
+            let gx = c % 4;
+            let gy = (c / 4) % 4;
+            let origin = Vector3D::new(
+                4.2 + 4.8 * gx as f64,
+                4.2 + 4.8 * gy as f64,
+                21.5 + 0.25 * (gx as f64),
+            );
+            let mut p0 = Particle::new("CT");
+            p0.position = origin;
+            p0.velocity = Vector3D::new(0.001, -0.001, 0.0008);
+            p0.mass = 12.011;
+            p0.charge = -0.15;
+            let mut p1 = Particle::new("CT");
+            p1.position = origin + Vector3D::new(1.52, 0.05, 0.02);
+            p1.velocity = Vector3D::new(-0.001, 0.0012, -0.0005);
+            p1.mass = 12.011;
+            p1.charge = 0.05;
+            let mut p2 = Particle::new("NT");
+            p2.position = origin + Vector3D::new(2.32, 1.24, 0.14);
+            p2.velocity = Vector3D::new(0.0006, -0.0007, 0.0011);
+            p2.mass = 14.007;
+            p2.charge = -0.25;
+            let mut p3 = Particle::new("HT");
+            p3.position = p2.position + Vector3D::new(0.0, ch, 0.0);
+            p3.velocity = Vector3D::new(-0.0008, 0.0002, 0.0006);
+            p3.mass = 1.008;
+            p3.charge = 0.35;
+
+            let mut mol = Molecule::new(p0);
+            mol.add_particle_bonded_to(0, p1);
+            mol.add_particle_bonded_to(1, p2);
+            mol.add_particle_bonded_to(2, p3);
+            system.add_molecule(mol);
+
+            bonds_desc.push(BondConstraintDesc {
+                i: idx + 2,
+                j: idx + 3,
+                distance: ch,
+                inv_mass_i: 1.0 / 14.007,
+                inv_mass_j: 1.0 / 1.008,
+            });
+            cluster_offsets.push(bonds_desc.len() as u32);
+            idx += 4;
+        }
+
+        // Mix AmberAB (`POT_LJ_AB`, including zero-LJ water HW!) and LennardJones (`POT_LJ`).
+        let ab = |sig: f64, eps: f64| {
+            let s6 = sig.powi(6);
+            LennardJonesAB {
+                a: 4.0 * eps * s6 * s6,
+                b: 4.0 * eps * s6,
+            }
+        };
+        let mut pair_ow_ow = PairInteraction::new(Box::new(ab(3.1506, 0.000636)), 9.0);
+        pair_ow_ow.set_restriction(PairRestriction::Scale14(0.5));
+        system.set_pair_potential(("OW", "OW"), pair_ow_ow);
+
+        for other in ["OW", "HW", "CT", "NT", "HT"] {
+            let mut zero_ab =
+                PairInteraction::new(Box::new(LennardJonesAB { a: 0.0, b: 0.0 }), 9.0);
+            zero_ab.set_restriction(PairRestriction::Scale14(0.5));
+            system.set_pair_potential(("HW", other), zero_ab);
+        }
+        for &(a, b, sig, eps, use_ab) in &[
+            ("OW", "CT", 3.27, 0.00050, true),
+            ("OW", "NT", 3.20, 0.00060, true),
+            ("OW", "HT", 2.60, 0.00015, true),
+            ("CT", "CT", 3.40, 0.00046, true),
+            ("CT", "NT", 3.30, 0.00052, false),
+            ("CT", "HT", 2.90, 0.00018, false),
+            ("NT", "NT", 3.25, 0.00065, false),
+            ("NT", "HT", 2.75, 0.00020, false),
+            ("HT", "HT", 2.40, 0.00008, true),
+        ] {
+            let mut p = if use_ab {
+                PairInteraction::new(Box::new(ab(sig, eps)), 9.0)
+            } else {
+                PairInteraction::new(
+                    Box::new(LennardJones {
+                        sigma: sig,
+                        epsilon: eps,
+                    }),
+                    9.0,
+                )
+            };
+            p.set_restriction(PairRestriction::Scale14(0.5));
+            system.set_pair_potential((a, b), p);
+        }
+
+        system.set_bond_potential(("OW", "HW"), Box::new(Harmonic { k: 0.3, x0: oh }));
+        system.set_bond_potential(("CT", "CT"), Box::new(Harmonic { k: 0.25, x0: 1.52 }));
+        system.set_bond_potential(("CT", "NT"), Box::new(Harmonic { k: 0.28, x0: 1.46 }));
+        system.set_bond_potential(("NT", "HT"), Box::new(Harmonic { k: 0.35, x0: ch }));
+        system.set_angle_potential(
+            ("HW", "OW", "HW"),
+            Box::new(Harmonic {
+                k: 0.08,
+                x0: 1.8242,
+            }),
+        );
+        system.set_angle_potential(("CT", "CT", "NT"), Box::new(Harmonic { k: 0.06, x0: 1.91 }));
+        system.set_angle_potential(("CT", "NT", "HT"), Box::new(Harmonic { k: 0.05, x0: 1.90 }));
+        system.set_dihedral_potential(
+            ("CT", "CT", "NT", "HT"),
+            Box::new(Torsion {
+                n: 3,
+                k: 0.004,
+                delta: 0.0,
+            }),
+        );
+
+        let mut wolf = Wolf::new(9.0);
+        wolf.set_restriction(PairRestriction::Scale14(1.0 / 1.2));
+        system.set_coulomb_potential(Box::new(wolf));
+        system.enable_neighbor_list();
+        system.update_neighbor_list();
+
+        let topo = ConstraintTopologyDesc {
+            topology_revision: system.topology_revision(),
+            natoms: system.size(),
+            waters,
+            bonds: bonds_desc,
+            cluster_offsets,
+        };
+        (system, topo)
+    }
+
+    // 1. Fused nonbonded parity (AmberAB + LJ + Wolf & Ewald) on ortho & triclinic cells.
+    for (label, cell) in [
+        ("orthorhombic", UnitCell::ortho(24.0, 24.0, 26.0)),
+        ("triclinic", UnitCell::triclinic(24.0, 24.0, 26.0, 84.0, 86.0, 80.0)),
+    ] {
+        let (mut system, _) = build_amber_ab_water_alkane_system(cell);
+        let cpu_wolf = system.forces();
+
+        let Some(mut acc_fused) = try_accelerator() else {
+            return;
+        };
+        acc_fused.set_gpu_fused_nonbonded(true);
+        acc_fused.set_gpu_bonded(true);
+        acc_fused.set_gpu_exclusions(true);
+        acc_fused.set_gpu_neighbor_list(true);
+        acc_fused.set_coulomb_neighbor_list(true);
+        let prov_fused = GpuForceProvider::new(acc_fused).with_strict_mode(true);
+
+        let Some(mut acc_unfused) = try_accelerator() else {
+            return;
+        };
+        acc_unfused.set_gpu_fused_nonbonded(false);
+        acc_unfused.set_gpu_bonded(true);
+        acc_unfused.set_gpu_exclusions(true);
+        acc_unfused.set_gpu_neighbor_list(true);
+        acc_unfused.set_coulomb_neighbor_list(true);
+        let prov_unfused = GpuForceProvider::new(acc_unfused).with_strict_mode(true);
+
+        let f1 = eval_gpu_forces(&prov_fused, &system);
+        let f2 = eval_gpu_forces(&prov_fused, &system);
+        let u1 = eval_gpu_forces(&prov_unfused, &system);
+        assert_eq!(prov_fused.stats().o4_snapshot().0, 2, "{label}: fused calls");
+        assert_eq!(prov_unfused.stats().o4_snapshot().0, 0, "{label}: unfused calls");
+        let diff_cpu = max_force_diff(&cpu_wolf, &f1);
+        let diff_ab = max_force_diff(&u1, &f1);
+        assert!(diff_cpu < 1e-10, "{label}: fused Wolf vs CPU diff = {diff_cpu:.3e}");
+        assert!(diff_ab < 1e-12, "{label}: fused vs unfused Wolf diff = {diff_ab:.3e}");
+        for (i, (a, b)) in f1.iter().zip(&f2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(a[d].to_bits(), b[d].to_bits(), "{label}: fused Wolf atom {i} axis {d}");
+            }
+        }
+
+        // Ewald mode=1 fused check
+        let mut ewald = SharedEwald::new(Ewald::new(9.0, 5, Some(0.30)));
+        ewald.set_restriction(PairRestriction::Scale14(1.0 / 1.2));
+        system.set_coulomb_potential(Box::new(ewald));
+        let cpu_ewald = system.forces();
+        let Some(mut acc_ef) = try_accelerator() else {
+            return;
+        };
+        acc_ef.set_gpu_fused_nonbonded(true);
+        acc_ef.set_gpu_pme(false);
+        acc_ef.set_gpu_bonded(true);
+        acc_ef.set_gpu_exclusions(true);
+        acc_ef.set_gpu_neighbor_list(true);
+        acc_ef.set_coulomb_neighbor_list(true);
+        let prov_ef = GpuForceProvider::new(acc_ef).with_strict_mode(true);
+        let ef1 = eval_gpu_forces(&prov_ef, &system);
+        let ef2 = eval_gpu_forces(&prov_ef, &system);
+        assert_eq!(prov_ef.stats().o4_snapshot().0, 2, "{label}: Ewald fused calls");
+        let diff_ec = max_force_diff(&cpu_ewald, &ef1);
+        assert!(diff_ec < 1e-9, "{label}: fused Ewald vs CPU diff = {diff_ec:.3e}");
+        for (i, (a, b)) in ef1.iter().zip(&ef2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "{label}: fused Ewald atom {i} axis {d}"
+                );
+            }
+        }
+    }
+
+    // 2. 10-step GPU-resident constrained NVT parity & byte-exact segmented restart (0->10 vs 0->5+5->10).
+    let cell = UnitCell::ortho(24.0, 24.0, 26.0);
+    let (base_sys, topo) = build_amber_ab_water_alkane_system(cell);
+    let dt = 2.0_f64;
+    let init_forces = base_sys.forces();
+    let init_accel: Vec<Vector3D> = base_sys
+        .particles()
+        .mass
+        .iter()
+        .zip(&init_forces)
+        .map(|(&m, &f)| if m > 0.0 { f / m } else { Vector3D::zero() })
+        .collect();
+
+    let make_provider = || -> Option<Arc<GpuForceProvider>> {
+        let mut acc = try_accelerator()?;
+        acc.set_gpu_fused_nonbonded(true);
+        acc.set_gpu_integrator(true);
+        acc.set_gpu_constraints(true);
+        acc.set_gpu_bonded(true);
+        acc.set_gpu_exclusions(true);
+        acc.set_gpu_neighbor_list(true);
+        acc.set_coulomb_neighbor_list(true);
+        Some(Arc::new(GpuForceProvider::new(acc).with_strict_mode(true)))
+    };
+
+    // Uninterrupted 0->10 (deferred host sync on steps 1..4 and 6..9)
+    let mut sys_direct = base_sys.clone();
+    let mut accel_direct = init_accel.clone();
+    let Some(prov_direct) = make_provider() else {
+        return;
+    };
+    sys_direct.set_force_provider(prov_direct.clone());
+    let mut ke_direct = Vec::new();
+    for step in 1..=10 {
+        let sync_pv = step == 5 || step == 10;
+        let sync_acc = step == 10;
+        let mut scale_fn = |ke: f64| -> f64 { 1.0 + 1e-4 * (0.01 - ke).clamp(-1.0, 1.0) };
+        let out = prov_direct
+            .gpu_resident_nvt_step(
+                &mut sys_direct,
+                101,
+                &mut accel_direct,
+                dt,
+                Some((&topo, 1e-10, 1e-4, 1e-12)),
+                &mut scale_fn,
+                sync_pv,
+                sync_acc,
+            )
+            .expect("direct resident step ok")
+            .expect("direct resident step ran on device");
+        assert!(out.max_constraint_rel_err < 1e-9);
+        ke_direct.push(out.kinetic_energy);
+    }
+    assert_eq!(prov_direct.stats().o4_snapshot(), (10, 10));
+
+    // Segmented fresh-provider restart: 0->5, then fresh provider + restored arrays 5->10
+    let mut sys_split = base_sys.clone();
+    let mut accel_split = init_accel.clone();
+    let Some(prov_seg1) = make_provider() else {
+        return;
+    };
+    sys_split.set_force_provider(prov_seg1.clone());
+    let mut ke_split = Vec::new();
+    for step in 1..=5 {
+        let sync_pv = step == 5;
+        let sync_acc = step == 5;
+        let mut scale_fn = |ke: f64| -> f64 { 1.0 + 1e-4 * (0.01 - ke).clamp(-1.0, 1.0) };
+        let out = prov_seg1
+            .gpu_resident_nvt_step(
+                &mut sys_split,
+                201,
+                &mut accel_split,
+                dt,
+                Some((&topo, 1e-10, 1e-4, 1e-12)),
+                &mut scale_fn,
+                sync_pv,
+                sync_acc,
+            )
+            .expect("seg1 resident step ok")
+            .expect("seg1 resident step ran on device");
+        ke_split.push(out.kinetic_energy);
+    }
+    let Some(prov_seg2) = make_provider() else {
+        return;
+    };
+    sys_split.set_force_provider(prov_seg2.clone());
+    for step in 6..=10 {
+        let sync_pv = step == 10;
+        let sync_acc = step == 10;
+        let mut scale_fn = |ke: f64| -> f64 { 1.0 + 1e-4 * (0.01 - ke).clamp(-1.0, 1.0) };
+        let out = prov_seg2
+            .gpu_resident_nvt_step(
+                &mut sys_split,
+                202,
+                &mut accel_split,
+                dt,
+                Some((&topo, 1e-10, 1e-4, 1e-12)),
+                &mut scale_fn,
+                sync_pv,
+                sync_acc,
+            )
+            .expect("seg2 resident step ok")
+            .expect("seg2 resident step ran on device");
+        ke_split.push(out.kinetic_energy);
+    }
+
+    // Assert BIT-FOR-BIT equality across 0->10 vs 0->5 + 5->10!
+    for (s, (&a, &b)) in ke_direct.iter().zip(&ke_split).enumerate() {
+        assert_eq!(a.to_bits(), b.to_bits(), "step {} KE restart mismatch", s + 1);
+    }
+    for (i, (p1, p2)) in sys_direct
+        .particles()
+        .position
+        .iter()
+        .zip(sys_split.particles().position)
+        .enumerate()
+    {
+        for d in 0..3 {
+            assert_eq!(p1[d].to_bits(), p2[d].to_bits(), "pos atom {i} axis {d} restart");
+        }
+    }
+    for (i, (v1, v2)) in sys_direct
+        .particles()
+        .velocity
+        .iter()
+        .zip(sys_split.particles().velocity)
+        .enumerate()
+    {
+        for d in 0..3 {
+            assert_eq!(v1[d].to_bits(), v2[d].to_bits(), "vel atom {i} axis {d} restart");
+        }
+    }
+    for (i, (a1, a2)) in accel_direct.iter().zip(&accel_split).enumerate() {
+        for d in 0..3 {
+            assert_eq!(a1[d].to_bits(), a2[d].to_bits(), "accel atom {i} axis {d} restart");
+        }
+    }
+
+    // 3. Compare 10-step GPU-resident against non-resident host-coordinated GPU steps (<1e-11 Å).
+    let mut sys_ref = base_sys.clone();
+    let mut accel_ref = init_accel;
+    let Some(prov_ref) = make_provider() else {
+        return;
+    };
+    let mut forces_ref = Vec::new();
+    for _step in 1..=10 {
+        let prev_pos = sys_ref.particles().position.to_vec();
+        let (pos, vel) = sys_ref.positions_and_velocities_mut();
+        for ((p, v), a) in pos.iter_mut().zip(vel.iter_mut()).zip(&accel_ref) {
+            *v += 0.5 * dt * *a;
+            *p += *v * dt;
+        }
+        let unc = sys_ref.particles().position.to_vec();
+        prov_ref
+            .constrain_positions(
+                &topo,
+                &cell,
+                &cell,
+                &prev_pos,
+                sys_ref.positions_mut(),
+                1e-10,
+                1e-4,
+            )
+            .unwrap()
+            .unwrap();
+        let (pos, vel) = sys_ref.positions_and_velocities_mut();
+        for ((p, u), v) in pos.iter().zip(&unc).zip(vel.iter_mut()) {
+            *v += (*p - *u) / dt;
+        }
+        sys_ref.update_neighbor_list();
+        prov_ref.try_forces_into(&sys_ref, &mut forces_ref).unwrap();
+        for ((&m, a), f) in
+            sys_ref.particles().mass.iter().zip(accel_ref.iter_mut()).zip(&forces_ref)
+        {
+            *a = if m > 0.0 { *f / m } else { Vector3D::zero() };
+        }
+        for (v, a) in sys_ref.velocities_mut().iter_mut().zip(&accel_ref) {
+            *v += 0.5 * dt * *a;
+        }
+        let pos_snap = sys_ref.particles().position.to_vec();
+        prov_ref
+            .constrain_velocities(&topo, &cell, &pos_snap, sys_ref.velocities_mut(), 1e-12)
+            .unwrap()
+            .unwrap();
+        let ke = sys_ref.kinetic_energy();
+        let alpha = 1.0 + 1e-4 * (0.01 - ke).clamp(-1.0, 1.0);
+        for v in sys_ref.velocities_mut() {
+            *v *= alpha;
+        }
+    }
+    let max_pos_err = max_force_diff(sys_direct.particles().position, sys_ref.particles().position);
+    let max_vel_err = max_force_diff(sys_direct.particles().velocity, sys_ref.particles().velocity);
+    assert!(
+        max_pos_err < 1e-11,
+        "10-step GPU-resident vs host-coordinated max pos diff = {max_pos_err:.3e}"
+    );
+    assert!(
+        max_vel_err < 1e-11,
+        "10-step GPU-resident vs host-coordinated max vel diff = {max_vel_err:.3e}"
+    );
+}

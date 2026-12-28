@@ -696,6 +696,7 @@ pub(crate) struct GpuConstraintState {
     d_pos: Option<CudaSlice<f64>>,
     d_vel: Option<CudaSlice<f64>>,
     d_cell: Option<CudaSlice<f64>>,
+    cached_cell: Option<[f64; CELL_MATRIX_LEN]>,
     d_prev_cell: Option<CudaSlice<f64>>,
     d_water_block_max: Option<CudaSlice<f64>>,
     d_cluster_block_max: Option<CudaSlice<f64>>,
@@ -833,7 +834,7 @@ impl GpuConstraintState {
         let cell_params = pack_cell_params(cell);
         let prev_cell_params = pack_cell_params(previous_cell);
         debug_assert_eq!(cell_params.len(), CELL_MATRIX_LEN);
-        upload_exact(device, &mut self.d_cell, &cell_params)?;
+        self.sync_cell(device, &cell_params)?;
         upload_exact(device, &mut self.d_prev_cell, &prev_cell_params)?;
         upload_exact(device, &mut self.d_status, &[0_i32])?;
 
@@ -1156,5 +1157,292 @@ impl GpuConstraintState {
             max_err = max_err.max(v);
         }
         Ok(Some(max_err))
+    }
+
+    fn sync_cell(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        cell_params: &[f64; CELL_MATRIX_LEN],
+    ) -> Result<(), GpuError> {
+        let same = self.cached_cell.as_ref().is_some_and(|prev| {
+            prev.iter().zip(cell_params.iter()).all(|(a, b)| a.to_bits() == b.to_bits())
+        });
+        if !same || self.d_cell.is_none() {
+            upload_exact(device, &mut self.d_cell, cell_params)?;
+            self.cached_cell = Some(*cell_params);
+        }
+        Ok(())
+    }
+
+    /// In-place fixed-cell GPU SETTLE + SHAKE position projection directly on
+    /// device buffers (`d_prev_pos`, `d_pos`), avoiding all host position copies.
+    ///
+    /// Returns `Ok(Some(max_rel_err))` when all constraints converge within
+    /// `monitor_tol`, or `Ok(None)` when the caller should roll back and fall
+    /// back to the CPU solver.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn constrain_positions_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        desc: &ConstraintTopologyDesc,
+        cell: &UnitCell,
+        d_prev_pos: &CudaSlice<f64>,
+        d_pos: &mut CudaSlice<f64>,
+        shake_tol: f64,
+        monitor_tol: f64,
+    ) -> Result<Option<f64>, GpuError> {
+        let _timer = gumol_core::profiling::span("gpu_constraint_positions");
+        if desc.natoms == 0 || (desc.waters.is_empty() && desc.bonds.is_empty()) {
+            return Ok(Some(0.0));
+        }
+        if d_pos.len() != 3 * desc.natoms || d_prev_pos.len() != 3 * desc.natoms {
+            return Ok(None);
+        }
+
+        self.sync_topology(device, desc)?;
+        load_constraint_kernels(device, profile)?;
+
+        let cell_params = pack_cell_params(cell);
+        self.sync_cell(device, &cell_params)?;
+        if self.d_status.as_ref().is_none_or(|b| b.len() != 1) {
+            self.d_status =
+                Some(device.alloc_zeros::<i32>(1).map_err(|e| GpuError::Driver(e.to_string()))?);
+        } else {
+            device
+                .memset_zeros(self.d_status.as_mut().unwrap())
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
+
+        let block = reduction_block_size(profile);
+        let shared_bytes = block * std::mem::size_of::<f64>() as u32;
+        let topo = self.topology.as_ref().expect("topology synced");
+
+        let water_grid = if topo.n_waters > 0 {
+            let g = (topo.n_waters as u32).div_ceil(block);
+            ensure_exact_zeros(device, &mut self.d_water_block_max, g as usize)?;
+            let func = device
+                .get_func(MODULE_NAME, "gpu_settle_waters")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            let cfg = LaunchConfig {
+                grid_dim: (g, 1, 1),
+                block_dim: (block, 1, 1),
+                shared_mem_bytes: shared_bytes,
+            };
+            let topo = self.topology.as_ref().unwrap();
+            unsafe {
+                func.launch(
+                    cfg,
+                    (
+                        &topo.d_water_atoms,
+                        &topo.d_water_params,
+                        d_prev_pos,
+                        &mut *d_pos,
+                        self.d_cell.as_ref().unwrap(),
+                        self.d_cell.as_ref().unwrap(),
+                        topo.n_waters as i32,
+                        shake_tol,
+                        monitor_tol,
+                        self.d_water_block_max.as_mut().unwrap(),
+                        self.d_status.as_mut().unwrap(),
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            g as usize
+        } else {
+            0
+        };
+
+        let topo = self.topology.as_ref().unwrap();
+        let cluster_grid = if topo.n_clusters > 0 {
+            let g = (topo.n_clusters as u32).div_ceil(block);
+            ensure_exact_zeros(device, &mut self.d_cluster_block_max, g as usize)?;
+            let func = device
+                .get_func(MODULE_NAME, "gpu_shake_clusters")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            let cfg = LaunchConfig {
+                grid_dim: (g, 1, 1),
+                block_dim: (block, 1, 1),
+                shared_mem_bytes: shared_bytes,
+            };
+            let topo = self.topology.as_ref().unwrap();
+            unsafe {
+                func.launch(
+                    cfg,
+                    (
+                        &topo.d_cluster_offsets,
+                        &topo.d_bond_atoms,
+                        &topo.d_bond_params,
+                        d_prev_pos,
+                        &mut *d_pos,
+                        self.d_cell.as_ref().unwrap(),
+                        self.d_cell.as_ref().unwrap(),
+                        topo.n_clusters as i32,
+                        shake_tol,
+                        monitor_tol,
+                        self.d_cluster_block_max.as_mut().unwrap(),
+                        self.d_status.as_mut().unwrap(),
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            g as usize
+        } else {
+            0
+        };
+
+        let mut status = [0_i32];
+        device
+            .dtoh_sync_copy_into(self.d_status.as_ref().unwrap(), &mut status)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        if status[0] != 0 {
+            return Ok(None);
+        }
+
+        let mut max_err = 0.0_f64;
+        if water_grid > 0 {
+            self.host_block_max.resize(water_grid, 0.0);
+            device
+                .dtoh_sync_copy_into(
+                    self.d_water_block_max.as_ref().unwrap(),
+                    &mut self.host_block_max,
+                )
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            for &v in &self.host_block_max {
+                if !v.is_finite() || v > monitor_tol {
+                    return Ok(None);
+                }
+                max_err = max_err.max(v);
+            }
+        }
+        if cluster_grid > 0 {
+            self.host_block_max.resize(cluster_grid, 0.0);
+            device
+                .dtoh_sync_copy_into(
+                    self.d_cluster_block_max.as_ref().unwrap(),
+                    &mut self.host_block_max,
+                )
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+            for &v in &self.host_block_max {
+                if !v.is_finite() || v > monitor_tol {
+                    return Ok(None);
+                }
+                max_err = max_err.max(v);
+            }
+        }
+        Ok(Some(max_err))
+    }
+
+    /// In-place GPU RATTLE velocity projection directly on device buffers
+    /// (`d_pos`, `d_vel`), avoiding all host position/velocity copies.
+    ///
+    /// Launches asynchronously without stalling; call [`Self::check_status`]
+    /// after any subsequent device work (such as kinetic-energy reduction) to
+    /// inspect convergence in a single synchronization.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn launch_constrain_velocities_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        desc: &ConstraintTopologyDesc,
+        cell: &UnitCell,
+        d_pos: &CudaSlice<f64>,
+        d_vel: &mut CudaSlice<f64>,
+        radial_tol: f64,
+    ) -> Result<bool, GpuError> {
+        let _timer = gumol_core::profiling::span("gpu_constraint_velocities");
+        if desc.natoms == 0 || (desc.waters.is_empty() && desc.bonds.is_empty()) {
+            return Ok(true);
+        }
+        if d_pos.len() != 3 * desc.natoms || d_vel.len() != 3 * desc.natoms {
+            return Ok(false);
+        }
+
+        self.sync_topology(device, desc)?;
+        load_constraint_kernels(device, profile)?;
+
+        let cell_params = pack_cell_params(cell);
+        self.sync_cell(device, &cell_params)?;
+        if self.d_status.as_ref().is_none_or(|b| b.len() != 1) {
+            self.d_status =
+                Some(device.alloc_zeros::<i32>(1).map_err(|e| GpuError::Driver(e.to_string()))?);
+        } else {
+            device
+                .memset_zeros(self.d_status.as_mut().unwrap())
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
+
+        let block = profile.block_size.clamp(32, 256);
+        let topo = self.topology.as_ref().unwrap();
+
+        if topo.n_waters > 0 {
+            let g = (topo.n_waters as u32).div_ceil(block);
+            let func = device
+                .get_func(MODULE_NAME, "gpu_rattle_waters")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            let cfg = LaunchConfig {
+                grid_dim: (g, 1, 1),
+                block_dim: (block, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            unsafe {
+                func.launch(
+                    cfg,
+                    (
+                        &topo.d_water_atoms,
+                        &topo.d_water_params,
+                        d_pos,
+                        &mut *d_vel,
+                        self.d_cell.as_ref().unwrap(),
+                        topo.n_waters as i32,
+                        radial_tol,
+                        self.d_status.as_mut().unwrap(),
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
+
+        if topo.n_clusters > 0 {
+            let g = (topo.n_clusters as u32).div_ceil(block);
+            let func = device
+                .get_func(MODULE_NAME, "gpu_rattle_clusters")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            let cfg = LaunchConfig {
+                grid_dim: (g, 1, 1),
+                block_dim: (block, 1, 1),
+                shared_mem_bytes: 0,
+            };
+            unsafe {
+                func.launch(
+                    cfg,
+                    (
+                        &topo.d_cluster_offsets,
+                        &topo.d_bond_atoms,
+                        &topo.d_bond_params,
+                        d_pos,
+                        &mut *d_vel,
+                        self.d_cell.as_ref().unwrap(),
+                        topo.n_clusters as i32,
+                        radial_tol,
+                        self.d_status.as_mut().unwrap(),
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        }
+        Ok(true)
+    }
+
+    pub(crate) fn read_status_ok(&self, device: &Arc<CudaDevice>) -> Result<bool, GpuError> {
+        let Some(d_status) = self.d_status.as_ref() else {
+            return Ok(true);
+        };
+        let mut status = [0_i32];
+        device
+            .dtoh_sync_copy_into(d_status, &mut status)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        Ok(status[0] == 0)
     }
 }

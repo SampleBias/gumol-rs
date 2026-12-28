@@ -34,6 +34,64 @@ const GENERALIZED_KERNEL_SRC: &str = r#"
 #define PAIR_PARAMS_SIZE 24
 #define TILE_SIZE 128
 
+// Precomputed minimum-image helper hoisted once per thread before neighbor loops
+// to eliminate inner-loop FP64 divisions and repeated global cell loads.
+struct FastCell {
+    int triclinic;
+    double a, b, c;
+    double inv_a, inv_b, inv_c;
+    double h00, h01, h02, h10, h11, h12, h20, h21, h22;
+    double i00, i01, i02, i10, i11, i12, i20, i21, i22;
+};
+
+__device__ __forceinline__ FastCell load_fast_cell(const double* __restrict__ cell) {
+    FastCell fc;
+    fc.triclinic = (cell[3] > 0.5) ? 1 : 0;
+    if (fc.triclinic) {
+        fc.a = fc.b = fc.c = 0.0;
+        fc.inv_a = fc.inv_b = fc.inv_c = 0.0;
+        fc.h00 = cell[4];  fc.h01 = cell[5];  fc.h02 = cell[6];
+        fc.h10 = cell[7];  fc.h11 = cell[8];  fc.h12 = cell[9];
+        fc.h20 = cell[10]; fc.h21 = cell[11]; fc.h22 = cell[12];
+        fc.i00 = cell[13]; fc.i01 = cell[14]; fc.i02 = cell[15];
+        fc.i10 = cell[16]; fc.i11 = cell[17]; fc.i12 = cell[18];
+        fc.i20 = cell[19]; fc.i21 = cell[20]; fc.i22 = cell[21];
+    } else {
+        fc.a = cell[0];
+        fc.b = cell[1];
+        fc.c = cell[2];
+        fc.inv_a = (fc.a > 1e-10 && isfinite(fc.a)) ? (1.0 / fc.a) : 0.0;
+        fc.inv_b = (fc.b > 1e-10 && isfinite(fc.b)) ? (1.0 / fc.b) : 0.0;
+        fc.inv_c = (fc.c > 1e-10 && isfinite(fc.c)) ? (1.0 / fc.c) : 0.0;
+        fc.h00 = fc.h01 = fc.h02 = fc.h10 = fc.h11 = fc.h12 = fc.h20 = fc.h21 = fc.h22 = 0.0;
+        fc.i00 = fc.i01 = fc.i02 = fc.i10 = fc.i11 = fc.i12 = fc.i20 = fc.i21 = fc.i22 = 0.0;
+    }
+    return fc;
+}
+
+__device__ __forceinline__ void apply_fast_pbc(
+    double& dx,
+    double& dy,
+    double& dz,
+    const FastCell& fc
+) {
+    if (fc.triclinic) {
+        double s0 = fc.i00 * dx + fc.i01 * dy + fc.i02 * dz;
+        double s1 = fc.i10 * dx + fc.i11 * dy + fc.i12 * dz;
+        double s2 = fc.i20 * dx + fc.i21 * dy + fc.i22 * dz;
+        s0 -= round(s0);
+        s1 -= round(s1);
+        s2 -= round(s2);
+        dx = fc.h00 * s0 + fc.h01 * s1 + fc.h02 * s2;
+        dy = fc.h10 * s0 + fc.h11 * s1 + fc.h12 * s2;
+        dz = fc.h20 * s0 + fc.h21 * s1 + fc.h22 * s2;
+    } else {
+        if (fc.inv_a != 0.0) dx -= round(dx * fc.inv_a) * fc.a;
+        if (fc.inv_b != 0.0) dy -= round(dy * fc.inv_b) * fc.b;
+        if (fc.inv_c != 0.0) dz -= round(dz * fc.inv_c) * fc.c;
+    }
+}
+
 // Exact orthorhombic and triclinic minimum-image PBC matching UnitCell::vector_image.
 __device__ __forceinline__ void apply_cell_pbc(
     double& dx,
@@ -410,22 +468,40 @@ extern "C" __global__ void general_forces_csr_cell(
 ) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n_atoms) return;
+    const FastCell fc = load_fast_cell(cell_matrix);
+    const double xi = positions[3*i];
+    const double yi = positions[3*i+1];
+    const double zi = positions[3*i+2];
+    const int ti_row = atom_types[i] * n_types;
     double fx = 0.0, fy = 0.0, fz = 0.0;
-    for (int k = offsets[i]; k < offsets[i + 1]; ++k) {
+    const int begin = offsets[i];
+    const int end = offsets[i + 1];
+    for (int k = begin; k < end; ++k) {
         int j = neighbors[k];
-        double dx = positions[3*i] - positions[3*j];
-        double dy = positions[3*i+1] - positions[3*j+1];
-        double dz = positions[3*i+2] - positions[3*j+2];
-        apply_cell_pbc(dx, dy, dz, cell_matrix);
-        const double* pp = &pair_params[(atom_types[i]*n_types + atom_types[j])*PAIR_PARAMS_SIZE];
+        double dx = xi - positions[3*j];
+        double dy = yi - positions[3*j+1];
+        double dz = zi - positions[3*j+2];
+        apply_fast_pbc(dx, dy, dz, fc);
+        const double* pp = &pair_params[(ti_row + atom_types[j])*PAIR_PARAMS_SIZE];
         double r2 = dx*dx + dy*dy + dz*dz;
         if (r2 >= pp[1]*pp[1] || r2 <= 1e-20) continue;
         double scale;
-        if ((int)pp[0] == POT_LJ && pp[20] == 0.0) {
-            double inv_r2 = 1.0/r2;
+        int pot = (int)pp[0];
+        if (pot == POT_LJ && pp[20] == 0.0) {
+            double inv_r = rsqrt(r2);
+            double inv_r2 = inv_r * inv_r;
             double s2 = pp[2]*pp[2]*inv_r2;
             double s6 = s2*s2*s2;
             scale = 24.0*pp[3]*(2.0*s6*s6 - s6)*inv_r2;
+        } else if (pot == POT_LJ_AB && pp[20] == 0.0) {
+            if (pp[2] == 0.0 && pp[3] == 0.0) {
+                scale = 0.0;
+            } else {
+                double inv_r = rsqrt(r2);
+                double inv_r2 = inv_r * inv_r;
+                double inv_r6 = inv_r2 * inv_r2 * inv_r2;
+                scale = (12.0*pp[2]*inv_r6 - 6.0*pp[3])*inv_r6*inv_r2;
+            }
         } else {
             double r = sqrt(r2);
             scale = compute_pair_force(r, pp)/r;
@@ -433,6 +509,113 @@ extern "C" __global__ void general_forces_csr_cell(
         fx += scale*dx; fy += scale*dy; fz += scale*dz;
     }
     forces[3*i] = fx; forces[3*i+1] = fy; forces[3*i+2] = fz;
+}
+
+// Fused LJ/general-pair + real-space Coulomb (Wolf mode=0, Ewald/PME mode=1)
+// in a single CSR neighbor traversal. Writes combined forces directly into
+// `forces`, eliminating the second 107M-neighbor pass and device add copy.
+// Uses `&coulomb_params[6]` for the 22-double cell descriptor (12 kernel args).
+extern "C" __global__ void fused_nonbonded_csr_cell(
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_types,
+    const double* __restrict__ charges,
+    double* __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const double* __restrict__ coulomb_params,
+    const int n_atoms,
+    const int n_types,
+    const int coulomb_mode,
+    const double max_pair_cut2,
+    const int* __restrict__ offsets,
+    const int* __restrict__ neighbors
+) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_atoms) return;
+
+    const FastCell fc = load_fast_cell(&coulomb_params[6]);
+    const double alpha = coulomb_params[0];
+    const double coul_cut = coulomb_params[1];
+    const double force_shift = coulomb_params[3];
+    const double prefactor = coulomb_params[4];
+    const double alpha_two_over_sqrt_pi = alpha * coulomb_params[5];
+    const double alpha2 = alpha * alpha;
+    const double coul_cut2 = coul_cut * coul_cut;
+    const double max_cut2 = (max_pair_cut2 > coul_cut2) ? max_pair_cut2 : coul_cut2;
+
+    const double xi = positions[3 * i];
+    const double yi = positions[3 * i + 1];
+    const double zi = positions[3 * i + 2];
+    const double qi = charges[i];
+    const int ti_row = atom_types[i] * n_types;
+
+    double fx = 0.0, fy = 0.0, fz = 0.0;
+    const int begin = offsets[i];
+    const int end = offsets[i + 1];
+
+    for (int k = begin; k < end; ++k) {
+        const int j = neighbors[k];
+        if (j == i) continue;
+
+        double dx = xi - positions[3 * j];
+        double dy = yi - positions[3 * j + 1];
+        double dz = zi - positions[3 * j + 2];
+        apply_fast_pbc(dx, dy, dz, fc);
+
+        const double r2 = dx * dx + dy * dy + dz * dz;
+        if (r2 > max_cut2 || r2 < 1e-24) continue;
+
+        const double inv_r = rsqrt(r2);
+        const double inv_r2 = inv_r * inv_r;
+        double scale = 0.0;
+
+        if (r2 <= max_pair_cut2 && r2 > 1e-20) {
+            const double* pp = &pair_params[(ti_row + atom_types[j]) * PAIR_PARAMS_SIZE];
+            const double pcut = pp[1];
+            if (r2 < pcut * pcut) {
+                const int pot = (int)pp[0];
+                if (pot == POT_LJ && pp[20] == 0.0) {
+                    const double s2 = pp[2] * pp[2] * inv_r2;
+                    const double s6 = s2 * s2 * s2;
+                    scale += 24.0 * pp[3] * (2.0 * s6 * s6 - s6) * inv_r2;
+                } else if (pot == POT_LJ_AB && pp[20] == 0.0) {
+                    if (pp[2] != 0.0 || pp[3] != 0.0) {
+                        const double inv_r6 = inv_r2 * inv_r2 * inv_r2;
+                        scale += (12.0 * pp[2] * inv_r6 - 6.0 * pp[3]) * inv_r6 * inv_r2;
+                    }
+                } else {
+                    const double r = r2 * inv_r;
+                    scale += compute_pair_force(r, pp) * inv_r;
+                }
+            }
+        }
+
+        if (qi != 0.0 && r2 <= coul_cut2) {
+            const double qj = charges[j];
+            const double qiqj = qi * qj;
+            if (qiqj != 0.0) {
+                const double r = r2 * inv_r;
+                const double erfc_ar = erfc(alpha * r);
+                const double exp_term = exp(-alpha2 * r2);
+                if (coulomb_mode == 0) {
+                    const double factor = erfc_ar * inv_r2 + alpha_two_over_sqrt_pi * exp_term * inv_r;
+                    scale += qiqj * (factor - force_shift) * prefactor * inv_r;
+                } else {
+                    const double damping = alpha_two_over_sqrt_pi * exp_term;
+                    scale += qiqj * prefactor * (damping + erfc_ar * inv_r) * inv_r2;
+                }
+            }
+        }
+
+        if (scale != 0.0) {
+            fx += scale * dx;
+            fy += scale * dy;
+            fz += scale * dz;
+        }
+    }
+
+    forces[3 * i] = fx;
+    forces[3 * i + 1] = fy;
+    forces[3 * i + 2] = fz;
 }
 "#;
 
@@ -481,7 +664,7 @@ pub(crate) fn compile_kernel_for_profile(
 }
 
 /// Compile a kernel PTX for the given profile using safe static arch strings.
-fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
+pub(crate) fn compile_kernel(source: &str, profile: &GpuProfile) -> Result<Ptx, GpuError> {
     let arch = profile.arch_string();
     let arch_static = intern_arch_string(&arch);
     let opts = CompileOptions {
@@ -610,6 +793,7 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
         && device.has_func("gumol_general", "general_forces_csr")
         && device.has_func("gumol_general", "general_forces_tiled_cell")
         && device.has_func("gumol_general", "general_forces_csr_cell")
+        && device.has_func("gumol_general", "fused_nonbonded_csr_cell")
     {
         return Ok(());
     }
@@ -624,10 +808,73 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
                 "general_forces_csr",
                 "general_forces_tiled_cell",
                 "general_forces_csr_cell",
+                "fused_nonbonded_csr_cell",
             ],
         )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
     Ok(())
+}
+
+/// Launch fused LJ/general-pair + real-space Coulomb (Wolf/Ewald/PME) forces
+/// over a single CSR neighbor traversal, writing combined forces into `forces`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn launch_fused_nonbonded_csr_cell(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    charges: &CudaSlice<f64>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    coulomb_params: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+    coulomb_mode: i32,
+    max_pair_cutoff: f64,
+    offsets: &CudaSlice<i32>,
+    neighbors: &CudaSlice<i32>,
+) -> Result<(), GpuError> {
+    assert!(positions.len() >= 3 * n_atoms, "positions buffer too small");
+    assert!(atom_types.len() >= n_atoms, "atom_types buffer too small");
+    assert!(charges.len() >= n_atoms, "charges buffer too small");
+    assert!(forces.len() >= 3 * n_atoms, "forces buffer too small");
+    assert!(
+        pair_params.len() >= n_types * n_types * PAIR_PARAMS_SIZE,
+        "pair_params buffer too small"
+    );
+    assert!(coulomb_params.len() >= 28, "coulomb_params buffer too small");
+    assert!(offsets.len() > n_atoms, "CSR offsets buffer too small");
+    load_generalized_kernel(device, profile)?;
+    let func = device
+        .get_func("gumol_general", "fused_nonbonded_csr_cell")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block = profile.block_size;
+    let cfg = LaunchConfig {
+        grid_dim: ((n_atoms as u32).div_ceil(block).max(1), 1, 1),
+        block_dim: (block, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let max_pair_cut2 = max_pair_cutoff * max_pair_cutoff;
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                charges,
+                forces,
+                pair_params,
+                coulomb_params,
+                n_atoms as i32,
+                n_types as i32,
+                coulomb_mode,
+                max_pair_cut2,
+                offsets,
+                neighbors,
+            ),
+        )
+    }
+    .map_err(|e| GpuError::Driver(e.to_string()))
 }
 
 /// Launch pair forces over a Verlet adjacency list supporting orthorhombic and triclinic cells.
@@ -991,29 +1238,59 @@ pub fn build_pair_params_table(
 // ============================================================================
 
 const COULOMB_KERNEL_SRC: &str = r#"
+struct FastCoulombCell {
+    int triclinic;
+    double a, b, c;
+    double inv_a, inv_b, inv_c;
+    double h00, h01, h02, h10, h11, h12, h20, h21, h22;
+    double i00, i01, i02, i10, i11, i12, i20, i21, i22;
+};
+
+__device__ __forceinline__ FastCoulombCell load_coulomb_cell(const double* __restrict__ cell) {
+    FastCoulombCell fc;
+    fc.triclinic = (cell[3] > 0.5) ? 1 : 0;
+    if (fc.triclinic) {
+        fc.a = fc.b = fc.c = 0.0;
+        fc.inv_a = fc.inv_b = fc.inv_c = 0.0;
+        fc.h00 = cell[4];  fc.h01 = cell[5];  fc.h02 = cell[6];
+        fc.h10 = cell[7];  fc.h11 = cell[8];  fc.h12 = cell[9];
+        fc.h20 = cell[10]; fc.h21 = cell[11]; fc.h22 = cell[12];
+        fc.i00 = cell[13]; fc.i01 = cell[14]; fc.i02 = cell[15];
+        fc.i10 = cell[16]; fc.i11 = cell[17]; fc.i12 = cell[18];
+        fc.i20 = cell[19]; fc.i21 = cell[20]; fc.i22 = cell[21];
+    } else {
+        fc.a = cell[0];
+        fc.b = cell[1];
+        fc.c = cell[2];
+        fc.inv_a = (fc.a > 1e-10 && isfinite(fc.a)) ? (1.0 / fc.a) : 0.0;
+        fc.inv_b = (fc.b > 1e-10 && isfinite(fc.b)) ? (1.0 / fc.b) : 0.0;
+        fc.inv_c = (fc.c > 1e-10 && isfinite(fc.c)) ? (1.0 / fc.c) : 0.0;
+        fc.h00 = fc.h01 = fc.h02 = fc.h10 = fc.h11 = fc.h12 = fc.h20 = fc.h21 = fc.h22 = 0.0;
+        fc.i00 = fc.i01 = fc.i02 = fc.i10 = fc.i11 = fc.i12 = fc.i20 = fc.i21 = fc.i22 = 0.0;
+    }
+    return fc;
+}
+
 __device__ __forceinline__ void apply_coulomb_pbc(
     double& dx,
     double& dy,
     double& dz,
-    const double* __restrict__ cell
+    const FastCoulombCell& fc
 ) {
-    if (cell[3] > 0.5) {
-        double s0 = cell[13] * dx + cell[14] * dy + cell[15] * dz;
-        double s1 = cell[16] * dx + cell[17] * dy + cell[18] * dz;
-        double s2 = cell[19] * dx + cell[20] * dy + cell[21] * dz;
+    if (fc.triclinic) {
+        double s0 = fc.i00 * dx + fc.i01 * dy + fc.i02 * dz;
+        double s1 = fc.i10 * dx + fc.i11 * dy + fc.i12 * dz;
+        double s2 = fc.i20 * dx + fc.i21 * dy + fc.i22 * dz;
         s0 -= round(s0);
         s1 -= round(s1);
         s2 -= round(s2);
-        dx = cell[4] * s0 + cell[5] * s1 + cell[6] * s2;
-        dy = cell[7] * s0 + cell[8] * s1 + cell[9] * s2;
-        dz = cell[10] * s0 + cell[11] * s1 + cell[12] * s2;
+        dx = fc.h00 * s0 + fc.h01 * s1 + fc.h02 * s2;
+        dy = fc.h10 * s0 + fc.h11 * s1 + fc.h12 * s2;
+        dz = fc.h20 * s0 + fc.h21 * s1 + fc.h22 * s2;
     } else {
-        const double cell_a = cell[0];
-        const double cell_b = cell[1];
-        const double cell_c = cell[2];
-        if (cell_a > 1e-10 && isfinite(cell_a)) dx -= round(dx / cell_a) * cell_a;
-        if (cell_b > 1e-10 && isfinite(cell_b)) dy -= round(dy / cell_b) * cell_b;
-        if (cell_c > 1e-10 && isfinite(cell_c)) dz -= round(dz / cell_c) * cell_c;
+        if (fc.inv_a != 0.0) dx -= round(dx * fc.inv_a) * fc.a;
+        if (fc.inv_b != 0.0) dy -= round(dy * fc.inv_b) * fc.b;
+        if (fc.inv_c != 0.0) dz -= round(dz * fc.inv_c) * fc.c;
     }
 }
 
@@ -1037,7 +1314,9 @@ __device__ void coulomb_sum(
     const double force_shift = params[3];
     const double prefactor = params[4];
     const double two_over_sqrt_pi = params[5];
-    const double* cell = &params[6];
+    const double alpha_two_over_sqrt_pi = alpha * two_over_sqrt_pi;
+    const double alpha2 = alpha * alpha;
+    const FastCoulombCell fc = load_coulomb_cell(&params[6]);
     const double cutoff2 = cutoff * cutoff;
 
     const double qi = charges[i];
@@ -1053,7 +1332,7 @@ __device__ void coulomb_sum(
 
     if (compute_ev && mode == 0) {
         // Match Wolf::self_energy_sum, which contributes the negative of this term.
-        e = -qi * qi * 0.5 * (energy_shift + alpha * two_over_sqrt_pi) * prefactor;
+        e = -qi * qi * 0.5 * (energy_shift + alpha_two_over_sqrt_pi) * prefactor;
     }
 
     const int begin = use_neighbors ? offsets[i] : 0;
@@ -1068,26 +1347,28 @@ __device__ void coulomb_sum(
         double dx = xi - positions[3 * j];
         double dy = yi - positions[3 * j + 1];
         double dz = zi - positions[3 * j + 2];
-        apply_coulomb_pbc(dx, dy, dz, cell);
+        apply_coulomb_pbc(dx, dy, dz, fc);
 
         const double r2 = dx * dx + dy * dy + dz * dz;
         if (r2 > cutoff2 || r2 < 1e-24) continue;
-        const double r = sqrt(r2);
+        const double inv_r = rsqrt(r2);
+        const double inv_r2 = inv_r * inv_r;
+        const double r = r2 * inv_r;
         const double erfc_ar = erfc(alpha * r);
-        const double exp_term = exp(-alpha * alpha * r2);
+        const double exp_term = exp(-alpha2 * r2);
 
         double fix, fiy, fiz;
         if (mode == 0) {
-            if (compute_ev) e += 0.5 * qiqj * (erfc_ar / r - energy_shift) * prefactor;
-            const double factor = erfc_ar / r2 + alpha * two_over_sqrt_pi * exp_term / r;
-            const double scale = qiqj * (factor - force_shift) * prefactor / r;
+            if (compute_ev) e += 0.5 * qiqj * (erfc_ar * inv_r - energy_shift) * prefactor;
+            const double factor = erfc_ar * inv_r2 + alpha_two_over_sqrt_pi * exp_term * inv_r;
+            const double scale = qiqj * (factor - force_shift) * prefactor * inv_r;
             fix = scale * dx;
             fiy = scale * dy;
             fiz = scale * dz;
         } else {
-            if (compute_ev) e += 0.5 * qiqj * prefactor * erfc_ar / r;
-            const double damping = alpha * two_over_sqrt_pi * exp_term;
-            const double scale = qiqj * prefactor * (damping + erfc_ar / r) / r2;
+            if (compute_ev) e += 0.5 * qiqj * prefactor * erfc_ar * inv_r;
+            const double damping = alpha_two_over_sqrt_pi * exp_term;
+            const double scale = qiqj * prefactor * (damping + erfc_ar * inv_r) * inv_r2;
             fix = scale * dx;
             fiy = scale * dy;
             fiz = scale * dz;

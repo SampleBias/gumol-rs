@@ -6,11 +6,17 @@ use gumol_core::{Matrix3, System, UnitCell, Vector3D};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use super::constraints::{
-    ConstraintImpulseDiagnostic, ConstraintMonitor, ConstraintPolicy, StepConstraints,
+    ConstraintImpulseDiagnostic, ConstraintMonitor, ConstraintPolicy, GpuConstraintSpec,
+    StepConstraints,
 };
+use super::Thermostat;
 use crate::recovery::{structural_fingerprint, FixedCellPhaseSpace, OrthorhombicPhaseSpace};
 use crate::SimulationError;
+
+static NEXT_VV_OWNER_ID: AtomicU64 = AtomicU64::new(1);
 
 /// Cached acceleration state for an unconstrained velocity-Verlet integrator.
 ///
@@ -267,6 +273,17 @@ pub trait Integrator {
         self.integrate(system);
         Ok(())
     }
+    /// Optional GPU-resident fixed-cell NVT step combining integration,
+    /// constraints, and uniform scalar velocity-rescaling thermostat on-device.
+    fn try_gpu_resident_nvt_step(
+        &mut self,
+        _system: &mut System,
+        _thermostat: Option<&mut (dyn Thermostat + '_)>,
+        _sync_host_positions_velocities: bool,
+        _sync_host_accelerations: bool,
+    ) -> Result<Option<gumol_core::sys::GpuResidentStepOutput>, SimulationError> {
+        Ok(None)
+    }
     /// Degrees of freedom removed by holonomic constraints in `system`.
     ///
     /// Unconstrained integrators return 0. Velocity Verlet and the Berendsen
@@ -280,6 +297,8 @@ pub trait Integrator {
 ///
 /// This integrator is time-reversible and symplectic (volume preserving).
 pub struct VelocityVerlet {
+    /// Unique instance ID for GPU-resident state cache coherence.
+    owner_id: u64,
     /// Timestep for the integrator
     timestep: f64,
     /// Storing the accelerations
@@ -295,12 +314,67 @@ impl VelocityVerlet {
     /// Create a new integrator with a timestep of `timestep`.
     pub fn new(timestep: f64) -> VelocityVerlet {
         VelocityVerlet {
+            owner_id: NEXT_VV_OWNER_ID.fetch_add(1, Ordering::Relaxed),
             timestep: timestep,
             accelerations: Vec::new(),
             forces: Vec::new(),
             constraints: StepConstraints::none(),
             impulse_diagnostic_ready: false,
         }
+    }
+
+    /// Execute one fixed-cell NVT velocity-Verlet + constraint + scalar-thermostat
+    /// step directly on a GPU-resident [`gumol_core::ForceProvider`], syncing host
+    /// arrays only when `sync_host_positions_velocities` or `sync_host_accelerations`
+    /// is true. Returns `Ok(None)` to fall back to the host-coordinated step.
+    pub fn try_gpu_resident_nvt_step(
+        &mut self,
+        system: &mut System,
+        thermostat: Option<&mut (dyn Thermostat + '_)>,
+        sync_host_positions_velocities: bool,
+        sync_host_accelerations: bool,
+    ) -> Result<Option<gumol_core::sys::GpuResidentStepOutput>, SimulationError> {
+        let Some(provider) = system.force_provider().cloned() else {
+            return Ok(None);
+        };
+        if self.accelerations.len() != system.size() || system.size() == 0 {
+            return Ok(None);
+        }
+        let mut thermostat = thermostat;
+        if let Some(ref t) = thermostat {
+            if !t.supports_velocity_scale_factor() {
+                return Ok(None);
+            }
+        }
+        let spec = self.constraints.gpu_resident_spec(system);
+        let constraint_tuple = match spec {
+            GpuConstraintSpec::Unconstrained => None,
+            GpuConstraintSpec::Device(desc, shake_tol, monitor_tol, radial_tol) => {
+                Some((desc, shake_tol, monitor_tol, radial_tol))
+            }
+            GpuConstraintSpec::Unsupported => return Ok(None),
+        };
+        let dof = system.degrees_of_freedom();
+        let mut scale_fn = |ke: f64| -> f64 {
+            match thermostat.as_deref_mut() {
+                Some(t) => t.compute_velocity_scale_factor(ke, dof).unwrap_or(1.0),
+                None => 1.0,
+            }
+        };
+        let out = provider.gpu_resident_nvt_step(
+            system,
+            self.owner_id,
+            &mut self.accelerations,
+            self.timestep,
+            constraint_tuple,
+            &mut scale_fn,
+            sync_host_positions_velocities,
+            sync_host_accelerations,
+        )?;
+        if out.is_some() {
+            self.impulse_diagnostic_ready = false;
+        }
+        Ok(out)
     }
 
     /// Constrain bonds selected by `policy`.
@@ -422,6 +496,9 @@ impl VelocityVerlet {
             .collect::<Result<Vec<_>, String>>()?;
         self.accelerations = accelerations;
         self.forces.clear();
+        if let Some(provider) = system.force_provider() {
+            provider.invalidate_resident_state();
+        }
         Ok(())
     }
 
@@ -496,6 +573,9 @@ impl VelocityVerlet {
         self.accelerations = accelerations;
         self.forces.clear();
         self.impulse_diagnostic_ready = false;
+        if let Some(provider) = system.force_provider() {
+            provider.invalidate_resident_state();
+        }
         Ok(())
     }
 }
@@ -541,6 +621,9 @@ impl Integrator for VelocityVerlet {
         if self.accelerations.len() != system.size() {
             return Err("velocity Verlet must be initialized before refreshing forces");
         }
+        if let Some(provider) = system.force_provider() {
+            provider.invalidate_resident_state();
+        }
         self.impulse_diagnostic_ready = false;
         system.update_neighbor_list();
         system.forces_into(&mut self.forces);
@@ -566,6 +649,9 @@ impl Integrator for VelocityVerlet {
     }
 
     fn try_setup(&mut self, system: &mut System) -> Result<(), SimulationError> {
+        if let Some(provider) = system.force_provider() {
+            provider.invalidate_resident_state();
+        }
         self.impulse_diagnostic_ready = false;
         self.constraints.reset_impulse_diagnostic();
         // Project constraints before the initial forces so the first half-kick
@@ -585,6 +671,22 @@ impl Integrator for VelocityVerlet {
 
     fn integrate(&mut self, system: &mut System) {
         self.try_integrate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_gpu_resident_nvt_step(
+        &mut self,
+        system: &mut System,
+        thermostat: Option<&mut (dyn Thermostat + '_)>,
+        sync_host_positions_velocities: bool,
+        sync_host_accelerations: bool,
+    ) -> Result<Option<gumol_core::sys::GpuResidentStepOutput>, SimulationError> {
+        VelocityVerlet::try_gpu_resident_nvt_step(
+            self,
+            system,
+            thermostat,
+            sync_host_positions_velocities,
+            sync_host_accelerations,
+        )
     }
 
     fn try_integrate(&mut self, system: &mut System) -> Result<(), SimulationError> {

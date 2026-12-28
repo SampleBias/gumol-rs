@@ -106,6 +106,17 @@ pub trait Propagator {
         Ok(())
     }
 
+    /// Fallible step propagation allowing GPU-resident propagators to defer
+    /// host position/velocity/acceleration synchronization on non-output steps.
+    fn try_propagate_step(
+        &mut self,
+        system: &mut System,
+        _sync_host_positions_velocities: bool,
+        _sync_host_accelerations: bool,
+    ) -> Result<(), SimulationError> {
+        self.try_propagate(system)
+    }
+
     /// Capture a unified CLI checkpoint when supported by this propagator.
     fn capture_cli_checkpoint(
         &self,

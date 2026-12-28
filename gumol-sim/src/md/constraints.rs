@@ -183,6 +183,12 @@ pub enum ConstraintPolicy {
     HydrogenBonds,
 }
 
+pub(crate) enum GpuConstraintSpec<'a> {
+    Unconstrained,
+    Device(&'a ConstraintTopologyDesc, f64, f64, f64),
+    Unsupported,
+}
+
 /// Candidate step-averaged constraint virial from position and velocity
 /// projection impulses. This is a fixed-cell diagnostic, not system pressure.
 #[derive(Clone, Copy, Debug)]
@@ -948,6 +954,28 @@ impl StepConstraints {
             velocity_virial,
             step_average_virial: position_virial + velocity_virial,
         }))
+    }
+
+    pub(crate) fn gpu_resident_spec(&mut self, system: &System) -> GpuConstraintSpec<'_> {
+        if !self.requested() {
+            return GpuConstraintSpec::Unconstrained;
+        }
+        if self.diagnostic.is_some() {
+            return GpuConstraintSpec::Unsupported;
+        }
+        self.ensure(system);
+        if self.idle() {
+            return GpuConstraintSpec::Unconstrained;
+        }
+        match self.model.as_ref().and_then(|m| m.desc.as_ref()) {
+            Some(desc) => GpuConstraintSpec::Device(
+                desc,
+                SHAKE_TOLERANCE,
+                POSITION_MONITOR_TOLERANCE,
+                RADIAL_VELOCITY_TOLERANCE,
+            ),
+            None => GpuConstraintSpec::Unsupported,
+        }
     }
 
     pub(crate) fn prepare(&mut self, system: &mut System) {

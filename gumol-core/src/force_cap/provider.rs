@@ -208,6 +208,10 @@ impl ForceProvider for ForceProviderWithCap {
     ) -> Result<Option<f64>, crate::sys::ForceError> {
         self.inner.monitor_constraints(topology, cell, positions, monitor_tol)
     }
+
+    fn invalidate_resident_state(&self) {
+        self.inner.invalidate_resident_state();
+    }
 }
 
 #[cfg(test)]
