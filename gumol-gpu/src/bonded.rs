@@ -776,7 +776,12 @@ impl GpuBondedState {
         let mut supported = true;
 
         'collect: for molecule in system.molecules() {
-            for bond in molecule.bonds() {
+            // Sort bonds, angles, and dihedrals canonically so per-atom gather
+            // CSR summation order is identical across fresh processes (unlike
+            // HashSet iteration, which uses per-process randomized SipHash).
+            let mut mol_bonds: Vec<_> = molecule.bonds().iter().copied().collect();
+            mol_bonds.sort_unstable_by_key(|b| (b.i(), b.j()));
+            for bond in mol_bonds {
                 let (i, j) = (bond.i(), bond.j());
                 let Some(pot) = system.bond_potential(i, j) else {
                     continue;
@@ -802,7 +807,9 @@ impl GpuBondedState {
                 }
             }
 
-            for angle in molecule.angles() {
+            let mut mol_angles: Vec<_> = molecule.angles().iter().copied().collect();
+            mol_angles.sort_unstable_by_key(|a| (a.i(), a.j(), a.k()));
+            for angle in mol_angles {
                 let (i, j, k_atom) = (angle.i(), angle.j(), angle.k());
                 let Some(pot) = system.angle_potential(i, j, k_atom) else {
                     continue;
@@ -831,7 +838,9 @@ impl GpuBondedState {
                 }
             }
 
-            for dih in molecule.dihedrals() {
+            let mut mol_dihedrals: Vec<_> = molecule.dihedrals().iter().copied().collect();
+            mol_dihedrals.sort_unstable_by_key(|d| (d.i(), d.j(), d.k(), d.m()));
+            for dih in mol_dihedrals {
                 let (i, j, k_atom, m) = (dih.i(), dih.j(), dih.k(), dih.m());
                 let Some(pot) = system.dihedral_potential(i, j, k_atom, m) else {
                     continue;
