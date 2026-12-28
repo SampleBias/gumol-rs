@@ -449,8 +449,16 @@ extern "C" __global__ void gpu_eval_lj_exclusions(
         return;
     }
 
-    double r = sqrt(r2);
-    double f_full = compute_pair_force(r, pp) / r;
+    double f_full;
+    if ((int)pp[0] == POT_LJ && pp[20] == 0.0) {
+        double inv_r2 = 1.0 / r2;
+        double s2 = pp[2] * pp[2] * inv_r2;
+        double s6 = s2 * s2 * s2;
+        f_full = 24.0 * pp[3] * (2.0 * s6 * s6 - s6) * inv_r2;
+    } else {
+        double r = sqrt(r2);
+        f_full = compute_pair_force(r, pp) / r;
+    }
     double factor = pair_delta_scales[p] * f_full;
     slot_forces[slot]     = factor * dx;
     slot_forces[slot + 1] = factor * dy;

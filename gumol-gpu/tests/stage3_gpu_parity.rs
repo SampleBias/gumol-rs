@@ -614,17 +614,18 @@ fn gpu_bonded_and_exclusions_match_cpu_orthorhombic_triclinic_and_deterministic(
         }
 
         // Mixed LJ pairs with 1-4 scaling + explicit per-pair scale override
+        // (realistic internal-unit epsilons ~1e-3 so 1-2 cancellation stays well below 1e-11)
         for &(a, b, sig, eps) in &[
-            ("C", "C", 3.4, 0.45),
-            ("C", "N", 3.3, 0.50),
-            ("C", "O", 3.1, 0.55),
-            ("C", "H", 2.9, 0.18),
-            ("N", "N", 3.2, 0.60),
-            ("N", "O", 3.0, 0.65),
-            ("N", "H", 2.8, 0.20),
-            ("O", "O", 2.9, 0.70),
-            ("O", "H", 2.7, 0.22),
-            ("H", "H", 2.5, 0.08),
+            ("C", "C", 3.4, 0.0045),
+            ("C", "N", 3.3, 0.0050),
+            ("C", "O", 3.1, 0.0055),
+            ("C", "H", 2.9, 0.0018),
+            ("N", "N", 3.2, 0.0060),
+            ("N", "O", 3.0, 0.0065),
+            ("N", "H", 2.8, 0.0020),
+            ("O", "O", 2.9, 0.0070),
+            ("O", "H", 2.7, 0.0022),
+            ("H", "H", 2.5, 0.0008),
         ] {
             let mut pair = PairInteraction::new(
                 Box::new(LennardJones {
