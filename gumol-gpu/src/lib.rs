@@ -247,8 +247,25 @@ fn gpu_exclusions_default() -> bool {
     env_flag_default_true("GUMOL_GPU_EXCLUSIONS")
 }
 
+fn parse_env_flag_default_false(value: Option<&str>) -> bool {
+    match value {
+        Some(val) => {
+            let v = val.trim();
+            v == "1"
+                || v.eq_ignore_ascii_case("true")
+                || v.eq_ignore_ascii_case("on")
+                || v.eq_ignore_ascii_case("yes")
+        }
+        None => false,
+    }
+}
+
+fn env_flag_default_false(name: &str) -> bool {
+    parse_env_flag_default_false(std::env::var(name).ok().as_deref())
+}
+
 fn gpu_fused_nonbonded_default() -> bool {
-    env_flag_default_true("GUMOL_GPU_FUSED_NONBONDED")
+    env_flag_default_false("GUMOL_GPU_FUSED_NONBONDED")
 }
 
 fn gpu_integrator_default() -> bool {
@@ -413,7 +430,8 @@ impl GpuAccelerator {
     }
 
     /// Enable or disable single-pass fused LJ + real-space Coulomb CSR kernel.
-    /// Enabled by default; disable via `GUMOL_GPU_FUSED_NONBONDED=0`.
+    /// Disabled by default (resident unfused LJ + Coulomb is faster on A100);
+    /// enable via `GUMOL_GPU_FUSED_NONBONDED=1`.
     pub fn set_gpu_fused_nonbonded(&mut self, enabled: bool) {
         self.gpu_fused_nonbonded = enabled;
     }
@@ -1807,6 +1825,19 @@ fn correct_intramolecular_exclusions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_fused_nonbonded_default_false_parsing() {
+        assert!(!parse_env_flag_default_false(None));
+        assert!(!parse_env_flag_default_false(Some("")));
+        assert!(!parse_env_flag_default_false(Some("0")));
+        assert!(!parse_env_flag_default_false(Some("false")));
+        assert!(!parse_env_flag_default_false(Some("off")));
+        assert!(parse_env_flag_default_false(Some("1")));
+        assert!(parse_env_flag_default_false(Some("true")));
+        assert!(parse_env_flag_default_false(Some(" ON ")));
+        assert!(parse_env_flag_default_false(Some("yes")));
+    }
 
     #[test]
     fn test_gpu_availability() {
