@@ -273,6 +273,7 @@ pub(crate) fn finish_fused_coulomb_on_device(
             &cached.charges,
             target_forces_dev,
             system,
+            accelerator.gpu_pme_deterministic,
         )?
     } else {
         false
@@ -500,6 +501,7 @@ pub(crate) fn evaluate_forces_and_virial_fused_into_device(
             &cached.charges,
             &mut cached.forces,
             system,
+            accelerator.gpu_pme_deterministic,
         )? {
             Some(v_recip) => {
                 total_virial += v_recip;
@@ -672,6 +674,7 @@ pub(crate) fn evaluate_forces_fused_into_device(
             &cached.charges,
             &mut cached.forces,
             system,
+            accelerator.gpu_pme_deterministic,
         )?
     } else {
         false
@@ -830,6 +833,7 @@ pub(crate) fn evaluate_forces_into(
                 &cached.charges,
                 &mut cached.forces,
                 system,
+                accelerator.gpu_pme_deterministic,
             )?
         } else {
             false

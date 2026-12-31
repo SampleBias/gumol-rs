@@ -9,6 +9,7 @@ use log::info;
 use gumol_core::{DegreesOfFreedom, System};
 
 use crate::propagator::{Propagator, TemperatureStrategy};
+use crate::SimulationError;
 
 /// Tolerance criteria used for energy minimization
 pub struct Tolerance {
@@ -30,6 +31,12 @@ pub trait Minimizer {
     /// Find a new configuration of lower energy, and return the corresponding
     /// values for energy and forces.
     fn minimize(&mut self, system: &mut System) -> Tolerance;
+
+    /// Fallibly find a new configuration of lower energy, propagating force
+    /// provider errors or line-search failures without panicking.
+    fn try_minimize(&mut self, system: &mut System) -> Result<Tolerance, SimulationError> {
+        Ok(self.minimize(system))
+    }
 
     /// Get the number of degrees of freedom simulated by this minimizer
     ///
@@ -83,11 +90,15 @@ impl Propagator for Minimization {
     }
 
     fn propagate(&mut self, system: &mut System) {
+        self.try_propagate(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_propagate(&mut self, system: &mut System) -> Result<(), SimulationError> {
         if self.is_converged {
-            return;
+            return Ok(());
         }
 
-        let result = self.minimizer.minimize(system);
+        let result = self.minimizer.try_minimize(system)?;
 
         if result.force2 < self.tolerance.force2 {
             self.is_converged = true;
@@ -100,5 +111,6 @@ impl Propagator for Minimization {
         }
 
         self.last_energy = result.energy;
+        Ok(())
     }
 }

@@ -157,3 +157,90 @@ fn gpu_crescale_npt_o6_matches_cpu_virial_and_trajectory() {
         assert!(len_diff < 1e-9, "O6 NPT cell axis {axis} diff = {len_diff:.3e}");
     }
 }
+
+#[test]
+fn gpu_o7_deterministic_pme_byte_exact_npt_restart() {
+    use gumol::sim::recovery::OrthorhombicPhaseSpace;
+
+    let Some(acc_1) = try_accelerator() else {
+        return;
+    };
+    assert!(acc_1.uses_gpu_pme_deterministic());
+    let provider_1 = Arc::new(GpuForceProvider::new(acc_1).with_strict_mode(true));
+    let provider_2 = Arc::new(
+        GpuForceProvider::new(try_accelerator().expect("second det acc")).with_strict_mode(true),
+    );
+
+    let pressure = units::from(1.0, "bar").unwrap();
+
+    // Uninterrupted 8-step GPU SPME constrained C-rescale NPT.
+    let mut full_sys = build_water_box(UnitCell::ortho(21.0, 21.0, 21.0));
+    full_sys.set_simulation_time_fs(Some(0.0));
+    full_sys.set_force_provider(Arc::clone(&provider_1) as Arc<dyn ForceProvider>);
+    let mut full_baro = CRescaleBarostat::semi_isotropic(1.0, pressure, 300.0, 500.0)
+        .with_seed(99)
+        .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+    full_baro.try_setup(&mut full_sys).expect("full setup");
+    for step in 1..=8u64 {
+        full_sys.step = step;
+        full_sys.set_simulation_time_fs(Some(step as f64));
+        full_baro.try_integrate(&mut full_sys).expect("full step");
+    }
+
+    // Split 4 + 4 steps with fresh GPU provider & restored C-rescale state (GPU PME STILL ENABLED!).
+    let mut split_sys = build_water_box(UnitCell::ortho(21.0, 21.0, 21.0));
+    split_sys.set_simulation_time_fs(Some(0.0));
+    split_sys.set_force_provider(Arc::clone(&provider_1) as Arc<dyn ForceProvider>);
+    let mut seg1 = CRescaleBarostat::semi_isotropic(1.0, pressure, 300.0, 500.0)
+        .with_seed(99)
+        .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+    seg1.try_setup(&mut split_sys).expect("seg1 setup");
+    for step in 1..=4u64 {
+        split_sys.step = step;
+        split_sys.set_simulation_time_fs(Some(step as f64));
+        seg1.try_integrate(&mut split_sys).expect("seg1 step");
+    }
+    let input_sha = "a".repeat(64);
+    let bundle_sha = "b".repeat(64);
+    let phase =
+        OrthorhombicPhaseSpace::capture(&split_sys, &input_sha, &bundle_sha).expect("capture");
+    let state = seg1.capture_state(&split_sys, &input_sha, &bundle_sha).expect("capture baro");
+
+    let mut resumed = build_water_box(UnitCell::ortho(21.0, 21.0, 21.0));
+    resumed.set_force_provider(Arc::clone(&provider_2) as Arc<dyn ForceProvider>);
+    phase.restore(&mut resumed, &input_sha, &bundle_sha).expect("restore");
+    let mut seg2 = CRescaleBarostat::semi_isotropic(1.0, pressure, 300.0, 500.0)
+        .with_seed(0)
+        .with_constraint_policy(ConstraintPolicy::HydrogenBonds);
+    seg2.restore_state(&state, &resumed, &input_sha, &bundle_sha)
+        .expect("restore baro");
+    for step in 5..=8u64 {
+        resumed.step = step;
+        resumed.set_simulation_time_fs(Some(step as f64));
+        seg2.try_integrate(&mut resumed).expect("seg2 step");
+    }
+
+    assert!(provider_2.stats().pme_calls() >= 4, "resumed segment must run GPU PME");
+    for axis in 0..3 {
+        assert_eq!(
+            full_sys.cell.lengths()[axis].to_bits(),
+            resumed.cell.lengths()[axis].to_bits(),
+            "O7 GPU PME NPT restart cell bit mismatch axis {axis}"
+        );
+    }
+    for (i, (a, b)) in full_sys
+        .particles()
+        .position
+        .iter()
+        .zip(resumed.particles().position.iter())
+        .enumerate()
+    {
+        for d in 0..3 {
+            assert_eq!(
+                a[d].to_bits(),
+                b[d].to_bits(),
+                "O7 GPU PME NPT restart position bit mismatch atom {i} axis {d}"
+            );
+        }
+    }
+}

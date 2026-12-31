@@ -656,7 +656,7 @@ impl Integrator for CRescaleBarostat {
         }
 
         // Position constraints (SETTLE / SHAKE) + half-step velocity correction
-        self.constraints.constrain_positions(system);
+        self.constraints.try_constrain_positions(system)?;
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
 
@@ -683,7 +683,7 @@ impl Integrator for CRescaleBarostat {
         }
 
         // Velocity constraints (RATTLE)
-        self.constraints.constrain_velocities(system);
+        self.constraints.try_constrain_velocities(system)?;
 
         // Compute completed full-step stress tensor including exact constraint virial.
         // Positions and cell did not change after the force step, so the single-pass

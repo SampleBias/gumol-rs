@@ -703,7 +703,7 @@ impl Integrator for VelocityVerlet {
             *position += *velocity * dt;
         }
 
-        self.constraints.constrain_positions(system);
+        self.constraints.try_constrain_positions(system)?;
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         system.try_forces_into(&mut self.forces)?;
@@ -724,7 +724,7 @@ impl Integrator for VelocityVerlet {
         {
             *velocity += 0.5 * dt * acceleration;
         }
-        self.constraints.constrain_velocities(system);
+        self.constraints.try_constrain_velocities(system)?;
         self.impulse_diagnostic_ready = true;
         Ok(())
     }
@@ -1271,7 +1271,7 @@ impl Integrator for BerendsenBarostat {
             }
         }
 
-        self.constraints.constrain_positions(system);
+        self.constraints.try_constrain_positions(system)?;
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         let feedback = system.pressure();
@@ -1301,7 +1301,7 @@ impl Integrator for BerendsenBarostat {
             }
             *velocity += 0.5 * dt * *acceleration;
         }
-        self.constraints.constrain_velocities(system);
+        self.constraints.try_constrain_velocities(system)?;
         if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
             self.last_diagnostic =
                 Some(self.constraints.impulse_diagnostic(dt).and_then(|constraint_impulse| {
@@ -1590,7 +1590,7 @@ impl Integrator for AnisoBerendsenBarostat {
             }
         }
 
-        self.constraints.constrain_positions(system);
+        self.constraints.try_constrain_positions(system)?;
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
         let factor = if self.reference_linear_scaling {
@@ -1624,7 +1624,7 @@ impl Integrator for AnisoBerendsenBarostat {
             }
             *velocity += 0.5 * dt * *acceleration;
         }
-        self.constraints.constrain_velocities(system);
+        self.constraints.try_constrain_velocities(system)?;
         if let Some((feedback_positions, feedback_velocities, current_cell)) = stage {
             self.last_diagnostic =
                 Some(self.constraints.impulse_diagnostic(dt).and_then(|constraint_impulse| {

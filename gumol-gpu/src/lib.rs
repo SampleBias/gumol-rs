@@ -207,6 +207,7 @@ pub struct GpuAccelerator {
     gpu_fused_nonbonded: bool,
     gpu_integrator: bool,
     gpu_pme: bool,
+    gpu_pme_deterministic: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
     pme_gpu: Mutex<Option<pme_gpu::GpuPmeState>>,
 }
@@ -230,6 +231,10 @@ fn env_flag_default_true(name: &str) -> bool {
 
 fn gpu_pme_default() -> bool {
     env_flag_default_true("GUMOL_GPU_PME")
+}
+
+fn gpu_pme_deterministic_default() -> bool {
+    env_flag_default_true("GUMOL_GPU_PME_DETERMINISTIC")
 }
 
 fn gpu_neighbors_default() -> bool {
@@ -304,6 +309,7 @@ impl GpuAccelerator {
             gpu_fused_nonbonded: gpu_fused_nonbonded_default(),
             gpu_integrator: gpu_integrator_default(),
             gpu_pme: gpu_pme_default(),
+            gpu_pme_deterministic: gpu_pme_deterministic_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -336,6 +342,7 @@ impl GpuAccelerator {
             gpu_fused_nonbonded: gpu_fused_nonbonded_default(),
             gpu_integrator: gpu_integrator_default(),
             gpu_pme: gpu_pme_default(),
+            gpu_pme_deterministic: gpu_pme_deterministic_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -379,6 +386,18 @@ impl GpuAccelerator {
     /// Enable or disable FP64 GPU PME reciprocal-space offloading via `libcufft` (enabled by default).
     pub fn set_gpu_pme(&mut self, enabled: bool) {
         self.gpu_pme = enabled;
+    }
+
+    /// Enable or disable deterministic fixed-point (`i64`) GPU PME charge spreading
+    /// (enabled by default via `GUMOL_GPU_PME_DETERMINISTIC=1` for bit-exact GPU PME
+    /// trajectories and restarts; set `false` / `=0` to use FP64 `atomicAdd`).
+    pub fn set_gpu_pme_deterministic(&mut self, enabled: bool) {
+        self.gpu_pme_deterministic = enabled;
+    }
+
+    /// Whether deterministic fixed-point GPU PME charge spreading is enabled.
+    pub fn uses_gpu_pme_deterministic(&self) -> bool {
+        self.gpu_pme_deterministic
     }
 
     /// Enable or disable CUDA-side Verlet CSR neighbor-list construction (enabled by default;

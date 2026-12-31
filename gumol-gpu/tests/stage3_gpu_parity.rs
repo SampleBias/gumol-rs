@@ -1842,3 +1842,163 @@ fn gpu_spme_virial_o6_matches_cpu_ortho_and_triclinic() {
     }
     assert!(provider.stats().virial_calls() >= 2);
 }
+
+#[cfg(feature = "pme")]
+#[test]
+fn gpu_spme_o7_deterministic_fixed_point_bit_exact_and_cpu_parity() {
+    use gumol_core::energy::{Harmonic, Pme, SharedPme};
+    use gumol_core::sys::compute::{AtomicVirial, Compute};
+    use gumol_core::{units, Molecule};
+
+    let Some(acc_det_1) = try_accelerator() else {
+        return;
+    };
+    assert!(
+        acc_det_1.uses_gpu_pme_deterministic(),
+        "O7 deterministic fixed-point GPU PME should be enabled by default"
+    );
+    let provider_1 = GpuForceProvider::new(acc_det_1).with_strict_mode(true);
+
+    let mut acc_det_2 = try_accelerator().expect("second det accelerator");
+    acc_det_2.set_gpu_pme_deterministic(true);
+    let provider_2 = GpuForceProvider::new(acc_det_2).with_strict_mode(true);
+
+    let mut acc_fp64 = try_accelerator().expect("fp64 atomic accelerator");
+    acc_fp64.set_gpu_pme_deterministic(false);
+    let provider_fp64 = GpuForceProvider::new(acc_fp64).with_strict_mode(true);
+
+    for (label, cell) in [
+        ("ortho_det_spme", UnitCell::ortho(21.0, 21.0, 21.0)),
+        ("triclinic_det_spme", UnitCell::triclinic(21.0, 21.0, 21.0, 79.0, 83.0, 86.0)),
+    ] {
+        let mut system = System::with_cell(cell);
+        let oh = 0.9572;
+        let half_ang = (104.52_f64.to_radians()) * 0.5;
+        for ix in 0..3 {
+            for iy in 0..3 {
+                for iz in 0..3 {
+                    let ox = Vector3D::new(
+                        (ix as f64 + 0.4) * 7.0,
+                        (iy as f64 + 0.5) * 7.0,
+                        (iz as f64 + 0.6) * 7.0,
+                    );
+                    let mut o = Particle::with_position("O", ox);
+                    o.mass = 15.9994;
+                    o.charge = -0.834;
+                    let mut h1 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h1.mass = 1.008;
+                    h1.charge = 0.417;
+                    let mut h2 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(-oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h2.mass = 1.008;
+                    h2.charge = 0.417;
+                    let mut mol = Molecule::new(o);
+                    mol.add_particle_bonded_to(0, h1);
+                    mol.add_particle_bonded_to(0, h2);
+                    system.add_molecule(mol);
+                }
+            }
+        }
+        let mut lj_oo = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.15061,
+                epsilon: units::from(0.6364, "kJ/mol").unwrap(),
+            }),
+            8.0,
+        );
+        lj_oo.set_restriction(PairRestriction::Exclude12);
+        system.set_pair_potential(("O", "O"), lj_oo);
+        system.set_bond_potential(
+            ("O", "H"),
+            Box::new(Harmonic {
+                k: units::from(379000.0, "kJ/mol/nm^2").unwrap(),
+                x0: oh,
+            }),
+        );
+        let pme = Pme::new(8.0, 0.5, 6, None);
+        system.set_coulomb_potential(Box::new(SharedPme::new(pme)));
+        system.enable_neighbor_list();
+
+        let cpu_forces = system.forces();
+        let cpu_virial = AtomicVirial.compute(&system);
+
+        let mut f_ref = Vec::new();
+        let v_ref = provider_1
+            .try_forces_and_virial_into(&system, &mut f_ref)
+            .expect("det pme eval 1")
+            .expect("det pme virial 1");
+
+        // Verify bit-for-bit identical forces and virials across 5 repeats and independent provider.
+        for rep in 0..5 {
+            let mut f_rep = Vec::new();
+            let v_rep = provider_1
+                .try_forces_and_virial_into(&system, &mut f_rep)
+                .expect("det pme repeat")
+                .expect("det pme virial repeat");
+            for (i, (a, b)) in f_ref.iter().zip(&f_rep).enumerate() {
+                for d in 0..3 {
+                    assert_eq!(
+                        a[d].to_bits(),
+                        b[d].to_bits(),
+                        "O7 {label} repeat {rep} force bit mismatch atom {i} axis {d}"
+                    );
+                }
+            }
+            for r in 0..3 {
+                for c in 0..3 {
+                    assert_eq!(
+                        v_ref[r][c].to_bits(),
+                        v_rep[r][c].to_bits(),
+                        "O7 {label} repeat {rep} virial bit mismatch [{r}][{c}]"
+                    );
+                }
+            }
+        }
+
+        let mut f_p2 = Vec::new();
+        let v_p2 = provider_2
+            .try_forces_and_virial_into(&system, &mut f_p2)
+            .expect("det pme provider 2")
+            .expect("det pme virial provider 2");
+        for (i, (a, b)) in f_ref.iter().zip(&f_p2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "O7 {label} provider-2 force bit mismatch atom {i} axis {d}"
+                );
+            }
+        }
+        for r in 0..3 {
+            for c in 0..3 {
+                assert_eq!(v_ref[r][c].to_bits(), v_p2[r][c].to_bits());
+            }
+        }
+
+        // Verify < 1e-10 parity vs CPU R2C SPME and vs FP64 atomicAdd GPU SPME.
+        let mut f_fp64 = Vec::new();
+        let v_fp64 = provider_fp64
+            .try_forces_and_virial_into(&system, &mut f_fp64)
+            .expect("fp64 atomic pme eval")
+            .expect("fp64 atomic pme virial");
+        let diff_cpu_f = max_force_diff(&cpu_forces, &f_ref);
+        let diff_cpu_v = max_virial_diff(&cpu_virial, &v_ref);
+        let diff_fp64_f = max_force_diff(&f_fp64, &f_ref);
+        let diff_fp64_v = max_virial_diff(&v_fp64, &v_ref);
+        assert!(diff_cpu_f < 1e-10, "O7 {label} det vs CPU force diff = {diff_cpu_f:.3e}");
+        assert!(diff_cpu_v < 1e-10, "O7 {label} det vs CPU virial diff = {diff_cpu_v:.3e}");
+        assert!(
+            diff_fp64_f < 1e-10,
+            "O7 {label} det vs FP64 atomic force diff = {diff_fp64_f:.3e}"
+        );
+        assert!(
+            diff_fp64_v < 1e-10,
+            "O7 {label} det vs FP64 atomic virial diff = {diff_fp64_v:.3e}"
+        );
+    }
+}
