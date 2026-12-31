@@ -605,58 +605,12 @@ fn load_pme_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<()
     Ok(())
 }
 
-/// Minimum fixed-point fractional shift accepted for deterministic GPU SPME.
-/// At `shift >= 30`, `1 LSB <= 2^-30 ≈ 9.31e-10 e`; systems with astronomical
-/// total charge that cannot fit within signed 64-bit headroom at `shift >= 30`
-/// return `Ok(None)` so deterministic mode falls back cleanly to validated
-/// deterministic CPU SPME rather than silently using FP64 `atomicAdd`.
-const MIN_FIXED_POINT_SHIFT: u32 = 30;
-const MAX_FIXED_POINT_SHIFT: u32 = 46;
-
-/// Choose the largest exact power-of-two fixed-point scale `2^shift` (and exact
-/// inverse `2^-shift`) in `[MIN_FIXED_POINT_SHIFT, MAX_FIXED_POINT_SHIFT]` that
-/// unconditionally guarantees ZERO signed 64-bit wraparound for ANY particle
-/// positions, grid dimensions, or thread interleaving:
-///
-/// ```text
-/// max |fixed_grid[idx]| <= (sum_i |q_i|) * 2^shift + 0.5 * N * order^3 < 2^62
-/// ```
-///
-/// Because every atom's B-spline weights are non-negative and sum to 1, the sum
-/// of `|q_i * w|` across the entire mesh is unconditionally bounded by
-/// `sum_i |q_i|`, and `llrint` adds at most `0.5` LSB per stencil write.
-/// Leaving a full factor-of-2 margin below `i64::MAX = 2^63 - 1` proves signed
-/// two's-complement decoding can never wrap.
 fn compute_fixed_point_scale(
     charges: &[f64],
     order: usize,
 ) -> Result<Option<(f64, f64)>, GpuError> {
-    let mut sum_abs = 0.0_f64;
-    for &q in charges {
-        if !q.is_finite() {
-            return Err(GpuError::Driver("non-finite charge encountered in GPU PME".into()));
-        }
-        sum_abs += q.abs();
-    }
-    if !sum_abs.is_finite() {
-        return Ok(None);
-    }
-    let stencil_writes = (charges.len() as f64) * (order as f64).powi(3);
-    let rounding_bound = 0.5 * stencil_writes;
-    let limit = (1_u64 << 62) as f64;
-    if !rounding_bound.is_finite() || rounding_bound >= limit {
-        return Ok(None);
-    }
-
-    for shift in (MIN_FIXED_POINT_SHIFT..=MAX_FIXED_POINT_SHIFT).rev() {
-        let scale = (1_u64 << shift) as f64;
-        let worst_case = sum_abs * scale + rounding_bound;
-        if worst_case.is_finite() && worst_case < limit {
-            let inv_scale = (-(shift as f64)).exp2();
-            return Ok(Some((scale, inv_scale)));
-        }
-    }
-    Ok(None)
+    gumol_core::energy::pme_fixed_point_scale(charges, order)
+        .map_err(|msg| GpuError::Driver(msg.into()))
 }
 
 pub(crate) struct GpuPmeState {
