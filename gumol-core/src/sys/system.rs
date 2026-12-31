@@ -758,6 +758,39 @@ impl System {
         }
     }
 
+    /// Compute the system stress tensor from a precomputed [`AtomicVirial`]
+    /// tensor (for example returned alongside forces by a GPU force provider).
+    ///
+    /// Returns `None` when the system uses `DegreesOfFreedom::Molecules`
+    /// (which requires [`MolecularVirial`]) or an infinite unit cell.
+    pub fn stress_from_atomic_virial(&self, atomic_virial: Matrix3) -> Option<Matrix3> {
+        if self.cell.is_infinite()
+            || matches!(self.simulated_degrees_of_freedom, DegreesOfFreedom::Molecules)
+        {
+            return None;
+        }
+        let volume = self.volume();
+        match self.external_temperature {
+            Some(temperature) => {
+                assert!(temperature >= 0.0);
+                if volume <= 0.0 {
+                    return Some(Matrix3::zero());
+                }
+                let dof = self.degrees_of_freedom() as f64;
+                let kinetic = dof / 3.0 * crate::consts::K_BOLTZMANN * temperature * Matrix3::one();
+                Some((kinetic + atomic_virial) / volume)
+            }
+            None => {
+                let mut kinetic = Matrix3::zero();
+                let particles = self.particles();
+                for (&mass, velocity) in particles.mass.iter().zip(particles.velocity.iter()) {
+                    kinetic += mass * velocity.tensorial(velocity);
+                }
+                Some((kinetic + atomic_virial) / volume)
+            }
+        }
+    }
+
     /// Get the forces acting on all the particles in the system
     pub fn forces(&self) -> Vec<Vector3D> {
         let mut forces = Vec::with_capacity(self.size());
@@ -788,6 +821,20 @@ impl System {
         } else {
             Forces.compute_into(self, buffer);
             Ok(())
+        }
+    }
+
+    /// Compute forces and the full atomic virial tensor in a single device pass
+    /// when supported by the active force provider. Returns `Ok(None)` when no
+    /// provider is attached or when the provider defers to the regular CPU path.
+    pub fn try_forces_and_virial_into(
+        &self,
+        buffer: &mut Vec<Vector3D>,
+    ) -> Result<Option<Matrix3>, ForceError> {
+        if let Some(ref provider) = self.force_provider {
+            provider.try_forces_and_virial_into(self, buffer)
+        } else {
+            Ok(None)
         }
     }
 }

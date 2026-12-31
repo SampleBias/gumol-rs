@@ -209,9 +209,42 @@ struct ProjectionMoments {
     reference_cell: Option<UnitCell>,
     reference_structure: Option<String>,
     verified_revision: Option<u64>,
+    constrained_mask: Vec<bool>,
+    mask_ready: bool,
+    vel_correction: Vec<Vector3D>,
     error: Option<String>,
     position: Option<Result<Matrix3, String>>,
     velocity: Option<Result<Matrix3, String>>,
+}
+
+impl ProjectionMoments {
+    fn ensure_constrained_mask(&mut self, model: &ConstraintModel, natoms: usize) -> &[bool] {
+        if !self.mask_ready || self.constrained_mask.len() != natoms {
+            self.constrained_mask.clear();
+            self.constrained_mask.resize(natoms, false);
+            for w in &model.waters {
+                if w.oxygen < natoms {
+                    self.constrained_mask[w.oxygen] = true;
+                }
+                if w.hydrogen_a < natoms {
+                    self.constrained_mask[w.hydrogen_a] = true;
+                }
+                if w.hydrogen_b < natoms {
+                    self.constrained_mask[w.hydrogen_b] = true;
+                }
+            }
+            for b in &model.bonds {
+                if b.i < natoms {
+                    self.constrained_mask[b.i] = true;
+                }
+                if b.j < natoms {
+                    self.constrained_mask[b.j] = true;
+                }
+            }
+            self.mask_ready = true;
+        }
+        &self.constrained_mask
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -457,6 +490,170 @@ impl ConstraintModel {
 
     fn is_empty(&self) -> bool {
         self.waters.is_empty() && self.bonds.is_empty()
+    }
+
+    /// Parallel zero-allocation fast path for `projection_moment` using the precomputed
+    /// disjoint rigid-water triangles and connected bond clusters (`self.desc.is_some()`).
+    /// Preserves every validation check and deterministic summation order.
+    fn projection_moment_fast(
+        &self,
+        cell: &UnitCell,
+        positions: &[Vector3D],
+        masses: &[f64],
+        corrections: &[Vector3D],
+        constrained_mask: &[bool],
+    ) -> Result<Matrix3, String> {
+        let count = positions.len();
+        if self.desc.is_none() || constrained_mask.len() != count {
+            return self.projection_moment(cell, positions, masses, corrections);
+        }
+        if cell.shape() != CellShape::Orthorhombic {
+            return Err("constraint impulse diagnostic requires an orthorhombic cell".into());
+        }
+        let lengths = cell.lengths();
+        if (0..3).any(|axis| !lengths[axis].is_finite() || lengths[axis] <= 0.0) {
+            return Err(
+                "constraint impulse diagnostic requires finite positive cell lengths".into()
+            );
+        }
+        if masses.len() != count || corrections.len() != count {
+            return Err("constraint impulse diagnostic particle counts differ".into());
+        }
+
+        // Verify no unconstrained atom moved during projection.
+        if let Some(bad) = (0..count)
+            .into_par_iter()
+            .find_first(|&i| !constrained_mask[i] && (0..3).any(|axis| corrections[i][axis] != 0.0))
+        {
+            return Err(format!("unconstrained atom {bad} changed during constraint projection"));
+        }
+
+        let check_atom = |i: usize| -> Result<(), String> {
+            if !masses[i].is_finite()
+                || masses[i] <= 0.0
+                || (0..3).any(|axis| {
+                    !positions[i][axis].is_finite() || !corrections[i][axis].is_finite()
+                })
+            {
+                return Err(format!("invalid constraint impulse data at atom {i}"));
+            }
+            Ok(())
+        };
+        let check_ambiguous = |delta: Vector3D| -> Result<(), String> {
+            if (0..3).any(|axis| (delta[axis].abs() - lengths[axis] * 0.5).abs() <= 1e-8) {
+                return Err("constraint image is ambiguous at half the cell length".into());
+            }
+            Ok(())
+        };
+
+        // 1. Disjoint 3-site rigid water triangles evaluated in parallel chunks, summed deterministically.
+        let water_chunks: Vec<Matrix3> = self
+            .waters
+            .par_chunks(512)
+            .map(|chunk| -> Result<Matrix3, String> {
+                let mut local = Matrix3::zero();
+                for w in chunk {
+                    let o = w.oxygen;
+                    let h1 = w.hydrogen_a;
+                    let h2 = w.hydrogen_b;
+                    check_atom(o)?;
+                    check_atom(h1)?;
+                    check_atom(h2)?;
+
+                    let d_oh1 = wrapped(cell, positions[h1] - positions[o]);
+                    let d_oh2 = wrapped(cell, positions[h2] - positions[o]);
+                    let d_h1h2 = wrapped(cell, positions[h2] - positions[h1]);
+                    check_ambiguous(d_oh1)?;
+                    check_ambiguous(d_oh2)?;
+                    check_ambiguous(d_h1h2)?;
+                    if ((d_oh1 + d_h1h2) - d_oh2).norm() > 1e-8 {
+                        return Err("constraint image cycle is inconsistent".into());
+                    }
+
+                    let imp_o = corrections[o] * masses[o];
+                    let imp_h1 = corrections[h1] * masses[h1];
+                    let imp_h2 = corrections[h2] * masses[h2];
+                    let net = imp_o + imp_h1 + imp_h2;
+                    let total = imp_o.norm() + imp_h1.norm() + imp_h2.norm();
+                    if net.norm() > 1e-10 * (1.0 + total) {
+                        return Err(
+                            "constraint projection does not conserve component momentum".into()
+                        );
+                    }
+                    // `img_o = 0`, `img_h1 = d_oh1`, `img_h2 = d_oh2`.
+                    local += imp_h1.tensorial(&d_oh1) + imp_h2.tensorial(&d_oh2);
+                }
+                Ok(local)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+
+        // 2. Disjoint non-water bond clusters evaluated in parallel across span groups.
+        let group_results: Vec<Matrix3> = self
+            .span_groups
+            .par_iter()
+            .map(|group| -> Result<Matrix3, String> {
+                let mut local = Matrix3::zero();
+                let mut edges: Vec<Vec<usize>> = vec![Vec::new(); group.len];
+                for cluster in &group.clusters {
+                    for b in cluster {
+                        edges[b.i].push(b.j);
+                        edges[b.j].push(b.i);
+                    }
+                }
+                let mut visited = vec![false; group.len];
+                let mut images = vec![Vector3D::zero(); group.len];
+                let mut stack = Vec::new();
+                for start in 0..group.len {
+                    if visited[start] || edges[start].is_empty() {
+                        continue;
+                    }
+                    visited[start] = true;
+                    images[start] = Vector3D::zero();
+                    stack.clear();
+                    stack.push(start);
+                    let mut net = Vector3D::zero();
+                    let mut total = 0.0;
+                    while let Some(u) = stack.pop() {
+                        let gi = group.base + u;
+                        check_atom(gi)?;
+                        let impulse = corrections[gi] * masses[gi];
+                        net += impulse;
+                        total += impulse.norm();
+                        local += impulse.tensorial(&images[u]);
+                        for &v in &edges[u] {
+                            let gj = group.base + v;
+                            let delta = wrapped(cell, positions[gj] - positions[gi]);
+                            check_ambiguous(delta)?;
+                            let candidate = images[u] + delta;
+                            if visited[v] {
+                                if (candidate - images[v]).norm() > 1e-8 {
+                                    return Err("constraint image cycle is inconsistent".into());
+                                }
+                            } else {
+                                images[v] = candidate;
+                                visited[v] = true;
+                                stack.push(v);
+                            }
+                        }
+                    }
+                    if net.norm() > 1e-10 * (1.0 + total) {
+                        return Err(
+                            "constraint projection does not conserve component momentum".into()
+                        );
+                    }
+                }
+                Ok(local)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut result = Matrix3::zero();
+        for m in water_chunks {
+            result += m;
+        }
+        for m in group_results {
+            result += m;
+        }
+        Ok(result)
     }
 
     /// Form a translation-invariant moment of mass-weighted projection
@@ -1005,6 +1202,7 @@ impl StepConstraints {
             }
             let current_rev = system.topology_revision();
             if diagnostic.verified_revision != Some(current_rev) {
+                diagnostic.mask_ready = false;
                 match crate::recovery::structural_fingerprint(system) {
                     Ok(current) => {
                         if let Some(reference) = &diagnostic.reference_structure {
@@ -1097,11 +1295,13 @@ impl StepConstraints {
             }
         }
         if let (Some(model), Some(diagnostic)) = (self.model.as_ref(), self.diagnostic.as_mut()) {
-            diagnostic.position = Some(model.projection_moment(
+            let mask = diagnostic.ensure_constrained_mask(model, self.previous.len());
+            diagnostic.position = Some(model.projection_moment_fast(
                 &previous_cell,
                 &self.previous,
                 &self.masses,
                 &self.correction,
+                mask,
             ));
         }
     }
@@ -1165,18 +1365,19 @@ impl StepConstraints {
         if let (Some(model), Some(diagnostic), Some(before)) =
             (self.model.as_ref(), self.diagnostic.as_mut(), before)
         {
-            let corrections: Vec<_> = system
-                .particles()
-                .velocity
-                .iter()
-                .zip(before)
-                .map(|(after, before)| *after - before)
-                .collect();
-            diagnostic.velocity = Some(model.projection_moment(
+            let velocities = system.particles().velocity;
+            let count = velocities.len();
+            diagnostic.vel_correction.clear();
+            diagnostic
+                .vel_correction
+                .extend(velocities.iter().zip(before).map(|(after, before)| *after - before));
+            let _ = diagnostic.ensure_constrained_mask(model, count);
+            diagnostic.velocity = Some(model.projection_moment_fast(
                 &cell,
                 system.particles().position,
                 &self.masses,
-                &corrections,
+                &diagnostic.vel_correction,
+                &diagnostic.constrained_mask,
             ));
         }
     }

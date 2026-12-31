@@ -265,6 +265,12 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     fn pme_reciprocal_params(&self, _configuration: &Configuration) -> Option<PmeReciprocalParams> {
         None
     }
+
+    /// Prepared PME half-spectrum virial influence tuples packed as 6 doubles per
+    /// spectrum point `[prefactor, kx, ky, kz, factor, mult]` for GPU SPME virial.
+    fn pme_reciprocal_virial_influences(&self, _configuration: &Configuration) -> Option<Vec<f64>> {
+        None
+    }
 }
 
 /// Read-only snapshot of prepared PME reciprocal-mesh parameters for GPU offloading.
@@ -412,6 +418,118 @@ pub fn apply_coulomb_scale_deltas_forces_only(
             }
         }
     }
+}
+
+/// Apply pre-filtered intramolecular Coulomb exclusion / 1–4 scaling force and
+/// atomic-virial deltas (exact match to `apply_coulomb_scale_deltas_forces_only`).
+pub fn apply_coulomb_scale_deltas_forces_and_virial(
+    configuration: &Configuration,
+    kernel: RealSpaceKernel,
+    pairs: &[(usize, usize, f64, f64)],
+    forces: &mut [Vector3D],
+) -> Matrix3 {
+    use crate::consts::FOUR_PI_EPSILON_0;
+    use crate::math::{erf, erfc};
+    use rayon::prelude::*;
+    use std::f64::consts::FRAC_2_SQRT_PI;
+
+    #[inline]
+    fn ewald_force_pair(alpha: f64, cutoff: f64, scale: f64, qiqj: f64, r: f64) -> f64 {
+        if r > cutoff && scale == 1.0 {
+            return 0.0;
+        }
+        let coulomb = qiqj / FOUR_PI_EPSILON_0;
+        let damping = alpha * FRAC_2_SQRT_PI * f64::exp(-alpha * alpha * r * r);
+        if scale == 1.0 {
+            coulomb / (r * r) * (damping + erfc(alpha * r) / r)
+        } else if scale == 0.0 {
+            coulomb / (r * r) * (damping - erf(alpha * r) / r)
+        } else {
+            coulomb / (r * r) * (damping + (scale - erf(alpha * r)) / r)
+        }
+    }
+
+    #[inline]
+    fn pair_delta(
+        configuration: &Configuration,
+        kernel: RealSpaceKernel,
+        i: usize,
+        j: usize,
+        qiqj: f64,
+        scale: f64,
+    ) -> Option<(usize, usize, Vector3D, Matrix3)> {
+        if qiqj == 0.0 || scale == 1.0 {
+            return None;
+        }
+        let rij = configuration.nearest_image(i, j);
+        let distance = rij.norm();
+        if distance < 1e-12 {
+            return None;
+        }
+        let force_scalar = match kernel {
+            RealSpaceKernel::Ewald { alpha, cutoff } => {
+                ewald_force_pair(alpha, cutoff, scale, qiqj, distance)
+                    - ewald_force_pair(alpha, cutoff, 1.0, qiqj, distance)
+            }
+            RealSpaceKernel::Wolf {
+                alpha,
+                cutoff,
+                force_shift,
+                ..
+            } => {
+                if distance > cutoff {
+                    return None;
+                }
+                let r2 = distance * distance;
+                let ar = alpha * distance;
+                let factor = erfc(ar) / r2 + alpha * FRAC_2_SQRT_PI * f64::exp(-ar * ar) / distance;
+                let force_pair = qiqj * (factor - force_shift) / (distance * FOUR_PI_EPSILON_0);
+                (scale - 1.0) * force_pair
+            }
+        };
+        if force_scalar == 0.0 {
+            None
+        } else {
+            let force = force_scalar * rij;
+            Some((i, j, force, force.tensorial(&rij)))
+        }
+    }
+
+    let mut virial = Matrix3::zero();
+    if pairs.len() >= 1024 {
+        let chunks: Vec<(Vec<(usize, usize, Vector3D)>, Matrix3)> = pairs
+            .par_chunks(1024)
+            .map(|chunk| {
+                let mut out = Vec::with_capacity(chunk.len());
+                let mut local_v = Matrix3::zero();
+                for &(i, j, qiqj, scale) in chunk {
+                    if let Some((a, b, force, dv)) =
+                        pair_delta(configuration, kernel, i, j, qiqj, scale)
+                    {
+                        out.push((a, b, force));
+                        local_v += dv;
+                    }
+                }
+                (out, local_v)
+            })
+            .collect();
+        for (chunk, local_v) in chunks {
+            virial += local_v;
+            for (i, j, force) in chunk {
+                forces[i] += force;
+                forces[j] -= force;
+            }
+        }
+    } else {
+        for &(i, j, qiqj, scale) in pairs {
+            if let Some((i, j, force, dv)) = pair_delta(configuration, kernel, i, j, qiqj, scale) {
+                forces[i] += force;
+                forces[j] -= force;
+                virial += dv;
+            }
+        }
+    }
+    virial
 }
 
 mod wolf;

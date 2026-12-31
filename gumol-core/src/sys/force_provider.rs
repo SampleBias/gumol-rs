@@ -5,7 +5,7 @@
 
 use std::fmt;
 
-use crate::{System, UnitCell, Vector3D};
+use crate::{Matrix3, System, UnitCell, Vector3D};
 
 /// Plain-data rigid 3-site water constraint descriptor for device offload.
 #[derive(Clone, Copy, Debug)]
@@ -132,6 +132,18 @@ pub trait ForceProvider: Send + Sync {
     ) -> Result<(), ForceError> {
         self.forces_into(system, forces);
         Ok(())
+    }
+
+    /// Fallibly compute forces and the full atomic virial tensor in a single
+    /// device pass when supported. Returns `Ok(Some(virial))` when the provider
+    /// populated `forces` and computed the full `AtomicVirial`, or `Ok(None)`
+    /// to leave `forces` untouched and let callers use the regular path.
+    fn try_forces_and_virial_into(
+        &self,
+        _system: &System,
+        _forces: &mut Vec<Vector3D>,
+    ) -> Result<Option<Matrix3>, ForceError> {
+        Ok(None)
     }
 
     /// Whether this provider builds and maintains its own neighbor list (for example

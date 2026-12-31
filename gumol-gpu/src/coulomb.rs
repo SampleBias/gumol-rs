@@ -53,6 +53,7 @@ pub(crate) struct CoulombBuffers {
     forces: CudaSlice<f64>,
     energy: CudaSlice<f64>,
     virial: CudaSlice<f64>,
+    virial_scratch: kernels::BlockVirialScratch,
     exception_cache: Option<CoulombExceptionCache>,
 }
 
@@ -86,6 +87,7 @@ fn ensure_buffers<'a>(
             virial: device
                 .alloc_zeros::<f64>(9 * n)
                 .map_err(|error| GpuError::Driver(error.to_string()))?,
+            virial_scratch: kernels::BlockVirialScratch::default(),
             exception_cache: None,
         });
     }
@@ -350,6 +352,217 @@ pub(crate) fn apply_host_coulomb_exclusions(
     let mut dummy_energy = 0.0;
     let mut dummy_virial = Matrix3::zero();
     correct_scales(system, cutoff, mode == 1, forces_out, &mut dummy_energy, &mut dummy_virial);
+}
+
+/// Apply host-side Coulomb exclusion/1-4 scaling force and atomic virial deltas.
+pub(crate) fn apply_host_coulomb_exclusions_and_virial(
+    buffers: &mut Option<CoulombBuffers>,
+    system: &System,
+    forces_out: &mut [Vector3D],
+) -> Matrix3 {
+    let Some(coulomb) = system.coulomb_potential() else {
+        return Matrix3::zero();
+    };
+    let Some(kernel) = coulomb.real_space_kernel() else {
+        return Matrix3::zero();
+    };
+    let (alpha, cutoff, mode) = match kernel {
+        RealSpaceKernel::Wolf { alpha, cutoff, .. } => (alpha, cutoff, 0),
+        RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 1),
+    };
+    let _timer = gumol_core::profiling::span("cpu_gpu_coulomb_scales");
+    if let Some(cached) = buffers.as_mut() {
+        let cache =
+            ensure_exception_cache(&mut cached.exception_cache, system, alpha, cutoff, mode);
+        if let Some(ref pairs) = cache.pairs {
+            return gumol_core::energy::apply_coulomb_scale_deltas_forces_and_virial(
+                system, kernel, pairs, forces_out,
+            );
+        }
+    }
+    let mut dummy_energy = 0.0;
+    let mut virial = Matrix3::zero();
+    correct_scales(system, cutoff, mode == 1, forces_out, &mut dummy_energy, &mut virial);
+    virial
+}
+
+/// Real-space Coulomb + optional FP64 GPU SPME + optional GPU Coulomb exclusions,
+/// computing both device forces (added into `target_forces_dev`) and exact
+/// deterministic block-reduced atomic virial contributions in a single pass.
+pub(crate) fn evaluate_forces_and_virial_fused_into_device(
+    accelerator: &GpuAccelerator,
+    buffers: &mut Option<CoulombBuffers>,
+    shared_positions: &CudaSlice<f64>,
+    target_forces_dev: &mut CudaSlice<f64>,
+    system: &System,
+) -> Result<(CoulombForceOutcome, Matrix3), GpuError> {
+    let device = &accelerator.device;
+    let Some(coulomb) = system.coulomb_potential() else {
+        return Ok((
+            CoulombForceOutcome {
+                ran_on_gpu: false,
+                used_gpu_pme: false,
+                used_gpu_exclusions: false,
+            },
+            Matrix3::zero(),
+        ));
+    };
+    let Some(kernel) = coulomb.real_space_kernel() else {
+        return Ok((
+            CoulombForceOutcome {
+                ran_on_gpu: false,
+                used_gpu_pme: false,
+                used_gpu_exclusions: false,
+            },
+            Matrix3::zero(),
+        ));
+    };
+
+    let n = system.size();
+    if n == 0 {
+        return Ok((
+            CoulombForceOutcome {
+                ran_on_gpu: true,
+                used_gpu_pme: false,
+                used_gpu_exclusions: true,
+            },
+            Matrix3::zero(),
+        ));
+    }
+    if n > (i32::MAX / 3) as usize {
+        return Err(GpuError::DeviceNotSupported);
+    }
+
+    let device_timer = gumol_core::profiling::span("gpu_real_space_coulomb_path");
+    let (alpha, cutoff, energy_shift, force_shift, mode) = match kernel {
+        RealSpaceKernel::Wolf {
+            alpha,
+            cutoff,
+            energy_shift,
+            force_shift,
+        } => (alpha, cutoff, energy_shift, force_shift, 0),
+        RealSpaceKernel::Ewald { alpha, cutoff } => (alpha, cutoff, 0.0, 0.0, 1),
+    };
+    let params = build_coulomb_params(alpha, cutoff, energy_shift, force_shift, &system.cell);
+
+    let cached = ensure_buffers(device, buffers, n)?;
+    sync_charges(device, cached, system)?;
+    sync_coulomb_params(device, cached, &params)?;
+
+    let mut total_virial = {
+        let mut adjacency_guard;
+        let mut verlet_guard;
+        let neighbors = if accelerator.coulomb_neighbors {
+            if let Some(list) = system.neighbor_list() {
+                if accelerator.gpu_neighbors && list.cutoff() >= cutoff {
+                    verlet_guard = accelerator.verlet.lock().expect("GPU Verlet mutex poisoned");
+                    Some(verlet_guard.for_system(
+                        device,
+                        &accelerator.profile,
+                        shared_positions,
+                        system,
+                        cutoff,
+                    )?)
+                } else if list.covers(system, cutoff) {
+                    adjacency_guard =
+                        accelerator.neighbors.lock().expect("GPU neighbor mutex poisoned");
+                    Some(adjacency_guard.for_list(device, list)?)
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        kernels::launch_coulomb_forces_and_virial(
+            device,
+            &accelerator.profile,
+            shared_positions,
+            &cached.charges,
+            &mut cached.forces,
+            &cached.params_dev,
+            n,
+            mode,
+            neighbors,
+            &mut cached.virial_scratch,
+        )?
+    };
+
+    let used_gpu_pme = if accelerator.gpu_pme && mode == 1 {
+        let mut pme_slot = accelerator.pme_gpu.lock().expect("GPU PME mutex poisoned");
+        match crate::pme_gpu::add_reciprocal_forces_and_virial_on_device(
+            device,
+            &accelerator.profile,
+            &mut pme_slot,
+            shared_positions,
+            &cached.charges,
+            &mut cached.forces,
+            system,
+        )? {
+            Some(v_recip) => {
+                total_virial += v_recip;
+                true
+            }
+            None => false,
+        }
+    } else {
+        false
+    };
+
+    let used_gpu_exclusions = if accelerator.gpu_exclusions {
+        let cache =
+            ensure_exception_cache(&mut cached.exception_cache, system, alpha, cutoff, mode);
+        if let Some(ref pairs) = cache.pairs {
+            let mut excl_state = accelerator
+                .coulomb_exclusions
+                .lock()
+                .expect("GPU Coulomb exclusions mutex poisoned");
+            match excl_state.add_coulomb_exclusion_deltas_and_virial_on_device(
+                device,
+                &accelerator.profile,
+                shared_positions,
+                &cached.params_dev,
+                &mut cached.forces,
+                n,
+                cache.topology_revision,
+                cache.coulomb_revision,
+                cache.alpha_bits,
+                cache.cutoff_bits,
+                mode,
+                pairs,
+            )? {
+                Some(v_excl) => {
+                    total_virial += v_excl;
+                    true
+                }
+                None => false,
+            }
+        } else {
+            false
+        }
+    } else {
+        false
+    };
+
+    crate::bonded::add_forces_inplace(
+        device,
+        &accelerator.profile,
+        target_forces_dev,
+        &cached.forces,
+        n,
+    )?;
+    drop(device_timer);
+
+    Ok((
+        CoulombForceOutcome {
+            ran_on_gpu: true,
+            used_gpu_pme,
+            used_gpu_exclusions,
+        },
+        total_virial,
+    ))
 }
 
 /// Force-only real-space Coulomb + optional FP64 GPU PME + optional GPU Coulomb exclusions,

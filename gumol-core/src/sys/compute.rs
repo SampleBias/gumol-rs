@@ -595,6 +595,80 @@ fn dihedral_force_virial(
         + (scale * derivatives[3]).tensorial(&r_m)
 }
 
+/// Compute the CMAP torsion-coupling atomic virial contribution.
+pub fn cmap_atomic_virial(system: &System) -> Matrix3 {
+    let mut virial = Matrix3::zero();
+    for term in system.cmap_terms() {
+        let (phi, p1, p2, p3, p4) =
+            system.dihedral_and_derivatives(term.phi[0], term.phi[1], term.phi[2], term.phi[3]);
+        let (psi, s1, s2, s3, s4) =
+            system.dihedral_and_derivatives(term.psi[0], term.psi[1], term.psi[2], term.psi[3]);
+        let derivatives = system.cmap_grid(term.grid).energy_and_derivatives(phi, psi);
+        virial += dihedral_force_virial(system, term.phi, -derivatives.1, [p1, p2, p3, p4]);
+        virial += dihedral_force_virial(system, term.psi, -derivatives.2, [s1, s2, s3, s4]);
+    }
+    virial
+}
+
+/// Compute the analytical pair-potential long-range tail virial correction.
+pub fn pair_tail_atomic_virial(system: &System) -> Matrix3 {
+    let mut virial = Matrix3::zero();
+    let volume = system.cell.volume();
+    let composition = system.composition();
+    for (i, ni) in composition.all_particles() {
+        for (j, nj) in composition.all_particles() {
+            let two_pi_density = 2.0 * PI * (ni as f64) * (nj as f64) / volume;
+            if let Some(potential) = system.interactions().pair((i, j)) {
+                virial += two_pi_density * potential.tail_virial();
+            }
+        }
+    }
+    virial
+}
+
+/// Compute the atomic virial of bonds, angles, dihedrals, and impropers (excluding CMAP).
+pub fn bonded_atomic_virial(system: &System) -> Matrix3 {
+    let mut virial = Matrix3::zero();
+    for molecule in system.molecules() {
+        for bond in &molecule.ordered_terms().bonds {
+            let (i, j) = (bond.i(), bond.j());
+            let r = system.nearest_image(i, j);
+            if let Some(potential) = system.bond_potential(i, j) {
+                virial += potential.virial(&r);
+            }
+        }
+        for angle in &molecule.ordered_terms().angles {
+            let (i, j, k) = (angle.i(), angle.j(), angle.k());
+            if let Some(potential) = system.angle_potential(i, j, k) {
+                let (theta, d1, _, d3) = system.angle_and_derivatives(i, j, k);
+                let scale = potential.force(theta);
+                virial += (scale * d1).tensorial(&system.nearest_image(i, j));
+                virial += (scale * d3).tensorial(&system.nearest_image(k, j));
+            }
+        }
+        for dihedral in &molecule.ordered_terms().dihedrals {
+            let (i, j, k, m) = (dihedral.i(), dihedral.j(), dihedral.k(), dihedral.m());
+            if let Some(potential) = system.dihedral_potential(i, j, k, m) {
+                let (phi, d1, d2, d3, d4) = system.dihedral_and_derivatives(i, j, k, m);
+                virial += dihedral_force_virial(
+                    system,
+                    [i, j, k, m],
+                    potential.force(phi),
+                    [d1, d2, d3, d4],
+                );
+            }
+        }
+    }
+    for improper in system.interactions().impropers() {
+        let atoms = [improper.i, improper.j, improper.k, improper.m];
+        let (phi, d1, d2, d3, d4) =
+            system.dihedral_and_derivatives(atoms[0], atoms[1], atoms[2], atoms[3]);
+        virial +=
+            dihedral_force_virial(system, atoms, improper.potential.force(phi), [d1, d2, d3, d4]);
+    }
+    virial
+}
+
 /// Angular forces have zero scalar virial under isotropic scaling, but
 /// generally have nonzero tensor components under anisotropic strain.
 fn angular_atomic_virial(system: &System) -> Matrix3 {
@@ -629,16 +703,7 @@ fn angular_atomic_virial(system: &System) -> Matrix3 {
         virial +=
             dihedral_force_virial(system, atoms, improper.potential.force(phi), [d1, d2, d3, d4]);
     }
-    for term in system.cmap_terms() {
-        let (phi, p1, p2, p3, p4) =
-            system.dihedral_and_derivatives(term.phi[0], term.phi[1], term.phi[2], term.phi[3]);
-        let (psi, s1, s2, s3, s4) =
-            system.dihedral_and_derivatives(term.psi[0], term.psi[1], term.psi[2], term.psi[3]);
-        let derivatives = system.cmap_grid(term.grid).energy_and_derivatives(phi, psi);
-        virial += dihedral_force_virial(system, term.phi, -derivatives.1, [p1, p2, p3, p4]);
-        virial += dihedral_force_virial(system, term.psi, -derivatives.2, [s1, s2, s3, s4]);
-    }
-    virial
+    virial + cmap_atomic_virial(system)
 }
 
 impl Compute for AtomicVirial {

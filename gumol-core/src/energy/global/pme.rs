@@ -1051,6 +1051,21 @@ impl CoulombicPotential for SharedPme {
             influences_prefactor: pme.influences.iter().map(|&(pref, _, _, _)| pref).collect(),
         })
     }
+
+    fn pme_reciprocal_virial_influences(&self, configuration: &Configuration) -> Option<Vec<f64>> {
+        let mut pme = self.write();
+        pme.prepare(&configuration.cell);
+        let mut packed = Vec::with_capacity(pme.influences.len() * 6);
+        for &(pref, k, factor, mult) in &pme.influences {
+            packed.push(pref);
+            packed.push(k[0]);
+            packed.push(k[1]);
+            packed.push(k[2]);
+            packed.push(factor);
+            packed.push(mult);
+        }
+        Some(packed)
+    }
 }
 
 impl GlobalCache for SharedPme {
