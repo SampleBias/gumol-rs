@@ -605,31 +605,58 @@ fn load_pme_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<()
     Ok(())
 }
 
-/// Choose an exact power-of-two fixed-point scale `2^shift` (and exact inverse
-/// `2^-shift`) for bit-deterministic signed 64-bit integer B-spline charge
-/// accumulation. Returns `Ok(None)` only for extreme unphysical charges where
-/// 64-bit fixed point would lack headroom, allowing safe FP64 `atomicAdd` fallback.
-fn compute_fixed_point_scale(charges: &[f64]) -> Result<Option<(f64, f64)>, GpuError> {
-    let mut max_abs = 0.0_f64;
+/// Minimum fixed-point fractional shift accepted for deterministic GPU SPME.
+/// At `shift >= 30`, `1 LSB <= 2^-30 ≈ 9.31e-10 e`; systems with astronomical
+/// total charge that cannot fit within signed 64-bit headroom at `shift >= 30`
+/// return `Ok(None)` so deterministic mode falls back cleanly to validated
+/// deterministic CPU SPME rather than silently using FP64 `atomicAdd`.
+const MIN_FIXED_POINT_SHIFT: u32 = 30;
+const MAX_FIXED_POINT_SHIFT: u32 = 46;
+
+/// Choose the largest exact power-of-two fixed-point scale `2^shift` (and exact
+/// inverse `2^-shift`) in `[MIN_FIXED_POINT_SHIFT, MAX_FIXED_POINT_SHIFT]` that
+/// unconditionally guarantees ZERO signed 64-bit wraparound for ANY particle
+/// positions, grid dimensions, or thread interleaving:
+///
+/// ```text
+/// max |fixed_grid[idx]| <= (sum_i |q_i|) * 2^shift + 0.5 * N * order^3 < 2^62
+/// ```
+///
+/// Because every atom's B-spline weights are non-negative and sum to 1, the sum
+/// of `|q_i * w|` across the entire mesh is unconditionally bounded by
+/// `sum_i |q_i|`, and `llrint` adds at most `0.5` LSB per stencil write.
+/// Leaving a full factor-of-2 margin below `i64::MAX = 2^63 - 1` proves signed
+/// two's-complement decoding can never wrap.
+fn compute_fixed_point_scale(
+    charges: &[f64],
+    order: usize,
+) -> Result<Option<(f64, f64)>, GpuError> {
+    let mut sum_abs = 0.0_f64;
     for &q in charges {
         if !q.is_finite() {
             return Err(GpuError::Driver("non-finite charge encountered in GPU PME".into()));
         }
-        let a = q.abs();
-        if a > max_abs {
-            max_abs = a;
-        }
+        sum_abs += q.abs();
     }
-    let upper = (max_abs * 64.0).max(1.0);
-    let ceil_log2 = upper.log2().ceil() as i32;
-    let raw_shift = 58 - ceil_log2;
-    if raw_shift < 10 {
+    if !sum_abs.is_finite() {
         return Ok(None);
     }
-    let shift = raw_shift.clamp(10, 46) as u32;
-    let scale = (1_u64 << shift) as f64;
-    let inv_scale = (-(shift as f64)).exp2();
-    Ok(Some((scale, inv_scale)))
+    let stencil_writes = (charges.len() as f64) * (order as f64).powi(3);
+    let rounding_bound = 0.5 * stencil_writes;
+    let limit = (1_u64 << 62) as f64;
+    if !rounding_bound.is_finite() || rounding_bound >= limit {
+        return Ok(None);
+    }
+
+    for shift in (MIN_FIXED_POINT_SHIFT..=MAX_FIXED_POINT_SHIFT).rev() {
+        let scale = (1_u64 << shift) as f64;
+        let worst_case = sum_abs * scale + rounding_bound;
+        if worst_case.is_finite() && worst_case < limit {
+            let inv_scale = (-(shift as f64)).exp2();
+            return Ok(Some((scale, inv_scale)));
+        }
+    }
+    Ok(None)
 }
 
 pub(crate) struct GpuPmeState {
@@ -888,10 +915,21 @@ fn run_reciprocal_on_device(
     let fixed_scale_pair = if deterministic {
         let topo_rev = system.topology_revision();
         if state.fixed_scale_topology_rev != Some(topo_rev) {
-            state.cached_fixed_scale = compute_fixed_point_scale(system.particles().charge)?;
+            state.cached_fixed_scale = compute_fixed_point_scale(system.particles().charge, order)?;
             state.fixed_scale_topology_rev = Some(topo_rev);
         }
-        state.cached_fixed_scale
+        match state.cached_fixed_scale {
+            Some(pair) => Some(pair),
+            None => {
+                // Never silently downgrade deterministic mode into non-deterministic
+                // FP64 atomicAdd: route extreme total-charge inputs to deterministic CPU PME.
+                log::warn!(
+                    "Deterministic GPU PME fixed-point bound exceeded for total |q|; \
+                     falling back to deterministic CPU PME"
+                );
+                return Ok(None);
+            }
+        }
     } else {
         None
     };
@@ -1060,4 +1098,51 @@ fn run_reciprocal_on_device(
         Matrix3::zero()
     };
     Ok(Some(virial))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixed_point_scale_prevents_signed_64_wrap_on_vers_counterexample() {
+        // Exact O7-VERS-01 counterexample: 131,072 unit charges all landing on one voxel at order 2.
+        let charges = vec![1.0_f64; 131_072];
+        let (scale, inv_scale) = compute_fixed_point_scale(&charges, 2)
+            .expect("valid charges")
+            .expect("131,072 unit charges must qualify for fixed-point GPU PME");
+        assert!(scale < (1_u64 << 46) as f64, "shift 46 would wrap at 2^63; got scale={scale}");
+
+        // Simulate two's-complement u64 accumulation + signed i64 decode.
+        let mut acc: u64 = 0;
+        for &q in &charges {
+            let fixed = (q * scale).round_ties_even() as i64;
+            acc = acc.wrapping_add(fixed as u64);
+        }
+        let decoded = (acc as i64) as f64 * inv_scale;
+        assert_eq!(decoded, 131_072.0, "signed decode must match exact +131,072 without wrap");
+    }
+
+    #[test]
+    fn fixed_point_scale_covers_cxcr4_scale_and_rejects_extreme_or_nan() {
+        // CXCR4-scale worst case: 266,968 atoms with |q| = 1.0, order 6.
+        let cxcr4_like = vec![-1.0_f64; 266_968];
+        let (scale, inv_scale) = compute_fixed_point_scale(&cxcr4_like, 6)
+            .expect("valid charges")
+            .expect("CXCR4-scale total charge must qualify");
+        assert!(inv_scale <= 1e-12, "LSB must stay <= 1e-12 e (got {inv_scale:.3e})");
+        let worst = 266_968.0 * scale + 0.5 * 266_968.0 * 216.0;
+        assert!(worst < (1_u64 << 62) as f64, "worst-case accumulator must stay < 2^62");
+
+        // Astronomical charge sum that cannot fit in signed 64-bit at shift >= 30 -> None (CPU deterministic fallback).
+        let huge = vec![1e10_f64; 10];
+        assert!(
+            compute_fixed_point_scale(&huge, 6).expect("finite huge").is_none(),
+            "extreme total charge must return None to route to deterministic CPU PME"
+        );
+
+        // Non-finite charge -> Err.
+        assert!(compute_fixed_point_scale(&[1.0, f64::NAN], 6).is_err());
+        assert!(compute_fixed_point_scale(&[f64::INFINITY], 6).is_err());
+    }
 }

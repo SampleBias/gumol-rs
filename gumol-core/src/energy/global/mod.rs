@@ -532,6 +532,96 @@ pub fn apply_coulomb_scale_deltas_forces_and_virial(
     virial
 }
 
+/// Minimum fixed-point fractional shift accepted for deterministic GPU SPME.
+/// At `shift >= 30`, `1 LSB <= 2^-30 ≈ 9.31e-10 e`; systems with astronomical
+/// total charge that cannot fit within signed 64-bit headroom at `shift >= 30`
+/// return `Ok(None)` so deterministic mode falls back cleanly to validated
+/// deterministic CPU SPME rather than silently using FP64 `atomicAdd`.
+pub const PME_MIN_FIXED_POINT_SHIFT: u32 = 30;
+/// Maximum fixed-point fractional shift used for deterministic GPU SPME (`2^46`).
+pub const PME_MAX_FIXED_POINT_SHIFT: u32 = 46;
+
+/// Choose the largest exact power-of-two fixed-point scale `2^shift` (and exact
+/// inverse `2^-shift`) in `[PME_MIN_FIXED_POINT_SHIFT, PME_MAX_FIXED_POINT_SHIFT]`
+/// that unconditionally guarantees zero signed 64-bit wraparound for ANY particle
+/// positions, grid dimensions, or thread interleaving:
+///
+/// ```text
+/// max |fixed_grid[idx]| <= (sum_i |q_i|) * 2^shift + 0.5 * N * order^3 < 2^62
+/// ```
+pub fn pme_fixed_point_scale(
+    charges: &[f64],
+    order: usize,
+) -> Result<Option<(f64, f64)>, &'static str> {
+    let mut sum_abs = 0.0_f64;
+    for &q in charges {
+        if !q.is_finite() {
+            return Err("non-finite charge encountered in GPU PME");
+        }
+        sum_abs += q.abs();
+    }
+    if !sum_abs.is_finite() {
+        return Ok(None);
+    }
+    let stencil_writes = (charges.len() as f64) * (order as f64).powi(3);
+    let rounding_bound = 0.5 * stencil_writes;
+    let limit = (1_u64 << 62) as f64;
+    if !rounding_bound.is_finite() || rounding_bound >= limit {
+        return Ok(None);
+    }
+    for shift in (PME_MIN_FIXED_POINT_SHIFT..=PME_MAX_FIXED_POINT_SHIFT).rev() {
+        let scale = (1_u64 << shift) as f64;
+        let worst_case = sum_abs * scale + rounding_bound;
+        if worst_case.is_finite() && worst_case < limit {
+            let inv_scale = (-(shift as f64)).exp2();
+            return Ok(Some((scale, inv_scale)));
+        }
+    }
+    Ok(None)
+}
+
+#[cfg(test)]
+mod pme_fixed_point_tests {
+    use super::*;
+
+    #[test]
+    fn fixed_point_scale_prevents_signed_64_wrap_on_vers_counterexample() {
+        // Exact O7-VERS-01 counterexample: 131,072 unit charges all landing on one voxel at order 2.
+        let charges = vec![1.0_f64; 131_072];
+        let (scale, inv_scale) = pme_fixed_point_scale(&charges, 2)
+            .expect("valid charges")
+            .expect("131,072 unit charges must qualify for fixed-point GPU PME");
+        assert!(scale < (1_u64 << 46) as f64, "shift 46 would wrap at 2^63; got scale={scale}");
+
+        let mut acc: u64 = 0;
+        for &q in &charges {
+            let fixed = (q * scale).round_ties_even() as i64;
+            acc = acc.wrapping_add(fixed as u64);
+        }
+        let decoded = (acc as i64) as f64 * inv_scale;
+        assert_eq!(decoded, 131_072.0, "signed decode must match exact +131,072 without wrap");
+    }
+
+    #[test]
+    fn fixed_point_scale_covers_cxcr4_scale_and_rejects_extreme_or_nan() {
+        let cxcr4_like = vec![-1.0_f64; 266_968];
+        let (scale, inv_scale) = pme_fixed_point_scale(&cxcr4_like, 6)
+            .expect("valid charges")
+            .expect("CXCR4-scale total charge must qualify");
+        assert!(inv_scale <= 1e-12, "LSB must stay <= 1e-12 e (got {inv_scale:.3e})");
+        let worst = 266_968.0 * scale + 0.5 * 266_968.0 * 216.0;
+        assert!(worst < (1_u64 << 62) as f64, "worst-case accumulator must stay < 2^62");
+
+        let huge = vec![1e10_f64; 10];
+        assert!(
+            pme_fixed_point_scale(&huge, 6).expect("finite huge").is_none(),
+            "extreme total charge must return None to route to deterministic CPU PME"
+        );
+        assert!(pme_fixed_point_scale(&[1.0, f64::NAN], 6).is_err());
+        assert!(pme_fixed_point_scale(&[f64::INFINITY], 6).is_err());
+    }
+}
+
 mod wolf;
 pub use self::wolf::Wolf;
 
