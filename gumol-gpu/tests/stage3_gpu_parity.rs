@@ -1378,3 +1378,123 @@ fn gpu_fused_nonbonded_and_resident_nvt_match_cpu_and_restart_byte_exact() {
         }
     }
 }
+
+#[test]
+fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
+    let Some(acc) = try_accelerator() else {
+        return;
+    };
+    let mut acc = acc;
+    acc.set_gpu_neighbor_list(true);
+    let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+    // 1. Orthorhombic, skewed triclinic (with negative & wrapped coords), and infinite cells.
+    let cells = [
+        ("orthorhombic", UnitCell::ortho(22.0, 24.0, 26.0), 8.0, 6_usize),
+        (
+            "triclinic_wrapped",
+            UnitCell::triclinic(22.0, 24.0, 26.0, 78.0, 82.0, 85.0),
+            8.0,
+            6,
+        ),
+        ("infinite", UnitCell::infinite(), 12.0, 4),
+    ];
+    for (label, cell, cutoff, side) in cells {
+        let mut sys = System::with_cell(cell);
+        let mut seed: u64 = 0x05_c0de_1234_5678;
+        let mut next_u = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed as f64) / (u64::MAX as f64)
+        };
+        let is_inf = cell.is_infinite();
+        for ix in 0..side {
+            for iy in 0..side {
+                for iz in 0..side {
+                    let pos = if is_inf {
+                        Vector3D::new(
+                            (ix as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                            (iy as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                            (iz as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                        )
+                    } else {
+                        // Deliberately shift fractional coordinates into [-1, 2) to stress
+                        // on-device `wrap_unit` periodic binning.
+                        let frac = Vector3D::new(
+                            (ix as f64 + 0.15 + 0.2 * next_u()) / (side as f64) - 0.5,
+                            (iy as f64 + 0.15 + 0.2 * next_u()) / (side as f64) + 0.5,
+                            (iz as f64 + 0.15 + 0.2 * next_u()) / (side as f64) - 1.0,
+                        );
+                        cell.matrix() * frac
+                    };
+                    let mut p = Particle::with_position("Ar", pos);
+                    p.mass = 39.948;
+                    sys.add_molecule(gumol_core::Molecule::new(p));
+                }
+            }
+        }
+        let mut pair = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.4,
+                epsilon: 0.996,
+            }),
+            cutoff,
+        );
+        pair.set_restriction(PairRestriction::None);
+        sys.set_pair_potential(("Ar", "Ar"), pair);
+        sys.enable_neighbor_list();
+
+        let cpu_forces = sys.forces();
+        let gpu_forces_1 = eval_gpu_forces(&provider, &sys);
+        let diff = max_force_diff(&cpu_forces, &gpu_forces_1);
+        assert!(diff < 1e-10, "O5 {label} GPU Verlet vs CPU max diff = {diff:.3e}");
+
+        // Force a fresh rebuild via a second provider and verify bit-for-bit identical forces.
+        let mut acc2 = try_accelerator().expect("second accelerator");
+        acc2.set_gpu_neighbor_list(true);
+        let provider2 = GpuForceProvider::new(acc2).with_strict_mode(true);
+        let gpu_forces_2 = eval_gpu_forces(&provider2, &sys);
+        for (i, (a, b)) in gpu_forces_1.iter().zip(&gpu_forces_2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "O5 {label} bit-determinism mismatch atom {i} axis {d}"
+                );
+            }
+        }
+    }
+
+    // 2. Dense fallback test: 1,089 atoms (11x11x9) in an infinite cell with cutoff 100 A
+    //    so EVERY atom has 1,088 > 1,024 neighbors, exercising the global Shellsort fallback.
+    let mut dense = System::with_cell(UnitCell::infinite());
+    for ix in 0..11 {
+        for iy in 0..11 {
+            for iz in 0..9 {
+                let pos = Vector3D::new(ix as f64 * 3.8, iy as f64 * 3.8, iz as f64 * 3.8);
+                let mut p = Particle::with_position("Ar", pos);
+                p.mass = 39.948;
+                dense.add_molecule(gumol_core::Molecule::new(p));
+            }
+        }
+    }
+    let mut pair = PairInteraction::new(
+        Box::new(LennardJones {
+            sigma: 3.4,
+            epsilon: 0.996,
+        }),
+        100.0,
+    );
+    pair.set_restriction(PairRestriction::None);
+    dense.set_pair_potential(("Ar", "Ar"), pair);
+    dense.enable_neighbor_list();
+
+    let cpu_dense = dense.forces();
+    let gpu_dense = eval_gpu_forces(&provider, &dense);
+    let dense_diff = max_force_diff(&cpu_dense, &gpu_dense);
+    assert!(
+        dense_diff < 1e-10,
+        "O5 >1024-neighbor fallback GPU Verlet vs CPU max diff = {dense_diff:.3e}"
+    );
+}

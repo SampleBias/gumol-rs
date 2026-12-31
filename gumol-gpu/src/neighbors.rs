@@ -1,30 +1,36 @@
 // Gumol - GPU-Accelerated Radiation Simulation Engine
 // Copyright (C) Gumol's contributors — BSD license
 
-//! Deterministic CUDA Verlet cell-list CSR builder.
+//! Deterministic fully-on-device CUDA Verlet cell-list CSR builder (O5).
 //!
-//! Builds the per-atom CSR adjacency `(offsets, neighbors)` directly on the
-//! device from GPU-resident coordinates, avoiding both host pair construction
-//! and multi-hundred-MB PCIe adjacency transfers.
+//! Builds spatial cell bins and the per-atom CSR adjacency `(offsets, neighbors)`
+//! directly on the device from GPU-resident coordinates, avoiding both host
+//! position downloads / host binning and multi-hundred-MB PCIe adjacency transfers.
 //!
-//! Determinism invariant: atoms inside every spatial bin are packed in
-//! ascending atom-ID order and each row `neighbors[offsets[i]..offsets[i+1]]`
-//! is sorted in strict ascending order of `j` on the GPU. Consequently, active
-//! pairs (`r < cutoff`) are summed in the exact same order regardless of when
-//! a rebuild occurred, preserving bit-for-bit fresh-process restarts under
-//! deterministic reciprocal PME.
+//! Determinism invariant: each row `neighbors[offsets[i]..offsets[i+1]]` is sorted
+//! in strict ascending order of `j` via a warp-cooperative shared-memory Bitonic
+//! Sort (`len <= 1024`, with automatic global-memory Shellsort fallback for
+//! ultra-dense rows `len > 1024`). Consequently, active pairs (`r < cutoff`) are
+//! summed in the exact same order regardless of cell scatter order or rebuild
+//! timing, preserving bit-for-bit fresh-process restarts under deterministic PME.
 
 use std::sync::Arc;
 
 use cudarc::driver::{CudaDevice, CudaSlice, DeviceRepr, DeviceSlice, LaunchAsync, LaunchConfig};
-use gumol_core::{System, UnitCell, Vector3D};
+use gumol_core::{System, UnitCell};
 
 use crate::kernels::compile_kernel_for_profile;
 use crate::memory::{pack_cell_params, CELL_MATRIX_LEN};
 use crate::profile::GpuProfile;
 use crate::GpuError;
 
+const WARPS_PER_BLOCK: u32 = 4;
+const WARP_BLOCK_THREADS: u32 = WARPS_PER_BLOCK * 32;
+
 const NEIGHBOR_KERNEL_SRC: &str = r#"
+#define NL_WARPS_PER_BLOCK 4
+#define NL_SHARED_SORT_MAX 1024
+
 // Exact orthorhombic and triclinic minimum-image PBC matching UnitCell::vector_image,
 // using precomputed reciprocals for orthorhombic boxes to avoid inner-loop divisions.
 __device__ __forceinline__ void apply_cell_pbc_fast(
@@ -73,21 +79,137 @@ __device__ __forceinline__ int unique_axis_cells(int center, int count, int out[
     return 3;
 }
 
-extern "C" __global__ void nl_gather_sorted_positions(
+__device__ __forceinline__ double wrap_unit(double u) {
+    u -= floor(u);
+    return (u >= 0.0 && u < 1.0) ? u : 0.0;
+}
+
+// Assign each atom to its periodic spatial bin directly from GPU-resident
+// positions and accumulate per-bin counts (orthorhombic, triclinic, infinite).
+extern "C" __global__ void nl_assign_and_count_cells(
     const double* __restrict__ positions,
-    const int* __restrict__ cell_atoms,
+    const double* __restrict__ cell_matrix,
+    const int* __restrict__ grid_dims,
+    int* __restrict__ atom_cell,
+    int* __restrict__ cell_counts
+) {
+    int nx = grid_dims[0];
+    int ny = grid_dims[1];
+    int nz = grid_dims[2];
+    int n_atoms = grid_dims[3];
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_atoms) return;
+
+    double cell_a = cell_matrix[0];
+    double cell_b = cell_matrix[1];
+    double cell_c = cell_matrix[2];
+    bool is_infinite = !isfinite(cell_a) || !isfinite(cell_b) || !isfinite(cell_c)
+        || cell_a <= 0.0 || cell_b <= 0.0 || cell_c <= 0.0;
+
+    int c = 0;
+    if (!is_infinite) {
+        long long base = (long long)i * 3LL;
+        double x = positions[base];
+        double y = positions[base + 1];
+        double z = positions[base + 2];
+        double u0, u1, u2;
+        if (cell_matrix[3] > 0.5) {
+            u0 = cell_matrix[13] * x + cell_matrix[14] * y + cell_matrix[15] * z;
+            u1 = cell_matrix[16] * x + cell_matrix[17] * y + cell_matrix[18] * z;
+            u2 = cell_matrix[19] * x + cell_matrix[20] * y + cell_matrix[21] * z;
+        } else {
+            u0 = x / cell_a;
+            u1 = y / cell_b;
+            u2 = z / cell_c;
+        }
+        int ix = (int)(wrap_unit(u0) * (double)nx);
+        int iy = (int)(wrap_unit(u1) * (double)ny);
+        int iz = (int)(wrap_unit(u2) * (double)nz);
+        if (ix < 0) ix = 0;
+        if (ix >= nx) ix = nx - 1;
+        if (iy < 0) iy = 0;
+        if (iy >= ny) iy = ny - 1;
+        if (iz < 0) iz = 0;
+        if (iz >= nz) iz = nz - 1;
+        c = (iz * ny + iy) * nx + ix;
+    }
+
+    atom_cell[i] = c;
+    atomicAdd(&cell_counts[c], 1);
+}
+
+// Single-block (256-thread) chunked exclusive prefix sum over spatial cell counts.
+// Populates both `cell_offsets[0..=n_cells]` and `cell_cursor[0..n_cells]`.
+extern "C" __global__ void nl_prefix_sum_cells(
+    const int* __restrict__ cell_counts,
+    int* __restrict__ cell_offsets,
+    int* __restrict__ cell_cursor,
+    const int n_cells
+) {
+    __shared__ int s_data[256];
+    __shared__ int s_carry;
+    int tid = threadIdx.x;
+    if (tid == 0) {
+        s_carry = 0;
+    }
+    __syncthreads();
+
+    for (int base = 0; base < n_cells; base += 256) {
+        int idx = base + tid;
+        int val = (idx < n_cells) ? cell_counts[idx] : 0;
+        s_data[tid] = val;
+        __syncthreads();
+
+        for (int offset = 1; offset < 256; offset <<= 1) {
+            int add = (tid >= offset) ? s_data[tid - offset] : 0;
+            __syncthreads();
+            s_data[tid] += add;
+            __syncthreads();
+        }
+
+        int carry = s_carry;
+        int excl = carry + s_data[tid] - val;
+        if (idx < n_cells) {
+            cell_offsets[idx] = excl;
+            cell_cursor[idx] = excl;
+        }
+        __syncthreads();
+        if (tid == 255) {
+            s_carry = carry + s_data[255];
+        }
+        __syncthreads();
+    }
+
+    if (tid == 0) {
+        cell_offsets[n_cells] = s_carry;
+    }
+}
+
+// Fused scatter of atoms into per-cell slots and SoA position packing
+// (`sorted_pos[0..n]` = x, `[n..2n)` = y, `[2n..3n)` = z) for coalesced warp loads.
+extern "C" __global__ void nl_scatter_cell_atoms_soa(
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_cell,
+    int* __restrict__ cell_cursor,
+    int* __restrict__ cell_atoms,
     double* __restrict__ sorted_pos,
     const int n_atoms
 ) {
-    int slot = blockIdx.x * blockDim.x + threadIdx.x;
-    if (slot >= n_atoms) return;
-    int atom = cell_atoms[slot];
-    sorted_pos[3 * slot]     = positions[3 * atom];
-    sorted_pos[3 * slot + 1] = positions[3 * atom + 1];
-    sorted_pos[3 * slot + 2] = positions[3 * atom + 2];
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_atoms) return;
+    int c = atom_cell[i];
+    int slot = atomicAdd(&cell_cursor[c], 1);
+    cell_atoms[slot] = i;
+    long long pbase = (long long)i * 3LL;
+    long long n_ll = (long long)n_atoms;
+    long long s_ll = (long long)slot;
+    sorted_pos[s_ll]            = positions[pbase];
+    sorted_pos[n_ll + s_ll]     = positions[pbase + 1];
+    sorted_pos[2LL * n_ll + s_ll] = positions[pbase + 2];
 }
 
-extern "C" __global__ void nl_count_neighbors(
+// Warp-per-atom (32 lanes/atom) coalesced candidate scan for exact CSR degrees.
+extern "C" __global__ void nl_count_neighbors_warp(
     const double* __restrict__ positions,
     const double* __restrict__ sorted_pos,
     const int* __restrict__ atom_cell,
@@ -102,12 +224,16 @@ extern "C" __global__ void nl_count_neighbors(
     int ny = grid_dims[1];
     int nz = grid_dims[2];
     int n_atoms = grid_dims[3];
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    int warp_in_block = threadIdx.x >> 5;
+    int lane = threadIdx.x & 31;
+    int i = blockIdx.x * NL_WARPS_PER_BLOCK + warp_in_block;
     if (i >= n_atoms) return;
 
-    double xi = positions[3 * i];
-    double yi = positions[3 * i + 1];
-    double zi = positions[3 * i + 2];
+    long long pbase = (long long)i * 3LL;
+    double xi = positions[pbase];
+    double yi = positions[pbase + 1];
+    double zi = positions[pbase + 2];
 
     int c_self = atom_cell[i];
     int nxy = nx * ny;
@@ -128,6 +254,11 @@ extern "C" __global__ void nl_count_neighbors(
     double inv_b = (!is_triclinic && cell_b > 1e-10 && isfinite(cell_b)) ? (1.0 / cell_b) : 0.0;
     double inv_c = (!is_triclinic && cell_c > 1e-10 && isfinite(cell_c)) ? (1.0 / cell_c) : 0.0;
 
+    long long n_ll = (long long)n_atoms;
+    const double* sx = sorted_pos;
+    const double* sy = sorted_pos + n_ll;
+    const double* sz = sorted_pos + 2LL * n_ll;
+
     int count = 0;
     for (int oz = 0; oz < nz_u; ++oz) {
         int z_off = zs[oz] * nxy;
@@ -137,25 +268,41 @@ extern "C" __global__ void nl_count_neighbors(
                 int c = yz_off + xs[ox];
                 int start = cell_offsets[c];
                 int end = cell_offsets[c + 1];
-                for (int slot = start; slot < end; ++slot) {
-                    int j = cell_atoms[slot];
-                    if (j == i) continue;
-                    double dx = xi - sorted_pos[3 * slot];
-                    double dy = yi - sorted_pos[3 * slot + 1];
-                    double dz = zi - sorted_pos[3 * slot + 2];
-                    apply_cell_pbc_fast(dx, dy, dz, cell_matrix, is_triclinic, cell_a, cell_b, cell_c, inv_a, inv_b, inv_c);
-                    double r2 = dx * dx + dy * dy + dz * dz;
-                    if (r2 < r_eff2) {
-                        ++count;
+                for (int slot_base = start; slot_base < end; slot_base += 32) {
+                    int slot = slot_base + lane;
+                    if (slot < end) {
+                        int j = cell_atoms[slot];
+                        if (j != i) {
+                            double dx = xi - sx[slot];
+                            double dy = yi - sy[slot];
+                            double dz = zi - sz[slot];
+                            apply_cell_pbc_fast(
+                                dx, dy, dz, cell_matrix, is_triclinic,
+                                cell_a, cell_b, cell_c, inv_a, inv_b, inv_c
+                            );
+                            double r2 = dx * dx + dy * dy + dz * dz;
+                            if (r2 < r_eff2) {
+                                ++count;
+                            }
+                        }
                     }
                 }
             }
         }
     }
-    degrees[i] = count;
+
+    for (int offset = 16; offset > 0; offset >>= 1) {
+        count += __shfl_down_sync(0xffffffffu, count, offset);
+    }
+    if (lane == 0) {
+        degrees[i] = count;
+    }
 }
 
-extern "C" __global__ void nl_fill_neighbors(
+// Warp-per-atom coalesced CSR neighbor fill + shared-memory Bitonic Sort
+// (`len <= 1024`, zero global memory traffic during sorting), with automatic
+// global-memory Shellsort fallback for ultra-dense rows (`len > 1024`).
+extern "C" __global__ void nl_fill_neighbors_warp(
     const double* __restrict__ positions,
     const double* __restrict__ sorted_pos,
     const int* __restrict__ atom_cell,
@@ -167,20 +314,29 @@ extern "C" __global__ void nl_fill_neighbors(
     const int* __restrict__ offsets,
     int* __restrict__ neighbors
 ) {
+    __shared__ int s_buf[NL_WARPS_PER_BLOCK][NL_SHARED_SORT_MAX];
+
     int nx = grid_dims[0];
     int ny = grid_dims[1];
     int nz = grid_dims[2];
     int n_atoms = grid_dims[3];
-    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    int warp_in_block = threadIdx.x >> 5;
+    int lane = threadIdx.x & 31;
+    int i = blockIdx.x * NL_WARPS_PER_BLOCK + warp_in_block;
     if (i >= n_atoms) return;
 
     int base = offsets[i];
     int len = offsets[i + 1] - base;
     if (len <= 0) return;
 
-    double xi = positions[3 * i];
-    double yi = positions[3 * i + 1];
-    double zi = positions[3 * i + 2];
+    bool use_shared = (len <= NL_SHARED_SORT_MAX);
+    int* s_row = s_buf[warp_in_block];
+
+    long long pbase = (long long)i * 3LL;
+    double xi = positions[pbase];
+    double yi = positions[pbase + 1];
+    double zi = positions[pbase + 2];
 
     int c_self = atom_cell[i];
     int nxy = nx * ny;
@@ -201,6 +357,12 @@ extern "C" __global__ void nl_fill_neighbors(
     double inv_b = (!is_triclinic && cell_b > 1e-10 && isfinite(cell_b)) ? (1.0 / cell_b) : 0.0;
     double inv_c = (!is_triclinic && cell_c > 1e-10 && isfinite(cell_c)) ? (1.0 / cell_c) : 0.0;
 
+    long long n_ll = (long long)n_atoms;
+    const double* sx = sorted_pos;
+    const double* sy = sorted_pos + n_ll;
+    const double* sz = sorted_pos + 2LL * n_ll;
+
+    unsigned int lane_mask = (1u << lane) - 1u;
     int k = 0;
     for (int oz = 0; oz < nz_u; ++oz) {
         int z_off = zs[oz] * nxy;
@@ -210,41 +372,99 @@ extern "C" __global__ void nl_fill_neighbors(
                 int c = yz_off + xs[ox];
                 int start = cell_offsets[c];
                 int end = cell_offsets[c + 1];
-                for (int slot = start; slot < end; ++slot) {
-                    int j = cell_atoms[slot];
-                    if (j == i) continue;
-                    double dx = xi - sorted_pos[3 * slot];
-                    double dy = yi - sorted_pos[3 * slot + 1];
-                    double dz = zi - sorted_pos[3 * slot + 2];
-                    apply_cell_pbc_fast(dx, dy, dz, cell_matrix, is_triclinic, cell_a, cell_b, cell_c, inv_a, inv_b, inv_c);
-                    double r2 = dx * dx + dy * dy + dz * dz;
-                    if (r2 < r_eff2) {
-                        neighbors[base + k] = j;
-                        ++k;
+                for (int slot_base = start; slot_base < end; slot_base += 32) {
+                    int slot = slot_base + lane;
+                    bool hit = false;
+                    int j = 0;
+                    if (slot < end) {
+                        j = cell_atoms[slot];
+                        if (j != i) {
+                            double dx = xi - sx[slot];
+                            double dy = yi - sy[slot];
+                            double dz = zi - sz[slot];
+                            apply_cell_pbc_fast(
+                                dx, dy, dz, cell_matrix, is_triclinic,
+                                cell_a, cell_b, cell_c, inv_a, inv_b, inv_c
+                            );
+                            double r2 = dx * dx + dy * dy + dz * dz;
+                            hit = (r2 < r_eff2);
+                        }
                     }
+                    unsigned int mask = __ballot_sync(0xffffffffu, hit);
+                    if (hit) {
+                        int dst = k + __popc(mask & lane_mask);
+                        if (dst < len) {
+                            if (use_shared) {
+                                s_row[dst] = j;
+                            } else {
+                                neighbors[base + dst] = j;
+                            }
+                        }
+                    }
+                    k += __popc(mask);
                 }
             }
         }
     }
 
-    // In-place Knuth-gap shellsort keeps every atom's neighbor list strictly
-    // sorted by atom index j, guaranteeing identical floating-point summation
-    // order across rebuilds and fresh-process restarts.
-    int h = 1;
-    while (h < len / 3) {
-        h = 3 * h + 1;
-    }
-    while (h >= 1) {
-        for (int p = h; p < len; ++p) {
-            int val = neighbors[base + p];
-            int q = p;
-            while (q >= h && neighbors[base + q - h] > val) {
-                neighbors[base + q] = neighbors[base + q - h];
-                q -= h;
+    if (use_shared) {
+        if (len > 1) {
+            int pow2 = 2;
+            while (pow2 < len) {
+                pow2 <<= 1;
             }
-            neighbors[base + q] = val;
+            for (int p = len + lane; p < pow2; p += 32) {
+                s_row[p] = 2147483647;
+            }
+            __syncwarp();
+
+            for (int size = 2; size <= pow2; size <<= 1) {
+                for (int stride = size >> 1; stride > 0; stride >>= 1) {
+                    int lo_mask = stride - 1;
+                    int hi_mask = ~lo_mask;
+                    int half_n = pow2 >> 1;
+                    for (int pair_idx = lane; pair_idx < half_n; pair_idx += 32) {
+                        int a = ((pair_idx & hi_mask) << 1) | (pair_idx & lo_mask);
+                        int b = a | stride;
+                        bool ascending = ((a & size) == 0);
+                        int va = s_row[a];
+                        int vb = s_row[b];
+                        if (ascending ? (va > vb) : (va < vb)) {
+                            s_row[a] = vb;
+                            s_row[b] = va;
+                        }
+                    }
+                    __syncwarp();
+                }
+            }
+        } else {
+            __syncwarp();
         }
-        h /= 3;
+
+        for (int p = lane; p < len; p += 32) {
+            neighbors[base + p] = s_row[p];
+        }
+    } else {
+        // Fallback for ultra-dense rows exceeding shared-memory sort capacity (>1024).
+        __syncwarp();
+        if (lane == 0) {
+            int h = 1;
+            while (h < len / 3) {
+                h = 3 * h + 1;
+            }
+            while (h >= 1) {
+                for (int p = h; p < len; ++p) {
+                    int val = neighbors[base + p];
+                    int q = p;
+                    while (q >= h && neighbors[base + q - h] > val) {
+                        neighbors[base + q] = neighbors[base + q - h];
+                        q -= h;
+                    }
+                    neighbors[base + q] = val;
+                }
+                h /= 3;
+            }
+        }
     }
 }
 
@@ -274,9 +494,11 @@ extern "C" __global__ void nl_check_displacement(
 const MODULE_NAME: &str = "gumol_neighbors";
 
 fn load_neighbor_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
-    if device.has_func(MODULE_NAME, "nl_gather_sorted_positions")
-        && device.has_func(MODULE_NAME, "nl_count_neighbors")
-        && device.has_func(MODULE_NAME, "nl_fill_neighbors")
+    if device.has_func(MODULE_NAME, "nl_assign_and_count_cells")
+        && device.has_func(MODULE_NAME, "nl_prefix_sum_cells")
+        && device.has_func(MODULE_NAME, "nl_scatter_cell_atoms_soa")
+        && device.has_func(MODULE_NAME, "nl_count_neighbors_warp")
+        && device.has_func(MODULE_NAME, "nl_fill_neighbors_warp")
         && device.has_func(MODULE_NAME, "nl_check_displacement")
     {
         return Ok(());
@@ -287,9 +509,11 @@ fn load_neighbor_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Resu
             ptx,
             MODULE_NAME,
             &[
-                "nl_gather_sorted_positions",
-                "nl_count_neighbors",
-                "nl_fill_neighbors",
+                "nl_assign_and_count_cells",
+                "nl_prefix_sum_cells",
+                "nl_scatter_cell_atoms_soa",
+                "nl_count_neighbors_warp",
+                "nl_fill_neighbors_warp",
                 "nl_check_displacement",
             ],
         )
@@ -325,18 +549,13 @@ fn ensure_exact_zeros<T: DeviceRepr + cudarc::driver::ValidAsZeroBits>(
     Ok(())
 }
 
-/// Device-resident Verlet CSR neighbor list built directly on CUDA.
+/// Device-resident Verlet CSR neighbor list built 100% on CUDA.
 #[derive(Default)]
 pub(crate) struct GpuVerletList {
     natoms: usize,
     cutoff: f64,
     skin: f64,
     reference_cell: Option<UnitCell>,
-    reference_positions: Vec<Vector3D>,
-    host_pos_flat: Vec<f64>,
-    host_atom_cell: Vec<i32>,
-    host_cell_offsets: Vec<i32>,
-    host_cell_atoms: Vec<i32>,
     host_degrees: Vec<i32>,
     host_offsets: Vec<i32>,
     d_ref_positions: Option<CudaSlice<f64>>,
@@ -344,6 +563,8 @@ pub(crate) struct GpuVerletList {
     d_cell_matrix: Option<CudaSlice<f64>>,
     d_grid_dims: Option<CudaSlice<i32>>,
     d_atom_cell: Option<CudaSlice<i32>>,
+    d_cell_counts: Option<CudaSlice<i32>>,
+    d_cell_cursor: Option<CudaSlice<i32>>,
     d_cell_offsets: Option<CudaSlice<i32>>,
     d_cell_atoms: Option<CudaSlice<i32>>,
     d_sorted_pos: Option<CudaSlice<f64>>,
@@ -467,7 +688,6 @@ impl GpuVerletList {
         self.skin = skin;
 
         if n == 0 {
-            self.reference_positions.clear();
             upload_exact(device, &mut self.d_offsets, &[0_i32])?;
             ensure_exact_zeros(device, &mut self.d_neighbors, 1)?;
             self.rebuilds += 1;
@@ -478,18 +698,7 @@ impl GpuVerletList {
             return Err(GpuError::Driver("device positions buffer smaller than system".into()));
         }
 
-        // Snapshot current device positions so cell binning and reference
-        // coordinates match `positions_dev` even when host positions are
-        // deferred under GPU-resident integration.
-        self.host_pos_flat.resize(3 * n, 0.0);
-        device
-            .dtoh_sync_copy_into(&positions_dev.slice(0..3 * n), &mut self.host_pos_flat)
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
-        self.reference_positions.clear();
-        self.reference_positions.reserve(n);
-        for &[x, y, z] in self.host_pos_flat.as_chunks::<3>().0 {
-            self.reference_positions.push(Vector3D::new(x, y, z));
-        }
+        // Snapshot reference coordinates purely device-to-device (zero host roundtrip).
         ensure_exact_zeros(device, &mut self.d_ref_positions, 3 * n)?;
         device
             .dtod_copy(&positions_dev.slice(0..3 * n), self.d_ref_positions.as_mut().unwrap())
@@ -497,45 +706,100 @@ impl GpuVerletList {
 
         let r_eff = cutoff + skin;
         let r_eff2 = r_eff * r_eff;
-        let [nx, ny, nz] = gumol_core::sys::build_cell_bins(
-            &system.cell,
-            &self.reference_positions,
-            r_eff,
-            &mut self.host_atom_cell,
-            &mut self.host_cell_offsets,
-            &mut self.host_cell_atoms,
-        )
-        .map_err(GpuError::Driver)?;
+        let [nx, ny, nz] = gumol_core::sys::cell_bin_dimensions(&system.cell, r_eff);
+        let n_cells = nx
+            .checked_mul(ny)
+            .and_then(|v| v.checked_mul(nz))
+            .ok_or_else(|| GpuError::Driver("neighbor cell grid dimensions overflow".into()))?;
+        if n_cells == 0 || n_cells > i32::MAX as usize {
+            return Err(GpuError::Driver(format!(
+                "neighbor cell count {n_cells} outside supported i32 range"
+            )));
+        }
 
         let cell_params = pack_cell_params(&system.cell);
         debug_assert_eq!(cell_params.len(), CELL_MATRIX_LEN);
         let grid_dims = [nx as i32, ny as i32, nz as i32, n as i32];
         upload_exact(device, &mut self.d_cell_matrix, &cell_params)?;
         upload_exact(device, &mut self.d_grid_dims, &grid_dims)?;
-        upload_exact(device, &mut self.d_atom_cell, &self.host_atom_cell)?;
-        upload_exact(device, &mut self.d_cell_offsets, &self.host_cell_offsets)?;
-        upload_exact(device, &mut self.d_cell_atoms, &self.host_cell_atoms)?;
 
+        ensure_exact_zeros(device, &mut self.d_atom_cell, n)?;
+        ensure_exact_zeros(device, &mut self.d_cell_counts, n_cells)?;
+        ensure_exact_zeros(device, &mut self.d_cell_cursor, n_cells)?;
+        ensure_exact_zeros(device, &mut self.d_cell_offsets, n_cells + 1)?;
+        ensure_exact_zeros(device, &mut self.d_cell_atoms, n)?;
         ensure_exact_zeros(device, &mut self.d_sorted_pos, 3 * n)?;
         ensure_exact_zeros(device, &mut self.d_degrees, n)?;
 
+        device
+            .memset_zeros(self.d_cell_counts.as_mut().unwrap())
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+
         load_neighbor_kernels(device, profile)?;
-        let block = profile.block_size;
-        let cfg = LaunchConfig {
-            grid_dim: ((n as u32).div_ceil(block).max(1), 1, 1),
-            block_dim: (block, 1, 1),
+        let atom_block = profile.block_size.clamp(64, 512);
+        let atom_cfg = LaunchConfig {
+            grid_dim: ((n as u32).div_ceil(atom_block).max(1), 1, 1),
+            block_dim: (atom_block, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let prefix_cfg = LaunchConfig {
+            grid_dim: (1, 1, 1),
+            block_dim: (256, 1, 1),
+            shared_mem_bytes: 0,
+        };
+        let warp_cfg = LaunchConfig {
+            grid_dim: ((n as u32).div_ceil(WARPS_PER_BLOCK).max(1), 1, 1),
+            block_dim: (WARP_BLOCK_THREADS, 1, 1),
             shared_mem_bytes: 0,
         };
 
-        let gather_fn = device
-            .get_func(MODULE_NAME, "nl_gather_sorted_positions")
+        // 1. On-device spatial bin assignment & counting directly from `positions_dev`.
+        let assign_fn = device
+            .get_func(MODULE_NAME, "nl_assign_and_count_cells")
             .ok_or(GpuError::KernelLaunchFailed)?;
         unsafe {
-            gather_fn.launch(
-                cfg,
+            assign_fn.launch(
+                atom_cfg,
                 (
                     positions_dev,
-                    self.d_cell_atoms.as_ref().unwrap(),
+                    self.d_cell_matrix.as_ref().unwrap(),
+                    self.d_grid_dims.as_ref().unwrap(),
+                    self.d_atom_cell.as_mut().unwrap(),
+                    self.d_cell_counts.as_mut().unwrap(),
+                ),
+            )
+        }
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+
+        // 2. On-device exclusive prefix sum over spatial bins (`cell_offsets` & `cell_cursor`).
+        let prefix_fn = device
+            .get_func(MODULE_NAME, "nl_prefix_sum_cells")
+            .ok_or(GpuError::KernelLaunchFailed)?;
+        unsafe {
+            prefix_fn.launch(
+                prefix_cfg,
+                (
+                    self.d_cell_counts.as_ref().unwrap(),
+                    self.d_cell_offsets.as_mut().unwrap(),
+                    self.d_cell_cursor.as_mut().unwrap(),
+                    n_cells as i32,
+                ),
+            )
+        }
+        .map_err(|e| GpuError::Driver(e.to_string()))?;
+
+        // 3. Fused scatter of atom IDs and SoA coordinates into per-cell contiguous slots.
+        let scatter_fn = device
+            .get_func(MODULE_NAME, "nl_scatter_cell_atoms_soa")
+            .ok_or(GpuError::KernelLaunchFailed)?;
+        unsafe {
+            scatter_fn.launch(
+                atom_cfg,
+                (
+                    positions_dev,
+                    self.d_atom_cell.as_ref().unwrap(),
+                    self.d_cell_cursor.as_mut().unwrap(),
+                    self.d_cell_atoms.as_mut().unwrap(),
                     self.d_sorted_pos.as_mut().unwrap(),
                     n as i32,
                 ),
@@ -543,12 +807,13 @@ impl GpuVerletList {
         }
         .map_err(|e| GpuError::Driver(e.to_string()))?;
 
+        // 4. Warp-per-atom coalesced neighbor degree count.
         let count_fn = device
-            .get_func(MODULE_NAME, "nl_count_neighbors")
+            .get_func(MODULE_NAME, "nl_count_neighbors_warp")
             .ok_or(GpuError::KernelLaunchFailed)?;
         unsafe {
             count_fn.launch(
-                cfg,
+                warp_cfg,
                 (
                     positions_dev,
                     self.d_sorted_pos.as_ref().unwrap(),
@@ -564,6 +829,7 @@ impl GpuVerletList {
         }
         .map_err(|e| GpuError::Driver(e.to_string()))?;
 
+        // Host checked prefix sum over `degrees` (also checks total edge count & buffer capacity).
         self.host_degrees.resize(n, 0);
         device
             .dtoh_sync_copy_into(self.d_degrees.as_ref().unwrap(), &mut self.host_degrees)
@@ -594,13 +860,14 @@ impl GpuVerletList {
             );
         }
 
+        // 5. Warp-per-atom coalesced CSR neighbor fill + shared-memory Bitonic Sort.
         if total_edges > 0 {
             let fill_fn = device
-                .get_func(MODULE_NAME, "nl_fill_neighbors")
+                .get_func(MODULE_NAME, "nl_fill_neighbors_warp")
                 .ok_or(GpuError::KernelLaunchFailed)?;
             unsafe {
                 fill_fn.launch(
-                    cfg,
+                    warp_cfg,
                     (
                         positions_dev,
                         self.d_sorted_pos.as_ref().unwrap(),
