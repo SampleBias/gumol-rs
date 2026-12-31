@@ -154,9 +154,9 @@ extern "C" __global__ void nl_prefix_sum_cells(
     }
     __syncthreads();
 
-    for (int base = 0; base < n_cells; base += 256) {
-        int idx = base + tid;
-        int val = (idx < n_cells) ? cell_counts[idx] : 0;
+    for (long long base = 0; base < (long long)n_cells; base += 256LL) {
+        long long idx = base + (long long)tid;
+        int val = (idx < (long long)n_cells) ? cell_counts[idx] : 0;
         s_data[tid] = val;
         __syncthreads();
 
@@ -169,7 +169,7 @@ extern "C" __global__ void nl_prefix_sum_cells(
 
         int carry = s_carry;
         int excl = carry + s_data[tid] - val;
-        if (idx < n_cells) {
+        if (idx < (long long)n_cells) {
             cell_offsets[idx] = excl;
             cell_cursor[idx] = excl;
         }
@@ -682,14 +682,18 @@ impl GpuVerletList {
         let _timer = gumol_core::profiling::span("gpu_neighbor_list_build");
         let n = system.size();
 
-        self.reference_cell = Some(system.cell);
-        self.natoms = n;
-        self.cutoff = cutoff;
-        self.skin = skin;
+        // Invalidate cache metadata BEFORE any fallible buffer/kernel operation so a
+        // mid-rebuild failure can never leave stale or mismatched CSR eligible for reuse.
+        self.reference_cell = None;
+        self.natoms = 0;
 
         if n == 0 {
             upload_exact(device, &mut self.d_offsets, &[0_i32])?;
             ensure_exact_zeros(device, &mut self.d_neighbors, 1)?;
+            self.reference_cell = Some(system.cell);
+            self.natoms = 0;
+            self.cutoff = cutoff;
+            self.skin = skin;
             self.rebuilds += 1;
             return Ok(());
         }
@@ -711,7 +715,7 @@ impl GpuVerletList {
             .checked_mul(ny)
             .and_then(|v| v.checked_mul(nz))
             .ok_or_else(|| GpuError::Driver("neighbor cell grid dimensions overflow".into()))?;
-        if n_cells == 0 || n_cells > i32::MAX as usize {
+        if n_cells == 0 || n_cells >= i32::MAX as usize {
             return Err(GpuError::Driver(format!(
                 "neighbor cell count {n_cells} outside supported i32 range"
             )));
@@ -885,6 +889,10 @@ impl GpuVerletList {
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
+        self.reference_cell = Some(system.cell);
+        self.natoms = n;
+        self.cutoff = cutoff;
+        self.skin = skin;
         self.rebuilds += 1;
         Ok(())
     }

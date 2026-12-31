@@ -105,10 +105,23 @@ fn triclinic_charged_system() -> System {
 
 fn max_force_diff(a: &[Vector3D], b: &[Vector3D]) -> f64 {
     assert_eq!(a.len(), b.len());
-    a.iter()
-        .zip(b.iter())
-        .flat_map(|(u, v)| [0, 1, 2].map(|d| (u[d] - v[d]).abs()))
-        .fold(0.0, f64::max)
+    let mut max_diff = 0.0_f64;
+    for (i, (u, v)) in a.iter().zip(b.iter()).enumerate() {
+        for d in 0..3 {
+            assert!(
+                u[d].is_finite() && v[d].is_finite(),
+                "non-finite force component at atom {i} axis {d}: a={} b={}",
+                u[d],
+                v[d]
+            );
+            let diff = (u[d] - v[d]).abs();
+            assert!(diff.is_finite(), "non-finite force diff at atom {i} axis {d}");
+            if diff > max_diff {
+                max_diff = diff;
+            }
+        }
+    }
+    max_diff
 }
 
 #[test]
@@ -1388,7 +1401,8 @@ fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
     acc.set_gpu_neighbor_list(true);
     let provider = GpuForceProvider::new(acc).with_strict_mode(true);
 
-    // 1. Orthorhombic, skewed triclinic (with negative & wrapped coords), and infinite cells.
+    // 1. Orthorhombic, skewed triclinic (with negative & wrapped coords), infinite,
+    //    and multi-chunk (>256 spatial bins: 56 A / 7.8 A = 7 -> 7x7x7 = 343 bins) cells.
     let cells = [
         ("orthorhombic", UnitCell::ortho(22.0, 24.0, 26.0), 8.0, 6_usize),
         (
@@ -1398,7 +1412,13 @@ fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
             6,
         ),
         ("infinite", UnitCell::infinite(), 12.0, 4),
+        ("multi_chunk_343_bins", UnitCell::ortho(56.0, 56.0, 56.0), 6.0, 7),
     ];
+    assert_eq!(
+        gumol_core::sys::cell_bin_dimensions(&UnitCell::ortho(56.0, 56.0, 56.0), 7.8),
+        [7, 7, 7],
+        "multi-chunk fixture must span >256 spatial bins"
+    );
     for (label, cell, cutoff, side) in cells {
         let mut sys = System::with_cell(cell);
         let mut seed: u64 = 0x05_c0de_1234_5678;
@@ -1497,4 +1517,17 @@ fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
         dense_diff < 1e-10,
         "O5 >1024-neighbor fallback GPU Verlet vs CPU max diff = {dense_diff:.3e}"
     );
+    let mut acc_dense2 = try_accelerator().expect("second dense accelerator");
+    acc_dense2.set_gpu_neighbor_list(true);
+    let provider_dense2 = GpuForceProvider::new(acc_dense2).with_strict_mode(true);
+    let gpu_dense_2 = eval_gpu_forces(&provider_dense2, &dense);
+    for (i, (a, b)) in gpu_dense.iter().zip(&gpu_dense_2).enumerate() {
+        for d in 0..3 {
+            assert_eq!(
+                a[d].to_bits(),
+                b[d].to_bits(),
+                "O5 dense fallback bit-determinism mismatch atom {i} axis {d}"
+            );
+        }
+    }
 }
