@@ -65,6 +65,13 @@ pub fn max_displacement_squared(current: &[Vector3D], reference: &[Vector3D]) ->
     }
 }
 
+/// Compute spatial cell-bin grid dimensions `[nx, ny, nz]` for `cell` and
+/// `cell_size` using perpendicular face separations so a cutoff sphere spans
+/// at most one neighboring bin per fractional axis (including skewed cells).
+pub fn cell_bin_dimensions(cell: &UnitCell, cell_size: f64) -> [usize; 3] {
+    super::spatial_bins::dimensions(cell, cell_size)
+}
+
 /// Partition `positions` into deterministic periodic spatial bins sized for `cell_size`.
 ///
 /// Populates:

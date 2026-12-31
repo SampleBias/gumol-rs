@@ -8,10 +8,64 @@
 
 use cudarc::driver::{CudaDevice, CudaFunction, CudaSlice, DeviceSlice, LaunchAsync, LaunchConfig};
 use cudarc::nvrtc::{compile_ptx_with_opts, CompileOptions, Ptx};
+use gumol_core::Matrix3;
 use std::sync::Arc;
 
 use super::profile::GpuProfile;
 use crate::GpuError;
+
+/// Reusable device + host scratch buffers for deterministic block-reduced 3×3
+/// atomic virial accumulation (`grid_dim * 9` FP64 partials, zero FP atomics).
+#[derive(Default)]
+pub(crate) struct BlockVirialScratch {
+    device_buf: Option<CudaSlice<f64>>,
+    host_buf: Vec<f64>,
+}
+
+impl BlockVirialScratch {
+    pub(crate) fn ensure_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        n_blocks: u32,
+    ) -> Result<&mut CudaSlice<f64>, GpuError> {
+        let needed = (n_blocks as usize) * 9;
+        if self.device_buf.as_ref().is_none_or(|b| b.len() < needed) {
+            self.device_buf = Some(
+                device
+                    .alloc_zeros::<f64>(needed.max(9))
+                    .map_err(|_| GpuError::MemoryAllocationFailed)?,
+            );
+        }
+        Ok(self.device_buf.as_mut().unwrap())
+    }
+
+    pub(crate) fn download_sum(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        n_blocks: u32,
+    ) -> Result<Matrix3, GpuError> {
+        let needed = (n_blocks as usize) * 9;
+        if needed == 0 {
+            return Ok(Matrix3::zero());
+        }
+        self.host_buf.resize(needed, 0.0);
+        let buf = self.device_buf.as_ref().expect("block virials allocated");
+        device
+            .dtoh_sync_copy_into(&buf.slice(0..needed), &mut self.host_buf)
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let mut sum = [0.0_f64; 9];
+        for chunk in self.host_buf.chunks_exact(9) {
+            for c in 0..9 {
+                sum[c] += chunk[c];
+            }
+        }
+        Ok(Matrix3::new([
+            [sum[0], sum[1], sum[2]],
+            [sum[3], sum[4], sum[5]],
+            [sum[6], sum[7], sum[8]],
+        ]))
+    }
+}
 
 /// Number of doubles per pair-type parameter block in the GPU parameter table.
 pub const PAIR_PARAMS_SIZE: usize = 24;
@@ -617,6 +671,171 @@ extern "C" __global__ void fused_nonbonded_csr_cell(
     forces[3 * i + 1] = fy;
     forces[3 * i + 2] = fz;
 }
+
+__device__ __forceinline__ void block_reduce_virial9(
+    const double v[9],
+    double* __restrict__ block_virials
+) {
+    __shared__ double s_red[1024];
+    int tid = threadIdx.x;
+    int p2 = 1;
+    while (p2 < blockDim.x) p2 <<= 1;
+    for (int c = 0; c < 9; ++c) {
+        s_red[tid] = v[c];
+        __syncthreads();
+        for (int s = p2 >> 1; s > 0; s >>= 1) {
+            if (tid < s && tid + s < blockDim.x) {
+                s_red[tid] += s_red[tid + s];
+            }
+            __syncthreads();
+        }
+        if (tid == 0) {
+            block_virials[(long long)blockIdx.x * 9LL + c] = s_red[0];
+        }
+        __syncthreads();
+    }
+}
+
+extern "C" __global__ void general_forces_csr_cell_virial(
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_types,
+    double* __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const int n_atoms, const int n_types,
+    const double* __restrict__ cell_matrix,
+    const int* __restrict__ offsets, const int* __restrict__ neighbors,
+    double* __restrict__ block_virials
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n_atoms) {
+        const FastCell fc = load_fast_cell(cell_matrix);
+        const double xi = positions[3*i];
+        const double yi = positions[3*i+1];
+        const double zi = positions[3*i+2];
+        const int ti_row = atom_types[i] * n_types;
+        double fx = 0.0, fy = 0.0, fz = 0.0;
+        const int begin = offsets[i];
+        const int end = offsets[i + 1];
+        for (int k = begin; k < end; ++k) {
+            int j = neighbors[k];
+            double dx = xi - positions[3*j];
+            double dy = yi - positions[3*j+1];
+            double dz = zi - positions[3*j+2];
+            apply_fast_pbc(dx, dy, dz, fc);
+            const double* pp = &pair_params[(ti_row + atom_types[j])*PAIR_PARAMS_SIZE];
+            double r2 = dx*dx + dy*dy + dz*dz;
+            if (r2 >= pp[1]*pp[1] || r2 <= 1e-20) continue;
+            double scale;
+            int pot = (int)pp[0];
+            if (pot == POT_LJ && pp[20] == 0.0) {
+                double inv_r = rsqrt(r2);
+                double inv_r2 = inv_r * inv_r;
+                double s2 = pp[2]*pp[2]*inv_r2;
+                double s6 = s2*s2*s2;
+                scale = 24.0*pp[3]*(2.0*s6*s6 - s6)*inv_r2;
+            } else if (pot == POT_LJ_AB && pp[20] == 0.0) {
+                if (pp[2] == 0.0 && pp[3] == 0.0) {
+                    scale = 0.0;
+                } else {
+                    double inv_r = rsqrt(r2);
+                    double inv_r2 = inv_r * inv_r;
+                    double inv_r6 = inv_r2 * inv_r2 * inv_r2;
+                    scale = (12.0*pp[2]*inv_r6 - 6.0*pp[3])*inv_r6*inv_r2;
+                }
+            } else {
+                double r = sqrt(r2);
+                scale = compute_pair_force(r, pp)/r;
+            }
+            double fix = scale * dx;
+            double fiy = scale * dy;
+            double fiz = scale * dz;
+            fx += fix; fy += fiy; fz += fiz;
+            double h = 0.5;
+            v[0] += h * fix * dx; v[1] += h * fix * dy; v[2] += h * fix * dz;
+            v[3] += h * fiy * dx; v[4] += h * fiy * dy; v[5] += h * fiy * dz;
+            v[6] += h * fiz * dx; v[7] += h * fiz * dy; v[8] += h * fiz * dz;
+        }
+        forces[3*i] = fx; forces[3*i+1] = fy; forces[3*i+2] = fz;
+    }
+    block_reduce_virial9(v, block_virials);
+}
+
+extern "C" __global__ void general_forces_tiled_cell_virial(
+    const double* __restrict__ positions,
+    const int*    __restrict__ atom_types,
+    double*       __restrict__ forces,
+    const double* __restrict__ pair_params,
+    const double* __restrict__ cell_matrix,
+    const int     n_atoms,
+    const int     n_types,
+    double*       __restrict__ block_virials
+) {
+    __shared__ double s_pos[TILE_SIZE * 3];
+    __shared__ int    s_type[TILE_SIZE];
+
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    double xi = 0.0, yi = 0.0, zi = 0.0;
+    int type_i = 0;
+    if (i < n_atoms) {
+        xi = positions[3 * i];
+        yi = positions[3 * i + 1];
+        zi = positions[3 * i + 2];
+        type_i = atom_types[i];
+    }
+
+    double fxi = 0.0, fyi = 0.0, fzi = 0.0;
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int n_tiles = (n_atoms + TILE_SIZE - 1) / TILE_SIZE;
+    for (int tile = 0; tile < n_tiles; tile++) {
+        int j_load = tile * TILE_SIZE + threadIdx.x;
+        if (j_load < n_atoms) {
+            s_pos[threadIdx.x * 3]     = positions[3 * j_load];
+            s_pos[threadIdx.x * 3 + 1] = positions[3 * j_load + 1];
+            s_pos[threadIdx.x * 3 + 2] = positions[3 * j_load + 2];
+            s_type[threadIdx.x]        = atom_types[j_load];
+        }
+        __syncthreads();
+
+        if (i < n_atoms) {
+            int tile_end = min(TILE_SIZE, n_atoms - tile * TILE_SIZE);
+            for (int s = 0; s < tile_end; s++) {
+                int j = tile * TILE_SIZE + s;
+                if (j == i) continue;
+
+                double dx = xi - s_pos[s * 3];
+                double dy = yi - s_pos[s * 3 + 1];
+                double dz = zi - s_pos[s * 3 + 2];
+                apply_cell_pbc(dx, dy, dz, cell_matrix);
+
+                double r2 = dx * dx + dy * dy + dz * dz;
+                int type_j = s_type[s];
+                const double* pp = &pair_params[(type_i * n_types + type_j) * PAIR_PARAMS_SIZE];
+                double cutoff = pp[1];
+                if (r2 >= cutoff * cutoff || r2 <= 1e-20) continue;
+
+                double r = sqrt(r2);
+                if (r <= 1e-10) continue;
+                double scale = compute_pair_force(r, pp) / r;
+                double fix = scale * dx;
+                double fiy = scale * dy;
+                double fiz = scale * dz;
+                fxi += fix; fyi += fiy; fzi += fiz;
+                v[0] += 0.5 * fix * dx; v[1] += 0.5 * fix * dy; v[2] += 0.5 * fix * dz;
+                v[3] += 0.5 * fiy * dx; v[4] += 0.5 * fiy * dy; v[5] += 0.5 * fiy * dz;
+                v[6] += 0.5 * fiz * dx; v[7] += 0.5 * fiz * dy; v[8] += 0.5 * fiz * dz;
+            }
+        }
+        __syncthreads();
+    }
+
+    if (i < n_atoms) {
+        forces[3 * i]     = fxi;
+        forces[3 * i + 1] = fyi;
+        forces[3 * i + 2] = fzi;
+    }
+    block_reduce_virial9(v, block_virials);
+}
 "#;
 
 // ============================================================================
@@ -793,6 +1012,8 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
         && device.has_func("gumol_general", "general_forces_csr")
         && device.has_func("gumol_general", "general_forces_tiled_cell")
         && device.has_func("gumol_general", "general_forces_csr_cell")
+        && device.has_func("gumol_general", "general_forces_csr_cell_virial")
+        && device.has_func("gumol_general", "general_forces_tiled_cell_virial")
         && device.has_func("gumol_general", "fused_nonbonded_csr_cell")
     {
         return Ok(());
@@ -808,6 +1029,8 @@ fn load_generalized_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Re
                 "general_forces_csr",
                 "general_forces_tiled_cell",
                 "general_forces_csr_cell",
+                "general_forces_csr_cell_virial",
+                "general_forces_tiled_cell_virial",
                 "fused_nonbonded_csr_cell",
             ],
         )
@@ -984,6 +1207,129 @@ pub(crate) fn launch_general_forces_tiled_cell(
     }
     .map_err(|_| GpuError::KernelLaunchFailed)?;
     Ok(())
+}
+
+/// Launch pair forces and deterministic block-reduced atomic virial over a CSR neighbor list.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn launch_general_forces_csr_cell_virial(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+    cell_matrix: &CudaSlice<f64>,
+    offsets: &CudaSlice<i32>,
+    neighbors: &CudaSlice<i32>,
+    scratch: &mut BlockVirialScratch,
+) -> Result<Matrix3, GpuError> {
+    if n_atoms == 0 {
+        return Ok(Matrix3::zero());
+    }
+    assert!(positions.len() >= 3 * n_atoms, "positions buffer too small");
+    assert!(atom_types.len() >= n_atoms, "atom_types buffer too small");
+    assert!(forces.len() >= 3 * n_atoms, "forces buffer too small");
+    assert!(
+        pair_params.len() >= n_types * n_types * PAIR_PARAMS_SIZE,
+        "pair_params buffer too small"
+    );
+    assert!(
+        cell_matrix.len() >= crate::memory::CELL_MATRIX_LEN,
+        "cell_matrix buffer too small"
+    );
+    assert!(offsets.len() > n_atoms, "CSR offsets buffer too small");
+    load_generalized_kernel(device, profile)?;
+    let func = device
+        .get_func("gumol_general", "general_forces_csr_cell_virial")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block = profile.block_size.clamp(1, 1024);
+    let grid = (n_atoms as u32).div_ceil(block).max(1);
+    let block_virials = scratch.ensure_device(device, grid)?;
+    let cfg = LaunchConfig {
+        grid_dim: (grid, 1, 1),
+        block_dim: (block, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                n_atoms as i32,
+                n_types as i32,
+                cell_matrix,
+                offsets,
+                neighbors,
+                block_virials,
+            ),
+        )
+    }
+    .map_err(|e| GpuError::Driver(e.to_string()))?;
+    scratch.download_sum(device, grid)
+}
+
+/// Launch tiled O(N²) pair forces and deterministic block-reduced atomic virial.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn launch_general_forces_tiled_cell_virial(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    atom_types: &CudaSlice<i32>,
+    forces: &mut CudaSlice<f64>,
+    pair_params: &CudaSlice<f64>,
+    cell_matrix: &CudaSlice<f64>,
+    n_atoms: usize,
+    n_types: usize,
+    scratch: &mut BlockVirialScratch,
+) -> Result<Matrix3, GpuError> {
+    if n_atoms == 0 {
+        return Ok(Matrix3::zero());
+    }
+    assert!(positions.len() >= 3 * n_atoms, "positions buffer too small");
+    assert!(atom_types.len() >= n_atoms, "atom_types buffer too small");
+    assert!(forces.len() >= 3 * n_atoms, "forces buffer too small");
+    assert!(
+        pair_params.len() >= n_types * n_types * PAIR_PARAMS_SIZE,
+        "pair_params buffer too small"
+    );
+    assert!(
+        cell_matrix.len() >= crate::memory::CELL_MATRIX_LEN,
+        "cell_matrix buffer too small"
+    );
+    load_generalized_kernel(device, profile)?;
+    let func: CudaFunction = device
+        .get_func("gumol_general", "general_forces_tiled_cell_virial")
+        .ok_or(GpuError::KernelLaunchFailed)?;
+    let block_size = 128_u32;
+    let grid_size = (n_atoms as u32).div_ceil(block_size).max(1);
+    let block_virials = scratch.ensure_device(device, grid_size)?;
+    let cfg = LaunchConfig {
+        grid_dim: (grid_size, 1, 1),
+        block_dim: (block_size, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    unsafe {
+        func.launch(
+            cfg,
+            (
+                positions,
+                atom_types,
+                forces,
+                pair_params,
+                cell_matrix,
+                n_atoms as i32,
+                n_types as i32,
+                block_virials,
+            ),
+        )
+    }
+    .map_err(|e| GpuError::Driver(e.to_string()))?;
+    scratch.download_sum(device, grid_size)
 }
 
 /// Launch pair forces over a contiguous, skin-padded Verlet adjacency list.
@@ -1435,11 +1781,119 @@ extern "C" __global__ void coulomb_real_space_csr_forces_only(
 ) {
     coulomb_sum<true, false>(positions, charges, forces, nullptr, nullptr, params, n, mode, offsets, neighbors);
 }
+
+template<bool use_neighbors>
+__device__ void coulomb_sum_virial_blocks(
+    const double* __restrict__ positions,
+    const double* __restrict__ charges,
+    double* __restrict__ forces,
+    double* __restrict__ block_virials,
+    const double* __restrict__ params,
+    int n,
+    int mode, const int* offsets, const int* neighbors
+) {
+    __shared__ double s_red[1024];
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) {
+        const double alpha = params[0];
+        const double cutoff = params[1];
+        const double force_shift = params[3];
+        const double prefactor = params[4];
+        const double two_over_sqrt_pi = params[5];
+        const double alpha_two_over_sqrt_pi = alpha * two_over_sqrt_pi;
+        const double alpha2 = alpha * alpha;
+        const FastCoulombCell fc = load_coulomb_cell(&params[6]);
+        const double cutoff2 = cutoff * cutoff;
+
+        const double qi = charges[i];
+        const double xi = positions[3 * i];
+        const double yi = positions[3 * i + 1];
+        const double zi = positions[3 * i + 2];
+
+        double fx = 0.0, fy = 0.0, fz = 0.0;
+        const int begin = use_neighbors ? offsets[i] : 0;
+        const int end = use_neighbors ? offsets[i + 1] : n;
+        for (int k = begin; k < end; ++k) {
+            const int j = use_neighbors ? neighbors[k] : k;
+            if (j == i) continue;
+            const double qj = charges[j];
+            const double qiqj = qi * qj;
+            if (qiqj == 0.0) continue;
+
+            double dx = xi - positions[3 * j];
+            double dy = yi - positions[3 * j + 1];
+            double dz = zi - positions[3 * j + 2];
+            apply_coulomb_pbc(dx, dy, dz, fc);
+
+            const double r2 = dx * dx + dy * dy + dz * dz;
+            if (r2 > cutoff2 || r2 < 1e-24) continue;
+            const double inv_r = rsqrt(r2);
+            const double inv_r2 = inv_r * inv_r;
+            const double r = r2 * inv_r;
+            const double erfc_ar = erfc(alpha * r);
+            const double exp_term = exp(-alpha2 * r2);
+
+            double scale;
+            if (mode == 0) {
+                const double factor = erfc_ar * inv_r2 + alpha_two_over_sqrt_pi * exp_term * inv_r;
+                scale = qiqj * (factor - force_shift) * prefactor * inv_r;
+            } else {
+                const double damping = alpha_two_over_sqrt_pi * exp_term;
+                scale = qiqj * prefactor * (damping + erfc_ar * inv_r) * inv_r2;
+            }
+            const double fix = scale * dx;
+            const double fiy = scale * dy;
+            const double fiz = scale * dz;
+            fx += fix; fy += fiy; fz += fiz;
+            v[0] += 0.5 * fix * dx; v[1] += 0.5 * fix * dy; v[2] += 0.5 * fix * dz;
+            v[3] += 0.5 * fiy * dx; v[4] += 0.5 * fiy * dy; v[5] += 0.5 * fiy * dz;
+            v[6] += 0.5 * fiz * dx; v[7] += 0.5 * fiz * dy; v[8] += 0.5 * fiz * dz;
+        }
+        forces[3 * i] = fx;
+        forces[3 * i + 1] = fy;
+        forces[3 * i + 2] = fz;
+    }
+
+    int tid = threadIdx.x;
+    int p2 = 1;
+    while (p2 < blockDim.x) p2 <<= 1;
+    for (int c = 0; c < 9; ++c) {
+        s_red[tid] = v[c];
+        __syncthreads();
+        for (int s = p2 >> 1; s > 0; s >>= 1) {
+            if (tid < s && tid + s < blockDim.x) {
+                s_red[tid] += s_red[tid + s];
+            }
+            __syncthreads();
+        }
+        if (tid == 0) {
+            block_virials[(long long)blockIdx.x * 9LL + c] = s_red[0];
+        }
+        __syncthreads();
+    }
+}
+
+extern "C" __global__ void coulomb_real_space_virial_blocks(
+    const double* positions, const double* charges, double* forces,
+    double* block_virials, const double* params, int n, int mode
+) {
+    coulomb_sum_virial_blocks<false>(positions, charges, forces, block_virials, params, n, mode, nullptr, nullptr);
+}
+
+extern "C" __global__ void coulomb_real_space_csr_virial_blocks(
+    const double* positions, const double* charges, double* forces,
+    double* block_virials, const double* params, int n, int mode,
+    const int* offsets, const int* neighbors
+) {
+    coulomb_sum_virial_blocks<true>(positions, charges, forces, block_virials, params, n, mode, offsets, neighbors);
+}
 "#;
 
 fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
     if device.has_func("gumol_coulomb", "coulomb_real_space")
         && device.has_func("gumol_coulomb", "coulomb_real_space_csr_forces_only")
+        && device.has_func("gumol_coulomb", "coulomb_real_space_csr_virial_blocks")
     {
         return Ok(());
     }
@@ -1453,6 +1907,8 @@ fn load_coulomb_kernel(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
                 "coulomb_real_space_csr",
                 "coulomb_real_space_forces_only",
                 "coulomb_real_space_csr_forces_only",
+                "coulomb_real_space_virial_blocks",
+                "coulomb_real_space_csr_virial_blocks",
             ],
         )
         .map_err(|e| GpuError::Driver(e.to_string()))?;
@@ -1614,4 +2070,60 @@ pub(crate) fn launch_coulomb_forces_only(
         }
     };
     launched.map_err(|_| GpuError::KernelLaunchFailed)
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "mirrors the two CUDA entry points"
+)]
+pub(crate) fn launch_coulomb_forces_and_virial(
+    device: &Arc<CudaDevice>,
+    profile: &GpuProfile,
+    positions: &CudaSlice<f64>,
+    charges: &CudaSlice<f64>,
+    forces: &mut CudaSlice<f64>,
+    params: &CudaSlice<f64>,
+    n_atoms: usize,
+    mode: i32,
+    neighbors: Option<(&CudaSlice<i32>, &CudaSlice<i32>)>,
+    scratch: &mut BlockVirialScratch,
+) -> Result<Matrix3, GpuError> {
+    if n_atoms == 0 {
+        return Ok(Matrix3::zero());
+    }
+    if n_atoms > i32::MAX as usize / 3
+        || !(1..=1024).contains(&profile.block_size)
+        || positions.len() < 3 * n_atoms
+        || charges.len() < n_atoms
+        || forces.len() < 3 * n_atoms
+        || params.len() < 28
+    {
+        return Err(GpuError::DeviceNotSupported);
+    }
+    load_coulomb_kernel(device, profile)?;
+    let name = if neighbors.is_some() {
+        "coulomb_real_space_csr_virial_blocks"
+    } else {
+        "coulomb_real_space_virial_blocks"
+    };
+    let func = device.get_func("gumol_coulomb", name).ok_or(GpuError::KernelLaunchFailed)?;
+    let n = n_atoms as i32;
+    let grid = (n_atoms as u32).div_ceil(profile.block_size).max(1);
+    let block_virials = scratch.ensure_device(device, grid)?;
+    let cfg = LaunchConfig {
+        grid_dim: (grid, 1, 1),
+        block_dim: (profile.block_size, 1, 1),
+        shared_mem_bytes: 0,
+    };
+    let launched = unsafe {
+        match neighbors {
+            Some((offsets, atoms)) => func.launch(
+                cfg,
+                (positions, charges, forces, block_virials, params, n, mode, offsets, atoms),
+            ),
+            None => func.launch(cfg, (positions, charges, forces, block_virials, params, n, mode)),
+        }
+    };
+    launched.map_err(|_| GpuError::KernelLaunchFailed)?;
+    scratch.download_sum(device, grid)
 }

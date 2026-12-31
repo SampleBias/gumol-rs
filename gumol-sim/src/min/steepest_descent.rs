@@ -2,10 +2,12 @@
 // Copyright (C) Gumol's contributors — BSD license
 
 use soa_derive::soa_zip;
-use std::f64;
 
 use super::{Minimizer, Tolerance};
+use crate::SimulationError;
 use gumol_core::{units, DegreesOfFreedom, System};
+
+const MAX_LINE_SEARCH_HALVINGS: usize = 64;
 
 /// Steepest descent minimization algorithm.
 ///
@@ -34,17 +36,41 @@ impl Minimizer for SteepestDescent {
     }
 
     fn minimize(&mut self, system: &mut System) -> Tolerance {
-        // Store the current coordinates
+        self.try_minimize(system).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    fn try_minimize(&mut self, system: &mut System) -> Result<Tolerance, SimulationError> {
+        // Store the current coordinates and validate finiteness before energy/force evaluation.
         let prevpos = system.particles().position.to_vec();
+        for (i, pos) in prevpos.iter().enumerate() {
+            if !pos[0].is_finite() || !pos[1].is_finite() || !pos[2].is_finite() {
+                return Err(SimulationError::Integration(format!(
+                    "steepest descent encountered non-finite coordinate at atom {i}"
+                )));
+            }
+        }
 
         let mut gamma_changed = false;
         system.update_neighbor_list();
-        system.forces_into(&mut self.forces);
+        system.try_forces_into(&mut self.forces)?;
+        for (i, force) in self.forces.iter().enumerate() {
+            if !force[0].is_finite() || !force[1].is_finite() || !force[2].is_finite() {
+                return Err(SimulationError::Integration(format!(
+                    "steepest descent encountered non-finite initial force at atom {i}"
+                )));
+            }
+        }
         let initial_energy = system.potential_energy();
-        let mut energy;
+        if !initial_energy.is_finite() {
+            return Err(SimulationError::Integration(
+                "steepest descent encountered non-finite initial potential energy".into(),
+            ));
+        }
+        let mut energy = initial_energy;
+        let mut accepted = false;
         // Update coordinates, reducing gamma until we find a configuration of
-        // lower energy
-        loop {
+        // lower energy (bounded to prevent infinite stalling on flat/NaN surfaces).
+        for _ in 0..MAX_LINE_SEARCH_HALVINGS {
             for (position, prevpos, force) in
                 soa_zip!(system.particles_mut(), [mut position], &prevpos, &self.forces)
             {
@@ -53,11 +79,26 @@ impl Minimizer for SteepestDescent {
 
             system.update_neighbor_list();
             energy = system.potential_energy();
-            if energy <= initial_energy {
+            if energy.is_finite() && energy <= initial_energy {
+                accepted = true;
                 break;
             }
             self.gamma /= 2.0;
             gamma_changed = true;
+            if self.gamma <= 1e-30 {
+                break;
+            }
+        }
+
+        if !accepted {
+            for (position, prev) in system.positions_mut().iter_mut().zip(&prevpos) {
+                *position = *prev;
+            }
+            system.update_neighbor_list();
+            return Err(SimulationError::Integration(format!(
+                "steepest descent line search failed to decrease energy from {initial_energy:.6e} (last energy {energy:.6e}, gamma={:.3e})",
+                self.gamma
+            )));
         }
 
         // If we had a successful iteration without needing to reduce gamma,
@@ -68,11 +109,23 @@ impl Minimizer for SteepestDescent {
 
         // Recompute the forces at the accepted position so the convergence
         // metric reflects the final configuration, not the starting one
-        system.forces_into(&mut self.forces);
-        return Tolerance {
-            energy: energy,
-            force2: self.forces.iter().map(|&f| f.norm2()).fold(f64::NAN, f64::max),
-        };
+        system.try_forces_into(&mut self.forces)?;
+        let mut max_force2 = 0.0_f64;
+        for (i, force) in self.forces.iter().enumerate() {
+            let f2 = force.norm2();
+            if !f2.is_finite() {
+                return Err(SimulationError::Integration(format!(
+                    "steepest descent encountered non-finite force at atom {i}"
+                )));
+            }
+            if f2 > max_force2 {
+                max_force2 = f2;
+            }
+        }
+        Ok(Tolerance {
+            energy,
+            force2: max_force2,
+        })
     }
 }
 

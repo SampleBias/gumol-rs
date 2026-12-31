@@ -265,6 +265,12 @@ pub trait CoulombicPotential: GlobalPotential + BoxCloneCoulombic {
     fn pme_reciprocal_params(&self, _configuration: &Configuration) -> Option<PmeReciprocalParams> {
         None
     }
+
+    /// Prepared PME half-spectrum virial influence tuples packed as 6 doubles per
+    /// spectrum point `[prefactor, kx, ky, kz, factor, mult]` for GPU SPME virial.
+    fn pme_reciprocal_virial_influences(&self, _configuration: &Configuration) -> Option<Vec<f64>> {
+        None
+    }
 }
 
 /// Read-only snapshot of prepared PME reciprocal-mesh parameters for GPU offloading.
@@ -411,6 +417,208 @@ pub fn apply_coulomb_scale_deltas_forces_only(
                 forces[j] -= force;
             }
         }
+    }
+}
+
+/// Apply pre-filtered intramolecular Coulomb exclusion / 1–4 scaling force and
+/// atomic-virial deltas (exact match to `apply_coulomb_scale_deltas_forces_only`).
+pub fn apply_coulomb_scale_deltas_forces_and_virial(
+    configuration: &Configuration,
+    kernel: RealSpaceKernel,
+    pairs: &[(usize, usize, f64, f64)],
+    forces: &mut [Vector3D],
+) -> Matrix3 {
+    use crate::consts::FOUR_PI_EPSILON_0;
+    use crate::math::{erf, erfc};
+    use rayon::prelude::*;
+    use std::f64::consts::FRAC_2_SQRT_PI;
+
+    #[inline]
+    fn ewald_force_pair(alpha: f64, cutoff: f64, scale: f64, qiqj: f64, r: f64) -> f64 {
+        if r > cutoff && scale == 1.0 {
+            return 0.0;
+        }
+        let coulomb = qiqj / FOUR_PI_EPSILON_0;
+        let damping = alpha * FRAC_2_SQRT_PI * f64::exp(-alpha * alpha * r * r);
+        if scale == 1.0 {
+            coulomb / (r * r) * (damping + erfc(alpha * r) / r)
+        } else if scale == 0.0 {
+            coulomb / (r * r) * (damping - erf(alpha * r) / r)
+        } else {
+            coulomb / (r * r) * (damping + (scale - erf(alpha * r)) / r)
+        }
+    }
+
+    #[inline]
+    fn pair_delta(
+        configuration: &Configuration,
+        kernel: RealSpaceKernel,
+        i: usize,
+        j: usize,
+        qiqj: f64,
+        scale: f64,
+    ) -> Option<(usize, usize, Vector3D, Matrix3)> {
+        if qiqj == 0.0 || scale == 1.0 {
+            return None;
+        }
+        let rij = configuration.nearest_image(i, j);
+        let distance = rij.norm();
+        if distance < 1e-12 {
+            return None;
+        }
+        let force_scalar = match kernel {
+            RealSpaceKernel::Ewald { alpha, cutoff } => {
+                ewald_force_pair(alpha, cutoff, scale, qiqj, distance)
+                    - ewald_force_pair(alpha, cutoff, 1.0, qiqj, distance)
+            }
+            RealSpaceKernel::Wolf {
+                alpha,
+                cutoff,
+                force_shift,
+                ..
+            } => {
+                if distance > cutoff {
+                    return None;
+                }
+                let r2 = distance * distance;
+                let ar = alpha * distance;
+                let factor = erfc(ar) / r2 + alpha * FRAC_2_SQRT_PI * f64::exp(-ar * ar) / distance;
+                let force_pair = qiqj * (factor - force_shift) / (distance * FOUR_PI_EPSILON_0);
+                (scale - 1.0) * force_pair
+            }
+        };
+        if force_scalar == 0.0 {
+            None
+        } else {
+            let force = force_scalar * rij;
+            Some((i, j, force, force.tensorial(&rij)))
+        }
+    }
+
+    let mut virial = Matrix3::zero();
+    if pairs.len() >= 1024 {
+        let chunks: Vec<(Vec<(usize, usize, Vector3D)>, Matrix3)> = pairs
+            .par_chunks(1024)
+            .map(|chunk| {
+                let mut out = Vec::with_capacity(chunk.len());
+                let mut local_v = Matrix3::zero();
+                for &(i, j, qiqj, scale) in chunk {
+                    if let Some((a, b, force, dv)) =
+                        pair_delta(configuration, kernel, i, j, qiqj, scale)
+                    {
+                        out.push((a, b, force));
+                        local_v += dv;
+                    }
+                }
+                (out, local_v)
+            })
+            .collect();
+        for (chunk, local_v) in chunks {
+            virial += local_v;
+            for (i, j, force) in chunk {
+                forces[i] += force;
+                forces[j] -= force;
+            }
+        }
+    } else {
+        for &(i, j, qiqj, scale) in pairs {
+            if let Some((i, j, force, dv)) = pair_delta(configuration, kernel, i, j, qiqj, scale) {
+                forces[i] += force;
+                forces[j] -= force;
+                virial += dv;
+            }
+        }
+    }
+    virial
+}
+
+/// Minimum fixed-point fractional shift accepted for deterministic GPU SPME.
+/// At `shift >= 30`, `1 LSB <= 2^-30 ≈ 9.31e-10 e`; systems with astronomical
+/// total charge that cannot fit within signed 64-bit headroom at `shift >= 30`
+/// return `Ok(None)` so deterministic mode falls back cleanly to validated
+/// deterministic CPU SPME rather than silently using FP64 `atomicAdd`.
+pub const PME_MIN_FIXED_POINT_SHIFT: u32 = 30;
+/// Maximum fixed-point fractional shift used for deterministic GPU SPME (`2^46`).
+pub const PME_MAX_FIXED_POINT_SHIFT: u32 = 46;
+
+/// Choose the largest exact power-of-two fixed-point scale `2^shift` (and exact
+/// inverse `2^-shift`) in `[PME_MIN_FIXED_POINT_SHIFT, PME_MAX_FIXED_POINT_SHIFT]`
+/// that unconditionally guarantees zero signed 64-bit wraparound for ANY particle
+/// positions, grid dimensions, or thread interleaving:
+///
+/// ```text
+/// max |fixed_grid[idx]| <= (sum_i |q_i|) * 2^shift + 0.5 * N * order^3 < 2^62
+/// ```
+pub fn pme_fixed_point_scale(
+    charges: &[f64],
+    order: usize,
+) -> Result<Option<(f64, f64)>, &'static str> {
+    let mut sum_abs = 0.0_f64;
+    for &q in charges {
+        if !q.is_finite() {
+            return Err("non-finite charge encountered in GPU PME");
+        }
+        sum_abs += q.abs();
+    }
+    if !sum_abs.is_finite() {
+        return Ok(None);
+    }
+    let stencil_writes = (charges.len() as f64) * (order as f64).powi(3);
+    let rounding_bound = 0.5 * stencil_writes;
+    let limit = (1_u64 << 62) as f64;
+    if !rounding_bound.is_finite() || rounding_bound >= limit {
+        return Ok(None);
+    }
+    for shift in (PME_MIN_FIXED_POINT_SHIFT..=PME_MAX_FIXED_POINT_SHIFT).rev() {
+        let scale = (1_u64 << shift) as f64;
+        let worst_case = sum_abs * scale + rounding_bound;
+        if worst_case.is_finite() && worst_case < limit {
+            let inv_scale = (-(shift as f64)).exp2();
+            return Ok(Some((scale, inv_scale)));
+        }
+    }
+    Ok(None)
+}
+
+#[cfg(test)]
+mod pme_fixed_point_tests {
+    use super::*;
+
+    #[test]
+    fn fixed_point_scale_prevents_signed_64_wrap_on_vers_counterexample() {
+        // Exact O7-VERS-01 counterexample: 131,072 unit charges all landing on one voxel at order 2.
+        let charges = vec![1.0_f64; 131_072];
+        let (scale, inv_scale) = pme_fixed_point_scale(&charges, 2)
+            .expect("valid charges")
+            .expect("131,072 unit charges must qualify for fixed-point GPU PME");
+        assert!(scale < (1_u64 << 46) as f64, "shift 46 would wrap at 2^63; got scale={scale}");
+
+        let mut acc: u64 = 0;
+        for &q in &charges {
+            let fixed = (q * scale).round_ties_even() as i64;
+            acc = acc.wrapping_add(fixed as u64);
+        }
+        let decoded = (acc as i64) as f64 * inv_scale;
+        assert_eq!(decoded, 131_072.0, "signed decode must match exact +131,072 without wrap");
+    }
+
+    #[test]
+    fn fixed_point_scale_covers_cxcr4_scale_and_rejects_extreme_or_nan() {
+        let cxcr4_like = vec![-1.0_f64; 266_968];
+        let (scale, inv_scale) = pme_fixed_point_scale(&cxcr4_like, 6)
+            .expect("valid charges")
+            .expect("CXCR4-scale total charge must qualify");
+        assert!(inv_scale <= 1e-12, "LSB must stay <= 1e-12 e (got {inv_scale:.3e})");
+        let worst = 266_968.0 * scale + 0.5 * 266_968.0 * 216.0;
+        assert!(worst < (1_u64 << 62) as f64, "worst-case accumulator must stay < 2^62");
+
+        let huge = vec![1e10_f64; 10];
+        assert!(
+            pme_fixed_point_scale(&huge, 6).expect("finite huge").is_none(),
+            "extreme total charge must return None to route to deterministic CPU PME"
+        );
+        assert!(pme_fixed_point_scale(&[1.0, f64::NAN], 6).is_err());
+        assert!(pme_fixed_point_scale(&[f64::INFINITY], 6).is_err());
     }
 }
 

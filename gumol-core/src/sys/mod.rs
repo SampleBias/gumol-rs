@@ -35,7 +35,8 @@ pub use self::cache::EnergyCache;
 
 mod neighbor;
 pub use self::neighbor::{
-    build_cell_bins, max_displacement_squared, NeighborList, NeighborListSource,
+    build_cell_bins, cell_bin_dimensions, max_displacement_squared, NeighborList,
+    NeighborListSource,
 };
 
 mod chfl;

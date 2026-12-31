@@ -30,7 +30,7 @@
 //! (`system.enable_neighbor_list()`). Below the profile's
 //! [`GpuProfile::min_atoms_for_gpu`] threshold the GPU path is skipped.
 
-use gumol_core::{CellShape, ParticleKind};
+use gumol_core::{CellShape, Matrix3, ParticleKind};
 use gumol_core::{System, Vector3D};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -70,6 +70,7 @@ struct PersistentState {
     pair_params: Option<CudaSlice<f64>>,
     host_types: Vec<i32>,
     host_params: Vec<f64>,
+    virial_scratch: kernels::BlockVirialScratch,
 }
 
 #[derive(Default)]
@@ -206,6 +207,7 @@ pub struct GpuAccelerator {
     gpu_fused_nonbonded: bool,
     gpu_integrator: bool,
     gpu_pme: bool,
+    gpu_pme_deterministic: bool,
     coulomb: Mutex<Option<coulomb::CoulombBuffers>>,
     pme_gpu: Mutex<Option<pme_gpu::GpuPmeState>>,
 }
@@ -229,6 +231,10 @@ fn env_flag_default_true(name: &str) -> bool {
 
 fn gpu_pme_default() -> bool {
     env_flag_default_true("GUMOL_GPU_PME")
+}
+
+fn gpu_pme_deterministic_default() -> bool {
+    env_flag_default_true("GUMOL_GPU_PME_DETERMINISTIC")
 }
 
 fn gpu_neighbors_default() -> bool {
@@ -303,6 +309,7 @@ impl GpuAccelerator {
             gpu_fused_nonbonded: gpu_fused_nonbonded_default(),
             gpu_integrator: gpu_integrator_default(),
             gpu_pme: gpu_pme_default(),
+            gpu_pme_deterministic: gpu_pme_deterministic_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -335,6 +342,7 @@ impl GpuAccelerator {
             gpu_fused_nonbonded: gpu_fused_nonbonded_default(),
             gpu_integrator: gpu_integrator_default(),
             gpu_pme: gpu_pme_default(),
+            gpu_pme_deterministic: gpu_pme_deterministic_default(),
             coulomb: Mutex::new(None),
             pme_gpu: Mutex::new(None),
         })
@@ -378,6 +386,18 @@ impl GpuAccelerator {
     /// Enable or disable FP64 GPU PME reciprocal-space offloading via `libcufft` (enabled by default).
     pub fn set_gpu_pme(&mut self, enabled: bool) {
         self.gpu_pme = enabled;
+    }
+
+    /// Enable or disable deterministic fixed-point (`i64`) GPU PME charge spreading
+    /// (enabled by default via `GUMOL_GPU_PME_DETERMINISTIC=1` for bit-exact GPU PME
+    /// trajectories and restarts; set `false` / `=0` to use FP64 `atomicAdd`).
+    pub fn set_gpu_pme_deterministic(&mut self, enabled: bool) {
+        self.gpu_pme_deterministic = enabled;
+    }
+
+    /// Whether deterministic fixed-point GPU PME charge spreading is enabled.
+    pub fn uses_gpu_pme_deterministic(&self) -> bool {
+        self.gpu_pme_deterministic
     }
 
     /// Enable or disable CUDA-side Verlet CSR neighbor-list construction (enabled by default;
@@ -650,6 +670,7 @@ impl GpuAccelerator {
                 pair_params: None,
                 host_types: Vec::new(),
                 host_params: Vec::new(),
+                virial_scratch: kernels::BlockVirialScratch::default(),
             });
         } else {
             let state = &mut guard.as_mut().unwrap().state;
@@ -841,6 +862,83 @@ impl GpuAccelerator {
         let _ = self.launch_nonbonded_on_device(system, &compat, p, false)?;
         Ok(Some(compat.n_types))
     }
+
+    /// Launch pair forces AND deterministic block-reduced pair atomic virial into
+    /// `p.state.forces`, using the CSR neighbor list when enabled or tiled O(N²) otherwise.
+    fn launch_pair_forces_and_virial_on_device(
+        &self,
+        system: &System,
+        compat: &GpuCompatibility,
+        p: &mut PersistentState,
+    ) -> Result<Matrix3, GpuError> {
+        let _timer = gumol_core::profiling::span("gpu_pair_virial_path");
+        if let Some(nl) = system.neighbor_list() {
+            if nl.cutoff() < compat.cutoff {
+                return Err(GpuError::Driver(
+                    "neighbor list has an insufficient cutoff for pair interactions".into(),
+                ));
+            }
+            if self.gpu_neighbors {
+                let mut verlet = self.verlet.lock().expect("GPU Verlet mutex poisoned");
+                let (offsets, atoms) = verlet.for_system(
+                    &self.device,
+                    &self.profile,
+                    &p.state.positions,
+                    system,
+                    compat.cutoff,
+                )?;
+                kernels::launch_general_forces_csr_cell_virial(
+                    &self.device,
+                    &self.profile,
+                    &p.state.positions,
+                    p.atom_types.as_ref().unwrap(),
+                    &mut p.state.forces,
+                    p.pair_params.as_ref().unwrap(),
+                    system.size(),
+                    compat.n_types,
+                    &p.state.cell_matrix,
+                    offsets,
+                    atoms,
+                    &mut p.virial_scratch,
+                )
+            } else {
+                if nl.generation() == 0 || nl.adjacency().0.len() != system.size() + 1 {
+                    return Err(GpuError::Driver(
+                        "neighbor list is unbuilt or has a stale size".into(),
+                    ));
+                }
+                let mut cache = self.neighbors.lock().expect("GPU neighbor mutex poisoned");
+                let (offsets, atoms) = cache.for_list(&self.device, nl)?;
+                kernels::launch_general_forces_csr_cell_virial(
+                    &self.device,
+                    &self.profile,
+                    &p.state.positions,
+                    p.atom_types.as_ref().unwrap(),
+                    &mut p.state.forces,
+                    p.pair_params.as_ref().unwrap(),
+                    system.size(),
+                    compat.n_types,
+                    &p.state.cell_matrix,
+                    offsets,
+                    atoms,
+                    &mut p.virial_scratch,
+                )
+            }
+        } else {
+            kernels::launch_general_forces_tiled_cell_virial(
+                &self.device,
+                &self.profile,
+                &p.state.positions,
+                p.atom_types.as_ref().unwrap(),
+                &mut p.state.forces,
+                p.pair_params.as_ref().unwrap(),
+                &p.state.cell_matrix,
+                system.size(),
+                compat.n_types,
+                &mut p.virial_scratch,
+            )
+        }
+    }
 }
 
 fn upload_cached<T: cudarc::driver::DeviceRepr + Clone>(
@@ -910,6 +1008,7 @@ pub struct GpuExecutionStats {
     coulomb_exclusion_calls: AtomicU64,
     fused_nonbonded_calls: AtomicU64,
     resident_step_calls: AtomicU64,
+    virial_calls: AtomicU64,
 }
 
 impl GpuExecutionStats {
@@ -960,6 +1059,11 @@ impl GpuExecutionStats {
             self.fused_nonbonded_calls.load(Ordering::Relaxed),
             self.resident_step_calls.load(Ordering::Relaxed),
         )
+    }
+
+    /// Return completed single-pass CUDA force + atomic-virial calls (O6).
+    pub fn virial_calls(&self) -> u64 {
+        self.virial_calls.load(Ordering::Relaxed)
     }
 }
 
@@ -1434,6 +1538,54 @@ impl gumol_core::ForceProvider for GpuForceProvider {
         Forces.apply_force_capping(system, forces);
         Ok(())
     }
+
+    fn try_forces_and_virial_into(
+        &self,
+        system: &System,
+        forces: &mut Vec<Vector3D>,
+    ) -> Result<Option<Matrix3>, gumol_core::ForceError> {
+        if system.cell.is_infinite() {
+            return Ok(None);
+        }
+        let _eval_guard = self.eval_lock.lock().expect("GPU evaluation mutex poisoned");
+        self.invalidate_resident_state();
+        let outcome = {
+            let _timer = gumol_core::profiling::span("gpu_pair_virial_path");
+            self.accelerator.prepare_persistent_state(system, true)
+        };
+        let compat = match outcome {
+            Ok(Some(c)) => c,
+            Ok(None) => return Ok(None),
+            Err(error) => {
+                self.stats.errors.fetch_add(1, Ordering::Relaxed);
+                if self.strict {
+                    return Err(gumol_core::ForceError::GpuFallback {
+                        reason: error.to_string(),
+                    });
+                }
+                return Ok(None);
+            }
+        };
+
+        let (flags, mut virial) = {
+            let mut p_guard = self.accelerator.persistent.lock().expect("GPU state mutex poisoned");
+            let p = p_guard.as_mut().expect("persistent state populated");
+            let (flags, dev_virial) =
+                self.evaluate_device_forces_and_virial_stage(system, &compat, p)?;
+            {
+                let _dl_timer = gumol_core::profiling::span("gpu_pair_virial_path");
+                p.state
+                    .download_forces_into(&self.accelerator.device, forces)
+                    .map_err(|e| gumol_core::ForceError::Provider(e.to_string()))?;
+            }
+            (flags, dev_virial)
+        };
+
+        virial += self.apply_host_force_and_virial_remainders(system, &flags, forces);
+        Forces.apply_force_capping(system, forces);
+        self.stats.virial_calls.fetch_add(1, Ordering::Relaxed);
+        Ok(Some(virial))
+    }
 }
 
 impl GpuForceProvider {
@@ -1607,6 +1759,202 @@ impl GpuForceProvider {
             coulomb_used_gpu_pme,
             coulomb_used_gpu_exclusions,
         })
+    }
+
+    fn apply_host_force_and_virial_remainders(
+        &self,
+        system: &System,
+        flags: &DeviceForceFlags,
+        forces: &mut [Vector3D],
+    ) -> Matrix3 {
+        let mut virial = gumol_core::sys::compute::pair_tail_atomic_virial(system);
+
+        if !flags.lj_excl_on_gpu {
+            let correction_timer = gumol_core::profiling::span("cpu_gpu_pair_exclusions");
+            let mut cache =
+                self.exclusion_cache.lock().expect("GPU exclusion cache mutex poisoned");
+            virial += correct_intramolecular_exclusions_with_virial(system, forces, &mut cache);
+            drop(cache);
+            drop(correction_timer);
+        }
+
+        if flags.bonded_on_gpu {
+            Forces.add_cmap_and_global_forces(system, forces);
+        } else {
+            Forces.add_non_coulomb_forces(system, forces);
+            virial += gumol_core::sys::compute::bonded_atomic_virial(system);
+        }
+        virial += gumol_core::sys::compute::cmap_atomic_virial(system);
+        for global in system.global_potentials() {
+            virial += global.atomic_virial(system);
+        }
+
+        if let Some(coulomb) = system.coulomb_potential() {
+            if !flags.coulomb_ran_on_gpu {
+                coulomb.forces(system, forces);
+                virial += coulomb.atomic_virial(system);
+            } else {
+                if !flags.coulomb_used_gpu_exclusions {
+                    let mut coul_buf =
+                        self.accelerator.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
+                    virial += coulomb::apply_host_coulomb_exclusions_and_virial(
+                        &mut coul_buf,
+                        system,
+                        forces,
+                    );
+                }
+                if !flags.coulomb_used_gpu_pme {
+                    coulomb.add_reciprocal_forces(system, forces);
+                    virial += coulomb.reciprocal_atomic_virial(system);
+                }
+            }
+        }
+        virial
+    }
+
+    fn evaluate_device_forces_and_virial_stage(
+        &self,
+        system: &System,
+        compat: &GpuCompatibility,
+        p: &mut PersistentState,
+    ) -> Result<(DeviceForceFlags, Matrix3), gumol_core::ForceError> {
+        let mut total_virial = self
+            .accelerator
+            .launch_pair_forces_and_virial_on_device(system, compat, p)
+            .map_err(|e| {
+                self.stats.errors.fetch_add(1, Ordering::Relaxed);
+                gumol_core::ForceError::Provider(e.to_string())
+            })?;
+        self.stats.gpu_calls.fetch_add(1, Ordering::Relaxed);
+
+        let mut lj_excl_on_gpu = false;
+        let mut bonded_on_gpu = false;
+        let mut coulomb_ran_on_gpu = false;
+        let mut coulomb_used_gpu_pme = false;
+        let mut coulomb_used_gpu_exclusions = false;
+
+        if self.accelerator.uses_gpu_exclusions() {
+            let mut cache_guard =
+                self.exclusion_cache.lock().expect("GPU exclusion cache mutex poisoned");
+            let pair_rev = system.pair_revision();
+            let topo_rev = system.topology_revision();
+            let cache_valid = cache_guard.as_ref().is_some_and(|c| {
+                c.n_atoms == system.size()
+                    && c.pair_revision == pair_rev
+                    && c.topology_revision == topo_rev
+            });
+            if !cache_valid {
+                *cache_guard = Some(build_exclusion_cache(system, pair_rev, topo_rev));
+            }
+            let cache = cache_guard.as_ref().unwrap();
+            if !cache.has_molecular_exclusions {
+                let mut lj_excl = self
+                    .accelerator
+                    .lj_exclusions
+                    .lock()
+                    .expect("GPU LJ exclusions mutex poisoned");
+                match lj_excl.add_lj_exclusion_deltas_and_virial_on_device(
+                    &self.accelerator.device,
+                    &self.accelerator.profile,
+                    &p.state.positions,
+                    p.atom_types.as_ref().unwrap(),
+                    p.pair_params.as_ref().unwrap(),
+                    &p.state.cell_matrix,
+                    &mut p.state.forces,
+                    compat.n_types,
+                    system,
+                    &cache.candidates,
+                ) {
+                    Ok(Some(v_excl)) => {
+                        total_virial += v_excl;
+                        lj_excl_on_gpu = true;
+                        self.stats.lj_exclusion_calls.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Ok(None) => {}
+                    Err(err) => {
+                        return Err(gumol_core::ForceError::Provider(err.to_string()));
+                    }
+                }
+            }
+        }
+
+        if self.accelerator.uses_gpu_bonded() {
+            let mut bonded_state =
+                self.accelerator.bonded.lock().expect("GPU bonded mutex poisoned");
+            match bonded_state.add_bonded_forces_and_virial_on_device(
+                &self.accelerator.device,
+                &self.accelerator.profile,
+                &p.state.positions,
+                &p.state.cell_matrix,
+                &mut p.state.forces,
+                system,
+            ) {
+                Ok(Some(v_bonded)) => {
+                    total_virial += v_bonded;
+                    bonded_on_gpu = true;
+                    self.stats.bonded_calls.fetch_add(1, Ordering::Relaxed);
+                }
+                Ok(None) => {}
+                Err(err) => {
+                    return Err(gumol_core::ForceError::Provider(err.to_string()));
+                }
+            }
+        }
+
+        if system.coulomb_potential().is_some() {
+            let mut coul_buf =
+                self.accelerator.coulomb.lock().expect("GPU Coulomb buffer mutex poisoned");
+            match coulomb::evaluate_forces_and_virial_fused_into_device(
+                &self.accelerator,
+                &mut coul_buf,
+                &p.state.positions,
+                &mut p.state.forces,
+                system,
+            ) {
+                Ok((out, v_coul)) if out.ran_on_gpu => {
+                    total_virial += v_coul;
+                    coulomb_ran_on_gpu = true;
+                    coulomb_used_gpu_pme = out.used_gpu_pme;
+                    coulomb_used_gpu_exclusions = out.used_gpu_exclusions;
+                    self.stats.coulomb_calls.fetch_add(1, Ordering::Relaxed);
+                    if out.used_gpu_pme {
+                        self.stats.pme_calls.fetch_add(1, Ordering::Relaxed);
+                    }
+                    if out.used_gpu_exclusions {
+                        self.stats.coulomb_exclusion_calls.fetch_add(1, Ordering::Relaxed);
+                    }
+                }
+                Ok(_) => {
+                    self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                    if self.strict {
+                        return Err(gumol_core::ForceError::GpuCoulombFallback {
+                            reason: "no supported device kernel".into(),
+                        });
+                    }
+                }
+                Err(error) => {
+                    self.stats.coulomb_errors.fetch_add(1, Ordering::Relaxed);
+                    self.stats.coulomb_fallback_calls.fetch_add(1, Ordering::Relaxed);
+                    if self.strict {
+                        return Err(gumol_core::ForceError::GpuCoulombFallback {
+                            reason: error.to_string(),
+                        });
+                    }
+                    log::warn!("GPU Coulomb fell back to CPU: {error}");
+                }
+            }
+        }
+
+        Ok((
+            DeviceForceFlags {
+                lj_excl_on_gpu,
+                bonded_on_gpu,
+                coulomb_ran_on_gpu,
+                coulomb_used_gpu_pme,
+                coulomb_used_gpu_exclusions,
+            },
+            total_virial,
+        ))
     }
 
     fn apply_host_force_remainders(
@@ -1820,6 +2168,82 @@ fn correct_intramolecular_exclusions(
             }
         }
     }
+}
+
+fn correct_intramolecular_exclusions_with_virial(
+    system: &System,
+    forces: &mut [Vector3D],
+    cache_slot: &mut Option<ExclusionCache>,
+) -> Matrix3 {
+    use gumol_core::PairRestriction;
+
+    let pair_revision = system.pair_revision();
+    let topology_revision = system.topology_revision();
+    let cache_valid = cache_slot.as_ref().is_some_and(|c| {
+        c.n_atoms == system.size()
+            && c.pair_revision == pair_revision
+            && c.topology_revision == topology_revision
+    });
+    if !cache_valid {
+        *cache_slot = Some(build_exclusion_cache(system, pair_revision, topology_revision));
+    }
+    let cache = cache_slot.as_ref().expect("exclusion cache initialized");
+
+    let mut virial = Matrix3::zero();
+    let mut correct_pair =
+        |i: usize, j: usize, path: gumol_core::BondPath, forces: &mut [Vector3D]| {
+            if let Some(potential) = system.pair_potential(i, j) {
+                let scale = system.pair_scale(i, j, path).unwrap_or(0.0);
+                if scale == 1.0 {
+                    return;
+                }
+                let d = system.nearest_image(i, j);
+                let r = d.norm();
+                if r <= 1e-10 || r >= potential.cutoff() {
+                    return;
+                }
+                let delta = (scale - 1.0) * potential.force(r) / r * d;
+                forces[i] += delta;
+                forces[j] -= delta;
+                virial += delta.tensorial(&d);
+            }
+        };
+
+    for &(i, j, path) in &cache.candidates {
+        correct_pair(i, j, path, forces);
+    }
+
+    if !cache.has_molecular_exclusions {
+        return virial;
+    }
+
+    let mut visit = |i: usize, j: usize| {
+        let pair = (i.min(j), i.max(j));
+        let in_candidates =
+            cache.candidates.binary_search_by_key(&pair, |&(a, b, _)| (a, b)).is_ok();
+        if !in_candidates
+            && system.are_in_same_molecule(i, j)
+            && system
+                .pair_potential(i, j)
+                .is_some_and(|p| p.restriction() == PairRestriction::InterMolecular)
+        {
+            correct_pair(pair.0, pair.1, system.bond_path(pair.0, pair.1), forces);
+        }
+    };
+    if let Some(nl) = system.neighbor_list().filter(|nl| !nl.is_host_stale()) {
+        for &(i, j) in nl.pairs_slice() {
+            visit(i, j);
+        }
+    } else {
+        for molecule in system.molecules() {
+            for i in molecule.indexes() {
+                for j in molecule.indexes().filter(|&j| j > i) {
+                    visit(i, j);
+                }
+            }
+        }
+    }
+    virial
 }
 
 #[cfg(test)]

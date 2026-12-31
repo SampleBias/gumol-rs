@@ -22,6 +22,8 @@ use rayon::prelude::*;
 use gumol_core::sys::{BondConstraintDesc, ConstraintTopologyDesc, WaterConstraintDesc};
 use gumol_core::{Angle, Bond, CellShape, Matrix3, System, UnitCell, Vector3D};
 
+use crate::SimulationError;
+
 static NEXT_CONSTRAINT_MODEL_ID: AtomicU64 = AtomicU64::new(1);
 const PARALLEL_VECTOR_THRESHOLD: usize = 4096;
 
@@ -209,9 +211,42 @@ struct ProjectionMoments {
     reference_cell: Option<UnitCell>,
     reference_structure: Option<String>,
     verified_revision: Option<u64>,
+    constrained_mask: Vec<bool>,
+    mask_ready: bool,
+    vel_correction: Vec<Vector3D>,
     error: Option<String>,
     position: Option<Result<Matrix3, String>>,
     velocity: Option<Result<Matrix3, String>>,
+}
+
+impl ProjectionMoments {
+    fn ensure_constrained_mask(&mut self, model: &ConstraintModel, natoms: usize) -> &[bool] {
+        if !self.mask_ready || self.constrained_mask.len() != natoms {
+            self.constrained_mask.clear();
+            self.constrained_mask.resize(natoms, false);
+            for w in &model.waters {
+                if w.oxygen < natoms {
+                    self.constrained_mask[w.oxygen] = true;
+                }
+                if w.hydrogen_a < natoms {
+                    self.constrained_mask[w.hydrogen_a] = true;
+                }
+                if w.hydrogen_b < natoms {
+                    self.constrained_mask[w.hydrogen_b] = true;
+                }
+            }
+            for b in &model.bonds {
+                if b.i < natoms {
+                    self.constrained_mask[b.i] = true;
+                }
+                if b.j < natoms {
+                    self.constrained_mask[b.j] = true;
+                }
+            }
+            self.mask_ready = true;
+        }
+        &self.constrained_mask
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -459,6 +494,170 @@ impl ConstraintModel {
         self.waters.is_empty() && self.bonds.is_empty()
     }
 
+    /// Parallel zero-allocation fast path for `projection_moment` using the precomputed
+    /// disjoint rigid-water triangles and connected bond clusters (`self.desc.is_some()`).
+    /// Preserves every validation check and deterministic summation order.
+    fn projection_moment_fast(
+        &self,
+        cell: &UnitCell,
+        positions: &[Vector3D],
+        masses: &[f64],
+        corrections: &[Vector3D],
+        constrained_mask: &[bool],
+    ) -> Result<Matrix3, String> {
+        let count = positions.len();
+        if self.desc.is_none() || constrained_mask.len() != count {
+            return self.projection_moment(cell, positions, masses, corrections);
+        }
+        if cell.shape() != CellShape::Orthorhombic {
+            return Err("constraint impulse diagnostic requires an orthorhombic cell".into());
+        }
+        let lengths = cell.lengths();
+        if (0..3).any(|axis| !lengths[axis].is_finite() || lengths[axis] <= 0.0) {
+            return Err(
+                "constraint impulse diagnostic requires finite positive cell lengths".into()
+            );
+        }
+        if masses.len() != count || corrections.len() != count {
+            return Err("constraint impulse diagnostic particle counts differ".into());
+        }
+
+        // Verify no unconstrained atom moved during projection.
+        if let Some(bad) = (0..count)
+            .into_par_iter()
+            .find_first(|&i| !constrained_mask[i] && (0..3).any(|axis| corrections[i][axis] != 0.0))
+        {
+            return Err(format!("unconstrained atom {bad} changed during constraint projection"));
+        }
+
+        let check_atom = |i: usize| -> Result<(), String> {
+            if !masses[i].is_finite()
+                || masses[i] <= 0.0
+                || (0..3).any(|axis| {
+                    !positions[i][axis].is_finite() || !corrections[i][axis].is_finite()
+                })
+            {
+                return Err(format!("invalid constraint impulse data at atom {i}"));
+            }
+            Ok(())
+        };
+        let check_ambiguous = |delta: Vector3D| -> Result<(), String> {
+            if (0..3).any(|axis| (delta[axis].abs() - lengths[axis] * 0.5).abs() <= 1e-8) {
+                return Err("constraint image is ambiguous at half the cell length".into());
+            }
+            Ok(())
+        };
+
+        // 1. Disjoint 3-site rigid water triangles evaluated in parallel chunks, summed deterministically.
+        let water_chunks: Vec<Matrix3> = self
+            .waters
+            .par_chunks(512)
+            .map(|chunk| -> Result<Matrix3, String> {
+                let mut local = Matrix3::zero();
+                for w in chunk {
+                    let o = w.oxygen;
+                    let h1 = w.hydrogen_a;
+                    let h2 = w.hydrogen_b;
+                    check_atom(o)?;
+                    check_atom(h1)?;
+                    check_atom(h2)?;
+
+                    let d_oh1 = wrapped(cell, positions[h1] - positions[o]);
+                    let d_oh2 = wrapped(cell, positions[h2] - positions[o]);
+                    let d_h1h2 = wrapped(cell, positions[h2] - positions[h1]);
+                    check_ambiguous(d_oh1)?;
+                    check_ambiguous(d_oh2)?;
+                    check_ambiguous(d_h1h2)?;
+                    if ((d_oh1 + d_h1h2) - d_oh2).norm() > 1e-8 {
+                        return Err("constraint image cycle is inconsistent".into());
+                    }
+
+                    let imp_o = corrections[o] * masses[o];
+                    let imp_h1 = corrections[h1] * masses[h1];
+                    let imp_h2 = corrections[h2] * masses[h2];
+                    let net = imp_o + imp_h1 + imp_h2;
+                    let total = imp_o.norm() + imp_h1.norm() + imp_h2.norm();
+                    if net.norm() > 1e-10 * (1.0 + total) {
+                        return Err(
+                            "constraint projection does not conserve component momentum".into()
+                        );
+                    }
+                    // `img_o = 0`, `img_h1 = d_oh1`, `img_h2 = d_oh2`.
+                    local += imp_h1.tensorial(&d_oh1) + imp_h2.tensorial(&d_oh2);
+                }
+                Ok(local)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+
+        // 2. Disjoint non-water bond clusters evaluated in parallel across span groups.
+        let group_results: Vec<Matrix3> = self
+            .span_groups
+            .par_iter()
+            .map(|group| -> Result<Matrix3, String> {
+                let mut local = Matrix3::zero();
+                let mut edges: Vec<Vec<usize>> = vec![Vec::new(); group.len];
+                for cluster in &group.clusters {
+                    for b in cluster {
+                        edges[b.i].push(b.j);
+                        edges[b.j].push(b.i);
+                    }
+                }
+                let mut visited = vec![false; group.len];
+                let mut images = vec![Vector3D::zero(); group.len];
+                let mut stack = Vec::new();
+                for start in 0..group.len {
+                    if visited[start] || edges[start].is_empty() {
+                        continue;
+                    }
+                    visited[start] = true;
+                    images[start] = Vector3D::zero();
+                    stack.clear();
+                    stack.push(start);
+                    let mut net = Vector3D::zero();
+                    let mut total = 0.0;
+                    while let Some(u) = stack.pop() {
+                        let gi = group.base + u;
+                        check_atom(gi)?;
+                        let impulse = corrections[gi] * masses[gi];
+                        net += impulse;
+                        total += impulse.norm();
+                        local += impulse.tensorial(&images[u]);
+                        for &v in &edges[u] {
+                            let gj = group.base + v;
+                            let delta = wrapped(cell, positions[gj] - positions[gi]);
+                            check_ambiguous(delta)?;
+                            let candidate = images[u] + delta;
+                            if visited[v] {
+                                if (candidate - images[v]).norm() > 1e-8 {
+                                    return Err("constraint image cycle is inconsistent".into());
+                                }
+                            } else {
+                                images[v] = candidate;
+                                visited[v] = true;
+                                stack.push(v);
+                            }
+                        }
+                    }
+                    if net.norm() > 1e-10 * (1.0 + total) {
+                        return Err(
+                            "constraint projection does not conserve component momentum".into()
+                        );
+                    }
+                }
+                Ok(local)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+
+        let mut result = Matrix3::zero();
+        for m in water_chunks {
+            result += m;
+        }
+        for m in group_results {
+            result += m;
+        }
+        Ok(result)
+    }
+
     /// Form a translation-invariant moment of mass-weighted projection
     /// displacements, unwrapping each connected constraint component.
     fn projection_moment(
@@ -618,6 +817,7 @@ impl ConstraintModel {
         Ok(water_worst.max(bond_worst))
     }
 
+    #[cfg(test)]
     fn apply_positions(
         &self,
         cell: &UnitCell,
@@ -626,6 +826,18 @@ impl ConstraintModel {
         old: &[Vector3D],
         positions: &mut [Vector3D],
     ) {
+        self.try_apply_positions(cell, previous_cell, masses, old, positions)
+            .unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_apply_positions(
+        &self,
+        cell: &UnitCell,
+        previous_cell: &UnitCell,
+        masses: &[f64],
+        old: &[Vector3D],
+        positions: &mut [Vector3D],
+    ) -> Result<(), String> {
         let pbc = FastPbc::from_cell(cell);
         let prev_pbc = FastPbc::from_cell(previous_cell);
         let mut fallback = Vec::new();
@@ -661,7 +873,7 @@ impl ConstraintModel {
             }
         }
         if self.span_groups.is_empty() {
-            shake_distances_fast(&self.bonds, pbc, prev_pbc, masses, old, positions);
+            shake_distances_fast(&self.bonds, pbc, prev_pbc, masses, old, positions)?;
         } else if self.span_groups.len() >= 4 {
             let mut tasks: Vec<(&SpanBondGroup, &mut [Vector3D])> =
                 Vec::with_capacity(self.span_groups.len());
@@ -674,14 +886,15 @@ impl ConstraintModel {
                 rest = next;
                 cursor = group.base + group.len;
             }
-            tasks.into_par_iter().for_each(|(group, pos_slice)| {
+            tasks.into_par_iter().try_for_each(|(group, pos_slice)| -> Result<(), String> {
                 let end = group.base + group.len;
                 let mass_slice = &masses[group.base..end];
                 let old_slice = &old[group.base..end];
                 for cluster in &group.clusters {
-                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice);
+                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice)?;
                 }
-            });
+                Ok(())
+            })?;
         } else {
             for group in &self.span_groups {
                 let end = group.base + group.len;
@@ -689,13 +902,14 @@ impl ConstraintModel {
                 let mass_slice = &masses[group.base..end];
                 let old_slice = &old[group.base..end];
                 for cluster in &group.clusters {
-                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice);
+                    shake_distances_fast(cluster, pbc, prev_pbc, mass_slice, old_slice, pos_slice)?;
                 }
             }
         }
-        shake_distances_fast(&fallback, pbc, prev_pbc, masses, old, positions);
+        shake_distances_fast(&fallback, pbc, prev_pbc, masses, old, positions)
     }
 
+    #[cfg(test)]
     fn apply_velocities(
         &self,
         cell: &UnitCell,
@@ -703,6 +917,17 @@ impl ConstraintModel {
         positions: &[Vector3D],
         velocities: &mut [Vector3D],
     ) {
+        self.try_apply_velocities(cell, masses, positions, velocities)
+            .unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    fn try_apply_velocities(
+        &self,
+        cell: &UnitCell,
+        masses: &[f64],
+        positions: &[Vector3D],
+        velocities: &mut [Vector3D],
+    ) -> Result<(), String> {
         let pbc = FastPbc::from_cell(cell);
         // Solve each contiguous three-site water independently to convergence in a single
         // parallel pass instead of synchronizing globally across Rayon on every iteration.
@@ -725,9 +950,9 @@ impl ConstraintModel {
                     rattle_cluster_fast(&constraints, pbc, mass_slice, pos_slice, water_vel)
                 });
             if let Err(worst) = water_err {
-                panic!(
+                return Err(format!(
                     "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-                );
+                ));
             }
         } else if !self.waters.is_empty() {
             for water in &self.waters {
@@ -735,9 +960,9 @@ impl ConstraintModel {
                 if let Err(worst) =
                     rattle_cluster_fast(&constraints, pbc, masses, positions, velocities)
                 {
-                    panic!(
+                    return Err(format!(
                         "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-                    );
+                    ));
                 }
             }
         }
@@ -745,9 +970,9 @@ impl ConstraintModel {
         if self.span_groups.is_empty() && !self.bonds.is_empty() {
             if let Err(worst) = rattle_cluster_fast(&self.bonds, pbc, masses, positions, velocities)
             {
-                panic!(
+                return Err(format!(
                     "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-                );
+                ));
             }
         } else if self.span_groups.len() >= 4 {
             let mut tasks: Vec<(&SpanBondGroup, &mut [Vector3D])> =
@@ -772,9 +997,9 @@ impl ConstraintModel {
                     Ok(())
                 });
             if let Err(worst) = bond_err {
-                panic!(
+                return Err(format!(
                     "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-                );
+                ));
             }
         } else {
             for group in &self.span_groups {
@@ -786,13 +1011,14 @@ impl ConstraintModel {
                     if let Err(worst) =
                         rattle_cluster_fast(cluster, pbc, mass_slice, pos_slice, vel_slice)
                     {
-                        panic!(
+                        return Err(format!(
                             "RATTLE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst radial velocity {worst} A/fs"
-                        );
+                        ));
                     }
                 }
             }
         }
+        Ok(())
     }
 }
 
@@ -1005,6 +1231,7 @@ impl StepConstraints {
             }
             let current_rev = system.topology_revision();
             if diagnostic.verified_revision != Some(current_rev) {
+                diagnostic.mask_ready = false;
                 match crate::recovery::structural_fingerprint(system) {
                     Ok(current) => {
                         if let Some(reference) = &diagnostic.reference_structure {
@@ -1037,10 +1264,17 @@ impl StepConstraints {
     }
 
     pub(crate) fn constrain_positions(&mut self, system: &mut System) {
+        self.try_constrain_positions(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    pub(crate) fn try_constrain_positions(
+        &mut self,
+        system: &mut System,
+    ) -> Result<(), SimulationError> {
         let _timer = gumol_core::profiling::span("constraint_solver");
         self.ensure(system);
         if self.idle() {
-            return;
+            return Ok(());
         }
         if self.previous.len() != system.size() {
             self.save_positions(system);
@@ -1069,16 +1303,20 @@ impl StepConstraints {
                     }
                 }
                 if !handled_on_device {
-                    model.apply_positions(
-                        &cell,
-                        &previous_cell,
-                        &self.masses,
-                        &self.previous,
-                        positions,
-                    );
-                    if let Err(error) = model.monitor_positions(&cell, positions) {
-                        panic!("constraint position monitor failed: {error}");
-                    }
+                    model
+                        .try_apply_positions(
+                            &cell,
+                            &previous_cell,
+                            &self.masses,
+                            &self.previous,
+                            positions,
+                        )
+                        .map_err(SimulationError::Integration)?;
+                    let _ = model.monitor_positions(&cell, positions).map_err(|error| {
+                        SimulationError::Integration(format!(
+                            "constraint position monitor failed: {error}"
+                        ))
+                    })?;
                 }
             }
             if positions.len() >= PARALLEL_VECTOR_THRESHOLD {
@@ -1097,13 +1335,16 @@ impl StepConstraints {
             }
         }
         if let (Some(model), Some(diagnostic)) = (self.model.as_ref(), self.diagnostic.as_mut()) {
-            diagnostic.position = Some(model.projection_moment(
+            let mask = diagnostic.ensure_constrained_mask(model, self.previous.len());
+            diagnostic.position = Some(model.projection_moment_fast(
                 &previous_cell,
                 &self.previous,
                 &self.masses,
                 &self.correction,
+                mask,
             ));
         }
+        Ok(())
     }
 
     /// The position projection changes the half-step velocity. Without this
@@ -1134,10 +1375,17 @@ impl StepConstraints {
     }
 
     pub(crate) fn constrain_velocities(&mut self, system: &mut System) {
+        self.try_constrain_velocities(system).unwrap_or_else(|error| panic!("{error}"));
+    }
+
+    pub(crate) fn try_constrain_velocities(
+        &mut self,
+        system: &mut System,
+    ) -> Result<(), SimulationError> {
         let _timer = gumol_core::profiling::span("constraint_solver");
         self.ensure(system);
         if self.idle() {
-            return;
+            return Ok(());
         }
         let before = self.diagnostic.as_ref().map(|_| system.particles().velocity.to_vec());
         let cell = system.cell;
@@ -1158,27 +1406,31 @@ impl StepConstraints {
                     }
                 }
                 if !handled_on_device {
-                    model.apply_velocities(&cell, &self.masses, positions, velocities);
+                    model
+                        .try_apply_velocities(&cell, &self.masses, positions, velocities)
+                        .map_err(SimulationError::Integration)?;
                 }
             }
         }
         if let (Some(model), Some(diagnostic), Some(before)) =
             (self.model.as_ref(), self.diagnostic.as_mut(), before)
         {
-            let corrections: Vec<_> = system
-                .particles()
-                .velocity
-                .iter()
-                .zip(before)
-                .map(|(after, before)| *after - before)
-                .collect();
-            diagnostic.velocity = Some(model.projection_moment(
+            let velocities = system.particles().velocity;
+            let count = velocities.len();
+            diagnostic.vel_correction.clear();
+            diagnostic
+                .vel_correction
+                .extend(velocities.iter().zip(before).map(|(after, before)| *after - before));
+            let _ = diagnostic.ensure_constrained_mask(model, count);
+            diagnostic.velocity = Some(model.projection_moment_fast(
                 &cell,
                 system.particles().position,
                 &self.masses,
-                &corrections,
+                &diagnostic.vel_correction,
+                &diagnostic.constrained_mask,
             ));
         }
+        Ok(())
     }
 }
 
@@ -1414,7 +1666,8 @@ fn shake_distances(
         masses,
         old,
         positions,
-    );
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
 }
 
 fn shake_distances_fast(
@@ -1424,23 +1677,23 @@ fn shake_distances_fast(
     masses: &[f64],
     old: &[Vector3D],
     positions: &mut [Vector3D],
-) {
+) -> Result<(), String> {
     if constraints.is_empty() {
-        return;
+        return Ok(());
     }
     let mut worst = f64::MAX;
     for _ in 0..SHAKE_MAX_ITERATIONS {
         for constraint in constraints {
-            shake_one_fast(pbc, prev_pbc, masses, old, positions, *constraint);
+            shake_one_fast(pbc, prev_pbc, masses, old, positions, *constraint)?;
         }
         worst = worst_distance_error_fast(constraints, pbc, positions);
         if worst < SHAKE_TOLERANCE {
-            return;
+            return Ok(());
         }
     }
-    panic!(
+    Err(format!(
         "SHAKE did not converge after {SHAKE_MAX_ITERATIONS} iterations; worst relative distance error {worst}"
-    );
+    ))
 }
 
 #[inline]
@@ -1451,7 +1704,7 @@ fn shake_one_fast(
     old: &[Vector3D],
     positions: &mut [Vector3D],
     constraint: DistanceConstraint,
-) {
+) -> Result<(), String> {
     let i = constraint.i;
     let j = constraint.j;
     let direction = prev_pbc.wrap(old[i] - old[j]);
@@ -1460,10 +1713,13 @@ fn shake_one_fast(
     let inv_mj = 1.0 / masses[j];
     let reduced = inv_mi + inv_mj;
     let denominator = 2.0 * reduced * (direction * separation);
-    assert!(denominator.abs() > 1e-18, "SHAKE direction vanished for atoms {i} and {j}");
+    if !(denominator.abs() > 1e-18) {
+        return Err(format!("SHAKE direction vanished for atoms {i} and {j}"));
+    }
     let lambda = (constraint.distance * constraint.distance - separation.norm2()) / denominator;
     positions[i] += direction * (lambda * inv_mi);
     positions[j] -= direction * (lambda * inv_mj);
+    Ok(())
 }
 
 #[inline]

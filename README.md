@@ -7,8 +7,8 @@ Gumol is a headless classical molecular simulation engine written in Rust. It co
 ## Simulation methods
 
 - **Inputs and dynamics:** Read PDB, XYZ, and other Chemfiles-supported formats with TOML interaction parameters, or import supported Amber topology and coordinate files. Configure periodic cells, thermostats, bond constraints, and pressure coupling, including constrained stochastic cell rescaling (C-rescale).
-- **Electrostatics and CUDA:** CPU solvers include Wolf, Ewald, and optional particle-mesh Ewald (PME). CUDA offloads supported pair forces and real-space electrostatics in orthorhombic and triclinic cells. Optional double-precision smooth PME (SPME) uses cuFFT for reciprocal-space forces. Bonded forces, integration, and constraints remain on the CPU.
-- **Restart and analysis:** Supported MD configurations save and resume checksummed checkpoints, including the binary `.gckpt` format. Use `--no-gpu-pme` to keep the reciprocal mesh on the CPU when testing byte-exact restart; GPU PME parity is assessed numerically. Recorded-run tools support input and output verification, fitted backbone RMSD, per-atom fluctuations, radius of gyration, and selected distances.
+- **Electrostatics and CUDA:** CPU solvers include Wolf, Ewald, and optional particle-mesh Ewald (PME). CUDA offloads pair forces, real-space electrostatics, fully on-device Verlet cell-list neighbor construction (with warp-cooperative shared-memory Bitonic Sort), bonded interactions, LJ/Coulomb 1–4 exclusions, SETTLE/SHAKE/RATTLE constraints, GPU-resident NVT Velocity-Verlet integration, and single-pass FP64 atomic virials for constrained isotropic and semi-isotropic C-rescale NPT in orthorhombic and triclinic cells. Double-precision smooth PME (SPME) uses cuFFT with bit-deterministic fixed-point (`i64`) charge spreading by default (`GUMOL_GPU_PME_DETERMINISTIC=1`).
+- **Restart and analysis:** Supported MD configurations save and resume checksummed checkpoints, including the binary `.gckpt` format. Deterministic fixed-point GPU SPME preserves byte-exact fresh-process restarts at full GPU speed (use `--no-gpu-pme` if CPU reciprocal PME is explicitly desired). Recorded-run tools support input and output verification, fitted backbone RMSD, per-atom fluctuations, radius of gyration, and selected distances.
 
 ## Build and run
 
@@ -28,6 +28,6 @@ On a compatible NVIDIA host, build with `--features gpu,pme`. At runtime, `--gpu
 
 Gumol includes exploratory models for collision cascades, particle tracks, absorbed dose, and water radiolysis. Quantitative use requires validation for the material and exposure conditions. The [SOD3 and CXCR4 study roadmap](docs/study-readiness/README.md) treats temperature as a stress proxy; the thermal simulations do not establish radiation protection or biological efficacy.
 
-[Input and workflow guide](docs/GUIDE.md) · [CLI reference](docs/AGENT_CLI.md) · [Benchmarks](docs/BENCHMARKS.md) · [Radiation model limits](doc/VALIDATION.md) · [Contributing](Contributing.md)
+[Engine roadmap](docs/ENGINE_ROADMAP.md) · [Input and workflow guide](docs/GUIDE.md) · [CLI reference](docs/AGENT_CLI.md) · [Benchmarks](docs/BENCHMARKS.md) · [Radiation model limits](doc/VALIDATION.md) · [Contributing](Contributing.md)
 
 Gumol is an independent fork of [Lumol](https://github.com/lumol-org/lumol), distributed under the [BSD 3-Clause license](LICENSE). See [AUTHORS](AUTHORS) for attribution.

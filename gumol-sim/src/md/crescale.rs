@@ -656,12 +656,15 @@ impl Integrator for CRescaleBarostat {
         }
 
         // Position constraints (SETTLE / SHAKE) + half-step velocity correction
-        self.constraints.constrain_positions(system);
+        self.constraints.try_constrain_positions(system)?;
         self.constraints.correct_half_step_velocity(system, dt);
         system.update_neighbor_list();
 
-        // Force evaluation at t + dt
-        system.try_forces_into(&mut self.forces)?;
+        // Force evaluation at t + dt (single-pass GPU forces + full atomic virial when supported)
+        let gpu_virial = system.try_forces_and_virial_into(&mut self.forces)?;
+        if gpu_virial.is_none() {
+            system.try_forces_into(&mut self.forces)?;
+        }
 
         // Second half-kick to full-step velocity at t + dt
         let (masses, _, velocities) = system.phase_space_with_masses_mut();
@@ -680,14 +683,19 @@ impl Integrator for CRescaleBarostat {
         }
 
         // Velocity constraints (RATTLE)
-        self.constraints.constrain_velocities(system);
+        self.constraints.try_constrain_velocities(system)?;
 
         // Compute completed full-step stress tensor including exact constraint virial.
-        // Note: `system.stress()` evaluates the CPU atomic virial; GPU virial
-        // offloading for large membrane NPT runs is tracked separately.
-        system.ensure_host_neighbor_list();
+        // Positions and cell did not change after the force step, so the single-pass
+        // GPU atomic virial combines directly with the post-RATTLE kinetic tensor.
         let volume = system.volume();
-        let atomic_stress = system.stress();
+        let atomic_stress = match gpu_virial.and_then(|v| system.stress_from_atomic_virial(v)) {
+            Some(stress) => stress,
+            None => {
+                system.ensure_host_neighbor_list();
+                system.stress()
+            }
+        };
         let constraint_virial = if self.constraints.requested() {
             match self.constraints.impulse_diagnostic(dt) {
                 Ok(Some(diag)) => diag.step_average_virial,

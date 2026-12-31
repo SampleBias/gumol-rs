@@ -105,10 +105,23 @@ fn triclinic_charged_system() -> System {
 
 fn max_force_diff(a: &[Vector3D], b: &[Vector3D]) -> f64 {
     assert_eq!(a.len(), b.len());
-    a.iter()
-        .zip(b.iter())
-        .flat_map(|(u, v)| [0, 1, 2].map(|d| (u[d] - v[d]).abs()))
-        .fold(0.0, f64::max)
+    let mut max_diff = 0.0_f64;
+    for (i, (u, v)) in a.iter().zip(b.iter()).enumerate() {
+        for d in 0..3 {
+            assert!(
+                u[d].is_finite() && v[d].is_finite(),
+                "non-finite force component at atom {i} axis {d}: a={} b={}",
+                u[d],
+                v[d]
+            );
+            let diff = (u[d] - v[d]).abs();
+            assert!(diff.is_finite(), "non-finite force diff at atom {i} axis {d}");
+            if diff > max_diff {
+                max_diff = diff;
+            }
+        }
+    }
+    max_diff
 }
 
 #[test]
@@ -1376,5 +1389,616 @@ fn gpu_fused_nonbonded_and_resident_nvt_match_cpu_and_restart_byte_exact() {
                 "40-step deferred vs synced atom {i} axis {d} bit-exactness"
             );
         }
+    }
+}
+
+#[test]
+fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
+    let Some(acc) = try_accelerator() else {
+        return;
+    };
+    let mut acc = acc;
+    acc.set_gpu_neighbor_list(true);
+    let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+    // 1. Orthorhombic, skewed triclinic (with negative & wrapped coords), infinite,
+    //    and multi-chunk (>256 spatial bins: 56 A / 7.8 A = 7 -> 7x7x7 = 343 bins) cells.
+    let cells = [
+        ("orthorhombic", UnitCell::ortho(22.0, 24.0, 26.0), 8.0, 6_usize),
+        (
+            "triclinic_wrapped",
+            UnitCell::triclinic(22.0, 24.0, 26.0, 78.0, 82.0, 85.0),
+            8.0,
+            6,
+        ),
+        ("infinite", UnitCell::infinite(), 12.0, 4),
+        ("multi_chunk_343_bins", UnitCell::ortho(56.0, 56.0, 56.0), 6.0, 7),
+    ];
+    assert_eq!(
+        gumol_core::sys::cell_bin_dimensions(&UnitCell::ortho(56.0, 56.0, 56.0), 7.8),
+        [7, 7, 7],
+        "multi-chunk fixture must span >256 spatial bins"
+    );
+    for (label, cell, cutoff, side) in cells {
+        let mut sys = System::with_cell(cell);
+        let mut seed: u64 = 0x05_c0de_1234_5678;
+        let mut next_u = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed as f64) / (u64::MAX as f64)
+        };
+        let is_inf = cell.is_infinite();
+        for ix in 0..side {
+            for iy in 0..side {
+                for iz in 0..side {
+                    let pos = if is_inf {
+                        Vector3D::new(
+                            (ix as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                            (iy as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                            (iz as f64 - 1.5) * 4.1 + 0.3 * next_u(),
+                        )
+                    } else {
+                        // Deliberately shift fractional coordinates into [-1, 2) to stress
+                        // on-device `wrap_unit` periodic binning.
+                        let frac = Vector3D::new(
+                            (ix as f64 + 0.15 + 0.2 * next_u()) / (side as f64) - 0.5,
+                            (iy as f64 + 0.15 + 0.2 * next_u()) / (side as f64) + 0.5,
+                            (iz as f64 + 0.15 + 0.2 * next_u()) / (side as f64) - 1.0,
+                        );
+                        cell.matrix() * frac
+                    };
+                    let mut p = Particle::with_position("Ar", pos);
+                    p.mass = 39.948;
+                    sys.add_molecule(gumol_core::Molecule::new(p));
+                    if label == "multi_chunk_343_bins" {
+                        // Add an interacting partner 3.6 A away inside every cell (including
+                        // bins 256..342 in the second prefix-sum chunk) so non-zero forces
+                        // directly validate cross-chunk offsets and occupancy.
+                        let mut p2 =
+                            Particle::with_position("Ar", pos + Vector3D::new(3.6, 0.25, -0.15));
+                        p2.mass = 39.948;
+                        sys.add_molecule(gumol_core::Molecule::new(p2));
+                    }
+                }
+            }
+        }
+        let mut pair = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.4,
+                epsilon: 0.996,
+            }),
+            cutoff,
+        );
+        pair.set_restriction(PairRestriction::None);
+        sys.set_pair_potential(("Ar", "Ar"), pair);
+        sys.enable_neighbor_list();
+
+        let cpu_forces = sys.forces();
+        let max_cpu_force = cpu_forces.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
+        assert!(
+            max_cpu_force > 1e-3,
+            "O5 {label} fixture must have nonzero interacting forces (max={max_cpu_force:.3e})"
+        );
+        if label == "multi_chunk_343_bins" {
+            // Confirm late-chunk bins (bin >= 256 out of 343) carry nonzero interacting forces.
+            let mut late_chunk_atoms = 0usize;
+            let mut late_chunk_max_force = 0.0_f64;
+            let mut atom_cell = Vec::new();
+            let mut cell_offsets = Vec::new();
+            let mut cell_atoms = Vec::new();
+            let _ = gumol_core::sys::build_cell_bins(
+                &sys.cell,
+                sys.particles().position,
+                cutoff + (cutoff * 0.3).min(2.0),
+                &mut atom_cell,
+                &mut cell_offsets,
+                &mut cell_atoms,
+            )
+            .expect("cell bins");
+            for (idx, &bin) in atom_cell.iter().enumerate() {
+                if bin >= 256 {
+                    late_chunk_atoms += 1;
+                    late_chunk_max_force = late_chunk_max_force.max(cpu_forces[idx].norm());
+                }
+            }
+            assert!(late_chunk_atoms > 0 && late_chunk_max_force > 1e-3);
+        }
+        let gpu_forces_1 = eval_gpu_forces(&provider, &sys);
+        let diff = max_force_diff(&cpu_forces, &gpu_forces_1);
+        assert!(diff < 1e-10, "O5 {label} GPU Verlet vs CPU max diff = {diff:.3e}");
+
+        // Force a fresh rebuild via a second provider and verify bit-for-bit identical forces.
+        let mut acc2 = try_accelerator().expect("second accelerator");
+        acc2.set_gpu_neighbor_list(true);
+        let provider2 = GpuForceProvider::new(acc2).with_strict_mode(true);
+        let gpu_forces_2 = eval_gpu_forces(&provider2, &sys);
+        for (i, (a, b)) in gpu_forces_1.iter().zip(&gpu_forces_2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "O5 {label} bit-determinism mismatch atom {i} axis {d}"
+                );
+            }
+        }
+    }
+
+    // 2. Dense fallback test: 1,089 atoms (11x11x9) in an infinite cell with cutoff 100 A
+    //    so EVERY atom has 1,088 > 1,024 neighbors, exercising the global Shellsort fallback.
+    let mut dense = System::with_cell(UnitCell::infinite());
+    for ix in 0..11 {
+        for iy in 0..11 {
+            for iz in 0..9 {
+                let pos = Vector3D::new(ix as f64 * 3.8, iy as f64 * 3.8, iz as f64 * 3.8);
+                let mut p = Particle::with_position("Ar", pos);
+                p.mass = 39.948;
+                dense.add_molecule(gumol_core::Molecule::new(p));
+            }
+        }
+    }
+    let mut pair = PairInteraction::new(
+        Box::new(LennardJones {
+            sigma: 3.4,
+            epsilon: 0.996,
+        }),
+        100.0,
+    );
+    pair.set_restriction(PairRestriction::None);
+    dense.set_pair_potential(("Ar", "Ar"), pair);
+    dense.enable_neighbor_list();
+
+    let cpu_dense = dense.forces();
+    let gpu_dense = eval_gpu_forces(&provider, &dense);
+    let dense_diff = max_force_diff(&cpu_dense, &gpu_dense);
+    assert!(
+        dense_diff < 1e-10,
+        "O5 >1024-neighbor fallback GPU Verlet vs CPU max diff = {dense_diff:.3e}"
+    );
+    let mut acc_dense2 = try_accelerator().expect("second dense accelerator");
+    acc_dense2.set_gpu_neighbor_list(true);
+    let provider_dense2 = GpuForceProvider::new(acc_dense2).with_strict_mode(true);
+    let gpu_dense_2 = eval_gpu_forces(&provider_dense2, &dense);
+    for (i, (a, b)) in gpu_dense.iter().zip(&gpu_dense_2).enumerate() {
+        for d in 0..3 {
+            assert_eq!(
+                a[d].to_bits(),
+                b[d].to_bits(),
+                "O5 dense fallback bit-determinism mismatch atom {i} axis {d}"
+            );
+        }
+    }
+}
+
+fn max_virial_diff(a: &gumol_core::Matrix3, b: &gumol_core::Matrix3) -> f64 {
+    let mut max_diff = 0.0_f64;
+    for r in 0..3 {
+        for c in 0..3 {
+            assert!(
+                a[r][c].is_finite() && b[r][c].is_finite(),
+                "non-finite virial entry [{r}][{c}]: a={} b={}",
+                a[r][c],
+                b[r][c]
+            );
+            let diff = (a[r][c] - b[r][c]).abs();
+            assert!(diff.is_finite());
+            if diff > max_diff {
+                max_diff = diff;
+            }
+        }
+    }
+    max_diff
+}
+
+#[test]
+fn gpu_atomic_virial_o6_matches_cpu_bonded_exclusions_and_triclinic() {
+    use gumol_core::energy::{Harmonic, Torsion, Wolf};
+    use gumol_core::sys::compute::{AtomicVirial, Compute};
+    use gumol_core::{CoulombicPotential, Molecule};
+
+    let Some(acc) = try_accelerator() else {
+        return;
+    };
+    let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+    let cells = [
+        ("orthorhombic_wolf_csr", UnitCell::ortho(22.0, 24.0, 26.0), true),
+        (
+            "triclinic_wolf_csr",
+            UnitCell::triclinic(22.0, 24.0, 26.0, 78.0, 82.0, 85.0),
+            true,
+        ),
+        (
+            "triclinic_wolf_tiled",
+            UnitCell::triclinic(22.0, 24.0, 26.0, 78.0, 82.0, 85.0),
+            false,
+        ),
+    ];
+
+    for (label, cell, use_nl) in cells {
+        let mut system = System::with_cell(cell);
+        for mol_idx in 0..8 {
+            let ox = 2.0 + (mol_idx % 2) as f64 * 9.0;
+            let oy = 2.0 + ((mol_idx / 2) % 2) as f64 * 9.0;
+            let oz = 2.0 + (mol_idx / 4) as f64 * 9.5;
+            let mut p0 = Particle::with_position("C", Vector3D::new(ox, oy, oz));
+            p0.charge = 0.25;
+            p0.mass = 12.011;
+            let mut p1 =
+                Particle::with_position("N", Vector3D::new(ox + 1.45, oy + 0.12, oz + 0.05));
+            p1.charge = -0.35;
+            p1.mass = 14.007;
+            let mut p2 =
+                Particle::with_position("C", Vector3D::new(ox + 2.55, oy + 1.05, oz - 0.18));
+            p2.charge = 0.45;
+            p2.mass = 12.011;
+            let mut p3 =
+                Particle::with_position("O", Vector3D::new(ox + 3.65, oy + 0.85, oz + 0.92));
+            p3.charge = -0.35;
+            p3.mass = 15.999;
+
+            let mut mol = Molecule::new(p0);
+            mol.add_particle_bonded_to(0, p1);
+            mol.add_particle_bonded_to(1, p2);
+            mol.add_particle_bonded_to(2, p3);
+            system.add_molecule(mol);
+        }
+
+        let mut lj_cc = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.4,
+                epsilon: 0.45,
+            }),
+            8.0,
+        );
+        lj_cc.set_restriction(PairRestriction::Scale14(0.5));
+        lj_cc.enable_tail_corrections();
+        let mut lj_cn = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.25,
+                epsilon: 0.55,
+            }),
+            8.0,
+        );
+        lj_cn.set_restriction(PairRestriction::Scale14(0.5));
+        lj_cn.enable_tail_corrections();
+        let mut lj_co = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.15,
+                epsilon: 0.60,
+            }),
+            8.0,
+        );
+        lj_co.set_restriction(PairRestriction::Scale14(0.5));
+        let mut lj_nn = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.1,
+                epsilon: 0.70,
+            }),
+            8.0,
+        );
+        lj_nn.set_restriction(PairRestriction::Scale14(0.5));
+        let mut lj_no = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.0,
+                epsilon: 0.65,
+            }),
+            8.0,
+        );
+        lj_no.set_restriction(PairRestriction::Scale14(0.5));
+        let mut lj_oo = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 2.95,
+                epsilon: 0.80,
+            }),
+            8.0,
+        );
+        lj_oo.set_restriction(PairRestriction::Scale14(0.5));
+
+        system.set_pair_potential(("C", "C"), lj_cc);
+        system.set_pair_potential(("C", "N"), lj_cn);
+        system.set_pair_potential(("C", "O"), lj_co);
+        system.set_pair_potential(("N", "N"), lj_nn);
+        system.set_pair_potential(("N", "O"), lj_no);
+        system.set_pair_potential(("O", "O"), lj_oo);
+
+        system.set_bond_potential(("C", "N"), Box::new(Harmonic { k: 250.0, x0: 1.45 }));
+        system.set_bond_potential(("C", "O"), Box::new(Harmonic { k: 310.0, x0: 1.24 }));
+        system.set_angle_potential(("C", "N", "C"), Box::new(Harmonic { k: 60.0, x0: 2.05 }));
+        system.set_angle_potential(("N", "C", "O"), Box::new(Harmonic { k: 75.0, x0: 2.10 }));
+        system.set_dihedral_potential(
+            ("C", "N", "C", "O"),
+            Box::new(Torsion {
+                n: 2,
+                k: 3.2,
+                delta: 0.4,
+            }),
+        );
+        let mut wolf = Wolf::new(8.0);
+        wolf.set_restriction(PairRestriction::Scale14(0.8333333333333334));
+        system.set_coulomb_potential(Box::new(wolf));
+        if use_nl {
+            system.enable_neighbor_list();
+        }
+
+        let cpu_forces = system.forces();
+        let cpu_virial = AtomicVirial.compute(&system);
+
+        let mut gpu_forces = Vec::new();
+        let gpu_virial = provider
+            .try_forces_and_virial_into(&system, &mut gpu_forces)
+            .expect("GPU force+virial must succeed")
+            .expect("GPU force+virial must execute on device");
+
+        let f_diff = max_force_diff(&cpu_forces, &gpu_forces);
+        let v_diff = max_virial_diff(&cpu_virial, &gpu_virial);
+        assert!(f_diff < 1e-10, "O6 {label} force diff = {f_diff:.3e}");
+        assert!(v_diff < 1e-10, "O6 {label} virial diff = {v_diff:.3e}");
+    }
+    assert!(provider.stats().virial_calls() >= 3);
+}
+
+#[cfg(feature = "pme")]
+#[test]
+fn gpu_spme_virial_o6_matches_cpu_ortho_and_triclinic() {
+    use gumol_core::energy::{Harmonic, Pme, SharedPme};
+    use gumol_core::sys::compute::{AtomicVirial, Compute};
+    use gumol_core::{units, Molecule};
+
+    let Some(acc) = try_accelerator() else {
+        return;
+    };
+    let provider = GpuForceProvider::new(acc).with_strict_mode(true);
+
+    let build_water_box = |cell: UnitCell| -> System {
+        let mut system = System::with_cell(cell);
+        let oh = 0.9572;
+        let half_ang = (104.52_f64.to_radians()) * 0.5;
+        let side = 3_usize;
+        let spacing = 7.0;
+        let mut idx = 0usize;
+        for ix in 0..side {
+            for iy in 0..side {
+                for iz in 0..side {
+                    let ox = Vector3D::new(
+                        (ix as f64 + 0.5) * spacing,
+                        (iy as f64 + 0.5) * spacing,
+                        (iz as f64 + 0.5) * spacing,
+                    );
+                    let mut o = Particle::with_position("O", ox);
+                    o.mass = 15.9994;
+                    o.charge = -0.834;
+                    let mut h1 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h1.mass = 1.008;
+                    h1.charge = 0.417;
+                    let mut h2 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(-oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h2.mass = 1.008;
+                    h2.charge = 0.417;
+                    let sign = if idx % 2 == 0 { 1.0 } else { -1.0 };
+                    let vel = Vector3D::new(0.002 * sign, -0.0015 * sign, 0.0012 * sign);
+                    o.velocity = vel;
+                    h1.velocity = vel;
+                    h2.velocity = vel;
+                    let mut mol = Molecule::new(o);
+                    mol.add_particle_bonded_to(0, h1);
+                    mol.add_particle_bonded_to(0, h2);
+                    system.add_molecule(mol);
+                    idx += 1;
+                }
+            }
+        }
+        let mut lj_oo = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.15061,
+                epsilon: units::from(0.6364, "kJ/mol").unwrap(),
+            }),
+            8.0,
+        );
+        lj_oo.set_restriction(PairRestriction::Exclude12);
+        lj_oo.enable_tail_corrections();
+        system.set_pair_potential(("O", "O"), lj_oo);
+        system.set_bond_potential(
+            ("O", "H"),
+            Box::new(Harmonic {
+                k: units::from(379000.0, "kJ/mol/nm^2").unwrap(),
+                x0: oh,
+            }),
+        );
+        system.set_angle_potential(
+            ("H", "O", "H"),
+            Box::new(Harmonic {
+                k: units::from(460.0, "kJ/mol").unwrap(),
+                x0: 104.52_f64.to_radians(),
+            }),
+        );
+        let pme = Pme::new(8.0, 0.5, 6, None);
+        system.set_coulomb_potential(Box::new(SharedPme::new(pme)));
+        system.enable_neighbor_list();
+        system
+    };
+
+    for (label, cell) in [
+        ("ortho_spme", UnitCell::ortho(21.0, 21.0, 21.0)),
+        ("triclinic_spme", UnitCell::triclinic(21.0, 21.0, 21.0, 80.0, 84.0, 86.0)),
+    ] {
+        let sys = build_water_box(cell);
+        let cpu_forces = sys.forces();
+        let cpu_virial = AtomicVirial.compute(&sys);
+        let mut gpu_forces = Vec::new();
+        let gpu_virial = provider
+            .try_forces_and_virial_into(&sys, &mut gpu_forces)
+            .expect("GPU SPME force+virial must succeed")
+            .expect("GPU SPME force+virial must run on device");
+        let f_diff = max_force_diff(&cpu_forces, &gpu_forces);
+        let v_diff = max_virial_diff(&cpu_virial, &gpu_virial);
+        assert!(f_diff < 1e-10, "O6 {label} force diff = {f_diff:.3e}");
+        assert!(v_diff < 1e-10, "O6 {label} virial diff = {v_diff:.3e}");
+    }
+    assert!(provider.stats().virial_calls() >= 2);
+}
+
+#[cfg(feature = "pme")]
+#[test]
+fn gpu_spme_o7_deterministic_fixed_point_bit_exact_and_cpu_parity() {
+    use gumol_core::energy::{Harmonic, Pme, SharedPme};
+    use gumol_core::sys::compute::{AtomicVirial, Compute};
+    use gumol_core::{units, Molecule};
+
+    let Some(acc_det_1) = try_accelerator() else {
+        return;
+    };
+    assert!(
+        acc_det_1.uses_gpu_pme_deterministic(),
+        "O7 deterministic fixed-point GPU PME should be enabled by default"
+    );
+    let provider_1 = GpuForceProvider::new(acc_det_1).with_strict_mode(true);
+
+    let mut acc_det_2 = try_accelerator().expect("second det accelerator");
+    acc_det_2.set_gpu_pme_deterministic(true);
+    let provider_2 = GpuForceProvider::new(acc_det_2).with_strict_mode(true);
+
+    let mut acc_fp64 = try_accelerator().expect("fp64 atomic accelerator");
+    acc_fp64.set_gpu_pme_deterministic(false);
+    let provider_fp64 = GpuForceProvider::new(acc_fp64).with_strict_mode(true);
+
+    for (label, cell) in [
+        ("ortho_det_spme", UnitCell::ortho(21.0, 21.0, 21.0)),
+        ("triclinic_det_spme", UnitCell::triclinic(21.0, 21.0, 21.0, 79.0, 83.0, 86.0)),
+    ] {
+        let mut system = System::with_cell(cell);
+        let oh = 0.9572;
+        let half_ang = (104.52_f64.to_radians()) * 0.5;
+        for ix in 0..3 {
+            for iy in 0..3 {
+                for iz in 0..3 {
+                    let ox = Vector3D::new(
+                        (ix as f64 + 0.4) * 7.0,
+                        (iy as f64 + 0.5) * 7.0,
+                        (iz as f64 + 0.6) * 7.0,
+                    );
+                    let mut o = Particle::with_position("O", ox);
+                    o.mass = 15.9994;
+                    o.charge = -0.834;
+                    let mut h1 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h1.mass = 1.008;
+                    h1.charge = 0.417;
+                    let mut h2 = Particle::with_position(
+                        "H",
+                        ox + Vector3D::new(-oh * half_ang.sin(), oh * half_ang.cos(), 0.0),
+                    );
+                    h2.mass = 1.008;
+                    h2.charge = 0.417;
+                    let mut mol = Molecule::new(o);
+                    mol.add_particle_bonded_to(0, h1);
+                    mol.add_particle_bonded_to(0, h2);
+                    system.add_molecule(mol);
+                }
+            }
+        }
+        let mut lj_oo = PairInteraction::new(
+            Box::new(LennardJones {
+                sigma: 3.15061,
+                epsilon: units::from(0.6364, "kJ/mol").unwrap(),
+            }),
+            8.0,
+        );
+        lj_oo.set_restriction(PairRestriction::Exclude12);
+        system.set_pair_potential(("O", "O"), lj_oo);
+        system.set_bond_potential(
+            ("O", "H"),
+            Box::new(Harmonic {
+                k: units::from(379000.0, "kJ/mol/nm^2").unwrap(),
+                x0: oh,
+            }),
+        );
+        let pme = Pme::new(8.0, 0.5, 6, None);
+        system.set_coulomb_potential(Box::new(SharedPme::new(pme)));
+        system.enable_neighbor_list();
+
+        let cpu_forces = system.forces();
+        let cpu_virial = AtomicVirial.compute(&system);
+
+        let mut f_ref = Vec::new();
+        let v_ref = provider_1
+            .try_forces_and_virial_into(&system, &mut f_ref)
+            .expect("det pme eval 1")
+            .expect("det pme virial 1");
+
+        // Verify bit-for-bit identical forces and virials across 5 repeats and independent provider.
+        for rep in 0..5 {
+            let mut f_rep = Vec::new();
+            let v_rep = provider_1
+                .try_forces_and_virial_into(&system, &mut f_rep)
+                .expect("det pme repeat")
+                .expect("det pme virial repeat");
+            for (i, (a, b)) in f_ref.iter().zip(&f_rep).enumerate() {
+                for d in 0..3 {
+                    assert_eq!(
+                        a[d].to_bits(),
+                        b[d].to_bits(),
+                        "O7 {label} repeat {rep} force bit mismatch atom {i} axis {d}"
+                    );
+                }
+            }
+            for r in 0..3 {
+                for c in 0..3 {
+                    assert_eq!(
+                        v_ref[r][c].to_bits(),
+                        v_rep[r][c].to_bits(),
+                        "O7 {label} repeat {rep} virial bit mismatch [{r}][{c}]"
+                    );
+                }
+            }
+        }
+
+        let mut f_p2 = Vec::new();
+        let v_p2 = provider_2
+            .try_forces_and_virial_into(&system, &mut f_p2)
+            .expect("det pme provider 2")
+            .expect("det pme virial provider 2");
+        for (i, (a, b)) in f_ref.iter().zip(&f_p2).enumerate() {
+            for d in 0..3 {
+                assert_eq!(
+                    a[d].to_bits(),
+                    b[d].to_bits(),
+                    "O7 {label} provider-2 force bit mismatch atom {i} axis {d}"
+                );
+            }
+        }
+        for r in 0..3 {
+            for c in 0..3 {
+                assert_eq!(v_ref[r][c].to_bits(), v_p2[r][c].to_bits());
+            }
+        }
+
+        // Verify < 1e-10 parity vs CPU R2C SPME and vs FP64 atomicAdd GPU SPME.
+        let mut f_fp64 = Vec::new();
+        let v_fp64 = provider_fp64
+            .try_forces_and_virial_into(&system, &mut f_fp64)
+            .expect("fp64 atomic pme eval")
+            .expect("fp64 atomic pme virial");
+        let diff_cpu_f = max_force_diff(&cpu_forces, &f_ref);
+        let diff_cpu_v = max_virial_diff(&cpu_virial, &v_ref);
+        let diff_fp64_f = max_force_diff(&f_fp64, &f_ref);
+        let diff_fp64_v = max_virial_diff(&v_fp64, &v_ref);
+        assert!(diff_cpu_f < 1e-10, "O7 {label} det vs CPU force diff = {diff_cpu_f:.3e}");
+        assert!(diff_cpu_v < 1e-10, "O7 {label} det vs CPU virial diff = {diff_cpu_v:.3e}");
+        assert!(
+            diff_fp64_f < 1e-10,
+            "O7 {label} det vs FP64 atomic force diff = {diff_fp64_f:.3e}"
+        );
+        assert!(
+            diff_fp64_v < 1e-10,
+            "O7 {label} det vs FP64 atomic virial diff = {diff_fp64_v:.3e}"
+        );
     }
 }

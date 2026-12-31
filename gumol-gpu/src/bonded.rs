@@ -17,9 +17,9 @@ use std::sync::Arc;
 
 use cudarc::driver::{CudaDevice, CudaSlice, DeviceSlice, LaunchAsync, LaunchConfig};
 use gumol_core::energy::GpuBondedPotential;
-use gumol_core::System;
+use gumol_core::{Matrix3, System};
 
-use crate::kernels::compile_kernel_for_profile;
+use crate::kernels::{compile_kernel_for_profile, BlockVirialScratch};
 use crate::profile::GpuProfile;
 use crate::GpuError;
 
@@ -606,6 +606,433 @@ extern "C" __global__ void gpu_add_forces_inplace(
         dst[idx] += src[idx];
     }
 }
+
+// ---- Deterministic block-reduced bonded & exclusion virial kernels ----
+
+__device__ __forceinline__ void bonded_block_reduce_virial9(
+    const double v[9],
+    double* __restrict__ block_virials
+) {
+    __shared__ double s_red[256];
+    int tid = threadIdx.x;
+    int p2 = 1;
+    while (p2 < blockDim.x) p2 <<= 1;
+    for (int c = 0; c < 9; ++c) {
+        s_red[tid] = v[c];
+        __syncthreads();
+        for (int s = p2 >> 1; s > 0; s >>= 1) {
+            if (tid < s && tid + s < blockDim.x) {
+                s_red[tid] += s_red[tid + s];
+            }
+            __syncthreads();
+        }
+        if (tid == 0) {
+            block_virials[(long long)blockIdx.x * 9LL + c] = s_red[0];
+        }
+        __syncthreads();
+    }
+}
+
+__device__ __forceinline__ void add_outer3(
+    double v[9],
+    double fx, double fy, double fz,
+    double rx, double ry, double rz
+) {
+    v[0] += fx * rx; v[1] += fx * ry; v[2] += fx * rz;
+    v[3] += fy * rx; v[4] += fy * ry; v[5] += fy * rz;
+    v[6] += fz * rx; v[7] += fz * ry; v[8] += fz * rz;
+}
+
+extern "C" __global__ void gpu_eval_bonds_virial(
+    const int* __restrict__ bond_atoms,
+    const int* __restrict__ bond_kinds,
+    const double* __restrict__ bond_params,
+    const double* __restrict__ positions,
+    const double* __restrict__ cell,
+    double* __restrict__ slot_forces,
+    double* __restrict__ block_virials,
+    const int slot_base,
+    const int n_bonds
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int b = blockIdx.x * blockDim.x + threadIdx.x;
+    if (b < n_bonds) {
+        FastCell fc = load_fast_cell(cell);
+        int i = bond_atoms[2 * b];
+        int j = bond_atoms[2 * b + 1];
+        double dx = positions[3 * i]     - positions[3 * j];
+        double dy = positions[3 * i + 1] - positions[3 * j + 1];
+        double dz = positions[3 * i + 2] - positions[3 * j + 2];
+        apply_pbc(dx, dy, dz, cell, fc);
+
+        double r = sqrt(dx * dx + dy * dy + dz * dz);
+        long long slot = (long long)(slot_base + b) * 3LL;
+        if (r <= 1e-10) {
+            slot_forces[slot]     = 0.0;
+            slot_forces[slot + 1] = 0.0;
+            slot_forces[slot + 2] = 0.0;
+        } else {
+            int kind = bond_kinds[b];
+            double p0 = bond_params[3 * b];
+            double p1 = bond_params[3 * b + 1];
+            double p2 = bond_params[3 * b + 2];
+            double f_mag = 0.0;
+            if (kind == BOND_HARMONIC) {
+                f_mag = p0 * (p1 - r);
+            } else if (kind == BOND_MORSE) {
+                double e = exp((p2 - r) * p0);
+                f_mag = 2.0 * p1 * p0 * e * (e - 1.0);
+            }
+            double scale = f_mag / r;
+            double fx = scale * dx, fy = scale * dy, fz = scale * dz;
+            slot_forces[slot]     = fx;
+            slot_forces[slot + 1] = fy;
+            slot_forces[slot + 2] = fz;
+            add_outer3(v, fx, fy, fz, dx, dy, dz);
+        }
+    }
+    bonded_block_reduce_virial9(v, block_virials);
+}
+
+extern "C" __global__ void gpu_eval_angles_virial(
+    const int* __restrict__ angle_atoms,
+    const int* __restrict__ angle_kinds,
+    const double* __restrict__ angle_params,
+    const double* __restrict__ positions,
+    const double* __restrict__ cell,
+    double* __restrict__ slot_forces,
+    double* __restrict__ block_virials,
+    const int slot_base,
+    const int n_angles
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int a = blockIdx.x * blockDim.x + threadIdx.x;
+    if (a < n_angles) {
+        FastCell fc = load_fast_cell(cell);
+        int i = angle_atoms[3 * a];
+        int j = angle_atoms[3 * a + 1];
+        int k = angle_atoms[3 * a + 2];
+
+        double r12x = positions[3 * i]     - positions[3 * j];
+        double r12y = positions[3 * i + 1] - positions[3 * j + 1];
+        double r12z = positions[3 * i + 2] - positions[3 * j + 2];
+        apply_pbc(r12x, r12y, r12z, cell, fc);
+
+        double r23x = positions[3 * k]     - positions[3 * j];
+        double r23y = positions[3 * k + 1] - positions[3 * j + 1];
+        double r23z = positions[3 * k + 2] - positions[3 * j + 2];
+        apply_pbc(r23x, r23y, r23z, cell, fc);
+
+        double r12_norm = sqrt(r12x * r12x + r12y * r12y + r12z * r12z);
+        double r23_norm = sqrt(r23x * r23x + r23y * r23y + r23z * r23z);
+        double r12nx = r12x / r12_norm, r12ny = r12y / r12_norm, r12nz = r12z / r12_norm;
+        double r23nx = r23x / r23_norm, r23ny = r23y / r23_norm, r23nz = r23z / r23_norm;
+
+        double cos_t = r12nx * r23nx + r12ny * r23ny + r12nz * r23nz;
+        if (cos_t > 1.0) cos_t = 1.0;
+        if (cos_t < -1.0) cos_t = -1.0;
+        double sin_inv = 1.0 / sqrt(1.0 - cos_t * cos_t);
+
+        double d1x = sin_inv * (cos_t * r12nx - r23nx) / r12_norm;
+        double d1y = sin_inv * (cos_t * r12ny - r23ny) / r12_norm;
+        double d1z = sin_inv * (cos_t * r12nz - r23nz) / r12_norm;
+
+        double d3x = sin_inv * (cos_t * r23nx - r12nx) / r23_norm;
+        double d3y = sin_inv * (cos_t * r23ny - r12ny) / r23_norm;
+        double d3z = sin_inv * (cos_t * r23nz - r12nz) / r23_norm;
+
+        double d2x = -(d1x + d3x), d2y = -(d1y + d3y), d2z = -(d1z + d3z);
+
+        double theta = acos(cos_t);
+        int kind = angle_kinds[a];
+        double p0 = angle_params[3 * a];
+        double p1 = angle_params[3 * a + 1];
+        double p2 = angle_params[3 * a + 2];
+        double f = 0.0;
+        if (kind == ANGLE_HARMONIC) {
+            f = p0 * (p1 - theta);
+        } else if (kind == ANGLE_COSINE_HARMONIC) {
+            f = p0 * (cos(theta) - p1) * sin(theta);
+        } else if (kind == ANGLE_MORSE) {
+            double e = exp((p2 - theta) * p0);
+            f = 2.0 * p1 * p0 * e * (e - 1.0);
+        }
+
+        double f1x = f * d1x, f1y = f * d1y, f1z = f * d1z;
+        double f3x = f * d3x, f3y = f * d3y, f3z = f * d3z;
+        long long base = (long long)(slot_base + 3 * a) * 3LL;
+        slot_forces[base]     = f1x;
+        slot_forces[base + 1] = f1y;
+        slot_forces[base + 2] = f1z;
+        slot_forces[base + 3] = f * d2x;
+        slot_forces[base + 4] = f * d2y;
+        slot_forces[base + 5] = f * d2z;
+        slot_forces[base + 6] = f3x;
+        slot_forces[base + 7] = f3y;
+        slot_forces[base + 8] = f3z;
+
+        add_outer3(v, f1x, f1y, f1z, r12x, r12y, r12z);
+        add_outer3(v, f3x, f3y, f3z, r23x, r23y, r23z);
+    }
+    bonded_block_reduce_virial9(v, block_virials);
+}
+
+extern "C" __global__ void gpu_eval_dihedrals_virial(
+    const int* __restrict__ dih_atoms,
+    const int* __restrict__ dih_kinds,
+    const int* __restrict__ term_offsets,
+    const double* __restrict__ term_params,
+    const double* __restrict__ positions,
+    const double* __restrict__ cell,
+    double* __restrict__ slot_forces,
+    double* __restrict__ block_virials,
+    const int slot_base,
+    const int n_dihedrals
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d < n_dihedrals) {
+        FastCell fc = load_fast_cell(cell);
+        int i = dih_atoms[4 * d];
+        int j = dih_atoms[4 * d + 1];
+        int k = dih_atoms[4 * d + 2];
+        int m = dih_atoms[4 * d + 3];
+
+        double r12x = positions[3 * j]     - positions[3 * i];
+        double r12y = positions[3 * j + 1] - positions[3 * i + 1];
+        double r12z = positions[3 * j + 2] - positions[3 * i + 2];
+        apply_pbc(r12x, r12y, r12z, cell, fc);
+
+        double r23x = positions[3 * k]     - positions[3 * j];
+        double r23y = positions[3 * k + 1] - positions[3 * j + 1];
+        double r23z = positions[3 * k + 2] - positions[3 * j + 2];
+        apply_pbc(r23x, r23y, r23z, cell, fc);
+
+        double r34x = positions[3 * m]     - positions[3 * k];
+        double r34y = positions[3 * m + 1] - positions[3 * k + 1];
+        double r34z = positions[3 * m + 2] - positions[3 * k + 2];
+        apply_pbc(r34x, r34y, r34z, cell, fc);
+
+        double ux = r12y * r23z - r12z * r23y;
+        double uy = r12z * r23x - r12x * r23z;
+        double uz = r12x * r23y - r12y * r23x;
+
+        double vx = r23y * r34z - r23z * r34y;
+        double vy = r23z * r34x - r23x * r34z;
+        double vz = r23x * r34y - r23y * r34x;
+
+        double u_norm2 = ux * ux + uy * uy + uz * uz;
+        double v_norm2 = vx * vx + vy * vy + vz * vz;
+        double r23_norm2 = r23x * r23x + r23y * r23y + r23z * r23z;
+        double r23_norm = sqrt(r23_norm2);
+
+        double c1 = -r23_norm / u_norm2;
+        double c4 =  r23_norm / v_norm2;
+        double d1x = c1 * ux, d1y = c1 * uy, d1z = c1 * uz;
+        double d4x = c4 * vx, d4y = c4 * vy, d4z = c4 * vz;
+
+        double r23_r34 = r23x * r34x + r23y * r34y + r23z * r34z;
+        double r12_r23 = r12x * r23x + r12y * r23y + r12z * r23z;
+        double a21 = -r12_r23 / r23_norm2 - 1.0;
+        double a24 =  r23_r34 / r23_norm2;
+        double a34 = -r23_r34 / r23_norm2 - 1.0;
+        double a31 =  r12_r23 / r23_norm2;
+
+        double d2x = a21 * d1x + a24 * d4x;
+        double d2y = a21 * d1y + a24 * d4y;
+        double d2z = a21 * d1z + a24 * d4z;
+        double d3x = a34 * d4x + a31 * d1x;
+        double d3y = a34 * d4y + a31 * d1y;
+        double d3z = a34 * d4z + a31 * d1z;
+
+        double v_dot_r12 = vx * r12x + vy * r12y + vz * r12z;
+        double u_dot_v = ux * vx + uy * vy + uz * vz;
+        double phi = atan2(r23_norm * v_dot_r12, u_dot_v);
+
+        int kind = dih_kinds[d];
+        int start = term_offsets[d];
+        int end = term_offsets[d + 1];
+        double f = 0.0;
+        if (kind == DIH_TORSION_SUM) {
+            for (int t = start; t < end; ++t) {
+                double n_val = term_params[3 * t];
+                double k_val = term_params[3 * t + 1];
+                double delta = term_params[3 * t + 2];
+                f += k_val * n_val * sin(n_val * phi - delta);
+            }
+        } else if (kind == DIH_HARMONIC && start < end) {
+            double k_val = term_params[3 * start + 1];
+            double x0 = term_params[3 * start + 2];
+            f = k_val * (x0 - phi);
+        } else if (kind == DIH_COSINE_HARMONIC && start < end) {
+            double k_val = term_params[3 * start + 1];
+            double cos_x0 = term_params[3 * start + 2];
+            f = k_val * (cos(phi) - cos_x0) * sin(phi);
+        } else if (kind == DIH_MORSE && start < end) {
+            double a_val = term_params[3 * start];
+            double depth = term_params[3 * start + 1];
+            double x0 = term_params[3 * start + 2];
+            double e = exp((x0 - phi) * a_val);
+            f = 2.0 * depth * a_val * e * (e - 1.0);
+        }
+
+        double f1x = f * d1x, f1y = f * d1y, f1z = f * d1z;
+        double f3x = f * d3x, f3y = f * d3y, f3z = f * d3z;
+        double f4x = f * d4x, f4y = f * d4y, f4z = f * d4z;
+        long long base = (long long)(slot_base + 4 * d) * 3LL;
+        slot_forces[base]      = f1x;
+        slot_forces[base + 1]  = f1y;
+        slot_forces[base + 2]  = f1z;
+        slot_forces[base + 3]  = f * d2x;
+        slot_forces[base + 4]  = f * d2y;
+        slot_forces[base + 5]  = f * d2z;
+        slot_forces[base + 6]  = f3x;
+        slot_forces[base + 7]  = f3y;
+        slot_forces[base + 8]  = f3z;
+        slot_forces[base + 9]  = f4x;
+        slot_forces[base + 10] = f4y;
+        slot_forces[base + 11] = f4z;
+
+        // Matches gumol-core::compute::dihedral_force_virial:
+        // r_i = nearest_image(i, j) = -r12, r_k = nearest_image(k, j) = r23,
+        // r_m = r_k + nearest_image(m, k) = r23 + r34.
+        add_outer3(v, f1x, f1y, f1z, -r12x, -r12y, -r12z);
+        add_outer3(v, f3x, f3y, f3z, r23x, r23y, r23z);
+        add_outer3(v, f4x, f4y, f4z, r23x + r34x, r23y + r34y, r23z + r34z);
+    }
+    bonded_block_reduce_virial9(v, block_virials);
+}
+
+extern "C" __global__ void gpu_eval_lj_exclusions_virial(
+    const int* __restrict__ pair_atoms,
+    const double* __restrict__ pair_delta_scales,
+    const double* __restrict__ positions,
+    const int* __restrict__ atom_types,
+    const double* __restrict__ pair_params,
+    const double* __restrict__ cell,
+    double* __restrict__ slot_forces,
+    double* __restrict__ block_virials,
+    const int n_types,
+    const int n_pairs
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int p = blockIdx.x * blockDim.x + threadIdx.x;
+    if (p < n_pairs) {
+        FastCell fc = load_fast_cell(cell);
+        int i = pair_atoms[2 * p];
+        int j = pair_atoms[2 * p + 1];
+        double dx = positions[3 * i]     - positions[3 * j];
+        double dy = positions[3 * i + 1] - positions[3 * j + 1];
+        double dz = positions[3 * i + 2] - positions[3 * j + 2];
+        apply_pbc(dx, dy, dz, cell, fc);
+
+        const double* pp = &pair_params[(atom_types[i] * n_types + atom_types[j]) * PAIR_PARAMS_SIZE];
+        double r2 = dx * dx + dy * dy + dz * dz;
+        double cutoff = pp[1];
+
+        long long slot = (long long)p * 3LL;
+        if (r2 <= 1e-20 || r2 >= cutoff * cutoff) {
+            slot_forces[slot]     = 0.0;
+            slot_forces[slot + 1] = 0.0;
+            slot_forces[slot + 2] = 0.0;
+        } else {
+            double f_full;
+            int pot_type = (int)pp[0];
+            if (pot_type == POT_LJ && pp[20] == 0.0) {
+                double inv_r = rsqrt(r2);
+                double inv_r2 = inv_r * inv_r;
+                double s2 = pp[2] * pp[2] * inv_r2;
+                double s6 = s2 * s2 * s2;
+                f_full = 24.0 * pp[3] * (2.0 * s6 * s6 - s6) * inv_r2;
+            } else if (pot_type == POT_LJ_AB && pp[20] == 0.0) {
+                if (pp[2] == 0.0 && pp[3] == 0.0) {
+                    f_full = 0.0;
+                } else {
+                    double inv_r = rsqrt(r2);
+                    double inv_r2 = inv_r * inv_r;
+                    double inv_r6 = inv_r2 * inv_r2 * inv_r2;
+                    f_full = (12.0 * pp[2] * inv_r6 - 6.0 * pp[3]) * inv_r6 * inv_r2;
+                }
+            } else {
+                double r = sqrt(r2);
+                f_full = compute_pair_force(r, pp) / r;
+            }
+            double factor = pair_delta_scales[p] * f_full;
+            double fx = factor * dx, fy = factor * dy, fz = factor * dz;
+            slot_forces[slot]     = fx;
+            slot_forces[slot + 1] = fy;
+            slot_forces[slot + 2] = fz;
+            add_outer3(v, fx, fy, fz, dx, dy, dz);
+        }
+    }
+    bonded_block_reduce_virial9(v, block_virials);
+}
+
+extern "C" __global__ void gpu_eval_coulomb_exclusions_virial(
+    const int* __restrict__ pair_atoms,
+    const double* __restrict__ pair_params,
+    const double* __restrict__ positions,
+    const double* __restrict__ coulomb_params,
+    double* __restrict__ slot_forces,
+    double* __restrict__ block_virials,
+    const int mode,
+    const int n_pairs
+) {
+    double v[9] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    int p = blockIdx.x * blockDim.x + threadIdx.x;
+    if (p < n_pairs) {
+        double alpha          = coulomb_params[0];
+        double cutoff         = coulomb_params[1];
+        double force_shift    = coulomb_params[3];
+        double inv_4pie0      = coulomb_params[4];
+        double frac_2_sqrt_pi = coulomb_params[5];
+        const double* cell    = &coulomb_params[6];
+        FastCell fc = load_fast_cell(cell);
+
+        int i = pair_atoms[2 * p];
+        int j = pair_atoms[2 * p + 1];
+        double qiqj  = pair_params[2 * p];
+        double scale = pair_params[2 * p + 1];
+
+        long long slot = (long long)p * 3LL;
+        if (qiqj == 0.0 || scale == 1.0) {
+            slot_forces[slot]     = 0.0;
+            slot_forces[slot + 1] = 0.0;
+            slot_forces[slot + 2] = 0.0;
+        } else {
+            double dx = positions[3 * i]     - positions[3 * j];
+            double dy = positions[3 * i + 1] - positions[3 * j + 1];
+            double dz = positions[3 * i + 2] - positions[3 * j + 2];
+            apply_pbc(dx, dy, dz, cell, fc);
+
+            double r2 = dx * dx + dy * dy + dz * dz;
+            double r = sqrt(r2);
+            if (r < 1e-12) {
+                slot_forces[slot]     = 0.0;
+                slot_forces[slot + 1] = 0.0;
+                slot_forces[slot + 2] = 0.0;
+            } else {
+                double force_scalar = 0.0;
+                if (mode == 1) {
+                    force_scalar =
+                        ewald_force_pair(alpha, cutoff, scale, qiqj, r, inv_4pie0, frac_2_sqrt_pi)
+                        - ewald_force_pair(alpha, cutoff, 1.0, qiqj, r, inv_4pie0, frac_2_sqrt_pi);
+                } else if (r <= cutoff) {
+                    double ar = alpha * r;
+                    double factor = erfc(ar) / r2 + alpha * frac_2_sqrt_pi * exp(-ar * ar) / r;
+                    double force_pair = qiqj * (factor - force_shift) * inv_4pie0 / r;
+                    force_scalar = (scale - 1.0) * force_pair;
+                }
+                double fx = force_scalar * dx, fy = force_scalar * dy, fz = force_scalar * dz;
+                slot_forces[slot]     = fx;
+                slot_forces[slot + 1] = fy;
+                slot_forces[slot + 2] = fz;
+                add_outer3(v, fx, fy, fz, dx, dy, dz);
+            }
+        }
+    }
+    bonded_block_reduce_virial9(v, block_virials);
+}
 "#;
 
 fn load_bonded_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result<(), GpuError> {
@@ -614,6 +1041,11 @@ fn load_bonded_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
         && device.has_func(MODULE_NAME, "gpu_eval_dihedrals")
         && device.has_func(MODULE_NAME, "gpu_eval_lj_exclusions")
         && device.has_func(MODULE_NAME, "gpu_eval_coulomb_exclusions")
+        && device.has_func(MODULE_NAME, "gpu_eval_bonds_virial")
+        && device.has_func(MODULE_NAME, "gpu_eval_angles_virial")
+        && device.has_func(MODULE_NAME, "gpu_eval_dihedrals_virial")
+        && device.has_func(MODULE_NAME, "gpu_eval_lj_exclusions_virial")
+        && device.has_func(MODULE_NAME, "gpu_eval_coulomb_exclusions_virial")
         && device.has_func(MODULE_NAME, "gpu_gather_slot_forces")
         && device.has_func(MODULE_NAME, "gpu_add_forces_inplace")
     {
@@ -630,6 +1062,11 @@ fn load_bonded_kernels(device: &Arc<CudaDevice>, profile: &GpuProfile) -> Result
                 "gpu_eval_dihedrals",
                 "gpu_eval_lj_exclusions",
                 "gpu_eval_coulomb_exclusions",
+                "gpu_eval_bonds_virial",
+                "gpu_eval_angles_virial",
+                "gpu_eval_dihedrals_virial",
+                "gpu_eval_lj_exclusions_virial",
+                "gpu_eval_coulomb_exclusions_virial",
                 "gpu_gather_slot_forces",
                 "gpu_add_forces_inplace",
             ],
@@ -751,6 +1188,7 @@ struct CachedBondedDevice {
 pub(crate) struct GpuBondedState {
     cache: Option<CachedBondedDevice>,
     d_slot_forces: Option<CudaSlice<f64>>,
+    virial_scratch: BlockVirialScratch,
 }
 
 impl GpuBondedState {
@@ -1097,6 +1535,52 @@ impl GpuBondedState {
         forces_dev: &mut CudaSlice<f64>,
         system: &System,
     ) -> Result<bool, GpuError> {
+        Ok(self
+            .run_bonded_on_device(
+                device,
+                profile,
+                positions_dev,
+                cell_dev,
+                forces_dev,
+                system,
+                false,
+            )?
+            .is_some())
+    }
+
+    /// Evaluate all bonds, angles, proper dihedrals, and improper dihedrals on GPU,
+    /// accumulating forces into `forces_dev` and returning the exact bonded atomic virial.
+    pub(crate) fn add_bonded_forces_and_virial_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        cell_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        system: &System,
+    ) -> Result<Option<Matrix3>, GpuError> {
+        self.run_bonded_on_device(
+            device,
+            profile,
+            positions_dev,
+            cell_dev,
+            forces_dev,
+            system,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_bonded_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        cell_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        system: &System,
+        want_virial: bool,
+    ) -> Result<Option<Matrix3>, GpuError> {
         let _timer = gumol_core::profiling::span("gpu_bonded_forces");
         self.sync_cache(device, system)?;
         let (
@@ -1122,85 +1606,162 @@ impl GpuBondedState {
             )
         };
         if !supported {
-            return Ok(false);
+            return Ok(None);
         }
         if total_slots == 0 || n_atoms == 0 {
-            return Ok(true);
+            return Ok(Some(Matrix3::zero()));
         }
 
         load_bonded_kernels(device, profile)?;
         ensure_slot_buffer(device, &mut self.d_slot_forces, total_slots)?;
         let c = self.cache.as_ref().unwrap();
         let slot_buf = self.d_slot_forces.as_mut().unwrap();
+        let mut virial = Matrix3::zero();
 
         if n_bonds > 0 {
-            let func = device
-                .get_func(MODULE_NAME, "gpu_eval_bonds")
-                .ok_or(GpuError::KernelLaunchFailed)?;
             let cfg = launch_1d_cfg(n_bonds, profile.block_size);
-            unsafe {
-                func.launch(
-                    cfg,
-                    (
-                        c.d_bond_atoms.as_ref().unwrap(),
-                        c.d_bond_kinds.as_ref().unwrap(),
-                        c.d_bond_params.as_ref().unwrap(),
-                        positions_dev,
-                        cell_dev,
-                        &mut *slot_buf,
-                        0_i32,
-                        n_bonds as i32,
-                    ),
-                )
+            if want_virial {
+                let block_virials = self.virial_scratch.ensure_device(device, cfg.grid_dim.0)?;
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_bonds_virial")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_bond_atoms.as_ref().unwrap(),
+                            c.d_bond_kinds.as_ref().unwrap(),
+                            c.d_bond_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            block_virials,
+                            0_i32,
+                            n_bonds as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+                virial += self.virial_scratch.download_sum(device, cfg.grid_dim.0)?;
+            } else {
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_bonds")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_bond_atoms.as_ref().unwrap(),
+                            c.d_bond_kinds.as_ref().unwrap(),
+                            c.d_bond_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            0_i32,
+                            n_bonds as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
             }
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
         if n_angles > 0 {
-            let func = device
-                .get_func(MODULE_NAME, "gpu_eval_angles")
-                .ok_or(GpuError::KernelLaunchFailed)?;
             let cfg = launch_1d_cfg(n_angles, profile.block_size);
-            unsafe {
-                func.launch(
-                    cfg,
-                    (
-                        c.d_angle_atoms.as_ref().unwrap(),
-                        c.d_angle_kinds.as_ref().unwrap(),
-                        c.d_angle_params.as_ref().unwrap(),
-                        positions_dev,
-                        cell_dev,
-                        &mut *slot_buf,
-                        angle_slot_base as i32,
-                        n_angles as i32,
-                    ),
-                )
+            if want_virial {
+                let block_virials = self.virial_scratch.ensure_device(device, cfg.grid_dim.0)?;
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_angles_virial")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_angle_atoms.as_ref().unwrap(),
+                            c.d_angle_kinds.as_ref().unwrap(),
+                            c.d_angle_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            block_virials,
+                            angle_slot_base as i32,
+                            n_angles as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+                virial += self.virial_scratch.download_sum(device, cfg.grid_dim.0)?;
+            } else {
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_angles")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_angle_atoms.as_ref().unwrap(),
+                            c.d_angle_kinds.as_ref().unwrap(),
+                            c.d_angle_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            angle_slot_base as i32,
+                            n_angles as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
             }
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
         if n_dihedrals > 0 {
-            let func = device
-                .get_func(MODULE_NAME, "gpu_eval_dihedrals")
-                .ok_or(GpuError::KernelLaunchFailed)?;
             let cfg = launch_1d_cfg(n_dihedrals, profile.block_size);
-            unsafe {
-                func.launch(
-                    cfg,
-                    (
-                        c.d_dih_atoms.as_ref().unwrap(),
-                        c.d_dih_kinds.as_ref().unwrap(),
-                        c.d_term_offsets.as_ref().unwrap(),
-                        c.d_term_params.as_ref().unwrap(),
-                        positions_dev,
-                        cell_dev,
-                        &mut *slot_buf,
-                        dih_slot_base as i32,
-                        n_dihedrals as i32,
-                    ),
-                )
+            if want_virial {
+                let block_virials = self.virial_scratch.ensure_device(device, cfg.grid_dim.0)?;
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_dihedrals_virial")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_dih_atoms.as_ref().unwrap(),
+                            c.d_dih_kinds.as_ref().unwrap(),
+                            c.d_term_offsets.as_ref().unwrap(),
+                            c.d_term_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            block_virials,
+                            dih_slot_base as i32,
+                            n_dihedrals as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
+                virial += self.virial_scratch.download_sum(device, cfg.grid_dim.0)?;
+            } else {
+                let func = device
+                    .get_func(MODULE_NAME, "gpu_eval_dihedrals")
+                    .ok_or(GpuError::KernelLaunchFailed)?;
+                unsafe {
+                    func.launch(
+                        cfg,
+                        (
+                            c.d_dih_atoms.as_ref().unwrap(),
+                            c.d_dih_kinds.as_ref().unwrap(),
+                            c.d_term_offsets.as_ref().unwrap(),
+                            c.d_term_params.as_ref().unwrap(),
+                            positions_dev,
+                            cell_dev,
+                            &mut *slot_buf,
+                            dih_slot_base as i32,
+                            n_dihedrals as i32,
+                        ),
+                    )
+                }
+                .map_err(|e| GpuError::Driver(e.to_string()))?;
             }
-            .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
         let gather = device
@@ -1221,7 +1782,7 @@ impl GpuBondedState {
         }
         .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        Ok(true)
+        Ok(Some(virial))
     }
 }
 
@@ -1302,6 +1863,7 @@ struct CachedLjExclusions {
 pub(crate) struct GpuLjExclusionState {
     cache: Option<CachedLjExclusions>,
     d_slot_forces: Option<CudaSlice<f64>>,
+    virial_scratch: BlockVirialScratch,
 }
 
 impl GpuLjExclusionState {
@@ -1319,15 +1881,76 @@ impl GpuLjExclusionState {
         system: &System,
         candidates: &[(usize, usize, gumol_core::BondPath)],
     ) -> Result<bool, GpuError> {
+        Ok(self
+            .run_lj_exclusions_on_device(
+                device,
+                profile,
+                positions_dev,
+                atom_types_dev,
+                pair_params_dev,
+                cell_dev,
+                forces_dev,
+                n_types,
+                system,
+                candidates,
+                false,
+            )?
+            .is_some())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn add_lj_exclusion_deltas_and_virial_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        atom_types_dev: &CudaSlice<i32>,
+        pair_params_dev: &CudaSlice<f64>,
+        cell_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        n_types: usize,
+        system: &System,
+        candidates: &[(usize, usize, gumol_core::BondPath)],
+    ) -> Result<Option<Matrix3>, GpuError> {
+        self.run_lj_exclusions_on_device(
+            device,
+            profile,
+            positions_dev,
+            atom_types_dev,
+            pair_params_dev,
+            cell_dev,
+            forces_dev,
+            n_types,
+            system,
+            candidates,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_lj_exclusions_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        atom_types_dev: &CudaSlice<i32>,
+        pair_params_dev: &CudaSlice<f64>,
+        cell_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        n_types: usize,
+        system: &System,
+        candidates: &[(usize, usize, gumol_core::BondPath)],
+        want_virial: bool,
+    ) -> Result<Option<Matrix3>, GpuError> {
         let _timer = gumol_core::profiling::span("gpu_pair_exclusions");
         let n_atoms = system.size();
         let pair_rev = system.pair_revision();
         let topo_rev = system.topology_revision();
         if n_atoms == 0 {
-            return Ok(true);
+            return Ok(Some(Matrix3::zero()));
         }
         if n_atoms > (i32::MAX / 3) as usize || n_types > i32::MAX as usize {
-            return Ok(false);
+            return Ok(None);
         }
 
         let valid = self.cache.as_ref().is_some_and(|c| {
@@ -1347,7 +1970,7 @@ impl GpuLjExclusionState {
                 }
                 let slot = delta_scales.len();
                 if slot >= (u32::MAX / 2) as usize || slot >= i32::MAX as usize {
-                    return Ok(false);
+                    return Ok(None);
                 }
                 pair_atoms.push(i as i32);
                 pair_atoms.push(j as i32);
@@ -1399,7 +2022,7 @@ impl GpuLjExclusionState {
 
         let n_pairs = self.cache.as_ref().unwrap().n_pairs;
         if n_pairs == 0 {
-            return Ok(true);
+            return Ok(Some(Matrix3::zero()));
         }
 
         load_bonded_kernels(device, profile)?;
@@ -1407,27 +2030,54 @@ impl GpuLjExclusionState {
         let c = self.cache.as_ref().unwrap();
         let slot_buf = self.d_slot_forces.as_mut().unwrap();
 
-        let eval = device
-            .get_func(MODULE_NAME, "gpu_eval_lj_exclusions")
-            .ok_or(GpuError::KernelLaunchFailed)?;
         let eval_cfg = launch_1d_cfg(n_pairs, profile.block_size);
-        unsafe {
-            eval.launch(
-                eval_cfg,
-                (
-                    c.d_pair_atoms.as_ref().unwrap(),
-                    c.d_pair_delta_scales.as_ref().unwrap(),
-                    positions_dev,
-                    atom_types_dev,
-                    pair_params_dev,
-                    cell_dev,
-                    &mut *slot_buf,
-                    n_types as i32,
-                    n_pairs as i32,
-                ),
-            )
-        }
-        .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let virial = if want_virial {
+            let block_virials = self.virial_scratch.ensure_device(device, eval_cfg.grid_dim.0)?;
+            let eval = device
+                .get_func(MODULE_NAME, "gpu_eval_lj_exclusions_virial")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            unsafe {
+                eval.launch(
+                    eval_cfg,
+                    (
+                        c.d_pair_atoms.as_ref().unwrap(),
+                        c.d_pair_delta_scales.as_ref().unwrap(),
+                        positions_dev,
+                        atom_types_dev,
+                        pair_params_dev,
+                        cell_dev,
+                        &mut *slot_buf,
+                        block_virials,
+                        n_types as i32,
+                        n_pairs as i32,
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            self.virial_scratch.download_sum(device, eval_cfg.grid_dim.0)?
+        } else {
+            let eval = device
+                .get_func(MODULE_NAME, "gpu_eval_lj_exclusions")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            unsafe {
+                eval.launch(
+                    eval_cfg,
+                    (
+                        c.d_pair_atoms.as_ref().unwrap(),
+                        c.d_pair_delta_scales.as_ref().unwrap(),
+                        positions_dev,
+                        atom_types_dev,
+                        pair_params_dev,
+                        cell_dev,
+                        &mut *slot_buf,
+                        n_types as i32,
+                        n_pairs as i32,
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            Matrix3::zero()
+        };
 
         let gather = device
             .get_func(MODULE_NAME, "gpu_gather_slot_forces")
@@ -1447,7 +2097,7 @@ impl GpuLjExclusionState {
         }
         .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        Ok(true)
+        Ok(Some(virial))
     }
 }
 
@@ -1473,6 +2123,7 @@ struct CachedCoulombExclusions {
 pub(crate) struct GpuCoulombExclusionState {
     cache: Option<CachedCoulombExclusions>,
     d_slot_forces: Option<CudaSlice<f64>>,
+    virial_scratch: BlockVirialScratch,
 }
 
 impl GpuCoulombExclusionState {
@@ -1492,15 +2143,84 @@ impl GpuCoulombExclusionState {
         mode: i32,
         pairs: &[(usize, usize, f64, f64)],
     ) -> Result<bool, GpuError> {
+        Ok(self
+            .run_coulomb_exclusions_on_device(
+                device,
+                profile,
+                positions_dev,
+                coulomb_params_dev,
+                forces_dev,
+                n_atoms,
+                topology_revision,
+                coulomb_revision,
+                alpha_bits,
+                cutoff_bits,
+                mode,
+                pairs,
+                false,
+            )?
+            .is_some())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn add_coulomb_exclusion_deltas_and_virial_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        coulomb_params_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        n_atoms: usize,
+        topology_revision: u64,
+        coulomb_revision: u64,
+        alpha_bits: u64,
+        cutoff_bits: u64,
+        mode: i32,
+        pairs: &[(usize, usize, f64, f64)],
+    ) -> Result<Option<Matrix3>, GpuError> {
+        self.run_coulomb_exclusions_on_device(
+            device,
+            profile,
+            positions_dev,
+            coulomb_params_dev,
+            forces_dev,
+            n_atoms,
+            topology_revision,
+            coulomb_revision,
+            alpha_bits,
+            cutoff_bits,
+            mode,
+            pairs,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_coulomb_exclusions_on_device(
+        &mut self,
+        device: &Arc<CudaDevice>,
+        profile: &GpuProfile,
+        positions_dev: &CudaSlice<f64>,
+        coulomb_params_dev: &CudaSlice<f64>,
+        forces_dev: &mut CudaSlice<f64>,
+        n_atoms: usize,
+        topology_revision: u64,
+        coulomb_revision: u64,
+        alpha_bits: u64,
+        cutoff_bits: u64,
+        mode: i32,
+        pairs: &[(usize, usize, f64, f64)],
+        want_virial: bool,
+    ) -> Result<Option<Matrix3>, GpuError> {
         let _timer = gumol_core::profiling::span("gpu_coulomb_exclusions");
         if n_atoms == 0 {
-            return Ok(true);
+            return Ok(Some(Matrix3::zero()));
         }
         if n_atoms > (i32::MAX / 3) as usize
             || pairs.len() > (u32::MAX / 2) as usize
             || pairs.len() > i32::MAX as usize
         {
-            return Ok(false);
+            return Ok(None);
         }
 
         let valid = self.cache.as_ref().is_some_and(|c| {
@@ -1569,7 +2289,7 @@ impl GpuCoulombExclusionState {
 
         let n_pairs = self.cache.as_ref().unwrap().n_pairs;
         if n_pairs == 0 {
-            return Ok(true);
+            return Ok(Some(Matrix3::zero()));
         }
 
         load_bonded_kernels(device, profile)?;
@@ -1577,25 +2297,50 @@ impl GpuCoulombExclusionState {
         let c = self.cache.as_ref().unwrap();
         let slot_buf = self.d_slot_forces.as_mut().unwrap();
 
-        let eval = device
-            .get_func(MODULE_NAME, "gpu_eval_coulomb_exclusions")
-            .ok_or(GpuError::KernelLaunchFailed)?;
         let eval_cfg = launch_1d_cfg(n_pairs, profile.block_size);
-        unsafe {
-            eval.launch(
-                eval_cfg,
-                (
-                    c.d_pair_atoms.as_ref().unwrap(),
-                    c.d_pair_params.as_ref().unwrap(),
-                    positions_dev,
-                    coulomb_params_dev,
-                    &mut *slot_buf,
-                    mode,
-                    n_pairs as i32,
-                ),
-            )
-        }
-        .map_err(|e| GpuError::Driver(e.to_string()))?;
+        let virial = if want_virial {
+            let block_virials = self.virial_scratch.ensure_device(device, eval_cfg.grid_dim.0)?;
+            let eval = device
+                .get_func(MODULE_NAME, "gpu_eval_coulomb_exclusions_virial")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            unsafe {
+                eval.launch(
+                    eval_cfg,
+                    (
+                        c.d_pair_atoms.as_ref().unwrap(),
+                        c.d_pair_params.as_ref().unwrap(),
+                        positions_dev,
+                        coulomb_params_dev,
+                        &mut *slot_buf,
+                        block_virials,
+                        mode,
+                        n_pairs as i32,
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            self.virial_scratch.download_sum(device, eval_cfg.grid_dim.0)?
+        } else {
+            let eval = device
+                .get_func(MODULE_NAME, "gpu_eval_coulomb_exclusions")
+                .ok_or(GpuError::KernelLaunchFailed)?;
+            unsafe {
+                eval.launch(
+                    eval_cfg,
+                    (
+                        c.d_pair_atoms.as_ref().unwrap(),
+                        c.d_pair_params.as_ref().unwrap(),
+                        positions_dev,
+                        coulomb_params_dev,
+                        &mut *slot_buf,
+                        mode,
+                        n_pairs as i32,
+                    ),
+                )
+            }
+            .map_err(|e| GpuError::Driver(e.to_string()))?;
+            Matrix3::zero()
+        };
 
         let gather = device
             .get_func(MODULE_NAME, "gpu_gather_slot_forces")
@@ -1615,6 +2360,6 @@ impl GpuCoulombExclusionState {
         }
         .map_err(|e| GpuError::Driver(e.to_string()))?;
 
-        Ok(true)
+        Ok(Some(virial))
     }
 }
