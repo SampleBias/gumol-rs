@@ -889,6 +889,8 @@ impl GpuVerletList {
             .map_err(|e| GpuError::Driver(e.to_string()))?;
         }
 
+        // Publish cache metadata only after final rebuild kernel launch submission
+        // succeeds (invalidated at entry so any earlier error cannot reuse stale CSR).
         self.reference_cell = Some(system.cell);
         self.natoms = n;
         self.cutoff = cutoff;

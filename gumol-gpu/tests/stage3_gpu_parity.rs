@@ -1451,6 +1451,15 @@ fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
                     let mut p = Particle::with_position("Ar", pos);
                     p.mass = 39.948;
                     sys.add_molecule(gumol_core::Molecule::new(p));
+                    if label == "multi_chunk_343_bins" {
+                        // Add an interacting partner 3.6 A away inside every cell (including
+                        // bins 256..342 in the second prefix-sum chunk) so non-zero forces
+                        // directly validate cross-chunk offsets and occupancy.
+                        let mut p2 =
+                            Particle::with_position("Ar", pos + Vector3D::new(3.6, 0.25, -0.15));
+                        p2.mass = 39.948;
+                        sys.add_molecule(gumol_core::Molecule::new(p2));
+                    }
                 }
             }
         }
@@ -1466,6 +1475,35 @@ fn gpu_verlet_o5_on_device_binning_bitonic_and_dense_fallback_match_cpu() {
         sys.enable_neighbor_list();
 
         let cpu_forces = sys.forces();
+        let max_cpu_force = cpu_forces.iter().map(|f| f.norm()).fold(0.0_f64, f64::max);
+        assert!(
+            max_cpu_force > 1e-3,
+            "O5 {label} fixture must have nonzero interacting forces (max={max_cpu_force:.3e})"
+        );
+        if label == "multi_chunk_343_bins" {
+            // Confirm late-chunk bins (bin >= 256 out of 343) carry nonzero interacting forces.
+            let mut late_chunk_atoms = 0usize;
+            let mut late_chunk_max_force = 0.0_f64;
+            let mut atom_cell = Vec::new();
+            let mut cell_offsets = Vec::new();
+            let mut cell_atoms = Vec::new();
+            let _ = gumol_core::sys::build_cell_bins(
+                &sys.cell,
+                sys.particles().position,
+                cutoff + (cutoff * 0.3).min(2.0),
+                &mut atom_cell,
+                &mut cell_offsets,
+                &mut cell_atoms,
+            )
+            .expect("cell bins");
+            for (idx, &bin) in atom_cell.iter().enumerate() {
+                if bin >= 256 {
+                    late_chunk_atoms += 1;
+                    late_chunk_max_force = late_chunk_max_force.max(cpu_forces[idx].norm());
+                }
+            }
+            assert!(late_chunk_atoms > 0 && late_chunk_max_force > 1e-3);
+        }
         let gpu_forces_1 = eval_gpu_forces(&provider, &sys);
         let diff = max_force_diff(&cpu_forces, &gpu_forces_1);
         assert!(diff < 1e-10, "O5 {label} GPU Verlet vs CPU max diff = {diff:.3e}");
